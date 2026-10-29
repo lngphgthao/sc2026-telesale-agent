@@ -18,7 +18,7 @@ from sqlalchemy.engine import Engine, make_url
 
 
 import uuid
-from src.memory.ids import next_session_id
+from src.memory.ids import is_valid_turn_id, next_event_id, next_session_id
 
 
 def _json_default(obj: Any) -> Any:
@@ -140,7 +140,6 @@ class PostgresMemoryStore:
     def append_turn(
         self,
         *,
-        event_id: str,
         session_id: str,
         turn_id: str,
         customer_id: Optional[str],
@@ -149,6 +148,8 @@ class PostgresMemoryStore:
         channel: str = "web_chat",
     ) -> int:
         """Append or idempotently update an event and return its turn number."""
+        if not is_valid_turn_id(turn_id):
+            raise ValueError("turn_id must be T followed by 22 URL-safe characters.")
         self.ensure_session(
             session_id=session_id,
             customer_id=customer_id,
@@ -216,6 +217,7 @@ class PostgresMemoryStore:
                 {"session_id": session_id},
             ).mappings().one()
             turn_number = int(latest["turn_number"] or 0) + 1
+            event_id = next_event_id(self.engine, connection)
             connection.execute(
                 text(
                     """
@@ -943,7 +945,7 @@ class PostgresMemoryStore:
                     if not is_sqlite and name == "profile_value":
                         placeholder = f"CAST({placeholder} AS JSONB)"
                     elif not is_sqlite and name == "source_event_id":
-                        placeholder = f"CAST({placeholder} AS UUID)"
+                        placeholder = f"CAST({placeholder} AS TEXT)"
                     elif not is_sqlite and name == "updated_at":
                         placeholder = f"CAST({placeholder} AS TIMESTAMPTZ)"
                     insert_values.append(placeholder)

@@ -109,8 +109,8 @@ Trên Windows PowerShell:
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r backend/requirements.txt
-$env:PYTHONPATH="backend"
-python -m uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
+python scripts/database/run_migration.py
+python -m uvicorn src.api.main:app --app-dir backend --host 0.0.0.0 --port 8000 --reload
 ```
 
 Backend chạy tại:
@@ -119,8 +119,14 @@ Backend chạy tại:
 - Swagger: `http://localhost:8000/docs`
 - Chat API: `POST http://localhost:8000/api/chat`
 
-Backend dùng package `src` trong `backend/src`; khi chạy từ repo root cần giữ
-`PYTHONPATH=backend` như lệnh phía trên.
+Chạy migration một lần trước khi khởi động API. Migration `003` tạo và đồng bộ
+các sequence cấp ID trên schema mới; migration `004` chuẩn hóa event và khóa
+của bảng episode, order item, đồng thời bổ sung sequence còn thiếu cho schema
+đã tồn tại mà không đặt lại sequence hiện có. Script đọc cùng cấu hình
+`SUPABASE_DATABASE_URL` hoặc `DATABASE_URL` trong file `.env` ở repo root.
+Sao lưu database trước khi chạy migration `004`; migration runner không tự chạy
+DDL khi ứng dụng khởi động. Backend dùng package `src` trong `backend/src`;
+`--app-dir backend` thêm đường dẫn đó khi Uvicorn được chạy từ repo root.
 
 Ví dụ request:
 

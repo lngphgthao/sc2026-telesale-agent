@@ -42,3 +42,36 @@ def test_id_migration_preserves_existing_records_and_seeds_from_current_maxima()
     assert "MAX(substring(session_id" in sql
     assert "DROP TABLE" not in sql.upper()
     assert "TRUNCATE" not in sql.upper()
+
+
+def test_standardization_migration_maps_events_and_updates_references():
+    migration = (
+        Path(__file__).resolve().parents[2]
+        / "src/memory/migrations/004_standardize_internal_ids.sql"
+    )
+    sql = migration.read_text(encoding="utf-8")
+    assert "event_id_migration_map" in sql
+    assert "ORDER BY event_id::text" in sql
+    assert "ALTER COLUMN event_id TYPE TEXT" in sql
+    assert "source_event_ids_text_migration" in sql
+    assert "new_event_id" in sql
+    assert "DROP TABLE" not in sql.upper()
+    assert "TRUNCATE" not in sql.upper()
+
+
+def test_standardization_migration_replaces_redundant_keys():
+    migration = (
+        Path(__file__).resolve().parents[2]
+        / "src/memory/migrations/004_standardize_internal_ids.sql"
+    )
+    sql = migration.read_text(encoding="utf-8")
+    order_pk_drop = sql.index("ALTER TABLE public.order_items DROP CONSTRAINT")
+    order_id_drop = sql.index("ALTER TABLE public.order_items DROP COLUMN order_item_id")
+    order_pk_add = sql.index("PRIMARY KEY (order_id, line_number)")
+    episode_pk_drop = sql.index("ALTER TABLE public.episodic_memory DROP CONSTRAINT")
+    episode_id_drop = sql.index("ALTER TABLE public.episodic_memory DROP COLUMN episode_id")
+    episode_pk_add = sql.index("PRIMARY KEY (session_id)")
+    assert order_pk_drop < order_id_drop < order_pk_add
+    assert episode_pk_drop < episode_id_drop < episode_pk_add
+    assert "order_item_id_migration_map" in sql
+    assert "episode_id_migration_map" in sql

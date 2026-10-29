@@ -5,7 +5,6 @@ from __future__ import annotations
 import ast
 import json
 import logging
-import uuid
 from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -18,6 +17,7 @@ from src.memory.working.postgres_store import (
     close_postgres_memory_store,
     get_postgres_memory_store,
 )
+from src.memory.ids import new_turn_id
 
 logger = logging.getLogger(__name__)
 
@@ -132,7 +132,7 @@ def persist_turn_node(state: AgentState) -> Dict[str, Any]:
     session_id = state.get("session_id")
     if not session_id:
         raise ValueError("session_id must be allocated before graph execution.")
-    turn_id = state.get("turn_id") or str(uuid.uuid4())
+    turn_id = state.get("turn_id") or new_turn_id()
     turn_messages = _current_turn_messages(state.get("messages", []))
     results = _tool_results(turn_messages)
     tool_handoff = any(item["name"] == "handoff.transfer" for item in results)
@@ -155,7 +155,6 @@ def persist_turn_node(state: AgentState) -> Dict[str, Any]:
     }
     store = get_working_memory_store()
     turn_number = store.append_turn(
-        event_id=str(uuid.uuid4()),
         session_id=session_id,
         turn_id=turn_id,
         customer_id=state.get("customer_id"),

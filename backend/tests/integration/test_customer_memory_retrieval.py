@@ -427,9 +427,9 @@ def test_session_events_are_bounded_and_customer_scoped(tmp_path):
                         """
                     ),
                     {
-                        "event_id": f"EV-{number}",
+                        "event_id": f"EVT{number:06d}",
                         "session_id": session_id,
-                        "turn_id": f"TURN-{number}",
+                        "turn_id": f"T{number:022d}",
                         "turn_number": number,
                         "customer_id": customer_id,
                         "created_at": "2026-10-18T00:00:00",
@@ -441,7 +441,7 @@ def test_session_events_are_bounded_and_customer_scoped(tmp_path):
             "SESSION-1", customer_id="CUST-1", limit=1
         )
         assert [(row["event_id"], row["customer_id"]) for row in rows] == [
-            ("EV-3", None)
+            ("EVT000003", None)
         ]
         assert all(row["session_id"] == "SESSION-1" for row in rows)
     finally:

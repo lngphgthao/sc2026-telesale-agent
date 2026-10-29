@@ -1,11 +1,11 @@
 import json
 import logging
-import uuid
 from queue import Queue
 from threading import Thread
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+from pydantic import field_validator
 from typing import Optional, Dict, Any
 from src.api.routers.graph_runner import (
     _public_call_brief,
@@ -13,6 +13,7 @@ from src.api.routers.graph_runner import (
     invoke_customer_turn,
     response_from_graph,
 )
+from src.memory.ids import is_valid_turn_id, new_turn_id
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -26,6 +27,13 @@ class ChatRequest(BaseModel):
     session_id: Optional[str] = None
     turn_id: Optional[str] = None
     session_ended: bool = False
+
+    @field_validator("turn_id")
+    @classmethod
+    def validate_turn_id(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and not is_valid_turn_id(value):
+            raise ValueError("turn_id must be T followed by 22 URL-safe characters.")
+        return value
 
 class ChatEndSessionRequest(BaseModel):
     session_id: str
@@ -68,7 +76,7 @@ def end_chat_session(request: ChatEndSessionRequest):
 
 @router.post("/chat")
 def handle_chat(request: ChatRequest):
-    turn_id = request.turn_id or str(uuid.uuid4())
+    turn_id = request.turn_id or new_turn_id()
 
     def run_turn(on_call_brief=None, on_session_ready=None):
         state = invoke_customer_turn(

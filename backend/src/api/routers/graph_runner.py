@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import uuid
 from typing import Any, Callable, Dict, Optional
 
 from langchain_core.messages import HumanMessage, messages_from_dict
@@ -11,6 +10,7 @@ from langchain_core.messages import HumanMessage, messages_from_dict
 from src.graph.builder import graph
 from src.graph.trace import GraphTrace, new_run_id
 from src.memory.working.postgres_store import get_postgres_memory_store
+from src.memory.ids import new_turn_id
 
 logger = logging.getLogger(__name__)
 
@@ -89,6 +89,7 @@ def invoke_customer_turn(
         "other",
     }:
         normalized_channel = "other"
+    active_turn_id = turn_id or new_turn_id()
     active_session_id = session_id or memory_store.create_session(normalized_channel)
 
     try:
@@ -135,7 +136,7 @@ def invoke_customer_turn(
         "missing_identity_fields": _restored.get("missing_identity_fields", []),
         "pending_need": _restored.get("pending_need"),
         "session_id": active_session_id,
-        "turn_id": turn_id or str(uuid.uuid4()),
+        "turn_id": active_turn_id,
         "session_ended": session_ended,
     }
     if getattr(graph, "checkpointer_enabled", False):
@@ -145,9 +146,9 @@ def invoke_customer_turn(
 
     run_id = new_run_id()
     from src.graph.tool_observer import set_run_context
-    set_run_context(run_id=run_id, session_id=active_session_id, turn_id=turn_id or "")
+    set_run_context(run_id=run_id, session_id=active_session_id, turn_id=active_turn_id)
 
-    trace = GraphTrace(run_id=run_id, session_id=active_session_id, turn_id=turn_id)
+    trace = GraphTrace(run_id=run_id, session_id=active_session_id, turn_id=active_turn_id)
     trace.run_start(
         mode="api_turn",
         channel=normalized_channel,

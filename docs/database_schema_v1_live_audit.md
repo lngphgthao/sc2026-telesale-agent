@@ -1,5 +1,11 @@
 # Audit schema database live v1 — SC2026 tren Supabase
 
+> Historical snapshot from 2026-10-19, before migration
+> `004_standardize_internal_ids.sql`. UUID `event_id`, `episode_id`, and
+> `order_item_id` entries below describe the audited schema at that date; they
+> are not the post-004 schema contract. See
+> `SC2026_database_schema_simplified.md` for the current target.
+
 ## 1. Thoi diem va phuong phap kiem tra
 
 - Thoi diem: 2026-10-19 (UTC), workspace `D:\SC2026`, branch `ktruc`.

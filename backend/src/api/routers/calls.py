@@ -1,11 +1,12 @@
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from typing import Optional, Dict, Any
 from src.api.routers.graph_runner import (
     finalize_session,
     invoke_customer_turn,
     response_from_graph,
 )
+from src.memory.ids import is_valid_turn_id
 
 router = APIRouter()
 
@@ -13,12 +14,19 @@ class CallTurnRequest(BaseModel):
     call_id: str
     speaker: str
     text: str
-    turn_id: Optional[int] = None
+    turn_id: Optional[str] = None
     customer_id: Optional[str] = None
     session_id: Optional[str] = None
     channel: Optional[str] = "hotline"
     metadata: Optional[Dict[str, Any]] = None
     session_ended: bool = False
+
+    @field_validator("turn_id")
+    @classmethod
+    def validate_turn_id(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and not is_valid_turn_id(value):
+            raise ValueError("turn_id must be T followed by 22 URL-safe characters.")
+        return value
 
 class CallEndSessionRequest(BaseModel):
     call_id: str
@@ -50,7 +58,7 @@ def process_call_turn(request: CallTurnRequest):
     state = invoke_customer_turn(
         customer_id=request.customer_id,
         session_id=request.session_id or request.call_id,
-        turn_id=str(request.turn_id) if request.turn_id is not None else None,
+        turn_id=request.turn_id,
         message=request.text,
         channel=request.channel or "hotline",
         customer_info=request.metadata,

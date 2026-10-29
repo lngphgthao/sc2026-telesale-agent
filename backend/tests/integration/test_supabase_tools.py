@@ -284,7 +284,7 @@ def test_graph_runner_restores_session_messages_and_passes_context(monkeypatch):
     state = graph_runner.invoke_customer_turn(
         customer_id="customer-1",
         session_id="session-1",
-        turn_id="turn-2",
+        turn_id="T6666666666666666666666",
         message="Current question",
         channel="chat",
         customer_info={"phone": "0901234567"},

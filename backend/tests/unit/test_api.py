@@ -174,7 +174,7 @@ def test_calls_turn_invokes_graph_with_call_context(monkeypatch):
             "customer_id": "customer-1",
             "speaker": "customer",
             "text": "Tôi cần hỗ trợ",
-            "turn_id": 2,
+            "turn_id": "T0123456789abcdefghijkl",
             "channel": "hotline",
         },
     )
@@ -183,7 +183,7 @@ def test_calls_turn_invokes_graph_with_call_context(monkeypatch):
     assert response.json()["reply"] == "Em đang hỗ trợ mình ạ."
     assert captured["customer_id"] == "customer-1"
     assert captured["session_id"] == "call-1"
-    assert captured["turn_id"] == "2"
+    assert captured["turn_id"] == "T0123456789abcdefghijkl"
     assert captured["channel"] == "hotline"
 
 

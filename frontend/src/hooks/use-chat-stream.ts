@@ -13,10 +13,16 @@ function uid() {
 }
 
 function newTurnId() {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID();
+  if (typeof crypto === "undefined" || !crypto.getRandomValues) {
+    throw new Error("Secure random turn IDs are not available in this browser.");
   }
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join("");
+  const encoded = btoa(binary)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+  return `T${encoded}`;
 }
 
 export type SessionStatus = "active" | "ending" | "ended" | "error";
@@ -35,6 +41,18 @@ export interface EndSessionResult {
 
 const SESSION_STORAGE_KEY = "sc2026-session-id";
 
+export type ChatConnection = {
+  scope?: string;
+  channel?: string;
+  metadata?: Record<string, string>;
+};
+
+export function chatSessionStorageKey(scope?: string, customerId?: string) {
+  if (scope) return `${SESSION_STORAGE_KEY}:${scope}`;
+  if (customerId) return `${SESSION_STORAGE_KEY}:${customerId}`;
+  return SESSION_STORAGE_KEY;
+}
+
 function isValidSessionId(value: string | null): value is string {
   if (!value) return false;
   const trimmed = value.trim();
@@ -42,7 +60,10 @@ function isValidSessionId(value: string | null): value is string {
   return /^[A-Za-z0-9_-]+$/.test(trimmed);
 }
 
-export function useChatStream() {
+export function useChatStream(connection?: ChatConnection) {
+  const connectionRef = useRef(connection);
+  connectionRef.current = connection;
+  const scope = connection?.scope ?? "";
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [callBrief, setCallBrief] = useState<CallBriefSummary | null>(null);
@@ -50,6 +71,7 @@ export function useChatStream() {
   // Null on first render so server and client produce identical HTML.
   // The real ID is created/restored after mount (client-only).
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [customerId, setCustomerId] = useState("");
   const [sessionInitialized, setSessionInitialized] = useState(false);
   const sessionReady = sessionId !== null;
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>("active");
@@ -58,22 +80,25 @@ export function useChatStream() {
   const abortRef = useRef<AbortController | null>(null);
   const lastTurnIdRef = useRef<string | null>(null);
 
-  // Client-only: restore the current session across refresh, otherwise
-  // create exactly one ID. Never finalize or create extra sessions here.
+  // Restore only server-issued IDs. A null ID asks the backend to allocate one.
   useEffect(() => {
+    const selectedCustomerId = new URLSearchParams(window.location.search)
+      .get("customer_id")?.trim() ?? "";
+    setCustomerId(selectedCustomerId);
+    const storageKey = chatSessionStorageKey(scope, selectedCustomerId);
     try {
-      const stored = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
+      const stored = window.sessionStorage.getItem(storageKey);
       if (isValidSessionId(stored)) {
         setSessionId(stored);
         setSessionInitialized(true);
         return;
       }
     } catch {
-      // Storage unavailable: fall through to in-memory ID.
+      // Storage unavailable: the backend can still allocate a session.
     }
-    setSessionId(null); // The backend allocates the first session ID.
+    setSessionId(null);
     setSessionInitialized(true);
-  }, []);
+  }, [scope]);
 
   const sendMessage = useCallback(async (text: string, retryTurnId?: string) => {
     const userMsg = text.trim();
@@ -110,11 +135,17 @@ export function useChatStream() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          customer_id: "",
+          customer_id: customerId,
           session_id: sessionId,
           turn_id: turnId,
           message: userMsg,
           stream: true,
+          ...(connectionRef.current?.channel
+            ? { channel: connectionRef.current.channel }
+            : {}),
+          ...(connectionRef.current?.metadata
+            ? { metadata: connectionRef.current.metadata }
+            : {}),
         }),
         signal: controller.signal,
       });
@@ -151,7 +182,10 @@ export function useChatStream() {
         if (typeof payload.session_id === "string" && payload.session_id) {
           setSessionId(payload.session_id);
           try {
-            window.sessionStorage.setItem(SESSION_STORAGE_KEY, payload.session_id);
+            window.sessionStorage.setItem(
+              chatSessionStorageKey(connectionRef.current?.scope, customerId),
+              payload.session_id,
+            );
           } catch {
             // Keep the session in memory if browser storage is unavailable.
           }
@@ -256,7 +290,7 @@ export function useChatStream() {
     } finally {
       setLoading(false);
     }
-  }, [sessionId, sessionStatus]);
+  }, [sessionId, sessionStatus, customerId]);
 
   const endSession = useCallback(async () => {
     if (!sessionId || sessionStatus === "ending" || sessionStatus === "ended") return null;
@@ -268,7 +302,13 @@ export function useChatStream() {
       const res = await fetch("/api/chat/end-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: sessionId, customer_id: "anonymous" }),
+        body: JSON.stringify({
+          session_id: sessionId,
+          customer_id: customerId || "anonymous",
+          ...(connectionRef.current?.metadata
+            ? { metadata: connectionRef.current.metadata }
+            : {}),
+        }),
         signal: controller.signal,
       });
 
@@ -292,7 +332,7 @@ export function useChatStream() {
       }
       const payload = (await res.json()) as EndSessionResult;
       // Only report success after backend confirms persistence.
-      if (!payload.finalized) {
+      if (!payload.finalized && !payload.empty_session) {
         throw new Error("Backend chưa xác nhận lưu phiên.");
       }
       setEndResult(payload);
@@ -306,7 +346,7 @@ export function useChatStream() {
     } finally {
       window.clearTimeout(timeout);
     }
-  }, [sessionId, sessionStatus]);
+  }, [sessionId, sessionStatus, customerId]);
 
   const startNewSession = useCallback(() => {
     abortRef.current?.abort();
@@ -317,15 +357,17 @@ export function useChatStream() {
     setEndError("");
     setCallBrief(null);
     setSessionId(null);
-    setSessionInitialized(true);
     try {
-      window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      window.sessionStorage.removeItem(
+        chatSessionStorageKey(connectionRef.current?.scope, customerId),
+      );
     } catch {
-      // Ignore storage errors; session still works in memory.
+      // Ignore storage errors; the backend allocates the next session.
     }
+    setSessionInitialized(true);
     setSessionStatus("active");
     setLoading(false);
-  }, []);
+  }, [customerId]);
 
   const clearChat = useCallback(() => {
     abortRef.current?.abort();

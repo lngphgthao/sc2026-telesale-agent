@@ -2,8 +2,18 @@
 
 from __future__ import annotations
 
+import base64
+import re
+import secrets
+from threading import Lock
+from weakref import WeakKeyDictionary
+
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
+
+_TURN_ID_RE = re.compile(r"^T[A-Za-z0-9_-]{22}$")
+_SQLITE_ID_LOCK = Lock()
+_SQLITE_NEXT_EVENT_ID: WeakKeyDictionary[Engine, int] = WeakKeyDictionary()
 
 
 def _next_number(engine: Engine, sequence: str, connection=None) -> int:
@@ -32,6 +42,46 @@ def next_order_id(engine: Engine, connection=None) -> str:
 
 def next_session_id(engine: Engine) -> str:
     return f"S{_next_number(engine, 'session_id_seq'):06d}"
+
+
+def format_event_id(number: int) -> str:
+    if number < 1:
+        raise ValueError("event ID sequence values must be positive")
+    return f"EVT{number:06d}"
+
+
+def next_event_id(engine: Engine, connection=None) -> str:
+    """Allocate an event ID atomically; SQLite support is for test adapters."""
+    if engine.dialect.name == "sqlite":
+        if connection is None:
+            with engine.begin() as sqlite_connection:
+                return next_event_id(engine, sqlite_connection)
+        with _SQLITE_ID_LOCK:
+            number = _SQLITE_NEXT_EVENT_ID.get(engine)
+            if number is None:
+                maximum = connection.execute(
+                    text(
+                        "SELECT MAX(CAST(substr(event_id, 4) AS INTEGER)) "
+                        "FROM working_events WHERE event_id GLOB 'EVT[0-9]*'"
+                    )
+                ).scalar_one_or_none()
+                number = int(maximum or 0) + 1
+            _SQLITE_NEXT_EVENT_ID[engine] = number + 1
+            return format_event_id(number)
+    return format_event_id(_next_number(engine, "event_id_seq", connection))
+
+
+def new_turn_id() -> str:
+    """Create T + 22 unpadded Base64URL chars from 16 secure random bytes."""
+    encoded = base64.urlsafe_b64encode(secrets.token_bytes(16)).decode("ascii")
+    turn_id = "T" + encoded.rstrip("=")
+    if not _TURN_ID_RE.fullmatch(turn_id):
+        raise RuntimeError("Secure turn ID generation produced an invalid value.")
+    return turn_id
+
+
+def is_valid_turn_id(value: str) -> bool:
+    return bool(_TURN_ID_RE.fullmatch(value))
 
 
 def sync_id_sequences(connection) -> None:
