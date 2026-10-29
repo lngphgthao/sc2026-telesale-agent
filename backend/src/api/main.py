@@ -12,6 +12,7 @@ from src.api.routers import health, chat, calls, reference_data
 from src.graph.builder import close_graph_checkpointer, initialize_graph_checkpointer
 from src.memory.semantic_rag.orchestrator import clear_components, warmup_reranker
 from src.graph.nodes.persistence_nodes import close_working_memory_store
+from src.mcp_servers import mount_mcp
 
 load_dotenv()
 
@@ -71,6 +72,7 @@ app.include_router(health.router, tags=["Health"])
 app.include_router(chat.router, prefix="/api", tags=["Chat"])
 app.include_router(calls.router, prefix="/api", tags=["Calls"])
 app.include_router(reference_data.router, prefix="/api", tags=["Reference data"])
+mount_mcp(app)
 
 if __name__ == "__main__":
     uvicorn.run(

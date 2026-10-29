@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 import os
+import re
 from threading import RLock
 from typing import Any, Dict, List, Optional
 
@@ -18,7 +19,13 @@ from sqlalchemy.engine import Engine, make_url
 
 
 import uuid
-from src.memory.ids import is_valid_turn_id, next_event_id, next_session_id
+from src.memory.ids import (
+    format_turn_id,
+    is_canonical_turn_id,
+    new_turn_id,
+    next_event_id,
+    next_session_id,
+)
 
 
 def _json_default(obj: Any) -> Any:
@@ -137,6 +144,86 @@ class PostgresMemoryStore:
         )
         self.metadata = MetaData()
 
+    def allocate_turn_id(
+        self,
+        session_id: str,
+        retry_key: Optional[str] = None,
+    ) -> str:
+        """Reserve the next S######-T### ID, or reuse one for the same retry key.
+
+        Sessions that are not yet S###### keep a legacy turn ID so older stores
+        can still append the event.
+        """
+        if not re.fullmatch(r"S\d{6}", session_id or ""):
+            return new_turn_id()
+        turn_columns = self._optional_columns("turns")
+        with self.engine.begin() as connection:
+            if self.engine.dialect.name == "postgresql":
+                connection.execute(
+                    text(
+                        "SELECT pg_advisory_xact_lock(hashtextextended(:session_id, 0))"
+                    ),
+                    {"session_id": session_id},
+                )
+            if retry_key and "client_retry_key" in turn_columns:
+                existing = connection.execute(
+                    text(
+                        """
+                        SELECT turn_id FROM turns
+                        WHERE session_id = :session_id
+                          AND client_retry_key = :retry_key
+                        """
+                    ),
+                    {"session_id": session_id, "retry_key": retry_key},
+                ).mappings().first()
+                if existing:
+                    return str(existing["turn_id"])
+            source = "turns" if "turn_number" in turn_columns else "working_events"
+            latest = connection.execute(
+                text(
+                    f"SELECT MAX(turn_number) AS turn_number FROM {source} "
+                    "WHERE session_id = :session_id"
+                ),
+                {"session_id": session_id},
+            ).mappings().one()
+            turn_number = int(latest["turn_number"] or 0) + 1
+            turn_id = format_turn_id(session_id, turn_number)
+            if "turn_id" in turn_columns:
+                insert_columns = ["turn_id", "session_id", "turn_number"]
+                params = {
+                    "turn_id": turn_id,
+                    "session_id": session_id,
+                    "turn_number": turn_number,
+                    "retry_key": retry_key,
+                    "trace_json": "{}",
+                }
+                if "client_retry_key" in turn_columns:
+                    insert_columns.append("client_retry_key")
+                if "trace_json" in turn_columns:
+                    insert_columns.append("trace_json")
+                value_sql = []
+                for name in insert_columns:
+                    if name == "trace_json" and self.engine.dialect.name == "postgresql":
+                        value_sql.append("CAST(:trace_json AS jsonb)")
+                    elif name == "client_retry_key":
+                        value_sql.append(":retry_key")
+                    else:
+                        value_sql.append(f":{name}")
+                connection.execute(
+                    text(
+                        f"INSERT INTO turns ({', '.join(insert_columns)}) "
+                        f"VALUES ({', '.join(value_sql)})"
+                    ),
+                    params,
+                )
+            return turn_id
+
+    def _optional_columns(self, table: str) -> set[str]:
+        try:
+            return _table_columns(self.engine, table)
+        except Exception:
+            return set()
+
     def append_turn(
         self,
         *,
@@ -148,8 +235,15 @@ class PostgresMemoryStore:
         channel: str = "web_chat",
     ) -> int:
         """Append or idempotently update an event and return its turn number."""
-        if not is_valid_turn_id(turn_id):
-            raise ValueError("turn_id must be T followed by 22 URL-safe characters.")
+        if is_canonical_turn_id(turn_id) and "trace_json" in self._optional_columns("turns"):
+            return self._append_canonical_turn(
+                session_id=session_id,
+                turn_id=turn_id,
+                customer_id=customer_id,
+                created_at=created_at,
+                payload=payload,
+                channel=channel,
+            )
         self.ensure_session(
             session_id=session_id,
             customer_id=customer_id,
@@ -241,6 +335,137 @@ class PostgresMemoryStore:
                 },
             )
             return turn_number
+
+    def _append_canonical_turn(
+        self,
+        *,
+        session_id: str,
+        turn_id: str,
+        customer_id: Optional[str],
+        created_at: str,
+        payload: Dict[str, Any],
+        channel: str,
+    ) -> int:
+        """Write the turn into public.turns. The ID already encodes the number."""
+        self.ensure_session(
+            session_id=session_id,
+            customer_id=customer_id,
+            channel=channel,
+        )
+        turn_number = int(turn_id.rsplit("-T", 1)[1])
+        messages = payload.get("messages") if isinstance(payload, dict) else None
+        input_text = ""
+        if isinstance(messages, list):
+            for message in messages:
+                if isinstance(message, dict) and message.get("type") == "human":
+                    input_text = str(message.get("content") or "")
+                    break
+        turn_columns = self._optional_columns("turns")
+        trace_sql = (
+            "CAST(:trace_json AS jsonb)"
+            if self.engine.dialect.name == "postgresql"
+            else ":trace_json"
+        )
+        assignments = [
+            "input_masked = excluded.input_masked",
+            f"trace_json = excluded.trace_json",
+        ]
+        insert_columns = [
+            "turn_id",
+            "session_id",
+            "turn_number",
+            "input_masked",
+            "trace_json",
+            "created_at",
+        ]
+        values = [
+            ":turn_id",
+            ":session_id",
+            ":turn_number",
+            ":input_masked",
+            trace_sql,
+            ":created_at",
+        ]
+        if "customer_id" in turn_columns:
+            insert_columns.insert(3, "customer_id")
+            values.insert(3, ":customer_id")
+            assignments.insert(
+                0,
+                "customer_id = COALESCE(excluded.customer_id, turns.customer_id)",
+            )
+        with self.engine.begin() as connection:
+            connection.execute(
+                text(
+                    f"INSERT INTO turns ({', '.join(insert_columns)}) "
+                    f"VALUES ({', '.join(values)}) "
+                    f"ON CONFLICT(turn_id) DO UPDATE SET {', '.join(assignments)}"
+                ),
+                {
+                    "turn_id": turn_id,
+                    "session_id": session_id,
+                    "turn_number": turn_number,
+                    "customer_id": customer_id,
+                    "input_masked": input_text,
+                    "trace_json": _dumps_json(payload),
+                    "created_at": created_at,
+                },
+            )
+        return turn_number
+
+    def record_tool_call(
+        self,
+        *,
+        turn_id: str,
+        tool_name: str,
+        arguments: Dict[str, Any],
+        result: Any,
+        status: str,
+        duration_ms: int,
+    ) -> None:
+        """Persist one finished tool call when the turn ID is canonical."""
+        if not is_canonical_turn_id(turn_id):
+            return
+        if "tool_name" not in self._optional_columns("tool_calls"):
+            return
+        stored_status = {
+            "running": "running",
+            "success": "success",
+            "success_empty": "success",
+            "partial": "success",
+            "error": "error",
+            "timeout": "timeout",
+        }.get(status, "error")
+        from src.memory.ids import next_tool_call_id
+
+        argument_sql = (
+            "CAST(:arguments AS jsonb)"
+            if self.engine.dialect.name == "postgresql"
+            else ":arguments"
+        )
+        result_sql = (
+            "CAST(:result AS jsonb)"
+            if self.engine.dialect.name == "postgresql"
+            else ":result"
+        )
+        with self.engine.begin() as connection:
+            connection.execute(
+                text(
+                    "INSERT INTO tool_calls ("
+                    "tool_call_id, turn_id, tool_name, arguments_masked, "
+                    f"result_masked, status, duration_ms) VALUES ("
+                    f":tool_call_id, :turn_id, :tool_name, {argument_sql}, "
+                    f"{result_sql}, :status, :duration_ms)"
+                ),
+                {
+                    "tool_call_id": next_tool_call_id(self.engine, connection),
+                    "turn_id": turn_id,
+                    "tool_name": tool_name,
+                    "arguments": _dumps_json(arguments),
+                    "result": _dumps_json(result),
+                    "status": stored_status,
+                    "duration_ms": duration_ms,
+                },
+            )
 
     def ensure_session(
         self,
@@ -351,6 +576,18 @@ class PostgresMemoryStore:
             params["customer_id"] = customer_id
         elif unassigned_only:
             customer_filter = " AND customer_id IS NULL"
+        if "trace_json" in self._optional_columns("turns"):
+            with self.engine.connect() as connection:
+                has_turns = connection.execute(
+                    text(
+                        "SELECT 1 FROM turns WHERE session_id = :session_id LIMIT 1"
+                    ),
+                    {"session_id": session_id},
+                ).first()
+            if has_turns:
+                return self._events_from_turns(
+                    session_id, params, customer_filter
+                )
         with self.engine.connect() as connection:
             rows = connection.execute(
                 text(f"""
@@ -377,6 +614,44 @@ class PostgresMemoryStore:
                 "customer_id": row["customer_id"],
                 "created_at": row["created_at"],
                 "payload": _decode_json(row["payload_json"]) or {},
+            }
+            for row in rows
+        ]
+
+    def _events_from_turns(
+        self,
+        session_id: str,
+        params: Dict[str, Any],
+        customer_filter: str,
+    ) -> List[Dict[str, Any]]:
+        has_customer = "customer_id" in self._optional_columns("turns")
+        if not has_customer:
+            customer_filter = ""
+        customer_sql = "customer_id" if has_customer else "NULL AS customer_id"
+        with self.engine.connect() as connection:
+            rows = connection.execute(
+                text(
+                    f"""
+                    SELECT turn_id, session_id, turn_number, {customer_sql},
+                           created_at, trace_json
+                    FROM turns
+                    WHERE session_id = :session_id{customer_filter}
+                    ORDER BY turn_number DESC
+                    LIMIT :limit
+                    """
+                ),
+                params,
+            ).mappings().all()
+        rows = list(reversed(rows))
+        return [
+            {
+                "event_id": row["turn_id"],
+                "session_id": row["session_id"],
+                "turn_id": row["turn_id"],
+                "turn_number": row["turn_number"],
+                "customer_id": row["customer_id"],
+                "created_at": row["created_at"],
+                "payload": _decode_json(row["trace_json"]) or {},
             }
             for row in rows
         ]

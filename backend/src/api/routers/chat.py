@@ -13,7 +13,7 @@ from src.api.routers.graph_runner import (
     invoke_customer_turn,
     response_from_graph,
 )
-from src.memory.ids import is_valid_turn_id, new_turn_id
+from src.memory.ids import is_valid_retry_key, is_valid_turn_id
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -26,13 +26,21 @@ class ChatRequest(BaseModel):
     stream: bool = False
     session_id: Optional[str] = None
     turn_id: Optional[str] = None
+    retry_key: Optional[str] = None
     session_ended: bool = False
 
     @field_validator("turn_id")
     @classmethod
     def validate_turn_id(cls, value: Optional[str]) -> Optional[str]:
         if value is not None and not is_valid_turn_id(value):
-            raise ValueError("turn_id must be T followed by 22 URL-safe characters.")
+            raise ValueError("turn_id must be S######-T### or a legacy T + 22 URL-safe characters.")
+        return value
+
+    @field_validator("retry_key")
+    @classmethod
+    def validate_retry_key(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and not is_valid_retry_key(value):
+            raise ValueError("retry_key must be R followed by 22 URL-safe characters.")
         return value
 
 class ChatEndSessionRequest(BaseModel):
@@ -76,13 +84,12 @@ def end_chat_session(request: ChatEndSessionRequest):
 
 @router.post("/chat")
 def handle_chat(request: ChatRequest):
-    turn_id = request.turn_id or new_turn_id()
-
     def run_turn(on_call_brief=None, on_session_ready=None):
         state = invoke_customer_turn(
             customer_id=request.customer_id,
             session_id=request.session_id,
-            turn_id=turn_id,
+            turn_id=request.turn_id,
+            retry_key=request.retry_key,
             message=request.message,
             channel=request.channel or "web_chat",
             customer_info=request.metadata,

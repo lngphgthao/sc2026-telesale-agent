@@ -1256,7 +1256,11 @@ def build_call_brief_node(state: AgentState) -> Dict[str, Any]:
                 date=str(session["date"]),
                 channel=str(session.get("channel") or "other"),
                 summary=str(session.get("summary") or ""),
-                outcome=str(session.get("outcome") or "khac"),
+                outcome=(
+                    str(session.get("outcome") or "khac")
+                    if str(session.get("outcome") or "khac") in set(CallBriefOutcome.__args__)
+                    else "khac"
+                ),
             )
             for session in episode_sessions
         ],

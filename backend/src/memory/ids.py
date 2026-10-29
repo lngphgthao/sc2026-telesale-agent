@@ -12,6 +12,10 @@ from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
 _TURN_ID_RE = re.compile(r"^T[A-Za-z0-9_-]{22}$")
+_SESSION_ID_RE = re.compile(r"^S\d{6}$")
+_CANONICAL_TURN_RE = re.compile(r"^S\d{6}-T\d{3}$")
+_RETRY_KEY_RE = re.compile(r"^R[A-Za-z0-9_-]{22}$")
+_ORDER_ID_RE = re.compile(r"^OD[1-9]\d{5}$")
 _SQLITE_ID_LOCK = Lock()
 _SQLITE_NEXT_EVENT_ID: WeakKeyDictionary[Engine, int] = WeakKeyDictionary()
 
@@ -38,6 +42,57 @@ def next_customer_id(engine: Engine, connection=None) -> str:
 
 def next_order_id(engine: Engine, connection=None) -> str:
     return f"OD{_next_number(engine, 'order_id_seq', connection):06d}"
+
+
+def new_order_id() -> str:
+    """Random anti-enumeration order ID. Retry when the caller hits a collision."""
+    return f"OD{secrets.randbelow(900_000) + 100_000}"
+
+
+def is_valid_order_id(value: str) -> bool:
+    return bool(_ORDER_ID_RE.fullmatch(value or ""))
+
+
+def format_turn_id(session_id: str, turn_number: int) -> str:
+    """Deterministic turn ID from the session and the turn number."""
+    if not _SESSION_ID_RE.fullmatch(session_id or ""):
+        raise ValueError("session_id must match S followed by 6 digits.")
+    if turn_number < 1 or turn_number > 999:
+        raise ValueError("turn_number must be from 1 to 999.")
+    return f"{session_id}-T{turn_number:03d}"
+
+
+def new_retry_key() -> str:
+    """Client retry key. This is not a turn ID."""
+    encoded = base64.urlsafe_b64encode(secrets.token_bytes(16)).decode("ascii")
+    retry_key = "R" + encoded.rstrip("=")
+    if not _RETRY_KEY_RE.fullmatch(retry_key):
+        raise RuntimeError("Secure retry key generation produced an invalid value.")
+    return retry_key
+
+
+def _labeled_id(engine: Engine, sequence: str, prefix: str, width: int, connection=None) -> str:
+    return f"{prefix}{_next_number(engine, sequence, connection):0{width}d}"
+
+
+def next_callback_id(engine: Engine, connection=None) -> str:
+    return _labeled_id(engine, "callback_id_seq", "CB", 6, connection)
+
+
+def next_ticket_id(engine: Engine, connection=None) -> str:
+    return _labeled_id(engine, "handoff_ticket_seq", "HT", 6, connection)
+
+
+def next_request_id(engine: Engine, connection=None) -> str:
+    return _labeled_id(engine, "order_request_seq", "RQ", 6, connection)
+
+
+def next_tool_call_id(engine: Engine, connection=None) -> str:
+    return _labeled_id(engine, "tool_call_id_seq", "TC", 8, connection)
+
+
+def next_episode_id(engine: Engine, connection=None) -> str:
+    return _labeled_id(engine, "episode_id_seq", "EP", 6, connection)
 
 
 def next_session_id(engine: Engine) -> str:
@@ -80,8 +135,17 @@ def new_turn_id() -> str:
     return turn_id
 
 
+def is_canonical_turn_id(value: str) -> bool:
+    return bool(_CANONICAL_TURN_RE.fullmatch(value or ""))
+
+
 def is_valid_turn_id(value: str) -> bool:
-    return bool(_TURN_ID_RE.fullmatch(value))
+    """Accept the current S######-T### ID and legacy T+Base64 rows."""
+    return bool(_CANONICAL_TURN_RE.fullmatch(value or "") or _TURN_ID_RE.fullmatch(value or ""))
+
+
+def is_valid_retry_key(value: str) -> bool:
+    return bool(_RETRY_KEY_RE.fullmatch(value or ""))
 
 
 def sync_id_sequences(connection) -> None:

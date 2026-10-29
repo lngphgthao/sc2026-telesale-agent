@@ -12,9 +12,9 @@ function uid() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function newTurnId() {
+function newRetryKey() {
   if (typeof crypto === "undefined" || !crypto.getRandomValues) {
-    throw new Error("Secure random turn IDs are not available in this browser.");
+    throw new Error("Secure random retry keys are not available in this browser.");
   }
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join("");
@@ -22,7 +22,7 @@ function newTurnId() {
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/g, "");
-  return `T${encoded}`;
+  return `R${encoded}`;
 }
 
 export type SessionStatus = "active" | "ending" | "ended" | "error";
@@ -106,8 +106,8 @@ export function useChatStream(connection?: ChatConnection) {
     if (sessionStatus === "ending" || sessionStatus === "ended") return;
 
     setLastUserMessage(userMsg);
-    const turnId = retryTurnId || newTurnId();
-    lastTurnIdRef.current = turnId;
+    const retryKey = retryTurnId || newRetryKey();
+    lastTurnIdRef.current = retryKey;
     setCallBrief({
       status: "loading",
       has_history: false,
@@ -137,7 +137,7 @@ export function useChatStream(connection?: ChatConnection) {
         body: JSON.stringify({
           customer_id: customerId,
           session_id: sessionId,
-          turn_id: turnId,
+          retry_key: retryKey,
           message: userMsg,
           stream: true,
           ...(connectionRef.current?.channel

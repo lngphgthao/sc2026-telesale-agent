@@ -10,7 +10,7 @@ from langchain_core.messages import HumanMessage, messages_from_dict
 from src.graph.builder import graph
 from src.graph.trace import GraphTrace, new_run_id
 from src.memory.working.postgres_store import get_postgres_memory_store
-from src.memory.ids import new_turn_id
+from src.memory.ids import is_valid_turn_id
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +64,7 @@ def invoke_customer_turn(
     session_id: Optional[str],
     turn_id: Optional[str],
     message: str,
+    retry_key: Optional[str] = None,
     channel: str,
     customer_info: Optional[Dict[str, Any]] = None,
     session_ended: bool = False,
@@ -89,7 +90,6 @@ def invoke_customer_turn(
         "other",
     }:
         normalized_channel = "other"
-    active_turn_id = turn_id or new_turn_id()
     active_session_id = session_id or memory_store.create_session(normalized_channel)
 
     try:
@@ -108,6 +108,11 @@ def invoke_customer_turn(
         ) from error
     if on_session_ready:
         on_session_ready(active_session_id)
+    active_turn_id = (
+        turn_id
+        if turn_id and is_valid_turn_id(turn_id)
+        else memory_store.allocate_turn_id(active_session_id, retry_key)
+    )
 
     events = memory_store.get_session_events(
         active_session_id,

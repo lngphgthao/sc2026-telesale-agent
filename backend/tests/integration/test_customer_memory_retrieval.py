@@ -328,14 +328,13 @@ def test_newly_resolved_session_loads_memory_before_planning(tmp_path, monkeypat
                 text(
                     """
                     SELECT customer_id, call_brief_json, call_brief_revision
-                    FROM conversation_sessions WHERE session_id = 'NEW-SESSION'
+                    FROM conversation_sessions WHERE session_id = 'SESSION-NEW'
                     """
                 )
             ).mappings().one()
         assert session["customer_id"] == "CUST-1"
-        assert json.loads(session["call_brief_json"])["recent_sessions"][0][
-            "session_id"
-        ] == "OLD-1"
+        stored_brief = json.loads(session["call_brief_json"])
+        assert stored_brief["last_session"]["session_id"] == "OLD-1"
         assert session["call_brief_revision"] == 1
     finally:
         store.close()

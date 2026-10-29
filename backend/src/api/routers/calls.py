@@ -25,7 +25,9 @@ class CallTurnRequest(BaseModel):
     @classmethod
     def validate_turn_id(cls, value: Optional[str]) -> Optional[str]:
         if value is not None and not is_valid_turn_id(value):
-            raise ValueError("turn_id must be T followed by 22 URL-safe characters.")
+            raise ValueError(
+                "turn_id must be S######-T### or a legacy T + 22 URL-safe characters."
+            )
         return value
 
 class CallEndSessionRequest(BaseModel):

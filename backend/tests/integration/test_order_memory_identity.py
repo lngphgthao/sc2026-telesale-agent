@@ -109,7 +109,7 @@ def test_order_delivery_never_in_past_and_skips_sunday_and_holiday(monkeypatch):
         connection.execute(text("CREATE TABLE public.orders (order_id TEXT PRIMARY KEY, customer_id TEXT, order_date DATE, status TEXT, total_amount_vnd INTEGER, currency TEXT, source_system TEXT)"))
         connection.execute(text("CREATE TABLE public.order_items (order_id TEXT, line_number INTEGER, sku TEXT, product_name_snapshot TEXT, quantity INTEGER, unit_price_vnd INTEGER, line_total_vnd INTEGER, UNIQUE(order_id, line_number))"))
     monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
-    monkeypatch.setattr(tool_repository, "next_order_id", lambda *_args: "OD301178")
+    monkeypatch.setattr(tool_repository, "new_order_id", lambda: "OD301178")
     result = order_create.invoke(
         {
             "customer_phone": "0912345678",

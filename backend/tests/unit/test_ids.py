@@ -75,6 +75,14 @@ def test_sqlite_adapter_allocates_after_existing_event_ids(tmp_path):
         engine.dispose()
 
 
+def test_turn_ids_are_derived_from_session_and_turn_number():
+    assert ids.format_turn_id("S000001", 1) == "S000001-T001"
+    assert ids.format_turn_id("S000001", 12) == "S000001-T012"
+    assert ids.is_canonical_turn_id("S000004-T003")
+    assert ids.is_valid_turn_id("T0123456789abcdefghijkl")
+    assert ids.is_valid_order_id(ids.new_order_id())
+
+
 def test_turn_ids_follow_secure_base64url_shape():
     turn_ids = {ids.new_turn_id() for _ in range(100)}
     assert len(turn_ids) == 100

@@ -27,9 +27,9 @@ from src.graph.nodes.safety_nodes import (
     route_after_retry,
 )
 from src.graph.state import AgentState
-from src.tools.tool_repository import M1_TOOLS
+from src.mcp_servers import graph_tools
 
-tool_node = ToolNode(M1_TOOLS, handle_tool_errors=True)
+tool_node = ToolNode(graph_tools(), handle_tool_errors=True)
 
 
 def route_after_guardrail(

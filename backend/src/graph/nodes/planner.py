@@ -14,7 +14,7 @@ from langchain_core.messages import (
 
 from src.config import groq_llm, llm, with_groq_fallback
 from src.graph.state import AgentState
-from src.tools.tool_repository import M1_TOOLS
+from src.mcp_servers import graph_tools
 
 # Import identity constant for the hard guard in plan_step_node.
 from src.graph.nodes.input_nodes import MAX_IDENTITY_ATTEMPTS
@@ -28,8 +28,8 @@ MAX_TOOL_TRACE_RAW_CHARS = 1200
 MAX_TOOL_MESSAGES_IN_TRACE = 6
 
 
-_primary_bound = llm.bind_tools(M1_TOOLS) if llm is not None else None
-_groq_bound = groq_llm.bind_tools(M1_TOOLS) if groq_llm is not None else None
+_primary_bound = llm.bind_tools(graph_tools()) if llm is not None else None
+_groq_bound = groq_llm.bind_tools(graph_tools()) if groq_llm is not None else None
 
 planner_llm = with_groq_fallback(_primary_bound, _groq_bound)
 

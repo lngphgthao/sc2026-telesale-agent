@@ -283,6 +283,31 @@ def _log_tool_end(
 # Decorator / wrapper
 # ---------------------------------------------------------------------------
 
+def _persist_tool_call(
+    tool_name: str,
+    arguments: Dict[str, Any],
+    result: Any,
+    status: str,
+    duration_ms: int,
+) -> None:
+    turn_id = _active_ctx.turn_id or ""
+    if not re.fullmatch(r"S\d{6}-T\d{3}", turn_id):
+        return
+    try:
+        from src.memory.working.postgres_store import get_postgres_memory_store
+
+        get_postgres_memory_store().record_tool_call(
+            turn_id=turn_id,
+            tool_name=tool_name,
+            arguments=arguments,
+            result=result,
+            status=status,
+            duration_ms=duration_ms,
+        )
+    except Exception:
+        logger.debug("Tool call %s was not written to tool_calls.", tool_name, exc_info=True)
+
+
 def observe_tool(tool_fn: Any) -> Any:
     """Wrap a LangChain @tool so every invocation emits structured logs.
 
@@ -321,9 +346,23 @@ def observe_tool(tool_fn: Any) -> Any:
                 duration_ms = int((time.perf_counter() - t0) * 1000)
                 if exc is not None:
                     _log_tool_end(tool_name, call_id, _STATUS_ERROR, "", 0, duration_ms, exc)
+                    _persist_tool_call(
+                        tool_name,
+                        log_args if isinstance(input_args, dict) else {},
+                        None,
+                        _STATUS_ERROR,
+                        duration_ms,
+                    )
                 else:
                     status, summary, count = _classify_result(tool_name, result)
                     _log_tool_end(tool_name, call_id, status, summary, count, duration_ms)
+                    _persist_tool_call(
+                        tool_name,
+                        log_args if isinstance(input_args, dict) else {},
+                        result,
+                        status,
+                        duration_ms,
+                    )
 
         try:
             tool_fn.invoke = _patched_invoke  # type: ignore[attr-defined]
