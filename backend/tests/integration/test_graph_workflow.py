@@ -27,87 +27,12 @@ from src.graph.nodes.safety_nodes import (
     route_after_retry,
 )
 from src.graph.state import AgentState
-from src.memory.working.postgres_store import PostgresMemoryStore
+from tests.target_schema import new_sqlite_store
 from src.tools.tool_repository import crm_get_customer, memory_write
 
 
 def _new_sqlite_memory_store(database_url):
-    bootstrap = create_engine(database_url)
-    with bootstrap.begin() as connection:
-        connection.execute(
-            text(
-                """
-                CREATE TABLE IF NOT EXISTS conversation_sessions (
-                    session_id TEXT PRIMARY KEY,
-                    customer_id TEXT,
-                    channel TEXT NOT NULL DEFAULT 'web_chat',
-                    status TEXT NOT NULL DEFAULT 'active',
-                    started_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                    last_activity_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                    ended_at TEXT,
-                    finalized_at TEXT,
-                    outcome TEXT,
-                    handoff_reason TEXT,
-                    updated_at TEXT
-                )
-                """
-            )
-        )
-        connection.execute(
-            text(
-                """
-                CREATE TABLE IF NOT EXISTS episodic_memory (
-                    session_id TEXT PRIMARY KEY,
-                    customer_id TEXT,
-                    ended_at TEXT,
-                    summary TEXT NOT NULL,
-                    current_need TEXT,
-                    outcome TEXT,
-                    handoff_reason TEXT,
-                    products_advised TEXT,
-                    orders_summary TEXT,
-                    open_questions TEXT,
-                    open_blockers TEXT,
-                    next_actions TEXT,
-                    turn_count INTEGER,
-                    started_at TEXT,
-                    payload_json TEXT,
-                    updated_at TEXT
-                )
-                """
-            )
-        )
-        connection.execute(
-            text(
-                """
-                CREATE TABLE IF NOT EXISTS working_events (
-                    event_id TEXT PRIMARY KEY,
-                    session_id TEXT NOT NULL,
-                    turn_id TEXT NOT NULL,
-                    turn_number INTEGER NOT NULL,
-                    customer_id TEXT,
-                    created_at TEXT NOT NULL,
-                    payload_json TEXT NOT NULL,
-                    UNIQUE(session_id, turn_id),
-                    UNIQUE(session_id, turn_number)
-                )
-                """
-            )
-        )
-        connection.execute(
-            text(
-                """
-                CREATE TABLE IF NOT EXISTS profile_facts (
-                    customer_id TEXT NOT NULL, profile_key TEXT NOT NULL,
-                    profile_value TEXT, source_session_id TEXT, source_event_id TEXT,
-                    source_kind TEXT DEFAULT 'customer_stated', confidence REAL,
-                    updated_at TEXT, PRIMARY KEY(customer_id, profile_key)
-                )
-                """
-            )
-        )
-    bootstrap.dispose()
-    return PostgresMemoryStore(database_url)
+    return new_sqlite_store(database_url)
 
 
 def test_agent_state_uses_messages_without_separate_tool_fields():
@@ -623,11 +548,11 @@ def test_profile_commit_survives_qdrant_failure_and_versions_history(tmp_path):
         "CUST-P2", [{"key": "size", "value": "L"}], "SESSION-B"
     )
     assert postgres.get_profile_facts("CUST-P2") == {"size": "L"}
-    try:
-        postgres.get_profile_fact_history("CUST-P2", "size")
-        raise AssertionError("Simplified schema must not expose profile history")
-    except RuntimeError as error:
-        assert "simplified schema" in str(error)
+    history = postgres.list_memory_events(customer_id="CUST-P2", layer="profile")
+    assert [(event["kind"], event["value"]) for event in history] == [
+        ("fact_superseded", "L"),
+        ("fact_set", "M"),
+    ]
 
 
 def test_memory_write_queues_profile_fact_until_session_commit():

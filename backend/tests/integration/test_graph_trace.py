@@ -129,6 +129,7 @@ def test_invoke_customer_turn_streams_trace_and_returns_final_values(monkeypatch
         lambda: SimpleNamespace(
             ensure_session=lambda **kwargs: kwargs["customer_id"],
             get_session_customer_id=lambda _sid: None,
+            get_session=lambda _sid: None,
             get_session_events=lambda _sid, **_kwargs: [],
         ),
     )
@@ -186,6 +187,7 @@ def test_invoke_customer_turn_logs_failure_before_reraise(monkeypatch):
         lambda: SimpleNamespace(
             ensure_session=lambda **kwargs: kwargs["customer_id"],
             get_session_customer_id=lambda _sid: None,
+            get_session=lambda _sid: None,
             get_session_events=lambda _sid, **_kwargs: [],
         ),
     )
@@ -220,7 +222,8 @@ def test_finalize_session_emits_finalize_trace(monkeypatch):
 
     store = SimpleNamespace(
         ensure_session=lambda **kwargs: kwargs["customer_id"],
-        get_session_customer_id=lambda _sid: None,
+        get_session=lambda _sid: {"session_id": _sid, "customer_id": None},
+        update_session_customer_id=lambda _sid, _cid: None,
         get_session_events=lambda _sid, **_kwargs: [{"customer_id": "CUST-1"}],
         get_episode=lambda _sid: {"outcome": "completed"},
     )

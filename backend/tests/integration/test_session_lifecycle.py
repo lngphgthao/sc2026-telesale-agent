@@ -3,92 +3,18 @@ from types import SimpleNamespace
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
-from sqlalchemy import create_engine, event, text
+from sqlalchemy import text
 
 from src.api.routers import graph_runner
 from src.graph.builder import build_graph
 from src.graph.nodes import persistence_nodes
-from src.memory.working.postgres_store import PostgresMemoryStore
+from tests.target_schema import new_sqlite_store
 
 
 def _create_store(tmp_path):
-    database_url = f"sqlite+pysqlite:///{tmp_path / 'session-lifecycle.sqlite3'}"
-    bootstrap = create_engine(database_url)
-    with bootstrap.begin() as connection:
-        connection.execute(
-            text(
-                """
-                CREATE TABLE conversation_sessions (
-                    session_id TEXT PRIMARY KEY,
-                    customer_id TEXT,
-                    channel TEXT NOT NULL DEFAULT 'web_chat',
-                    status TEXT NOT NULL DEFAULT 'active',
-                    started_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                    last_activity_at TEXT,
-                    ended_at TEXT,
-                    finalized_at TEXT,
-                    outcome TEXT,
-                    handoff_reason TEXT,
-                    updated_at TEXT
-                )
-                """
-            )
-        )
-        connection.execute(
-            text(
-                """
-                CREATE TABLE working_events (
-                    event_id TEXT PRIMARY KEY,
-                    session_id TEXT NOT NULL
-                        REFERENCES conversation_sessions(session_id),
-                    turn_id TEXT NOT NULL,
-                    turn_number INTEGER NOT NULL,
-                    customer_id TEXT,
-                    created_at TEXT NOT NULL,
-                    payload_json TEXT NOT NULL,
-                    UNIQUE(session_id, turn_id),
-                    UNIQUE(session_id, turn_number)
-                )
-                """
-            )
-        )
-        connection.execute(
-            text(
-                """
-                CREATE TABLE episodic_memory (
-                    session_id TEXT PRIMARY KEY,
-                    customer_id TEXT,
-                    ended_at TEXT,
-                    summary TEXT NOT NULL,
-                    current_need TEXT,
-                    outcome TEXT,
-                    handoff_reason TEXT,
-                    products_advised TEXT,
-                    orders_summary TEXT,
-                    open_questions TEXT,
-                    open_blockers TEXT,
-                    next_actions TEXT,
-                    turn_count INTEGER,
-                    started_at TEXT,
-                    payload_json TEXT,
-                    updated_at TEXT
-                )
-                """
-            )
-        )
-    bootstrap.dispose()
-
-    store = PostgresMemoryStore.__new__(PostgresMemoryStore)
-    from sqlalchemy import MetaData
-
-    store.engine = create_engine(database_url)
-    store.metadata = MetaData()
-
-    @event.listens_for(store.engine, "connect")
-    def enable_foreign_keys(connection, _record):
-        connection.execute("PRAGMA foreign_keys=ON")
-
-    return store
+    return new_sqlite_store(
+        f"sqlite+pysqlite:///{tmp_path / 'session-lifecycle.sqlite3'}"
+    )
 
 
 def _session_row(store, session_id):
@@ -118,7 +44,7 @@ def test_new_session_exists_before_working_event_insert(tmp_path):
 
         assert turn_number == 1
         assert _session_row(store, "SESSION-NEW")["customer_id"] is None
-        assert store.get_session_events("SESSION-NEW")[0]["event_id"] == "EVENT-1"
+        assert store.get_session_events("SESSION-NEW")[0]["turn_id"] == "TURN-1"
     finally:
         store.close()
 
@@ -202,14 +128,14 @@ def test_episode_and_session_finalization_commit_together_and_are_idempotent(tmp
         )
         with store.engine.connect() as connection:
             session = connection.execute(
-                text("SELECT status, ended_at, finalized_at, outcome FROM conversation_sessions WHERE session_id = 'S000004'")
+                text("SELECT status, ended_at, outcome FROM conversation_sessions WHERE session_id = 'S000004'")
             ).one()
             episode_count = connection.execute(
-                text("SELECT COUNT(*) FROM episodic_memory WHERE session_id = 'S000004'")
+                text("SELECT COUNT(*) FROM episodes WHERE session_id = 'S000004'")
             ).scalar_one()
         assert session[0] == "ended"
-        assert session[1] == session[2] == "2026-10-26T10:00:00+00:00"
-        assert session[3] == "khac"
+        assert session[1] == "2026-10-26T10:00:00+00:00"
+        assert session[2] == "khac"
         assert episode_count == 1
     finally:
         store.close()

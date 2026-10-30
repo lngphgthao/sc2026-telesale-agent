@@ -15,9 +15,12 @@ def test_health_endpoint():
 
 
 def test_chat_validates_required_fields():
-    response = TestClient(app).post("/api/chat", json={"message": "Samsung"})
+    response = TestClient(app).post("/api/chat", json={"customer_id": "C001"})
 
     assert response.status_code == 422
+    body = response.json()
+    assert body["error"]["code"] == "VALIDATION_ERROR"
+    assert body["error"]["details"]["errors"][0]["loc"] == ["body", "message"]
 
 
 def test_chat_stream_returns_server_sent_events(monkeypatch):
@@ -174,7 +177,7 @@ def test_calls_turn_invokes_graph_with_call_context(monkeypatch):
             "customer_id": "customer-1",
             "speaker": "customer",
             "text": "Tôi cần hỗ trợ",
-            "turn_id": 2,
+            "turn_id": "6f1c1b7e-0d5a-4a52-9b6f-2c1f4b0e9a11",
             "channel": "hotline",
         },
     )
@@ -183,7 +186,7 @@ def test_calls_turn_invokes_graph_with_call_context(monkeypatch):
     assert response.json()["reply"] == "Em đang hỗ trợ mình ạ."
     assert captured["customer_id"] == "customer-1"
     assert captured["session_id"] == "call-1"
-    assert captured["turn_id"] == "2"
+    assert captured["turn_id"] == "6f1c1b7e-0d5a-4a52-9b6f-2c1f4b0e9a11"
     assert captured["channel"] == "hotline"
 
 
@@ -263,3 +266,4 @@ def test_chat_end_session_missing_required_session_id():
         json={"customer_id": "cust-abc"},
     )
     assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"

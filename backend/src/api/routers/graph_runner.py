@@ -2,17 +2,129 @@
 
 from __future__ import annotations
 
+import ast
+import json
 import logging
 import uuid
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, List, Optional
 
-from langchain_core.messages import HumanMessage, messages_from_dict
+from langchain_core.messages import HumanMessage, ToolMessage, messages_from_dict
 
 from src.graph.builder import graph
 from src.graph.trace import GraphTrace, new_run_id
-from src.memory.working.postgres_store import get_postgres_memory_store
+from src.memory.working.postgres_store import (
+    SessionEndedError,
+    SessionNotFoundError,
+    SessionOwnershipError,
+    get_postgres_memory_store,
+)
 
 logger = logging.getLogger(__name__)
+
+# Node trả lời trực tiếp cho khách (không qua output_guardrail).
+_DIRECT_REPLY_NODES = {"request_identity", "handoff_to_human"}
+
+CHANNEL_ALIASES = {
+    "chat": "web_chat",
+    "call": "hotline",
+    "facebook": "chat_fanpage",
+    "zalo": "zalo_oa",
+}
+
+
+def normalize_channel(channel: Optional[str]) -> str:
+    normalized = CHANNEL_ALIASES.get(channel or "web_chat", channel or "web_chat")
+    if normalized not in {"hotline", "chat_fanpage", "zalo_oa", "web_chat", "other"}:
+        return "other"
+    return normalized
+
+
+def requested_customer(customer_id: Optional[str]) -> Optional[str]:
+    return customer_id if customer_id and customer_id != "anonymous" else None
+
+
+def check_session_open(store, session_id: Optional[str], customer_id: Optional[str]) -> Optional[Dict[str, Any]]:
+    """Từ chối lượt mới cho phiên đã kết thúc hoặc thuộc khách khác (trước khi stream)."""
+    if not session_id:
+        return None
+    session = store.get_session(session_id)
+    if session is None:
+        return None
+    if session.get("status") == "ended":
+        raise SessionEndedError("Session has already ended.")
+    owner = session.get("customer_id")
+    wanted = requested_customer(customer_id)
+    if owner and wanted and owner != wanted:
+        raise SessionOwnershipError("Session is already associated with a different customer.")
+    return session
+
+
+def _content_text(content: Any) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return " ".join(
+            str(part["text"]) for part in content if isinstance(part, dict) and "text" in part
+        )
+    return str(content or "")
+
+
+def _last_ai_text(messages: List[Any]) -> Optional[str]:
+    for message in reversed(messages or []):
+        if getattr(message, "type", None) == "ai" and not getattr(message, "tool_calls", None):
+            text = _content_text(getattr(message, "content", ""))
+            if text.strip():
+                return text
+    return None
+
+
+def _tool_message_status(message: ToolMessage) -> str:
+    if getattr(message, "status", "success") == "error":
+        return "error"
+    content = message.content
+    if isinstance(content, str):
+        try:
+            content = json.loads(content)
+        except json.JSONDecodeError:
+            try:
+                content = ast.literal_eval(content)
+            except (ValueError, SyntaxError):
+                return "success"
+    if isinstance(content, dict) and (
+        content.get("error") or content.get("status") in {"error", "system_error", "invalid_input"}
+    ):
+        return "error"
+    return "success"
+
+
+def replay_turn(stored_turn: Dict[str, Any]) -> Dict[str, Any]:
+    """Dựng lại phản hồi của lượt đã hoàn tất từ ``trace_json`` (không chạy lại graph)."""
+    trace = stored_turn.get("trace_json") or {}
+    status = trace.get("status") or {}
+    state = {
+        "messages": messages_from_dict(trace.get("messages") or []),
+        "session_id": stored_turn.get("session_id"),
+        "turn_id": trace.get("client_turn_id"),
+        "turn_number": stored_turn.get("turn_number"),
+        "is_handoff": status.get("is_handoff"),
+        "handoff_reason": status.get("handoff_reason"),
+        "input_valid": status.get("input_valid"),
+        "call_brief": trace.get("call_brief"),
+    }
+    response = response_from_graph(state)
+    response["latency"] = {
+        "ttft_ms": stored_turn.get("ttft_ms"),
+        "total_ms": stored_turn.get("total_latency_ms"),
+    }
+    return response
+
+
+def stored_human_text(stored_turn: Dict[str, Any]) -> Optional[str]:
+    messages = messages_from_dict((stored_turn.get("trace_json") or {}).get("messages") or [])
+    for message in messages:
+        if isinstance(message, HumanMessage):
+            return _content_text(message.content)
+    return None
 
 
 def _restore_identity_from_events(events) -> Dict[str, Any]:
@@ -69,26 +181,16 @@ def invoke_customer_turn(
     session_ended: bool = False,
     on_call_brief: Optional[Callable[[Dict[str, Any]], None]] = None,
     on_session_ready: Optional[Callable[[str], None]] = None,
+    on_reply_ready: Optional[Callable[[str], None]] = None,
+    on_tool_result: Optional[Callable[[Dict[str, Any]], None]] = None,
 ) -> Dict[str, Any]:
+    """Chạy một lượt. ``on_reply_ready`` nhận câu trả lời ngay khi nó đã qua
+    output_guardrail (hoặc do node hỏi danh tính/chuyển máy tạo ra), trước các
+    node ghi bộ nhớ; ``on_tool_result`` nhận ``{name, status, duration_ms}``.
+    """
     memory_store = get_postgres_memory_store()
-    requested_customer_id = (
-        customer_id if customer_id and customer_id != "anonymous" else None
-    )
-    channel_aliases = {
-        "chat": "web_chat",
-        "call": "hotline",
-        "facebook": "chat_fanpage",
-        "zalo": "zalo_oa",
-    }
-    normalized_channel = channel_aliases.get(channel, channel)
-    if normalized_channel not in {
-        "hotline",
-        "chat_fanpage",
-        "zalo_oa",
-        "web_chat",
-        "other",
-    }:
-        normalized_channel = "other"
+    requested_customer_id = requested_customer(customer_id)
+    normalized_channel = normalize_channel(channel)
     active_session_id = session_id or memory_store.create_session(normalized_channel)
 
     try:
@@ -97,6 +199,8 @@ def invoke_customer_turn(
             customer_id=requested_customer_id,
             channel=normalized_channel,
         )
+    except SessionOwnershipError:
+        raise
     except Exception as error:
         logger.exception(
             "Could not ensure conversation session %s before graph execution.",
@@ -122,11 +226,25 @@ def invoke_customer_turn(
                 history.extend(messages_from_dict(serialized_messages))
 
     _restored = _restore_identity_from_events(events)
+    # Phiên mở bằng POST /api/sessions đã có Call Brief: lấy tên/xưng hô từ đó cho
+    # lượt đầu, để graph không hỏi lại tên (ưu tiên thấp hơn dữ liệu từ các lượt).
+    session_brief_patch: Dict[str, Any] = {}
+    if not events and session_id:
+        stored_session = memory_store.get_session(active_session_id) or {}
+        stored_brief = stored_session.get("call_brief_json") or {}
+        for source, target in (
+            ("customer_phone", "phone"),
+            ("customer_name", "name"),
+            ("honorific", "honorific"),
+        ):
+            if stored_brief.get(source):
+                session_brief_patch[target] = stored_brief[source]
 
     initial_state = {
         "messages": [*history, HumanMessage(content=message)],
         "customer_id": effective_customer_id or _restored.get("customer_id"),
         "customer_info": {
+            **session_brief_patch,
             **_restored.get("customer_info_patch", {}),
             **(customer_info or {}),
             "channel": normalized_channel,
@@ -157,6 +275,7 @@ def invoke_customer_turn(
     final_state: Optional[Dict[str, Any]] = None
 
     last_emitted_brief = None
+    reply_sent = False
     try:
         for mode, payload in graph.stream(
             initial_state,
@@ -175,6 +294,30 @@ def invoke_customer_turn(
                     last_emitted_brief = current_brief
             elif mode == "debug":
                 trace.debug_event(payload)
+                if not isinstance(payload, dict) or payload.get("type") != "task_result":
+                    continue
+                task = payload.get("payload") or {}
+                result = task.get("result") if isinstance(task.get("result"), dict) else {}
+                name = task.get("name")
+                if name == "tools" and on_tool_result:
+                    for item in result.get("messages") or []:
+                        if isinstance(item, ToolMessage):
+                            on_tool_result({
+                                "name": item.name,
+                                "status": _tool_message_status(item),
+                                "duration_ms": None,
+                            })
+                if reply_sent or not on_reply_ready or task.get("error"):
+                    continue
+                reply_text = None
+                if name in _DIRECT_REPLY_NODES:
+                    reply_text = _last_ai_text(result.get("messages") or [])
+                elif name == "output_guardrail" and result.get("output_valid") is True:
+                    # Câu trả lời là message cuối do plan_step ghi ở bước ngay trước đó.
+                    reply_text = _last_ai_text(((final_state or {}).get("messages") or [])[-1:])
+                if reply_text:
+                    on_reply_ready(reply_text)
+                    reply_sent = True
     except Exception as error:
         trace.run_failed(error)
         raise
@@ -204,16 +347,17 @@ def finalize_session(
         raise ValueError("session_id is required to finalize a session.")
 
     store = get_postgres_memory_store()
-    stored_customer_id = store.get_session_customer_id(active_session_id)
-    requested_customer_id = (
-        customer_id if customer_id and customer_id != "anonymous" else None
-    )
+    session = store.get_session(active_session_id)
+    if session is None:
+        raise SessionNotFoundError("Session not found.")
+    stored_customer_id = session.get("customer_id")
+    requested_customer_id = requested_customer(customer_id)
     if (
         requested_customer_id
         and stored_customer_id
         and requested_customer_id != stored_customer_id
     ):
-        raise ValueError("The session is associated with a different customer.")
+        raise SessionOwnershipError("The session is associated with a different customer.")
     restored_customer_id = requested_customer_id or stored_customer_id
     if restored_customer_id and not stored_customer_id:
         store.update_session_customer_id(active_session_id, restored_customer_id)
@@ -378,11 +522,32 @@ def _public_call_brief(call_brief: Any) -> Optional[Dict[str, Any]]:
         or call_brief.get("current_session_history")
         or profile_sources
     )
+    # Giá đã báo trước đây cố ý không đưa ra: giá luôn phải tra lại bằng tool.
+    products_advised = [
+        {
+            "sku": str(item["sku"])[:64],
+            "promo_code": item.get("promo_code"),
+            "promo_still_active": item.get("promo_still_active"),
+        }
+        for item in (call_brief.get("products_advised") or [])[:5]
+        if isinstance(item, dict) and item.get("sku")
+    ]
+    latency_ms = call_brief.get("latency_ms")
     return {
         "status": call_brief.get("memory_status", "empty"),
         "has_history": has_history,
+        "is_returning": bool(call_brief.get("is_returning")),
+        "customer_name": call_brief.get("customer_name"),
+        "honorific": call_brief.get("honorific"),
         "current_need": str(call_brief.get("current_need") or "")[:500],
         "recent_sessions": recent_sessions[:3],
+        "products_advised": products_advised,
+        "stale_warnings": [
+            str(item)[:200]
+            for item in (call_brief.get("stale_warnings") or [])[:5]
+            if isinstance(item, str)
+        ],
+        "latency_ms": int(latency_ms) if isinstance(latency_ms, (int, float)) else None,
         "open_blockers": [
             str(item)[:200]
             for item in (call_brief.get("open_blockers") or [])[:5]

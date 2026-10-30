@@ -2,122 +2,22 @@ import json
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 from fastapi.testclient import TestClient
 
 from src.api.main import app
 from src.graph.nodes import input_nodes
 from src.graph.nodes.input_nodes import build_call_brief_node, resolve_identity_node
-from src.memory.working.postgres_store import PostgresMemoryStore
+from tests.target_schema import new_sqlite_store
 
 
 def _create_v1_store(tmp_path):
-    database_url = f"sqlite+pysqlite:///{tmp_path / 'memory-v1.sqlite3'}"
-    engine = create_engine(database_url)
-    with engine.begin() as connection:
-        connection.execute(
-            text(
-                """
-                CREATE TABLE conversation_sessions (
-                    session_id TEXT PRIMARY KEY,
-                    customer_id TEXT,
-                    call_brief_json TEXT,
-                    call_brief_revision INTEGER NOT NULL DEFAULT 0,
-                    call_brief_updated_at TEXT,
-                    updated_at TEXT
-                )
-                """
-            )
-        )
-        connection.execute(
-            text(
-                """
-                CREATE TABLE profile_facts (
-                    customer_id TEXT NOT NULL,
-                    profile_key TEXT NOT NULL,
-                    profile_value TEXT NOT NULL,
-                    source_session_id TEXT,
-                    source_kind TEXT NOT NULL DEFAULT 'customer_stated',
-                    confidence REAL,
-                    updated_at TEXT NOT NULL,
-                    PRIMARY KEY (customer_id, profile_key)
-                )
-                """
-            )
-        )
-        connection.execute(
-            text(
-                """
-                CREATE TABLE profile_fact_history (
-                    history_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    customer_id TEXT NOT NULL,
-                    profile_key TEXT NOT NULL,
-                    old_value TEXT,
-                    new_value TEXT,
-                    change_type TEXT NOT NULL,
-                    source_session_id TEXT,
-                    changed_at TEXT NOT NULL
-                )
-                """
-            )
-        )
-        connection.execute(
-            text(
-                """
-                CREATE TABLE profile_fact_candidates (
-                    candidate_id TEXT PRIMARY KEY,
-                    customer_id TEXT NOT NULL,
-                    profile_key TEXT NOT NULL,
-                    proposed_value TEXT NOT NULL,
-                    status TEXT NOT NULL
-                )
-                """
-            )
-        )
-        connection.execute(
-            text(
-                """
-                CREATE TABLE episodic_memory (
-                    session_id TEXT PRIMARY KEY,
-                    customer_id TEXT,
-                    summary TEXT NOT NULL,
-                    current_need TEXT,
-                    outcome TEXT,
-                    handoff_reason TEXT,
-                    products_advised TEXT NOT NULL DEFAULT '[]',
-                    orders_summary TEXT NOT NULL DEFAULT '[]',
-                    open_questions TEXT NOT NULL DEFAULT '[]',
-                    open_blockers TEXT NOT NULL DEFAULT '[]',
-                    next_actions TEXT NOT NULL DEFAULT '[]',
-                    turn_count INTEGER NOT NULL DEFAULT 0,
-                    ended_at TEXT NOT NULL,
-                    payload_json TEXT
-                )
-                """
-            )
-        )
-        connection.execute(
-            text(
-                """
-                CREATE TABLE working_events (
-                    event_id TEXT PRIMARY KEY,
-                    session_id TEXT NOT NULL,
-                    turn_id TEXT NOT NULL,
-                    turn_number INTEGER NOT NULL,
-                    customer_id TEXT,
-                    event_type TEXT NOT NULL DEFAULT 'turn_saved',
-                    event_index INTEGER NOT NULL DEFAULT 0,
-                    created_at TEXT NOT NULL,
-                    payload_json TEXT NOT NULL
-                )
-                """
-            )
-        )
+    store = new_sqlite_store(f"sqlite+pysqlite:///{tmp_path / 'memory-v1.sqlite3'}")
+    with store.engine.begin() as connection:
         connection.execute(
             text("INSERT INTO conversation_sessions (session_id, customer_id) VALUES ('SESSION-1', 'CUST-1')")
         )
-    engine.dispose()
-    return PostgresMemoryStore(database_url)
+    return store
 
 
 def _seed_customer_memory(store):
@@ -125,72 +25,82 @@ def _seed_customer_memory(store):
         connection.execute(
             text(
                 """
-                INSERT INTO profile_facts
-                    (customer_id, profile_key, profile_value, source_session_id, updated_at)
-                VALUES
-                    ('CUST-1', 'preferred_category', '"air purifier"', 'OLD-1', '2026-10-01'),
-                    ('CUST-1', 'room_size_m2', '{"value": 20, "unit": "m2"}', 'OLD-1', '2026-10-01'),
-                    ('CUST-2', 'preferred_category', '"laptop"', 'OLD-2', '2026-10-02')
+                INSERT INTO conversation_sessions (session_id, customer_id, channel, outcome, ended_at)
+                VALUES ('OLD-1', 'CUST-1', 'hotline', 'hen_goi_lai', '2026-10-10T00:00:00+00:00'),
+                       ('OLD-2', 'CUST-2', 'zalo_oa', 'khac', '2026-10-11T00:00:00+00:00')
                 """
             )
         )
-        connection.execute(
-            text(
-                """
-                INSERT INTO profile_fact_candidates
-                    (candidate_id, customer_id, profile_key, proposed_value, status)
-                VALUES ('CANDIDATE-1', 'CUST-1', 'budget', '"unconfirmed"', 'pending')
-                """
-            )
+    for session_id, customer_id in (("OLD-1", "CUST-1"), ("OLD-2", "CUST-2")):
+        store.append_turn(
+            session_id=session_id,
+            turn_id=f"TURN-{session_id}",
+            customer_id=customer_id,
+            created_at="2026-10-01T00:00:00+00:00",
+            payload={"messages": []},
         )
+    old1_turn = store.get_session_events("OLD-1")[0]["event_id"]
+    old2_turn = store.get_session_events("OLD-2")[0]["event_id"]
+    store.save_profile_facts(
+        "CUST-1",
+        [
+            {"key": "preferred_category", "value": "air purifier"},
+            {"key": "room_size_m2", "value": {"value": 20, "unit": "m2"}},
+        ],
+        "OLD-1",
+        "2026-10-01T00:00:00+00:00",
+        source_event_id=old1_turn,
+    )
+    store.save_profile_facts(
+        "CUST-2",
+        [{"key": "preferred_category", "value": "laptop"}],
+        "OLD-2",
+        "2026-10-02T00:00:00+00:00",
+        source_event_id=old2_turn,
+    )
+    with store.engine.begin() as connection:
         connection.execute(
             text(
                 """
-                INSERT INTO episodic_memory
-                    (session_id, customer_id, summary, current_need, outcome,
-                     products_advised, orders_summary, open_questions,
-                     open_blockers, next_actions, turn_count, ended_at, payload_json)
-                VALUES
-                    (:session_id, :customer_id, :summary, :current_need, :outcome,
-                     :products, '[]', :questions, :blockers, :next_actions,
-                     2, :ended_at, :payload)
+                INSERT INTO episodes
+                    (episode_id, session_id, customer_id, summary_masked, useful_context, generated_at)
+                VALUES (:episode_id, :session_id, :customer_id, :summary, :context, :generated_at)
                 """
             ),
-            {
-                "session_id": "OLD-1",
-                "customer_id": "CUST-1",
-                "summary": "Historical quote: 4,500,000 VND with promo OLD10.",
-                "current_need": "Máy lọc cho phòng ngủ",
-                "outcome": "pending",
-                "products": json.dumps(
-                    [
+            [
+                {
+                    "episode_id": "EP-1",
+                    "session_id": "OLD-1",
+                    "customer_id": "CUST-1",
+                    "summary": "Historical quote: 4,500,000 VND with promo OLD10.",
+                    "context": json.dumps(
                         {
-                            "sku": "SKU-AP-X",
-                            "name": "AirPure X",
-                            "price_quoted_vnd": 4_500_000,
-                            "promo_code": "OLD10",
-                            "in_stock": True,
+                            "current_need": "Máy lọc cho phòng ngủ",
+                            "products_advised": [
+                                {
+                                    "sku": "SKU-AP-X",
+                                    "name": "AirPure X",
+                                    "price_quoted_vnd": 4_500_000,
+                                    "promo_code": "OLD10",
+                                    "in_stock": True,
+                                }
+                            ],
+                            "open_questions": ["Diện tích phòng bao nhiêu?"],
+                            "open_blockers": ["Chưa rõ diện tích phòng"],
+                            "next_actions": ["Xác nhận diện tích phòng"],
                         }
-                    ]
-                ),
-                "questions": json.dumps(["Diện tích phòng bao nhiêu?"]),
-                "blockers": json.dumps(["Chưa rõ diện tích phòng"]),
-                "next_actions": json.dumps(["Xác nhận diện tích phòng"]),
-                "ended_at": "2026-10-10T00:00:00+00:00",
-                "payload": json.dumps({"summary_source": "episode"}),
-            },
-        )
-        connection.execute(
-            text(
-                """
-                INSERT INTO episodic_memory
-                    (session_id, customer_id, summary, outcome, turn_count,
-                     ended_at, payload_json)
-                VALUES
-                    ('OLD-2', 'CUST-2', 'Private memory for customer two.',
-                     'completed', 1, '2026-10-11T00:00:00+00:00', '{}')
-                """
-            )
+                    ),
+                    "generated_at": "2026-10-10T00:00:00+00:00",
+                },
+                {
+                    "episode_id": "EP-2",
+                    "session_id": "OLD-2",
+                    "customer_id": "CUST-2",
+                    "summary": "Private memory for customer two.",
+                    "context": "{}",
+                    "generated_at": "2026-10-11T00:00:00+00:00",
+                },
+            ],
         )
 
 
@@ -327,16 +237,17 @@ def test_newly_resolved_session_loads_memory_before_planning(tmp_path, monkeypat
             session = connection.execute(
                 text(
                     """
-                    SELECT customer_id, call_brief_json, call_brief_revision
-                    FROM conversation_sessions WHERE session_id = 'NEW-SESSION'
+                    SELECT customer_id, call_brief_json
+                    FROM conversation_sessions WHERE session_id = 'SESSION-NEW'
                     """
                 )
             ).mappings().one()
         assert session["customer_id"] == "CUST-1"
-        assert json.loads(session["call_brief_json"])["recent_sessions"][0][
+        # Only call_brief.schema.json fields are persisted; recent_sessions is not one.
+        assert json.loads(session["call_brief_json"])["last_session"][
             "session_id"
         ] == "OLD-1"
-        assert session["call_brief_revision"] == 1
+        assert json.loads(session["call_brief_json"])["call_brief_revision"] == 1
     finally:
         store.close()
 
@@ -384,7 +295,7 @@ def test_v1_fact_and_episode_writes_match_existing_columns(tmp_path):
             payload={
                 "summary": "Session summary",
                 "current_need": "Air purifier",
-                "outcome": "completed",
+                "outcome": "chot_don",
                 "products_advised": [{"sku": "SKU-1"}],
                 "open_questions": ["Room size?"],
                 "open_blockers": ["Awaiting room size"],
@@ -409,6 +320,9 @@ def test_session_events_are_bounded_and_customer_scoped(tmp_path):
     store = _create_v1_store(tmp_path)
     try:
         with store.engine.begin() as connection:
+            connection.execute(
+                text("INSERT INTO conversation_sessions (session_id) VALUES ('SESSION-2')")
+            )
             for number, customer_id, session_id in (
                 (1, "CUST-1", "SESSION-1"),
                 (2, "CUST-2", "SESSION-1"),
@@ -418,22 +332,18 @@ def test_session_events_are_bounded_and_customer_scoped(tmp_path):
                 connection.execute(
                     text(
                         """
-                        INSERT INTO working_events
-                            (event_id, session_id, turn_id, turn_number,
-                             customer_id, created_at, payload_json)
+                        INSERT INTO turns
+                            (turn_id, session_id, turn_number, created_at, trace_json)
                         VALUES
-                            (:event_id, :session_id, :turn_id, :turn_number,
-                             :customer_id, :created_at, :payload)
+                            (:turn_id, :session_id, :turn_number, :created_at, :trace)
                         """
                     ),
                     {
-                        "event_id": f"EV-{number}",
+                        "turn_id": f"EV-{number}",
                         "session_id": session_id,
-                        "turn_id": f"TURN-{number}",
                         "turn_number": number,
-                        "customer_id": customer_id,
                         "created_at": "2026-10-18T00:00:00",
-                        "payload": json.dumps({"number": number}),
+                        "trace": json.dumps({"number": number, "customer_id": customer_id}),
                     },
                 )
 
@@ -470,21 +380,19 @@ def test_call_brief_revision_is_atomic_and_session_scoped(tmp_path):
             rows = connection.execute(
                 text(
                     """
-                    SELECT session_id, customer_id, call_brief_json,
-                           call_brief_revision
+                    SELECT session_id, customer_id, call_brief_json
                     FROM conversation_sessions ORDER BY session_id
                     """
                 )
             ).mappings().all()
         assert rows[0]["session_id"] == "SESSION-1"
         assert rows[0]["customer_id"] == "CUST-1"
-        assert rows[0]["call_brief_revision"] == 2
-        assert json.loads(rows[0]["call_brief_json"]) == {
-            "current_need": "Updated"
-        }
+        first_brief = json.loads(rows[0]["call_brief_json"])
+        assert first_brief["call_brief_revision"] == 2
+        assert first_brief["current_need"] == "Updated"
         assert rows[1]["session_id"] == "SESSION-2"
         assert rows[1]["customer_id"] == "CUST-2"
-        assert rows[1]["call_brief_revision"] == 1
+        assert json.loads(rows[1]["call_brief_json"])["call_brief_revision"] == 1
     finally:
         store.close()
 
@@ -535,8 +443,10 @@ def test_stream_sends_safe_call_brief_event_and_compatible_response(monkeypatch)
     payloads = [json.loads(item) for item in events]
     assert payloads[0]["type"] == "call_brief"
     assert payloads[0]["call_brief"]["has_history"] is True
-    assert payloads[1]["type"] == "response"
-    assert payloads[1]["text"] == "Em tiếp tục hỗ trợ ạ."
+    response_event = next(item for item in payloads if item.get("type") == "response")
+    assert response_event["text"] == "Em tiếp tục hỗ trợ ạ."
+    tokens = "".join(item["delta"] for item in payloads if item.get("type") == "token")
+    assert tokens == "Em tiếp tục hỗ trợ ạ."
     assert "profile_facts" not in response.text
     assert "0901234567" not in response.text
     assert 'data: {"done": true}\n\n' in response.text

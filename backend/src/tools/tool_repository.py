@@ -1,5 +1,6 @@
 # src/tools/tool_repository.py
 
+import json
 import logging
 import os
 import re
@@ -229,8 +230,20 @@ def _get_all_promotions(client: Any) -> List[Dict[str, Any]]:
     cached_rows = _promotions_cache.get("rows")
     if cached_rows is not None and now < float(_promotions_cache.get("expires_at", 0.0)):
         return [dict(row) for row in cached_rows]
-    query = client.table("promotions").select("*")
-    rows = _rows(_execute_supabase_query(query))
+    rows = _rows(_execute_supabase_query(client.table("promotions").select("*")))
+    targets = _rows(
+        _execute_supabase_query(client.table("promotion_products").select("*"))
+    )
+    # Target schema lưu đối tượng áp dụng ở promotion_products; dựng lại dạng applies_to.
+    applies_to: Dict[str, List[str]] = {}
+    for target in targets:
+        kind, value = target.get("target_type"), str(target.get("target_value") or "")
+        item = "*" if kind == "all" else (f"category:{value}" if kind == "category" else value)
+        applies_to.setdefault(str(target.get("promo_code")), []).append(item)
+    for row in rows:
+        row.setdefault("applies_to", applies_to.get(str(row.get("promo_code")), []))
+        row.setdefault("start_date", row.get("starts_on"))
+        row.setdefault("end_date", row.get("ends_on"))
     _promotions_cache["rows"] = [dict(row) for row in rows]
     _promotions_cache["expires_at"] = now + _PROMOTIONS_CACHE_TTL_SECONDS
     return rows
@@ -509,11 +522,11 @@ def _resolve_crm_customers(
     fb_id: Optional[str] = None,
     email: Optional[str] = None,
 ) -> List[Any]:
-    """Query flattened customers by any supplied identity, live rows only."""
-    clauses = [
-        "c.deleted_at IS NULL",
-        "c.status IN ('active', 'provisional')",
-    ]
+    """Query customers by any supplied identity, live rows only.
+
+    Target schema has no email column, so an email-only lookup matches nothing.
+    """
+    clauses = ["(c.status IS NULL OR c.status = 'active')"]
     params: Dict[str, Any] = {}
     if phone:
         clauses.append("c.phone = :phone")
@@ -524,24 +537,29 @@ def _resolve_crm_customers(
     if fb_id:
         clauses.append("c.fb_id = :fb_id")
         params["fb_id"] = fb_id
-    if email:
-        clauses.append("lower(c.email) = lower(:email)")
-        params["email"] = email
+    if len(clauses) == 1:
+        return []
     query = """
         SELECT
             c.customer_id,
-            c.full_name,
-            c.preferred_name,
+            c.name,
             c.honorific,
             c.phone,
-            c.phone_verified,
             c.zalo_id,
             c.fb_id,
-            c.email,
             c.status
         FROM public.customers c
         WHERE """ + " AND ".join(clauses)
     return connection.execute(text(query), params).mappings().all()
+
+
+def _name_matches(requested: str, stored: Optional[str]) -> bool:
+    """So tên đầy đủ hoặc tên gọi (từ cuối), vì CRM có thể chỉ lưu tên gọi."""
+    if not stored or not str(stored).strip():
+        return False
+    left = " ".join(requested.casefold().split())
+    right = " ".join(str(stored).casefold().split())
+    return left == right or left.split()[-1] == right.split()[-1]
 
 
 @tool("crm.get_customer", args_schema=CRMGetCustomerInput)
@@ -611,24 +629,10 @@ def crm_get_customer(
             )
 
             # A name is a secondary discriminator for a supplied phone.
-            # Match it against full_name OR preferred_name, case-insensitively.
             if normalized_phone and clean_name and rows:
-                requested_name = " ".join(clean_name.casefold().split())
-                matching_rows = []
-
-                for row in rows:
-                    candidate_names = (
-                        row["full_name"],
-                        row["preferred_name"],
-                    )
-                    normalized_names = {
-                        " ".join(str(value).casefold().split())
-                        for value in candidate_names
-                        if value and str(value).strip()
-                    }
-
-                    if requested_name in normalized_names:
-                        matching_rows.append(row)
+                matching_rows = [
+                    row for row in rows if _name_matches(clean_name, row["name"])
+                ]
 
                 if not matching_rows:
                     # The phone exists, but the supplied name does not match.
@@ -665,29 +669,22 @@ def crm_get_customer(
 
     result["found"] = True
     result["customer_id"] = row["customer_id"]
-    result["name"] = _real_crm_name(
-        row["full_name"],
-        row["preferred_name"],
-    )
+    result["name"] = _real_crm_name(row["name"])
     result["honorific"] = row["honorific"]
     result["phone"] = row["phone"] or normalized_phone
-    result["is_verified"] = (
-        bool(row["phone_verified"])
-        if normalized_phone
-        else False
-    )
+    # Target schema không lưu trạng thái xác minh SĐT.
+    result["is_verified"] = False
 
     return result
 
 
 
-def _real_crm_name(full_name: Optional[str], preferred_name: Optional[str]) -> Optional[str]:
-    """Return a non-generic CRM name, preferring preferred_name."""
-    for candidate in (preferred_name, full_name):
-        if candidate and isinstance(candidate, str):
-            cleaned = candidate.strip()
-            if cleaned and cleaned.lower() not in {"khach hang", "khách hàng"}:
-                return cleaned
+def _real_crm_name(name: Optional[str]) -> Optional[str]:
+    """Return a non-generic CRM name."""
+    if name and isinstance(name, str):
+        cleaned = name.strip()
+        if cleaned and cleaned.lower() not in {"khach hang", "khách hàng"}:
+            return cleaned
     return None
 
 
@@ -753,10 +750,6 @@ def crm_create_customer_if_absent(
 
     clean_honorific = honorific.strip() if isinstance(honorific, str) and honorific.strip() else None
 
-    # Derive preferred_name (typically the given name / last token if multiple words)
-    name_tokens = clean_name.split()
-    preferred_name = name_tokens[-1] if len(name_tokens) > 1 else clean_name
-
     engine = _get_crm_engine()
     now_fn = "now()" if engine.dialect.name != "sqlite" else "datetime('now')"
 
@@ -796,10 +789,7 @@ def crm_create_customer_if_absent(
                     # Exactly one existing customer -> reuse
                     existing_row = next(iter(distinct_customers.values()))
                     existing_id = existing_row["customer_id"]
-                    existing_name = _real_crm_name(
-                        existing_row.get("full_name"),
-                        existing_row.get("preferred_name"),
-                    ) or clean_name
+                    existing_name = _real_crm_name(existing_row.get("name")) or clean_name
                     existing_honorific = existing_row.get("honorific") or clean_honorific
                     return {
                         "outcome": "reused",
@@ -831,24 +821,18 @@ def crm_create_customer_if_absent(
                 insert_query = f"""
                     INSERT INTO public.customers (
                         customer_id,
-                        full_name,
-                        preferred_name,
+                        name,
                         honorific,
                         phone,
-                        phone_verified,
                         status,
-                        source,
                         created_at,
                         updated_at
                     ) VALUES (
                         :customer_id,
-                        :full_name,
-                        :preferred_name,
+                        :name,
                         :honorific,
                         :phone,
-                        FALSE,
                         'active',
-                        :source,
                         {now_fn},
                         {now_fn}
                     )
@@ -857,11 +841,9 @@ def crm_create_customer_if_absent(
                     text(insert_query),
                     {
                         "customer_id": customer_id,
-                        "full_name": clean_name,
-                        "preferred_name": preferred_name,
+                        "name": clean_name,
                         "honorific": clean_honorific,
                         "phone": normalized_phone,
-                        "source": source,
                     },
                 )
 
@@ -1452,6 +1434,20 @@ def compute_estimated_delivery(on: Optional[str]) -> str:
     return delivery.isoformat()
 
 
+def _current_session_id(connection) -> Optional[str]:
+    """Phiên đang chạy (từ context của tool observer), chỉ khi đã có trong DB."""
+    from src.graph import tool_observer
+
+    session_id = getattr(tool_observer._active_ctx, "session_id", None)
+    if not session_id:
+        return None
+    exists = connection.execute(
+        text("SELECT 1 FROM public.conversation_sessions WHERE session_id = :sid"),
+        {"sid": session_id},
+    ).first()
+    return session_id if exists else None
+
+
 class OrderCreateInput(BaseModel):
     customer_id: Optional[str] = Field(
         default=None,
@@ -1523,8 +1519,8 @@ def order_create(
             if customer_id:
                 selected = connection.execute(
                     text("SELECT customer_id, phone FROM public.customers "
-                         "WHERE customer_id = :customer_id AND deleted_at IS NULL "
-                         "AND status NOT IN ('merged', 'deleted')"),
+                         "WHERE customer_id = :customer_id "
+                         "AND (status IS NULL OR status = 'active')"),
                     {"customer_id": customer_id},
                 ).mappings().first()
                 customers = [selected] if selected else []
@@ -1552,33 +1548,59 @@ def order_create(
             order_date = _parse_iso_date(on) or date.today()
             order_id = next_order_id(engine, connection)
             line_total = quantity * unit_price
+            # Mã biến thể (size/màu) lưu ở variant_sku, sku giữ mã sản phẩm gốc.
+            product = connection.execute(
+                text(
+                    "SELECT p.sku, p.name, v.variant_sku FROM public.products p "
+                    "LEFT JOIN public.product_variants v "
+                    "ON v.product_sku = p.sku AND v.variant_sku = :sku "
+                    "WHERE p.sku = :sku OR v.variant_sku = :sku LIMIT 1"
+                ),
+                {"sku": clean_sku},
+            ).mappings().first()
+            product_sku = product["sku"] if product else clean_sku
+            variant_sku = product["variant_sku"] if product else None
             connection.execute(
                 text(
-                    "INSERT INTO public.orders (order_id, customer_id, order_date, "
-                    "status, total_amount_vnd, currency, source_system) VALUES "
-                    "(:order_id, :customer_id, :order_date, 'created', "
-                    ":total_amount_vnd, 'VND', 'order_create_tool')"
+                    "INSERT INTO public.orders (order_id, customer_id, "
+                    "source_session_id, order_date, status, total_vnd) VALUES "
+                    "(:order_id, :customer_id, :source_session_id, :order_date, "
+                    "'created', :total_vnd)"
                 ),
                 {
                     "order_id": order_id,
                     "customer_id": customer_id,
+                    "source_session_id": _current_session_id(connection),
                     "order_date": order_date.isoformat(),
-                    "total_amount_vnd": line_total,
+                    "total_vnd": line_total,
                 },
             )
             connection.execute(
                 text(
-                    "INSERT INTO public.order_items (order_id, line_number, sku, "
-                    "product_name_snapshot, quantity, unit_price_vnd, "
-                    "line_total_vnd) VALUES (:order_id, 1, :sku, NULL, "
-                    ":quantity, :unit_price_vnd, :line_total_vnd)"
+                    "INSERT INTO public.order_items (order_item_id, order_id, sku, "
+                    "variant_sku, quantity, unit_price_vnd, line_total_vnd, "
+                    "product_snapshot) VALUES (:order_item_id, :order_id, :sku, "
+                    ":variant_sku, :quantity, :unit_price_vnd, :line_total_vnd, "
+                    ":product_snapshot)"
                 ),
                 {
+                    "order_item_id": str(uuid.uuid4()),
                     "order_id": order_id,
-                    "sku": clean_sku,
+                    "sku": product_sku,
+                    "variant_sku": variant_sku,
                     "quantity": quantity,
                     "unit_price_vnd": unit_price,
                     "line_total_vnd": line_total,
+                    "product_snapshot": json.dumps(
+                        {
+                            "sku": product_sku,
+                            "variant_sku": variant_sku,
+                            "name": product["name"] if product else None,
+                            "price_vnd": unit_price,
+                            "promo_code": promo_code,
+                        },
+                        ensure_ascii=False,
+                    ),
                 },
             )
         return {
@@ -1636,9 +1658,10 @@ def order_update(
     if not clean_order_id:
         return {"order_id": order_id, "status": "invalid_input", "fee_vnd": 0}
     status_map = {
-        "cancel": "cancelled",
-        "exchange": "exchange_requested",
-        "return_request": "return_requested",
+        "exchange_size": "exchange_requested",
+        "exchange_product": "exchange_requested",
+        "return": "return_requested",
+        "update_address": "address_update_requested",
     }
     target_status = status_map.get(str(action))
     if target_status is None:
@@ -1648,8 +1671,8 @@ def order_update(
         with engine.begin() as connection:
             updated = connection.execute(
                 text(
-                    "UPDATE public.orders SET status = :status, "
-                    "updated_at = now() WHERE order_id = :order_id"
+                    "UPDATE public.orders SET status = :status "
+                    "WHERE order_id = :order_id"
                 ),
                 {"status": target_status, "order_id": clean_order_id},
             ).rowcount
@@ -1659,12 +1682,11 @@ def order_update(
                     "status": "not_found",
                     "fee_vnd": 0,
                 }
-            if action == "exchange" and new_variant_sku:
+            if action == "exchange_size" and new_variant_sku:
                 connection.execute(
                     text(
-                        "UPDATE public.order_items SET sku = :sku, "
-                        "product_name_snapshot = :sku WHERE order_id = :order_id "
-                        "AND line_number = 1"
+                        "UPDATE public.order_items SET variant_sku = :sku "
+                        "WHERE order_id = :order_id"
                     ),
                     {"sku": new_variant_sku.strip(), "order_id": clean_order_id},
                 )
@@ -1719,7 +1741,7 @@ def order_status(
                 order_rows = connection.execute(
                     text(
                         "SELECT order_id, customer_id, order_date, status, "
-                        "tracking_number, total_amount_vnd, currency "
+                        "tracking, total_vnd "
                         "FROM public.orders WHERE order_id = :order_id"
                     ),
                     {"order_id": order_id.strip()},
@@ -1739,7 +1761,7 @@ def order_status(
                 order_rows = connection.execute(
                     text(
                         "SELECT order_id, customer_id, order_date, status, "
-                        "tracking_number, total_amount_vnd, currency "
+                        "tracking, total_vnd "
                         "FROM public.orders WHERE customer_id = :customer_id "
                         "ORDER BY order_date DESC"
                     ),
@@ -1751,9 +1773,9 @@ def order_status(
             for row in order_rows:
                 items = connection.execute(
                     text(
-                        "SELECT line_number, sku, product_name_snapshot, quantity, "
-                        "unit_price_vnd, line_total_vnd FROM public.order_items "
-                        "WHERE order_id = :order_id ORDER BY line_number"
+                        "SELECT sku, variant_sku, quantity, unit_price_vnd, "
+                        "line_total_vnd FROM public.order_items "
+                        "WHERE order_id = :order_id ORDER BY sku"
                     ),
                     {"order_id": row["order_id"]},
                 ).mappings().all()
@@ -1763,9 +1785,9 @@ def order_status(
                         "customer_id": row["customer_id"],
                         "order_date": str(row["order_date"]),
                         "status": row["status"],
-                        "tracking_number": row["tracking_number"],
-                        "total_amount_vnd": row["total_amount_vnd"],
-                        "currency": row["currency"],
+                        "tracking_number": row["tracking"],
+                        "total_amount_vnd": row["total_vnd"],
+                        "currency": "VND",
                         "items": [dict(item) for item in items],
                     }
                 )
@@ -1807,12 +1829,63 @@ def schedule_callback(
     note: Optional[str] = None,
     on: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Schedule a callback."""
+    """Schedule a callback for an unambiguously resolved customer."""
 
-    return {
-        "callback_id": "CB-1002",
-        "moved_from": None,
-    }
+    normalized_phone = _normalize_phone(customer_phone)
+    try:
+        scheduled_at = datetime.fromisoformat(str(callback_at).strip())
+    except ValueError:
+        scheduled_at = None
+    if not normalized_phone or not _is_valid_phone(normalized_phone) or scheduled_at is None:
+        return {
+            "callback_id": None,
+            "moved_from": None,
+            "status": "invalid_input",
+            "error": "invalid customer phone or callback_at",
+        }
+    try:
+        engine = _get_crm_engine()
+        with engine.begin() as connection:
+            customers = _resolve_crm_customers(connection, phone=normalized_phone)
+            distinct = {row["customer_id"] for row in customers}
+            if len(distinct) != 1:
+                return {
+                    "callback_id": None,
+                    "moved_from": None,
+                    "status": "ambiguous_customer" if distinct else "customer_not_found",
+                    "error": None,
+                }
+            callback_id = str(uuid.uuid4())
+            connection.execute(
+                text(
+                    "INSERT INTO public.callbacks (callback_id, customer_id, "
+                    "source_session_id, requested_at, scheduled_at, status) VALUES "
+                    "(:callback_id, :customer_id, :source_session_id, :requested_at, "
+                    ":scheduled_at, 'scheduled')"
+                ),
+                {
+                    "callback_id": callback_id,
+                    "customer_id": next(iter(distinct)),
+                    "source_session_id": _current_session_id(connection),
+                    "requested_at": datetime.now().astimezone().isoformat(),
+                    "scheduled_at": scheduled_at.isoformat(),
+                },
+            )
+        # shortcut: chưa dời lịch theo giờ làm việc/ngày nghỉ, moved_from luôn None.
+        return {
+            "callback_id": callback_id,
+            "moved_from": None,
+            "scheduled_at": scheduled_at.isoformat(),
+            "status": "scheduled",
+        }
+    except Exception as error:  # noqa: BLE001
+        logger.error("schedule.callback failed: %s", error, exc_info=True)
+        return {
+            "callback_id": None,
+            "moved_from": None,
+            "status": "system_error",
+            "error": f"database_write_failed: {type(error).__name__}",
+        }
 
 
 # ---------------------------------------------------------------------------

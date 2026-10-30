@@ -2,54 +2,55 @@
 
 from __future__ import annotations
 
+import re
+
 from sqlalchemy import text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
+
+# Target schema không có sequence: cấp mã kế tiếp = số lớn nhất hiện có + 1.
+_ID_SOURCES = {
+    "customer": ("customers", "customer_id", "C", 3),
+    "order": ("orders", "order_id", "OD", 6),
+    "session": ("conversation_sessions", "session_id", "S", 6),
+}
 
 
-def _next_number(engine: Engine, sequence: str, connection=None) -> int:
-    # Sequence names are constants at call sites; values are atomic in PostgreSQL.
-    if connection is not None:
-        value = connection.execute(
-            text("SELECT nextval(CAST(:sequence_name AS regclass))"),
-            {"sequence_name": f"public.{sequence}"},
-        ).scalar_one()
-        return int(value)
-    with engine.begin() as connection:
-        value = connection.execute(
-            text("SELECT nextval(CAST(:sequence_name AS regclass))"),
-            {"sequence_name": f"public.{sequence}"},
-        ).scalar_one()
-    return int(value)
-
-
-def next_customer_id(engine: Engine, connection=None) -> str:
-    return f"C{_next_number(engine, 'customer_id_seq', connection):03d}"
-
-
-def next_order_id(engine: Engine, connection=None) -> str:
-    return f"OD{_next_number(engine, 'order_id_seq', connection):06d}"
-
-
-def next_session_id(engine: Engine) -> str:
-    return f"S{_next_number(engine, 'session_id_seq'):06d}"
-
-
-def sync_id_sequences(connection) -> None:
-    """Advance PostgreSQL allocators past all existing normalized IDs."""
-    for sequence, table, column, pattern in (
-        ("customer_id_seq", "customers", "customer_id", r"^C([0-9]+)$"),
-        ("order_id_seq", "orders", "order_id", r"^OD([0-9]+)$"),
-        ("session_id_seq", "conversation_sessions", "session_id", r"^S([0-9]+)$"),
-    ):
+def _allocate(connection: Connection, kind: str) -> str:
+    table, column, prefix, width = _ID_SOURCES[kind]
+    if connection.dialect.name == "postgresql":
+        # Giữ khóa tới hết transaction để hai lần cấp song song không trùng mã.
         connection.execute(
-            text(
-                "SELECT setval(CAST(:sequence_name AS regclass), "
-                "GREATEST(COALESCE((SELECT MAX(substring(" + column +
-                " from :pattern)::bigint) FROM public." + table +
-                " WHERE " + column + " ~ :pattern), 1), 1), "
-                "COALESCE((SELECT MAX(substring(" + column +
-                " from :pattern)::bigint) FROM public." + table +
-                " WHERE " + column + " ~ :pattern), 0) > 0)"
-            ),
-            {"sequence_name": f"public.{sequence}", "pattern": pattern},
+            text("SELECT pg_advisory_xact_lock(hashtext(:lock_key))"),
+            {"lock_key": f"id:{table}"},
         )
+    pattern = re.compile(rf"^{prefix}(\d+)$")
+    # shortcut: quét toàn bộ mã trong Python để chạy được cả SQLite; đổi sang
+    # MAX(substring(...)) hoặc sequence khi bảng lớn.
+    values = connection.execute(
+        text(f"SELECT {column} FROM {table} WHERE {column} LIKE :prefix"),
+        {"prefix": f"{prefix}%"},
+    ).scalars()
+    current = max(
+        (int(match.group(1)) for value in values if (match := pattern.match(str(value)))),
+        default=0,
+    )
+    return f"{prefix}{current + 1:0{width}d}"
+
+
+def _next_id(engine: Engine, kind: str, connection: Connection | None) -> str:
+    if connection is not None:
+        return _allocate(connection, kind)
+    with engine.begin() as own_connection:
+        return _allocate(own_connection, kind)
+
+
+def next_customer_id(engine: Engine, connection: Connection | None = None) -> str:
+    return _next_id(engine, "customer", connection)
+
+
+def next_order_id(engine: Engine, connection: Connection | None = None) -> str:
+    return _next_id(engine, "order", connection)
+
+
+def next_session_id(engine: Engine, connection: Connection | None = None) -> str:
+    return _next_id(engine, "session", connection)

@@ -15,65 +15,11 @@ from src.tools.tool_repository import (
     order_create,
 )
 from src.tools import tool_repository
+from tests.target_schema import create_target_schema, new_sqlite_store
 
 
 def _new_sqlite_memory_store(database_url):
-    bootstrap = create_engine(database_url)
-    with bootstrap.begin() as connection:
-        connection.execute(
-            text(
-                """
-                CREATE TABLE IF NOT EXISTS conversation_sessions (
-                    session_id TEXT PRIMARY KEY,
-                    customer_id TEXT,
-                    channel TEXT NOT NULL DEFAULT 'web_chat',
-                    status TEXT NOT NULL DEFAULT 'active',
-                    updated_at TEXT,
-                    last_activity_at TEXT
-                )
-                """
-            )
-        )
-        connection.execute(
-            text(
-                """
-                CREATE TABLE IF NOT EXISTS working_events (
-                    event_id TEXT PRIMARY KEY, session_id TEXT NOT NULL,
-                    turn_id TEXT NOT NULL, turn_number INTEGER NOT NULL,
-                    customer_id TEXT, created_at TEXT NOT NULL, payload_json TEXT NOT NULL,
-                    UNIQUE(session_id, turn_id), UNIQUE(session_id, turn_number)
-                )
-                """
-            )
-        )
-        connection.execute(
-            text(
-                """
-                CREATE TABLE IF NOT EXISTS episodic_memory (
-                    session_id TEXT PRIMARY KEY, customer_id TEXT,
-                    ended_at TEXT, summary TEXT NOT NULL, current_need TEXT,
-                    outcome TEXT, handoff_reason TEXT, products_advised TEXT,
-                    orders_summary TEXT, open_questions TEXT, open_blockers TEXT,
-                    next_actions TEXT, turn_count INTEGER, started_at TEXT,
-                    payload_json TEXT, updated_at TEXT
-                )
-                """
-            )
-        )
-        connection.execute(
-            text(
-                """
-                CREATE TABLE IF NOT EXISTS profile_facts (
-                    customer_id TEXT NOT NULL, profile_key TEXT NOT NULL,
-                    profile_value TEXT, source_session_id TEXT, source_event_id TEXT,
-                    source_kind TEXT, confidence REAL, updated_at TEXT,
-                    PRIMARY KEY(customer_id, profile_key)
-                )
-                """
-            )
-        )
-    bootstrap.dispose()
-    return persistence_nodes.PostgresMemoryStore(database_url)
+    return new_sqlite_store(database_url)
 
 
 def test_order_delivery_never_in_past_and_skips_sunday_and_holiday(monkeypatch):
@@ -104,10 +50,9 @@ def test_order_delivery_never_in_past_and_skips_sunday_and_holiday(monkeypatch):
     def attach_public(connection, _record):
         connection.execute("ATTACH DATABASE ':memory:' AS public")
     with engine.begin() as connection:
-        connection.execute(text("CREATE TABLE public.customers (customer_id TEXT PRIMARY KEY, full_name TEXT, preferred_name TEXT, honorific TEXT, phone TEXT, phone_verified BOOLEAN, zalo_id TEXT, fb_id TEXT, email TEXT, status TEXT, deleted_at TEXT)"))
-        connection.execute(text("INSERT INTO public.customers VALUES ('C051', 'Lan', 'Lan', NULL, '0912345678', 0, NULL, NULL, NULL, 'provisional', NULL)"))
-        connection.execute(text("CREATE TABLE public.orders (order_id TEXT PRIMARY KEY, customer_id TEXT, order_date DATE, status TEXT, total_amount_vnd INTEGER, currency TEXT, source_system TEXT)"))
-        connection.execute(text("CREATE TABLE public.order_items (order_id TEXT, line_number INTEGER, sku TEXT, product_name_snapshot TEXT, quantity INTEGER, unit_price_vnd INTEGER, line_total_vnd INTEGER, UNIQUE(order_id, line_number))"))
+        create_target_schema(connection, schema="public")
+        connection.execute(text("INSERT INTO public.customers (customer_id, name, phone, status) VALUES ('C051', 'Lan', '0912345678', 'active')"))
+        connection.execute(text("INSERT INTO public.products (sku, name, list_price_vnd) VALUES ('SKU-AP-Y', 'AirPure Y', 5200000)"))
     monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
     monkeypatch.setattr(tool_repository, "next_order_id", lambda *_args: "OD301178")
     result = order_create.invoke(
@@ -123,8 +68,10 @@ def test_order_delivery_never_in_past_and_skips_sunday_and_holiday(monkeypatch):
     assert result["estimated_delivery"] == compute_estimated_delivery("2026-10-16")
     assert result["order_id"] == "OD301178"
     with engine.connect() as connection:
-        assert connection.execute(text("SELECT customer_id FROM public.orders")).scalar_one() == "C051"
+        assert connection.execute(text("SELECT customer_id, total_vnd FROM public.orders")).one() == ("C051", 5200000)
         assert connection.execute(text("SELECT sku, quantity, unit_price_vnd FROM public.order_items")).one() == ("SKU-AP-Y", 1, 5200000)
+        snapshot = connection.execute(text("SELECT product_snapshot FROM public.order_items")).scalar_one()
+        assert '"name": "AirPure Y"' in snapshot
     engine.dispose()
 
 
