@@ -18,6 +18,7 @@ from src.api.routers import (
     products,
     sessions,
     transcriptions,
+    reference_data,
 )
 from src.graph.builder import close_graph_checkpointer, initialize_graph_checkpointer
 from src.memory.semantic_rag.orchestrator import clear_components, warmup_reranker
@@ -94,6 +95,7 @@ app.include_router(calls.router, tags=["Calls"], **_api)
 app.include_router(customers.router, tags=["Customers"], **_api)
 app.include_router(products.router, tags=["Products"], **_api)
 app.include_router(transcriptions.router, tags=["Transcriptions"], **_api)
+app.include_router(reference_data.router, prefix="/api", tags=["Reference data"])
 
 if __name__ == "__main__":
     uvicorn.run(
