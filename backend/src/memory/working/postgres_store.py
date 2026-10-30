@@ -7,6 +7,7 @@ import json
 import os
 import re
 from threading import RLock
+from weakref import WeakKeyDictionary
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy import (
@@ -16,6 +17,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.engine import Engine, make_url
+from sqlalchemy.pool import StaticPool
 
 
 import uuid
@@ -24,7 +26,6 @@ from src.memory.ids import (
     is_canonical_turn_id,
     new_turn_id,
     next_event_id,
-    next_session_id,
 )
 
 
@@ -51,7 +52,11 @@ def _dumps_json(value: Any, separators=(",", ":")) -> str:
 
 def _decode_json(value: Any) -> Any:
     if isinstance(value, str):
-        return json.loads(value)
+        try:
+            return json.loads(value)
+        except json.JSONDecodeError:
+            # PostgreSQL JSONB scalar strings are already decoded by the driver.
+            return value
     return value
 
 
@@ -60,15 +65,56 @@ def _bounded_limit(limit: int, default: int = 10) -> int:
     return max(1, min(int(limit or default), 1000))
 
 
+def _next_text_id(connection, table: str, column: str, prefix: str, width: int) -> str:
+    """Test/local adapter for schemas whose production IDs use PostgreSQL sequences."""
+    latest = connection.execute(text(
+        f"SELECT MAX({column}) FROM {table} WHERE {column} LIKE :pattern"
+    ), {"pattern": f"{prefix}%"}).scalar_one_or_none()
+    number = 0
+    if latest:
+        match = re.search(r"(\d+)$", str(latest))
+        number = int(match.group(1)) if match else 0
+    return f"{prefix}{number + 1:0{width}d}"
+
+
+_SCHEMA_COLUMNS = WeakKeyDictionary()
+_SCHEMA_LOCK = RLock()
+
+
 def _table_columns(engine: Engine, table: str) -> set[str]:
+    if engine.dialect.name == "postgresql":
+        from src.eval.environment import storage_schema
+        schema = storage_schema()
+        with _SCHEMA_LOCK:
+            cached = _SCHEMA_COLUMNS.get(engine, {}).get(schema, {}).get(table)
+            if cached:
+                return set(cached)
+            with engine.connect() as connection:
+                rows = connection.execute(text("SELECT table_name, column_name FROM information_schema.columns WHERE table_schema=:schema"), {"schema": schema}).all()
+            tables = {}
+            for row in rows:
+                tables.setdefault(row[0], set()).add(row[1])
+            _SCHEMA_COLUMNS.setdefault(engine, {})[schema] = {key: frozenset(value) for key, value in tables.items()}
+            return set(tables.get(table, set()))
     inspector = inspect(engine)
+    from src.eval.environment import enabled, data_schema
+    if engine.dialect.name == "postgresql" and enabled():
+        columns = inspector.get_columns(table, schema=data_schema())
+        result = {column["name"] for column in columns}
+        with _SCHEMA_LOCK:
+            _SCHEMA_COLUMNS.setdefault(engine, {})[table] = frozenset(result)
+        return result
     try:
         columns = inspector.get_columns(table)
     except Exception:
         if engine.dialect.name != "sqlite":
             raise
         columns = inspector.get_columns(table, schema="public")
-    return {column["name"] for column in columns}
+    result = {column["name"] for column in columns}
+    if engine.dialect.name == "postgresql" and result:
+        with _SCHEMA_LOCK:
+            _SCHEMA_COLUMNS.setdefault(engine, {})[table] = frozenset(result)
+    return result
 
 
 def default_database_url() -> str:
@@ -136,13 +182,27 @@ class PostgresMemoryStore:
             if url.get_backend_name() == "postgresql"
             else {}
         )
+        engine_options: Dict[str, Any] = {}
+        if url.get_backend_name() == "postgresql":
+            from src.memory.database_metrics import TimedQueuePool
+            engine_options["poolclass"] = TimedQueuePool
+        if url.get_backend_name() == "sqlite" and url.database in (None, "", ":memory:"):
+            # Keep the schema on one in-memory connection while inspection and
+            # transaction helpers open nested engine connections in tests.
+            connect_args = {"check_same_thread": False}
+            engine_options["poolclass"] = StaticPool
         self.engine: Engine = create_engine(
             url,
             pool_pre_ping=True,
             pool_recycle=300,
             connect_args=connect_args,
+            **engine_options,
         )
         self.metadata = MetaData()
+        from src.memory.database_metrics import instrument_engine
+        instrument_engine(self.engine)
+        from src.eval.environment import scope_engine
+        scope_engine(self.engine)
 
     def allocate_turn_id(
         self,
@@ -161,7 +221,7 @@ class PostgresMemoryStore:
             if self.engine.dialect.name == "postgresql":
                 connection.execute(
                     text(
-                        "SELECT pg_advisory_xact_lock(hashtextextended(:session_id, 0))"
+                        "SELECT pg_advisory_xact_lock(hashtextextended(current_schema() || ':' || :session_id, 0))"
                     ),
                     {"session_id": session_id},
                 )
@@ -256,7 +316,7 @@ class PostgresMemoryStore:
                 connection.execute(
                     text(
                         "SELECT pg_advisory_xact_lock("
-                        "hashtextextended(:session_id, 0))"
+                        "hashtextextended(current_schema() || ':' || :session_id, 0))"
                     ),
                     {"session_id": session_id},
                 )
@@ -357,8 +417,9 @@ class PostgresMemoryStore:
         input_text = ""
         if isinstance(messages, list):
             for message in messages:
-                if isinstance(message, dict) and message.get("type") == "human":
-                    input_text = str(message.get("content") or "")
+                if isinstance(message, dict) and message.get("type") in {"human", "user"}:
+                    data = message.get("data") if isinstance(message.get("data"), dict) else message
+                    input_text = str(data.get("content") or "")
                     break
         turn_columns = self._optional_columns("turns")
         trace_sql = (
@@ -393,7 +454,22 @@ class PostgresMemoryStore:
                 0,
                 "customer_id = COALESCE(excluded.customer_id, turns.customer_id)",
             )
+        content_fields = {
+            "normalized_input_masked": payload.get("normalized_input_masked") or input_text,
+            "assistant_output_masked": payload.get("assistant_output_masked") or self._assistant_text(payload),
+        }
+        for name, value in content_fields.items():
+            if name in turn_columns:
+                insert_columns.append(name)
+                values.append(f":{name}")
+                assignments.append(f"{name} = excluded.{name}")
         with self.engine.begin() as connection:
+            prior = connection.execute(text("SELECT trace_json FROM turns WHERE turn_id=:id"), {"id": turn_id}).scalar_one_or_none()
+            prior = _decode_json(prior) or {}
+            if prior.get("_tool_effects"):
+                payload = {**payload, "_tool_effects": prior["_tool_effects"]}
+            if prior.get("_execution"):
+                payload = {**payload, "_execution": prior["_execution"]}
             connection.execute(
                 text(
                     f"INSERT INTO turns ({', '.join(insert_columns)}) "
@@ -408,9 +484,103 @@ class PostgresMemoryStore:
                     "input_masked": input_text,
                     "trace_json": _dumps_json(payload),
                     "created_at": created_at,
+                    **content_fields,
                 },
             )
         return turn_number
+
+    @staticmethod
+    def _assistant_text(payload: Dict[str, Any]) -> str:
+        messages = payload.get("messages") if isinstance(payload, dict) else None
+        if isinstance(messages, list):
+            for message in reversed(messages):
+                if isinstance(message, dict) and message.get("type") in {"ai", "assistant"}:
+                    data = message.get("data") if isinstance(message.get("data"), dict) else message
+                    content = data.get("content")
+                    if isinstance(content, str):
+                        return content
+        return ""
+
+    def update_turn_latency(self, turn_id: str, ttft_ms: int, total_latency_ms: int) -> None:
+        """Store measured request latency on the current turn when supported."""
+        columns = self._optional_columns("turns")
+        values = {key: max(0, int(value)) for key, value in {
+            "ttft_ms": ttft_ms, "total_latency_ms": total_latency_ms
+        }.items() if key in columns}
+        if not values:
+            return
+        values["turn_id"] = turn_id
+        with self.engine.begin() as connection:
+            connection.execute(text(
+                "UPDATE turns SET " + ", ".join(f"{key} = :{key}" for key in values if key != "turn_id") +
+                " WHERE turn_id = :turn_id"
+            ), values)
+
+    def claim_turn_execution(self, turn_id: str, fingerprint: str):
+        from fastapi import HTTPException
+        with self.engine.begin() as connection:
+            if self.engine.dialect.name == "postgresql":
+                connection.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(current_schema() || ':' || :id, 0))"), {"id": turn_id})
+            value = connection.execute(text("SELECT trace_json FROM turns WHERE turn_id=:id"), {"id": turn_id}).scalar_one()
+            payload = _decode_json(value) or {}
+            previous = payload.get("_execution")
+            if previous:
+                if previous["fingerprint"] != fingerprint:
+                    raise HTTPException(409, "Retry key was reused with a different request")
+                if previous["state"] == "completed":
+                    return previous["response"]
+                raise HTTPException(409, {"state": previous["state"], "message": "This logical turn cannot be executed again"})
+            if payload.get("messages"):
+                raise HTTPException(409, "A pre-existing turn needs reconciliation before replay")
+            payload["_execution"] = {"fingerprint": fingerprint, "state": "running"}
+            self._write_turn_payload(connection, turn_id, payload)
+        return None
+
+    def finish_turn_execution(self, turn_id: str, response):
+        with self.engine.begin() as connection:
+            value = connection.execute(text("SELECT trace_json FROM turns WHERE turn_id=:id"), {"id": turn_id}).scalar_one()
+            payload = _decode_json(value) or {}
+            payload["_execution"].update(state="completed" if response is not None else "indeterminate", response=response)
+            self._write_turn_payload(connection, turn_id, payload)
+
+    def claim_tool_effect(self, turn_id: str, key: str, name: str):
+        """Reserve a write before I/O. Unknown/crashed writes are never replayed."""
+        with self.engine.begin() as connection:
+            if self.engine.dialect.name == "postgresql":
+                connection.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(current_schema() || ':' || :id, 0))"), {"id": turn_id})
+            value = connection.execute(text("SELECT trace_json FROM turns WHERE turn_id=:id"), {"id": turn_id}).scalar_one()
+            payload = _decode_json(value) or {}
+            effects = payload.setdefault("_tool_effects", {})
+            if key in effects:
+                effect = effects[key]
+                if effect["state"] == "completed":
+                    return effect["result"]
+                return {"status": "blocked", "error": "write_indeterminate", "tool": name, "retryable": False}
+            for previous in effects.values():
+                if previous.get("tool") != name:
+                    continue
+                if previous.get("state") != "completed":
+                    return {"status": "blocked", "error": "write_indeterminate", "tool": name, "retryable": False}
+                result = previous.get("result") or {}
+                if isinstance(result, dict) and (result.get("callback_id") or result.get("ticket_id") or result.get("status") in {"created", "updated", "pickup_scheduled", "queued", "success"}):
+                    return {"status": "blocked", "error": "write_already_completed_in_turn", "tool": name, "retryable": False}
+            effects[key] = {"state": "running", "tool": name}
+            self._write_turn_payload(connection, turn_id, payload)
+        return None
+
+    def finish_tool_effect(self, turn_id: str, key: str, result, state: str):
+        with self.engine.begin() as connection:
+            if self.engine.dialect.name == "postgresql":
+                connection.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(current_schema() || ':' || :id, 0))"), {"id": turn_id})
+            value = connection.execute(text("SELECT trace_json FROM turns WHERE turn_id=:id"), {"id": turn_id}).scalar_one()
+            payload = _decode_json(value) or {}
+            effect = payload.setdefault("_tool_effects", {}).setdefault(key, {})
+            effect.update(state=state, result=result)
+            self._write_turn_payload(connection, turn_id, payload)
+
+    def _write_turn_payload(self, connection, turn_id, payload):
+        value_sql = "CAST(:payload AS jsonb)" if self.engine.dialect.name == "postgresql" else ":payload"
+        connection.execute(text(f"UPDATE turns SET trace_json={value_sql} WHERE turn_id=:id"), {"payload": _dumps_json(payload), "id": turn_id})
 
     def record_tool_call(
         self,
@@ -537,8 +707,29 @@ class PostgresMemoryStore:
     def create_session(self, channel: str = "web_chat") -> str:
         """Allocate and insert a fresh session, retrying any ID collision."""
         for _ in range(5):
-            session_id = next_session_id(self.engine)
             with self.engine.begin() as connection:
+                # The current Supabase schema intentionally has no session
+                # sequence. Serialize allocation and continue after the largest
+                # business ID already present instead of requiring DDL.
+                if self.engine.dialect.name == "postgresql":
+                    connection.execute(
+                        text("SELECT pg_advisory_xact_lock(hashtext(current_schema() || :lock_key))"),
+                        {"lock_key": ":sc2026-session-id"},
+                    )
+                if self.engine.dialect.name == "postgresql":
+                    latest = connection.execute(text(
+                        "SELECT MAX(CAST(substring(session_id from 2) AS INTEGER)) "
+                        "FROM conversation_sessions WHERE session_id ~ '^S[0-9]+$'"
+                    )).scalar_one_or_none()
+                    next_number = int(latest or 0) + 1
+                else:
+                    ids = connection.execute(text(
+                        "SELECT session_id FROM conversation_sessions WHERE session_id LIKE 'S%'"
+                    )).scalars().all()
+                    numbers = [int(match.group(1)) for value in ids
+                               if (match := re.fullmatch(r"S(\d+)", str(value)))]
+                    next_number = max(numbers, default=0) + 1
+                session_id = f"S{next_number:06d}"
                 inserted = connection.execute(
                     text(
                         "INSERT INTO conversation_sessions (session_id, customer_id, channel) "
@@ -588,6 +779,8 @@ class PostgresMemoryStore:
                 return self._events_from_turns(
                     session_id, params, customer_filter
                 )
+            if not self._optional_columns("working_events"):
+                return []
         with self.engine.connect() as connection:
             rows = connection.execute(
                 text(f"""
@@ -679,27 +872,31 @@ class PostgresMemoryStore:
         single transaction so session and event state stay consistent.
         """
         updated_at = datetime.now(timezone.utc).isoformat()
+        turn_columns = self._optional_columns("turns")
+        event_columns = self._optional_columns("working_events")
+        session_columns = self._optional_columns("conversation_sessions")
         with self.engine.begin() as connection:
-            conflicting_event = connection.execute(
-                text(
-                    "SELECT event_id FROM working_events WHERE session_id = :session_id "
+            source_table = "turns" if turn_columns else "working_events"
+            source_id = "turn_id" if turn_columns else "event_id"
+            conflicting_event = None
+            if "customer_id" in (turn_columns if turn_columns else event_columns):
+                conflicting_event = connection.execute(text(
+                    f"SELECT {source_id} FROM {source_table} WHERE session_id = :session_id "
                     "AND customer_id IS NOT NULL AND customer_id <> :customer_id LIMIT 1"
-                ),
-                {"session_id": session_id, "customer_id": customer_id},
-            ).first()
+                ), {"session_id": session_id, "customer_id": customer_id}).first()
             if conflicting_event:
                 raise RuntimeError(
                     "Session contains a working event assigned to a different customer."
                 )
             # Update the session record (only this session, not others).
+            session_updates = ["customer_id = :customer_id"]
+            if "updated_at" in session_columns:
+                session_updates.append("updated_at = :updated_at")
             result = connection.execute(
                 text(
-                    """
-                    UPDATE conversation_sessions
-                    SET customer_id = :customer_id, updated_at = :updated_at
-                    WHERE session_id = :session_id
-                      AND (customer_id IS NULL OR customer_id = :customer_id)
-                    """
+                    "UPDATE conversation_sessions SET " + ", ".join(session_updates) +
+                    " WHERE session_id = :session_id AND "
+                    "(customer_id IS NULL OR customer_id = :customer_id)"
                 ),
                 {
                     "customer_id": customer_id,
@@ -723,7 +920,16 @@ class PostgresMemoryStore:
                     )
                 if existing is None:
                     raise RuntimeError("Cannot assign a customer to a missing session.")
-            # Backfill every working event in this session.
+            if turn_columns:
+                if "customer_id" in turn_columns:
+                    connection.execute(text(
+                        "UPDATE turns SET customer_id = :customer_id WHERE session_id = :session_id "
+                        "AND (customer_id IS NULL OR customer_id = :customer_id)"
+                    ), {"customer_id": customer_id, "session_id": session_id})
+                return
+            if not event_columns:
+                return
+            # Backfill legacy working events.
             rows = connection.execute(
                 text(
                     """
@@ -766,6 +972,25 @@ class PostgresMemoryStore:
     ) -> int:
         """Persist one session's latest brief and atomically advance revision."""
         timestamp = updated_at or datetime.now(timezone.utc).isoformat()
+        columns = self._optional_columns("conversation_sessions")
+        if "call_brief_revision" not in columns:
+            brief_expr = "CAST(:brief AS JSONB)" if self.engine.dialect.name == "postgresql" else ":brief"
+            assignments = [f"call_brief_json = {brief_expr}"]
+            if "customer_id" in columns:
+                assignments.insert(0, "customer_id = COALESCE(customer_id, :customer_id)")
+            with self.engine.begin() as connection:
+                owner_filter = (
+                    " AND (customer_id IS NULL OR :customer_id IS NULL OR customer_id = :customer_id)"
+                    if "customer_id" in columns else ""
+                )
+                result = connection.execute(text(
+                    "UPDATE conversation_sessions SET " + ", ".join(assignments) +
+                    " WHERE session_id = :session_id" + owner_filter
+                ), {"brief": _dumps_json(call_brief), "session_id": session_id,
+                    "customer_id": customer_id})
+                if result.rowcount == 0:
+                    raise RuntimeError("Call Brief session is missing or belongs to a different customer.")
+            return 1
         with self.engine.begin() as connection:
             result = connection.execute(
                 text(
@@ -828,6 +1053,48 @@ class PostgresMemoryStore:
         payload: Dict[str, Any],
     ) -> None:
         """Upsert the structured summary of a completed session."""
+        episode_columns = self._optional_columns("episodes")
+        if episode_columns:
+            session_columns = self._optional_columns("conversation_sessions")
+            with self.engine.begin() as connection:
+                owner = connection.execute(text(
+                    "SELECT customer_id FROM conversation_sessions WHERE session_id = :sid"
+                ), {"sid": session_id}).mappings().first()
+                if owner is None:
+                    raise RuntimeError("Cannot finalize a missing conversation session.")
+                if owner["customer_id"] and customer_id and owner["customer_id"] != customer_id:
+                    raise RuntimeError("Cannot finalize a session for a different customer.")
+                summary = str(payload.get("summary") or "Session completed.")
+                context = {key: value for key, value in payload.items()
+                           if key != "summary"}
+                cast_json = "CAST(:context AS JSONB)" if self.engine.dialect.name == "postgresql" else ":context"
+                from src.memory.ids import next_episode_id
+                episode_id = (next_episode_id(self.engine, connection)
+                              if self.engine.dialect.name == "postgresql"
+                              else _next_text_id(connection, "episodes", "episode_id", "EP", 6))
+                connection.execute(text(
+                    "INSERT INTO episodes (episode_id, session_id, customer_id, summary_masked, useful_context) "
+                    f"VALUES (:episode_id, :session_id, :customer_id, :summary, {cast_json}) "
+                    "ON CONFLICT(session_id) DO UPDATE SET "
+                    "customer_id = COALESCE(excluded.customer_id, episodes.customer_id), "
+                    "summary_masked = excluded.summary_masked, useful_context = excluded.useful_context"
+                ), {"episode_id": episode_id,
+                    "session_id": session_id, "customer_id": customer_id,
+                    "summary": summary, "context": _dumps_json(context)})
+                lifecycle = {"status": "ended", "ended_at": ended_at, "outcome": payload.get("outcome")}
+                assignments = []
+                lifecycle_values = {**lifecycle, "session_id": session_id}
+                if customer_id and "customer_id" in session_columns:
+                    assignments.append("customer_id = COALESCE(customer_id, :customer_id)")
+                    lifecycle_values["customer_id"] = customer_id
+                for name, value in lifecycle.items():
+                    if name in session_columns:
+                        assignments.append(f"{name} = :{name}")
+                if assignments:
+                    connection.execute(text("UPDATE conversation_sessions SET " + ", ".join(assignments) +
+                                            " WHERE session_id = :session_id"),
+                                       lifecycle_values)
+            return
         columns = _table_columns(self.engine, "episodic_memory")
         if "summary" in columns:
             values: Dict[str, Any] = {
@@ -997,6 +1264,30 @@ class PostgresMemoryStore:
         customer_id: str,
         limit: int = 10,
     ) -> List[Dict[str, Any]]:
+        from src.eval.context import cross_session_memory_enabled
+        if not cross_session_memory_enabled():
+            return []
+        if self._optional_columns("episodes"):
+            from src.eval.context import scope
+            current = scope.get()
+            params = {"customer_id": customer_id, "limit": _bounded_limit(limit)}
+            date_filter = ""
+            if current:
+                date_filter = " AND s.call_date <= :call_date AND s.session_id <> :current_session"
+                params.update(call_date=current.call_date, current_session=current.session_id)
+            with self.engine.connect() as connection:
+                rows = connection.execute(text(
+                    "SELECT e.session_id, e.customer_id, e.summary_masked, e.useful_context, "
+                    "e.generated_at, s.ended_at, s.call_date, s.channel "
+                    "FROM episodes e LEFT JOIN conversation_sessions s USING (session_id) "
+                    "WHERE e.customer_id = :customer_id" + date_filter + " "
+                    "ORDER BY e.generated_at DESC LIMIT :limit"
+                ), params).mappings().all()
+            return [{**(_decode_json(row["useful_context"]) or {}),
+                     "session_id": row["session_id"], "customer_id": row["customer_id"],
+                     "summary": row["summary_masked"], "generated_at": row["generated_at"],
+                     "ended_at": row["call_date"] if current else row["ended_at"], "channel": row["channel"]}
+                    for row in rows]
         columns = _table_columns(self.engine, "episodic_memory")
         available = [
             name
@@ -1061,7 +1352,38 @@ class PostgresMemoryStore:
         self, customer_id: str
     ) -> Dict[str, Dict[str, Any]]:
         """Return current profile facts with provenance (simplified schema)."""
+        from src.eval.context import cross_session_memory_enabled
+        if not cross_session_memory_enabled():
+            return {}
         columns = _table_columns(self.engine, "profile_facts")
+        if "current_value" in columns:
+            from src.graph.runtime import current_turn
+            runtime = current_turn.get()
+            as_of = runtime.call_date if runtime else datetime.now(timezone.utc).date().isoformat()
+            expiry_filter = " AND (pf.valid_until IS NULL OR CAST(pf.valid_until AS DATE) >= CAST(:as_of AS DATE))" if "valid_until" in columns else ""
+            with self.engine.connect() as connection:
+                rows = connection.execute(text(
+                    "SELECT pf.fact_id, pf.profile_key, pf.current_value, pf.status, pf.updated_at, "
+                    "(SELECT source_turn_id FROM profile_fact_versions fv WHERE fv.fact_id = pf.fact_id "
+                    "AND fv.accepted = TRUE ORDER BY recorded_at DESC LIMIT 1) AS source_turn_id, "
+                    "(SELECT t.session_id FROM profile_fact_versions fv LEFT JOIN turns t "
+                    "ON t.turn_id = fv.source_turn_id WHERE fv.fact_id = pf.fact_id "
+                    "AND fv.accepted = TRUE ORDER BY fv.recorded_at DESC LIMIT 1) AS source_session_id, "
+                    "(SELECT source_kind FROM profile_fact_versions fv WHERE fv.fact_id = pf.fact_id "
+                    "AND fv.accepted = TRUE ORDER BY recorded_at DESC LIMIT 1) AS source_kind, "
+                    "(SELECT recorded_at FROM profile_fact_versions fv WHERE fv.fact_id = pf.fact_id "
+                    "AND fv.accepted = TRUE ORDER BY recorded_at DESC LIMIT 1) AS recorded_at "
+                    "FROM profile_facts pf WHERE pf.customer_id = :customer_id "
+                    "AND COALESCE(pf.status, 'active') = 'active'" + expiry_filter
+                ), {"customer_id": customer_id, "as_of": as_of}).mappings().all()
+            return {row["profile_key"]: {
+                "value": _decode_json(row["current_value"]),
+                "source_session_id": row.get("source_session_id"),
+                "source_event_id": row.get("source_turn_id"),
+                "source_kind": row.get("source_kind"),
+                "confidence": None,
+                "updated_at": row.get("recorded_at") or row.get("updated_at"),
+            } for row in rows}
         required = {"profile_key", "profile_value"}
         if not required.issubset(columns):
             raise RuntimeError("profile_facts is missing current-value columns.")
@@ -1107,6 +1429,21 @@ class PostgresMemoryStore:
     def get_recent_episodes_for_session(
         self, session_id: str
     ) -> Optional[Dict[str, Any]]:
+        if self._optional_columns("episodes"):
+            with self.engine.connect() as connection:
+                row = connection.execute(text(
+                    "SELECT e.episode_id, e.session_id, e.customer_id, e.summary_masked, "
+                    "e.useful_context, e.generated_at, s.ended_at, s.channel "
+                    "FROM episodes e LEFT JOIN conversation_sessions s USING (session_id) "
+                    "WHERE e.session_id = :session_id"
+                ), {"session_id": session_id}).mappings().first()
+            if row is None:
+                return None
+            return {**(_decode_json(row["useful_context"]) or {}),
+                    "episode_id": row["episode_id"], "session_id": row["session_id"],
+                    "customer_id": row["customer_id"], "summary": row["summary_masked"],
+                    "generated_at": row["generated_at"], "ended_at": row["ended_at"],
+                    "channel": row["channel"]}
         columns = _table_columns(self.engine, "episodic_memory")
         available = [
             name
@@ -1171,6 +1508,8 @@ class PostgresMemoryStore:
         """UPSERT current profile facts (simplified schema, no history table)."""
         is_sqlite = self.engine.dialect.name == "sqlite"
         columns = _table_columns(self.engine, "profile_facts")
+        version_columns = self._optional_columns("profile_fact_versions")
+        has_turn_table = bool(self._optional_columns("turns"))
         with self.engine.begin() as connection:
             session_owner = connection.execute(
                 text(
@@ -1183,6 +1522,62 @@ class PostgresMemoryStore:
                 raise RuntimeError("Cannot save profile facts for a missing session.")
             if session_owner["customer_id"] != customer_id:
                 raise RuntimeError("Profile fact customer does not own the source session.")
+            if "current_value" in columns:
+                from src.memory.ids import next_profile_fact_id
+                if not version_columns:
+                    raise RuntimeError("profile_fact_versions table is required by the current schema.")
+                for fact in facts:
+                    key = fact["key"]
+                    if self.engine.dialect.name == "postgresql":
+                        connection.execute(text(
+                            "SELECT pg_advisory_xact_lock(hashtextextended(current_schema() || ':' || :fact_key, 0))"
+                        ), {"fact_key": f"profile:{customer_id}:{key}"})
+                    value_json = _dumps_json(None if fact.get("op") == "delete" else fact["value"])
+                    fact_id = connection.execute(text(
+                        "SELECT fact_id FROM profile_facts WHERE customer_id = :customer_id "
+                        "AND profile_key = :profile_key"
+                    ), {"customer_id": customer_id, "profile_key": key}).scalar_one_or_none()
+                    if fact_id is None:
+                        fact_id = (next_profile_fact_id(self.engine, connection)
+                                   if not is_sqlite else
+                                   _next_text_id(connection, "profile_facts", "fact_id", "PF", 6))
+                        value_sql = "CAST(:value AS JSONB)" if not is_sqlite else ":value"
+                        connection.execute(text(
+                            "INSERT INTO profile_facts (fact_id, customer_id, profile_key, current_value, status, updated_at) "
+                            f"VALUES (:fact_id, :customer_id, :profile_key, {value_sql}, 'active', :updated_at)"
+                        ), {"fact_id": fact_id, "customer_id": customer_id,
+                            "profile_key": key, "value": value_json, "updated_at": updated_at})
+                    else:
+                        value_sql = "CAST(:value AS JSONB)" if not is_sqlite else ":value"
+                        connection.execute(text(
+                            "UPDATE profile_facts SET current_value = " + value_sql +
+                            ", status = 'active', updated_at = :updated_at WHERE fact_id = :fact_id"
+                        ), {"value": value_json, "updated_at": updated_at, "fact_id": fact_id})
+                    if fact.get("op") == "delete":
+                        connection.execute(text("UPDATE profile_facts SET status='deleted' WHERE fact_id=:id"), {"id": fact_id})
+                    if "valid_until" in columns and fact.get("valid_until"):
+                        connection.execute(text("UPDATE profile_facts SET valid_until=:expiry WHERE fact_id=:id"), {"expiry": fact["valid_until"], "id": fact_id})
+                    source_turn_id = fact.get("source_event_id", source_event_id)
+                    if source_turn_id and has_turn_table:
+                        source_turn = connection.execute(text(
+                            "SELECT customer_id FROM turns WHERE turn_id = :turn_id AND session_id = :session_id"
+                        ), {"turn_id": source_turn_id, "session_id": session_id}).mappings().first()
+                        if source_turn is None or source_turn.get("customer_id") not in (None, customer_id):
+                            raise RuntimeError("Profile fact source turn does not belong to the session/customer.")
+                    prior_versions = connection.execute(text(
+                        "SELECT version_id FROM profile_fact_versions WHERE fact_id = :fact_id"
+                    ), {"fact_id": fact_id}).scalars().all()
+                    version_numbers = [int(match.group(1)) for value in prior_versions
+                                       if (match := re.search(r"-V(\d+)$", str(value)))]
+                    version_id = f"{fact_id}-V{max(version_numbers, default=0) + 1:03d}"
+                    version_value_sql = "CAST(:value AS JSONB)" if not is_sqlite else ":value"
+                    connection.execute(text(
+                        "INSERT INTO profile_fact_versions (version_id, fact_id, source_turn_id, value, source_kind, accepted) "
+                        f"VALUES (:version_id, :fact_id, :source_turn_id, {version_value_sql}, :source_kind, TRUE)"
+                    ), {"version_id": version_id, "fact_id": fact_id,
+                        "source_turn_id": source_turn_id, "value": value_json,
+                        "source_kind": fact.get("source_kind") or source_kind})
+                return
             for fact in facts:
                 key = fact["key"]
                 new_value_json = _dumps_json(fact["value"])
@@ -1252,11 +1647,42 @@ class PostgresMemoryStore:
     def get_profile_fact_history(
         self, customer_id: str, profile_key: Optional[str] = None
     ) -> List[Dict[str, Any]]:
-        """Removed with simplified schema: only current profile_value is kept."""
+        """Read accepted and rejected versions retained by the target schema."""
+        if self._optional_columns("profile_fact_versions"):
+            params: Dict[str, Any] = {"customer_id": customer_id}
+            key_filter = ""
+            if profile_key:
+                key_filter = " AND pf.profile_key = :profile_key"
+                params["profile_key"] = profile_key
+            with self.engine.connect() as connection:
+                rows = connection.execute(text(
+                    "SELECT pf.profile_key, v.version_id, v.value, v.source_kind, v.accepted, "
+                    "v.source_turn_id, v.recorded_at "
+                    "FROM profile_fact_versions v JOIN profile_facts pf ON pf.fact_id = v.fact_id "
+                    "WHERE pf.customer_id = :customer_id" + key_filter +
+                    " ORDER BY v.recorded_at, v.version_id"
+                ), params).mappings().all()
+            return [{**dict(row), "accepted": bool(row["accepted"]),
+                     "value": _decode_json(row["value"]),
+                     "source_turn_id": str(row["source_turn_id"]) if row["source_turn_id"] else None}
+                    for row in rows]
         raise RuntimeError(
-            "profile_fact_history was removed by the simplified schema; "
-            "use get_profile_facts_with_provenance() for the current value."
+            "profile_fact_versions is not available in the simplified schema; "
+            "current profile values are in profile_facts."
         )
+
+    def committed_facts_for_session(self, session_id: str) -> List[Dict[str, Any]]:
+        with self.engine.connect() as connection:
+            rows = connection.execute(text(
+                "SELECT pf.profile_key, pf.customer_id, v.value, v.fact_id, v.version_id, t.turn_number "
+                "FROM profile_fact_versions v JOIN profile_facts pf ON pf.fact_id=v.fact_id "
+                "JOIN turns t ON t.turn_id=v.source_turn_id WHERE t.session_id=:session_id AND v.accepted=TRUE "
+                "ORDER BY t.turn_number, v.version_id"
+            ), {"session_id": session_id}).mappings().all()
+        return [{"key": row["profile_key"], "value": _decode_json(row["value"]),
+                 "customer_id": row["customer_id"], "turn": row["turn_number"],
+                 "op": "delete" if _decode_json(row["value"]) is None else "set" if str(row["version_id"]).endswith("-V001") else "supersede"}
+                for row in rows]
 
     def close(self) -> None:
         self.engine.dispose()

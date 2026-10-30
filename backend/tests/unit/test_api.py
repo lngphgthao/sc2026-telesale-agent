@@ -14,6 +14,19 @@ def test_health_endpoint():
     assert response.json()["status"] == "ok"
 
 
+def test_stream_error_contains_logical_turn_and_diagnostic_code(monkeypatch):
+    from src.api.routers import chat
+    def fail(**kwargs):
+        error = ValueError("fixture failure")
+        error.execution_diagnostics = {"code": "request_too_large", "session_id": "S000201", "turn_id": "S000201-T002"}
+        raise error
+    monkeypatch.setattr(chat, "invoke_customer_turn", fail)
+    response = TestClient(app).post("/api/chat", json={"customer_id": "test", "message": "fixture", "stream": True})
+    events = [json.loads(line[5:]) for line in response.text.splitlines() if line.startswith("data:")]
+    error = next(event for event in events if event.get("type") == "error")
+    assert error["code"] == "request_too_large" and error["turn_id"] == "S000201-T002"
+
+
 def test_chat_validates_required_fields():
     response = TestClient(app).post("/api/chat", json={"message": "Samsung"})
 
@@ -47,6 +60,25 @@ def test_chat_stream_returns_server_sent_events(monkeypatch):
     assert response.headers["content-type"].startswith("text/event-stream")
     assert '"reply": "Xin chào anh/chị!"' in response.text
     assert 'data: {"done": true}\n\n' in response.text
+
+
+def test_chat_stream_sends_ordered_deltas_then_one_final_response(monkeypatch):
+    from langchain_core.messages import AIMessage
+    from src.api.routers import chat
+
+    def invoke(**kwargs):
+        kwargs["on_answer_segment"]("Đoạn đã xác minh thứ nhất.\n")
+        kwargs["on_answer_segment"]("Đoạn đã xác minh thứ hai.\n")
+        return {"messages": [AIMessage(content="Đoạn đã xác minh thứ nhất.\nĐoạn đã xác minh thứ hai.\n")], "session_id": "S000101", "turn_id": "S000101-T001"}
+
+    monkeypatch.setattr(chat, "invoke_customer_turn", invoke)
+    response = TestClient(app).post("/api/chat", json={"customer_id": "C051", "session_id": "S000101", "message": "tư vấn", "stream": True})
+    events = [json.loads(line[5:]) for line in response.text.splitlines() if line.startswith("data:")]
+    deltas = [event for event in events if event.get("type") == "delta"]
+    final = next(event for event in events if event.get("type") == "response")
+    assert [event["seq"] for event in deltas] == [1, 2]
+    assert "".join(event["text"] for event in deltas) == final["reply"]
+    assert events.index(deltas[0]) < events.index(final)
 
 
 def test_identity_prompt_round_trips_as_utf8_in_json_and_split_sse(monkeypatch):
@@ -132,6 +164,10 @@ def test_chat_keeps_json_response_when_stream_is_not_requested(monkeypatch):
 
     monkeypatch.setattr(chat, "invoke_customer_turn", invoke)
 
+    eval_metadata = {
+        "run_id": "run-smoke", "config": "full", "scenario_id": "S-01",
+        "call": "call_1", "turn": 1,
+    }
     response = TestClient(app).post(
         "/api/chat",
         json={
@@ -140,6 +176,7 @@ def test_chat_keeps_json_response_when_stream_is_not_requested(monkeypatch):
             "message": "Samsung",
             "channel": "chat",
             "metadata": {"phone": "0901234567"},
+            "eval_metadata": eval_metadata,
         },
     )
 
@@ -149,6 +186,8 @@ def test_chat_keeps_json_response_when_stream_is_not_requested(monkeypatch):
     assert captured["customer_id"] == "test"
     assert captured["channel"] == "chat"
     assert captured["customer_info"] == {"phone": "0901234567"}
+    assert captured["eval_metadata"] == eval_metadata
+    assert isinstance(captured["request_started_ns"], int)
 
 
 def test_calls_turn_invokes_graph_with_call_context(monkeypatch):

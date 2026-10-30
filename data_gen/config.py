@@ -10,6 +10,7 @@ load_dotenv(override=True)  # Load .env from current working directory for pytes
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 BTC_DIR = Path(os.getenv("BTC_DIR", str(ROOT / "data"))).resolve()
+EVAL_DIR = (BTC_DIR / "eval") if (BTC_DIR / "eval").is_dir() else (ROOT / "eval")
 DATA_GEN_DIR = Path(__file__).resolve().parent
 PROMPTS_DIR = DATA_GEN_DIR / "prompts"
 SCHEMAS_DIR = DATA_GEN_DIR / "schemas"

@@ -25,13 +25,13 @@ def _next_number(engine: Engine, sequence: str, connection=None) -> int:
     if connection is not None:
         value = connection.execute(
             text("SELECT nextval(CAST(:sequence_name AS regclass))"),
-            {"sequence_name": f"public.{sequence}"},
+            {"sequence_name": f"{sequence}"},
         ).scalar_one()
         return int(value)
     with engine.begin() as connection:
         value = connection.execute(
             text("SELECT nextval(CAST(:sequence_name AS regclass))"),
-            {"sequence_name": f"public.{sequence}"},
+            {"sequence_name": f"{sequence}"},
         ).scalar_one()
     return int(value)
 
@@ -93,6 +93,10 @@ def next_tool_call_id(engine: Engine, connection=None) -> str:
 
 def next_episode_id(engine: Engine, connection=None) -> str:
     return _labeled_id(engine, "episode_id_seq", "EP", 6, connection)
+
+
+def next_profile_fact_id(engine: Engine, connection=None) -> str:
+    return _labeled_id(engine, "profile_fact_id_seq", "PF", 6, connection)
 
 
 def next_session_id(engine: Engine) -> str:
@@ -159,11 +163,11 @@ def sync_id_sequences(connection) -> None:
             text(
                 "SELECT setval(CAST(:sequence_name AS regclass), "
                 "GREATEST(COALESCE((SELECT MAX(substring(" + column +
-                " from :pattern)::bigint) FROM public." + table +
+                " from :pattern)::bigint) FROM " + table +
                 " WHERE " + column + " ~ :pattern), 1), 1), "
                 "COALESCE((SELECT MAX(substring(" + column +
-                " from :pattern)::bigint) FROM public." + table +
+                " from :pattern)::bigint) FROM " + table +
                 " WHERE " + column + " ~ :pattern), 0) > 0)"
             ),
-            {"sequence_name": f"public.{sequence}", "pattern": pattern},
+            {"sequence_name": f"{sequence}", "pattern": pattern},
         )

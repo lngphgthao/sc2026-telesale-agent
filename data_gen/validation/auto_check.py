@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from ..generation.assemble_scenario import derive_ground_truth, derive_success_if
-from ..config import BRIEFS_DIR, BTC_DIR, COVERAGE_MATRIX_PATH, FACT_PACKS_DIR, RAW_DIR, REPORTS_DIR
+from ..config import BRIEFS_DIR, BTC_DIR, COVERAGE_MATRIX_PATH, EVAL_DIR, FACT_PACKS_DIR, RAW_DIR, REPORTS_DIR
 from ..generation.facts import extract_policy_chunks, pricing_address_for_call, promotion_evidence
 from ..generation.scenario_metadata import (
     customer_goal_for_call, hard_case_label, scenario_notes, scenario_summary_path,
@@ -120,7 +120,7 @@ def money_values(text: str) -> set[int]:
 
 @lru_cache(maxsize=1)
 def mock_tools():
-    path = BTC_DIR / "eval" / "mock_tools.py"
+    path = EVAL_DIR / "mock_tools.py"
     spec = importlib.util.spec_from_file_location("btc_mock_tools_autocheck", path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Cannot load reference mock tools: {path}")
@@ -569,7 +569,7 @@ def main() -> None:
         checked_paths.append(path)
         rows.extend(check_one(path, args.briefs, args.fact_packs, args.raw, matrix_rows))
     try:
-        validator = BTC_DIR / "eval" / "validate_scenarios.py"
+        validator = EVAL_DIR / "validate_scenarios.py"
         if not validator.exists():
             rows.append({"scenario_id": "*", "call_index": "*", "error_code": "W0_BTC_VALIDATOR_MISSING",
                          "description": "Không tìm thấy validator scenario của BTC; các kiểm tra nội bộ không thay thế hoặc khẳng định tương đương validator BTC.",

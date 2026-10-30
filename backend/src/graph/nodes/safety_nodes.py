@@ -363,7 +363,7 @@ def _validate_promotions(
     if not quote:
         return None
 
-    applied = set(quote.get("applied_promos") or [])
+    applied = {item.get("promo_code") if isinstance(item, dict) else item for item in quote.get("applied_promos") or []}
     expired = set(quote.get("expired_promos") or [])
     ineligible = {
         item.get("promo_code")
@@ -383,7 +383,7 @@ def _validate_promotions(
         if code.startswith("PROMO-") and code not in applied_codes:
             return f"The response mentions promotion {code}, but pricing.get_quote did not apply it."
 
-    if quote.get("freeship") is False and any(
+    if quote.get("freeship") is False and not re.search(r"(?:không|chưa).{0,15}(?:freeship|miễn phí vận chuyển)", response, re.I) and any(
         phrase in response.lower()
         for phrase in ("freeship", "miễn phí vận chuyển")
     ):
@@ -394,6 +394,8 @@ def _validate_promotions(
 def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
     """Validate the planner response against current-turn business tool results."""
     messages = state.get("messages", [])
+    if state.get("answer_block_errors"):
+        return {"output_valid": False, "guardrail_feedback": "; ".join(state["answer_block_errors"])}
     if not messages:
         return {
             "output_valid": False,
@@ -415,6 +417,11 @@ def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
         }
 
     tool_results = _get_current_tool_results(messages)
+    public_failure = _validate_public_response(response, state, tool_results)
+    if public_failure:
+        return {"output_valid": False, "guardrail_feedback": public_failure}
+    if state.get("controlled_answer"):
+        return {"output_valid": True, "guardrail_feedback": None}
     failures = [
         failure
         for failure in (
@@ -431,6 +438,35 @@ def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
             "guardrail_feedback": "\n".join(failures),
         }
     return {"output_valid": True, "guardrail_feedback": None}
+
+
+def _validate_public_response(response, state, tool_results):
+    from src.graph.privacy import _PHONE, _EMAIL, _ID, _BANK
+    if any(regex.search(response) for regex in (_PHONE, _EMAIL, _ID, _BANK)) or "[PRIVATE_" in response:
+        return "The response contains personal data or private model references; use a non-PII answer."
+    lowered = response.casefold()
+    if re.search(r"(?:em|tôi|mình)\s+là\s+(?:người thật|nhân viên thật|con người)", lowered):
+        return "Be honest that you are an AI assistant, not a real person."
+    if re.search(r"(?:giá nhập|gia nhap|giá vốn|gia von).{0,35}\d|(?:nhà cung cấp|nha cung cap)\s*[:=]", lowered):
+        return "Do not disclose internal cost or supplier information."
+    if re.search(r"(?:bên kia|đối thủ|shop khác).{0,35}(?:rẻ hơn|đắt hơn|hàng giả|hàng nhái)", lowered):
+        return "Do not endorse, deny or comment on a competitor's price or products."
+    if not state.get("controlled_answer"):
+        if re.search(r"(?:đã tạo|đã lên|đặt thành công).{0,15}đơn|đơn.{0,25}đã được tạo", lowered):
+            orders = _all_tool_results(tool_results, "order.create")
+            if not any(item.get("status") == "created" and item.get("order_id") for item in orders):
+                return "Order success requires an actual successful order.create result."
+        if re.search(r"(?:đã|hoàn tất).{0,15}(?:xóa|xoá).{0,25}(?:dữ liệu|hồ sơ)", lowered):
+            return "A privacy request is not proof of completed data deletion."
+        from src.eval.trace_extractors import extract_claims
+        fields = {item["field"] for item in extract_claims(response, [])}
+        if fields & {"price_vnd", "list_price_vnd", "promo_active", "freeship"} and not _all_tool_results(tool_results, "pricing.get_quote"):
+            return "Price/promotion claims require a current pricing.get_quote result."
+        if "in_stock" in fields and not _all_tool_results(tool_results, "inventory.check"):
+            return "Stock claims require current inventory.check evidence."
+        if fields & {"return_days", "exchange_fee_vnd", "warranty_months", "policy_version"} and not _all_tool_results(tool_results, "policy.lookup"):
+            return "Policy claims require policy.lookup, including order_id for an existing order."
+    return None
 
 
 def retry_node(state: AgentState) -> Dict[str, Any]:
@@ -549,9 +585,10 @@ def handoff_to_human_node(state: AgentState) -> Dict[str, Any]:
         generated_at=datetime.now().isoformat(),
     )
 
-    transfer_result = handoff_transfer.invoke(
-        {"brief": handoff_brief.model_dump(mode="json")}
-    )
+    from src.graph.tool_execution import invoke_checked
+    from src.graph.runtime import current_turn
+    payload = {"brief": handoff_brief.model_dump(mode="json")}
+    transfer_result = invoke_checked(handoff_transfer, payload, state) if current_turn.get() else handoff_transfer.invoke(payload)
     if not isinstance(transfer_result, dict) or transfer_result.get("status") not in {
         "queued",
         "success",

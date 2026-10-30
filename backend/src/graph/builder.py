@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 from src.graph.nodes.input_nodes import (
     MAX_IDENTITY_ATTEMPTS,
     build_call_brief_node,
+    refresh_call_brief_node,
     input_guardrail_node,
     normalize_input_node,
     request_identity_node,
@@ -29,14 +30,16 @@ from src.graph.nodes.safety_nodes import (
 from src.graph.state import AgentState
 from src.mcp_servers import graph_tools
 
-tool_node = ToolNode(graph_tools(), handle_tool_errors=True)
+from src.graph.tool_execution import execute_tools_node, validate_tool_calls_node
+tool_node = execute_tools_node
+GRAPH_RECURSION_LIMIT = 64
 
 
 def route_after_guardrail(
     state: AgentState,
 ) -> Literal["normalize_input", "persist_turn"]:
     """Skip planning for invalid customer input."""
-    return "normalize_input" if state.get("input_valid", False) else "persist_turn"
+    return "normalize_input" if state.get("input_valid", False) and not state.get("input_handled") else "persist_turn"
 
 
 def route_after_identity(
@@ -50,18 +53,14 @@ def route_after_identity(
 
     Ambiguous/conflicting identity must never fall through to guest mode.
     """
-    if state.get("customer_id"):
-        return "build_call_brief"
-
-    if not state.get("needs_identity", False):
-        return "build_call_brief"
-
     identity_status = state.get("identity_status") or ""
     attempts = int(state.get("identity_attempts") or 0)
 
     # A CRM/database error is not proof that the customer does not exist.
     if identity_status == "system_error":
         return "handoff_to_human"
+    if not state.get("needs_identity", False):
+        return "build_call_brief"
 
     # Ask once more to clarify; if still unresolved, escalate to a person.
     if identity_status in {"ambiguous", "identity_conflict"}:
@@ -128,9 +127,10 @@ def build_graph(checkpointer=None):
     workflow.add_node("resolve_identity", resolve_identity_node)
     workflow.add_node("request_identity", request_identity_node)
     workflow.add_node("build_call_brief", build_call_brief_node)
-    workflow.add_node("refresh_call_brief", build_call_brief_node)
+    workflow.add_node("refresh_call_brief", refresh_call_brief_node)
     workflow.add_node("plan_step", plan_step_node)
     workflow.add_node("tools", tool_node)
+    workflow.add_node("validate_tool_calls", validate_tool_calls_node)
     workflow.add_node("output_guardrail", output_guardrail_node)
     workflow.add_node("retry_node", retry_node)
     workflow.add_node("handoff_to_human", handoff_to_human_node)
@@ -144,7 +144,8 @@ def build_graph(checkpointer=None):
     workflow.add_edge("request_identity", "persist_turn")
     workflow.add_conditional_edges("build_call_brief", route_after_call_brief)
 
-    workflow.add_conditional_edges("plan_step", route_after_plan)
+    workflow.add_conditional_edges("plan_step", route_after_plan, {"tools": "validate_tool_calls", "output_guardrail": "output_guardrail"})
+    workflow.add_edge("validate_tool_calls", "tools")
     workflow.add_edge("tools", "plan_step")
 
     workflow.add_conditional_edges(
@@ -166,7 +167,9 @@ def build_graph(checkpointer=None):
         {"persist_call": "persist_call", END: END},
     )
     workflow.add_edge("persist_call", END)
-    return workflow.compile(checkpointer=checkpointer)
+    return workflow.compile(checkpointer=checkpointer).with_config(
+        {"recursion_limit": GRAPH_RECURSION_LIMIT}
+    )
 
 
 class GraphRuntime:
@@ -230,27 +233,39 @@ def initialize_graph_checkpointer() -> None:
     if graph.checkpointer_enabled:
         return
 
-    from langgraph.checkpoint.postgres import PostgresSaver
-    from psycopg_pool import ConnectionPool
+    from src.memory.checkpoint_metrics import TimedPostgresSaver as PostgresSaver
+    from src.eval.checkpoint_pool import ScopedConnectionPool
 
     from src.memory.working.postgres_store import (
         checkpointer_database_url,
         describe_database_url,
     )
 
+    from src.eval.environment import configure_checkpoint_connection
     conninfo = checkpointer_database_url()
     logger.info("checkpointer database: %s", describe_database_url(conninfo))
-    _checkpointer_pool = ConnectionPool(
+    _checkpointer_pool = ScopedConnectionPool(
         conninfo=conninfo,
         min_size=1,
         max_size=5,
         timeout=10,
         kwargs=_CHECKPOINTER_POOL_KWARGS,
+        configure=configure_checkpoint_connection,
         open=True,
     )
     checkpointer = PostgresSaver(_checkpointer_pool)
     checkpointer.setup()
     graph.install_checkpointer(checkpointer)
+
+
+def ensure_evaluation_checkpointer() -> None:
+    """Initialize checkpoint tables in the verified eval schema on first use."""
+    from src.eval.environment import evaluation_storage
+    from langgraph.checkpoint.postgres import PostgresSaver
+    if _checkpointer_pool is None:
+        raise RuntimeError("Graph checkpointer is not initialized")
+    with evaluation_storage():
+        PostgresSaver(_checkpointer_pool).setup()
 
 
 def close_graph_checkpointer() -> None:
@@ -268,7 +283,7 @@ async def initialize_graph_async_checkpointer() -> None:
         return
 
     from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
-    from psycopg_pool import AsyncConnectionPool
+    from src.eval.checkpoint_pool import ScopedAsyncConnectionPool
 
     from src.memory.working.postgres_store import (
         checkpointer_database_url,
@@ -277,12 +292,14 @@ async def initialize_graph_async_checkpointer() -> None:
 
     conninfo = checkpointer_database_url()
     logger.info("async checkpointer database: %s", describe_database_url(conninfo))
-    _async_checkpointer_pool = AsyncConnectionPool(
+    from src.eval.environment import configure_async_checkpoint_connection
+    _async_checkpointer_pool = ScopedAsyncConnectionPool(
         conninfo=conninfo,
         min_size=1,
         max_size=5,
         timeout=10,
         kwargs=_CHECKPOINTER_POOL_KWARGS,
+        configure=configure_async_checkpoint_connection,
         open=False,
     )
     await _async_checkpointer_pool.open()

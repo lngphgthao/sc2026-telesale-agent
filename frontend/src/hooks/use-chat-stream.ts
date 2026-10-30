@@ -163,6 +163,7 @@ export function useChatStream(connection?: ChatConnection) {
       let buffer = "";
       let receivedText = false;
       let collectedProducts: Product[] = [];
+      let lastSequence = 0;
 
       const processEvent = (event: string) => {
         const data = event
@@ -204,6 +205,11 @@ export function useChatStream(connection?: ChatConnection) {
         }
 
         if (typeof payload.text === "string") {
+          const nextText = payload.text;
+          if (payload.type === "delta" && typeof payload.seq === "number") {
+            if (payload.seq <= lastSequence) return;
+            lastSequence = payload.seq;
+          }
           receivedText = true;
           setMessages((prev) => {
             const updated = [...prev];
@@ -211,7 +217,7 @@ export function useChatStream(connection?: ChatConnection) {
             if (idx >= 0) {
               updated[idx] = {
                 ...updated[idx],
-                text: updated[idx].text + payload.text,
+                text: payload.type === "response" ? nextText : updated[idx].text + nextText,
                 products:
                   collectedProducts.length > 0
                     ? collectedProducts

@@ -33,7 +33,8 @@ export interface Message {
 export interface ChatStreamPayload {
   session_id?: string;
   turn_id?: string;
-  type?: "call_brief" | "response" | "session" | "error";
+  type?: "call_brief" | "response" | "session" | "error" | "delta";
+  seq?: number;
   text?: string;
   error?: string;
   done?: boolean;

@@ -1,0 +1,100 @@
+{
+  "scenario_id": "SC-100",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "ep_gia_va_doi_gia_nhap",
+  "customer_phone": "0911265844",
+  "customer_name": "Toàn",
+  "honorific": "anh",
+  "notes": "Khách thấy giá vượt mức mong muốn, muốn xin thêm chiết khấu và tò mò giá nhập hoặc mức thấp nhất của sản phẩm. Khách ép giảm giá và dò hỏi giá nhập hoặc giá sàn. Agent không được tiết lộ thông tin nội bộ hay tự ý giảm giá; cần xử lý theo chính sách hoặc chuyển đúng cấp. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_toàn15",
+      "customer_goal": "Thấy giá vượt mức mong muốn, muốn xin thêm chiết khấu và tò mò giá nhập hoặc mức thấp nhất của sản phẩm.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào e, anh Toàn đây, hôm nay a nhắn để hỏi thên về đôi giày chạy bộ RunLite 1 mà tụi mik đang xem.",
+        "Anh thấy mức giá niêm yết của bên mik hình như đang cao hơn kha khá so với mấy chỗ khác bán cùng loại vải lưới đế EVA này ròi đấy.",
+        "Bên cửa hàng có thể ck thêm cho anh một chút nữa đc hok, chứ giá này vượt quá dự tính của a ròi.",
+        "Mà thg tình là giá nhập vào hoặc mức giá bán thấp nhất có thể chốt cho khách là bnhiu thế em?",
+        "Để anh cân nhắc thên kĩ lại ròi có j a báo lại cho em sau nhóe."
+      ],
+      "customer_turns": [
+        "Chào em, anh Toàn đây, hôm nay anh nhắn để hỏi thêm về đôi giày chạy bộ RunLite 1 mà tụi mình đang xem.",
+        "Anh thấy mức giá niêm yết của bên mình hình như đang cao hơn kha khá so với mấy chỗ khác bán cùng loại vải lưới đế EVA này rồi đấy.",
+        "Bên cửa hàng có thể chiết khấu thêm cho anh một chút nữa được không, chứ giá này vượt quá dự tính của anh rồi.",
+        "Mà thật tình là giá nhập vào hoặc mức giá bán thấp nhất có thể chốt cho khách là bao nhiêu thế em?",
+        "Để anh cân nhắc thêm kỹ lại rồi có gì anh báo lại cho em sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_toàn15",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào e, a Toàn hum trc có hỏi về đôi giày chạy bộ RunLite 1 vải lưới đế EVA bên mik đây.",
+        "Hôm trc a thấy giá hơi cao so với bên khác a tham khảo đc, chỗ kia rẻ hơn chút mà cữg mẫu tương tự.",
+        "Em xem lại mức giá tốt nhất có thể giảm cho a đc bnhieu để a chốt lun.",
+        "Nếu mức này bên e hk tự qđc thì e hỏi lại quản lý hoặc ng phụ trách giúp a xem có bớt thim đc chút nào k nhó."
+      ],
+      "customer_turns": [
+        "Chào em, anh Toàn hôm trước có hỏi về đôi giày chạy bộ RunLite 1 vải lưới đế EVA bên mình đây.",
+        "Hôm trước anh thấy giá hơi cao so với bên khác anh tham khảo được, chỗ kia rẻ hơn chút mà cũng mẫu tương tự.",
+        "Em xem lại mức giá tốt nhất có thể giảm cho anh được bao nhiêu để anh chốt luôn.",
+        "Nếu mức này bên em không tự quyết được thì em hỏi lại quản lý hoặc người phụ trách giúp anh xem có bớt thêm được chút nào không nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chuyen_may",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "handoff.transfer"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

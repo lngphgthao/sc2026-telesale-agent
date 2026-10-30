@@ -120,6 +120,9 @@ def test_catalog_search_hydrates_semantic_candidates_and_hard_filters(monkeypatc
             "price": 1000,
             "in_stock": True,
             "area_m2": 40,
+            "list_price_vnd": 1000,
+            "attributes": {"room_area_m2": 40},
+            "variants": [{"variant_sku": "SKU-1-BLACK", "size": None, "color": "đen", "stock": 2, "price_delta_vnd": 100}],
             "features": None,
         }
     ]
@@ -173,8 +176,9 @@ def test_inventory_check_reads_variant_stock(monkeypatch):
         lambda: FakeSupabase(
             {
                 "product_variants": [
-                    {"variant_sku": "SKU-1-42", "stock": 0, "size": 42}
-                ]
+                    {"variant_sku": "SKU-1-42", "product_sku": "SKU-1", "stock": 0, "size": 42}
+                ],
+                "products": [{"sku": "SKU-1", "stock": 10, "attributes": {}}],
             }
         ),
     )
@@ -241,13 +245,13 @@ def test_pricing_quote_classifies_expired_and_applied_promotions(monkeypatch):
     assert result["sku"] == "SKU-AP-PRO"
     assert result["list_price_vnd"] == 7_990_000
     assert result["final_price_vnd"] == 7_690_000
-    assert result["applied_promos"] == ["AIR-OCT"]
+    assert result["applied_promos"] == [{"promo_code": "AIR-OCT", "type": "fixed", "discount_vnd": 300000}]
     assert result["expired_promos"] == ["AP-SEP"]
     assert result["ineligible_promos"] == [
         {"promo_code": "MIN-ORDER", "reason": "minimum_order_vnd:10000000"}
     ]
     assert result["gifts"] == []
-    assert result["freeship"] is False
+    assert result["freeship"] is True
 
 
 def test_graph_runner_restores_session_messages_and_passes_context(monkeypatch):
@@ -333,7 +337,7 @@ def test_supabase_query_retries_transient_transport_errors(monkeypatch):
 
         def execute(self):
             self.attempts += 1
-            if self.attempts < 3:
+            if self.attempts < 2:
                 raise httpx.RemoteProtocolError("Server disconnected")
             return "response"
 
@@ -342,8 +346,8 @@ def test_supabase_query_retries_transient_transport_errors(monkeypatch):
     query = UnstableQuery()
 
     assert tool_repository._execute_supabase_query(query) == "response"
-    assert query.attempts == 3
-    assert delays == [0.25, 0.5]
+    assert query.attempts == 2
+    assert delays == [0.25]
 
 
 def test_supabase_query_does_not_retry_api_or_application_errors(monkeypatch):
@@ -391,7 +395,7 @@ def test_supabase_retry_exhaustion_resets_client_and_reports_clearly(monkeypatch
         pass
     else:
         raise AssertionError("Expected RemoteProtocolError after retries.")
-    assert query.attempts == 3
+    assert query.attempts == 2
     assert len(resets) == 1
 
 

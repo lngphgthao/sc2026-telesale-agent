@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .assemble_scenario import run as assemble
-from ..config import ROOT, DATA_GEN_DIR, BRIEFS_DIR, BTC_DIR, FACT_PACKS_DIR, MODEL, PROMPT_VERSION, PROMPTS_DIR, PROVIDER, REPORTS_DIR, RAW_DIR, SCENARIOS_DIR, load_dataset_config
+from ..config import ROOT, DATA_GEN_DIR, BRIEFS_DIR, BTC_DIR, EVAL_DIR, FACT_PACKS_DIR, MODEL, PROMPT_VERSION, PROMPTS_DIR, PROVIDER, REPORTS_DIR, RAW_DIR, SCENARIOS_DIR, load_dataset_config
 from .gen_dialogue import generation_payload, generation_prompt, persona_record, run as generate
 from .facts import build_fact_pack
 from ..validation.lint_briefs import btc_data, lint_one
@@ -140,13 +140,15 @@ def source_digest() -> str:
     digest = hashlib.sha256()
     relatives = [
         "catalog/products.json", "catalog/crm_seed.json", "catalog/promotions.json",
-        "catalog/inventory_timeline.json", "simulator/personas.json", "eval/mock_tools.py",
+        "catalog/inventory_timeline.json", "simulator/personas.json",
     ]
     relatives.extend(str(path.relative_to(BTC_DIR)).replace("\\", "/") for path in sorted((BTC_DIR / "policy").glob("*.md")))
     for relative in relatives:
         path = BTC_DIR / relative
         digest.update(relative.encode("utf-8"))
         digest.update(path.read_bytes())
+    digest.update(b"eval/mock_tools.py")
+    digest.update((EVAL_DIR / "mock_tools.py").read_bytes())
     return digest.hexdigest()
 
 

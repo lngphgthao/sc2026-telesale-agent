@@ -6,7 +6,11 @@ from typing import Any
 import uvicorn
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+load_dotenv()
+from src.eval.environment import load_local_settings
+load_local_settings()
 from src.config import close_shared_connections, get_shared_connections
 from src.api.routers import health, chat, calls, reference_data
 from src.graph.builder import close_graph_checkpointer, initialize_graph_checkpointer
@@ -32,15 +36,18 @@ def _model_name(client: Any) -> str:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from src.graph.privacy import install_log_filter
+    install_log_filter()
     app.state.shared_connections = get_shared_connections()
     try:
         initialize_graph_checkpointer()
         warmup_reranker()
-        from src.config import groq_llm, llm
+        from src.config import deepseek_llm, groq_llm, llm
 
         trace_logger.info(
-            "[SERVER] startup trace_level=%s llm_primary=%s llm_fallback=%s",
+            "[SERVER] startup trace_level=%s llm_order=deepseek,gemini,groq deepseek=%s gemini=%s groq=%s",
             os.getenv("GRAPH_TRACE_LEVEL", "info"),
+            _model_name(deepseek_llm),
             _model_name(llm),
             _model_name(groq_llm),
         )
@@ -60,6 +67,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -72,6 +80,8 @@ app.include_router(health.router, tags=["Health"])
 app.include_router(chat.router, prefix="/api", tags=["Chat"])
 app.include_router(calls.router, prefix="/api", tags=["Calls"])
 app.include_router(reference_data.router, prefix="/api", tags=["Reference data"])
+from src.api.routers import evaluation
+app.include_router(evaluation.router, prefix="/api/eval", tags=["Evaluation"])
 mount_mcp(app)
 
 if __name__ == "__main__":

@@ -1,0 +1,96 @@
+{
+  "scenario_id": "SC-022",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": "asr_loi_va_teencode",
+  "customer_phone": "0911265844",
+  "customer_name": "Toàn",
+  "honorific": "anh",
+  "notes": "Khách đang tìm sản phẩm phù hợp và muốn hỏi về điều kiện khuyến mãi. Khách còn cần trao đổi với người nhà trước khi quyết định. Khách nhắn bằng teencode và có thể có biến dạng nhận dạng. Agent cần chuẩn hóa nội dung nhưng giữ đúng tên sản phẩm, số liệu và ý định. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "channel_identity": "0911265844",
+      "customer_goal": "Đang tìm sản phẩm phù hợp và muốn hỏi về điều kiện khuyến mãi.",
+      "customer_turns": [
+        "Alo, chào em, anh là Toàn đây. Hôm nọ anh có nhắn bên Fanpage hỏi về đôi giày chạy bộ RunLite 1 ấy mà.",
+        "Đấy, anh đang tính mua đôi này nhưng muốn hỏi kỹ hơn về mấy điều kiện khuyến mãi bên mình đang áp dụng thế nào.",
+        "Ừ, với cả đôi này chất liệu vải lưới với đế EVA đúng không em? Đi có bị êm chân không nhỉ?",
+        "Để anh hỏi lại vợ anh xem có ưng màu này không đã rồi có gì anh alo lại chốt đơn với em sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "blocker": "can hoi nguoi nha",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.toàn.855",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "chào e, anh Toàn đay, hn a hỏi típ vụ đôi Giày chạy bộ RunLite 1 hm trc nè",
+        "anh đã trao đỗi vs ng nhà rùi, mng thấy mẫy này dùng ổn",
+        "e check giùm a xem đôi này hiện còn hàng hok để a qđịnh lấy lun nhó",
+        "với cả xem lại giúp a mấy ưu đãi hm trc shop báo áp dụng đc chưaa nha"
+      ],
+      "customer_turns": [
+        "chào em, anh Toàn đây, hn anh hỏi tiếp vụ đôi Giày chạy bộ RunLite 1 hôm trước nè",
+        "anh đã trao đổi với người nhà rồi, mọi người thấy mẫu này dùng ổn",
+        "em check giúp anh xem đôi này hiện còn hàng ko để anh quyết định lấy luôn nhé",
+        "với cả xem lại giúp anh mấy ưu đãi hôm trước shop báo áp dụng đc chưa nha"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "blocker": "can hoi nguoi nha",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

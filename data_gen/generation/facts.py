@@ -8,11 +8,11 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
-from ..config import BTC_DIR, FACT_PACKS_DIR, REFERENCE_DATE
+from ..config import BTC_DIR, EVAL_DIR, FACT_PACKS_DIR, REFERENCE_DATE
 
 
 def load_mock_tools():
-    path = BTC_DIR / "eval" / "mock_tools.py"
+    path = EVAL_DIR / "mock_tools.py"
     spec = importlib.util.spec_from_file_location("btc_mock_tools_data_gen", path)
     if spec is None or spec.loader is None: raise RuntimeError(f"Cannot load {path}")
     module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module); return module

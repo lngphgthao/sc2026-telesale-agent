@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 import json
 import logging
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
 from typing import Any, Dict, List, Optional
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage, messages_to_dict
@@ -135,14 +135,28 @@ def persist_turn_node(state: AgentState) -> Dict[str, Any]:
     turn_id = state.get("turn_id") or new_turn_id()
     turn_messages = _current_turn_messages(state.get("messages", []))
     results = _tool_results(turn_messages)
+    from src.graph.evidence import reusable_evidence
+    evidence = reusable_evidence(state)
     tool_handoff = any(item["name"] == "handoff.transfer" for item in results)
 
+    serialized_messages = messages_to_dict(turn_messages)
+    for item in serialized_messages:
+        data = item.get("data", {})
+        data["response_metadata"] = {}
+        data["additional_kwargs"] = {}
+        if isinstance(data.get("content"), list):
+            data["content"] = [block for block in data["content"]
+                               if not isinstance(block, dict) or block.get("type") not in {"thinking", "reasoning"}]
     payload = {
-        "messages": _json_safe(messages_to_dict(turn_messages)),
+        "messages": _json_safe(serialized_messages),
         "identity": _identity_snapshot(state),
         "tool_calls": _tool_calls(turn_messages),
         "tool_results": results,
         "call_brief": _json_safe(state.get("call_brief") or {}),
+        "historical_call_brief": _json_safe(state.get("historical_call_brief") or {}),
+        "current_call_context": _json_safe(state.get("current_call_context") or {}),
+        "tool_evidence": _json_safe(evidence),
+        "created_at": now,
         "status": {
             "input_valid": state.get("input_valid"),
             "output_valid": state.get("output_valid"),
@@ -176,7 +190,12 @@ def _successful_profile_updates(events: List[Dict[str, Any]]) -> List[Dict[str, 
     for event in events:
         payload = event["payload"]
         event_session = event.get("session_id")
-        event_date = str(payload.get("created_at") or "")[:10]
+        event_date = str((payload.get("current_call_context") or {}).get("call_date") or payload.get("created_at") or "")[:10]
+        for key, fact in (payload.get("current_call_context") or {}).get("slots", {}).items():
+            if key not in {"room_area_m2", "budget_vnd", "has_children", "blocker", "size", "color"} or fact.get("source_turn_id") != event.get("event_id"):
+                continue
+            updates[key] = {"key": key, "value": fact.get("value"), "op": "delete" if fact.get("status") == "deleted" else "set",
+                            "source_event_id": event.get("event_id"), "source_kind": "customer_stated"}
         calls = {call.get("id"): call for call in payload.get("tool_calls", [])}
         for result in payload.get("tool_results", []):
             if result.get("name") != "memory.write":
@@ -203,6 +222,12 @@ def _successful_profile_updates(events: List[Dict[str, Any]]) -> List[Dict[str, 
                 "source_event_id": event.get("event_id"),
                 "source_kind": "customer_stated",
             }
+            if "op" in args:
+                updates[key]["op"] = args["op"]
+        ttl_days = {"budget_vnd": 30, "blocker": 30, "address": 90, "size": 180, "room_area_m2": 365}
+        for key, fact in updates.items():
+            if fact.get("source_event_id") == event.get("event_id") and key in ttl_days and event_date and fact.get("op") != "delete":
+                fact["valid_until"] = (date.fromisoformat(event_date) + timedelta(days=ttl_days[key])).isoformat()
     return list(updates.values())
 
 
@@ -213,6 +238,10 @@ def _episode_from_events(events: List[Dict[str, Any]], state: AgentState) -> Dic
     profile_updates = _successful_profile_updates(events)
     handoff = bool(state.get("is_handoff"))
     call_brief = state.get("call_brief") or {}
+    presented_skus = {item.get("sku") for event in events for item in (event.get("payload", {}).get("current_call_context") or {}).get("presented_products", [])}
+    # Legacy persisted transcripts are checked directly; retrieval alone is not advice.
+    spoken = " ".join(str(message.get("data", {}).get("content") or "") for event in events
+                      for message in event.get("payload", {}).get("messages", []) if message.get("type") in {"ai", "assistant"})
 
     for event in events:
         payload = event["payload"]
@@ -230,20 +259,20 @@ def _episode_from_events(events: List[Dict[str, Any]], state: AgentState) -> Dic
                     if not isinstance(item, dict):
                         continue
                     sku = item.get("sku")
-                    if sku:
+                    if sku and (sku in presented_skus or sku in spoken or item.get("name") and item["name"] in spoken):
                         products.setdefault(
                             sku,
                             {"sku": sku, "name": item.get("name")},
                         )
             elif name == "pricing.get_quote":
                 sku = args.get("sku")
-                if sku:
+                if sku and (sku in products or sku in presented_skus or sku in spoken):
                     product = products.setdefault(sku, {"sku": sku})
                     product["price_quoted_vnd"] = output.get("final_price_vnd")
                     product["applied_promos"] = output.get("applied_promos", [])
             elif name == "inventory.check":
                 sku = args.get("sku") or output.get("sku")
-                if sku:
+                if sku and (sku in products or sku in presented_skus or sku in spoken):
                     products.setdefault(sku, {"sku": sku})["in_stock"] = output.get(
                         "in_stock"
                     )
@@ -304,6 +333,7 @@ def _episode_from_events(events: List[Dict[str, Any]], state: AgentState) -> Dic
         ),
         "turn_count": len(events),
         "started_at": state.get("session_started_at"),
+        "precomputed_parts": ["summary", "products_advised", "open_blockers", "open_questions", "next_actions"],
     }
 
 

@@ -1,0 +1,152 @@
+"""Schema checked, privacy filtered JSONL traces for completed evaluation turns."""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import re
+import threading
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator
+
+logger = logging.getLogger(__name__)
+_lock = threading.Lock()
+_phone = re.compile(r"(?<!\d)(?:\+?84|0)[ .()-]?\d(?:[ .()-]?\d){8,9}(?!\d)")
+_email = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
+_secret = re.compile(r"(?i)\b(api[_-]?key|token|secret|password|authorization)\b\s*[:=]\s*\S+")
+_cccd = re.compile(r"(?<!\d)\d{12}(?!\d)")
+_bank = re.compile(r"(?i)((?:số tài khoản|so tai khoan|stk|cccd|cmnd)\s*[:\-]?\s*)(\d[\d .-]{5,23}\d)")
+_address = re.compile(r"(?i)((?:địa chỉ|dia chi|giao về|giao ve|giao tới|giao toi|ở số|o so)\s*[:\-]?\s*)(\d{1,5}[^.!?\n]{3,160})")
+_pii_keys = {"phone", "customer_phone", "customer_id", "customer_name", "full_name", "email", "account_number", "cccd", "stk", "address", "address_line", "delivery_address", "zalo_id", "fb_id", "channel_identity"}
+_secret_keys = {"api_key", "apikey", "token", "secret", "password", "authorization", "access_token", "refresh_token"}
+_schema_path = Path(__file__).resolve().parents[3] / "data" / "schemas" / "trace_log.schema.json"
+with _schema_path.open(encoding="utf-8") as f:
+    _schema = json.load(f)
+Draft202012Validator.check_schema(_schema)
+_validator = Draft202012Validator(_schema)
+
+
+def mask(value: Any) -> Any:
+    if isinstance(value, str):
+        value = _bank.sub(r"\1[REDACTED]", value)
+        value = _secret.sub(r"\1=***", value)
+        value = _phone.sub("[PHONE]", value)
+        value = _cccd.sub("[ID]", value)
+        value = _address.sub(r"\1[ADDRESS]", value)
+        return _email.sub("[EMAIL]", value)
+    if isinstance(value, list):
+        return [mask(x) for x in value]
+    if isinstance(value, dict):
+        if value.get("key") in _pii_keys and value.get("value") is not None:
+            value = {**value, "value": "[REDACTED]"}
+        customer_object = any(key in value for key in ("customer_id", "customer_phone", "phone", "honorific"))
+        return {
+            str(k): (v if (str(k).endswith("_sha256") or k == "customer_fingerprint") and isinstance(v, str) and re.fullmatch(r"[a-f0-9]{64}", v)
+                     else "[REDACTED]" if (str(k).lower() in _pii_keys | _secret_keys or (k == "name" and customer_object)) and v is not None else mask(v))
+            for k, v in value.items()
+        }
+    return value
+
+
+def sensitive_values(value: Any) -> set[str]:
+    found = set()
+    if isinstance(value, dict):
+        customer_object = any(key in value for key in ("customer_id", "phone", "customer_phone", "honorific"))
+        for key, item in value.items():
+            if (key in _pii_keys or key == "name" and customer_object) and isinstance(item, str) and len(item.strip()) >= 2:
+                found.add(item.strip())
+            found.update(sensitive_values(item))
+    elif isinstance(value, list):
+        for item in value:
+            found.update(sensitive_values(item))
+    return found
+
+
+def prepare_trace(row: dict[str, Any], *, memory_expected: bool = False, pii_values=()) -> dict[str, Any]:
+    """Validate and mask a completed turn for HTTP delivery or JSONL export."""
+    row = json.loads(json.dumps(row, ensure_ascii=False, default=str))
+    errors = sorted(_validator.iter_errors(row), key=lambda e: list(map(str, e.path)))
+    if errors:
+        raise ValueError("trace schema: " + "; ".join(f"{list(e.path)}: {e.message}" for e in errors))
+    if (row.get("call") in {"call_2", "call_3"} and row.get("turn") == 1
+            and row.get("call_brief_latency_ms") is None):
+        raise ValueError("turn 1 of call_2/call_3 requires measured call_brief_latency_ms")
+    if memory_expected and "memory_writes" not in row:
+        raise ValueError("memory_expectation requires memory_writes")
+    if "memory_expectation" in row:
+        raise ValueError("Internal memory_expectation cannot be exported")
+    measured = [value for value in row["latency"].values() if isinstance(value, (int, float))]
+    if min(measured) < 0 or row["latency"]["ttft_ms"] > row["latency"]["total_ms"]:
+        raise ValueError("Invalid measured latency")
+    for write in row.get("memory_writes", []):
+        if not {"key", "value", "op", "source", "customer_id"}.issubset(write):
+            raise ValueError("Incomplete committed memory write")
+        if write["op"] not in {"set", "supersede", "delete"}:
+            raise ValueError("Invalid memory write operation")
+    cleaned = mask(row)
+    def redact_known(value):
+        if isinstance(value, str):
+            for term in pii_values:
+                if isinstance(term, str) and term.strip():
+                    value = re.sub(r"(?<!\w)" + re.escape(term.strip()) + r"(?!\w)", "[REDACTED]", value, flags=re.I)
+            return value
+        if isinstance(value, list):
+            return [redact_known(item) for item in value]
+        if isinstance(value, dict):
+            return {key: redact_known(item) for key, item in value.items()}
+        return value
+    cleaned = redact_known(cleaned)
+    _validator.validate(cleaned)
+    return cleaned
+
+
+def append_trace(row: dict[str, Any], *, path: str | None = None, memory_expected: bool = False) -> None:
+    """Validate a complete, already labeled row and append it atomically."""
+    row = prepare_trace(row, memory_expected=memory_expected)
+    configured_path = path or os.getenv("SC2026_TRACE_PATH")
+    target = (
+        Path(configured_path)
+        if configured_path
+        else Path(__file__).resolve().parents[3] / "eval" / "runs" / "trace.jsonl"
+    )
+    if target.suffix.lower() not in {".json", ".jsonl"}:
+        raise ValueError("Trace output must use .json or .jsonl")
+    target = target.with_suffix(".jsonl")
+    readable_target = target.with_suffix(".json")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n"
+    with _lock:
+        # A process-local lock prevents concurrent requests from interleaving.
+        with target.open("a+", encoding="utf-8", newline="\n") as f:
+            f.seek(0)
+            identity = (row["run_id"], row["config"], row["scenario_id"], row["call"], row["turn"])
+            previous_turns = []
+            rows = []
+            for existing_line in f:
+                try:
+                    old = json.loads(existing_line)
+                except json.JSONDecodeError:
+                    raise ValueError("existing trace file contains invalid JSON; refusing append")
+                rows.append(old)
+                if (old.get("run_id"), old.get("config"), old.get("scenario_id"), old.get("call")) == identity[:4]:
+                    previous_turns.append(old.get("turn"))
+                    if old.get("turn") == row["turn"] and old != row:
+                        raise ValueError("Logical turn already has a different trace row")
+            if row["turn"] in previous_turns:
+                _write_readable_trace(readable_target, rows)
+                return  # idempotent retry of this logical evaluation turn
+            if row["turn"] > 1 and row["turn"] - 1 not in previous_turns:
+                raise ValueError(f"out-of-order trace turn {row['turn']}; previous turn is missing")
+            f.seek(0, os.SEEK_END)
+            f.write(line)
+            f.flush()
+            _write_readable_trace(readable_target, rows + [row])
+
+
+def _write_readable_trace(path: Path, rows: list[dict]) -> None:
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+

@@ -251,3 +251,5 @@ Không chạy các test integration này trong CI nếu chưa cấu hình secret
 transcript và artifacts đã sinh. Không đưa secret, cơ sở dữ liệu local, cache
 Qdrant/BM25 hoặc output chạy thử vào Git. Xem `.gitignore` để biết các mẫu bị bỏ
 qua.
+
+Evaluation runner, private schemas on the existing Supabase database, and trace commands: [eval/README.md](eval/README.md).

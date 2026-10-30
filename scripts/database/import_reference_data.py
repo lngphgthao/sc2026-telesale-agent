@@ -424,8 +424,19 @@ def _engine_url(database_url: str):
     return url
 
 
-def apply_plan(connection: Connection, plan: ImportPlan) -> None:
+def apply_plan(connection: Connection, plan: ImportPlan, *, schema: str = "public") -> None:
     """Ghi plan trong transaction của caller."""
+    if schema != "public":
+        if not re.fullmatch(r"sc2026_eval_[a-z0-9_]+", schema):
+            raise ValueError("Reference import target must be a private evaluation schema")
+        original_connection = connection
+
+        class ScopedConnection:
+            def execute(self, statement, *args, **kwargs):
+                statement = text(str(statement).replace("public.", f"{schema}."))
+                return original_connection.execute(statement, *args, **kwargs)
+
+        connection = ScopedConnection()
     connection.execute(
         text(
             """

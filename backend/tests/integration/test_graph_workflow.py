@@ -172,11 +172,11 @@ def test_planner_retry_omits_rejected_trailing_ai_message(monkeypatch):
 
     prompt_messages = invoke.call_args.args[0]
     # Compact prompt: current user message + retry feedback (no stale AI text).
-    assert prompt_messages[2] is user_message
+    assert prompt_messages[2].content == user_message.content
     assert "The response price was not verified." in prompt_messages[-1].content
-    assert "The response price was not verified." in prompt_messages[1].content
+    assert prompt_messages[-1].type == "system"
     assert all(message is not rejected_answer for message in prompt_messages)
-    assert result == {"messages": [response]}
+    assert result["messages"] == [response]
 
 
 def test_graph_sends_tool_results_back_to_planner():
@@ -185,7 +185,8 @@ def test_graph_sends_tool_results_back_to_planner():
         for edge in build_graph().get_graph().edges
     }
 
-    assert ("plan_step", "tools") in edges
+    assert ("plan_step", "validate_tool_calls") in edges
+    assert ("validate_tool_calls", "tools") in edges
     assert ("tools", "plan_step") in edges
     assert ("resolve_identity", "request_identity") in edges
     assert ("resolve_identity", "build_call_brief") in edges
@@ -550,10 +551,14 @@ def test_persist_call_skips_empty_session_and_is_idempotent(tmp_path, monkeypatc
         "customer_id": "CUST-EMPTY",
         "session_ended": True,
     }
+    store.ensure_session(session_id=state["session_id"], customer_id=state["customer_id"], channel="web_chat")
     first = persistence_nodes.persist_call_node(state)
     assert first["finalized"] is True
     assert first["empty_session"] is True
     assert store.get_episode("SESSION-EMPTY") is None
+    assert persistence_nodes.persist_call_node(state)["empty_session"] is True
+    with store.engine.connect() as connection:
+        assert connection.execute(text("SELECT status FROM conversation_sessions WHERE session_id='SESSION-EMPTY'")).scalar_one() == "ended"
 
 
 def test_profile_fact_is_written_to_postgres_only():
@@ -907,8 +912,8 @@ def test_planner_calls_catalog_search_on_shopping_inquiry(monkeypatch):
     )
 
     prompt_messages = invoke.call_args.args[0]
-    assert prompt_messages[-1] is user_message
-    assert result == {"messages": [expected_response]}
+    assert prompt_messages[-1].content == user_message.content
+    assert result["messages"] == [expected_response]
     assert route_after_plan(result) == "tools"
     assert result["messages"][0].tool_calls[0]["name"] == "catalog.search"
 

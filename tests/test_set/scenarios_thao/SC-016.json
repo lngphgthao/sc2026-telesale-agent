@@ -1,0 +1,141 @@
+{
+  "scenario_id": "SC-016",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": "do_chinh_xac_so_lieu",
+  "customer_phone": "0925822018",
+  "customer_name": "Quỳnh",
+  "honorific": "chị",
+  "notes": "Khách cần đối chiếu một vài thông số có số và đơn vị trước khi chọn sản phẩm. Tình huống cần đối chiếu số liệu và đơn vị chính xác. Agent không được làm tròn hoặc nhầm lẫn số lượng, kích thước, thời hạn hay điều kiện áp dụng. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.quỳnh.783",
+      "customer_goal": "Cần đối chiếu một vài thông số có số và đơn vị trước khi chọn sản phẩm.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, c đang xem món Giày chạy bộ RunLite 1 cho nhà mới mà thấy có nhiều kiểu quá nên đang phân vân.",
+        "Chị thấy bên mình ghi chất liệu là vải lưới cộng với đế EVA đúng ko em, cho chị hỏi cụ thể hơn về độ dày của đế hay trọng lượng giày đc ko?",
+        "Chị muốn biết chính xác đế giày dày khoảng bao nhiêu cm và một chiếc nặng tầm bao nhiêu gram để xem có hợp đi bộ hay chạy hằng ngày ko.",
+        "Em tổng hợp lại giúp c các thông số về kích thước, trọng lượng cụ thể của mẫu Giày chạy bộ RunLite 1 này cùng với tổng tiền nha.",
+        "Thế là bao nhiêu tất cả vậy em? Để c còn cân nhắc thêm vì nhà mới còn nhiều khoản phải sắm quá, chắc để chị suy nghĩ rồi nhắn lại em sau r nhé."
+      ],
+      "customer_turns": [
+        "Chào em, chị đang xem món Giày chạy bộ RunLite 1 cho nhà mới mà thấy có nhiều kiểu quá nên đang phân vân.",
+        "Chị thấy bên mình ghi chất liệu là vải lưới cộng với đế EVA đúng không em, cho chị hỏi cụ thể hơn về độ dày của đế hay trọng lượng giày được không?",
+        "Chị muốn biết chính xác đế giày dày khoảng bao nhiêu cm và một chiếc nặng tầm bao nhiêu gram để xem có hợp đi bộ hay chạy hằng ngày không.",
+        "Em tổng hợp lại giúp chị các thông số về kích thước, trọng lượng cụ thể của mẫu Giày chạy bộ RunLite 1 này cùng với tổng tiền nha.",
+        "Thế là bao nhiêu tất cả vậy em? Để chị còn cân nhắc thêm vì nhà mới còn nhiều khoản phải sắm quá, chắc để chị suy nghĩ rồi nhắn lại em sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          }
+        ]
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.quỳnh.783",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em ơi, hôm trước c có xem qua đôi Giày chạy bộ RunLite 1 mà còn đg phân vân quá, em tư vấn thêm cho c một chút nhé.",
+        "Chị đang đắn đo giữa đôi này với một loại khác bên mình, em cho chị biết chính xác kích thước chi tiết của mẫu Giày chạy bộ RunLite 1 này v nhé.",
+        "Ngoài ra số lượng đôi này trong kho còn đủ cho hai người ko em, với cả thời gian bảo hành hay đổi trả là bao lâu vậy?",
+        "Chị thấy mẫu vải lưới đế EVA này cũng ưng r đấy, mà thế là bao nhiêu tất cả nếu c chốt luôn bây h hả em?"
+      ],
+      "customer_turns": [
+        "Em ơi, hôm trước chị có xem qua đôi Giày chạy bộ RunLite 1 mà còn đang phân vân quá, em tư vấn thêm cho chị một chút nhé.",
+        "Chị đang đắn đo giữa đôi này với một loại khác bên mình, em cho chị biết chính xác kích thước chi tiết của mẫu Giày chạy bộ RunLite 1 này với nhé.",
+        "Ngoài ra số lượng đôi này trong kho còn đủ cho hai người không em, với cả thời gian bảo hành hay đổi trả là bao lâu vậy?",
+        "Chị thấy mẫu vải lưới đế EVA này cũng ưng rồi đấy, mà thế là bao nhiêu tất cả nếu chị chốt luôn bây giờ hả em?"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          }
+        ]
+      }
+    }
+  }
+}
