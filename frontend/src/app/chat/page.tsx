@@ -6,6 +6,7 @@ import { SidebarRight } from "@/features/shell/components/sidebar-right";
 import { ChatHeader } from "@/features/chat/components/chat-header";
 import { ChatMessages } from "@/features/chat/components/chat-messages";
 import { ChatInput } from "@/features/chat/components/chat-input";
+import { SessionStart } from "@/features/session/components/session-start";
 import { useChatStream } from "@/hooks/use-chat-stream";
 
 export default function ChatPage() {
@@ -13,7 +14,13 @@ export default function ChatPage() {
     messages,
     loading,
     callBrief,
+    customer,
+    memoryEvents,
+    transcribing,
+    startError,
+    startSession,
     sendMessage,
+    transcribeAndSend,
     clearChat,
     retryLast,
     sessionId,
@@ -100,6 +107,9 @@ export default function ChatPage() {
               </button>
             </div>
           )}
+          {sessionInitialized && !sessionId && messages.length === 0 && (
+            <SessionStart onStart={startSession} error={startError} />
+          )}
           <ChatMessages
             messages={messages}
             loading={loading}
@@ -107,12 +117,19 @@ export default function ChatPage() {
             onRetry={retryLast}
           />
           <ChatInput
-            onSend={sendMessage}
+            onSend={(text) => void sendMessage(text)}
+            onAudio={(audio, filename) => void transcribeAndSend(audio, filename)}
+            transcribing={transcribing}
             loading={!sessionInitialized || loading || sessionStatus === "ending" || sessionStatus === "ended"}
           />
         </main>
 
-        <SidebarRight callBrief={callBrief} memoryLoading={loading} />
+        <SidebarRight
+          callBrief={callBrief}
+          memoryLoading={loading}
+          customer={customer}
+          memoryEvents={memoryEvents}
+        />
       </div>
 
       {toast && (

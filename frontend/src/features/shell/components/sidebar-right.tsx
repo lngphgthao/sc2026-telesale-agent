@@ -1,154 +1,75 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Package } from "lucide-react";
 import {
-  Folder,
-  ChevronRight,
-  ChevronDown,
-  Package,
-  Smartphone,
-  Laptop,
-  Headphones,
-  MoreHorizontal,
-} from "lucide-react";
-import type { CallBriefSummary } from "@/types/product";
+  apiErrorMessage,
+  type CallBriefSummary,
+  type CustomerSummary,
+  type MemoryEvent,
+  type ProductsPage,
+} from "@/types/api";
 
-interface TreeNode {
-  id: string;
-  label: string;
-  icon?: "folder" | "phone" | "laptop" | "accessory";
-  children?: TreeNode[];
-  stock?: number;
-  active?: boolean;
+const LAYER_LABELS: Record<MemoryEvent["layer"], string> = {
+  working: "Lượt",
+  profile: "Hồ sơ",
+  episodic: "Tóm tắt phiên",
+  system: "Hệ thống",
+};
+
+const priceFormat = new Intl.NumberFormat("vi-VN");
+
+function useProducts() {
+  const [page, setPage] = useState<ProductsPage | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/products?limit=100");
+        const body = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(apiErrorMessage(body, `HTTP ${res.status}`));
+        if (!cancelled) setPage(body as ProductsPage);
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : "Không tải được danh mục");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return { page, error };
 }
 
-const CATALOG: TreeNode[] = [
-  {
-    id: "phones",
-    label: "Điện thoại",
-    icon: "phone",
-    children: [
-      {
-        id: "samsung",
-        label: "Samsung Galaxy",
-        children: [
-          { id: "a-series", label: "A Series", stock: 42, active: true },
-          { id: "s-series", label: "S Series", stock: 28 },
-          { id: "z-series", label: "Z Fold / Flip", stock: 9 },
-        ],
-      },
-      {
-        id: "apple",
-        label: "iPhone",
-        children: [
-          { id: "iphone-16", label: "iPhone 16", stock: 15 },
-          { id: "iphone-15", label: "iPhone 15", stock: 31 },
-        ],
-      },
-      { id: "xiaomi", label: "Xiaomi / Redmi", stock: 56 },
-    ],
-  },
-  {
-    id: "laptops",
-    label: "Máy tính",
-    icon: "laptop",
-    children: [
-      { id: "macbook", label: "MacBook", stock: 12 },
-      { id: "dell", label: "Dell XPS / Latitude", stock: 18 },
-      { id: "asus", label: "ASUS ROG / Zenbook", stock: 24 },
-    ],
-  },
-  {
-    id: "accessories",
-    label: "Phụ kiện",
-    icon: "accessory",
-    children: [
-      { id: "earbuds", label: "Tai nghe", stock: 120 },
-      { id: "cases", label: "Ốp lưng & Bao da", stock: 200 },
-      { id: "chargers", label: "Sạc & Cáp", stock: 180 },
-    ],
-  },
-];
-
-function NodeIcon({ type }: { type?: string }) {
-  const cls = "h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]";
-  switch (type) {
-    case "phone":
-      return <Smartphone className={cls} strokeWidth={1.75} />;
-    case "laptop":
-      return <Laptop className={cls} strokeWidth={1.75} />;
-    case "accessory":
-      return <Headphones className={cls} strokeWidth={1.75} />;
-    default:
-      return <Folder className={cls} strokeWidth={1.75} />;
-  }
+function formatTime(value: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
 }
 
-function TreeItem({
-  node,
-  depth = 0,
-}: {
-  node: TreeNode;
-  depth?: number;
-}) {
-  const [open, setOpen] = useState(depth < 1 || !!node.active);
-  const hasChildren = !!node.children?.length;
-
-  return (
-    <div>
-      <button
-        type="button"
-        onClick={() => hasChildren && setOpen((v) => !v)}
-        className={`flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-[12.5px] transition ${
-          node.active
-            ? "bg-white font-medium text-[var(--text-primary)] shadow-sm"
-            : "text-[var(--text-secondary)] hover:bg-white/70"
-        }`}
-        style={{ paddingLeft: `${8 + depth * 12}px` }}
-      >
-        {hasChildren ? (
-          open ? (
-            <ChevronDown className="h-3 w-3 shrink-0 opacity-50" />
-          ) : (
-            <ChevronRight className="h-3 w-3 shrink-0 opacity-50" />
-          )
-        ) : (
-          <span className="w-3" />
-        )}
-        <NodeIcon type={node.icon} />
-        <span className="flex-1 truncate">{node.label}</span>
-        {typeof node.stock === "number" && (
-          <span
-            className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
-              node.stock > 10
-                ? "bg-[var(--olive-bg)] text-[var(--olive)]"
-                : node.stock > 0
-                  ? "bg-amber-50 text-amber-700"
-                  : "bg-red-50 text-red-600"
-            }`}
-          >
-            {node.stock}
-          </span>
-        )}
-      </button>
-      {hasChildren && open && (
-        <div className="mt-0.5">
-          {node.children!.map((child) => (
-            <TreeItem key={child.id} node={child} depth={depth + 1} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
+function stockBadge(stock: number, lowThreshold: number) {
+  return stock > lowThreshold
+    ? "bg-[var(--olive-bg)] text-[var(--olive)]"
+    : stock > 0
+      ? "bg-amber-50 text-amber-700"
+      : "bg-red-50 text-red-600";
 }
 
 export function SidebarRight({
   callBrief,
   memoryLoading,
+  customer,
+  memoryEvents,
 }: {
   callBrief: CallBriefSummary | null;
   memoryLoading: boolean;
+  customer: CustomerSummary | null;
+  memoryEvents: MemoryEvent[];
 }) {
+  const { page, error } = useProducts();
+  const summary = page?.inventory_summary;
   const memoryStatus = memoryLoading
     ? "Đang tải ngữ cảnh..."
     : callBrief?.status === "partial"
@@ -162,7 +83,7 @@ export function SidebarRight({
             : "Chưa nhận diện khách hàng";
 
   return (
-    <aside className="sidebar-right flex h-full min-h-0 w-[240px] shrink-0 flex-col gap-3 overflow-y-auto p-3">
+    <aside className="sidebar-right flex h-full min-h-0 w-[260px] shrink-0 flex-col gap-3 overflow-y-auto p-3">
       <section
         className="glass-card rounded-[20px] p-3"
         aria-label="Customer Call Brief"
@@ -171,8 +92,15 @@ export function SidebarRight({
         <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
           Call Brief
         </p>
+        {customer && (
+          <p className="text-[12px] font-semibold text-[var(--text-primary)]">
+            {[customer.honorific, customer.name].filter(Boolean).join(" ") || customer.customer_id}
+            {customer.phone_masked ? ` · ${customer.phone_masked}` : ""}
+          </p>
+        )}
         <p className="text-[12px] font-medium text-[var(--text-primary)]">
           {memoryStatus}
+          {typeof callBrief?.latency_ms === "number" ? ` · ${callBrief.latency_ms} ms` : ""}
         </p>
         {callBrief?.current_need && (
           <p className="mt-2 line-clamp-3 text-[11px] text-[var(--text-secondary)]">
@@ -184,7 +112,14 @@ export function SidebarRight({
             key={`${session.date}-${index}`}
             className="mt-2 line-clamp-3 text-[11px] text-[var(--text-secondary)]"
           >
+            {session.date ? `${session.date.slice(0, 10)}: ` : ""}
             {session.summary || "Lần trao đổi trước chưa có tóm tắt."}
+            {session.outcome ? ` (${session.outcome})` : ""}
+          </p>
+        ))}
+        {callBrief?.stale_warnings?.map((warning) => (
+          <p key={warning} className="mt-2 text-[11px] text-amber-800">
+            Lưu ý: {warning}
           </p>
         ))}
         {callBrief?.open_blockers.map((blocker) => (
@@ -204,54 +139,94 @@ export function SidebarRight({
         )}
       </section>
 
-      {/* Header */}
-      <div className="glass-card rounded-[20px] px-4 py-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Package className="h-4 w-4 text-[var(--accent-caramel)]" />
-            <span className="text-[13px] font-semibold text-[var(--text-primary)]">
-              Danh mục & Kho
-            </span>
-          </div>
-          <button
-            type="button"
-            className="rounded-lg p-1 text-[var(--text-muted)] transition hover:bg-white hover:text-[var(--text-primary)]"
-          >
-            <MoreHorizontal className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* Catalog tree */}
-      <div className="glass-card flex-1 rounded-[20px] p-2">
-        <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-          Sản phẩm
-        </p>
-        {CATALOG.map((node) => (
-          <TreeItem key={node.id} node={node} />
-        ))}
-      </div>
-
-      {/* Quick stock summary */}
-      <div className="glass-card rounded-[20px] p-3">
+      <section className="glass-card rounded-[20px] p-3" aria-label="Dòng thời gian bộ nhớ">
         <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-          Tồn kho nhanh
+          Dòng thời gian bộ nhớ
         </p>
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[12px]">
-            <span className="text-[var(--text-secondary)]">Còn hàng</span>
-            <span className="font-semibold text-[var(--olive)]">735</span>
-          </div>
-          <div className="flex items-center justify-between text-[12px]">
-            <span className="text-[var(--text-secondary)]">Sắp hết (&lt;10)</span>
-            <span className="font-semibold text-amber-600">18</span>
-          </div>
-          <div className="flex items-center justify-between text-[12px]">
-            <span className="text-[var(--text-secondary)]">Hết hàng</span>
-            <span className="font-semibold text-red-500">4</span>
+        {memoryEvents.length === 0 ? (
+          <p className="text-[11px] text-[var(--text-muted)]">Chưa có bản ghi bộ nhớ.</p>
+        ) : (
+          <ol className="space-y-1.5">
+            {memoryEvents.slice(0, 30).map((event) => (
+              <li key={event.event_id} className="text-[11px] text-[var(--text-secondary)]">
+                <span className="font-medium text-[var(--text-primary)]">
+                  {LAYER_LABELS[event.layer]}
+                </span>
+                {" · "}
+                {formatTime(event.occurred_at)}
+                {event.turn_number ? ` · lượt ${event.turn_number}` : ""}
+                <br />
+                {event.kind === "fact_set" || event.kind === "fact_superseded"
+                  ? `${event.key} = ${JSON.stringify(event.value)}${
+                      event.kind === "fact_superseded" ? ` (trước: ${JSON.stringify(event.previous_value)})` : ""
+                    }`
+                  : event.summary}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      <div className="glass-card flex-1 rounded-[20px] p-2">
+        <div className="mb-2 flex items-center gap-2 px-2 pt-1">
+          <Package className="h-4 w-4 text-[var(--accent-caramel)]" aria-hidden="true" />
+          <span className="text-[13px] font-semibold text-[var(--text-primary)]">Danh mục & Kho</span>
+        </div>
+        {error && <p className="px-2 text-[11px] text-red-600">{error}</p>}
+        {!page && !error && <p className="px-2 text-[11px] text-[var(--text-muted)]">Đang tải...</p>}
+        <ul className="space-y-0.5">
+          {page?.data.map((product) => (
+            <li
+              key={product.sku}
+              className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] text-[var(--text-secondary)]"
+              title={product.sku}
+            >
+              <span className="flex-1 truncate">
+                {product.name}
+                {product.list_price_vnd !== null && (
+                  <span className="block text-[10.5px] text-[var(--text-muted)]">
+                    {priceFormat.format(product.list_price_vnd)}đ (niêm yết)
+                  </span>
+                )}
+              </span>
+              <span
+                className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${stockBadge(
+                  product.stock,
+                  summary?.low_stock_threshold ?? 5,
+                )}`}
+              >
+                {product.stock}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {summary && (
+        <div className="glass-card rounded-[20px] p-3">
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            Tồn kho nhanh
+          </p>
+          <div className="space-y-1.5 text-[12px]">
+            <div className="flex items-center justify-between">
+              <span className="text-[var(--text-secondary)]">Còn hàng</span>
+              <span className="font-semibold text-[var(--olive)]">
+                {summary.total_skus - summary.out_of_stock}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[var(--text-secondary)]">
+                Sắp hết (≤{summary.low_stock_threshold})
+              </span>
+              <span className="font-semibold text-amber-600">{summary.low_stock}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[var(--text-secondary)]">Hết hàng</span>
+              <span className="font-semibold text-red-500">{summary.out_of_stock}</span>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </aside>
   );
 }

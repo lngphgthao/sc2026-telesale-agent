@@ -1,12 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type {
-  CallBriefSummary,
-  ChatStreamPayload,
-  Message,
-  Product,
-} from "@/types/product";
+import {
+  apiErrorMessage,
+  type CallBriefSummary,
+  type Channel,
+  type ChatStreamEvent,
+  type CustomerSummary,
+  type EndSessionResult,
+  type Identity,
+  type IdentityStatus,
+  type InputMode,
+  type MemoryEvent,
+  type Message,
+  type Page,
+  type SessionResponse,
+  type TranscriptionResponse,
+  type TurnItem,
+} from "@/types/api";
+
+export type { EndSessionResult } from "@/types/api";
 
 function uid() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
@@ -21,25 +34,54 @@ function newTurnId() {
 
 export type SessionStatus = "active" | "ending" | "ended" | "error";
 
-export interface EndSessionResult {
-  session_id: string;
-  finalized: boolean;
-  already_finalized: boolean;
-  empty_session: boolean;
-  status: string;
-  working_events: number;
-  episode_outcome?: string | null;
-  profile_facts_written: string[];
-  persistence_warning?: string | null;
+interface StoredSession {
+  sessionId: string;
+  channel: Channel;
+  identity: Identity | null;
 }
 
-const SESSION_STORAGE_KEY = "sc2026-session-id";
+const SESSION_STORAGE_KEY = "sc2026-session";
 
-function isValidSessionId(value: string | null): value is string {
-  if (!value) return false;
+function isValidSessionId(value: unknown): value is string {
+  if (typeof value !== "string") return false;
   const trimmed = value.trim();
   if (trimmed.length < 7 || trimmed.length > 128) return false;
   return /^[A-Za-z0-9_-]+$/.test(trimmed);
+}
+
+function readStoredSession(): StoredSession | null {
+  try {
+    const parsed = JSON.parse(window.sessionStorage.getItem(SESSION_STORAGE_KEY) || "null");
+    return parsed && isValidSessionId(parsed.sessionId) ? (parsed as StoredSession) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredSession(value: StoredSession | null) {
+  try {
+    if (value) window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(value));
+    else window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  } catch {
+    // Keep the session in memory if browser storage is unavailable.
+  }
+}
+
+async function readJson<T>(res: Response, fallback: string): Promise<T> {
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(apiErrorMessage(body, `${fallback} (HTTP ${res.status})`));
+  return body as T;
+}
+
+function turnsToMessages(turns: TurnItem[]): Message[] {
+  return turns.flatMap((turn) => [
+    ...(turn.customer_text
+      ? [{ id: `${turn.turn_id}-u`, role: "user" as const, text: turn.customer_text }]
+      : []),
+    ...(turn.agent_text
+      ? [{ id: `${turn.turn_id}-a`, role: "assistant" as const, text: turn.agent_text }]
+      : []),
+  ]);
 }
 
 export function useChatStream() {
@@ -48,34 +90,116 @@ export function useChatStream() {
   const [callBrief, setCallBrief] = useState<CallBriefSummary | null>(null);
   const [lastUserMessage, setLastUserMessage] = useState("");
   // Null on first render so server and client produce identical HTML.
-  // The real ID is created/restored after mount (client-only).
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [sessionInitialized, setSessionInitialized] = useState(false);
   const sessionReady = sessionId !== null;
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>("active");
   const [endResult, setEndResult] = useState<EndSessionResult | null>(null);
   const [endError, setEndError] = useState("");
+  const [customer, setCustomer] = useState<CustomerSummary | null>(null);
+  const [identityStatus, setIdentityStatus] = useState<IdentityStatus | null>(null);
+  const [channel, setChannel] = useState<Channel>("web_chat");
+  const [identity, setIdentity] = useState<Identity | null>(null);
+  const [memoryEvents, setMemoryEvents] = useState<MemoryEvent[]>([]);
+  const [transcribing, setTranscribing] = useState(false);
+  const [startError, setStartError] = useState("");
   const abortRef = useRef<AbortController | null>(null);
   const lastTurnIdRef = useRef<string | null>(null);
+  const lastInputModeRef = useRef<InputMode | undefined>(undefined);
 
-  // Client-only: restore the current session across refresh, otherwise
-  // create exactly one ID. Never finalize or create extra sessions here.
-  useEffect(() => {
+  const loadMemoryEvents = useCallback(async (customerId: string) => {
     try {
-      const stored = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-      if (isValidSessionId(stored)) {
-        setSessionId(stored);
-        setSessionInitialized(true);
-        return;
-      }
-    } catch {
-      // Storage unavailable: fall through to in-memory ID.
+      const res = await fetch(
+        `/api/customers/${encodeURIComponent(customerId)}/memory-events?limit=50`,
+      );
+      const page = await readJson<Page<MemoryEvent>>(res, "Không tải được dòng thời gian bộ nhớ");
+      setMemoryEvents(page.data);
+    } catch (e) {
+      console.error(e);
     }
-    setSessionId(null); // The backend allocates the first session ID.
-    setSessionInitialized(true);
   }, []);
 
-  const sendMessage = useCallback(async (text: string, retryTurnId?: string) => {
+  const rememberSession = useCallback(
+    (id: string, nextChannel: Channel, nextIdentity: Identity | null) => {
+      setSessionId(id);
+      writeStoredSession({ sessionId: id, channel: nextChannel, identity: nextIdentity });
+    },
+    [],
+  );
+
+  // Client-only: restore the current session (brief + transcript) after refresh.
+  useEffect(() => {
+    const stored = readStoredSession();
+    if (!stored) {
+      setSessionInitialized(true);
+      return;
+    }
+    (async () => {
+      try {
+        const res = await fetch(`/api/sessions/${encodeURIComponent(stored.sessionId)}`);
+        if (res.status === 404) {
+          writeStoredSession(null);
+          return;
+        }
+        const session = await readJson<SessionResponse>(res, "Không khôi phục được phiên");
+        if (session.status === "ended") {
+          writeStoredSession(null);
+          return;
+        }
+        setSessionId(session.session_id);
+        setChannel(stored.channel);
+        setIdentity(stored.identity);
+        setCustomer(session.customer);
+        setIdentityStatus(session.identity_status);
+        setCallBrief(session.call_brief);
+        const turnsRes = await fetch(
+          `/api/sessions/${encodeURIComponent(session.session_id)}/turns?limit=100`,
+        );
+        const turns = await readJson<Page<TurnItem>>(turnsRes, "Không tải được hội thoại");
+        setMessages(turnsToMessages(turns.data));
+        if (session.customer) void loadMemoryEvents(session.customer.customer_id);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setSessionInitialized(true);
+      }
+    })();
+  }, [loadMemoryEvents]);
+
+  const startSession = useCallback(
+    async (nextChannel: Channel, nextIdentity: Identity | null) => {
+      setStartError("");
+      try {
+        const res = await fetch("/api/sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ channel: nextChannel, identity: nextIdentity }),
+        });
+        const session = await readJson<SessionResponse>(res, "Không mở được phiên");
+        setChannel(nextChannel);
+        setIdentity(nextIdentity);
+        setCustomer(session.customer);
+        setIdentityStatus(session.identity_status);
+        setCallBrief(session.call_brief);
+        setMessages([]);
+        setMemoryEvents([]);
+        setSessionStatus("active");
+        rememberSession(session.session_id, nextChannel, nextIdentity);
+        if (session.customer) void loadMemoryEvents(session.customer.customer_id);
+        return session;
+      } catch (e) {
+        setStartError(e instanceof Error ? e.message : "Không mở được phiên.");
+        return null;
+      }
+    },
+    [loadMemoryEvents, rememberSession],
+  );
+
+  const sendMessage = useCallback(async (
+    text: string,
+    retryTurnId?: string,
+    inputMode?: InputMode,
+  ) => {
     const userMsg = text.trim();
     if (!userMsg) return;
     if (sessionStatus === "ending" || sessionStatus === "ended") return;
@@ -83,15 +207,16 @@ export function useChatStream() {
     setLastUserMessage(userMsg);
     const turnId = retryTurnId || newTurnId();
     lastTurnIdRef.current = turnId;
-    setCallBrief({
+    lastInputModeRef.current = inputMode;
+    setCallBrief((previous) => ({
       status: "loading",
-      has_history: false,
+      has_history: previous?.has_history ?? false,
       current_need: userMsg,
-      recent_sessions: [],
-      open_blockers: [],
-      open_questions: [],
-      suggested_next_action: "",
-    });
+      recent_sessions: previous?.recent_sessions ?? [],
+      open_blockers: previous?.open_blockers ?? [],
+      open_questions: previous?.open_questions ?? [],
+      suggested_next_action: previous?.suggested_next_action ?? "",
+    }));
     const assistantId = uid();
 
     setMessages((prev) => [
@@ -105,25 +230,31 @@ export function useChatStream() {
     const controller = new AbortController();
     abortRef.current = controller;
 
+    const setAssistantText = (update: (current: string) => string) =>
+      setMessages((prev) =>
+        prev.map((m) => (m.id === assistantId ? { ...m, text: update(m.text) } : m)),
+      );
+
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          customer_id: "",
+          customer_id: customer?.customer_id ?? null,
           session_id: sessionId,
           turn_id: turnId,
           message: userMsg,
+          channel,
+          metadata: identity,
+          input_mode: inputMode ?? null,
           stream: true,
         }),
         signal: controller.signal,
       });
 
       if (!res.ok) {
-        const details = await res.text();
-        throw new Error(
-          `Chat API returned HTTP ${res.status}: ${details || res.statusText}`
-        );
+        const body = await res.json().catch(() => null);
+        throw new Error(apiErrorMessage(body, `Chat API returned HTTP ${res.status}`));
       }
       if (!res.body) throw new Error("Chat API response has no stream body.");
 
@@ -131,7 +262,6 @@ export function useChatStream() {
       const decoder = new TextDecoder();
       let buffer = "";
       let receivedText = false;
-      let collectedProducts: Product[] = [];
 
       const processEvent = (event: string) => {
         const data = event
@@ -141,51 +271,36 @@ export function useChatStream() {
           .join("\n");
         if (!data) return;
 
-        let payload: ChatStreamPayload;
+        let payload: ChatStreamEvent;
         try {
           payload = JSON.parse(data);
         } catch {
           return;
         }
 
-        if (typeof payload.session_id === "string" && payload.session_id) {
-          setSessionId(payload.session_id);
-          try {
-            window.sessionStorage.setItem(SESSION_STORAGE_KEY, payload.session_id);
-          } catch {
-            // Keep the session in memory if browser storage is unavailable.
-          }
-        }
-
-        if (typeof payload.error === "string") {
-          throw new Error(payload.error);
-        }
-
-        if (Object.prototype.hasOwnProperty.call(payload, "call_brief")) {
-          setCallBrief(payload.call_brief ?? null);
-        }
-
-        if (payload.products && Array.isArray(payload.products)) {
-          collectedProducts = payload.products;
-        }
-
-        if (typeof payload.text === "string") {
-          receivedText = true;
-          setMessages((prev) => {
-            const updated = [...prev];
-            const idx = updated.findIndex((m) => m.id === assistantId);
-            if (idx >= 0) {
-              updated[idx] = {
-                ...updated[idx],
-                text: updated[idx].text + payload.text,
-                products:
-                  collectedProducts.length > 0
-                    ? collectedProducts
-                    : updated[idx].products,
-              };
-            }
-            return updated;
-          });
+        switch (payload.type) {
+          case "session":
+            rememberSession(payload.session_id, channel, identity);
+            break;
+          case "call_brief":
+            setCallBrief(payload.call_brief ?? null);
+            break;
+          case "token":
+            receivedText = true;
+            setAssistantText((current) => current + payload.delta);
+            break;
+          case "memory_event":
+            setMemoryEvents((prev) => [payload.memory_event, ...prev]);
+            break;
+          case "response":
+            receivedText = true;
+            setAssistantText(() => payload.text);
+            if (payload.session_id) rememberSession(payload.session_id, channel, identity);
+            break;
+          case "error":
+            throw new Error(payload.error.message);
+          default:
+            break;
         }
       };
 
@@ -208,17 +323,6 @@ export function useChatStream() {
       }
       if (buffer.trim()) processEvent(buffer);
 
-      if (collectedProducts.length > 0) {
-        setMessages((prev) => {
-          const updated = [...prev];
-          const idx = updated.findIndex((m) => m.id === assistantId);
-          if (idx >= 0) {
-            updated[idx] = { ...updated[idx], products: collectedProducts };
-          }
-          return updated;
-        });
-      }
-
       if (!receivedText) throw new Error("Chat API stream returned no answer.");
     } catch (e) {
       if ((e as Error).name === "AbortError") return;
@@ -236,27 +340,44 @@ export function useChatStream() {
               suggested_next_action: "",
             }
       );
-      const errorText =
-        e instanceof Error ? e.message : "Lỗi khi gọi API.";
-      setMessages((prev) => {
-        const updated = [...prev];
-        const idx = updated.findIndex((m) => m.id === assistantId);
-        if (idx >= 0) {
-          const current = updated[idx].text;
-          updated[idx] = {
-            ...updated[idx],
-            isError: true,
-            text: current
-              ? `${current}\n\n[Phản hồi bị gián đoạn: ${errorText}]`
-              : `Lỗi khi gọi API: ${errorText}`,
-          };
-        }
-        return updated;
-      });
+      const errorText = e instanceof Error ? e.message : "Lỗi khi gọi API.";
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId
+            ? {
+                ...m,
+                isError: true,
+                text: m.text
+                  ? `${m.text}\n\n[Phản hồi bị gián đoạn: ${errorText}]`
+                  : `Lỗi khi gọi API: ${errorText}`,
+              }
+            : m,
+        ),
+      );
     } finally {
       setLoading(false);
     }
-  }, [sessionId, sessionStatus]);
+  }, [channel, customer, identity, rememberSession, sessionId, sessionStatus]);
+
+  const transcribeAndSend = useCallback(async (audio: Blob, filename: string) => {
+    setTranscribing(true);
+    try {
+      const form = new FormData();
+      form.append("file", audio, filename);
+      form.append("language", "vi");
+      const res = await fetch("/api/transcriptions", { method: "POST", body: form });
+      const transcript = await readJson<TranscriptionResponse>(res, "Không nhận dạng được giọng nói");
+      await sendMessage(transcript.text, undefined, "asr_transcript");
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Không nhận dạng được giọng nói.";
+      setMessages((prev) => [
+        ...prev,
+        { id: uid(), role: "assistant", text: `Lỗi ASR: ${message}`, isError: true },
+      ]);
+    } finally {
+      setTranscribing(false);
+    }
+  }, [sendMessage]);
 
   const endSession = useCallback(async () => {
     if (!sessionId || sessionStatus === "ending" || sessionStatus === "ended") return null;
@@ -268,35 +389,21 @@ export function useChatStream() {
       const res = await fetch("/api/chat/end-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: sessionId, customer_id: "anonymous" }),
+        body: JSON.stringify({
+          session_id: sessionId,
+          customer_id: customer?.customer_id ?? "anonymous",
+        }),
         signal: controller.signal,
       });
-
-      if (!res.ok) {
-        let errorDetail = "";
-        try {
-          const jsonError = await res.json();
-          errorDetail =
-            typeof jsonError.error === "string"
-              ? jsonError.error
-              : typeof jsonError.detail === "string"
-              ? jsonError.detail
-              : "";
-        } catch {
-          // Response is HTML or plain text, do not render raw HTML
-        }
-        if (errorDetail) {
-          throw new Error(`Không thể kết thúc phiên: ${errorDetail} (HTTP ${res.status})`);
-        }
-        throw new Error(`Không thể kết thúc phiên: API trả về HTTP ${res.status}`);
-      }
-      const payload = (await res.json()) as EndSessionResult;
+      const payload = await readJson<EndSessionResult>(res, "Không thể kết thúc phiên");
       // Only report success after backend confirms persistence.
       if (!payload.finalized) {
         throw new Error("Backend chưa xác nhận lưu phiên.");
       }
       setEndResult(payload);
       setSessionStatus("ended");
+      const customerId = payload.customer_id || customer?.customer_id;
+      if (customerId) void loadMemoryEvents(customerId);
       return payload;
     } catch (e) {
       const message = e instanceof Error ? e.message : "Lỗi khi kết thúc phiên.";
@@ -306,7 +413,7 @@ export function useChatStream() {
     } finally {
       window.clearTimeout(timeout);
     }
-  }, [sessionId, sessionStatus]);
+  }, [customer, loadMemoryEvents, sessionId, sessionStatus]);
 
   const startNewSession = useCallback(() => {
     abortRef.current?.abort();
@@ -316,13 +423,14 @@ export function useChatStream() {
     setEndResult(null);
     setEndError("");
     setCallBrief(null);
+    setCustomer(null);
+    setIdentityStatus(null);
+    setIdentity(null);
+    setChannel("web_chat");
+    setMemoryEvents([]);
     setSessionId(null);
     setSessionInitialized(true);
-    try {
-      window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors; session still works in memory.
-    }
+    writeStoredSession(null);
     setSessionStatus("active");
     setLoading(false);
   }, []);
@@ -336,7 +444,7 @@ export function useChatStream() {
 
   const retryLast = useCallback(() => {
     if (lastUserMessage && !loading) {
-      void sendMessage(lastUserMessage, lastTurnIdRef.current || undefined);
+      void sendMessage(lastUserMessage, lastTurnIdRef.current || undefined, lastInputModeRef.current);
     }
   }, [lastUserMessage, loading, sendMessage]);
 
@@ -351,7 +459,15 @@ export function useChatStream() {
     endResult,
     endError,
     callBrief,
+    customer,
+    identityStatus,
+    channel,
+    memoryEvents,
+    transcribing,
+    startError,
+    startSession,
     sendMessage,
+    transcribeAndSend,
     endSession,
     startNewSession,
     clearChat,

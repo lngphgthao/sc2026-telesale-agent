@@ -4,8 +4,7 @@ import { useEffect, useRef } from "react";
 import { Copy, RefreshCw, User, Bot } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import type { Message } from "@/types/product";
-import { ProductCard } from "@/features/products/components/product-card";
+import type { Message } from "@/types/api";
 
 interface ChatMessagesProps {
   messages: Message[];
@@ -57,7 +56,7 @@ function AssistantBubble({
   isLast: boolean;
   isStreaming: boolean;
 }) {
-  if (!msg.text && !msg.products?.length) return null;
+  if (!msg.text) return null;
 
   return (
     <div className="animate-msg mb-5 flex items-start gap-2.5">
@@ -111,15 +110,6 @@ function AssistantBubble({
             )}
           </div>
         )}
-
-        {/* Product cards grid */}
-        {msg.products && msg.products.length > 0 && (
-          <div className="flex flex-wrap gap-2.5">
-            {msg.products.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
@@ -170,9 +160,9 @@ export function ChatMessages({
           </div>
           <div className="mt-2 flex flex-wrap justify-center gap-2">
             {[
-              "Samsung A55 còn hàng không?",
-              "So sánh S24 và S24 Ultra",
-              "Chính sách trả góp?",
+              "Máy lọc không khí cho phòng 25m²?",
+              "AirPure Y còn hàng không?",
+              "Chính sách đổi trả thế nào?",
             ].map((q) => (
               <span
                 key={q}

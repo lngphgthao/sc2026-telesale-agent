@@ -1,8 +1,5 @@
 import type { NextRequest } from "next/server";
-
-const backendUrl = (
-  process.env.BACKEND_URL || "http://127.0.0.1:8000"
-).replace(/\/+$/, "");
+import { backendHeaders, backendUnavailable, backendUrl } from "@/lib/backend";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,8 +16,8 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     console.error(`[SESSION][id=${correlationId}] Invalid JSON payload:`, err);
     return Response.json(
-      { error: "Invalid JSON request body." },
-      { status: 400, headers: { "Content-Type": "application/json" } }
+      { error: { code: "BAD_REQUEST", message: "Invalid JSON request body." } },
+      { status: 400 }
     );
   }
 
@@ -28,8 +25,8 @@ export async function POST(request: NextRequest) {
   if (!sessionId) {
     console.warn(`[SESSION][id=${correlationId}] Missing session_id in end-session request`);
     return Response.json(
-      { error: "session_id is required to finalize a session." },
-      { status: 422, headers: { "Content-Type": "application/json" } }
+      { error: { code: "VALIDATION_ERROR", message: "session_id is required to finalize a session." } },
+      { status: 422 }
     );
   }
 
@@ -39,10 +36,10 @@ export async function POST(request: NextRequest) {
   try {
     const upstream = await fetch(`${backendUrl}/api/chat/end-session`, {
       method: "POST",
-      headers: {
+      headers: backendHeaders({
         "Content-Type": "application/json",
         "X-Request-ID": correlationId,
-      },
+      }),
       body: JSON.stringify(payload),
       cache: "no-store",
       signal: AbortSignal.timeout(35000),
@@ -86,10 +83,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const durationMs = Date.now() - startTime;
     console.error(`[SESSION][id=${correlationId}] FINALIZE_END status=error duration_ms=${durationMs}:`, error);
-    return Response.json(
-      { error: "Could not connect to the chat backend." },
-      { status: 502, headers: { "Content-Type": "application/json" } }
-    );
+    return backendUnavailable();
   }
 }
 
