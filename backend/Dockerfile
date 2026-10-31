@@ -3,10 +3,11 @@ FROM python:3.11-slim
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
+    build-essential ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 COPY backend/requirements.txt ./requirements.txt
+COPY backend/src/asr/requirements.txt ./src/asr/requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Keep reference data at /app/data; the app currently resolves it from the repo root.
