@@ -1,139 +1,129 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { CHANNEL_LABELS, DataStatus, fetchJson, formatDateTime, useApiPage, useApiResource } from "@/lib/api-data";
+import type { EndSessionResult, SessionResponse, TurnItem } from "@/types/api";
+import { customerName, sessionLabel, stClass } from "./inbox";
 import { useWorkspace } from "./workspace-provider";
-import type { InteractionStatus } from "@/lib/mock-types";
 
 export function Conversation() {
 	const w = useWorkspace();
-	const [draft, setDraft] = useState("");
-	const x =
-		w.interactions.find((i) => i.id === w.activeId) ?? w.interactions[0];
-	const c = x ? w.customers[x.customerId] : undefined;
-	if (!x || !c) return null;
-	const send = () => {
-		if (!c.verified) {
-			w.showToast("Identity unverified: sending restricted.");
-			return;
+	const id = w.activeSessionId;
+	const base = id ? `/api/sessions/${encodeURIComponent(id)}` : null;
+	const session = useApiResource<SessionResponse>(base);
+	const turns = useApiPage<TurnItem>(base ? `${base}/turns?limit=100` : null);
+	const [ending, setEnding] = useState(false);
+	const { reload: reloadSession } = session;
+	const { reload: reloadTurns } = turns;
+	useEffect(() => {
+		if (w.refreshKey) {
+			reloadSession();
+			reloadTurns();
 		}
-		if (!draft.trim()) {
-			w.showToast("Write a message first.");
-			return;
+	}, [w.refreshKey, reloadSession, reloadTurns]);
+
+	if (!id) {
+		return (
+			<section className="grid min-h-[250px] place-items-center rounded-2xl border bg-white text-xs text-[#6b7788]">
+				Select an interaction from the inbox.
+			</section>
+		);
+	}
+	const s = session.data;
+	const label = s ? sessionLabel({ status: s.status, outcome: s.outcome ?? null, has_handoff: turns.items.some((t) => t.is_handoff) }) : null;
+
+	const end = async () => {
+		if (!window.confirm("Kết thúc phiên và lưu bộ nhớ?")) return;
+		setEnding(true);
+		try {
+			const result = await fetchJson<EndSessionResult>(`/api/sessions/${encodeURIComponent(id)}/end`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: "{}",
+			});
+			w.showToast(
+				result.status === "failed"
+					? `Chưa lưu được phiên${result.persistence_warning ? `: ${result.persistence_warning}` : "."}`
+					: result.status === "empty_session"
+						? "Phiên chưa có tin nhắn."
+						: `Đã lưu phiên · ${result.working_events} sự kiện.`,
+			);
+			w.refresh();
+		} catch (e) {
+			w.showToast(e instanceof Error ? e.message : "Không kết thúc được phiên.");
+		} finally {
+			setEnding(false);
 		}
-		w.sendAgentMessage(x.id, draft);
-		setDraft("");
-		w.showToast("Demo message added locally.");
 	};
+
 	return (
 		<section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border bg-white">
 			<div className="flex items-center justify-between gap-3 border-b px-5 py-4">
 				<div className="min-w-0">
-					<h2 className="text-[15px] font-semibold">{x.name}</h2>
+					<h2 className="text-[15px] font-semibold">{s ? customerName(s) : id}</h2>
 					<p className="mt-1 text-[11px] text-[#6b7788]">
-						{x.channel} · {x.id}
+						{CHANNEL_LABELS[s?.channel ?? ""] ?? s?.channel ?? "—"} · {id} · {formatDateTime(s?.started_at)}
 					</p>
 				</div>
-				<select
-					value={x.status}
-					aria-label="Status"
-					onChange={(e) => {
-						const n = e.target.value as InteractionStatus;
-						if (!c.verified && n === "Resolved") {
-							w.showToast("Verify identity first.");
-							return;
-						}
-						w.updateStatus(x.id, n);
-						w.showToast(`Status: ${n}.`);
-					}}
-					className="rounded-lg border bg-white px-2 py-2 text-[11px]"
-				>
-					<option>Open</option>
-					<option>Pending</option>
-					<option>Resolved</option>
-					<option>Handoff</option>
-				</select>
-			</div>
-			<div className="flex flex-wrap gap-2 border-b bg-[#fbfcff] px-4 py-2.5 text-[11px]">
-				<span>
-					Linked{" "}
-					<strong>
-						{x.caseId} · {x.caseTitle}
-					</strong>
-				</span>
-				<span className="rounded-md bg-[#edf1ff] px-2 py-1 text-[10px] font-bold text-[#455bca]">
-					{x.priority}
-				</span>
-				<span
-					className={`rounded-md px-2 py-1 text-[10px] font-bold ${c.verified ? "bg-[#e7f7ee] text-[#148052]" : "bg-[#fff3dc] text-[#a56809]"}`}
-				>
-					{c.verified ? "Verified" : "Unverified"}
-				</span>
-			</div>
-			<div className="m min-h-[250px] flex-1 overflow-auto px-5 py-5">
-				{x.messages.map((m, i) =>
-					m.from === "note" ? (
-						<div
-							key={i}
-							className="mx-auto mb-3 max-w-[90%] rounded-[9px] border bg-[#fff8e9] px-3 py-2 text-center text-[10px] text-[#926316]"
-						>
-							ⓘ {m.text}
-						</div>
-					) : (
-						<div
-							key={i}
-							className={`mb-3 flex items-end gap-2 ${m.from === "agent" ? "justify-end" : ""}`}
-						>
-							<div
-								className={`max-w-[82%] rounded-[13px] px-3 py-2.5 text-xs ${m.from === "agent" ? "rounded-br bg-[#405bd3] text-white" : "rounded-bl bg-[#f1f3f7]"}`}
-							>
-								{m.text}
-								<span className="mt-1 block text-[9px] opacity-70">
-									{m.time}
-								</span>
-							</div>
-						</div>
-					),
-				)}
-			</div>
-			<div className="border-t px-4 pb-4 pt-3">
-				<div className="mb-2 rounded-[10px] border bg-[#f7f8ff] px-3 py-2.5">
-					<div className="mb-1 flex justify-between">
-						<strong className="text-[11px] text-[#4357bc]">
-							✧ Suggested · demo
-						</strong>
+				<div className="flex items-center gap-2">
+					{label && (
+						<span className={`rounded-md px-2 py-1 text-[10px] font-bold ${stClass(label)}`}>{label}</span>
+					)}
+					{s?.status !== "ended" && (
 						<button
 							type="button"
-							className="text-[11px] font-bold text-[#3859d7]"
-							onClick={() => setDraft(x.suggestion ?? "Dạ, em đã ghi nhận ạ.")}
+							onClick={() => void end()}
+							disabled={ending || !s}
+							className="rounded-lg border bg-white px-2 py-2 text-[11px] font-semibold disabled:opacity-40"
 						>
-							Use reply ↗
+							{ending ? "Đang lưu…" : "End session"}
 						</button>
-					</div>
-					<p className="text-[11px] text-[#596579]">{x.suggestion}</p>
-				</div>
-				<textarea
-					value={draft}
-					onChange={(e) => setDraft(e.target.value)}
-					placeholder="Type a reply… (demo)"
-					className="min-h-[65px] w-full rounded-[10px] border p-3 outline-none"
-				/>
-				<div className="mt-2 flex justify-end gap-2">
-					<button
-						type="button"
-						onClick={() => setDraft("")}
-						className="rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold"
-					>
-						Clear
-					</button>
-					<button
-						type="button"
-						onClick={send}
-						disabled={!c.verified}
-						className="rounded-[10px] bg-[#3859d7] px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
-					>
-						Send ↗
-					</button>
+					)}
 				</div>
 			</div>
+			{s?.outcome && (
+				<div className="border-b bg-[#fbfcff] px-4 py-2.5 text-[11px]">
+					Outcome <strong>{s.outcome}</strong>
+				</div>
+			)}
+			<div className="min-h-[250px] flex-1 overflow-auto px-5 py-5">
+				<DataStatus
+					loading={session.loading || turns.loading}
+					error={session.error || turns.error}
+					empty={!turns.items.length}
+				/>
+				{turns.items.map((t) => (
+					<div key={t.turn_id}>
+						{t.customer_text && (
+							<div className="mb-3 flex items-end gap-2">
+								<div className="max-w-[82%] rounded-[13px] rounded-bl bg-[#f1f3f7] px-3 py-2.5 text-xs">
+									{t.customer_text}
+									<span className="mt-1 block text-[9px] opacity-70">{formatDateTime(t.created_at)}</span>
+								</div>
+							</div>
+						)}
+						{t.agent_text && (
+							<div className="mb-3 flex items-end justify-end gap-2">
+								<div className="max-w-[82%] rounded-[13px] rounded-br bg-[#405bd3] px-3 py-2.5 text-xs text-white">
+									{t.agent_text}
+									<span className="mt-1 block text-[9px] opacity-70">
+										AI · lượt {t.turn_number}
+										{t.latency.total_ms != null ? ` · ${t.latency.total_ms} ms` : ""}
+										{t.is_handoff ? " · chuyển máy" : ""}
+									</span>
+								</div>
+							</div>
+						)}
+					</div>
+				))}
+			</div>
+			{s?.call_brief?.suggested_next_action && (
+				<div className="border-t px-4 pb-4 pt-3">
+					<div className="rounded-[10px] border bg-[#f7f8ff] px-3 py-2.5">
+						<strong className="text-[11px] text-[#4357bc]">✧ Suggested next action · Call Brief</strong>
+						<p className="mt-1 text-[11px] text-[#596579]">{s.call_brief.suggested_next_action}</p>
+					</div>
+				</div>
+			)}
 		</section>
 	);
 }

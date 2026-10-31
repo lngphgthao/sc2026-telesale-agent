@@ -397,8 +397,12 @@ def test_call_brief_revision_is_atomic_and_session_scoped(tmp_path):
         store.close()
 
 
-def test_stream_sends_safe_call_brief_event_and_compatible_response(monkeypatch):
-    from src.api.routers import chat
+def test_stream_sends_safe_call_brief_event_and_compatible_response(monkeypatch, tmp_path):
+    from src.api.routers import sessions
+
+    store = new_sqlite_store(f"sqlite+pysqlite:///{tmp_path / 'stream.sqlite3'}")
+    store.ensure_session(session_id="SESSION-API", channel="web_chat")
+    monkeypatch.setattr(sessions, "get_postgres_memory_store", lambda: store)
 
     internal_brief = {
         "memory_status": "loaded",
@@ -427,16 +431,15 @@ def test_stream_sends_safe_call_brief_event_and_compatible_response(monkeypatch)
             "call_brief": internal_brief,
         }
 
-    monkeypatch.setattr(chat, "invoke_customer_turn", invoke)
-    response = TestClient(app).post(
-        "/api/chat",
-        json={
-            "customer_id": "",
-            "session_id": "SESSION-API",
-            "message": "Tiếp tục tư vấn",
-            "stream": True,
-        },
-    )
+    monkeypatch.setattr(sessions, "invoke_customer_turn", invoke)
+    try:
+        response = TestClient(app).post(
+            "/api/sessions/SESSION-API/turns",
+            json={"turn_id": "T1", "message": "Tiếp tục tư vấn"},
+            headers={"Accept": "text/event-stream"},
+        )
+    finally:
+        store.close()
 
     assert response.status_code == 200
     events = [line[6:] for line in response.text.splitlines() if line.startswith("data: {")]
@@ -444,9 +447,9 @@ def test_stream_sends_safe_call_brief_event_and_compatible_response(monkeypatch)
     assert payloads[0]["type"] == "call_brief"
     assert payloads[0]["call_brief"]["has_history"] is True
     response_event = next(item for item in payloads if item.get("type") == "response")
-    assert response_event["text"] == "Em tiếp tục hỗ trợ ạ."
+    assert response_event["reply"] == "Em tiếp tục hỗ trợ ạ."
     tokens = "".join(item["delta"] for item in payloads if item.get("type") == "token")
     assert tokens == "Em tiếp tục hỗ trợ ạ."
     assert "profile_facts" not in response.text
     assert "0901234567" not in response.text
-    assert 'data: {"done": true}\n\n' in response.text
+    assert payloads[-1] == {"type": "done"}

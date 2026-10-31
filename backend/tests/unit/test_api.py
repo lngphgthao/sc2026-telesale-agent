@@ -1,10 +1,21 @@
 import codecs
 import json
 
+import pytest
 from fastapi.testclient import TestClient
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage
 
 from src.api.main import app
+from src.api.routers import sessions
+from tests.target_schema import new_sqlite_store
+
+
+@pytest.fixture
+def store(tmp_path, monkeypatch):
+    store = new_sqlite_store(f"sqlite+pysqlite:///{tmp_path / 'unit-api.sqlite3'}")
+    monkeypatch.setattr(sessions, "get_postgres_memory_store", lambda: store)
+    yield store
+    store.close()
 
 
 def test_health_endpoint():
@@ -14,48 +25,30 @@ def test_health_endpoint():
     assert response.json()["status"] == "ok"
 
 
-def test_chat_validates_required_fields():
-    response = TestClient(app).post("/api/chat", json={"customer_id": "C001"})
+def test_turn_validates_required_fields():
+    response = TestClient(app).post("/api/sessions/S000001/turns", json={"customer_id": "C001"})
 
     assert response.status_code == 422
     body = response.json()
     assert body["error"]["code"] == "VALIDATION_ERROR"
-    assert body["error"]["details"]["errors"][0]["loc"] == ["body", "message"]
+    locs = [error["loc"] for error in body["error"]["details"]["errors"]]
+    assert ["body", "turn_id"] in locs and ["body", "message"] in locs
 
 
-def test_chat_stream_returns_server_sent_events(monkeypatch):
-    from langchain_core.messages import AIMessage
-    from src.api.routers import chat
-
-    monkeypatch.setattr(
-        chat,
-        "invoke_customer_turn",
-        lambda **kwargs: {
-            "messages": [AIMessage(content="Xin chào anh/chị!")],
-            "session_id": kwargs["session_id"],
-            "turn_id": kwargs["turn_id"],
-        },
-    )
-
+def test_turn_on_unknown_session_is_404_and_never_creates_it(store):
     response = TestClient(app).post(
-        "/api/chat",
-        json={
-            "customer_id": "test",
-            "message": "Samsung",
-            "stream": True,
-        },
+        "/api/sessions/S999999/turns", json={"turn_id": "T1", "message": "Xin chào"}
     )
 
-    assert response.status_code == 200
-    assert response.headers["content-type"].startswith("text/event-stream")
-    assert '"reply": "Xin chào anh/chị!"' in response.text
-    assert 'data: {"done": true}\n\n' in response.text
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "SESSION_NOT_FOUND"
+    assert store.get_session("S999999") is None
 
 
-def test_identity_prompt_round_trips_as_utf8_in_json_and_split_sse(monkeypatch):
-    from src.api.routers import chat
+def test_identity_prompt_round_trips_as_utf8_in_json_and_split_sse(monkeypatch, store):
     from src.graph.nodes.input_nodes import request_identity_node
 
+    store.ensure_session(session_id="S000100", channel="web_chat")
     expected = (
         "Dạ em chưa nhận diện được thông tin của mình ạ. "
         "Mình cho em xin tên và số điện thoại để em hỗ trợ chính xác hơn nhé ạ?"
@@ -70,58 +63,44 @@ def test_identity_prompt_round_trips_as_utf8_in_json_and_split_sse(monkeypatch):
     assert identity_result["messages"][0].content == expected
 
     def invoke(**kwargs):
-        return {
-            **identity_result,
-            "session_id": kwargs["session_id"],
-            "turn_id": kwargs["turn_id"],
-        }
+        return {**identity_result, "session_id": kwargs["session_id"], "turn_id": kwargs["turn_id"]}
 
-    monkeypatch.setattr(chat, "invoke_customer_turn", invoke)
+    monkeypatch.setattr(sessions, "invoke_customer_turn", invoke)
     client = TestClient(app)
-    request_data = {
-        "customer_id": "",
-        "session_id": "SESSION-VIETNAMESE",
-        "message": "Xin tư vấn",
-    }
 
-    json_response = client.post("/api/chat", json=request_data)
+    json_response = client.post(
+        "/api/sessions/S000100/turns", json={"turn_id": "T-json", "message": "Xin tư vấn"}
+    )
     assert json_response.status_code == 200
     assert json_response.headers["content-type"].startswith("application/json")
-    assert json_response.content.decode("utf-8")
     assert json_response.json()["reply"] == expected
 
     sse_response = client.post(
-        "/api/chat", json={**request_data, "stream": True}
+        "/api/sessions/S000100/turns",
+        json={"turn_id": "T-sse", "message": "Xin tư vấn"},
+        headers={"Accept": "text/event-stream"},
     )
     assert sse_response.status_code == 200
-    assert sse_response.headers["content-type"] == (
-        "text/event-stream; charset=utf-8"
-    )
+    assert sse_response.headers["content-type"] == "text/event-stream; charset=utf-8"
 
     decoder = codecs.getincrementaldecoder("utf-8")()
-    decoded_chunks = []
-    for chunk in sse_response.iter_bytes(chunk_size=1):
-        decoded_chunks.append(decoder.decode(chunk, final=False))
+    decoded_chunks = [decoder.decode(chunk, final=False) for chunk in sse_response.iter_bytes(chunk_size=1)]
     decoded_chunks.append(decoder.decode(b"", final=True))
     sse_text = "".join(decoded_chunks)
 
-    assert "Dạ" in sse_text
-    assert "chưa nhận diện" in sse_text
-    assert "điện thoại" in sse_text
-    assert "hỗ trợ chính xác" in sse_text
+    assert "chưa nhận diện" in sse_text and "hỗ trợ chính xác" in sse_text
+    assert "event: response\n" in sse_text
     response_event = next(
         line.removeprefix("data: ")
         for line in sse_text.splitlines()
         if line.startswith('data: {"type": "response"')
     )
     assert json.loads(response_event)["reply"] == expected
+    assert sse_text.endswith('event: done\ndata: {"type": "done"}\n\n')
 
 
-def test_chat_keeps_json_response_when_stream_is_not_requested(monkeypatch):
-    from src.api.routers import chat
-
-    from langchain_core.messages import AIMessage
-
+def test_turn_uses_session_channel_and_passes_metadata(monkeypatch, store):
+    store.ensure_session(session_id="S000101", customer_id="C001", channel="zalo_oa")
     captured = {}
 
     def invoke(**kwargs):
@@ -133,137 +112,78 @@ def test_chat_keeps_json_response_when_stream_is_not_requested(monkeypatch):
             "turn_number": 1,
         }
 
-    monkeypatch.setattr(chat, "invoke_customer_turn", invoke)
+    monkeypatch.setattr(sessions, "invoke_customer_turn", invoke)
 
     response = TestClient(app).post(
-        "/api/chat",
-        json={
-            "customer_id": "test",
-            "session_id": "session-1",
-            "message": "Samsung",
-            "channel": "chat",
-            "metadata": {"phone": "0901234567"},
-        },
+        "/api/sessions/S000101/turns",
+        json={"turn_id": "T1", "message": "Còn hàng không?", "metadata": {"name": "Lan"}},
     )
 
     assert response.status_code == 200
-    assert response.json()["reply"] == "Câu trả lời."
-    assert response.json()["session_id"] == "session-1"
-    assert captured["customer_id"] == "test"
-    assert captured["channel"] == "chat"
-    assert captured["customer_info"] == {"phone": "0901234567"}
+    body = response.json()
+    assert body["reply"] == "Câu trả lời."
+    assert body["session_id"] == "S000101" and body["turn_id"] == "T1"
+    assert set(body["latency"]) == {"ttft_ms", "total_ms"}
+    assert captured["channel"] == "zalo_oa"
+    assert captured["customer_id"] == "C001"
+    assert captured["customer_info"] == {"name": "Lan"}
 
 
-def test_calls_turn_invokes_graph_with_call_context(monkeypatch):
-    from langchain_core.messages import AIMessage
-    from src.api.routers import calls
+def _finalized(**overrides):
+    result = {
+        "session_id": "S000102",
+        "customer_id": "C001",
+        "status": "finalized",
+        "finalized": True,
+        "already_finalized": False,
+        "empty_session": False,
+        "working_events": 3,
+        "episode": {"summary": "Khách gọi từ 0912345678", "outcome": "chot_don"},
+        "episode_outcome": "chot_don",
+        "profile_facts_written": ["budget_vnd"],
+        "profile_facts": {"phone": "0912345678"},
+        "persistence_warning": None,
+    }
+    return {**result, **overrides}
 
+
+def test_end_session_returns_safe_summary(monkeypatch):
     captured = {}
 
-    def invoke(**kwargs):
-        captured.update(kwargs)
-        return {
-            "messages": [AIMessage(content="Em đang hỗ trợ mình ạ.")],
-            "session_id": kwargs["session_id"],
-            "turn_id": kwargs["turn_id"],
-            "is_handoff": False,
-        }
+    def finalize(session_id, customer_id=None, customer_info=None):
+        captured.update(session_id=session_id, customer_id=customer_id)
+        return _finalized(session_id=session_id)
 
-    monkeypatch.setattr(calls, "invoke_customer_turn", invoke)
-    response = TestClient(app).post(
-        "/api/calls/turn",
-        json={
-            "call_id": "call-1",
-            "customer_id": "customer-1",
-            "speaker": "customer",
-            "text": "Tôi cần hỗ trợ",
-            "turn_id": "6f1c1b7e-0d5a-4a52-9b6f-2c1f4b0e9a11",
-            "channel": "hotline",
-        },
-    )
+    monkeypatch.setattr(sessions, "finalize_session", finalize)
+
+    response = TestClient(app).post("/api/sessions/S000102/end", json={"customer_id": "C001"})
 
     assert response.status_code == 200
-    assert response.json()["reply"] == "Em đang hỗ trợ mình ạ."
-    assert captured["customer_id"] == "customer-1"
-    assert captured["session_id"] == "call-1"
-    assert captured["turn_id"] == "6f1c1b7e-0d5a-4a52-9b6f-2c1f4b0e9a11"
-    assert captured["channel"] == "hotline"
+    assert response.json() == {
+        "session_id": "S000102",
+        "status": "finalized",
+        "outcome": "chot_don",
+        "episode_written": True,
+        "working_events": 3,
+        "profile_facts_written": ["budget_vnd"],
+        "persistence_warning": None,
+    }
+    assert "0912345678" not in response.text
+    assert captured == {"session_id": "S000102", "customer_id": "C001"}
 
 
-def test_chat_end_session_success(monkeypatch):
-    from src.api.routers import chat
+@pytest.mark.parametrize(
+    "overrides, status",
+    [
+        ({"status": "already_finalized", "already_finalized": True}, "already_finalized"),
+        ({"status": "empty_session", "empty_session": True, "episode": None}, "empty_session"),
+        ({"status": "failed", "finalized": False, "episode": None, "persistence_warning": "db"}, "failed"),
+    ],
+)
+def test_end_session_reports_real_status_without_body(monkeypatch, overrides, status):
+    monkeypatch.setattr(sessions, "finalize_session", lambda **_kwargs: _finalized(**overrides))
 
-    captured = {}
+    body = TestClient(app).post("/api/sessions/S000102/end").json()
 
-    def mock_finalize(session_id, customer_id=None, customer_info=None):
-        captured["session_id"] = session_id
-        captured["customer_id"] = customer_id
-        return {
-            "session_id": session_id,
-            "customer_id": customer_id,
-            "finalized": True,
-            "already_finalized": False,
-            "empty_session": False,
-            "working_events": 3,
-            "episode": {"outcome": "completed"},
-            "episode_outcome": "completed",
-            "profile_facts_written": ["interest"],
-            "profile_facts": {},
-            "persistence_warning": None,
-        }
-
-    monkeypatch.setattr(chat, "finalize_session", mock_finalize)
-
-    response = TestClient(app).post(
-        "/api/chat/end-session",
-        json={"session_id": "sess-123", "customer_id": "cust-abc"},
-    )
-
-    assert response.status_code == 200
-    data = response.json()
-    assert data["finalized"] is True
-    assert data["status"] == "finalized"
-    assert data["working_events"] == 3
-    assert captured["session_id"] == "sess-123"
-    assert captured["customer_id"] == "cust-abc"
-
-
-def test_chat_end_session_idempotent_duplicate(monkeypatch):
-    from src.api.routers import chat
-
-    def mock_finalize(session_id, customer_id=None, customer_info=None):
-        return {
-            "session_id": session_id,
-            "customer_id": customer_id,
-            "finalized": True,
-            "already_finalized": True,
-            "empty_session": False,
-            "working_events": 3,
-            "episode": {"outcome": "completed"},
-            "episode_outcome": "completed",
-            "profile_facts_written": [],
-            "profile_facts": {},
-            "persistence_warning": None,
-        }
-
-    monkeypatch.setattr(chat, "finalize_session", mock_finalize)
-
-    response = TestClient(app).post(
-        "/api/chat/end-session",
-        json={"session_id": "sess-123", "customer_id": "cust-abc"},
-    )
-
-    assert response.status_code == 200
-    data = response.json()
-    assert data["finalized"] is True
-    assert data["already_finalized"] is True
-    assert data["status"] == "already_finalized"
-
-
-def test_chat_end_session_missing_required_session_id():
-    response = TestClient(app).post(
-        "/api/chat/end-session",
-        json={"customer_id": "cust-abc"},
-    )
-    assert response.status_code == 422
-    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert body["status"] == status
+    assert body["episode_written"] is (overrides.get("episode", {}) is not None)

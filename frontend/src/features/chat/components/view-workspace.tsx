@@ -1,36 +1,26 @@
 "use client";
+import { useEffect } from "react";
 import { useWorkspace } from "@/features/chat/components/workspace-provider";
 import { Inbox } from "@/features/chat/components/inbox";
 import { Conversation } from "@/features/chat/components/conversation";
 import { ContextPanel } from "@/features/chat/components/context-panel";
+import { useApiResource } from "@/lib/api-data";
+import type { SessionStats } from "@/types/api";
 
 export function WorkspaceView() {
 	const w = useWorkspace();
-	const open = w.interactions.filter((x) => x.status === "Open").length;
-	const pend = w.interactions.filter((x) => x.status === "Pending").length;
-	const hand = w.interactions.filter((x) => x.status === "Handoff").length;
-	const res = w.interactions.filter((x) => x.status === "Resolved").length + 8;
+	const stats = useApiResource<SessionStats>("/api/sessions/stats");
+	const { reload } = stats;
+	useEffect(() => {
+		if (w.refreshKey) reload();
+	}, [w.refreshKey, reload]);
+	const s = stats.data;
+	const count = (value: number | undefined) => (value === undefined ? "—" : String(value).padStart(2, "0"));
 	const kpis = [
-		{
-			l: "Open interactions",
-			v: String(open).padStart(2, "0"),
-			s: "Across all demo channels",
-		},
-		{
-			l: "Waiting for reply",
-			v: String(pend).padStart(2, "0"),
-			s: "Customer or internal follow-up",
-		},
-		{
-			l: "Handoffs today",
-			v: String(hand).padStart(2, "0"),
-			s: "Simulated handoff events",
-		},
-		{
-			l: "Resolved today",
-			v: String(res).padStart(2, "0"),
-			s: "Illustrative demo count",
-		},
+		{ l: "Open sessions", v: count(s?.active), s: "Not yet ended, all channels" },
+		{ l: "Callbacks scheduled", v: count(s?.by_outcome.hen_goi_lai), s: "Ended with outcome hen_goi_lai" },
+		{ l: "Handoffs", v: count(s?.handoff), s: "Transferred to a human agent" },
+		{ l: "Ended sessions", v: count(s?.ended), s: "Finalized with memory saved" },
 	];
 	return (
 		<div>
@@ -39,39 +29,21 @@ export function WorkspaceView() {
 					<div className="text-[11px] font-extrabold uppercase tracking-wider text-[#3859d7] ">
 						Customer operations
 					</div>
-					<h1 className="mt-1 text-[25px] font-bold tracking-tight">
-						Good morning, Linh ✦
-					</h1>
+					<h1 className="mt-1 text-[25px] font-bold tracking-tight">Workspace</h1>
 					<p className="mt-1 text-[13px] text-[#6b7788]">
-						Keep every conversation connected. Pick up where your customer left
-						off.
+						Keep every conversation connected. Pick up where your customer left off.
 					</p>
 				</div>
-				<button
-					type="button"
-					onClick={() =>
-						w.openModal({
-							title: "Create a demo interaction",
-							confirmText: "Create",
-							body: (
-								<p className="text-xs text-[#6b7788]">
-									Creates a new interaction in local state only. Use the inbox
-									demo flow.
-								</p>
-							),
-						})
-					}
-					className="rounded-[10px] bg-[#3859d7] px-3 py-2.5 font-650 text-white"
-				>
-					＋ New interaction
-				</button>
 			</div>
+			{stats.error && (
+				<p role="alert" className="mb-3 text-xs text-[#b42318]">
+					Backend unavailable: {stats.error}
+				</p>
+			)}
 			<div className="mb-5 grid grid-cols-4 gap-3 max-[850px]:grid-cols-2">
 				{kpis.map((k) => (
 					<div key={k.l} className="rounded-[14px] border bg-white px-4 py-4">
-						<div className="flex justify-between text-xs text-[#6b7788]">
-							{k.l}
-						</div>
+						<div className="flex justify-between text-xs text-[#6b7788]">{k.l}</div>
 						<strong className="mt-2 block text-[25px]">{k.v}</strong>
 						<small className="text-[11px] text-[#6b7788]">{k.s}</small>
 					</div>

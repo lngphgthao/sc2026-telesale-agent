@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
 	CHANNEL_EXPERIENCE,
 	chatChannel,
+	chatIdentity,
 	chatMetadata,
 	chatScope,
 } from "@/features/portal/channels";
@@ -14,11 +15,7 @@ import {
 	loadCustomerSession,
 } from "@/features/portal/session";
 import type { CustomerSession } from "@/features/portal/types";
-import {
-	chatSessionStorageKey,
-	useChatStream,
-} from "@/hooks/use-chat-stream";
-import type { Product } from "@/types/product";
+import { useChatStream } from "@/hooks/use-chat-stream";
 import { formatTurnTime, type CustomerTurn } from "../types";
 import { AdvicePanel } from "./advice-panel";
 import { ConversationPane } from "./conversation-pane";
@@ -49,15 +46,17 @@ export function CustomerExperience() {
 
 function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	const router = useRouter();
-	const scope = chatScope(session);
-	const chat = useChatStream({
-		scope,
-		channel: chatChannel(session.channel),
-		metadata: chatMetadata(session),
-	});
-	const [localTurns, setLocalTurns] = useState<CustomerTurn[]>([]);
+	const connection = useMemo(
+		() => ({
+			scope: chatScope(session),
+			channel: chatChannel(session.channel),
+			identity: chatIdentity(session),
+			metadata: chatMetadata(session),
+		}),
+		[session],
+	);
+	const chat = useChatStream(connection);
 	const [toast, setToast] = useState("");
-	const blobs = useRef<string[]>([]);
 	const theme = CHANNEL_EXPERIENCE[session.channel];
 	const ended = chat.sessionStatus === "ended";
 
@@ -67,13 +66,10 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	};
 
 	useEffect(() => {
-		const owned = blobs.current;
-		return () => {
-			owned.forEach((url) => URL.revokeObjectURL(url));
-		};
-	}, []);
+		if (chat.startError) notify(chat.startError);
+	}, [chat.startError]);
 
-	const apiTurns: CustomerTurn[] = chat.messages.map((message) => {
+	const turns: CustomerTurn[] = chat.messages.map((message) => {
 		const pending = message.role === "assistant" && !message.text && chat.loading;
 		return {
 			id: message.id,
@@ -84,10 +80,6 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 			isError: message.isError,
 		};
 	});
-	const products = chat.messages.reduce<Product[]>(
-		(found, message) => message.products ?? found,
-		[],
-	);
 
 	const send = (text: string) => {
 		if (!chat.sessionReady) {
@@ -99,47 +91,33 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 
 	const upload = (file: File) => {
 		if (ended || session.channel !== "Phone") return;
-		const audioFile = file.type.startsWith("audio/") || /\.(wav|mp3|m4a|ogg|webm)$/i.test(file.name);
+		const audioFile = file.type.startsWith("audio/") || /\.(wav|mp3|m4a|webm)$/i.test(file.name);
 		if (!audioFile) {
 			notify("Vui lòng chọn một file âm thanh.");
 			return;
 		}
-		const audioUrl = URL.createObjectURL(file);
-		blobs.current.push(audioUrl);
-		setLocalTurns((current) => [
-			...current,
-			{
-				id: crypto.randomUUID(),
-				from: "customer",
-				text: `Đã tải “${file.name}”. File chỉ phát trên trình duyệt; hãy gửi nội dung bằng chữ để được trả lời.`,
-				time: formatTurnTime(),
-				audioUrl,
-				asr: true,
-			},
-		]);
+		if (!chat.sessionReady) {
+			notify("Phiên chat chưa sẵn sàng.");
+			return;
+		}
+		notify("Đang nhận dạng giọng nói…");
+		void chat.transcribeAndSend(file, file.name);
 	};
 
 	const endSession = async () => {
 		const result = await chat.endSession();
-		if (result?.finalized) {
-			notify("Đã lưu phiên tư vấn.");
+		if (result?.status === "empty_session") {
+			notify("Phiên chưa có tin nhắn để lưu.");
 			return;
 		}
-		if (result?.empty_session) {
-			notify("Phiên chưa có tin nhắn để lưu.");
+		if (result) {
+			notify("Đã lưu phiên tư vấn.");
 			return;
 		}
 		notify("Không kết thúc được phiên. Hãy kiểm tra máy chủ và thử lại.");
 	};
 
 	const logout = () => {
-		if (ended) {
-			try {
-				sessionStorage.removeItem(chatSessionStorageKey(scope));
-			} catch {
-				// Phiên đăng nhập vẫn được xóa bên dưới.
-			}
-		}
 		clearCustomerSession();
 		router.push("/");
 	};
@@ -167,7 +145,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 					<span
 						className={`rounded-full px-2 py-1 text-[11px] font-bold ${ended ? "bg-[#f0f2f5] text-muted" : theme.session}`}
 					>
-						{ended ? "Đã kết thúc" : chat.loading ? "Đang trả lời" : "Đang tư vấn"}
+						{ended ? "Đã kết thúc" : chat.loading || chat.transcribing ? "Đang trả lời" : "Đang tư vấn"}
 					</span>
 					<button
 						type="button"
@@ -208,21 +186,17 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 					<ConversationPane
 						channel={session.channel}
 						customerName={session.name}
-						turns={[...apiTurns, ...localTurns]}
+						turns={turns}
 						ended={ended}
-						busy={chat.loading || !chat.sessionReady}
+						busy={chat.loading || chat.transcribing || !chat.sessionReady}
 						onSend={send}
 						onUpload={upload}
 						onEnd={() => void endSession()}
 					/>
-					<AdvicePanel
-						channel={session.channel}
-						callBrief={chat.callBrief}
-						products={products}
-					/>
+					<AdvicePanel channel={session.channel} callBrief={chat.callBrief} />
 				</div>
 				<p className="mx-auto mt-3.5 max-w-3xl text-center text-[11px] text-muted">
-					Tin nhắn được gửi tới trợ lý. Ghi âm điện thoại chưa đi qua ASR.
+					Tin nhắn được gửi tới trợ lý AI. File ghi âm được nhận dạng bằng ASR chạy local.
 				</p>
 				<p className="mt-2 text-center text-[11px] text-muted">
 					<Link href="/" className="font-semibold text-brand">

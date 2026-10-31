@@ -11,7 +11,7 @@ export function backendHeaders(extra: Record<string, string> = {}): Record<strin
 
 export function backendUnavailable() {
   return Response.json(
-    { error: { code: "UPSTREAM_UNAVAILABLE", message: "Could not connect to the chat backend." } },
+    { error: { code: "UPSTREAM_UNAVAILABLE", message: "Could not connect to the backend.", details: {} } },
     { status: 502 },
   );
 }

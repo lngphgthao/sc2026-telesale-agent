@@ -1,3 +1,4 @@
+import type { Channel, Identity } from "@/types/api";
 import type { CustomerChannel, CustomerSession } from "./types";
 
 export type LoginChannel = {
@@ -142,26 +143,20 @@ export const CHANNEL_EXPERIENCE: Record<CustomerChannel, ChannelExperience> = {
 	},
 };
 
-export const ASSISTANT_GREETING =
-	"Chào anh/chị, Sudo Home có thể hỗ trợ mình tìm sản phẩm phù hợp. Anh/chị đang quan tâm sản phẩm nào ạ?";
+export function chatChannel(channel: CustomerChannel): Channel {
+	if (channel === "Phone") return "hotline";
+	if (channel === "Zalo") return "zalo_oa";
+	return "chat_fanpage";
+}
 
-export const ASSISTANT_REPLY =
-	"Dạ, em sẵn sàng hỗ trợ mình ạ. Anh/chị đang quan tâm mẫu sofa Sora hay muốn em tư vấn thêm lựa chọn phù hợp với không gian nhà mình?";
-
-export const DEMO_REPLY_AUDIO = "/audio/demo-reply.wav";
-
-export function chatChannel(channel: CustomerChannel) {
-	if (channel === "Phone") return "call";
-	if (channel === "Zalo") return "zalo";
-	return "facebook";
+export function chatIdentity(session: CustomerSession): Identity {
+	if (session.channel === "Phone") return { phone: session.identity };
+	if (session.channel === "Zalo") return { zalo_id: session.identity };
+	return { fb_id: session.identity };
 }
 
 export function chatMetadata(session: CustomerSession) {
-	const metadata: Record<string, string> = { name: session.name };
-	if (session.channel === "Phone") metadata.phone = session.identity;
-	if (session.channel === "Zalo") metadata.zalo_id = session.identity;
-	if (session.channel === "Facebook") metadata.fb_id = session.identity;
-	return metadata;
+	return { name: session.name, ...chatIdentity(session) } as Record<string, string>;
 }
 
 export function chatScope(session: CustomerSession) {
@@ -171,8 +166,4 @@ export function chatScope(session: CustomerSession) {
 		hash = (hash << 5) + hash + value.charCodeAt(index);
 	}
 	return `${session.channel}:${(hash >>> 0).toString(36)}`;
-}
-
-export function illustrativeAsr(fileName: string) {
-	return `Bản ASR minh họa cho file “${fileName}”: Dạ, em muốn tìm hiểu thêm về mẫu sofa và ưu đãi hiện có.`;
 }

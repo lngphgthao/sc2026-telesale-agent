@@ -8,15 +8,18 @@ from langchain_core.messages import AIMessage, HumanMessage, messages_to_dict
 from sqlalchemy import text
 
 from src.api.main import app
-from src.api.routers import chat, customers, graph_runner, products, sessions, transcriptions
+from src.api.routers import catalog, customers, graph_runner, products, sessions, transcriptions
 from src.memory.pii import mask_text
+from src.services import read_repository
 from tests.target_schema import new_sqlite_store
+
+SSE = {"Accept": "text/event-stream"}
 
 
 @pytest.fixture
 def store(tmp_path, monkeypatch):
     store = new_sqlite_store(f"sqlite+pysqlite:///{tmp_path / 'api.sqlite3'}")
-    for module in (chat, customers, graph_runner, products, sessions):
+    for module in (catalog, customers, graph_runner, products, sessions):
         monkeypatch.setattr(module, "get_postgres_memory_store", lambda: store)
     yield store
     store.close()
@@ -198,13 +201,55 @@ def test_missing_session_is_404(client, store):
     for response in (
         client.get("/api/sessions/S999999"),
         client.get("/api/sessions/S999999/turns"),
-        client.post("/api/chat/end-session", json={"session_id": "S999999"}),
+        client.post("/api/sessions/S999999/end"),
     ):
         assert response.status_code == 404
         assert response.json()["error"]["code"] == "SESSION_NOT_FOUND"
 
 
-# -- chat ----------------------------------------------------------------------
+def test_session_list_and_stats_summarize_turns_without_raw_phone(client, store):
+    _seed_customer(store)
+    store.ensure_session(session_id="S000040", customer_id="C001", channel="hotline")
+    _store_turn(store, "S000040", "T1", "SĐT em 0912345678", "Dạ em ghi nhận ạ.")
+    store.ensure_session(session_id="S000041", channel="zalo_oa")
+    store.ensure_session(session_id="S000042", customer_id="C001", channel="hotline")
+    with store.engine.begin() as connection:
+        connection.execute(text(
+            "UPDATE conversation_sessions SET started_at = CASE session_id "
+            "WHEN 'S000040' THEN '2026-10-15T09:00:00' WHEN 'S000041' THEN '2026-10-15T10:00:00' "
+            "ELSE '2026-10-14T09:00:00' END, call_date = '2026-10-15'"
+        ))
+        connection.execute(text(
+            "UPDATE conversation_sessions SET status = 'ended', outcome = 'chuyen_may', "
+            "ended_at = '2026-10-14T09:30:00' WHERE session_id = 'S000042'"
+        ))
+
+    body = client.get("/api/sessions").json()
+    assert [item["session_id"] for item in body["data"]] == ["S000041", "S000040", "S000042"]
+    first = next(item for item in body["data"] if item["session_id"] == "S000040")
+    assert first["customer"]["phone_masked"] == "******5678"
+    assert (first["turn_count"], first["has_handoff"]) == (1, False)
+    assert first["last_message_preview"] == "Dạ em ghi nhận ạ."
+    assert "0912345678" not in json.dumps(body)
+
+    page1 = client.get("/api/sessions", params={"limit": 2}).json()
+    page2 = client.get("/api/sessions", params={"limit": 2, "cursor": page1["next_cursor"]}).json()
+    assert [item["session_id"] for item in page1["data"] + page2["data"]] == ["S000041", "S000040", "S000042"]
+    assert page2["next_cursor"] is None
+
+    filtered = client.get("/api/sessions", params={"customer_id": "C001", "status": "ended"}).json()
+    assert [item["session_id"] for item in filtered["data"]] == ["S000042"]
+    assert filtered["data"][0]["has_handoff"] is True
+
+    stats = client.get("/api/sessions/stats").json()
+    assert stats == {
+        "active": 2, "ended": 1, "handoff": 1,
+        "by_outcome": {"chot_don": 0, "hen_goi_lai": 0, "chuyen_may": 1, "tu_choi": 0, "other": 0},
+    }
+    assert client.get("/api/sessions", params={"status": "open"}).status_code == 422
+
+
+# -- turns ---------------------------------------------------------------------
 
 
 def _fail_if_graph_runs(**_kwargs):
@@ -214,47 +259,41 @@ def _fail_if_graph_runs(**_kwargs):
 def test_completed_turn_is_replayed_without_running_graph(client, store, monkeypatch):
     store.ensure_session(session_id="S000020")
     _store_turn(store, "S000020", "T1", "Còn hàng không?", "Dạ còn hàng ạ.")
-    monkeypatch.setattr(chat, "invoke_customer_turn", _fail_if_graph_runs)
+    monkeypatch.setattr(sessions, "invoke_customer_turn", _fail_if_graph_runs)
+    request = {"turn_id": "T1", "message": "Còn hàng không?"}
 
-    replay = client.post(
-        "/api/chat",
-        json={"session_id": "S000020", "turn_id": "T1", "message": "Còn hàng không?"},
-    )
+    replay = client.post("/api/sessions/S000020/turns", json=request)
     assert replay.status_code == 200
     assert replay.json()["reply"] == "Dạ còn hàng ạ."
     assert replay.json()["turn_number"] == 1
 
-    streamed = client.post(
-        "/api/chat",
-        json={"session_id": "S000020", "turn_id": "T1", "message": "Còn hàng không?", "stream": True},
-    )
+    streamed = client.post("/api/sessions/S000020/turns", json=request, headers=SSE)
     payloads = _sse_payloads(streamed)
     assert "".join(p["delta"] for p in payloads if p.get("type") == "token") == "Dạ còn hàng ạ."
-    assert payloads[-1] == {"done": True}
+    assert payloads[-1] == {"type": "done"}
 
-    mismatch = client.post(
-        "/api/chat",
-        json={"session_id": "S000020", "turn_id": "T1", "message": "Câu khác"},
-    )
+    mismatch = client.post("/api/sessions/S000020/turns", json={"turn_id": "T1", "message": "Câu khác"})
     assert mismatch.status_code == 422
-    assert mismatch.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert mismatch.json()["error"]["code"] == "IDEMPOTENCY_KEY_REUSED"
 
 
 def test_turn_in_progress_and_closed_sessions_are_409(client, store, monkeypatch):
     store.ensure_session(session_id="S000021", customer_id="C001")
-    monkeypatch.setattr(chat, "invoke_customer_turn", _fail_if_graph_runs)
-    chat._in_flight.add(("S000021", "T9"))
+    monkeypatch.setattr(sessions, "invoke_customer_turn", _fail_if_graph_runs)
+    sessions._in_flight.add(("S000021", "T9"))
     try:
-        busy = client.post("/api/chat", json={"session_id": "S000021", "turn_id": "T9", "message": "Hi"})
+        busy = client.post("/api/sessions/S000021/turns", json={"turn_id": "T9", "message": "Hi"})
     finally:
-        chat._in_flight.discard(("S000021", "T9"))
+        sessions._in_flight.discard(("S000021", "T9"))
     assert busy.status_code == 409 and busy.json()["error"]["code"] == "TURN_IN_PROGRESS"
 
-    other = client.post("/api/chat", json={"session_id": "S000021", "customer_id": "C002", "message": "Hi"})
+    other = client.post(
+        "/api/sessions/S000021/turns", json={"turn_id": "T1", "customer_id": "C002", "message": "Hi"}
+    )
     assert other.status_code == 409 and other.json()["error"]["code"] == "SESSION_CUSTOMER_MISMATCH"
 
     store.finalize_empty_session(session_id="S000021", customer_id=None, ended_at="2026-10-15T10:00:00+00:00")
-    ended = client.post("/api/chat", json={"session_id": "S000021", "message": "Hi"})
+    ended = client.post("/api/sessions/S000021/turns", json={"turn_id": "T2", "message": "Hi"})
     assert ended.status_code == 409 and ended.json()["error"]["code"] == "SESSION_ENDED"
 
 
@@ -273,19 +312,19 @@ def test_stream_emits_tokens_tools_memory_events_and_latency(client, store, monk
             "turn_number": 1,
         }
 
-    monkeypatch.setattr(chat, "invoke_customer_turn", invoke)
+    monkeypatch.setattr(sessions, "invoke_customer_turn", invoke)
     response = client.post(
-        "/api/chat",
-        json={
-            "session_id": "S000022", "turn_id": "T1", "message": "Còn hàng không?",
-            "stream": True, "input_mode": "chat_teencode",
-        },
+        "/api/sessions/S000022/turns",
+        json={"turn_id": "T1", "message": "Còn hàng không?", "input_mode": "chat_teencode"},
+        headers=SSE,
     )
 
     payloads = _sse_payloads(response)
     types = [p.get("type") for p in payloads]
     assert types[0] == "session"
     assert types.index("tool_call") < types.index("token") < types.index("memory_event") < types.index("response")
+    assert types[-1] == "done"
+    assert "event: memory_event\n" in response.text
     assert "".join(p["delta"] for p in payloads if p.get("type") == "token") == "Dạ mẫu này còn 3 chiếc ạ."
     memory = next(p for p in payloads if p.get("type") == "memory_event")["memory_event"]
     assert memory["kind"] == "turn_saved" and memory["turn_number"] == 1
@@ -294,20 +333,38 @@ def test_stream_emits_tokens_tools_memory_events_and_latency(client, store, monk
     stored = store.get_turn("S000022", "T1")
     assert stored["total_latency_ms"] == final["latency"]["total_ms"]
     assert stored["trace_json"]["input_mode"] == "chat_teencode"
-    assert ("S000022", "T1") not in chat._in_flight
+    assert ("S000022", "T1") not in sessions._in_flight
 
 
 def test_stream_errors_use_shared_error_shape(client, store, monkeypatch):
     def invoke(**_kwargs):
         raise RuntimeError("LLM exploded with secret details")
 
-    monkeypatch.setattr(chat, "invoke_customer_turn", invoke)
-    response = client.post("/api/chat", json={"message": "Hi", "stream": True})
+    store.ensure_session(session_id="S000023")
+    monkeypatch.setattr(sessions, "invoke_customer_turn", invoke)
+    response = client.post("/api/sessions/S000023/turns", json={"turn_id": "T1", "message": "Hi"}, headers=SSE)
 
     error = next(p for p in _sse_payloads(response) if p.get("type") == "error")
-    assert error["error"] == {"code": "INTERNAL_ERROR", "message": "Internal server error."}
+    assert error["error"] == {"code": "INTERNAL_ERROR", "message": "Internal server error.", "details": {}}
     assert "secret details" not in response.text
     assert "event: error" in response.text
+    assert ("S000023", "T1") not in sessions._in_flight
+
+
+def test_end_session_is_idempotent_on_real_store(client, store, monkeypatch):
+    from src.graph.nodes import persistence_nodes
+
+    monkeypatch.setattr(persistence_nodes, "get_working_memory_store", lambda: store)
+    store.ensure_session(session_id="S000024", channel="web_chat")
+
+    first = client.post("/api/sessions/S000024/end").json()
+    second = client.post("/api/sessions/S000024/end").json()
+
+    assert first["status"] == "empty_session" and first["episode_written"] is False
+    assert second["status"] in {"already_finalized", "empty_session"}
+    assert store.get_session("S000024")["status"] == "ended"
+    ended = client.post("/api/sessions/S000024/turns", json={"turn_id": "T1", "message": "Hi"})
+    assert ended.json()["error"]["code"] == "SESSION_ENDED"
 
 
 # -- customers -----------------------------------------------------------------
@@ -376,6 +433,26 @@ def test_customer_profile_is_masked_and_hides_channel_ids(client, store):
     assert client.get("/api/customers/C404").json()["error"]["code"] == "CUSTOMER_NOT_FOUND"
 
 
+def test_customer_directory_searches_and_pages_with_masked_phone(client, store):
+    _seed_customer(store, "C001", "0912345678", name="Lan")
+    _seed_customer(store, "C002", "0987654321", name="Minh")
+    store.ensure_session(session_id="S000050", customer_id="C002", channel="zalo_oa")
+
+    body = client.get("/api/customers").json()
+    assert [item["customer_id"] for item in body["data"]] == ["C001", "C002"]
+    minh = body["data"][1]
+    assert (minh["session_count"], minh["phone_masked"], minh["status"]) == (1, "******4321", "active")
+    assert "0987654321" not in json.dumps(body)
+
+    assert [c["customer_id"] for c in client.get("/api/customers", params={"query": "minh"}).json()["data"]] == ["C002"]
+    assert [c["customer_id"] for c in client.get("/api/customers", params={"query": "5678"}).json()["data"]] == ["C001"]
+
+    first = client.get("/api/customers", params={"limit": 1}).json()
+    second = client.get("/api/customers", params={"limit": 1, "cursor": first["next_cursor"]}).json()
+    assert [first["data"][0]["customer_id"], second["data"][0]["customer_id"]] == ["C001", "C002"]
+    assert second["next_cursor"] is None
+
+
 def test_customer_orders_and_callbacks(client, store):
     _seed_customer_history(store)
 
@@ -430,7 +507,8 @@ def test_products_use_stock_as_of_date_and_never_expose_attributes(client, store
         connection.execute(text(
             "INSERT INTO products (sku, name, category, brand, list_price_vnd, attributes, stock) VALUES "
             "('SKU-AP-X', 'AirPure X', 'gia-dung/may-loc', 'AirPure', 4890000, "
-            "'{\"_internal_price_floor_vnd\": 3900000}', 40), "
+            "'{\"_internal_price_floor_vnd\": 3900000, \"warranty_months\": 24, "
+            "\"discontinued\": true, \"successor_sku\": \"SKU-AP-Y\"}', 40), "
             "('SKU-SN-RUN2', 'Giày chạy Run2', 'the-thao/giay', 'SN', 1290000, '{}', 0)"
         ))
         connection.execute(text(
@@ -452,6 +530,10 @@ def test_products_use_stock_as_of_date_and_never_expose_attributes(client, store
         "total_skus": 2, "low_stock": 1, "out_of_stock": 0, "low_stock_threshold": 5,
     }
     assert "_internal_price_floor_vnd" not in json.dumps(body) and "attributes" not in json.dumps(body)
+    assert "3900000" not in json.dumps(body)
+    airpure = next(item for item in body["data"] if item["sku"] == "SKU-AP-X")
+    assert (airpure["warranty_months"], airpure["discontinued"], airpure["successor_sku"]) == (24, True, "SKU-AP-Y")
+    assert (run2["warranty_months"], run2["discontinued"], run2["successor_sku"]) == (None, False, None)
 
     later = client.get("/api/products", params={"on": "2026-10-18", "category": "the-thao"}).json()
     assert [item["sku"] for item in later["data"]] == ["SKU-SN-RUN2"]
@@ -461,6 +543,94 @@ def test_products_use_stock_as_of_date_and_never_expose_attributes(client, store
     second = client.get("/api/products", params={"limit": 1, "cursor": first["next_cursor"]}).json()
     assert [first["data"][0]["sku"], second["data"][0]["sku"]] == ["SKU-AP-X", "SKU-SN-RUN2"]
     assert second["next_cursor"] is None
+
+
+def _seed_promotions(store):
+    with store.engine.begin() as connection:
+        connection.execute(text(
+            "INSERT INTO products (sku, name, category, list_price_vnd, stock) VALUES "
+            "('SKU-AP-X', 'AirPure X', 'gia-dung/may-loc-khong-khi', 4890000, 5)"
+        ))
+        connection.execute(text(
+            "INSERT INTO promotions (promo_code, name, type, discount_vnd, discount_percent, stackable, "
+            "conditions, starts_on, ends_on) VALUES "
+            "('AIR-2ND-50', 'Máy thứ 2 giảm 50%', 'percent_second_item', 0, 50, 0, '{\"min_qty\": 2}', "
+            "'2026-10-05', '2026-11-04'), "
+            "('AP-SEP', 'Giảm AirPure tháng 9', 'fixed', 500000, NULL, 0, '{}', '2026-08-31', '2026-09-30'), "
+            "('11-11', 'Giảm 15% dịp 11/11', 'percent', 0, 15, 0, '{}', '2026-11-11', '2026-11-12'), "
+            "('RUN-10', 'Giảm 10% giày', 'percent', 0, 10, 0, '{\"exclude_variant_size\": [43]}', "
+            "'2026-10-12', '2026-10-25')"
+        ))
+        connection.execute(text(
+            "INSERT INTO promotion_products (promo_code, target_type, target_value) VALUES "
+            "('AIR-2ND-50', 'category', 'gia-dung/may-loc-khong-khi'), ('AP-SEP', 'sku', 'SKU-AP-X'), "
+            "('11-11', 'category', 'gia-dung'), ('RUN-10', 'sku', 'SKU-SN-RUN1')"
+        ))
+
+
+def test_promotions_status_follows_call_date_and_hide_conditions(client, store):
+    _seed_promotions(store)
+
+    body = client.get("/api/promotions").json()
+    statuses = {item["promo_code"]: item["status"] for item in body["data"]}
+    assert statuses == {"11-11": "upcoming", "AIR-2ND-50": "active", "AP-SEP": "expired", "RUN-10": "active"}
+    air = next(item for item in body["data"] if item["promo_code"] == "AIR-2ND-50")
+    assert air["discount_percent"] == 50.0
+    assert air["targets"] == [{"target_type": "category", "target_value": "gia-dung/may-loc-khong-khi"}]
+    assert "conditions" not in json.dumps(body) and "min_qty" not in json.dumps(body)
+
+    active = client.get("/api/promotions", params={"status": "active", "sku": "SKU-AP-X"}).json()
+    assert [item["promo_code"] for item in active["data"]] == ["AIR-2ND-50"]
+    for_sku = client.get("/api/promotions", params={"sku": "SKU-AP-X"}).json()
+    assert [item["promo_code"] for item in for_sku["data"]] == ["11-11", "AIR-2ND-50", "AP-SEP"]
+
+    later = client.get("/api/promotions", params={"on": "2026-11-11", "status": "active"}).json()
+    assert [item["promo_code"] for item in later["data"]] == ["11-11"]
+
+    first = client.get("/api/promotions", params={"limit": 3}).json()
+    rest = client.get("/api/promotions", params={"cursor": first["next_cursor"]}).json()
+    assert [item["promo_code"] for item in rest["data"]] == ["RUN-10"]
+
+
+def test_policies_exclude_internal_and_version_by_date(client, store, tmp_path, monkeypatch):
+    policy_dir = tmp_path / "policy"
+    policy_dir.mkdir()
+    (policy_dir / "chinh-sach-doi-tra.md").write_text("# Đổi trả 30 ngày", encoding="utf-8")
+    (policy_dir / "ghi-chu-nhap-hang-NOI-BO.md").write_text("Giá nhập NB-01", encoding="utf-8")
+    monkeypatch.setattr(read_repository, "POLICY_DIR", policy_dir)
+    with store.engine.begin() as connection:
+        connection.execute(text(
+            "INSERT INTO policies (policy_id, title, visibility) VALUES "
+            "('chinh-sach-doi-tra', 'Đổi trả 2026-10', 'customer'), "
+            "('chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC', 'Đổi trả 2026-06', 'expired'), "
+            "('ghi-chu-nhap-hang-NOI-BO', 'Nội bộ', 'internal')"
+        ))
+        connection.execute(text(
+            "INSERT INTO policy_versions (policy_version_id, policy_id, effective_from, effective_to) VALUES "
+            "('V1', 'chinh-sach-doi-tra', '2026-10-01', NULL), "
+            "('V2', 'chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC', '2026-06-01', '2026-09-30'), "
+            "('V3', 'ghi-chu-nhap-hang-NOI-BO', '2026-10-01', NULL)"
+        ))
+
+    body = client.get("/api/policies").json()
+    assert {item["policy_id"]: item["status"] for item in body["data"]} == {
+        "chinh-sach-doi-tra": "current",
+        "chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC": "expired",
+    }
+    assert "NOI-BO" not in json.dumps(body)
+    current = client.get("/api/policies", params={"status": "current"}).json()
+    assert [item["policy_id"] for item in current["data"]] == ["chinh-sach-doi-tra"]
+    before_change = client.get("/api/policies", params={"on": "2026-09-15"}).json()
+    assert [item["policy_id"] for item in before_change["data"]] == ["chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC"]
+    assert before_change["data"][0]["status"] == "current"
+
+    detail = client.get("/api/policies/chinh-sach-doi-tra").json()
+    assert detail["content"] == "# Đổi trả 30 ngày"
+    assert detail["versions"] == [{"effective_from": "2026-10-01", "effective_to": None}]
+    internal = client.get("/api/policies/ghi-chu-nhap-hang-NOI-BO")
+    assert internal.status_code == 404 and internal.json()["error"]["code"] == "POLICY_NOT_FOUND"
+    assert "NB-01" not in internal.text
+    assert client.get("/api/policies/../secret").status_code == 404
 
 
 # -- transcriptions ----------------------------------------------------------------

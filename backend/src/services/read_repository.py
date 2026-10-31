@@ -1,4 +1,4 @@
-"""Truy vấn chỉ đọc cho màn hình vận hành (khách, đơn, lịch gọi lại, sản phẩm).
+"""Truy vấn chỉ đọc cho màn hình vận hành (khách, phiên, đơn, lịch gọi lại, sản phẩm, KM, chính sách).
 
 Chỉ trả cột an toàn: không trả ``attributes`` thô (có thể chứa giá sàn nội bộ),
 SĐT luôn được che, ID Zalo/Facebook chỉ báo là đã liên kết.
@@ -7,6 +7,9 @@ SĐT luôn được che, ID Zalo/Facebook chỉ báo là đã liên kết.
 from __future__ import annotations
 
 import json
+import re
+from collections import Counter
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy import text
@@ -16,10 +19,25 @@ from src.memory.pii import mask_phone, mask_value
 from src.memory.working.postgres_store import iso
 
 LOW_STOCK_THRESHOLD = 5
+PREVIEW_CHARS = 120
+POLICY_DIR = Path(__file__).resolve().parents[3] / "data" / "policy"
+CONTRACT_OUTCOMES = ("chot_don", "hen_goi_lai", "chuyen_may", "tu_choi")
 
 
 def _json(value: Any) -> Any:
     return json.loads(value) if isinstance(value, str) else value
+
+
+def _linked_channels(row: Any) -> List[str]:
+    return [
+        channel
+        for channel, present in (
+            ("hotline", row["phone"]),
+            ("zalo_oa", row["zalo_id"]),
+            ("chat_fanpage", row["fb_id"]),
+        )
+        if present
+    ]
 
 
 def get_customer(engine: Engine, customer_id: str) -> Optional[Dict[str, Any]]:
@@ -33,23 +51,309 @@ def get_customer(engine: Engine, customer_id: str) -> Optional[Dict[str, Any]]:
         ).mappings().first()
     if row is None:
         return None
-    linked = [
-        channel
-        for channel, present in (
-            ("hotline", row["phone"]),
-            ("zalo_oa", row["zalo_id"]),
-            ("chat_fanpage", row["fb_id"]),
-        )
-        if present
-    ]
     return {
         "customer_id": row["customer_id"],
         "name": row["name"],
         "honorific": row["honorific"],
         "phone_masked": mask_phone(row["phone"]),
         "region": row["region"],
-        "linked_channels": linked,
+        "linked_channels": _linked_channels(row),
     }
+
+
+def list_customers(engine: Engine, *, query: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Danh bạ khách theo ``customer_id``; tìm theo tên, mã hoặc chữ số SĐT (chỉ trả SĐT đã che)."""
+    clauses, params = ["1 = 1"], {}
+    if query:
+        needle = query.strip().lower()
+        options = ["LOWER(c.name) LIKE :q", "LOWER(c.customer_id) LIKE :q"]
+        params["q"] = f"%{needle}%"
+        digits = re.sub(r"\D", "", needle)
+        if len(digits) >= 3:
+            options.append("c.phone LIKE :digits")
+            params["digits"] = f"%{digits}%"
+        clauses.append(f"({' OR '.join(options)})")
+    # shortcut: lọc/phân trang trong Python sau khi tải danh bạ; chuyển sang keyset SQL khi CRM lớn.
+    with engine.connect() as connection:
+        rows = connection.execute(
+            text(
+                "SELECT c.customer_id, c.name, c.honorific, c.phone, c.region, c.status, "
+                "c.zalo_id, c.fb_id, COUNT(s.session_id) AS session_count, "
+                "MAX(s.started_at) AS last_session_at "
+                "FROM customers c LEFT JOIN conversation_sessions s ON s.customer_id = c.customer_id "
+                f"WHERE {' AND '.join(clauses)} "
+                "GROUP BY c.customer_id, c.name, c.honorific, c.phone, c.region, c.status, c.zalo_id, c.fb_id "
+                "ORDER BY c.customer_id"
+            ),
+            params,
+        ).mappings().all()
+    return [
+        {
+            "customer_id": row["customer_id"],
+            "name": row["name"],
+            "honorific": row["honorific"],
+            "phone_masked": mask_phone(row["phone"]),
+            "region": row["region"],
+            "status": row["status"],
+            "linked_channels": _linked_channels(row),
+            "session_count": int(row["session_count"] or 0),
+            "last_session_at": iso(row["last_session_at"]),
+        }
+        for row in rows
+    ]
+
+
+def turn_is_handoff(trace: Any) -> bool:
+    return bool(((trace or {}).get("status") or {}).get("is_handoff"))
+
+
+def list_sessions(
+    engine: Engine,
+    *,
+    status: Optional[str] = None,
+    channel: Optional[str] = None,
+    customer_id: Optional[str] = None,
+    outcome: Optional[str] = None,
+    call_date: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """Phiên mới nhất trước (``started_at DESC, session_id DESC``), chưa gồm số liệu lượt."""
+    clauses, params = ["1 = 1"], {}
+    for column, value in (
+        ("s.status", status),
+        ("s.channel", channel),
+        ("s.customer_id", customer_id),
+        ("s.outcome", outcome),
+        ("s.call_date", call_date),
+    ):
+        if value:
+            key = column.split(".")[1]
+            clauses.append(f"{column} = :{key}")
+            params[key] = value
+    with engine.connect() as connection:
+        rows = connection.execute(
+            text(
+                "SELECT s.session_id, s.customer_id, s.channel, s.status, s.outcome, s.call_date, "
+                "s.started_at, s.ended_at, c.name, c.honorific, c.phone "
+                "FROM conversation_sessions s LEFT JOIN customers c ON c.customer_id = s.customer_id "
+                f"WHERE {' AND '.join(clauses)} ORDER BY s.started_at DESC, s.session_id DESC"
+            ),
+            params,
+        ).mappings().all()
+    return [
+        {
+            "session_id": row["session_id"],
+            "channel": row["channel"],
+            "status": row["status"],
+            "outcome": row["outcome"],
+            "call_date": iso(row["call_date"]),
+            "started_at": iso(row["started_at"]),
+            "ended_at": iso(row["ended_at"]),
+            "customer": (
+                {
+                    "customer_id": row["customer_id"],
+                    "name": row["name"],
+                    "honorific": row["honorific"],
+                    "phone_masked": mask_phone(row["phone"]),
+                }
+                if row["customer_id"]
+                else None
+            ),
+        }
+        for row in rows
+    ]
+
+
+def attach_turn_summaries(engine: Engine, sessions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Thêm ``turn_count``, ``last_turn_at``, ``last_message_preview`` (đã che) và ``has_handoff``."""
+    if not sessions:
+        return sessions
+    params = {f"s{index}": item["session_id"] for index, item in enumerate(sessions)}
+    placeholders = ", ".join(f":{key}" for key in params)
+    with engine.connect() as connection:
+        rows = connection.execute(
+            text(
+                "SELECT session_id, created_at, input_masked, assistant_output_masked, trace_json "
+                f"FROM turns WHERE session_id IN ({placeholders}) ORDER BY session_id, turn_number"
+            ),
+            params,
+        ).mappings().all()
+    by_session: Dict[str, List[Any]] = {}
+    for row in rows:
+        by_session.setdefault(row["session_id"], []).append(row)
+    for item in sessions:
+        turns = by_session.get(item["session_id"], [])
+        last = turns[-1] if turns else None
+        preview = (last["assistant_output_masked"] or last["input_masked"]) if last else None
+        item.update(
+            turn_count=len(turns),
+            last_turn_at=iso(last["created_at"]) if last else None,
+            last_message_preview=preview[:PREVIEW_CHARS] if preview else None,
+            has_handoff=item["outcome"] == "chuyen_may"
+            or any(turn_is_handoff(_json(turn["trace_json"])) for turn in turns),
+        )
+    return sessions
+
+
+def session_stats(engine: Engine, *, call_date: Optional[str] = None) -> Dict[str, Any]:
+    sessions = attach_turn_summaries(engine, list_sessions(engine, call_date=call_date))
+    outcomes = Counter(
+        item["outcome"] if item["outcome"] in CONTRACT_OUTCOMES else "other"
+        for item in sessions
+        if item["status"] == "ended"
+    )
+    return {
+        "active": sum(1 for item in sessions if item["status"] != "ended"),
+        "ended": sum(1 for item in sessions if item["status"] == "ended"),
+        "by_outcome": {key: outcomes.get(key, 0) for key in (*CONTRACT_OUTCOMES, "other")},
+        "handoff": sum(1 for item in sessions if item["has_handoff"]),
+    }
+
+
+def _promotion_status(starts_on: Optional[str], ends_on: Optional[str], on: str) -> str:
+    if starts_on and on < starts_on:
+        return "upcoming"
+    if ends_on and on > ends_on:
+        return "expired"
+    return "active"
+
+
+def _int_or_none(value: Any) -> Optional[int]:
+    return int(value) if value is not None else None
+
+
+def list_promotions(
+    engine: Engine,
+    *,
+    on: str,
+    status: Optional[str] = None,
+    sku: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """KM theo ``promo_code``; trạng thái tính theo ngày ``on``. Không trả ``conditions`` thô."""
+    with engine.connect() as connection:
+        promotions = connection.execute(
+            text(
+                "SELECT promo_code, name, type, discount_vnd, discount_percent, min_order_vnd, "
+                "stackable, gift_sku, starts_on, ends_on FROM promotions ORDER BY promo_code"
+            )
+        ).mappings().all()
+        targets = connection.execute(
+            text(
+                "SELECT promo_code, target_type, target_value FROM promotion_products "
+                "ORDER BY promo_code, target_type, target_value"
+            )
+        ).mappings().all()
+        category = None
+        if sku:
+            category = connection.execute(
+                text("SELECT category FROM products WHERE sku = :sku"), {"sku": sku}
+            ).scalar()
+    by_promo: Dict[str, List[Dict[str, str]]] = {}
+    for row in targets:
+        by_promo.setdefault(row["promo_code"], []).append(
+            {"target_type": row["target_type"], "target_value": row["target_value"]}
+        )
+
+    def applies_to_sku(promo_targets: List[Dict[str, str]]) -> bool:
+        for target in promo_targets:
+            if target["target_type"] == "all":
+                return True
+            if target["target_type"] == "sku" and target["target_value"] == sku:
+                return True
+            if target["target_type"] == "category" and category and (
+                category == target["target_value"]
+                or category.startswith(f"{target['target_value']}/")
+            ):
+                return True
+        return False
+
+    result = []
+    for row in promotions:
+        starts_on, ends_on = iso(row["starts_on"]), iso(row["ends_on"])
+        promo_status = _promotion_status(starts_on, ends_on, on)
+        promo_targets = by_promo.get(row["promo_code"], [])
+        if status and promo_status != status:
+            continue
+        if sku and not applies_to_sku(promo_targets):
+            continue
+        result.append({
+            "promo_code": row["promo_code"],
+            "name": row["name"],
+            "type": row["type"],
+            "discount_vnd": _int_or_none(row["discount_vnd"]),
+            "discount_percent": float(row["discount_percent"]) if row["discount_percent"] is not None else None,
+            "min_order_vnd": _int_or_none(row["min_order_vnd"]),
+            "stackable": bool(row["stackable"]),
+            "gift_sku": row["gift_sku"],
+            "starts_on": starts_on,
+            "ends_on": ends_on,
+            "status": promo_status,
+            "targets": promo_targets,
+        })
+    return result
+
+
+def _policy_rows(engine: Engine, policy_id: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
+    """Chính sách không phải ``internal`` kèm các phiên bản, cũ trước mới sau."""
+    clause, params = "", {}
+    if policy_id:
+        clause, params = "AND p.policy_id = :pid", {"pid": policy_id}
+    with engine.connect() as connection:
+        rows = connection.execute(
+            text(
+                "SELECT p.policy_id, p.title, p.visibility, v.effective_from, v.effective_to "
+                "FROM policies p LEFT JOIN policy_versions v ON v.policy_id = p.policy_id "
+                f"WHERE p.visibility <> 'internal' {clause} "
+                "ORDER BY p.policy_id, v.effective_from"
+            ),
+            params,
+        ).mappings().all()
+    policies: Dict[str, Dict[str, Any]] = {}
+    for row in rows:
+        policy = policies.setdefault(
+            row["policy_id"],
+            {"policy_id": row["policy_id"], "title": row["title"], "visibility": row["visibility"], "versions": []},
+        )
+        if row["effective_from"] is not None:
+            policy["versions"].append(
+                {"effective_from": iso(row["effective_from"]), "effective_to": iso(row["effective_to"])}
+            )
+    return policies
+
+
+def _policy_in_force(policy: Dict[str, Any], on: str) -> Optional[Dict[str, Any]]:
+    """Gắn trạng thái theo ngày ``on``; ``None`` nếu chưa có phiên bản nào có hiệu lực."""
+    started = [v for v in policy["versions"] if v["effective_from"] <= on]
+    if policy["versions"] and not started:
+        return None
+    if started:
+        version = started[-1]
+        expired = bool(version["effective_to"] and version["effective_to"] < on)
+    else:
+        version = {"effective_from": None, "effective_to": None}
+        expired = policy["visibility"] == "expired"
+    return {
+        "policy_id": policy["policy_id"],
+        "title": policy["title"],
+        "visibility": policy["visibility"],
+        "status": "expired" if expired else "current",
+        "effective_from": version["effective_from"],
+        "effective_to": version["effective_to"],
+    }
+
+
+def list_policies(engine: Engine, *, on: str, status: Optional[str] = None) -> List[Dict[str, Any]]:
+    items = [_policy_in_force(policy, on) for policy in _policy_rows(engine).values()]
+    return [item for item in items if item and (not status or item["status"] == status)]
+
+
+def get_policy(engine: Engine, policy_id: str, *, on: str) -> Optional[Dict[str, Any]]:
+    """Chi tiết chính sách (nội dung markdown từ ``data/policy``); ``None`` nếu nội bộ/không tồn tại."""
+    policy = _policy_rows(engine, policy_id).get(policy_id)
+    item = _policy_in_force(policy, on) if policy else None
+    path = POLICY_DIR / f"{policy_id}.md"
+    if item is None or path.parent != POLICY_DIR or not path.is_file():
+        return None
+    return {**item, "content": path.read_text(encoding="utf-8"), "versions": policy["versions"]}
 
 
 def list_active_profile_facts(engine: Engine, customer_id: str) -> List[Dict[str, Any]]:
@@ -173,7 +477,7 @@ def list_products(
     with engine.connect() as connection:
         products = connection.execute(
             text(
-                "SELECT p.sku, p.name, p.category, p.brand, p.list_price_vnd, p.stock "
+                "SELECT p.sku, p.name, p.category, p.brand, p.list_price_vnd, p.stock, p.attributes "
                 f"FROM products p WHERE {' AND '.join(clauses)} ORDER BY p.sku"
             ),
             params,
@@ -211,6 +515,8 @@ def list_products(
             if product_variants
             else latest.get(row["sku"], int(row["stock"] or 0))
         )
+        attributes = _json(row["attributes"]) or {}
+        warranty = attributes.get("warranty_months")
         result.append({
             "sku": row["sku"],
             "name": row["name"],
@@ -219,6 +525,10 @@ def list_products(
             "list_price_vnd": row["list_price_vnd"],
             "stock": stock,
             "in_stock": stock > 0,
+            # Chỉ đọc khóa trong whitelist; attributes còn chứa giá sàn nội bộ.
+            "discontinued": attributes.get("discontinued") is True,
+            "successor_sku": attributes.get("successor_sku") or None,
+            "warranty_months": int(warranty) if isinstance(warranty, (int, float)) else None,
             "variants": product_variants,
         })
     return result

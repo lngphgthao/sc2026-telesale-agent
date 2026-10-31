@@ -438,6 +438,7 @@ def finalize_session(
     return {
         "session_id": active_session_id,
         "customer_id": restored_customer_id,
+        "status": finalize_status,
         "finalized": bool(result.get("finalized", False)),
         "already_finalized": bool(result.get("already_finalized", False)),
         "empty_session": bool(result.get("empty_session", False)),

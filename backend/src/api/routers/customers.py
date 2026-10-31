@@ -1,4 +1,4 @@
-"""Màn hình vận hành: hồ sơ khách, đơn, lịch gọi lại và dòng thời gian bộ nhớ."""
+"""Màn hình vận hành: danh bạ, hồ sơ khách, đơn, lịch gọi lại và dòng thời gian bộ nhớ."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from src.api.pagination import decode_cursor, encode_cursor, limit_param
 from src.api.schemas import (
     CallbacksPage,
     CustomerResponse,
+    CustomersPage,
     MemoryEventsPage,
     MemoryLayer,
     OrdersPage,
@@ -43,6 +44,25 @@ def _page_after(
         rows = rows[positions[0] + 1:]
     page = rows[:limit]
     next_cursor = encode_cursor(key(page[-1])) if len(rows) > limit else None
+    return {"data": page, "next_cursor": next_cursor}
+
+
+@router.get("/customers", response_model=CustomersPage)
+def list_customers(
+    query: Optional[str] = Query(None, max_length=100),
+    limit: int = Depends(limit_param),
+    cursor: Optional[str] = Query(None),
+) -> Dict[str, Any]:
+    """Danh bạ theo ``customer_id``; SĐT chỉ trả dạng đã che."""
+    after = decode_cursor(cursor)
+    if after is not None and not isinstance(after, str):
+        raise ApiError(400, "INVALID_CURSOR", "Cursor is malformed.")
+    rows = read_repository.list_customers(
+        get_postgres_memory_store().engine, query=query.strip() if query else None
+    )
+    remaining = [row for row in rows if after is None or row["customer_id"] > after]
+    page = remaining[:limit]
+    next_cursor = encode_cursor(page[-1]["customer_id"]) if len(remaining) > limit else None
     return {"data": page, "next_cursor": next_cursor}
 
 

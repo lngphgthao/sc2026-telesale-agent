@@ -9,8 +9,6 @@ const TITLES = {
 	products: "Products",
 	promotions: "Promotions",
 	policies: "Store policies",
-	evaluation: "Evaluation",
-	improvement: "Improvement",
 } as const;
 
 export function Topbar() {
@@ -37,12 +35,6 @@ export function Topbar() {
 				>
 					Đăng xuất
 				</Link>
-				<span className="rounded-full border border-[#f4dfad] bg-amber-soft px-2.5 py-1.5 text-[11px] font-bold text-[#8d5a0b]">
-					● Reference data may use demo fallback
-				</span>
-				<div className="grid h-8 w-8 place-items-center rounded-full bg-[#e6eaff] text-[11px] font-bold text-[#334ab5]">
-					LT
-				</div>
 			</div>
 		</header>
 	);

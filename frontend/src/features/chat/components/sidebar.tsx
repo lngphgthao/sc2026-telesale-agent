@@ -2,12 +2,10 @@
 import { useWorkspace, type ViewKey } from "./workspace-provider";
 import Link from "next/link";
 import {
-	BarChart3,
 	ChevronLeft,
 	LayoutGrid,
 	Percent,
 	ScrollText,
-	Sparkles,
 	Users,
 	Box,
 } from "lucide-react";
@@ -18,8 +16,6 @@ const NAV: { key: ViewKey; label: string; icon: typeof Box }[] = [
 	{ key: "products", label: "Products", icon: Box },
 	{ key: "promotions", label: "Promotions", icon: Percent },
 	{ key: "policies", label: "Policies", icon: ScrollText },
-	{ key: "evaluation", label: "Evaluation", icon: BarChart3 },
-	{ key: "improvement", label: "Improvement", icon: Sparkles },
 ];
 
 export function Sidebar({
@@ -93,27 +89,15 @@ export function Sidebar({
 			<div
 				className={`mt-auto hidden shrink-0 rounded-[13px] border border-[#2a3750] bg-[#1a263b] p-3 lg:block`}
 			>
-				<div className="flex items-center gap-2.5">
-					<div className="grid h-8.5 w-8.5 shrink-0 place-items-center rounded-full bg-[#e6eaff] text-sm font-bold text-[#334ab5]">
-						LT
-					</div>
-					<div>
-						<strong
-							className={`block text-xs text-[#f3f5fb]  ${collapsed ? "lg:hidden" : ""}`}
-						>
-							Linh Trần
-						</strong>
-						<small
-							className={`text-[11px] text-[#8f9bb3] ${collapsed ? "lg:hidden" : ""}`}
-						>
-							Customer service agent
-						</small>
-					</div>
-				</div>
-				<p
-					className={`mt-3 text-[10px] text-[#8190aa] ${collapsed ? "lg:hidden" : ""}`}
+				<strong
+					className={`block text-xs text-[#f3f5fb] ${collapsed ? "lg:hidden" : ""}`}
 				>
-					Workspace preview · Local mock data only
+					Agent workspace
+				</strong>
+				<p
+					className={`mt-1 text-[10px] text-[#8190aa] ${collapsed ? "lg:hidden" : ""}`}
+				>
+					Live backend data · phone numbers masked
 				</p>
 			</div>
 		</aside>

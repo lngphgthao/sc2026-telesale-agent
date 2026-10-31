@@ -80,15 +80,9 @@ def run_migration(rollback: bool = False):
 
     migration_dir = BACKEND_ROOT / "src" / "memory" / "migrations"
     sequence = (
-<<<<<<< HEAD
         ["003_record_id_sequences"]
         if rollback
         else ["001_schema_v1", "002_simplified_schema", "003_record_id_sequences"]
-=======
-        ["002_simplified_schema", "001_schema_v1"]
-        if rollback
-        else ["001_schema_v1", "002_simplified_schema"]
->>>>>>> origin/develop
     )
 
     from sqlalchemy import create_engine
@@ -96,13 +90,7 @@ def run_migration(rollback: bool = False):
     engine = create_engine(db_url)
 
     if rollback:
-<<<<<<< HEAD
         print("[MIGRATION] Rolling back only the additive ID sequences; data tables are preserved.")
-=======
-        print(
-            "[MIGRATION] WARNING: rollback requested — additive 002 reverted first, then v1."
-        )
->>>>>>> origin/develop
     for name in sequence:
         suffix = "_rollback.sql" if rollback else ".sql"
         sql_file = migration_dir / f"{name}{suffix}"

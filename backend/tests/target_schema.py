@@ -81,6 +81,22 @@ TARGET_SCHEMA_DDL = [
     """CREATE TABLE order_promotions (
         order_id TEXT NOT NULL, promo_code TEXT NOT NULL, discount_vnd INTEGER NOT NULL,
         PRIMARY KEY (order_id, promo_code))""",
+    """CREATE TABLE promotions (
+        promo_code TEXT PRIMARY KEY, name TEXT NOT NULL, type TEXT NOT NULL,
+        gift_sku TEXT, discount_vnd INTEGER, discount_percent NUMERIC, min_order_vnd INTEGER,
+        stackable BOOLEAN NOT NULL DEFAULT 0, conditions TEXT NOT NULL DEFAULT '{}',
+        starts_on TEXT, ends_on TEXT)""",
+    """CREATE TABLE promotion_products (
+        promo_code TEXT NOT NULL REFERENCES promotions(promo_code) ON DELETE CASCADE,
+        target_type TEXT NOT NULL, target_value TEXT NOT NULL,
+        PRIMARY KEY (promo_code, target_type, target_value))""",
+    """CREATE TABLE policies (
+        policy_id TEXT PRIMARY KEY, title TEXT NOT NULL, visibility TEXT NOT NULL)""",
+    """CREATE TABLE policy_versions (
+        policy_version_id TEXT PRIMARY KEY,
+        policy_id TEXT NOT NULL REFERENCES policies(policy_id) ON DELETE CASCADE,
+        effective_from TEXT NOT NULL, effective_to TEXT,
+        UNIQUE (policy_id, effective_from))""",
 ]
 
 

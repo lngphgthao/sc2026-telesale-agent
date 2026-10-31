@@ -3,15 +3,12 @@ import { CustomersView } from "@/features/chat/components/view-customers";
 import { ProductsView } from "@/features/chat/components/view-products";
 import { PromotionsView } from "@/features/chat/components/view-promotions";
 import { PoliciesView } from "@/features/chat/components/view-policies";
-import { EvaluationView, ImprovementView } from "@/features/chat/components/view-eval";
 
 const SECTION_VIEWS = {
 	customers: CustomersView,
 	products: ProductsView,
 	promotions: PromotionsView,
 	policies: PoliciesView,
-	evaluation: EvaluationView,
-	improvement: ImprovementView,
 } as const;
 
 export function generateStaticParams() {

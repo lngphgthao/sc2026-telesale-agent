@@ -81,27 +81,47 @@ export interface TurnItem {
   latency: Latency;
 }
 
-export interface ChatRequest {
-  customer_id?: string | null;
-  message: string;
-  channel?: Channel;
-  metadata?: Record<string, unknown> | null;
-  stream?: boolean;
-  session_id?: string | null;
-  turn_id?: string | null;
-  session_ended?: boolean;
-  input_mode?: InputMode | null;
+export type SessionOutcome = "chot_don" | "hen_goi_lai" | "chuyen_may" | "tu_choi";
+
+export interface SessionListItem {
+  session_id: string;
+  channel: string | null;
+  status: string | null;
+  outcome: string | null;
+  call_date: string | null;
+  started_at: string | null;
+  ended_at: string | null;
+  customer: CustomerSummary | null;
+  turn_count: number;
+  last_turn_at: string | null;
+  last_message_preview: string | null;
+  has_handoff: boolean;
 }
 
-export interface ChatResponse {
-  reply: string;
-  session_id: string | null;
-  turn_id: string | null;
+export interface SessionStats {
+  active: number;
+  ended: number;
+  by_outcome: Record<SessionOutcome | "other", number>;
+  handoff: number;
+}
+
+export interface TurnCreateRequest {
+  turn_id: string;
+  message: string;
+  input_mode?: InputMode | null;
+  customer_id?: string | null;
+  metadata?: Record<string, unknown> | null;
+}
+
+export interface TurnResult {
+  session_id: string;
+  turn_id: string;
   turn_number: number | null;
+  reply: string;
   is_handoff: boolean;
   handoff_reason: string | null;
   call_brief: CallBriefSummary | null;
-  latency?: Latency;
+  latency: Latency;
 }
 
 export interface MemoryEvent {
@@ -126,28 +146,33 @@ export interface MemoryEvent {
   summary: string;
 }
 
+/** SSE frames of POST /api/sessions/{id}/turns; every payload carries ``type``. */
 export type ChatStreamEvent =
-  | { type: "session"; session_id: string; turn_id?: string }
+  | { type: "session"; session_id: string; turn_id: string }
   | { type: "call_brief"; call_brief: CallBriefSummary | null }
   | { type: "token"; delta: string }
-  | { type: "tool_call"; name: string; status: "success" | "error" | "timeout"; duration_ms: number | null }
+  | { type: "tool_call"; name: string; status: "success" | "error"; duration_ms: number | null }
   | { type: "memory_event"; memory_event: MemoryEvent }
-  | ({ type: "response"; text: string } & ChatResponse)
-  | { type: "error"; error: { code: string; message: string } }
-  | { done: true; type?: undefined };
+  | ({ type: "response" } & TurnResult)
+  | { type: "error"; error: { code: string; message: string; details: Record<string, unknown> } }
+  | { type: "done" };
 
 export interface EndSessionResult {
   session_id: string;
-  customer_id?: string | null;
-  finalized: boolean;
-  already_finalized: boolean;
-  empty_session: boolean;
-  status: string;
+  status: "finalized" | "already_finalized" | "empty_session" | "failed";
+  outcome: string | null;
+  episode_written: boolean;
   working_events: number;
-  episode?: Record<string, unknown> | null;
-  episode_outcome?: string | null;
   profile_facts_written: string[];
-  persistence_warning?: string | null;
+  persistence_warning: string | null;
+}
+
+export interface CustomerListItem extends CustomerSummary {
+  region: string | null;
+  status: string | null;
+  linked_channels: Channel[];
+  session_count: number;
+  last_session_at: string | null;
 }
 
 export interface ProfileFactItem {
@@ -196,6 +221,9 @@ export interface Product {
   list_price_vnd: number | null;
   stock: number;
   in_stock: boolean;
+  discontinued: boolean;
+  successor_sku: string | null;
+  warranty_months: number | null;
   variants: Array<{
     variant_sku: string;
     size: string | null;
@@ -212,6 +240,39 @@ export interface ProductsPage extends Page<Product> {
     out_of_stock: number;
     low_stock_threshold: number;
   };
+}
+
+export type PromotionStatus = "active" | "upcoming" | "expired";
+
+export interface Promotion {
+  promo_code: string;
+  name: string;
+  type: string;
+  discount_vnd: number | null;
+  discount_percent: number | null;
+  min_order_vnd: number | null;
+  stackable: boolean;
+  gift_sku: string | null;
+  starts_on: string | null;
+  ends_on: string | null;
+  status: PromotionStatus;
+  targets: Array<{ target_type: "sku" | "category" | "all"; target_value: string }>;
+}
+
+export type PolicyStatus = "current" | "expired";
+
+export interface PolicyItem {
+  policy_id: string;
+  title: string;
+  visibility: "agent" | "customer" | "expired";
+  status: PolicyStatus;
+  effective_from: string | null;
+  effective_to: string | null;
+}
+
+export interface PolicyDetail extends PolicyItem {
+  content: string;
+  versions: Array<{ effective_from: string; effective_to: string | null }>;
 }
 
 export interface TranscriptionResponse {

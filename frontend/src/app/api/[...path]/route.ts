@@ -4,36 +4,70 @@ import { backendHeaders, backendUnavailable, backendUrl } from "@/lib/backend";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// /api/chat* has its own handlers; only these backend resources are proxied here.
-const ALLOWED_ROOTS = new Set(["sessions", "customers", "products", "transcriptions"]);
+const ALLOWED_ROOTS = new Set([
+  "sessions",
+  "customers",
+  "products",
+  "promotions",
+  "policies",
+  "transcriptions",
+]);
 
 type Context = { params: Promise<{ path: string[] }> };
+
+// Agent turns (LLM), session finalize and CPU ASR can take a while; reads should be fast.
+function timeoutMs(path: string[], method: string) {
+  const slow =
+    path[0] === "transcriptions" ||
+    (method === "POST" && path[0] === "sessions" && (path[2] === "turns" || path[2] === "end"));
+  return slow ? 120000 : 20000;
+}
 
 async function proxy(request: NextRequest, context: Context, method: "GET" | "POST") {
   const { path } = await context.params;
   if (!path.length || !ALLOWED_ROOTS.has(path[0])) {
     return Response.json(
-      { error: { code: "NOT_FOUND", message: "Not found." } },
+      { error: { code: "NOT_FOUND", message: "Not found.", details: {} } },
       { status: 404 },
     );
   }
   const target = `${backendUrl}/api/${path.map(encodeURIComponent).join("/")}${new URL(request.url).search}`;
-  const contentType = request.headers.get("content-type");
+  const forwarded: Record<string, string> = {};
+  for (const name of ["content-type", "accept"]) {
+    const value = request.headers.get(name);
+    if (value) forwarded[name] = value;
+  }
+  let upstream: Response;
   try {
-    const upstream = await fetch(target, {
+    upstream = await fetch(target, {
       method,
-      headers: backendHeaders(contentType ? { "Content-Type": contentType } : {}),
+      headers: backendHeaders(forwarded),
       body: method === "POST" ? await request.arrayBuffer() : undefined,
       cache: "no-store",
-      // ASR on CPU can take a while; reads should be fast.
-      signal: AbortSignal.timeout(path[0] === "transcriptions" ? 120000 : 20000),
-    });
-    return new Response(await upstream.arrayBuffer(), {
-      status: upstream.status,
-      headers: { "Content-Type": upstream.headers.get("content-type") || "application/json" },
+      signal: AbortSignal.timeout(timeoutMs(path, method)),
     });
   } catch (error) {
     console.error(`Backend request failed: ${method} /api/${path.join("/")}`, error);
+    return backendUnavailable();
+  }
+  const contentType = upstream.headers.get("content-type") || "application/json";
+  if (contentType.startsWith("text/event-stream")) {
+    return new Response(upstream.body, {
+      status: upstream.status,
+      headers: {
+        "Content-Type": contentType,
+        "Cache-Control": "no-cache, no-transform",
+        "X-Accel-Buffering": "no",
+      },
+    });
+  }
+  try {
+    return new Response(await upstream.arrayBuffer(), {
+      status: upstream.status,
+      headers: { "Content-Type": contentType },
+    });
+  } catch (error) {
+    console.error(`Backend response failed: ${method} /api/${path.join("/")}`, error);
     return backendUnavailable();
   }
 }

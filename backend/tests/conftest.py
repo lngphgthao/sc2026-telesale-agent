@@ -37,11 +37,10 @@ class EmptyApiStore:
 
 
 @pytest.fixture(autouse=True)
-def isolate_chat_router_store(monkeypatch):
-    """Router chat/calls không được chạm DB thật khi test đã mock graph."""
-    from src.api.routers import calls, chat
+def isolate_sessions_router_store(monkeypatch):
+    """Router phiên không được chạm DB thật khi test đã mock graph."""
+    from src.api.routers import sessions
 
     store = EmptyApiStore()
-    monkeypatch.setattr(chat, "get_postgres_memory_store", lambda: store)
-    monkeypatch.setattr(calls, "get_postgres_memory_store", lambda: store)
+    monkeypatch.setattr(sessions, "get_postgres_memory_store", lambda: store)
     return store

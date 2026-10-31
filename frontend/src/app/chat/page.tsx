@@ -14,11 +14,18 @@ export default function ChatPage() {
 		messages,
 		loading,
 		callBrief,
+		customer,
+		memoryEvents,
+		transcribing,
+		startError,
+		startSession,
 		sendMessage,
+		transcribeAndSend,
 		clearChat,
 		retryLast,
 		sessionId,
 		sessionReady,
+		sessionInitialized,
 		sessionStatus,
 		endResult,
 		endError,
@@ -46,7 +53,7 @@ export default function ChatPage() {
 		const result = await endSession();
 		if (result) {
 			showToast(
-				result.already_finalized
+				result.status === "already_finalized"
 					? "Phiên đã được lưu trước đó."
 					: `Đã lưu phiên: ${result.working_events} sự kiện.`,
 			);
@@ -76,9 +83,11 @@ export default function ChatPage() {
 					</div>
 					<div className="mx-auto w-full max-w-3xl px-4 pt-2 text-[12px] text-(--text-secondary)">
 						Phiên:{" "}
-						{!sessionReady || !sessionId
+						{!sessionInitialized
 							? "Đang khởi tạo phiên..."
-							: `${sessionId.slice(0, 8)}…`}{" "}
+							: sessionId
+								? `${sessionId.slice(0, 8)}…`
+								: "Chưa tạo"}{" "}
 						· Trạng thái: {sessionStatus === "active" && "Đang tư vấn"}
 						{sessionStatus === "ending" && "Đang lưu phiên..."}
 						{sessionStatus === "ended" && "Đã kết thúc và lưu memory"}
@@ -88,9 +97,7 @@ export default function ChatPage() {
 					{sessionStatus === "ended" && endResult && (
 						<div className="mx-auto mt-2 w-full max-w-3xl rounded-xl bg-white/80 px-4 py-2 text-[12.5px] shadow">
 							Đã lưu {endResult.working_events} sự kiện
-							{endResult.episode_outcome
-								? ` · Kết quả: ${endResult.episode_outcome}`
-								: ""}
+							{endResult.outcome ? ` · Kết quả: ${endResult.outcome}` : ""}
 							{endResult.profile_facts_written.length > 0
 								? ` · Profile: ${endResult.profile_facts_written.join(", ")}`
 								: ""}
@@ -106,6 +113,9 @@ export default function ChatPage() {
 							</button>
 						</div>
 					)}
+					{sessionInitialized && !sessionId && messages.length === 0 && (
+						<SessionStart onStart={startSession} error={startError} />
+					)}
 					<ChatMessages
 						messages={messages}
 						loading={loading}
@@ -113,7 +123,9 @@ export default function ChatPage() {
 						onRetry={retryLast}
 					/>
 					<ChatInput
-						onSend={sendMessage}
+						onSend={(text) => void sendMessage(text)}
+						onAudio={(audio, filename) => void transcribeAndSend(audio, filename)}
+						transcribing={transcribing}
 						loading={
 							!sessionReady ||
 							loading ||
@@ -123,7 +135,12 @@ export default function ChatPage() {
 					/>
 				</main>
 
-				<SidebarRight callBrief={callBrief} memoryLoading={loading} />
+				<SidebarRight
+					callBrief={callBrief}
+					memoryLoading={loading}
+					customer={customer}
+					memoryEvents={memoryEvents}
+				/>
 			</div>
 
 			{toast && (

@@ -10,10 +10,6 @@ from pydantic import BaseModel, Field
 from src.memory.working.postgres_store import DEFAULT_CALL_DATE
 
 Channel = Literal["hotline", "chat_fanpage", "zalo_oa", "web_chat"]
-# Alias cũ ("chat", "call", ...) vẫn được nhận để không phá client hiện có.
-ChatChannel = Literal[
-    "hotline", "chat_fanpage", "zalo_oa", "web_chat", "chat", "call", "facebook", "zalo"
-]
 InputMode = Literal["clean", "asr_transcript", "chat_teencode"]
 IdentityStatus = Literal["resolved", "ambiguous", "not_found", "needs_input"]
 MemoryLayer = Literal["working", "profile", "episodic", "system"]
@@ -113,24 +109,77 @@ class TurnsPage(BaseModel):
     next_cursor: Optional[str] = None
 
 
-# -- chat ---------------------------------------------------------------------
+class SessionListItem(BaseModel):
+    session_id: str
+    channel: Optional[str] = None
+    status: Optional[str] = None
+    outcome: Optional[str] = None
+    call_date: Optional[str] = None
+    started_at: Optional[str] = None
+    ended_at: Optional[str] = None
+    customer: Optional[CustomerSummary] = None
+    turn_count: int = 0
+    last_turn_at: Optional[str] = None
+    last_message_preview: Optional[str] = None
+    has_handoff: bool = False
 
-class ChatRequest(BaseModel):
-    customer_id: Optional[str] = None
+
+class SessionsPage(BaseModel):
+    data: List[SessionListItem]
+    next_cursor: Optional[str] = None
+
+
+class OutcomeCounts(BaseModel):
+    chot_don: int = 0
+    hen_goi_lai: int = 0
+    chuyen_may: int = 0
+    tu_choi: int = 0
+    other: int = 0
+
+
+class SessionStats(BaseModel):
+    active: int
+    ended: int
+    by_outcome: OutcomeCounts
+    handoff: int
+
+
+# -- turns --------------------------------------------------------------------
+
+class TurnCreateRequest(BaseModel):
+    """``turn_id`` là idempotency key do client sinh một lần và dùng lại khi retry."""
+
+    turn_id: str = Field(min_length=1, max_length=128)
     message: str = Field(min_length=1, max_length=4000)
-    channel: ChatChannel = "web_chat"
-    metadata: Optional[Dict[str, Any]] = None
-    stream: bool = False
-    session_id: Optional[str] = None
-    turn_id: Optional[str] = None
-    session_ended: bool = False
     input_mode: Optional[InputMode] = None
-
-
-class ChatEndSessionRequest(BaseModel):
-    session_id: str = Field(min_length=1)
     customer_id: Optional[str] = None
     metadata: Optional[Dict[str, Any]] = None
+
+
+class TurnResult(BaseModel):
+    session_id: str
+    turn_id: str
+    turn_number: Optional[int] = None
+    reply: str
+    is_handoff: bool = False
+    handoff_reason: Optional[str] = None
+    call_brief: Optional[PublicCallBrief] = None
+    latency: Latency
+
+
+class SessionEndRequest(BaseModel):
+    customer_id: Optional[str] = None
+    metadata: Optional[Dict[str, Any]] = None
+
+
+class SessionEndResult(BaseModel):
+    session_id: str
+    status: Literal["finalized", "already_finalized", "empty_session", "failed"]
+    outcome: Optional[str] = None
+    episode_written: bool
+    working_events: int
+    profile_facts_written: List[str] = Field(default_factory=list)
+    persistence_warning: Optional[str] = None
 
 
 # -- memory timeline ------------------------------------------------------------
@@ -171,6 +220,19 @@ class CustomerResponse(CustomerSummary):
     region: Optional[str] = None
     linked_channels: List[Channel] = Field(default_factory=list)
     profile_facts: List[ProfileFactItem] = Field(default_factory=list)
+
+
+class CustomerListItem(CustomerSummary):
+    region: Optional[str] = None
+    status: Optional[str] = None
+    linked_channels: List[Channel] = Field(default_factory=list)
+    session_count: int = 0
+    last_session_at: Optional[str] = None
+
+
+class CustomersPage(BaseModel):
+    data: List[CustomerListItem]
+    next_cursor: Optional[str] = None
 
 
 class OrderLine(BaseModel):
@@ -232,6 +294,9 @@ class Product(BaseModel):
     list_price_vnd: Optional[int] = None
     stock: int
     in_stock: bool
+    discontinued: bool = False
+    successor_sku: Optional[str] = None
+    warranty_months: Optional[int] = None
     variants: List[ProductVariant] = Field(default_factory=list)
 
 
@@ -246,6 +311,63 @@ class ProductsPage(BaseModel):
     data: List[Product]
     next_cursor: Optional[str] = None
     inventory_summary: InventorySummary
+
+
+PromotionStatus = Literal["active", "upcoming", "expired"]
+
+
+class PromotionTarget(BaseModel):
+    target_type: Literal["sku", "category", "all"]
+    target_value: str
+
+
+class Promotion(BaseModel):
+    promo_code: str
+    name: str
+    type: str
+    discount_vnd: Optional[int] = None
+    discount_percent: Optional[float] = None
+    min_order_vnd: Optional[int] = None
+    stackable: bool = False
+    gift_sku: Optional[str] = None
+    starts_on: Optional[str] = None
+    ends_on: Optional[str] = None
+    status: PromotionStatus
+    targets: List[PromotionTarget] = Field(default_factory=list)
+
+
+class PromotionsPage(BaseModel):
+    data: List[Promotion]
+    next_cursor: Optional[str] = None
+
+
+# -- policies -----------------------------------------------------------------
+
+PolicyStatus = Literal["current", "expired"]
+
+
+class PolicyItem(BaseModel):
+    policy_id: str
+    title: str
+    visibility: Literal["agent", "customer", "expired"]
+    status: PolicyStatus
+    effective_from: Optional[str] = None
+    effective_to: Optional[str] = None
+
+
+class PoliciesPage(BaseModel):
+    data: List[PolicyItem]
+    next_cursor: Optional[str] = None
+
+
+class PolicyVersion(BaseModel):
+    effective_from: str
+    effective_to: Optional[str] = None
+
+
+class PolicyDetail(PolicyItem):
+    content: str
+    versions: List[PolicyVersion] = Field(default_factory=list)
 
 
 # -- transcriptions -------------------------------------------------------------
