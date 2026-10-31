@@ -1,64 +1,52 @@
-# Biến môi trường & cấu hình bí mật (Environment variables & secrets)
+# Secrets and local environment files. Keep the checked-in template.
 .env
-*.env
+.env.*
+!.env.example
 
-# SQLite databases
+# Python environments, bytecode, test caches, and coverage output.
+.venv/
+.conda/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage/
+
+# Local databases, service state, and evaluation runs.
 *.db
 *.sqlite
 *.sqlite3
-
-# Python cache & build artifacts
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# Môi trường ảo (Virtual environments)
-venv/
-.venv/
-env/
-ENV/
-
-# Testing & Coverage
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Cấu hình IDE & hệ điều hành
-.idea/
-.vscode/
-*.swp
-*.swo
-.DS_Store
-Thumbs.db
-
-# Docs riêng tư
-NOTES.md
-data/**
-*.pdf
+data/qdrant_storage/
+data/processed/
+data/memory/
 runs/
-trace_demo.jsonl
+
+# Build output and installed frontend dependencies.
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local editor files and logs.
+.vscode/
+.idea/
+*.log
+.DS_Store
+
+# Sensitive exports and local reports.
+supabase_memory_dump.md
+reports/
+*.dump.md
+
+*.pdf
+generated/scenario-dataset/
 AGENTS.md
-brief/
-facts_pack/
-data_gen/scenarios*/
-data_gen/briefs/
-data_gen/fact_packs/
-data_gen/raw/
-data_gen/transcripts*/

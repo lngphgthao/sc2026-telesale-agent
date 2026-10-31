@@ -1,7 +1,10 @@
 {
 	"version": 2,
 	"description": "Target and generation order for the M1/M2 transcript dataset.",
-	"source_of_truth": ["data_gen/briefs/*.json (generation plan)", "data_gen/transcripts/*.json + review status (accepted transcript deliverables)"],
+	"source_of_truth": [
+		"generated/scenario-dataset/briefs/*.json (generation plan)",
+		"generated/scenario-dataset/transcripts/*.json + review status (accepted transcript deliverables)"
+	],
 	"ordering": {
 		"levels": ["M1", "M2"],
 		"case_id_format": "SC-{case_number:03d}",
@@ -22,7 +25,11 @@
 			"multi_session_customers_count_distinct_session_ids": true,
 			"multichannel_customers_min": 10,
 			"personas_min": 3,
-			"required_personas": ["khach_do_du_hoi_nguoi_nha", "khach_so_gia", "khach_da_mua_doi_size"],
+			"required_personas": [
+				"khach_do_du_hoi_nguoi_nha",
+				"khach_so_gia",
+				"khach_da_mua_doi_size"
+			],
 			"industry_count": 1,
 			"region_count": 2,
 			"industries": ["thoi-trang"],
@@ -53,14 +60,14 @@
 	},
 	"generation": {
 		"prefer_level": "M1",
-    "include_levels": ["M1"],
+		"include_levels": ["M1"],
 		"default_level_for_legacy_briefs": "M1",
 		"require_contiguous_global_case_numbers": true,
 		"numbering_note": "M2 case numbers continue after the last M1 case."
 	},
 	"coverage_matrix": {
 		"planned_calls_target": 160,
-      "base_slots": { "M1": 42, "M2": 84 },
+		"base_slots": { "M1": 42, "M2": 84 },
 		"repeat_hard_case_traps_per_level": true
 	}
 }
