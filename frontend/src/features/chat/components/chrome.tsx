@@ -24,12 +24,6 @@ export function Topbar() {
 			</div>
 			<div className="flex items-center gap-3">
 				<Link
-					href="/chat"
-					className="rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white hover:bg-[#2f4dc0]"
-				>
-					Open AI chat
-				</Link>
-				<Link
 					href="/"
 					className="rounded-[10px] border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-[#344054]"
 				>

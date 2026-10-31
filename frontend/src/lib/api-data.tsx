@@ -1,9 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiErrorMessage, type Page } from "@/types/api";
 
-export async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
+export async function fetchJson<T>(
+	url: string,
+	init?: RequestInit,
+): Promise<T> {
 	const res = await fetch(url, { cache: "no-store", ...init });
 	const body = await res.json().catch(() => null);
 	if (!res.ok) throw new Error(apiErrorMessage(body, `HTTP ${res.status}`));
@@ -14,15 +17,57 @@ function withCursor(url: string, cursor: string) {
 	return `${url}${url.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(cursor)}`;
 }
 
+/** Silently refetch ``url`` every ``pollMs`` while the tab is visible (no loading state). */
+function usePoll<T>(
+	url: string | null,
+	pollMs: number | undefined,
+	apply: (body: T) => void,
+) {
+	const applyRef = useRef(apply);
+	applyRef.current = apply;
+	useEffect(() => {
+		if (!url || !pollMs) return;
+		let active = true;
+		let inFlight = false;
+		const timer = window.setInterval(() => {
+			if (document.hidden || inFlight) return;
+			inFlight = true;
+			fetchJson<T>(url)
+				.then((body) => {
+					if (active) applyRef.current(body);
+				})
+				.catch(() => {
+					// Keep the last good data; the next tick retries.
+				})
+				.finally(() => {
+					inFlight = false;
+				});
+		}, pollMs);
+		return () => {
+			active = false;
+			window.clearInterval(timer);
+		};
+	}, [url, pollMs]);
+}
+
 /** One cursor-paged list endpoint; ``reload`` refetches from the first page. */
-export function useApiPage<T>(url: string | null) {
+export function useApiPage<T>(url: string | null, pollMs?: number) {
 	const [items, setItems] = useState<T[]>([]);
 	const [nextCursor, setNextCursor] = useState<string | null>(null);
 	const [loading, setLoading] = useState(Boolean(url));
 	const [error, setError] = useState("");
 	const [version, setVersion] = useState(0);
+	const loadedMoreRef = useRef(false);
+
+	// shortcut: polling refreshes only the first page and pauses once "Load more" is used.
+	usePoll<Page<T>>(url, pollMs, (page) => {
+		if (loadedMoreRef.current) return;
+		setItems(page.data);
+		setNextCursor(page.next_cursor);
+	});
 
 	useEffect(() => {
+		loadedMoreRef.current = false;
 		if (!url) {
 			setItems([]);
 			setNextCursor(null);
@@ -54,6 +99,7 @@ export function useApiPage<T>(url: string | null) {
 
 	const loadMore = useCallback(async () => {
 		if (!url || !nextCursor) return;
+		loadedMoreRef.current = true;
 		setLoading(true);
 		try {
 			const page = await fetchJson<Page<T>>(withCursor(url, nextCursor));
@@ -68,15 +114,23 @@ export function useApiPage<T>(url: string | null) {
 
 	const reload = useCallback(() => setVersion((v) => v + 1), []);
 
-	return { items, loading, error, hasMore: nextCursor !== null, loadMore, reload };
+	return {
+		items,
+		loading,
+		error,
+		hasMore: nextCursor !== null,
+		loadMore,
+		reload,
+	};
 }
 
 /** Single-resource GET; ``null`` URL skips the request. */
-export function useApiResource<T>(url: string | null) {
+export function useApiResource<T>(url: string | null, pollMs?: number) {
 	const [data, setData] = useState<T | null>(null);
 	const [loading, setLoading] = useState(Boolean(url));
 	const [error, setError] = useState("");
 	const [version, setVersion] = useState(0);
+	usePoll<T>(url, pollMs, setData);
 
 	useEffect(() => {
 		if (!url) {
@@ -108,14 +162,45 @@ export function useApiResource<T>(url: string | null) {
 	return { data, loading, error, reload };
 }
 
-export function DataStatus({ loading, error, empty }: { loading: boolean; error?: string; empty?: boolean }) {
-	if (loading) return <p role="status" className="mb-3 text-xs text-[#6b7788]">Loading…</p>;
-	if (error) return <p role="alert" className="mb-3 text-xs text-[#b42318]">Backend unavailable: {error}</p>;
-	if (empty) return <p role="status" className="mb-3 text-xs text-[#6b7788]">No records match this view.</p>;
+export function DataStatus({
+	loading,
+	error,
+	empty,
+}: {
+	loading: boolean;
+	error?: string;
+	empty?: boolean;
+}) {
+	if (loading)
+		return (
+			<p role="status" className="mb-3 text-xs text-[#6b7788]">
+				Loading…
+			</p>
+		);
+	if (error)
+		return (
+			<p role="alert" className="mb-3 text-xs text-[#b42318]">
+				Backend unavailable: {error}
+			</p>
+		);
+	if (empty)
+		return (
+			<p role="status" className="mb-3 text-xs text-[#6b7788]">
+				No records match this view.
+			</p>
+		);
 	return null;
 }
 
-export function LoadMore({ hasMore, loading, onClick }: { hasMore: boolean; loading: boolean; onClick: () => void }) {
+export function LoadMore({
+	hasMore,
+	loading,
+	onClick,
+}: {
+	hasMore: boolean;
+	loading: boolean;
+	onClick: () => void;
+}) {
 	if (!hasMore) return null;
 	return (
 		<div className="mt-4 flex justify-center">
@@ -131,7 +216,8 @@ export function LoadMore({ hasMore, loading, onClick }: { hasMore: boolean; load
 	);
 }
 
-export const fmtVND = (n: number) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
+export const fmtVND = (n: number) =>
+	new Intl.NumberFormat("vi-VN").format(n) + "đ";
 
 export function initials(name: string | null | undefined) {
 	return (name || "?")
@@ -148,7 +234,12 @@ export function formatDateTime(value: string | null | undefined) {
 	const date = new Date(value);
 	return Number.isNaN(date.getTime())
 		? value
-		: date.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+		: date.toLocaleString("vi-VN", {
+				hour: "2-digit",
+				minute: "2-digit",
+				day: "2-digit",
+				month: "2-digit",
+			});
 }
 
 export const CHANNEL_LABELS: Record<string, string> = {

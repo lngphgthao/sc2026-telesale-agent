@@ -99,6 +99,9 @@ function turnsToMessages(turns: TurnItem[]): Message[] {
 	});
 }
 
+const REVEAL_TICK_MS = 25;
+const REVEAL_CHARS_PER_TICK = 3;
+
 const END_OK = new Set<EndSessionResult["status"]>(["finalized", "already_finalized", "empty_session"]);
 
 export function useChatStream(connection?: ChatConnection) {
@@ -260,6 +263,25 @@ export function useChatStream(connection?: ChatConnection) {
 					prev.map((m) => (m.id === assistantId ? { ...m, text: update(m.text) } : m)),
 				);
 
+			// Typewriter: tokens fill `target`, the timer reveals it at reading speed.
+			// Purely visual; backend TTFT/total latency are measured server-side.
+			let target = "";
+			let shown = 0;
+			const reveal = window.setInterval(() => {
+				if (shown >= target.length) return;
+				shown = Math.min(target.length, shown + REVEAL_CHARS_PER_TICK);
+				const visible = target.slice(0, shown);
+				setAssistantText(() => visible);
+			}, REVEAL_TICK_MS);
+			const revealDone = () =>
+				new Promise<void>((resolve) => {
+					const check = () => {
+						if (controller.signal.aborted || shown >= target.length) resolve();
+						else window.setTimeout(check, REVEAL_TICK_MS);
+					};
+					check();
+				});
+
 			try {
 				const res = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}/turns`, {
 					method: "POST",
@@ -306,14 +328,15 @@ export function useChatStream(connection?: ChatConnection) {
 							break;
 						case "token":
 							receivedText = true;
-							setAssistantText((current) => current + payload.delta);
+							target += payload.delta;
 							break;
 						case "memory_event":
 							setMemoryEvents((prev) => [payload.memory_event, ...prev]);
 							break;
 						case "response":
 							receivedText = true;
-							setAssistantText(() => payload.reply);
+							target = payload.reply;
+							shown = Math.min(shown, target.length);
 							if (payload.call_brief) setCallBrief(payload.call_brief);
 							break;
 						case "error":
@@ -343,9 +366,13 @@ export function useChatStream(connection?: ChatConnection) {
 				if (buffer.trim()) processEvent(buffer);
 
 				if (!receivedText) throw new Error("Chat API stream returned no answer.");
+				await revealDone();
 			} catch (e) {
+				window.clearInterval(reveal);
 				if ((e as Error).name === "AbortError") return;
 				console.error(e);
+				// Show everything received so far before appending the error note.
+				if (target) setAssistantText(() => target);
 				setCallBrief((previous) =>
 					previous
 						? { ...previous, status: "error" }
@@ -374,6 +401,7 @@ export function useChatStream(connection?: ChatConnection) {
 					),
 				);
 			} finally {
+				window.clearInterval(reveal);
 				setLoading(false);
 			}
 		},

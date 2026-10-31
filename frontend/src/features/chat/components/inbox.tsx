@@ -1,13 +1,25 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { CHANNEL_LABELS, DataStatus, LoadMore, formatDateTime, useApiPage } from "@/lib/api-data";
+import {
+	CHANNEL_LABELS,
+	DataStatus,
+	LoadMore,
+	formatDateTime,
+	useApiPage,
+} from "@/lib/api-data";
 import type { SessionListItem } from "@/types/api";
-import { useWorkspace, type ChannelFilter, type StatusFilter } from "./workspace-provider";
+import {
+	useWorkspace,
+	type ChannelFilter,
+	type StatusFilter,
+} from "./workspace-provider";
 
 export type SessionLabel = "Open" | "Pending" | "Handoff" | "Resolved";
 
 /** Nhãn hiển thị suy ra từ ``status``/``outcome``/``has_handoff`` của phiên. */
-export function sessionLabel(item: Pick<SessionListItem, "status" | "outcome" | "has_handoff">): SessionLabel {
+export function sessionLabel(
+	item: Pick<SessionListItem, "status" | "outcome" | "has_handoff">,
+): SessionLabel {
 	if (item.outcome === "chuyen_may" || item.has_handoff) return "Handoff";
 	if (item.status !== "ended") return "Open";
 	if (item.outcome === "hen_goi_lai") return "Pending";
@@ -28,7 +40,13 @@ function chClass(ch: string | null) {
 			: "bg-[#edf0ff] text-[#4b58bc]";
 }
 function chLetter(ch: string | null) {
-	return ch === "hotline" ? "☎" : ch === "zalo_oa" ? "Z" : ch === "chat_fanpage" ? "f" : "⌨";
+	return ch === "hotline"
+		? "☎"
+		: ch === "zalo_oa"
+			? "Z"
+			: ch === "chat_fanpage"
+				? "f"
+				: "⌨";
 }
 export function stClass(s: SessionLabel) {
 	if (s === "Pending") return "bg-[#fff3dc] text-[#a56809]";
@@ -37,7 +55,15 @@ export function stClass(s: SessionLabel) {
 	return "bg-[#edf1ff] text-[#435bc8]";
 }
 
-const CHANNEL_FILTERS: ChannelFilter[] = ["All", "hotline", "zalo_oa", "chat_fanpage", "web_chat"];
+const INBOX_POLL_MS = 3000;
+
+const CHANNEL_FILTERS: ChannelFilter[] = [
+	"All",
+	"hotline",
+	"zalo_oa",
+	"chat_fanpage",
+	"web_chat",
+];
 const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
 	{ value: "All", label: "All status" },
 	{ value: "active", label: "Open" },
@@ -65,13 +91,14 @@ export function Inbox() {
 		if (customerFilter) params.set("customer_id", customerFilter);
 		return `/api/sessions?${params}`;
 	}, [statusFilter, channelFilter, customerFilter]);
-	const sessions = useApiPage<SessionListItem>(url);
+	const sessions = useApiPage<SessionListItem>(url, INBOX_POLL_MS);
 	const { reload } = sessions;
 	useEffect(() => {
 		if (refreshKey) reload();
 	}, [refreshKey, reload]);
 	useEffect(() => {
-		if (!activeSessionId && sessions.items.length) setActiveSessionId(sessions.items[0].session_id);
+		if (!activeSessionId && sessions.items.length)
+			setActiveSessionId(sessions.items[0].session_id);
 	}, [activeSessionId, sessions.items, setActiveSessionId]);
 
 	const filtered = sessions.items.filter((x) =>
@@ -158,7 +185,9 @@ export function Inbox() {
 								setActiveSessionId(x.session_id);
 								setContextTab("overview");
 							}}
-							aria-current={x.session_id === activeSessionId ? "true" : undefined}
+							aria-current={
+								x.session_id === activeSessionId ? "true" : undefined
+							}
 							className={`block w-full cursor-pointer border-b border-l-[3px] px-3.5 py-3.5 text-left hover:bg-[#fafbff] ${x.session_id === activeSessionId ? "border-l-[#3859d7] bg-[#f0f3ff]" : "border-l-transparent"}`}
 						>
 							<div className="flex items-center gap-2.5">
@@ -168,9 +197,12 @@ export function Inbox() {
 									{chLetter(x.channel)}
 								</div>
 								<div className="min-w-0 flex-1">
-									<strong className="block truncate text-xs">{customerName(x)}</strong>
+									<strong className="block truncate text-xs">
+										{customerName(x)}
+									</strong>
 									<small className="mt-0.5 block text-[10px] text-[#6b7788]">
-										{CHANNEL_LABELS[x.channel ?? ""] ?? x.channel} · {x.session_id}
+										{CHANNEL_LABELS[x.channel ?? ""] ?? x.channel} ·{" "}
+										{x.session_id}
 									</small>
 								</div>
 								<span className="text-[10px] text-[#8a94a4]">
@@ -181,15 +213,23 @@ export function Inbox() {
 								{x.last_message_preview ?? "Chưa có tin nhắn"}
 							</div>
 							<div className="ml-[41px] flex items-center justify-between">
-								<span className={`rounded-md px-2 py-1 text-[10px] font-bold ${stClass(label)}`}>
+								<span
+									className={`rounded-md px-2 py-1 text-[10px] font-bold ${stClass(label)}`}
+								>
 									{label}
 								</span>
-								<span className="text-[10px] text-[#8a94a4]">{x.turn_count} turns</span>
+								<span className="text-[10px] text-[#8a94a4]">
+									{x.turn_count} turns
+								</span>
 							</div>
 						</button>
 					);
 				})}
-				<LoadMore hasMore={sessions.hasMore} loading={sessions.loading} onClick={() => void sessions.loadMore()} />
+				<LoadMore
+					hasMore={sessions.hasMore}
+					loading={sessions.loading}
+					onClick={() => void sessions.loadMore()}
+				/>
 			</div>
 		</section>
 	);

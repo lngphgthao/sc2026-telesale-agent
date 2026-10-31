@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type FormEvent } from "react";
+import { MessageMarkdown } from "@/features/chat/components/message-markdown";
 import { CHANNEL_EXPERIENCE } from "@/features/portal/channels";
 import type { CustomerChannel } from "@/features/portal/types";
 import type { CustomerTurn } from "../types";
@@ -59,13 +60,18 @@ export function ConversationPane({
 					<strong className="block truncate text-sm">
 						{theme.shopName}
 						{theme.verified ? (
-							<span className="text-[#0878e8]" aria-label="Tài khoản chính thức">
+							<span
+								className="text-[#0878e8]"
+								aria-label="Tài khoản chính thức"
+							>
 								{" "}
 								✓
 							</span>
 						) : null}
 					</strong>
-					<small className="mt-0.5 block truncate text-muted">{theme.shopSubtitle}</small>
+					<small className="mt-0.5 block truncate text-muted">
+						{theme.shopSubtitle}
+					</small>
 				</div>
 			</div>
 			{channel === "Phone" ? (
@@ -86,7 +92,9 @@ export function ConversationPane({
 							key={turn.id}
 							className={`max-w-[92%] sm:max-w-[78%] ${mine ? "self-end" : "self-start"}`}
 						>
-							<p className={`mb-1 text-[11px] text-muted ${mine ? "text-right" : ""}`}>
+							<p
+								className={`mb-1 text-[11px] text-muted ${mine ? "text-right" : ""}`}
+							>
 								{mine ? customerName : "Trợ lý Sudo Home"} · {turn.time}
 							</p>
 							<div
@@ -112,9 +120,18 @@ export function ConversationPane({
 										Phản hồi chatbot
 									</p>
 								) : null}
-								<p className={`${turn.asr || turn.audioUrl ? "mt-1" : ""} ${turn.pending ? "text-muted" : ""}`}>
-									{turn.text}
-								</p>
+								{mine || turn.pending ? (
+									<p
+										className={`whitespace-pre-line ${turn.asr || turn.audioUrl ? "mt-1" : ""} ${turn.pending ? "text-muted" : ""}`}
+									>
+										{turn.text}
+									</p>
+								) : (
+									<MessageMarkdown
+										text={turn.text}
+										className={turn.audioUrl ? "mt-1" : ""}
+									/>
+								)}
 							</div>
 						</article>
 					);
@@ -126,7 +143,9 @@ export function ConversationPane({
 				aria-label="Soạn tin nhắn"
 			>
 				{theme.composerNote ? (
-					<p className="w-full text-[11px] font-bold text-[#56708e]">{theme.composerNote}</p>
+					<p className="w-full text-[11px] font-bold text-[#56708e]">
+						{theme.composerNote}
+					</p>
 				) : null}
 				{channel === "Phone" ? (
 					<label className="inline-flex cursor-pointer items-center rounded-[10px] border border-line bg-white px-3 py-2.5 text-sm font-semibold whitespace-nowrap">
