@@ -112,7 +112,7 @@ export function ConversationPane({
 								) : null}
 								{turn.asr ? (
 									<p className="text-[10px] font-extrabold uppercase tracking-wider text-[#536176]">
-										Bản ASR minh họa
+										Nhận dạng giọng nói (ASR)
 									</p>
 								) : null}
 								{turn.from === "assistant" && turn.audioUrl ? (

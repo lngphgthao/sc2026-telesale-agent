@@ -22,7 +22,9 @@ import { ConversationPane } from "./conversation-pane";
 
 export function CustomerExperience() {
 	const router = useRouter();
-	const [session, setSession] = useState<CustomerSession | null | undefined>(undefined);
+	const [session, setSession] = useState<CustomerSession | null | undefined>(
+		undefined,
+	);
 
 	useEffect(() => {
 		const current = loadCustomerSession();
@@ -70,7 +72,8 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	}, [chat.startError]);
 
 	const turns: CustomerTurn[] = chat.messages.map((message) => {
-		const pending = message.role === "assistant" && !message.text && chat.loading;
+		const pending =
+			message.role === "assistant" && !message.text && chat.loading;
 		return {
 			id: message.id,
 			from: message.role === "user" ? "customer" : "assistant",
@@ -78,6 +81,8 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 			time: formatTurnTime(new Date(message.timestamp ?? Date.now())),
 			pending,
 			isError: message.isError,
+			audioUrl: message.audioUrl,
+			asr: message.role === "user" && Boolean(message.audioUrl),
 		};
 	});
 
@@ -91,7 +96,9 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 
 	const upload = (file: File) => {
 		if (ended || session.channel !== "Phone") return;
-		const audioFile = file.type.startsWith("audio/") || /\.(wav|mp3|m4a|webm)$/i.test(file.name);
+		const audioFile =
+			file.type.startsWith("audio/") ||
+			/\.(wav|mp3|m4a|webm)$/i.test(file.name);
 		if (!audioFile) {
 			notify("Vui lòng chọn một file âm thanh.");
 			return;
@@ -123,7 +130,10 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	};
 
 	return (
-		<div className={`min-h-screen ${theme.pageBg}`} data-channel={session.channel}>
+		<div
+			className={`min-h-screen ${theme.pageBg}`}
+			data-channel={session.channel}
+		>
 			<header
 				className={`flex items-center justify-between gap-3 border-b px-3 py-2.5 sm:px-5 ${theme.topbar}`}
 			>
@@ -136,7 +146,9 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 					</div>
 					<div className="min-w-0">
 						<strong className="block truncate">{theme.platformName}</strong>
-						<small className={`mt-0.5 block max-w-[170px] truncate sm:max-w-none ${theme.subtitle}`}>
+						<small
+							className={`mt-0.5 block max-w-[170px] truncate sm:max-w-none ${theme.subtitle}`}
+						>
 							{theme.platformSubtitle}
 						</small>
 					</div>
@@ -145,14 +157,22 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 					<span
 						className={`rounded-full px-2 py-1 text-[11px] font-bold ${ended ? "bg-[#f0f2f5] text-muted" : theme.session}`}
 					>
-						{ended ? "Đã kết thúc" : chat.loading || chat.transcribing ? "Đang trả lời" : "Đang tư vấn"}
+						{ended
+							? "Đã kết thúc"
+							: chat.loading || chat.transcribing
+								? "Đang trả lời"
+								: "Đang tư vấn"}
 					</span>
 					<button
 						type="button"
 						className={`grid h-[38px] min-w-[38px] place-items-center rounded-full px-2.5 text-sm font-bold ${theme.action}`}
 						aria-label="Gọi cho shop"
 						title="Gọi cho shop"
-						onClick={() => notify("Cuộc gọi thoại chưa được nối. Hãy nhắn tin trong khung chat.")}
+						onClick={() =>
+							notify(
+								"Cuộc gọi thoại chưa được nối. Hãy nhắn tin trong khung chat.",
+							)
+						}
 					>
 						☎
 					</button>
@@ -179,7 +199,9 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 					<div className="text-[11px] font-extrabold uppercase tracking-[1.2px] text-brand">
 						Tư vấn trực tuyến
 					</div>
-					<h1 className="mb-1 mt-1 text-[25px] font-bold tracking-tight">Xin chào, {session.name}</h1>
+					<h1 className="mb-1 mt-1 text-[25px] font-bold tracking-tight">
+						Xin chào, {session.name}
+					</h1>
 					<p className="text-[13px] text-muted">{theme.welcomeText}</p>
 				</div>
 				<div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -196,7 +218,8 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 					<AdvicePanel channel={session.channel} callBrief={chat.callBrief} />
 				</div>
 				<p className="mx-auto mt-3.5 max-w-3xl text-center text-[11px] text-muted">
-					Tin nhắn được gửi tới trợ lý AI. File ghi âm được nhận dạng bằng ASR chạy local.
+					Tin nhắn được gửi tới trợ lý AI. File ghi âm được nhận dạng bằng ASR
+					chạy local.
 				</p>
 				<p className="mt-2 text-center text-[11px] text-muted">
 					<Link href="/" className="font-semibold text-brand">
