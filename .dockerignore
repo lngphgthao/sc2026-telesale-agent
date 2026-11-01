@@ -31,10 +31,23 @@ coverage/
 
 # Local databases, service state, and evaluation traces
 *.db
+<<<<<<< HEAD
 *.sqlite
 *.sqlite3
 supabase/
 data/memory/
+=======
+
+# Generated evaluation artifacts and repository-only tooling are not image inputs.
+generated/
+backend/tests/
+backend/src/asr/outputs/
+tests/
+scripts/
+docs/
+
+# Local Qdrant state is provided through a runtime volume or Qdrant service.
+>>>>>>> origin/features/asr
 data/qdrant_storage/
 data/processed/
 runs/

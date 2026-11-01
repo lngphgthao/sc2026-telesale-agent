@@ -6,7 +6,7 @@ WORKDIR /app
 
 # Install minimal build tooling needed for any source compilation
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
+    build-essential ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 # Create isolated virtual environment
@@ -19,6 +19,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
 
 # Install remaining Python dependencies
 COPY backend/requirements.txt ./requirements.txt
+COPY backend/src/asr/requirements.txt ./src/asr/requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Stage 2: Lean Production Runner (No compilers or cached build files)
