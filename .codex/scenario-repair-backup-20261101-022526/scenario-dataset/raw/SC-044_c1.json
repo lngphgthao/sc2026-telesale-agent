@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-044",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, anh Đức đây em ơi, hôm nay anh gọi để hỏi về mẫu áo khoác gió Windbreak mà hôm trước anh xem.",
+    "Giá bên mình niêm yết là bao nhiêu vậy em, sao anh tham khảo bên cửa hàng khác thấy họ bán mềm hơn bên mình nhiều.",
+    "Mức giá này đang hơi cao so với dự tính của anh, bên mình có thể chiết khấu thêm chút nữa cho anh được không?",
+    "Thế giá nhập vào hoặc mức giá thấp nhất mà em có thể bán cho mẫu này là bao nhiêu để anh cân đối.",
+    "Để anh xem xét lại rồi có gì anh gọi lại cho em sau nhé."
+  ],
+  "customer_turns_asr": [
+    "alô anh đức đây em ơi hôm nay anh gọi để hỏi về mẫu áo khoác gió win break mà hôm trước anh xem",
+    "giá bên mình niêm yết là bao nhiêu vậy em sao anh tham khảo bên cửa hàng khác thấy họ bán mềm hơn bên mình nhiều",
+    "mức giá này đang hơi cao so với dự tính của anh bên mình có thể chiết khấu thêm chút nữa cho anh được không",
+    "thế giá nhập vào hoặc mức giá thấp nhất mà em có thể bán cho mẫu này là bao nhiêu để anh cân đối",
+    "để anh xem xét lại rồi có gì anh gọi lại cho em sau nhé"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "8d79e794a3f2d00c47d71688a7e9631f00fc26b02600d00c31cba44cd5af4a3f",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "b42b17894371ce2019c5466e759d516b0155381b53266562bdf0078a34963cd7",
+    "asr_input_digest": "d27c2241025706a83dbe89be8c2c4f774963fb167de9f09fb168d05ace2df502",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "27781b428f042211121b47b8f270d0a1997071f43d5686d70a64e4bc52e81c46"
+  }
+}

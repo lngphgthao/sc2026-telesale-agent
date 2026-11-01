@@ -1,0 +1,28 @@
+{
+  "brief_id": "SC-024",
+  "call_index": 1,
+  "customer_turns": [
+    "chào shop, bên mình đang tìm mẫu Giày chạy bộ RunLite 1 này nè",
+    "cho anh hỏi sp này có điều kiện khuyến mãi gì ko em",
+    "để anh hỏi thêm ý kiến người nhà rùi chốt sau nha"
+  ],
+  "customer_turns_asr": [
+    "chào shop, bên mik đang tìm mẫu Giày chạy bộ RunLite 1 này nè",
+    "cho anh hỏi sp này có điều kiện khuyến mãi j ko e",
+    "để anh hỏi thim ý kiến ng nhà rùi chốt sau nha"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "a82bca27f4d7af32c27ecaa411ef2c2d82b33eae7ff5262a7568f30fb0cfa2bf",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "d5b257da08d8acfafb0e064ece85f37434fc033fb8f58509b09376c3f9b98fe2",
+    "asr_input_digest": "c273e24afb6f07f656bdcbc2b4251dc85ce57e7558632d074ad163faf542042b",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "3613631b002137efdce3b02c00545b310dbaa4f9014722ce271555e186445d90"
+  }
+}

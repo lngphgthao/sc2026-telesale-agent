@@ -1,0 +1,84 @@
+{
+  "brief_id": "SC-030",
+  "level": "M1",
+  "case_number": 30,
+  "persona_id": "khach_so_gia",
+  "customer_id": "C010",
+  "customer_name": "Đức",
+  "honorific": "anh",
+  "channel": "chat_fanpage",
+  "hard_case_tags": [
+    "promo_condition_fail"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.đức.146",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [
+        "RUN-10"
+      ],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-CAS",
+        "requested_variant_size": 43,
+        "blocker": "can hoi nguoi nha"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "story_hint": "Khách muốn dùng mã ưu đãi nhưng chưa rõ đơn hàng của mình có đạt điều kiện về số lượng hoặc giá trị hay không.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "callback_at": "2026-10-17T10:00",
+      "customer_id": "C010"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.đức.146",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [
+        "RUN-10"
+      ],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-CAS",
+        "requested_variant_size": 43
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "story_hint": "Khách muốn dùng mã ưu đãi nhưng chưa rõ đơn hàng của mình có đạt điều kiện về số lượng hoặc giá trị hay không.",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "customer_id": "C010"
+    }
+  ]
+}

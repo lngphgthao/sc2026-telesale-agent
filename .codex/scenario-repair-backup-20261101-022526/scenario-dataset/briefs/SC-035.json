@@ -1,0 +1,94 @@
+{
+  "brief_id": "SC-035",
+  "level": "M1",
+  "case_number": 35,
+  "persona_id": "khach_da_mua_doi_size",
+  "customer_id": "C028",
+  "customer_name": "Tú",
+  "honorific": "anh",
+  "channel": "hotline",
+  "hard_case_tags": [
+    "size_excluded_promotion"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "hotline",
+      "channel_identity": "0922808864",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN1-43-DEN"
+        }
+      ],
+      "promo_codes_in_play": [
+        "RUN-10"
+      ],
+      "policy_chunk_ids": [
+        "KM-01",
+        "KM-05"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN1",
+        "budget_vnd": 5000000,
+        "requested_variant_size": 43,
+        "blocker": "dang can nhac"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "story_hint": "Mở đầu: nêu size/biến thể được brief chỉ định, hỏi điều kiện khuyến mãi và lựa chọn hợp lệ",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "callback_at": "2026-10-17T10:00",
+      "customer_id": "C028"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "channel": "hotline",
+      "channel_identity": "0922808864",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN1-43-DEN"
+        }
+      ],
+      "promo_codes_in_play": [
+        "RUN-10"
+      ],
+      "policy_chunk_ids": [
+        "KM-01",
+        "KM-05"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN1",
+        "budget_vnd": 5000000,
+        "requested_variant_size": 43
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "story_hint": "Tiếp tục cùng mạch, không lặp dữ kiện đã xác nhận: nêu size/biến thể được brief chỉ định, hỏi điều kiện khuyến mãi và lựa chọn hợp lệ",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "customer_id": "C028"
+    }
+  ]
+}

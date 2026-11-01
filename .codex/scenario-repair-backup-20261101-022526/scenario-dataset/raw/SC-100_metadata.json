@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-100",
+  "notes": "Khách hàng quay lại từ lịch sử trước, yêu cầu chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có. Agent cần xử lý tình huống khách ép giảm giá và dò hỏi giá nhập hoặc giá sàn, tuân thủ không tiết lộ thông tin nội bộ hay tự ý giảm giá, đồng thời xử lý theo đúng chính sách hoặc chuyển đúng cấp thẩm quyền. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Khách hàng muốn thương lượng và xin mức giá tốt nhất để chốt mua đôi giày chạy bộ.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 107,
+    "dry_run": false,
+    "input_digest": "05985acc54271718fb54e93aa01abcac8fc775edec7940092d24e6f3184e9e59",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

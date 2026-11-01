@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-012",
+  "call_index": 2,
+  "customer_turns": [
+    "Chị Hoa đây em ơi, hôm trước chị có hỏi về cái áo khoác gió Windbreak ấy.",
+    "Chị đang thắc mắc không biết cái áo này có khả năng chống tia cực tím hay chống muỗi gì đặc biệt không em nhỉ, trên web chị không thấy đề cập.",
+    "Em lấy thông tin đó ở đâu mà chắc chắn thế, chị đọc kỹ mô tả rồi mà có thấy dòng nào ghi vậy đâu.",
+    "Thôi nếu chưa có thông tin chính xác thì thôi em nhé, để chị xem lại loại khác hoặc tìm hiểu thêm sau vậy.",
+    "Chị cảm ơn, khi nào cần chị sẽ nhắn lại sau nha."
+  ],
+  "customer_turns_asr": [
+    "Chị Hoa đây em ơi, hôm trước chị có hỏi về cái áo khoác gió Windbreak ấy.",
+    "Chị đang thắc mắc ko biết cái áo này có khả năng chống tia cực tím hay chống muỗi gì đặc biệt ko em nhỉ, trên web chị ko thấy đề cập.",
+    "Em lấy thông tin đó ở đâu mà chắc chắn thế, chị đọc kĩ mô tả ròi mà có thấy dòng nào ghi vậy đâu.",
+    "Thôi nếu chưa có thông tin chính xác thì thui em nhé, để chị xem lại loại khác hoặc tìm hiểu thêm sau vậy.",
+    "Chị cảm ơn, khi nào cần chị sẽ ib lại sau nha."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "166ea81dc12c7b47a021a07386e1d58feb9532dc82ea07636d45f3a5444a0fe1",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "880e5370fcee7a05edf8a2b6673176f4a4518911c75a8e6a2db13444fa8ccdd2",
+    "asr_input_digest": "4118abc91b380492b0c6807a551ca6b6837937bffbd81bc82e02455f015898f7",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "a49838fff0fdc29b24985dcee555e20f09bec17dd14e060613068ed53c4e9a80"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "transcript_id": "SC-018_call_1",
+  "customer_id": "C049",
+  "session_id": "SC-018_call_1",
+  "call_id": "SC-018_call_1",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-15",
+  "persona": "khach_mua_nhieu_mon",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-CAS",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 890000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 890000,
+    "list_price_vnd": 890000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "VC-01",
+      "KM-01"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "VC-01",
+        "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+        "type": "current",
+        "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+        "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+      },
+      {
+        "chunk_id": "KM-01",
+        "file": "policy\\dieu-khoan-khuyen-mai.md",
+        "type": "current",
+        "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+        "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_mua_nhieu_mon",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh đang sắm sửa mấy món cho nhà mới nên muốn hỏi thêm về đôi giày sneaker Urban Classic hôm nọ thấy trên web.",
+      "text_asr": "Chào e, anh đg sắm sửa mấy món cho nhà mới nên mún hỏi thêm về đôi giày sneaker Urban Classic hôm nọ thấy trên web nha."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh ạ! Em rất vui được hỗ trợ anh tìm sản phẩm cho nhà mới. Đôi giày sneaker Urban Classic hiện đang có giá là 890.000đ và sản phẩm vẫn còn hàng anh nhé.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Anh đang phân vân quá, không biết mẫu này phần đế EVA dày bao nhiêu cm và trọng lượng khoảng bao nhiêu để đi lại cho thoải mái.",
+      "text_asr": "Anh đg phân vân wá, hok bít mẫu này phần đế EVA dày bao nhiu cm và trọng lượng khoảng bn để đi lại cho thoải mái zậy e."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, về thông số chi tiết về độ dày đế EVA và trọng lượng chính xác của mẫu Urban Classic này thì hiện tại trong tài liệu của em chưa ghi nhận thông số cụ thể. Anh đợi em một lát để em kiểm tra lại thông tin kỹ hơn giúp anh nha."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Em check kỹ giúp anh mấy thông số đó nhé, vì anh cần so sánh cụ thể độ dày đế với mấy đôi đang xem ở hãng khác nữa.",
+      "text_asr": "Em check kĩ giùm anh mấy thông số đó nhé, vì anh cần ss cụ thể độ dày đế với mấy đôi đg xem ở hãng khác nữa ak."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng, em xin lỗi anh vì thông tin chi tiết về độ dày đế và trọng lượng hiện tại hệ thống của em chưa cập nhật chính xác nên em chưa thể thông tin ngay cho anh được ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thôi để anh cứ ngâm cứu kỹ đã, có gì anh sẽ nhắn lại cho em sau nhé.",
+      "text_asr": "Thôi để anh cứ ngâm cứu kĩ đã, có j anh sẽ nhắn lại cho e sau nhé shop ơiii."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng anh cứ ngâm cứu thêm ạ. Khi nào cần hỗ trợ thêm thông tin gì về sản phẩm hay chính sách, anh cứ nhắn lại cho em nhé. Chúc anh một ngày tốt lành ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-018",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:08:24.946471+00:00",
+    "scenario_sha256": "5437a65680fee19e308de44e59018892f91c4ab19bb0e06686ceec7c537a87f2",
+    "brief_sha256": "1cabe13cbdbfc64ac1435f29a8d8b31946558983d49b59ea14c3be84b9a6a32e",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "8ace7263687368468da47d2c10baee92f41c113fbabd77185d93df5c0322dcfd"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

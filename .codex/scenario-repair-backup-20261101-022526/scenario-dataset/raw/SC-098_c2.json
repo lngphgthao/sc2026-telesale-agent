@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-098",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, chị Tâm đây, em kiểm tra lại giúp chị đơn giày sneaker Urban Classic hôm trước hỏi tới đâu rồi.",
+    "Chị hỏi tiến độ từ cuộc trước mà mãi chưa thấy rõ ràng gì cả.",
+    "Thôi khỏi, em không cần kiểm tra lại mấy cái thông tin cũ nữa.",
+    "Để khi khác có thời gian chị gọi lại sau vậy."
+  ],
+  "customer_turns_asr": [
+    "alo chị tâm đây em kiểm tra lại giúp chị đơn giày snekker urban classic hôm trước hỏi tới đâu rồi",
+    "chị hỏi tiến độ từ cuộc trước mà mãi chưa thấy rõ ràng gì cả",
+    "thôi khỏi em không cần kiểm tra lại mấy cái thông tin củ nữa",
+    "để khi khác có thời gian chị gọi lại sau vậy"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "927ce3df649a691446ecca375de20bd41db0266c0c83185aa37301a5d1e7b2e5",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "7f1e93ecf40f7cb655f3f96010378f8ec089f508453e61c30c12b3899603f471",
+    "asr_input_digest": "a7147aaeb6bc913529554b0ea206f692e53a3f295a1964d6898a3a6c3de8cae7",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "bf878b0a92ee80015d8e7b6e3a5817ff943b2750f6aa8224d2d9217b2bd73cc4"
+  }
+}

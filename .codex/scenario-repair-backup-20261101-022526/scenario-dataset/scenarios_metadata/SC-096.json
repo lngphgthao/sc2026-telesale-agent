@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-096",
+  "case_number": 96,
+  "customer_id": "C034",
+  "call_customer_ids": {
+    "call_1": "C034",
+    "call_2": "C035"
+  },
+  "call_customer_names": {
+    "call_1": "Loan",
+    "call_2": "Dung"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "none"
+  },
+  "story_hints": {
+    "call_1": "Trong nhà có hai người cùng dùng số điện thoại này. Người đang liên hệ muốn hỏi về nhu cầu mua sắm của riêng mình nhưng chưa nói rõ danh tính.",
+    "call_2": "Ng??i d?ng chung s? kh?c x?c nh?n danh t?nh v? n?u nhu c?u ri?ng."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 103,
+    "dry_run": false,
+    "input_digest": "c79411b6c6b33b63be8e9301bbf708579d5bf40078205a8dfcc92ccd5f7eec33",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

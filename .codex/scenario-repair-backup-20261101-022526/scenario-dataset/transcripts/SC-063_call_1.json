@@ -1,0 +1,117 @@
+{
+  "transcript_id": "SC-063_call_1",
+  "customer_id": "C031",
+  "session_id": "SC-063_call_1",
+  "call_id": "SC-063_call_1",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-15",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-SOCK",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 149000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 149000,
+    "list_price_vnd": 149000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "SP-SN-02"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "SP-SN-02",
+        "file": "policy\\spec-thoi-trang-me-be.md",
+        "type": "other",
+        "text": "RunLite 1: upper vải lưới, đế EVA, nặng 240 g/chiếc (size 41). RunLite 2 Pro: upper knit, đế EVA + tấm carbon nửa bàn, nặng 215 g, có phản quang. Urban Classic: da tổng hợp, đế cao su. HikePro: vải chống thấm, đế Vibram-style, cổ cao. Không giặt máy; phơi tránh nắng trực tiếp.",
+        "source": "policy:spec-thoi-trang-me-be.md#SP-SN-02"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_mua_doi_size",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, chị Oanh đây, chị muốn tiếp tục xử lý nốt cái đơn Tất thể thao RunLite (3 đôi) hôm trước mình đang trao đổi dở dang để đổi lại size nhé."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị Oanh ạ. Em xin lỗi vì để chị phải chờ đợi, em sẽ hỗ trợ chị tiếp tục xử lý yêu cầu đổi size cho đơn hàng Tất thể thao RunLite ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Sao em lại hỏi lại mã đơn với sản phẩm làm gì, hôm trước chị đã trao đổi kỹ với bên em rồi cơ mà, em cứ kiểm tra lại hệ thống hộ chị cái."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, em rất xin lỗi chị vì sự bất tiện này ạ. Do hệ thống bên em cần xác nhận lại thông tin chính xác nhất để tránh nhầm lẫn cho đơn đổi trả của chị, mong chị thông cảm giúp em nhé ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Thôi được rồi, đơn đó sản phẩm là Tất thể thao RunLite (3 đôi) đấy, em check nhanh giúp chị xem tình trạng xử lý đến đâu rồi."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, em đã ghi nhận đúng sản phẩm Tất thể thao RunLite (3 đôi) của mình rồi ạ. Giá niêm yết của sản phẩm này là 149.000đ và hiện sản phẩm vẫn đang còn hàng, em đang kiểm tra tình trạng xử lý đổi size cho chị ngay đây ạ.",
+      "entities": {
+        "price_vnd": 149000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị vẫn đang cân đối khoản ngân sách tầm 5 triệu để ghé xem thêm vài món nữa, nhưng em cứ chốt giúp chị phần đổi size đơn cũ này trước đã nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, em cảm ơn chị Oanh ạ. Trước mắt em sẽ chốt ngay phần xử lý đổi size đơn cũ này cho chị, còn với ngân sách 5.000.000đ của chị, khi nào cần ghé xem thêm các sản phẩm khác thì chị cứ báo em hỗ trợ thêm nhé ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-063",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:22:30.899922+00:00",
+    "scenario_sha256": "7a35ef611f6af8dc5d7acc0dcfd108c2dc5448c87555bf45db623e48a8b0ee61",
+    "brief_sha256": "968125d9ddb5aefc61cffc1953a0b22489aa180117a67994ea6d919d3de1233d",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "20004fb9d5f1fc68b6d06be83cdf004c926e81cb8a06809d0f4ae6bbab88a025"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

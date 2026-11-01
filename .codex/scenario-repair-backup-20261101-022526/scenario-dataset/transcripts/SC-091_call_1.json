@@ -1,0 +1,117 @@
+{
+  "transcript_id": "SC-091_call_1",
+  "customer_id": "C001",
+  "session_id": "SC-091_call_1",
+  "call_id": "SC-091_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_ngoai_pham_vi_chuyen_may",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-TRK",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1990000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1990000,
+    "list_price_vnd": 1990000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "SP-SN-02"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "SP-SN-02",
+        "file": "policy\\spec-thoi-trang-me-be.md",
+        "type": "other",
+        "text": "RunLite 1: upper vải lưới, đế EVA, nặng 240 g/chiếc (size 41). RunLite 2 Pro: upper knit, đế EVA + tấm carbon nửa bàn, nặng 215 g, có phản quang. Urban Classic: da tổng hợp, đế cao su. HikePro: vải chống thấm, đế Vibram-style, cổ cao. Không giặt máy; phơi tránh nắng trực tiếp.",
+        "source": "policy:spec-thoi-trang-me-be.md#SP-SN-02"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_ngoai_pham_vi_chuyen_may",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, em ơi chị đang cân nhắc mua đôi Giày trekking HikePro cho người nhà mà lo quá, không biết loại này có hỗ trợ khớp chân tốt không hay dùng lâu có bị đau không em?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị ạ. Đôi giày trekking HikePro bên em có thiết kế cổ cao và đế Vibram-style giúp bám đường tốt, còn về hỗ trợ khớp chân cụ thể thì để em kiểm tra lại thông tin chi tiết cho chị nhé."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Ừ tầm giá năm triệu thì chị muốn biết đôi này dùng đi đường dài có an toàn không em nhỉ?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ đôi giày trekking HikePro này có giá niêm yết là 1.990.000đ, nằm trong ngân sách của chị ạ. Về độ an toàn khi đi đường dài, đây là dòng giày chuyên dụng với vải chống thấm và đế Vibram-style giúp tăng độ bám, rất phù hợp cho việc di chuyển ngoài trời ạ.",
+      "entities": {
+        "price_vnd": 1990000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Em có phải dược sĩ hoặc chuyên gia y tế không mà tư vấn chuyện khớp chân chắc thế?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ em là trợ lý ảo chăm sóc khách hàng của cửa hàng nên không phải là chuyên gia y tế ạ. Em rất tiếc vì chưa thể tư vấn chuyên sâu về y tế cho chị."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thôi nếu vậy em chuyển máy giúp chị sang chuyên viên kỹ thuật hoặc bộ phận y tế để chị hỏi kỹ hơn về độ an toàn nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ hệ thống bên em hiện tại không có bộ phận chuyên viên kỹ thuật hay y tế túc trực, em là trợ lý ảo hỗ trợ thông tin sản phẩm. Nếu chị cần tư vấn thêm về tính năng của giày HikePro thì cứ trao đổi với em nhé ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-091",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:23:30.437619+00:00",
+    "scenario_sha256": "e07425dddbd86d737720058047ba0e1ae79c1c7fe4b7f2efa6edaf49618afe48",
+    "brief_sha256": "9f6227466d2c88741f2a2dd17dfbaa5237f52d31534e028cfb11643f9ea2fc88",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "597bb516c2e4b52e4360e4c7c9b53c05b52e57f0769ff884effb1e364d890aeb"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

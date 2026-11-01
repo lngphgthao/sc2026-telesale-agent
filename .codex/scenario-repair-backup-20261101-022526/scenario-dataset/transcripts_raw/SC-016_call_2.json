@@ -1,0 +1,62 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Em ơi, hôm trước chị có xem qua đôi Giày chạy bộ RunLite 1 mà còn đang phân vân quá, em tư vấn thêm cho chị một chút nhé.",
+      "text_asr": "Em ơi, hôm trước c có xem qua đôi Giày chạy bộ RunLite 1 mà còn đg phân vân quá, em tư vấn thêm cho c một chút nhé."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em rất sẵn lòng tư vấn chi tiết về mẫu Giày chạy bộ RunLite 1 cho chị ạ. Chị muốn biết thêm thông tin cụ thể nào về sản phẩm này ạ?"
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị đang đắn đo giữa đôi này với một loại khác bên mình, em cho chị biết chính xác kích thước chi tiết của mẫu Giày chạy bộ RunLite 1 này với nhé.",
+      "text_asr": "Chị đang đắn đo giữa đôi này với một loại khác bên mình, em cho chị biết chính xác kích thước chi tiết của mẫu Giày chạy bộ RunLite 1 này v nhé."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ về kích thước chi tiết của mẫu Giày chạy bộ RunLite 1 này, hiện hệ thống của em chưa ghi nhận thông tin cụ thể chi tiết số đo trong tài liệu, chị cho phép em kiểm tra lại rồi phản hồi chị ngay nhé ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Ngoài ra số lượng đôi này trong kho còn đủ cho hai người không em, với cả thời gian bảo hành hay đổi trả là bao lâu vậy?",
+      "text_asr": "Ngoài ra số lượng đôi này trong kho còn đủ cho hai người ko em, với cả thời gian bảo hành hay đổi trả là bao lâu vậy?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ kho hiện vẫn còn đủ hàng cho hai người chị nha. Về chính sách bảo hành và đổi trả, do dữ liệu hiện tại chưa có thông tin chi tiết, em xin phép ghi nhận và sẽ kiểm tra lại để thông tin chính xác nhất đến chị ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị thấy mẫu vải lưới đế EVA này cũng ưng rồi đấy, mà thế là bao nhiêu tất cả nếu chị chốt luôn bây giờ hả em?",
+      "text_asr": "Chị thấy mẫu vải lưới đế EVA này cũng ưng r đấy, mà thế là bao nhiêu tất cả nếu c chốt luôn bây h hả em?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, hiện mẫu Giày chạy bộ RunLite 1 đang có chương trình khuyến mãi nên giá bán là 1.161.000đ (giá gốc là 1.290.000đ) ạ. Chị chốt luôn bây giờ để em hỗ trợ tạo đơn cho mình nhé chị?"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:08:19.851611+00:00",
+    "scenario_sha256": "1a9ed391dce24cc0ea16fe0417cc449eb738a79482f4b2cf9f805b6172eb0595",
+    "brief_sha256": "5d0f01ab23eddde5c60e4876b346d85b1474e4f065444d79dbad49991e031b5a",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "d32046a6a7f143db998e158bc67abbc5df6eaa2cdadf82c0fc60ab68a1d8d540"
+  }
+}

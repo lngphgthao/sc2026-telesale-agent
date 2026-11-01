@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-078",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, anh là Toàn đây, anh có nhắn bên Fanpage về đôi giày chạy bộ RunLite 1 rồi á.",
+    "Hôm nay anh muốn hỏi thêm về ưu đãi với chính sách đổi trả của bên mình xem thế nào.",
+    "Ừ, anh đang cân nhắc thêm chút về giá với xem có chương trình gì kèm theo không ấy mà.",
+    "Thôi để anh suy nghĩ kỹ thêm rồi có gì anh gọi lại sau cho em nhé."
+  ],
+  "customer_turns_asr": [
+    "alo anh là toàn đây anh có nhắn bên fan page về đôi giày chạy bộ run lite một rồi á",
+    "hôm nay anh muốn hỏi thêm về ưu đãi với chính sách đổi trả của bên mình xem thế nào",
+    "ừ anh đang cân nhắc thêm chút về giá với xem có chương trình gì kèm theo không ấy mà",
+    "thôi để anh suy nghĩ kỹ thêm rồi có gì anh gọi lại sau cho em nhé"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "cfe11499320b0aaf89579f48b8d30be46965cd86e06d307d5fa3401164859d2c",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "dc21aa966f59418a1bce09442c089bd2a881d723a7a97ee8dfd56d50ec0fcdee",
+    "asr_input_digest": "83717e2126206a351e16b905c2cc049b5ef93b3459ba4fbe97cda383a46dc1e2",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "c8d5822257f6ce93cca73d99f020699e2b4a8d3c8d29a2dd00adbd18a60570fa"
+  }
+}

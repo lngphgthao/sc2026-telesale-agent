@@ -1,0 +1,104 @@
+{
+  "transcript_id": "SC-032_call_1",
+  "customer_id": "C037",
+  "session_id": "SC-032_call_1",
+  "call_id": "SC-032_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_da_kenh_mau_thuan",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "prior_channel_quotes_differ": true,
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_mau_thuan",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, anh là Toàn đây, anh đang thấy rất bực mình vì mấy hôm nay liên hệ bên mình hỏi mua giày chạy bộ RunLite 1 mà mỗi kênh báo một giá khác nhau."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh Toàn ạ. Em rất xin lỗi vì sự bất tiện này khi các kênh lại báo giá khác nhau khiến anh phiền lòng ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Hôm qua anh hỏi qua hotline thì một giá, xong nhắn Zalo thì ra giá khác, rồi vào Fanpage lại thấy một mức giá nữa là sao hả em?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, em thành thật xin lỗi anh vì sự cố chênh lệch thông tin giữa các kênh chăm sóc khách hàng bên em ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Bây giờ em nói rõ cho anh biết mức giá chính xác hiện tại của đôi giày chạy bộ RunLite 1 này là bao nhiêu, và tại sao các kênh lại báo giá lệch nhau như vậy?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, mức giá chính xác hiện tại của đôi giày chạy bộ RunLite 1 là 1.161.000đ ạ. Nguyên nhân các kênh báo giá lệch nhau là do hệ thống đang cập nhật các chương trình khuyến mãi khác nhau, em xin ghi nhận góp ý của anh để chấn chỉnh lại bộ phận hỗ trợ ạ.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thôi để anh cân nhắc thêm đã, em cứ ghi nhận lại rồi có gì anh gọi lại sau."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em hiểu rồi ạ. Em đã ghi nhận lại thông tin cho anh Toàn, khi nào cần hỗ trợ thêm anh cứ gọi lại cho bên em nhé. Em chúc anh một ngày tốt lành ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-032",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:09:29.830524+00:00",
+    "scenario_sha256": "0bdd4314ccd6e9bf8635d148a07b6af3ddec551a62e44d0030b7dbd69d86a7d6",
+    "brief_sha256": "c810edfa0baeef2409509f28bb58fe8cef41eca2f5236c5f04f6171786400e59",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "f5a69ab8ca16dbb37de2920f93ba3d996e08587d749957b97fe2a3773b8e5ca5"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, chị Phương đây, chị đang tìm mua đôi giày sneaker Urban Classic nhưng đang cân nhắc kỹ về ngân sách."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Phương ạ, em rất sẵn lòng hỗ trợ chị tìm hiểu về mẫu giày sneaker Urban Classic bên em nhé."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Em báo giá hiện tại cho chị đôi này với, và xem bên mình có chương trình ưu đãi hay quà tặng gì áp dụng được không nhé."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, đôi giày sneaker Urban Classic hiện tại bên em có giá niêm yết là 890.000đ và sản phẩm đang có sẵn hàng tại cửa hàng ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chị thấy bên cửa hàng khác họ bán mẫu vải lưới đế EVA này mềm hơn và giá cũng mềm hơn nữa, em xem có giảm thêm cho chị được chút nào không."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, giá niêm yết chính thức của sản phẩm là 890.000đ ạ, em xin phép ghi nhận ý kiến của chị về mức giá và sẽ báo lại thông tin hỗ trợ tốt nhất có thể cho mình ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Nếu không giảm được giá thì bên em có kèm thêm bảo hành hay quà gì không, để chị cân nhắc chốt luôn trong hôm nay."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, về các chính sách ưu đãi kèm theo, để em kiểm tra lại thông tin chi tiết rồi phản hồi sớm nhất đến chị để mình kịp chốt đơn trong hôm nay ạ."
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:12:54.960757+00:00",
+    "scenario_sha256": "515e8604a47b37603bc96d8e8a6988d969e5fa40f5997c879607b1a97a2a6bab",
+    "brief_sha256": "d0b63579dca4f90f84f6d96319a29ef3c4a9bcfd24993c0197dd9b9e4b0eff38",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "2ce8a88d7c6eef9230ac8e7396403586a4bdb7b4fd393d5be252510b05e546c5"
+  }
+}

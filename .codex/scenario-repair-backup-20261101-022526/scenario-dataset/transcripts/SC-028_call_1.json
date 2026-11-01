@@ -1,0 +1,114 @@
+{
+  "transcript_id": "SC-028_call_1",
+  "customer_id": "C018",
+  "session_id": "SC-028_call_1",
+  "call_id": "SC-028_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_so_gia",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN2",
+    "requested_variant_size": 43,
+    "blocker": "can hoi nguoi nha",
+    "price_quoted_vnd": 1521000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1521000,
+    "list_price_vnd": 1690000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_so_gia",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, anh là Quân đây, anh đang quan tâm đến mẫu giày chạy bộ RunLite 2 Pro size 43."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Quân ạ, em rất vui được hỗ trợ anh về mẫu giày chạy bộ RunLite 2 Pro size 43, sản phẩm này bên em hiện vẫn đang có hàng sẵn ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Anh nghe người ta bảo dạo này sắp có chương trình khuyến mãi lớn, em có biết chính xác khi nào thì chương trình này bắt đầu không?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ về thời gian bắt đầu chương trình khuyến mãi lớn sắp tới thì hiện tại em chưa có thông tin chính xác, khi nào có lịch cụ thể em sẽ thông tin lại cho anh sau ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Trong lúc chờ chương trình mới thì bên mình đang áp dụng những ưu đãi gì cho đôi giày này vậy em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ hiện tại đôi giày này đang có giá niêm yết là 1.690.000đ và đang được áp dụng mức giá ưu đãi là 1.521.000đ ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Bên chỗ khác họ đang bán rẻ hơn kha khá đấy, em xem có giảm giá thêm chút nữa cho anh được không?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ mức giá 1.521.000đ là mức ưu đãi tốt nhất hiện tại mà bên em có thể hỗ trợ cho anh rồi ạ, mong anh thông cảm giúp em nhé.",
+      "entities": {
+        "price_vnd": 1521000
+      }
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thôi được rồi, để anh về hỏi lại người nhà xem thế nào đã rồi có gì anh gọi lại cho em sau nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, anh cứ thong thả tham khảo thêm ý kiến người nhà ạ. Khi nào quyết định anh cứ liên hệ lại để em hỗ trợ mình đặt hàng nhé, em chào anh ạ."
+    }
+  ],
+  "source_scenario_id": "SC-028",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:09:09.808887+00:00",
+    "scenario_sha256": "aa654b0fdf5f2cbd4b4eb0c76e09579e293f5719c975b18f5b76147c5af351c1",
+    "brief_sha256": "6cacea0f0a00271e24f9cc8dcd3864bc196ce4df5b4bb543a680a0db85308811",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "de75b180769c0c1a0d487938519b105dae54c0e07c3ecd77f4e8235d7963b825"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

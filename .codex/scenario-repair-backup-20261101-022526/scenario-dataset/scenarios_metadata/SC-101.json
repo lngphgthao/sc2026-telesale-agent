@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-101",
+  "case_number": 101,
+  "customer_id": "C022",
+  "call_customer_ids": {
+    "call_1": "C022",
+    "call_2": "C022"
+  },
+  "call_customer_names": {
+    "call_1": "Bảo",
+    "call_2": "Bảo"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "none"
+  },
+  "story_hints": {
+    "call_1": "Khách định mua nhiều mẫu nhưng dự kiến quay lại sau vài ngày. Khách quan tâm khả năng còn hàng và lựa chọn thay thế nếu mẫu đó không còn.",
+    "call_2": "Khách quay lại để tiếp tục cân nhắc mẫu đã hỏi và muốn biết tình trạng hàng hiện tại trước khi quyết định."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 108,
+    "dry_run": false,
+    "input_digest": "53f74a409da81808b5adc78a65597ed41401a35fadf488b610272f94a04f2432",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

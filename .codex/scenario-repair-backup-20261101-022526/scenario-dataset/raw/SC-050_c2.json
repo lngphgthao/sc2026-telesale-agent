@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-050",
+  "call_index": 2,
+  "customer_turns": [
+    "Chào em, anh Toàn đây. Hôm trước anh có hỏi về đôi giày sneaker Urban Classic ấy.",
+    "Anh thấy bên cửa hàng khác họ bán mẫu này với giá mềm hơn bên mình nhiều.",
+    "Bên em có giảm giá thêm hay tặng quà gì không để anh chốt luôn bên mình?",
+    "Ừ, nếu có kèm thêm ưu đãi hoặc hỗ trợ như vậy thì em báo giá tổng để anh lấy nhé."
+  ],
+  "customer_turns_asr": [
+    "Chào em, anh Toàn đây. Hôm trc anh có hỏi về đôi giày sneaker Urban Classic ấy.",
+    "Anh thấy bên cửa hàng khác họ bán mẫu này với giá mềm hơn bên mk nhiều.",
+    "Bên em có giảm giá thêm hay tặng quà gì ko để anh chốt luôn bên mình?",
+    "Ừ, nếu có kèm thêm ưu đãi hoặc hỗ trợ như vậy thì em báo giá tổng để anh lấy nhóe."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "8f3534bb0ded53accaccccce004326b3086bc7b0fb5b820c1f8abeb6b5e3d8ec",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "0bebd1c278d8159beed8d166fa1a2b3889c534a6d32e792424c177305d395edb",
+    "asr_input_digest": "838790eed59da1762cb913bde9db239e25691df1c68d0e05a758cca48b4e12d1",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "d1a08e1601dc5e47ef343dc3b8d8b29ee4f4e7150038c09746200dea1a57cbcb"
+  }
+}

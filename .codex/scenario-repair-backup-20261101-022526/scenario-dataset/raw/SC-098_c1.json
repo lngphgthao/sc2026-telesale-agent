@@ -1,0 +1,28 @@
+{
+  "brief_id": "SC-098",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, chị Tâm đây, chị gọi để hỏi tiến độ đơn hàng giày sneaker Urban Classic hôm trước đặt thế nào rồi em?",
+    "Chị cần biết chừng nào hàng giao tới, sao lâu thế?",
+    "Thôi khỏi, để chị xem lại sau."
+  ],
+  "customer_turns_asr": [
+    "alo chị tâm đây chị gọi để hỏi tiến độ đơn hàng giày s ni cớ urban classic hôm trước đặt thế nào rồi em",
+    "chị cần biết chừng nào hàng giao tới sao lâu thế",
+    "thôi khỏi để chị xem lại sao"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "a1581d9bf35d87af07b09562544d44fc3dec4120d582d1f03af27d2f08070ce9",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "dffcfffdfa57f64c5de8785174b0b44918378967b67d89aa0d83a5fa1074bf80",
+    "asr_input_digest": "be7c266346f87a57bf7da8f2b061ed3b72b99b88c2b0863d833750db9b6d8614",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "bf878b0a92ee80015d8e7b6e3a5817ff943b2750f6aa8224d2d9217b2bd73cc4"
+  }
+}

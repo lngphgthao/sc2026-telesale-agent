@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-052",
+  "notes": "Khách hàng quay lại từ lịch sử trước đó, yêu cầu agent chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có. Agent cần kiểm tra tồn kho theo ngày, không hứa giữ hàng hoặc giao hàng khi chưa có căn cứ, đồng thời tổng kết lại toàn bộ chi phí và thông tin từ đầu. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Khách hàng muốn kiểm tra tình trạng tồn kho size và màu của mẫu giày đã tham khảo từ trước để chuẩn bị chốt đơn.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 59,
+    "dry_run": false,
+    "input_digest": "6d7c7aa9b48cffc7bea1d2da6ab5c594f7af59d61c9977b0c44581a96b58c4e9",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-034",
+  "case_number": 34,
+  "customer_id": "C046",
+  "call_customer_ids": {
+    "call_1": "C046",
+    "call_2": "C046"
+  },
+  "call_customer_names": {
+    "call_1": "Xuân",
+    "call_2": "Xuân"
+  },
+  "teencode_levels": {
+    "call_1": "light",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Khách chỉ chọn được size 43 và muốn biết ưu đãi có áp dụng cho đúng kích cỡ mình cần không. Khách quan tâm tổng chi phí trước khi quyết định.",
+    "call_2": "Khách chỉ chọn được size 43 và muốn biết ưu đãi có áp dụng cho đúng kích cỡ mình cần không. Khách quan tâm tổng chi phí trước khi quyết định."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 41,
+    "dry_run": false,
+    "input_digest": "17e71b3f64f3ba421abeb151082c66c84ecc7ed84b4ce0cf7016606b1a874074",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "brief_id": "SC-040",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, chị Tâm đây, em kiểm tra lại giúp chị đơn giày chạy bộ RunLite 1 hôm trước xem thế nào rồi.",
+    "Chị đang cần gấp để đi, sao mà cứ hỏi đi hỏi lại hoài vậy em?",
+    "Thôi khỏi."
+  ],
+  "customer_turns_asr": [
+    "alo chị tâm đây em kiểm tra lại giúp chị đơn giày chạy bộ run lai một hôm trước xem thế nào rồi",
+    "chị đang cần gấp để đi sao mà cứ hỏi đi hỏi lại hoài vậy em",
+    "thôi khỏi"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "7099edf5a49fa91ac79b61d6b8673b360d0f19821676f9b358c93f50a2c9123c",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "6f792ee576e729903b46a8338fd32969a2aa0e78184a2917e2e2e77ba5bdba3d",
+    "asr_input_digest": "67e8d91ecca7be2344a7c55fcc5690d965a942ffab08ad1b47a4460ddf43c210",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "2e55b088ce843207a6406f4552b3f6f6edecb50122f886506c384bb7eac97fae"
+  }
+}

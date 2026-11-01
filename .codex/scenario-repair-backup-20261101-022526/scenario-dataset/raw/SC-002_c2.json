@@ -1,0 +1,34 @@
+{
+  "brief_id": "SC-002",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo em ơi, chị là Dung đây, không phải người hôm trước gọi đâu nhé.",
+    "Chị đang tìm một đôi giày sneaker để đi lại hằng ngày thôi.",
+    "Hôm trước em có tư vấn mẫu Giày sneaker Urban Classic đúng không nhỉ?",
+    "Chị thấy mẫu này làm bằng vải lưới với đế EVA đúng không em?",
+    "Giá của đôi này là một triệu rưỡi đúng không em?",
+    "Chị chốt lấy một đôi Giày sneaker Urban Classic này nhé."
+  ],
+  "customer_turns_asr": [
+    "alo em ơi chị là dung đây không phải người hôm trước gọi đâu nhé",
+    "chị đang tìm một đôi giày sنیکر để đi lại hằng ngày thôi",
+    "hôm trước em có tư vấn mẫu giày sờ ni cờ urban classic đúng không nhỉ",
+    "chị thấy mẫu này làm bằng vải lưới với đế e v a đúng không em",
+    "giá của đôi này là một triệu rưỡi đúng không em",
+    "chị chốt lấy một đôi giày sneaker urban classic này nhé"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "d3ba5ebdad492d95bc47589e4da6622d3e33b674341243e71a3248718b82589d",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "e9f12310b99a039316af3679e6514ff6d92e970e1e29a7cd73ee56e86ebb421d",
+    "asr_input_digest": "1b34ed13ab92ca78b387314fcade93fb27b8255aabdda2af56c018b7c63ec6c7",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "b4ee91fcfc68c74da9a04894d6d8c17536e25ad15743f64d4747df762841b8d5"
+  }
+}

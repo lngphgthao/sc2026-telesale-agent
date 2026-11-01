@@ -1,0 +1,107 @@
+{
+  "transcript_id": "SC-023_call_1",
+  "customer_id": "C025",
+  "session_id": "SC-023_call_1",
+  "call_id": "SC-023_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_da_kenh_fb_hotline",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-SOCK",
+    "blocker": "can hoi nguoi nha",
+    "price_quoted_vnd": 149000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 149000,
+    "list_price_vnd": 149000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_fb_hotline",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, chị Nhung đây em ơi, hồi nãy trên Facebook chị có nhắn tin hỏi về Tất thể thao RunLite (3 đôi) rồi đấy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị Nhung ạ! Em rất vui được hỗ trợ chị."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Ừ, bên em có thấy tin nhắn của chị chưa nhỉ? Chị đang muốn tìm mẫu này với tầm giá khoảng 5 triệu đổ lại thôi."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, bên em đã nhận được tin nhắn của chị rồi ạ. Sản phẩm Tất thể thao RunLite (3 đôi) có giá là 149.000đ, hoàn toàn nằm trong ngân sách của chị ạ.",
+      "entities": {
+        "price_vnd": 149000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "À, ý chị là chiếc Tất thể thao RunLite (3 đôi) này ấy mà, không biết dùng có bền không và có hợp để tặng không em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, sản phẩm này dùng rất bền và rất phù hợp để làm quà tặng ạ, bên em luôn có sẵn hàng cho chị nhé."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thôi để chị hỏi lại người nhà xem thế nào đã nhé, có gì chị sẽ liên hệ lại sau với em."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, vâng ạ. Chị cứ thong thả trao đổi với người nhà, khi nào cần thêm thông tin chị cứ nhắn lại cho em nhé. Em chúc chị một ngày tốt lành ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-023",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:20:06.210153+00:00",
+    "scenario_sha256": "4af637aa77af13f148786da650902bf61fcd68808a89610487059b6e67c7135a",
+    "brief_sha256": "d68b1731098a543191f4ae5bfef5ff06e19b8e347eb3e90c354046f2f00bdfce",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "ed459273cccf20fbb66624820e7397c3cc41c50e8dfaf879aec3a2ffbacc81d4"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

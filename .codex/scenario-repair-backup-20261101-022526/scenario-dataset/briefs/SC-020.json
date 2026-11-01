@@ -1,0 +1,79 @@
+{
+  "brief_id": "SC-020",
+  "level": "M1",
+  "case_number": 20,
+  "persona_id": "khach_hoi_nhieu_khong_mua",
+  "customer_id": "C015",
+  "customer_name": "Vy",
+  "honorific": "chị",
+  "channel": "zalo_oa",
+  "hard_case_tags": [
+    "multi_hop"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_vy79",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "FAQ-17",
+        "VC-01"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-SOCK",
+        "blocker": "dang can nhac"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "story_hint": "Khách đang cân nhắc một sản phẩm và muốn tìm hiểu đặc điểm phù hợp, giá sau ưu đãi và tình trạng hàng trước khi quyết định.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "heavy",
+      "callback_at": "2026-10-17T10:00",
+      "customer_id": "C015"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_vy79",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "FAQ-17",
+        "VC-01"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-SOCK"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "story_hint": "Khách đang cân nhắc một sản phẩm và muốn tìm hiểu đặc điểm phù hợp, giá sau ưu đãi và tình trạng hàng trước khi quyết định.",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "input_mode": "chat_teencode",
+      "teencode_level": "heavy",
+      "customer_id": "C015"
+    }
+  ]
+}

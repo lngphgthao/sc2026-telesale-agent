@@ -1,0 +1,163 @@
+{
+  "transcript_id": "SC-008_call_2",
+  "customer_id": "C010",
+  "session_id": "SC-008_call_2",
+  "call_id": "SC-008_call_2",
+  "channel": "hotline",
+  "call_date": "2026-10-17",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "purchase_date": "2026-06-15",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "DT-OLD-01",
+      "DT-OLD-02",
+      "DT-OLD-03",
+      "DT-OLD-04",
+      "DT-OLD-05"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "DT-OLD-01",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01"
+      },
+      {
+        "chunk_id": "DT-OLD-02",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02"
+      },
+      {
+        "chunk_id": "DT-OLD-03",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03"
+      },
+      {
+        "chunk_id": "DT-OLD-04",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04"
+      },
+      {
+        "chunk_id": "DT-OLD-05",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Đổi mới trong 15 ngày.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, anh Đức đây, hôm trước anh có hỏi về đôi Giày chạy bộ RunLite 1 rồi đấy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Đức ạ, em rất vui được hỗ trợ anh thông tin về các sản phẩm giày chạy bộ của RunLite ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Hôm nay anh muốn hỏi thêm xem bên em còn những mẫu giày chạy bộ nào khác của hãng RunLite nữa không?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ hiện tại bên em ngoài mẫu RunLite 1 thì còn có mẫu Giày chạy bộ RunLite 2 và RunLite 3 nữa anh nhé."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Em cho anh biết chi tiết chất liệu với kiểu dáng của mấy mẫu đó luôn nhé."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ về chất liệu và kiểu dáng cụ thể của từng mẫu, để em kiểm tra lại thông tin chi tiết rồi gửi tới anh ngay ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Mà em chắc không, sao đợt trước anh thấy thông tin đế giày khác mà bây giờ lại thành đế EVA thế?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em rất xin lỗi anh về sự nhầm lẫn này, để em kiểm tra lại chính xác thông tin kỹ thuật của đế giày rồi thông báo lại cho anh ngay ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thế còn mẫu Giày chạy bộ RunLite 1 thì ngoài vải lưới với đế EVA ra còn phiên bản màu nào khác không em?"
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ mẫu Giày chạy bộ RunLite 1 hiện đang có mức giá ưu đãi là 1.161.000đ (giá gốc 1.290.000đ) và ngoài bản vải lưới đế EVA thì để em kiểm tra thêm các phiên bản màu sắc khác hiện có cho anh nhé."
+    },
+    {
+      "idx": 11,
+      "speaker": "customer",
+      "text": "Để anh xem thêm các mẫu khác rồi tính tiếp nhé."
+    },
+    {
+      "idx": 12,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, anh cứ tham khảo thêm các mẫu giúp em nhé, nếu cần thêm thông tin gì anh cứ nhắn em hỗ trợ ạ."
+    }
+  ],
+  "source_scenario_id": "SC-008",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:07:40.504743+00:00",
+    "scenario_sha256": "2a03bf82f763560e44cb15603c4ea57a561de78d128819296da7e064d6628d44",
+    "brief_sha256": "bd33650cf1526a8eb867bfb0d8b85e6940aac1c0ee9cd6d4919b3c9c92179d3a",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "77a13ccd689c87c5c36d789246ee2e2031e626738aa834d106fe0b1a3ec09db3"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

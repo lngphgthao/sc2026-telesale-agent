@@ -1,0 +1,123 @@
+{
+  "transcript_id": "SC-097_call_2",
+  "customer_id": "C034",
+  "session_id": "SC-097_call_2",
+  "call_id": "SC-097_call_2",
+  "channel": "hotline",
+  "call_date": "2026-10-17",
+  "persona": "hai_nguoi_chung_sdt",
+  "industry": "thoi-trang",
+  "region_accent": "trung",
+  "persistent_customer_facts": {
+    "budget_vnd": 1500000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN2",
+    "caller_identity": "Loan",
+    "price_quoted_vnd": 1521000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1521000,
+    "list_price_vnd": 1690000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "hai_nguoi_chung_sdt",
+    "industry": "thoi-trang",
+    "region": "trung",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, em ơi, cô là Loan gọi lại đây, hình như số này bữa trước có ai gọi rồi thì phải."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, con chào cô Loan ạ. Con rất vui được hỗ trợ cô trong cuộc gọi này ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Đúng rồi, bữa trước người nhà cô gọi hỏi mẫu khác, còn cô thì đang muốn tìm mua đôi Giày chạy bộ RunLite 2 Pro ấy mà."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ vâng, con ghi nhận ạ. Đôi Giày chạy bộ RunLite 2 Pro này hiện đang có giá là 1.521.000đ, rất phù hợp với nhu cầu tập thể dục của cô ạ.",
+      "entities": {
+        "price_vnd": 1521000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Cô tính mua để đi tập thể dục mỗi ngày, ngân sách của cô khoảng một triệu rưỡi trở lại thôi."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, mức giá 1.521.000đ của đôi giày này nhỉnh hơn ngân sách một triệu rưỡi của cô một chút xíu thôi ạ, nhưng chất lượng mang lại rất xứng đáng ạ.",
+      "entities": {
+        "price_vnd": 1521000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Đôi này chất liệu vải lưới với đế EVA đúng không em, đi có êm chân và thoáng không?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi cô ạ, đôi này sử dụng chất liệu vải lưới thông thoáng kết hợp đế EVA êm ái, giúp cô vận động mỗi ngày rất thoải mái và không bị đau chân ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Để cô suy nghĩ thêm với bàn lại chút rồi có gì cô gọi lại cho em sau nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, cô cứ thong thả suy nghĩ và trao đổi thêm với gia đình nhé ạ. Khi nào cần thêm thông tin, cô cứ gọi lại cho con nha. Con chúc cô một ngày tốt lành ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-097",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:23:46.920272+00:00",
+    "scenario_sha256": "fca5be26cbe11bd3ba6b353672eb07e35ce8dfe644b01a92d52cae6bea0aea1c",
+    "brief_sha256": "d22ba3336a1b778808b1d98b27f6b9d4305d93e73df21de6de6aae1bef3eecd3",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "452b49175c94e3fa1c521f9423c4d36d6b5b5bd1a1aa49ee02b4917c1643431a"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

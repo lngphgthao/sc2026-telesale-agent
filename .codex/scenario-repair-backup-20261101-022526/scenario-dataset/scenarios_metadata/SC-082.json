@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SC-082",
+  "case_number": 82,
+  "customer_id": "C036",
+  "call_customer_ids": {
+    "call_1": "C036"
+  },
+  "call_customer_names": {
+    "call_1": "Phương"
+  },
+  "teencode_levels": {
+    "call_1": "none"
+  },
+  "story_hints": {
+    "call_1": "Khách cân nhắc ngân sách và muốn biết giá hiện tại cùng ưu đãi có thể áp dụng cho nhu cầu của mình."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 89,
+    "dry_run": false,
+    "input_digest": "a6914e1fe590dc9e8f78aa6745f9e8fb3a804161bc02028624cafc076d0c88e8",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

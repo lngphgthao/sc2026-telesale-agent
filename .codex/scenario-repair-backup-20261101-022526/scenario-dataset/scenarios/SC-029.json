@@ -1,0 +1,107 @@
+{
+  "scenario_id": "SC-029",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "khuyen_mai_co_dieu_kien",
+  "customer_phone": "0976158464",
+  "customer_name": "Thu",
+  "honorific": "chị",
+  "notes": "Mở đầu: hỏi chương trình chưa bắt đầu và thời điểm mở; không đòi cam kết áp dụng sớm Khuyến mãi có điều kiện về sản phẩm, khu vực hoặc lịch sử mua. Agent cần kiểm tra đúng điều kiện của khách và giải thích nếu không đủ điều kiện. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_thu55",
+      "customer_goal": "Không đòi cam kết áp dụng sớm.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, c thấy bảo chương trình khuyến mãi cho đôi Giày chạy bộ RunLite 2 Pro size 43 chưa bắt đầu phải ko em, bao giờ thì chương trình mới mở vậy?",
+        "C thấy bên cửa hàng khác bán mẫu này có giá mềm hơn nhiều, em xem có giảm giá thêm cho c được ko.",
+        "Tầm giá 5 triệu của c với đôi RunLite 2 Pro này liệu có bớt thêm đc chút nào nữa ko em?",
+        "Để c còn phải hỏi ý kiến người nhà đã nhé, có gì c ib lại sau."
+      ],
+      "customer_turns": [
+        "Chào em, chị thấy bảo chương trình khuyến mãi cho đôi Giày chạy bộ RunLite 2 Pro size 43 chưa bắt đầu phải không em, bao giờ thì chương trình mới mở vậy?",
+        "Chị thấy bên cửa hàng khác bán mẫu này có giá mềm hơn nhiều, em xem có giảm giá thêm cho chị được không.",
+        "Tầm giá 5 triệu của chị với đôi RunLite 2 Pro này liệu có bớt thêm được chút nào nữa không em?",
+        "Để chị còn phải hỏi ý kiến người nhà đã nhé, có gì chị nhắn lại sau."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "budget_vnd": 5000000,
+        "requested_variant_size": 43,
+        "blocker": "can hoi nguoi nha",
+        "price_quoted_vnd": 1521000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_thu55",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, chị là Thu hôm trước đây, chị qlai hỏi tiếp về đôi Giày chạy bộ RunLite 2 Pro size 43.",
+        "Chị thấy bên cửa hàng khác bán đôi này mềm hơn bên mình nhiều đấy, em xem có giảm giá hay hỗ trợ thêm đc không để chị chốt luôn.",
+        "Nếu không giảm đc giá thì bên mình có kèm thêm quà tặng hay chính sách đổi trả, bảo hành gì ko em?",
+        "Thôi đc rồi, nếu vậy thì em lên đơn đôi Giày chạy bộ RunLite 2 Pro size 43 này cho chị nhé, ngân sách của chị khoảng 5 triệu đổ lại."
+      ],
+      "customer_turns": [
+        "Chào em, chị là Thu hôm trước đây, chị quay lại hỏi tiếp về đôi Giày chạy bộ RunLite 2 Pro size 43.",
+        "Chị thấy bên cửa hàng khác bán đôi này mềm hơn bên mình nhiều đấy, em xem có giảm giá hay hỗ trợ thêm được không để chị chốt luôn.",
+        "Nếu không giảm được giá thì bên mình có kèm thêm quà tặng hay chính sách đổi trả, bảo hành gì không em?",
+        "Thôi được rồi, nếu vậy thì em lên đơn đôi Giày chạy bộ RunLite 2 Pro size 43 này cho chị nhé, ngân sách của chị khoảng 5 triệu đổ lại."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "budget_vnd": 5000000,
+        "requested_variant_size": 43,
+        "blocker": "can hoi nguoi nha",
+        "price_quoted_vnd": 1521000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

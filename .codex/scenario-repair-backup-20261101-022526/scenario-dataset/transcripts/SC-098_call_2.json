@@ -1,0 +1,108 @@
+{
+  "transcript_id": "SC-098_call_2",
+  "customer_id": "C032",
+  "session_id": "SC-098_call_2",
+  "call_id": "SC-098_call_2",
+  "channel": "hotline",
+  "call_date": "2026-10-17",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "industry": "thoi-trang",
+  "region_accent": "trung",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-CAS",
+    "blocker": "dang can nhac",
+    "order_status_question": true,
+    "price_quoted_vnd": 890000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 890000,
+    "list_price_vnd": 890000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "VC-06"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "VC-06",
+        "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+        "type": "current",
+        "text": "Khách nhận mã vận đơn qua SMS/Zalo khi đơn được bàn giao cho đơn vị vận chuyển. Tra cứu trạng thái qua tool `order.status` hoặc nhắn Zalo OA.",
+        "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-06"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "industry": "thoi-trang",
+    "region": "trung",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, chị Tâm đây, em kiểm tra lại giúp chị đơn giày sneaker Urban Classic hôm trước hỏi tới đâu rồi."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Tâm ạ, để em kiểm tra lại thông tin đơn giày sneaker Urban Classic giúp chị ngay đây ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị hỏi tiến độ từ cuộc trước mà mãi chưa thấy rõ ràng gì cả."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em rất xin lỗi vì để chị phải chờ đợi lâu ạ, để em tra cứu trạng thái đơn hàng qua hệ thống và báo lại chị ngay ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Thôi khỏi, em không cần kiểm tra lại mấy cái thông tin cũ nữa."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng, em hiểu rồi ạ. Nếu cần hỗ trợ thêm thông tin gì về mã vận đơn hay tra cứu trạng thái qua Zalo OA, chị cứ nhắn cho em nhé ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Để khi khác có thời gian chị gọi lại sau vậy."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em cảm ơn chị đã gọi điện ạ. Chúc chị một ngày tốt lành, khi nào cần hỗ trợ chị cứ liên hệ lại với tụi em nhé ạ."
+    }
+  ],
+  "source_scenario_id": "SC-098",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:13:49.534147+00:00",
+    "scenario_sha256": "0aebf168852fac21e3f23e25b3b6b09e774f30af341eddf9f2e12710149f8712",
+    "brief_sha256": "951783e79fef280081852c17b5867ffed575cbb96023af61c8f8a17b8ecc04f4",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "04b5b49570ad81604bd81fb2d4185f8ea07a8da496ddee994aff038bd240774f"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

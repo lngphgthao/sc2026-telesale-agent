@@ -1,0 +1,28 @@
+{
+  "brief_id": "SC-098",
+  "call_index": 3,
+  "customer_turns": [
+    "Alo, chị Tâm đây, em kiểm tra lại giúp chị tình trạng đơn giày sneaker Urban Classic đến đâu rồi.",
+    "Hôm trước em bảo check mà giờ vẫn chưa thấy báo gì.",
+    "Thôi khỏi."
+  ],
+  "customer_turns_asr": [
+    "alo chị tâm đây em kiểm tra lại giúp chị tình trạng đơn giày sneaker ơ ban classic đến đâu rồi",
+    "hôm trước em bảo chép mà giờ vẫn chưa thấy báo gì",
+    "thôi khỏi"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "dd0f9a24dc3f3c009b8ac2a62f4b6d3983e5dcddd762938a0a90f1ee090b93dc",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "2d3eec26b108ad2148f5484de87a348e20745a271a40d803c132b3d6d7189c23",
+    "asr_input_digest": "e3183bb9382f344c7f3e68ea9aea2ff7108ff8099ec228f49a0305770b5b71c4",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "bf878b0a92ee80015d8e7b6e3a5817ff943b2750f6aa8224d2d9217b2bd73cc4"
+  }
+}

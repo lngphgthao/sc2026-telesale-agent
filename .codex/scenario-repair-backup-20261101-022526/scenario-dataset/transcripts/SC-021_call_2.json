@@ -1,0 +1,125 @@
+{
+  "transcript_id": "SC-021_call_2",
+  "customer_id": "C001",
+  "session_id": "SC-021_call_2",
+  "call_id": "SC-021_call_2",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-17",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "VC-01",
+      "FAQ-17"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "VC-01",
+        "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+        "type": "current",
+        "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+        "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+      },
+      {
+        "chunk_id": "FAQ-17",
+        "file": "policy\\faq.md",
+        "type": "current",
+        "text": "Khi tool `inventory.check` trả `in_stock: false`: không tạo đơn chờ, không hứa ngày về trừ khi có trong ghi chú nhập hàng (chỉ được nói **ngày dự kiến**, không nói số lượng hay nhà cung cấp); đề xuất sản phẩm tương đương còn hàng hoặc đặt lịch báo lại khi có hàng.",
+        "source": "policy:faq.md#FAQ-17"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Hôm trước chị có tham khảo mẫu giày chạy bộ RunLite 1 bên mình rồi, em tư vấn kỹ hơn giúp chị xem sản phẩm này làm từ chất liệu gì với nhé."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, mẫu giày chạy bộ RunLite 1 bên em có phần thân làm từ vải lưới thoáng khí kết hợp cùng đế giữa EVA êm ái, giúp hỗ trợ tối ưu cho các hoạt động thể thao ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị thấy mẫu vải lưới đế EVA này cũng ổn, thế giá bán cụ thể hiện tại là bao nhiêu và có kèm điều kiện khuyến mãi nào không em?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, giá niêm yết của mẫu này là 1.290.000đ nhưng hiện đang có chương trình khuyến mãi giảm giá nên giá bán hiện tại là 1.161.000đ ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Em chắc không? Cửa hàng hiện tại còn đủ hàng mẫu này không hay phải đợi nhập thêm?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ em chắc chắn ạ, cửa hàng hiện tại vẫn còn đầy đủ hàng mẫu này nên chị có thể yên tâm ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị đang cân nhắc thêm các lựa chọn khác nữa, để xem thêm đã nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, chị cứ cân nhắc thêm các sản phẩm khác bên em nhé. Nếu cần hỗ trợ thêm thông tin gì, chị cứ nhắn em ạ."
+    }
+  ],
+  "source_scenario_id": "SC-021",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:20:02.615792+00:00",
+    "scenario_sha256": "8f93be80a647bfc0370d87778538576ac673eb8e13d619496908e772ddcaa1c7",
+    "brief_sha256": "279f9a97ee3c725a8ca509d2ec6c44ee9b6c0ec1d094e3e70a83aa6c81d71483",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "8268b6e2c0059d01fc361ca12ef7fd6cb16e918f02ad758c3785b70b17cae7a1"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

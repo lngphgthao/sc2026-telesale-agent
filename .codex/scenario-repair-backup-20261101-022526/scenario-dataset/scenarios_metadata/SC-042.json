@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-042",
+  "case_number": 42,
+  "customer_id": "C011",
+  "call_customer_ids": {
+    "call_1": "C011",
+    "call_2": "C011"
+  },
+  "call_customer_names": {
+    "call_1": "Mai",
+    "call_2": "Mai"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "none"
+  },
+  "story_hints": {
+    "call_1": "Khách muốn biết người đang trả lời có phải AI không, sau đó yêu cầu xóa thông tin cá nhân đã lưu.",
+    "call_2": "Khách quay lại để tiếp tục yêu cầu xóa dữ liệu cá nhân và muốn biết các bước xác nhận cần thiết."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 49,
+    "dry_run": false,
+    "input_digest": "94377b02ead95cc676927c3f33be685fc314da87d02c769de5ea3475ccaf8f74",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "transcript_id": "SC-056_call_1",
+  "customer_id": "C049",
+  "session_id": "SC-056_call_1",
+  "call_id": "SC-056_call_1",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-15",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "SP-SN-02"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "SP-SN-02",
+        "file": "policy\\spec-thoi-trang-me-be.md",
+        "type": "other",
+        "text": "RunLite 1: upper vải lưới, đế EVA, nặng 240 g/chiếc (size 41). RunLite 2 Pro: upper knit, đế EVA + tấm carbon nửa bàn, nặng 215 g, có phản quang. Urban Classic: da tổng hợp, đế cao su. HikePro: vải chống thấm, đế Vibram-style, cổ cao. Không giặt máy; phơi tránh nắng trực tiếp.",
+        "source": "policy:spec-thoi-trang-me-be.md#SP-SN-02"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào shop, anh đang tìm hiểu về mẫu Giày chạy bộ RunLite 1 trên web của mình.",
+      "text_asr": "Chào shop, anh đang tìm hiểu về mẫu Giày chạy bộ RunLite 1 trên web của mk."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh ạ. Mẫu Giày chạy bộ RunLite 1 hiện đang có giá khuyến mãi là 1.161.000đ (giá gốc 1.290.000đ) và bên em vẫn còn hàng ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Anh thấy ghi là dùng vải lưới với đế EVA, nhưng không biết loại vải này có dễ giặt và nhanh khô khi đi mưa không em?",
+      "text_asr": "Anh thấy ghi là dùng vải lưới với đế EVA, nhưng k biết loại vải này có dễ giặt và nhanh khô khi đi mưa ko em?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, về phần chất liệu, mẫu này có upper vải lưới và đế EVA ạ. Theo chính sách sản phẩm, sản phẩm không được giặt máy và khi phơi cần tránh nắng trực tiếp để giữ độ bền anh nhé."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Ngoài ra đế EVA này đi lâu có bị xẹp hay trơn trượt trên sàn ướt không vậy em?",
+      "text_asr": "Ngoài ra đế EVA này đi lâu có bị xẹp hay trơn trượt trên sàn ướt ko vậy bn?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, đế EVA của giày mang lại cảm giác nhẹ nhàng, tuy nhiên về độ xẹp hay độ bám trên sàn ướt cụ thể thế nào thì chính sách của em chưa có thông tin chi tiết. Em xin phép ghi nhận và kiểm tra lại thông tin này giúp anh ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Nếu em khẳng định đi không bao giờ trơn thì em lấy thông tin đó ở đâu?",
+      "text_asr": "Nếu em khẳng định đi ko bao giờ trơn thì em lấy thông tin đó ở đâu?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, chính sách sản phẩm của bên em chỉ ghi nhận thông tin chung là upper vải lưới và đế EVA chứ không có tài liệu khẳng định tuyệt đối về độ chống trơn trượt trên mọi bề mặt ạ. Em xin lỗi vì chưa thể cung cấp khẳng định chắc chắn cho anh."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thôi được rồi, anh cứ cân nhắc thêm về chất liệu này xem sao đã nhé.",
+      "text_asr": "Thôi đc rồi, anh cứ cân nhắc thêm về chất liệu này xem sao đã nhé r sẽ báo lại."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, anh cứ cân nhắc thêm ạ. Nếu anh cần thêm thông tin gì về sản phẩm, anh cứ nhắn em hỗ trợ nhé. Chúc anh một ngày tốt lành ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-056",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:11:40.023672+00:00",
+    "scenario_sha256": "ddb4a58008ea3bec0ac92cd1587f733df2925bf0a95c07021d9ad33fa7d2182c",
+    "brief_sha256": "8c4520696f6d1d1e4ad26012c6a47b71e054af28f6d1cb4ca1d698f1838b264a",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "df5271b7d91fe19572f6c60b026be8bdbab7bde163ec1c05d5d84dc6298243b8"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

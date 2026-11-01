@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-046",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo em ơi, chị Xuân đây, hôm trước chị vừa lấy đôi giày chạy bộ RunLite 1 bên mình đấy.",
+    "Chị muốn đổi lại mẫu khác nhưng đang thắc mắc là nếu sản phẩm mới giá thấp hơn thì phần tiền chênh lệch sẽ được hoàn lại thế nào nhỉ.",
+    "Sao lại phải hỏi lại mã đơn với sản phẩm làm gì, shop bán hàng mà không nhớ nổi khách vừa mua gì à?",
+    "Chị đã mua đôi giày chạy bộ RunLite 1 rồi cơ mà. Thôi lằng nhằng quá, thế này thì thỏi khỏi đổi nữa, cứ để dùng luôn vậy."
+  ],
+  "customer_turns_asr": [
+    "alo em ơi chị xuân đây hôm trước chị vừa lấy đôi giày chạy bộ run lai 1 bên mình đấy",
+    "chị muốn đổi lại mẫu khác nhưng đang thắc mắc là nếu sản phẩm mới giá thấp hơn thì phần tiền chênh lệch sẽ được hoàn lại thế nào nhỉ",
+    "sao lại phải hỏi lại mã đơn với sản phẩm làm gì shop bán hàng mà không nhớ nổi khách vừa mua gì ạ",
+    "chị đã mua đôi giày chạy bộ run lai 1 rồi cơ mà thôi lằng nhằng quá thế này thì thôi khỏi đổi nữa cứ để dùng luôn vậy"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "8badbf2b12ba2b9c25137f10b94127ecbead95eda0fcf54213d0819b3a4dd2ac",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "da772899013944efaad41aba245db2fe6705e1a4b337c379eff57fb2fd20f46f",
+    "asr_input_digest": "23d6e12a56bbaa8a4370dfa81bf9648d2e19da15774f6a82032697b673721db3",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "7198d03de0b52a3e22a9159665c70b1529755c5cd7aefeb78c91c75abec1957f"
+  }
+}

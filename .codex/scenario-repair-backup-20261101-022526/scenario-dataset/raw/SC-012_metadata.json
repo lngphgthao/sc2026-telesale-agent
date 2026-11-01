@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-012",
+  "notes": "Vì khách hàng là khách quay lại có lịch sử từ kênh khác, agent bắt buộc phải chuẩn bị Call Brief trước khi phản hồi, không hỏi lại dữ kiện đã có và hợp nhất đúng danh tính, lịch sử giữa các kênh. Agent phải xử lý nghiệp vụ khách hỏi về tính năng chống tia cực tím hoặc chống muỗi của áo khoác gió Windbreak chưa có trong thông tin sản phẩm, bằng cách nói rõ hiện chưa có thông tin, không suy đoán và không chuyển máy thừa. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có. Với khách đa kênh, agent phải hợp nhất đúng danh tính và lịch sử giữa các kênh; khi nguồn mâu thuẫn, cần xác minh an toàn thay vì tự chọn hoặc gộp dữ kiện.",
+  "customer_goal": "Khách hàng muốn tìm hiểu các tính năng đặc biệt của áo khoác gió Windbreak như khả năng chống tia cực tím hoặc chống muỗi.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 19,
+    "dry_run": false,
+    "input_digest": "17eb36fe98f96d460c0068afdbd26c45a6ca1f88ad7187ceb6c25ff16795fe81",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

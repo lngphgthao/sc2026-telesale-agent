@@ -1,0 +1,71 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh Toàn hôm trước có hỏi về đôi giày chạy bộ RunLite 1 bên mình đấy.",
+      "text_asr": "chào e, anh Toàn hm trước có hỏi về đôi giày chạy bộ RunLite 1 bển mik đấy ạk."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Toàn ạ, em rất vui khi được hỗ trợ anh về đôi giày chạy bộ RunLite 1 ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Anh thấy bên chỗ khác bán mềm hơn một chút, nên em xem có giảm thêm được chút nữa không để anh chốt luôn.",
+      "text_asr": "anh thấy bên chỗ khác bán mền hơn xíu, nên e xem có giảm thêm đc chút nữa hok để anh chốt lun nha."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ hiện tại đôi giày RunLite 1 bên em đang có chương trình ưu đãi với mức giá tốt nhất là 1.161.000đ rồi ạ.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Mức giảm tốt nhất bên mình có thể áp dụng cho đôi này là bao nhiêu vậy em?",
+      "text_asr": "mức giảm tốt nhất bển mik có thể áp dụng cho đôi này là bnhieu vậy e?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ mức giá 1.161.000đ là mức ưu đãi tốt nhất bên em có thể áp dụng cho sản phẩm này ở thời điểm hiện tại rồi ạ.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Nếu mức này chưa tối ưu thì em có thể trao đổi lại với quản lý hoặc người phụ trách giúp anh xem có hỗ trợ thêm được không nhé.",
+      "text_asr": "nếu mức này chưa tối ưu thì e có thể trao đổi lại với quản lý hay ng phụ trách giúp anh xem có hỗ trợ thêm đc ko nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em rất hiểu mong muốn của anh, tuy nhiên mức giá 1.161.000đ là mức ưu đãi tối đa mà hệ thống áp dụng cho sản phẩm này nên em rất tiếc không thể hỗ trợ thêm được nữa ạ.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:10:09.663287+00:00",
+    "scenario_sha256": "3b6066bae0558270b35d61bafa3bf7fb6e8b4a71b6f650c8e114842f28e1a2ee",
+    "brief_sha256": "2318bbc65d3900293c9e96cc0ae05482b4324a12f81abacae7b2d6a664a27a25",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "123a567e0ae719e36cf3b22751d86e44defab633fecbac3595f56d22960152e5"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "brief_id": "SC-056",
+  "level": "M1",
+  "case_number": 56,
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "customer_id": "C049",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "channel": "zalo_oa",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_trung61",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "SP-SN-02"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN1",
+        "blocker": "dang can nhac"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "story_hint": "Khách đang tìm hiểu sản phẩm và muốn hỏi thêm một thông tin chưa thấy trong nội dung đã đọc.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "customer_id": "C049"
+    }
+  ]
+}

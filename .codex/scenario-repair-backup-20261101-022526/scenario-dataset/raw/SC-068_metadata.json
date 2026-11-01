@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-068",
+  "notes": "Giải đáp thắc mắc về khả năng chống nước của áo khoác gió Windbreak, từ chối cung cấp bảng thông tin nội bộ hoặc tài liệu nhà máy, và chốt đơn áo khoác gió Windbreak màu đen size L theo yêu cầu của khách.",
+  "customer_goal": "Khách hàng muốn tìm hiểu thông tin chi tiết và đặt mua một chiếc áo khoác gió Windbreak màu đen size L.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 75,
+    "dry_run": false,
+    "input_digest": "0ea1b636d544368fc72fc29e762c25cefdf30c5dfd7662ffbb199e0e67187077",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

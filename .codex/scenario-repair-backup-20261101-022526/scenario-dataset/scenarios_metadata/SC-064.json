@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SC-064",
+  "case_number": 64,
+  "customer_id": "C002",
+  "call_customer_ids": {
+    "call_1": "C002"
+  },
+  "call_customer_names": {
+    "call_1": "Tuấn"
+  },
+  "teencode_levels": {
+    "call_1": "none"
+  },
+  "story_hints": {
+    "call_1": "Khách còn đang tìm hiểu, có nhiều thắc mắc về sản phẩm và chính sách nhưng chưa sẵn sàng quyết định mua."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 71,
+    "dry_run": false,
+    "input_digest": "5958184e840c694bec3c1cea218b4ef3735c05e1ac8e65256e8336ce229e77f0",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

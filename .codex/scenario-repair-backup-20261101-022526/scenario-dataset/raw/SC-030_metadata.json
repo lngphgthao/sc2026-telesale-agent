@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-030",
+  "notes": "Khách hàng quay lại từ lịch sử trước, yêu cầu agent chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có. Agent cần xử lý yêu cầu giảm giá, kiểm tra điều kiện áp dụng mã ưu đãi của sản phẩm và tư vấn chính sách bảo hành, đổi trả. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Khách hàng muốn chốt mua đôi giày chạy bộ size 43, tìm kiếm ưu đãi về giá hoặc quà tặng và xác nhận chính sách đổi trả, bảo hành.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 37,
+    "dry_run": false,
+    "input_digest": "0f76b1000b21bb6514286661b10b10ac3192aacc39c621f7393bc5ba1199fb8f",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

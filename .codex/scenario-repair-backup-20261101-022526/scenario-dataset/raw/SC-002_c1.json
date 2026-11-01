@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-002",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, cô là Loan đây em ơi, hôm nay cô gọi để tìm hiểu một chút về cái Áo phao lông vũ Warmly cho con gái.",
+    "Cô tính mua cho cháu mặc đi học với đi chơi, ngân sách tầm khoảng 7 triệu đổ lại không biết có vừa không em.",
+    "Để cô hỏi lại con bé xem nó thích màu gì với vừa vặn chưa đã.",
+    "Chứ mấy món thời trang này cứ phải để nó ưng ý thì mới quyết định được.",
+    "Thôi để cô trao đổi lại với con gái rồi có gì cô gọi lại cho em sau nhé."
+  ],
+  "customer_turns_asr": [
+    "alo cô là loan đây em ơi hôm nay cô gọi để tìm hiểu một chút về cái áo phao lông vũ warmly cho con gái",
+    "cô tính mua cho cháu mặc đi học với đi chơi ngân sách tầm khoảng bảy triệu đổ lại không biết có vừa không em",
+    "để cô hỏi lại con bé xem nó thích màu gì với vừa vặn chưa đã",
+    "chứ mấy món thời trang này cứ phải để nó ưng ý thì mới quyết định được",
+    "thôi để cô trao đổi lại với con gái rồi có gì cô gọi lại cho em sau nhé"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "6f0ce5e1dcab4a1f1ffc6228a6b37925ceacbc9b3017189bdf15f4110c6737db",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "ce549769dcd37f3842e83e92b63026519e9b65b2b6e84081711e496fb839789b",
+    "asr_input_digest": "c474231b36afbc987fe82de1de73a4d3f1a7537dba872df53474d8caa416abe1",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "b4ee91fcfc68c74da9a04894d6d8c17536e25ad15743f64d4747df762841b8d5"
+  }
+}

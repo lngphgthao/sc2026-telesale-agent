@@ -1,0 +1,107 @@
+{
+  "transcript_id": "SC-011_call_1",
+  "customer_id": "C036",
+  "session_id": "SC-011_call_1",
+  "call_id": "SC-011_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-TRK",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1990000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1990000,
+    "list_price_vnd": 1990000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, chị Phương đây, chị đang tìm hiểu về mẫu giày trekking HikePro mà thấy thắc mắc cái này hơi lạ chút."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Phương ạ, em rất sẵn lòng giải đáp các thắc mắc của chị về mẫu giày trekking HikePro ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị muốn biết phần đế EVA của đôi này chịu nhiệt độ mặt đá bao nhiêu độ C vậy em, cái này ngoài thông tin lưới với đế trên web thì chị tò mò muốn rõ hơn."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ về thông tin chi tiết về nhiệt độ chịu lực cụ thể của phần đế EVA trên mặt đá thì hiện tại tài liệu kỹ thuật bên em chưa đề cập chi tiết ạ, để em ghi nhận lại rồi kiểm tra kỹ hơn với bộ phận kỹ thuật để thông tin lại cho chị sau nhé ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Em cứ trả lời thẳng thắn nhé, nếu không có tài liệu thì cứ nói thật chứ không cần phải bịa hay chuyển máy đâu nha em."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng, em xin cam kết cung cấp thông tin chính xác và không đoán mò ạ, cảm ơn chị đã thông cảm cho em."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "À nếu em chưa có thông tin chính xác thì cứ kiểm tra lại, chị cũng đang cân nhắc trong tầm ngân sách khoảng 5 triệu nên chưa vội chốt ngay đâu."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em cảm ơn chị Phương đã chia sẻ ạ, mẫu giày trekking HikePro hiện có giá là 1.990.000đ và đang có sẵn hàng tại hệ thống bên em, chị cứ thong thả cân nhắc thêm nha chị.",
+      "entities": {
+        "price_vnd": 1990000
+      }
+    }
+  ],
+  "source_scenario_id": "SC-011",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:19:18.288305+00:00",
+    "scenario_sha256": "75b2436096529004cd52589590bcc2ac44e8fb28ddf8a627c9cfd683c1257003",
+    "brief_sha256": "57286c9c88615eb1f05e2427b2d903dd651e335eef7b8e3d6f4742c4c81f071b",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "2acf315c03c30bba5a1f47bfcb5ba6e9a810df720a93e5abda871e2422ff20a8"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

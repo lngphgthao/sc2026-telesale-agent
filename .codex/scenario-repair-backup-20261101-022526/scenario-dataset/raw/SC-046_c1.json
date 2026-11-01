@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-046",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo shop ơi, chị Xuân đây, chị mua giày chạy bộ RunLite 1 đợt trước rồi mà giờ chị muốn đổi sang mẫu khác thì quy định thế nào em nhỉ?",
+    "Chị hỏi là nếu cái mẫu mới chị muốn đổi mà giá nó thấp hơn cái giày chạy bộ RunLite 1 ban đầu thì phần tiền chênh lệch shop xử lý ra sao?",
+    "Hả, sao lại hỏi mã đơn với sản phẩm đã mua nữa em? Chị mua rồi mà shop không nhớ thông tin khách hàng à, chán thế nhờ, đây để chị đọc lại cho.",
+    "Thôi được rồi, để chị cân nhắc kỹ lại đã nhé, có gì chị alo lại sau."
+  ],
+  "customer_turns_asr": [
+    "alo shop ơi chị Xuân đây chị mua giày chạy bộ runlite một đợt trước rồi mà giờ chị muốn đổi sang mẫu khác thì quy định thế nào em nhỉ",
+    "chị hỏi là nếu cái mẫu mới chị muốn đổi mà giá nó thấp hơn cái giày chạy bộ runlite một ban đầu thì phần tiền chênh lệch shop xử lí ra sao",
+    "hả sao lại hỏi mã đơn với sản phẩm đã mua nữa em chị mua rồi mà shop không nhớ thông tin khách hàng à chán thế nhờ đây để chị đọc lại cho",
+    "thôi được rồi để chị cân nhắc kĩ lại đã nhé có gì chị alo lại sau"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "4db980d44c52b5dd5ef6bdb636a193113e507c891036e752fee5de8b1cbb0714",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "50691968fd08ec4815969b0868edf457152456271ba629bbe733f4aefa50f1e7",
+    "asr_input_digest": "ef6a25586d590258ccb205ce8f4ce937b24bdfddb02dab7a089d9132b2c58093",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "7198d03de0b52a3e22a9159665c70b1529755c5cd7aefeb78c91c75abec1957f"
+  }
+}

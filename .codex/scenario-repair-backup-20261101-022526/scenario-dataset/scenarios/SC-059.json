@@ -1,0 +1,65 @@
+{
+  "scenario_id": "SC-059",
+  "level": "M1",
+  "persona": "khach_quay_lai_sau_8_thang",
+  "hard_case": null,
+  "customer_phone": "0984726714",
+  "customer_name": "Hoa",
+  "honorific": "chị",
+  "notes": "Mở đầu: quay lại sau nhiều tháng, nhớ mang máng lịch sử và xác nhận dữ kiện cũ",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hoa73",
+      "customer_goal": "Mở đầu: quay lại sau nhiều tháng, nhớ mang máng lịch sử và xác nhận dữ kiện cũ.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Alo, c chào e nhó, hình như cách đây mấy tháng c có hỏi b mình về đôi Giày trekking HikePro đúnk ko nhỉ?",
+        "C nhớ mang máng là tầm giá loanh quanh khoảng 5 củ thì phải, hok bít b mình còn nhớ hok.",
+        "Hôm nay c quay lại xêm xết kĩ hơn để chốt lun, mức ngân sách c chuẩn bị vẫn quanh mức đó thui.",
+        "Em check giùm c xem mẫu giày này còn đủ size ko để c lấy nhó."
+      ],
+      "customer_turns": [
+        "Alo, chị chào em nhé, hình như cách đây mấy tháng chị có hỏi bên mình về đôi Giày trekking HikePro đúng không nhỉ?",
+        "Chị nhớ mang máng là tầm giá loanh quanh khoảng năm triệu thì phải, không biết bên mình còn nhớ không.",
+        "Hôm nay chị quay lại xem xét kỹ hơn để chốt luôn, mức ngân sách chị chuẩn bị vẫn quanh mức đó thôi.",
+        "Em check giúp chị xem mẫu giày này còn đủ size không để chị lấy nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-TRK",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1990000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-TRK",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1990000,
+        "list_price_vnd": 1990000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "SP-SN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "SP-SN-02",
+            "file": "policy\\spec-thoi-trang-me-be.md",
+            "type": "other",
+            "text": "RunLite 1: upper vải lưới, đế EVA, nặng 240 g/chiếc (size 41). RunLite 2 Pro: upper knit, đế EVA + tấm carbon nửa bàn, nặng 215 g, có phản quang. Urban Classic: da tổng hợp, đế cao su. HikePro: vải chống thấm, đế Vibram-style, cổ cao. Không giặt máy; phơi tránh nắng trực tiếp.",
+            "source": "policy:spec-thoi-trang-me-be.md#SP-SN-02"
+          }
+        ]
+      }
+    }
+  }
+}

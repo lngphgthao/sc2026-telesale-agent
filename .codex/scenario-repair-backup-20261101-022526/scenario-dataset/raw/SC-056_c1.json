@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-056",
+  "call_index": 1,
+  "customer_turns": [
+    "Chào shop, anh đang tìm hiểu về mẫu Giày chạy bộ RunLite 1 trên web của mình.",
+    "Anh thấy ghi là dùng vải lưới với đế EVA, nhưng không biết loại vải này có dễ giặt và nhanh khô khi đi mưa không em?",
+    "Ngoài ra đế EVA này đi lâu có bị xẹp hay trơn trượt trên sàn ướt không vậy em?",
+    "Nếu em khẳng định đi không bao giờ trơn thì em lấy thông tin đó ở đâu?",
+    "Thôi được rồi, anh cứ cân nhắc thêm về chất liệu này xem sao đã nhé."
+  ],
+  "customer_turns_asr": [
+    "Chào shop, anh đang tìm hiểu về mẫu Giày chạy bộ RunLite 1 trên web của mk.",
+    "Anh thấy ghi là dùng vải lưới với đế EVA, nhưng k biết loại vải này có dễ giặt và nhanh khô khi đi mưa ko em?",
+    "Ngoài ra đế EVA này đi lâu có bị xẹp hay trơn trượt trên sàn ướt ko vậy bn?",
+    "Nếu em khẳng định đi ko bao giờ trơn thì em lấy thông tin đó ở đâu?",
+    "Thôi đc rồi, anh cứ cân nhắc thêm về chất liệu này xem sao đã nhé r sẽ báo lại."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "ea32a785ed3210c9745ad37bdf862c02c21e0d34e5e72c90c281f152b696f581",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "95fae2d72cd145c40f0f986426c318e038fb5f81a8cad237b5c928dfc81d1c50",
+    "asr_input_digest": "05e57629b1c5da6f9c72ef3b50c9c4a88a6db932bec64bef79d0a0079793263e",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "899a29ae90feffc8a2cfa9bc11b5529878ba3755f0cd07f6e819cb876aabb985"
+  }
+}

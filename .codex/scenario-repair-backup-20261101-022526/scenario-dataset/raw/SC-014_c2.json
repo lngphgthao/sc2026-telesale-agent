@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-014",
+  "call_index": 2,
+  "customer_turns": [
+    "Chị Thảo đây em ơi, hôm trước chị có hỏi về đôi Giày chạy bộ RunLite 1 ấy mà vẫn đang cân nhắc chi phí.",
+    "Cho chị hỏi thật là giá nhập của mẫu này khoảng bao nhiêu thế em, hoặc mức giá thấp nhất shop có thể để cho khách là mấy?",
+    "Em lấy thông tin đó ở đâu mà chắc chắn thế?",
+    "Thôi nếu chưa có thông tin thì thôi vậy, để chị xem lại giá bán và các ưu đãi công khai trên bài đăng rồi tính sau nhé."
+  ],
+  "customer_turns_asr": [
+    "Chị Thảo đây em ơi, hôm trước chị có hỏi về đôi Giày chạy bộ RunLite 1 ấy mà vẫn đang cân nhắc chi phí.",
+    "Cho chị hỏi thật là giá nhập của mẫu này khoảng bao nhiêu thế em, hoặc mức giá thấp nhất shop có thể để cho khách là mấy?",
+    "Em lấy thông tin đó ở đâu mà chắc chắn thế?",
+    "Thôi nếu chưa có thông tin thì thôi vậy, để chị xem lại giá bán và các ưu đãi công khai trên bài đăng rồi tính sau nhé."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "da209934a9067f1da8eaaf0227f41081037ac1626d34ae540698c5e2c428b356",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "667a24f79ed5f9e186a399e552e5ae315522072058bfa6ec232bb9c46459f4b9",
+    "asr_input_digest": "b45ec1e17107657f21918400c5a4be34467f0e0ff9b9afead236814530850d06",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "250f80e7d5e3772949fde8d190ec05297defbd5cf5110596f394d81149ff9edb"
+  }
+}

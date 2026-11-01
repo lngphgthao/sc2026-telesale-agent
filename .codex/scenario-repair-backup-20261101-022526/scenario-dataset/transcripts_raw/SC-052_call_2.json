@@ -1,0 +1,87 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh Bảo đây, hôm trước anh có hỏi về đôi Giày chạy bộ RunLite 2 Pro size 41 màu đen đấy.",
+      "text_asr": "Chào em, anh Bảo đây, hôm trước anh có hỏi về đôi Giày chạy bộ RunLite 2 Pro size 41 màu đen đấy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Bảo ạ! Em rất vui được hỗ trợ anh trong cuộc gọi hôm nay."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Hôm nay anh quay lại để xem xét tiếp vì đợt trước còn đang phân vân nhiều món quá, với lại nhà mới chuyển đồ lỉnh kỉnh mệt ghê cơ.",
+      "text_asr": "Hôm nay anh quay lại để xem xét tiếp vì đợt trước còn đang phân vân nhiều món quá, với lại nhà mới chuyển đồ lỉnh kỉnh mệt ghê cơ."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em hiểu ạ, chuyển nhà đúng là vất vả và lỉnh kỉnh thật anh nhỉ. Anh cứ thong thả để em hỗ trợ mình tiếp nha."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Cho anh hỏi hiện tại mẫu giày RunLite 2 Pro này bên mình còn hàng không em nhỉ?",
+      "text_asr": "Cho anh hỏi hiện tại mẫu giày RunLite 2 Pro này bên mình còn hàng ko em nhỉ?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ để em kiểm tra lại tình trạng kho cho mẫu Giày chạy bộ RunLite 2 Pro size 41 màu đen ngay ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Em check kỹ giúp anh xem có đủ size 41 màu đen không nhé, vì anh sợ đợt này hàng hóa biến động nhanh.",
+      "text_asr": "Em check kỹ giúp anh xem có đủ size 41 màu đen ko nhé, vì anh sợ đợt này hàng hóa biến động nhanh."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em đã kiểm tra kỹ rồi ạ, rất tiếc là mẫu Giày chạy bộ RunLite 2 Pro size 41 màu đen hiện tại đang tạm hết hàng, dự kiến ngày 2026-10-24 hàng sẽ về lại ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Với lại em tổng kết lại giúp anh tất cả các chi phí và thông tin từ đầu đến giờ luôn đi, để anh dễ chốt một thể.",
+      "text_asr": "Với lại em tổng kết lại giúp anh tất cả các chi phí và thông tin từ đầu đến giờ luôn đi, để anh dễ chốt một thể."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ mẫu này đang áp dụng chương trình ưu đãi nên giá hiện tại là 1.521.000đ (giá gốc 1.690.000đ). Tuy nhiên vì sản phẩm đang tạm hết hàng nên hiện tại mình chưa thể chốt đơn ngay được ạ."
+    },
+    {
+      "idx": 11,
+      "speaker": "customer",
+      "text": "Thế là bao nhiêu tất cả vậy em? Nếu phức tạp quá hay cho anh gặp quản lý bên mình để trao đổi trực tiếp luôn cho nhanh nhé.",
+      "text_asr": "Thế là bao nhiêu tất cả vậy em? Nếu phức tạp quá hay cho anh gặp quản lý bên mình để trao đổi trực tiếp luôn cho nhanh nhé."
+    },
+    {
+      "idx": 12,
+      "speaker": "agent",
+      "text": "Dạ tổng chi phí hiện tại cho đôi giày này là 1.521.000đ ạ. Vì sản phẩm đang tạm hết hàng nên em xin phép ghi nhận thông tin để liên hệ lại báo anh khi có hàng về, hoặc anh có muốn em gợi ý sang mẫu sản phẩm tương đương khác đang có sẵn không ạ?",
+      "entities": {
+        "price_vnd": 1521000
+      }
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:11:25.177684+00:00",
+    "scenario_sha256": "1c0e71783e0b39ee6c7c54834631390d54f4096646fcba3e6de0da25c50060ec",
+    "brief_sha256": "ca3807101f65c049ce3cd909ee688a4ebd956cf8d4431ecee1c6e779d5947041",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "9ac73a7edf1812cb34acbb9b7e0c1288f518ece92c383898f491d5a52952b2e1"
+  }
+}

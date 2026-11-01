@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-004",
+  "call_index": 1,
+  "customer_turns": [
+    "Chào em, chị Oanh đây, khách mua hàng từ khoảng tám tháng trước nè.",
+    "Dạo này nhu cầu của chị thay đổi nên cái Áo khoác gió Windbreak hồi trước mua không còn hợp nữa rồi em ơi.",
+    "Chị muốn xem lại các lựa chọn khác bên mình xem sao.",
+    "Đồng thời em kiểm tra giúp chị xem mấy thông tin cũ của chị như địa chỉ giao hàng các thứ bên em còn lưu không hay có cần cập nhật lại không nhé.",
+    "Để chị xem lại đã rồi có gì chị nhắn lại sau nha."
+  ],
+  "customer_turns_asr": [
+    "Chào em, chị Oanh đây, khách mua hàng từ khoảng 8 tháng trước nè.",
+    "Dạo này nhu cầu của chị thay đổi nên cái Áo khoác gió Windbreak hồi trước mua ko còn hợp nữa rồi em ơi.",
+    "Chị muốn xem lại các lựa chọn khác bên mình xem sao.",
+    "Đồng thời em kiểm tra giúp chị xem mấy thông tin cũ của chị như địa chỉ giao hàng các thứ bên mình còn lưu ko hay có cần cập nhật lại ko nhé.",
+    "Để chị xem lại đã rồi có gì chị nhắn lại sau nha."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "711972e0c5d985b2e32d11abe71c52f257ded93d44b2106fcd838efa165dd11c",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "ed6a7d26fc3979434fa2d348e4ad8245e46613f8f763f408dcbdaf9069fafc00",
+    "asr_input_digest": "7d1f8193ebed93e8011491e36943f5a35923d2802832ff1b777c2225a9f93394",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "0e68bda14262e47a0cc78fd68095ef3438fae9f55e504d590496d13a100a0a2e"
+  }
+}

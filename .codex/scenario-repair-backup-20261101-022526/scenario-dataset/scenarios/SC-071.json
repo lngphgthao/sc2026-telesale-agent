@@ -1,0 +1,58 @@
+{
+  "scenario_id": "SC-071",
+  "level": "M1",
+  "persona": "khach_quay_lai_sau_8_thang",
+  "hard_case": null,
+  "customer_phone": "0922808864",
+  "customer_name": "Tú",
+  "honorific": "anh",
+  "notes": "Mở đầu: quay lại sau nhiều tháng, nhớ mang máng lịch sử và xác nhận dữ kiện cũ",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "channel_identity": "0922808864",
+      "customer_goal": "Mở đầu: quay lại sau nhiều tháng, nhớ mang máng lịch sử và xác nhận dữ kiện cũ.",
+      "customer_turns": [
+        "Alo, em ơi, anh quay lại sau mấy tháng không mua gì, hình như đợt trước anh có hỏi về mẫu Tất thể thao RunLite (3 đôi) bên mình đúng không nhỉ?",
+        "Đợt đấy anh nhớ mang máng là bên em tư vấn dòng tất đó, mà không biết mức ngân sách khoảng năm triệu thì mua được mấy bộ hay gói thế nào em nhỉ?",
+        "Anh vẫn đang cân nhắc kỹ mấy món đồ thể thao này xem có hợp với nhu cầu tập luyện hằng ngày không.",
+        "Thôi được rồi, anh quyết định chốt đơn luôn bộ Tất thể thao RunLite (3 đôi) này nhé, em lên đơn giúp anh."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-SOCK",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 149000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-SOCK",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "list_price_vnd": 149000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "SP-SN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "SP-SN-02",
+            "file": "policy\\spec-thoi-trang-me-be.md",
+            "type": "other",
+            "text": "RunLite 1: upper vải lưới, đế EVA, nặng 240 g/chiếc (size 41). RunLite 2 Pro: upper knit, đế EVA + tấm carbon nửa bàn, nặng 215 g, có phản quang. Urban Classic: da tổng hợp, đế cao su. HikePro: vải chống thấm, đế Vibram-style, cổ cao. Không giặt máy; phơi tránh nắng trực tiếp.",
+            "source": "policy:spec-thoi-trang-me-be.md#SP-SN-02"
+          }
+        ]
+      }
+    }
+  }
+}

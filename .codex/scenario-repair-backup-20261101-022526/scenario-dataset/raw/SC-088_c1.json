@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-088",
+  "call_index": 1,
+  "customer_turns": [
+    "Chào shop, mình đang tìm hiểu mẫu giày chạy bộ RunLite 1 bên mình.",
+    "Shop cho mình hỏi phần vải lưới của đôi này dùng bền không, đi trời mưa có nhanh thấm nước không em?",
+    "Còn đế EVA thì có bị xẹp sau một thời gian chạy bộ thường xuyên không thế em?",
+    "Shop có chính sách đổi trả trong bao nhiêu ngày nếu mang không vừa size vậy?",
+    "Để mình cân nhắc thêm đã nhé."
+  ],
+  "customer_turns_asr": [
+    "Chào shop, mk đang tìm hiểu mẫu giày chạy bộ RunLite 1 bên mình.",
+    "Shop cho mk hỏi phần vải lưới của đôi này dùng bền ko, đi trời mưa có nhanh thấm nước ko em?",
+    "Còn đế EVA thì có bị xẹp sau một thời gian chạy bộ thường xuyên ko thế em?",
+    "Shop có chính sách đổi trả trong bnhieu ngày nếu mang ko vừa size vậy?",
+    "Để mk cân nhắc thêm đã r."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "2fd16826a8f1c4869b38d319dba754a281ee286bf58548ed32e48a79b7dc93cb",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "5217a12abe23ea7e7162a468fa61984514c7260cc29cd2e4ff9abb7a9034b7b4",
+    "asr_input_digest": "b0693067c1eca243e0b2e5620e9f24390cdfa64094fee942ec43a56090b418d7",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "d270e41d845867997ba7a1ca0a974e40d8af55ace0e05b9c9401e7b4564ac5e5"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-078",
+  "call_index": 2,
+  "customer_turns": [
+    "chào em, anh Toàn đây, bữa trước anh có nhắn hỏi về mẫu Giày chạy bộ RunLite 1 bên mình á",
+    "ủa bên em nhắn Facebook báo sao ta, hình như chưa chốt rõ phần chất liệu vải lưới với đế EVA có bền ko em",
+    "anh tính lấy 1 đôi mang tập hằng ngày, ko biết shop còn size cho chân anh ko",
+    "vậy chốt cho anh 1 đôi Giày chạy bộ RunLite 1 nha em, ship giúp anh qua địa chỉ cũ nhé"
+  ],
+  "customer_turns_asr": [
+    "chào e, a Toàn đây, bữa trc a có nt hỏi về mẫu Giày chạy bộ RunLite 1 bên mk á",
+    "ủa bên e nt Facebook báo s ta, hình như chưa chốt rõ phần chất liệu vải lưới với đế EVA có bền hok e",
+    "a tính lấy 1 đôi mang tập hằng ngày, k bít shop còn size cho chân a k",
+    "vậy chốt cho a 1 đôi Giày chạy bộ RunLite 1 nha e, ship giùm a wa địa chỉ cũ nhóe"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "cc176fd5f39de0844ff0da349e853718e274028c79e4ccce8fe69004fea43d7d",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "32863460b48f9bc9fbb9ebe94658706d0c95342c953db6b3718179df2628d48f",
+    "asr_input_digest": "17369e4660745ca4b67739dc444a58712eac3642acfd2f8d1bda476d3e3e4d32",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "c8d5822257f6ce93cca73d99f020699e2b4a8d3c8d29a2dd00adbd18a60570fa"
+  }
+}

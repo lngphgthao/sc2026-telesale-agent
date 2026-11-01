@@ -1,0 +1,61 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, anh Bảo đây, lúc nãy anh có nhắn bên Fanpage hỏi về đôi giày sneaker Urban Classic mà chưa kịp hỏi kỹ."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh Bảo ạ! Em rất vui được hỗ trợ anh thông tin về đôi giày sneaker này ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Út à, ủa bên em nhắn Facebook báo thế nào nhỉ, anh đang muốn xem lại phần chất liệu vải lưới với đế EVA của đôi này dùng có bền không em."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ anh ơi, theo thông tin kỹ thuật sản phẩm Urban Classic bên em thì phần chất liệu là da tổng hợp và đế cao su chứ không phải vải lưới với đế EVA ạ. Anh có cần em tư vấn thêm về mẫu này không ạ?"
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Ừ, với lại anh muốn chốt luôn một đôi size vừa chân, em kiểm tra giúp anh xem có màu nào dễ phối đồ không nhé."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, mẫu Urban Classic này có thiết kế rất dễ phối đồ anh nhé. Giá của sản phẩm là 890.000đ và hiện đang có sẵn hàng tại hệ thống bên em ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Được rồi, vậy em lên đơn giúp anh nhé, để anh nhắn địa chỉ nhận hàng qua đây luôn."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em đã ghi nhận thông tin và lên đơn giúp anh rồi ạ. Anh gửi giúp em địa chỉ nhận hàng để em cho bên vận chuyển giao đi sớm nhé!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:12:09.685689+00:00",
+    "scenario_sha256": "cf87cdc774e74243df319560906de20905c0de45dddf4021dd3d041ebba86e03",
+    "brief_sha256": "51509d33d6ac0ed6625f9a877ec05829f89afdf9e4ee75a5ed25b964e49b5aca",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "6da94e05e85be11e50d07b4b8f90574a55bb1a5d451ff29f17a9f64315d8bccb"
+  }
+}

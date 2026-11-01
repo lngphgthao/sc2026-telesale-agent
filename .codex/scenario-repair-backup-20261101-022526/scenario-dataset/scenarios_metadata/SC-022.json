@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-022",
+  "case_number": 22,
+  "customer_id": "C037",
+  "call_customer_ids": {
+    "call_1": "C037",
+    "call_2": "C037"
+  },
+  "call_customer_names": {
+    "call_1": "Toàn",
+    "call_2": "Toàn"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "heavy"
+  },
+  "story_hints": {
+    "call_1": "Khách đang tìm sản phẩm phù hợp và muốn hỏi về điều kiện khuyến mãi. Khách còn cần trao đổi với người nhà trước khi quyết định.",
+    "call_2": "Khách tiếp tục cân nhắc sản phẩm và ưu đãi đã hỏi trước đó; sau khi trao đổi với người nhà, khách muốn biết tình trạng hàng để quyết định."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 29,
+    "dry_run": false,
+    "input_digest": "7e4b79596b8bde87e8e421ab94416ea4a4ddbfca110f6b462350b47eee1a1313",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

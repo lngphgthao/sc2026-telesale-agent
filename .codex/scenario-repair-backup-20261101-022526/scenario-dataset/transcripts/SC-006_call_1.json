@@ -1,0 +1,110 @@
+{
+  "transcript_id": "SC-006_call_1",
+  "customer_id": "C032",
+  "session_id": "SC-006_call_1",
+  "call_id": "SC-006_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region_accent": "trung",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "VC-06"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "VC-06",
+        "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+        "type": "current",
+        "text": "Khách nhận mã vận đơn qua SMS/Zalo khi đơn được bàn giao cho đơn vị vận chuyển. Tra cứu trạng thái qua tool `order.status` hoặc nhắn Zalo OA.",
+        "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-06"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_mua_doi_size",
+    "industry": "thoi-trang",
+    "region": "trung",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, chị Tâm đây, chị gọi để hỏi tình trạng đơn hàng giày chạy bộ RunLite 1 mà chị đã đặt hôm trước ấy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị Tâm ạ. Chị chờ em một lát để em kiểm tra thông tin đơn hàng giày chạy bộ RunLite 1 của mình nhé."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị đã đặt hàng rồi và đang chờ nhận, thế đơn của chị hiện đang ở giai đoạn nào rồi em nhỉ?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, để em kiểm tra chính xác trạng thái hiện tại trên hệ thống cho chị ạ. Chị ơi, khi đơn hàng được bàn giao cho đơn vị vận chuyển, chị sẽ nhận được mã vận đơn qua SMS hoặc Zalo để tiện tra cứu ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Khi nào thì hệ thống có cập nhật mới về việc giao hàng vậy em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, hệ thống sẽ tự động cập nhật ngay khi đơn hàng chuyển sang trạng thái giao cho đơn vị vận chuyển ạ. Khách sẽ nhận mã vận đơn qua SMS hoặc Zalo để tra cứu qua tool order.status hoặc nhắn Zalo OA ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Sao lại hỏi lại mã đơn với sản phẩm làm gì, hôm trước chị mua đôi giày chạy bộ RunLite 1 mà shop không nhớ à, nói chung là để chị cân nhắc thêm rồi có gì chị báo lại sau nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em rất xin lỗi vì đã làm chị phiền lòng ạ. Chị cứ cân nhắc thêm, khi nào cần hỗ trợ hoặc chốt đơn thì chị cứ nhắn lại cho shop nhé. Em cảm ơn chị ạ."
+    }
+  ],
+  "source_scenario_id": "SC-006",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:07:29.928036+00:00",
+    "scenario_sha256": "c85dd6a6a9c1b57754e25626a9fc248eb23e8123bb02b1bc1e3154806f961b89",
+    "brief_sha256": "ca6afb3e7efe190c24729e3f0b47cbb92842dfb7cb09e504e7eff9201ecec0ec",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "5b317e6cba8bc693edc469e2ce899615d18a959022c8fdf4f018190652bcfd28"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

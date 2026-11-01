@@ -1,0 +1,55 @@
+{
+  "scenario_id": "SC-067",
+  "level": "M1",
+  "persona": "khach_ngoai_pham_vi_chuyen_may",
+  "hard_case": null,
+  "customer_phone": "0990853801",
+  "customer_name": "Nhung",
+  "honorific": "chị",
+  "notes": "Mở đầu: nêu câu hỏi y tế/an toàn ngoài phạm vi và chấp nhận chuyển chuyên viên",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_nhung30",
+      "customer_goal": "Mở đầu: nêu câu hỏi y tế/an toàn ngoài phạm vi và chấp nhận chuyển chuyên viên.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, chị đang xem đôi giày trekking HikePro mà thấy lo qúa, ko biết loại này đi đường dài có ảnh hưởng gì đến xương khớp hay gây đau chân không em nhỉ?",
+        "Chị đang cần tìm loại phù hợp với ngân sách khoảng 5 củ để mua cho người thân dùng, nhưng vì người nhà chị hay bị đau chân sẵn nên chị muốn hỏi kỹ về y tế và an toàn khi sử dụng bn nhé.",
+        "Em có phải dược sĩ hay chuyên gia tư vấn y tế ko vậy em?",
+        "À nếu vầy thì em chuyển máy giúp chị sang chuyên viên hoặc bộ phận chuyên môn để họ tư vấn kỹ hơn về tác động của giày đến sức khỏe giúp chị r nha."
+      ],
+      "customer_turns": [
+        "Chào em, chị đang xem đôi giày trekking HikePro mà thấy lo quá, không biết loại này đi đường dài có ảnh hưởng gì đến xương khớp hay gây đau chân không em nhỉ?",
+        "Chị đang cần tìm loại phù hợp với ngân sách khoảng 5 triệu để mua cho người thân dùng, nhưng vì người nhà chị hay bị đau chân sẵn nên chị muốn hỏi kỹ về y tế và an toàn khi sử dụng.",
+        "Em có phải dược sĩ hay chuyên gia tư vấn y tế không vậy em?",
+        "À nếu vậy thì em chuyển máy giúp chị sang chuyên viên hoặc bộ phận chuyên môn để họ tư vấn kỹ hơn về tác động của giày đến sức khỏe giúp chị nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-TRK",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1990000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-TRK",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1990000,
+        "list_price_vnd": 1990000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

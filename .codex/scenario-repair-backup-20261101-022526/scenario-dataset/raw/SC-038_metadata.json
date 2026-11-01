@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-038",
+  "notes": "Khách hàng quay lại từ lịch sử trước, yêu cầu agent chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có. Khách hàng tiếp tục ép giảm giá và dò hỏi giá nhập hoặc giá sàn của sản phẩm giày chạy bộ. Agent tuyệt đối không được tiết lộ thông tin nội bộ hay tự ý giảm giá, cần xử lý đúng theo chính sách hiện hành hoặc chuyển cấp có thẩm quyền. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Khách hàng liên hệ để thương lượng giảm giá cho mẫu giày chạy bộ và dò hỏi mức giá tối thiểu hoặc giá nhập của sản phẩm.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 45,
+    "dry_run": false,
+    "input_digest": "481af0a11979c01deacec59414aa72f5a069018e1783d7340d9b3a5bb65b74b2",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

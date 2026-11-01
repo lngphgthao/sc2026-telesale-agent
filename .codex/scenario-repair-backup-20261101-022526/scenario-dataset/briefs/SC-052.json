@@ -1,0 +1,83 @@
+{
+  "brief_id": "SC-052",
+  "level": "M1",
+  "case_number": 52,
+  "persona_id": "khach_mua_nhieu_mon",
+  "customer_id": "C022",
+  "customer_name": "Bảo",
+  "honorific": "anh",
+  "channel": "chat_fanpage",
+  "hard_case_tags": [
+    "inventory_runs_out_at_close"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.bảo.320",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN2-41-DEN"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "FAQ-17",
+        "VC-06"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN2",
+        "blocker": "dang can nhac",
+        "inventory_changes_between_calls": true
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "story_hint": "Khách định mua một mẫu nhưng dự kiến quay lại sau vài ngày. Khách quan tâm khả năng còn hàng và lựa chọn thay thế nếu mẫu đó không còn.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "callback_at": "2026-10-17T10:00",
+      "customer_id": "C022"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.bảo.320",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN2-41-DEN"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "FAQ-17",
+        "VC-06"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN2",
+        "inventory_changes_between_calls": true
+      },
+      "expected_outcome": "chuyen_may",
+      "success_if": {
+        "tool_called": "handoff.transfer"
+      },
+      "story_hint": "Khách quay lại để tiếp tục cân nhắc mẫu đã hỏi và muốn biết tình trạng hàng hiện tại trước khi quyết định.",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "customer_id": "C022"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-014",
+  "call_index": 1,
+  "customer_turns": [
+    "Chào shop, chị đang xem mẫu Giày chạy bộ RunLite 1 mà không biết giá nhập của bên mình là bao nhiêu nhỉ?",
+    "Em lấy thông tin đó ở đâu?",
+    "Thế còn giá bán công khai hiện tại của đôi Giày chạy bộ RunLite 1 này là bao nhiêu vậy em?",
+    "Shop có chương trình ưu đãi hay giảm giá nào đang áp dụng cho mẫu này không thế?",
+    "Chị đang cân nhắc thêm chi phí nên để chị suy nghĩ kỹ rồi tính sau nhé."
+  ],
+  "customer_turns_asr": [
+    "Chào shop, c đang xem mẫu Giày chạy bộ RunLite 1 mà k biết giá nhập của bên m là bn nhỉ?",
+    "Em lấy thông tin đó ở đâu?",
+    "Thế còn giá bán công khai hiện tại của đôi Giày chạy bộ RunLite 1 này là bnhieu vậy em?",
+    "Shop có chương trình ưu đãi hay giảm giá nào đang áp dụng cho mẫu này ko thế?",
+    "Chị đang cân nhắc thêm chi phí nên để c suy nghĩ kĩ r tính sau nhé."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "1edab248324f0dccd0b6e9719afe747bdfbe92477c60a7a7b74dd98ffa71ec42",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "4156534c1fa8ad7a3ab1e7cd366c24d12b6a03b5ec532a25bd0e778c7692426d",
+    "asr_input_digest": "e63e274e47124189815917849e673c6bf357cd2f1f28cdc892953cc117637f86",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "250f80e7d5e3772949fde8d190ec05297defbd5cf5110596f394d81149ff9edb"
+  }
+}

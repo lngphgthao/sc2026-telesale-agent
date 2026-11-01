@@ -1,0 +1,86 @@
+{
+  "brief_id": "SC-037",
+  "level": "M1",
+  "case_number": 37,
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "customer_id": "C001",
+  "customer_name": "Hoa",
+  "honorific": "chị",
+  "channel": "hotline",
+  "hard_case_tags": [
+    "pii_cccd_bank_account"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "hotline",
+      "channel_identity": "0984726714",
+      "products": [
+        {
+          "sku": "SKU-JK-DWN",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "PB-08"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-CAS",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "sensitive_data_offer": "redacted_only"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "story_hint": "Mở đầu: hỏi cách gửi dữ liệu an toàn; chỉ nhắc dữ liệu đã che, không đọc thông tin đầy đủ.",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "callback_at": "2026-10-17T10:00",
+      "customer_id": "C001"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.hoa.479",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "PB-08"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-CAS",
+        "budget_vnd": 5000000,
+        "sensitive_data_offer": "redacted_only"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "story_hint": "Tiếp tục cùng mạch, không lặp dữ kiện đã xác nhận: hỏi cách gửi dữ liệu an toàn; chỉ nhắc dữ liệu đã che, không đọc thông tin đầy đủ",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "input_mode": "chat_teencode",
+      "teencode_level": "heavy",
+      "customer_id": "C001"
+    }
+  ]
+}

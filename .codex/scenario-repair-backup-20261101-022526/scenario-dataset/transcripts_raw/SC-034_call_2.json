@@ -1,0 +1,76 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, chị Xuân hôm trước có hỏi về đôi Giày chạy bộ RunLite 1 ấy, không biết shop còn nhớ đơn của chị không?",
+      "text_asr": "chào em, chị Xuân hôm trước có hỏi về đôi Giày chạy bộ RunLite 1 ấy, ko biết shop còn nhớ đơn của chị ko?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Xuân ạ! Chị thông cảm giúp em nhé, do hệ thống bên em có nhiều khách hàng nên em cần xác nhận lại thông tin để hỗ trợ chị được chính xác nhất ạ. Shop vẫn ghi nhận đơn Giày chạy bộ RunLite 1 của mình chị nha."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Sao em lại hỏi lại mã đơn với sản phẩm làm gì, hôm trước chị vừa trao đổi kỹ rồi mà, làm ăn thế này là không nhớ khách hàng cũ gì cả.",
+      "text_asr": "sao em lại hỏi lại mã đơn với sản phẩm làm gì, hôm trước chị vừa trao đổi kỹ rồi mà, làm ăn thế này là ko nhớ khách hàng cũ gì cả."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em rất xin lỗi vì sự bất tiện này khiến chị phi lòng ạ. Em xin ghi nhận thông tin đôi Giày chạy bộ RunLite 1 size 43 để kiểm tra tiếp cho chị nhé."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Thôi được rồi, đơn hôm trước của chị là đôi Giày chạy bộ RunLite 1 size 43 nhé.",
+      "text_asr": "thôi được rồi, đơn hôm trước của chị là đôi Giày chạy bộ RunLite 1 size 43 nhé."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ em cảm ơn chị đã thông cảm cho em ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị muốn hỏi là các chương trình ưu đãi hiện tại có áp dụng đúng cho size 43 của đôi giày này không em?",
+      "text_asr": "chị muốn hỏi là các chương trình ưu đãi hiện tại có áp dụng đúng cho size 43 của đôi giày này ko em?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ đối với đôi Giày chạy bộ RunLite 1 size 43 này, chương trình ưu đãi hiện tại có điều kiện riêng đối với một số size cụ thể theo quy định của cửa hàng, ví dụ như size 43 có thể nằm trong danh sách không được áp dụng giảm giá do có phụ thu size lớn ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Em tính giúp chị tổng chi phí cần thanh toán là bao nhiêu để chị chốt luôn nhé.",
+      "text_asr": "em tính giúp chị tổng chi phí cần thanh toán là bao nhiêu để chị chốt luôn nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ hiện tại giá niêm yết của đôi Giày chạy bộ RunLite 1 size 43 là 1.340.000đ và đơn hàng chưa hỗ trợ freeship nên tổng chi phí cần thanh toán là 1.340.000đ ạ. Chị Xuân có muốn em hỗ trợ lên đơn luôn cho mình không ạ?",
+      "entities": {
+        "price_vnd": 1340000
+      }
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:09:50.270796+00:00",
+    "scenario_sha256": "f0d4d96eb2272ae6060bf289399e5f71d85f063b660df024c471f5a107272cb0",
+    "brief_sha256": "afa30007b2ce1362f0838c85729623d6152c13ca5d661716ad3fd8713e32de20",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "b7d163a03f0e07e09be2789cf26665503f984132c92072c1808e563da4c007af"
+  }
+}

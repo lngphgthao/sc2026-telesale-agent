@@ -1,0 +1,115 @@
+{
+  "transcript_id": "SC-031_call_2",
+  "customer_id": "C039",
+  "session_id": "SC-031_call_2",
+  "call_id": "SC-031_call_2",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-17",
+  "persona": "khach_so_gia",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "requested_variant_size": 43,
+    "blocker": "can hoi nguoi nha",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_so_gia",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh là Cường đây, hôm trước anh có hỏi về đôi giày chạy bộ RunLite 1 size 43 ấy.",
+      "text_asr": "Chào em, anh là Cường đây, hôm trc anh có hỏi về đôi giày chạy bộ RunLite 1 size 43 ấy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Cường ạ, em rất vui được hỗ trợ anh về đôi giày chạy bộ RunLite 1 size 43 mà anh đã quan tâm hôm trước ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Anh thấy bên shop khác bán mẫu giày chạy bộ RunLite 1 này rẻ hơn một chút đấy, em xem giảm giá thêm cho anh được không?",
+      "text_asr": "Anh thấy bên shop khác bán mẫu giày chạy bộ RunLite 1 này rẻ hơn một chút đấy, em xem giảm giá thêm cho anh đc không?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, giá niêm yết của đôi giày chạy bộ RunLite 1 hiện tại là 1.290.000đ và đang có chương trình ưu đãi nên giá tốt nhất bên em là 1.161.000đ ạ. Mức giá này rất ưu đãi rồi nên anh yên tâm ủng hộ shop nhé ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Ngân sách của anh quanh tầm 5 triệu thôi, nếu giảm được chút thì anh chốt luôn đôi size 43 nhé.",
+      "text_asr": "Ngân sách của anh quanh tầm 5 triệu thôi, nếu giảm đc chút thì anh chốt luôn đôi size 43 nhé."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ với mức ngân sách 5 triệu của anh thì mình hoàn toàn có thể thoải mái chốt đơn đôi giày chạy bộ RunLite 1 size 43 với giá ưu đãi là 1.161.000đ ạ.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Ừ, vậy em lên đơn luôn cho anh đôi giày chạy bộ RunLite 1 size 43 đó nhé.",
+      "text_asr": "Ừ, vậy em lên đơn luôn cho anh đôi giày chạy bộ RunLite 1 size 43 đó nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em cảm ơn anh Cường đã tin tưởng ủng hộ ạ. Em sẽ tiến hành lên đơn ngay đôi giày chạy bộ RunLite 1 size 43 cho anh nhé ạ."
+    }
+  ],
+  "source_scenario_id": "SC-031",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:20:34.615966+00:00",
+    "scenario_sha256": "898259e8ee9a1efa1b2a2f5118f5dc3c6df4404fa399b8825a4dffba0113e1b5",
+    "brief_sha256": "b1ee685583b9802755da73483ae3e63c59fdf0decf823611f986065ed1ef7706",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "551101eaeb6b93e8aa58bdc02039131edd17dc0bb9f2ee60026d082a724d2e86"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

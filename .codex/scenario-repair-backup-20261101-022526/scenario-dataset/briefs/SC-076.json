@@ -1,0 +1,46 @@
+{
+  "brief_id": "SC-076",
+  "level": "M1",
+  "case_number": 76,
+  "persona_id": "khach_hoi_nhieu_khong_mua",
+  "customer_id": "C017",
+  "customer_name": "Hạnh",
+  "honorific": "chị",
+  "channel": "zalo_oa",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hạnh44",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "SP-JK-01"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-SOCK",
+        "blocker": "dang can nhac"
+      },
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-SOCK",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "story_hint": "Khách còn đang tìm hiểu, có nhiều thắc mắc về sản phẩm và chính sách nhưng chưa sẵn sàng quyết định mua.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "customer_id": "C017"
+    }
+  ]
+}

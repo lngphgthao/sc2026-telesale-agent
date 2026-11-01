@@ -1,0 +1,48 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, chị Tâm đây, chị gọi để hỏi tiến độ đơn hàng giày sneaker Urban Classic hôm trước đặt thế nào rồi em?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị Tâm ạ! Để em kiểm tra tiến độ đơn hàng giày sneaker Urban Classic cho mình ngay ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị cần biết chừng nào hàng giao tới, sao lâu thế?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, khi đơn hàng được bàn giao cho đơn vị vận chuyển, chị sẽ nhận được mã vận đơn qua SMS hoặc Zalo. Chị có thể tra cứu trạng thái đơn hàng qua công cụ order.status hoặc nhắn trực tiếp qua Zalo OA giúp em ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Thôi khỏi, để chị xem lại sau."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng, nếu chị cần hỗ trợ thêm thông tin gì khác, chị cứ nhắn cho em nhé. Em chúc chị một ngày tốt lành ạ!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:13:44.613872+00:00",
+    "scenario_sha256": "0aebf168852fac21e3f23e25b3b6b09e774f30af341eddf9f2e12710149f8712",
+    "brief_sha256": "951783e79fef280081852c17b5867ffed575cbb96023af61c8f8a17b8ecc04f4",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "11cfc4649e7ee417e0bacd609c52ec0819c2f686e1234b45837ae6ada46a997f"
+  }
+}

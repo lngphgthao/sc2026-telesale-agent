@@ -1,0 +1,100 @@
+{
+  "transcript_id": "SC-022_call_1",
+  "customer_id": "C037",
+  "session_id": "SC-022_call_1",
+  "call_id": "SC-022_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_da_kenh_fb_hotline",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "blocker": "can hoi nguoi nha",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_fb_hotline",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, chào em, anh là Toàn đây. Hôm nọ anh có nhắn bên Fanpage hỏi về đôi giày chạy bộ RunLite 1 ấy mà."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh Toàn ạ. Em rất vui được hỗ trợ anh thông tin về đôi giày chạy bộ RunLite 1 ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Đấy, anh đang tính mua đôi này nhưng muốn hỏi kỹ hơn về mấy điều kiện khuyến mãi bên mình đang áp dụng thế nào."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, hiện tại sản phẩm đang có chương trình giảm giá trực tiếp 10% nên giá bán chỉ còn 1.161.000đ trên mức giá niêm yết 1.290.000đ, ngoài ra bên em còn áp dụng mã giảm giá RUN-10 và ưu đãi COD-0 nữa ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Ừ, với cả đôi này chất liệu vải lưới với đế EVA đúng không em? Đi có bị êm chân không nhỉ?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi anh ạ, giày được làm từ chất liệu vải lưới thoáng khí kết hợp với đế EVA mang lại cảm giác cực kỳ êm chân và thoải mái khi chạy bộ anh nhé."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Để anh hỏi lại vợ anh xem có ưng màu này không đã rồi có gì anh alo lại chốt đơn với em sau nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, anh cứ trao đổi lại với vợ rồi có gì liên hệ lại để em hỗ trợ mình chốt đơn nhé. Em cảm ơn anh Toàn ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-022",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:08:44.731374+00:00",
+    "scenario_sha256": "44e45dbcf8a1193ed995750b4ace62d01d994a723f7b085c74778963a49f6765",
+    "brief_sha256": "755b7bb954f5b85a2ac3db951a8f95e3da411215b941982ef4a71f2bff3ad835",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "3d511be039eed1a510d95794ee1beb8da9b89602f632ca4d78cb51dd0ffb4c52"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

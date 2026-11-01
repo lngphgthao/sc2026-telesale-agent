@@ -1,0 +1,47 @@
+{
+  "brief_id": "SC-083",
+  "level": "M1",
+  "case_number": 83,
+  "persona_id": "khach_quay_lai_sau_8_thang",
+  "customer_id": "C005",
+  "customer_name": "Hương",
+  "honorific": "chị",
+  "channel": "zalo_oa",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hương95",
+      "products": [
+        {
+          "sku": "SKU-SN-TRK",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "SP-SN-02"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-SOCK",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-TRK",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "story_hint": "Mở đầu: quay lại sau nhiều tháng, nhớ mang máng lịch sử và xác nhận dữ kiện cũ",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "customer_id": "C005"
+    }
+  ]
+}

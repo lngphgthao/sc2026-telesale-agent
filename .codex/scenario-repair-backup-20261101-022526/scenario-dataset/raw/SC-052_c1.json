@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-052",
+  "call_index": 1,
+  "customer_turns": [
+    "Chào em, anh là Bảo đây, nay anh ghé lại xem kỹ hơn đôi Giày chạy bộ RunLite 2 Pro màu đen size 41 mà lần trước bọn mình có ngó qua một chút.",
+    "Đợt này anh mua sắm nhiều đồ linh tinh cho nhà mới quá nên cũng phải tính toán lại hầu bao xem thế nào, với lại anh muốn hỏi xem đôi này hiện tại kho còn nhiều không em nhỉ, vì anh tính mấy hôm nữa mới quay lại chốt đơn cơ.",
+    "Lỡ đến lúc đó mà đôi RunLite 2 Pro này hết hàng mất thì bên mình có mẫu nào khác tương đương về chất liệu vải lưới với đế EVA như thế không em, để anh tham khảo luôn phòng hờ.",
+    "Thôi để anh cân đối lại mấy khoản chi tiêu trong nhà rồi vài ngày nữa anh quay lại liên hệ với shop sau nhé."
+  ],
+  "customer_turns_asr": [
+    "Chào em, anh là Bảo đây, nay anh ghé lại xem kĩ hơn đôi Giày chạy bộ RunLite 2 Pro màu đen size 41 mà lần trước bọn mình có ngó qua 1 chút.",
+    "Đợt này anh mua sắm nhiều đồ linh tinh cho nhà mới quá nên cũng phải tính toán lại hầu bao xem thế nào, với lại anh muốn hỏi xem đôi này hiện tại kho còn nhiều ko em nhỉ, vì anh tính mấy hôm nữa mới quay lại chốt đơn cơ.",
+    "Lỡ đến lúc đó mà đôi RunLite 2 Pro này hết hàng mất thì bên mình có mẫu nào khác tương đương về chất liệu vải lưới với đế EVA như thế ko em, để anh tham khảo luôn phòng hờ.",
+    "Thôi để anh cân đối lại mấy khoản chi tiêu trong nhà rồi vài ngày nữa anh quay lại ib với shop sau nhé."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "e03a64e7f67576ce23d39a6bde53d3f6d3977dcc7152395ab4c0d062204d6688",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "17f88713fa5f8a1259398aaec1d874832d1df7ba5a9e0c8a20483277357998f5",
+    "asr_input_digest": "808689e59e5566249dd45617a28da8f71fbcc15533a0ea0a432ccd55b9771056",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "7a7dd7d28eb6d3ef35ae05f1e231f19ee8783b486c56a0611905997b224199f9"
+  }
+}

@@ -484,7 +484,8 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
                     _error(rows, sid, idx, "E2_PRODUCT_COUNT_MISMATCH", "fact pack product count differs from brief")
                 tool = mock_tools()
                 basket_skus = [p.get("variant_id") or p.get("sku") for p in expected_products]
-                pricing_address = pricing_address_for_call(spec, customer)
+                pricing_customer = call_customer or customer
+                pricing_address = pricing_address_for_call(spec, pricing_customer)
                 for product_index, (bp, pp) in enumerate(zip(expected_products, packed_products)):
                     pos = product_index + 1
                     sku = bp.get("variant_id") or bp.get("sku")
@@ -494,7 +495,7 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
                         _error(rows, sid, idx, "E2_UNKNOWN_SKU", f"brief product SKU not found in catalog: {sku}")
                         continue
                     quote = tool.pricing_get_quote(sku=sku, on=pack.get("call_date"), qty=bp.get("qty", 1),
-                                                   customer_phone=(customer or {}).get("phone"), address=pricing_address,
+                                                   customer_phone=(pricing_customer or {}).get("phone"), address=pricing_address,
                                                    basket_skus=[item for i, item in enumerate(basket_skus) if i != product_index])
                     inventory = tool.inventory_check(sku=sku, on=pack.get("call_date"))
                     if pp.get("quote") != quote:

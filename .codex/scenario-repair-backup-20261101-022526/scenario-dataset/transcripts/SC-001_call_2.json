@@ -1,0 +1,123 @@
+{
+  "transcript_id": "SC-001_call_2",
+  "customer_id": "C035",
+  "session_id": "SC-001_call_2",
+  "call_id": "SC-001_call_2",
+  "channel": "hotline",
+  "call_date": "2026-10-17",
+  "persona": "hai_nguoi_chung_sdt",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {
+    "budget_vnd": 1500000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-CAS",
+    "caller_identity": "Dung",
+    "price_quoted_vnd": 890000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 890000,
+    "list_price_vnd": 890000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "hai_nguoi_chung_sdt",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, em cho chị hỏi chút nha, hình như số này bữa trước có ai gọi hỏi về giày sneaker Urban Classic đúng không em?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Dung ạ, đúng rồi ạ, bên em có ghi nhận lịch lượng liên hệ về dòng giày sneaker Urban Classic ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "À không, chị là Dung đây, bữa trước là người nhà chị gọi đấy chứ không phải chị đâu."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em xin lỗi chị nha, do bên em lưu thông tin theo số điện thoại nên em nhầm chút ạ. Chị Dung ơi, dòng giày sneaker Urban Classic hiện tại bên em có giá là 890.000đ ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chị đang tính lấy đôi giày sneaker Urban Classic đó, tài chính của chị trong khoảng một triệu rưỡi đổ lại thôi."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ với mức tài chính một triệu rưỡi đổ lại của chị thì hoàn toàn thoải mái để sở hữu đôi giày sneaker Urban Classic này luôn ạ, vì giá sản phẩm bên em chỉ có 890.000đ thôi ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Em kiểm tra giúp chị xem đôi giày vải lưới đế EVA này có size vừa chân chị không nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ chị Dung ơi, để em kiểm tra kho xem còn size vừa chân mình không nhé, chị đợi em một lát ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Nếu còn đúng mẫu đấy thì em chốt đơn giúp chị luôn nha."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, em đã lưu đơn giày sneaker Urban Classic giá 890.000đ cho chị Dung rồi ạ, em cảm ơn chị đã ủng hộ bên em nha.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    }
+  ],
+  "source_scenario_id": "SC-001",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:14:47.522529+00:00",
+    "scenario_sha256": "e9f58fb64a92401faf1c9a499bcfd23f72a4871aab785d930ab8f30fa5e87f76",
+    "brief_sha256": "a068808365ff61b2279c75220d6a47638ddf35da71cf942041dd3990aedfbf34",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "d42c4553bd1a24a138f5d727dff18ad08e8df44d3a791ea9daca328d915bd12e"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "transcript_id": "SC-011_call_2",
+  "customer_id": "C036",
+  "session_id": "SC-011_call_2",
+  "call_id": "SC-011_call_2",
+  "channel": "hotline",
+  "call_date": "2026-10-17",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-JK-WND",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 690000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 690000,
+    "list_price_vnd": 690000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, chị Phương đây, hôm trước chị có xem qua chiếc áo khoác gió Windbreak bên mình rồi."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Phương ạ, em rất vui được hỗ trợ chị về chiếc áo khoác gió Windbreak bên em ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị muốn hỏi thêm một chút là chiếc áo này có khả năng chống tia UV với đi được dưới trời mưa dầm lâu không em?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ để em kiểm tra lại thông tin chi tiết về khả năng chống tia UV và chống nước mưa dầm của sản phẩm này rồi sẽ thông tin lại cho chị sau nhé ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Ừ thế áo này có cần giặt tay không hay mình bỏ thẳng vào máy giặt quay thoải mái hả em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ về cách giặt sản phẩm, để em kiểm tra lại thông tin chính xác từ bộ phận kỹ thuật rồi báo lại cho chị ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thế thì thôi vậy em nhé, để chị cân nhắc thêm vài chỗ khác đã, cảm ơn em nhiều."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em cảm ơn chị Phương đã quan tâm đến sản phẩm bên em. Khi nào cần thêm thông tin, chị cứ nhắn em nhé ạ, em chúc chị một ngày tốt lành!"
+    }
+  ],
+  "source_scenario_id": "SC-011",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:19:22.625120+00:00",
+    "scenario_sha256": "75b2436096529004cd52589590bcc2ac44e8fb28ddf8a627c9cfd683c1257003",
+    "brief_sha256": "57286c9c88615eb1f05e2427b2d903dd651e335eef7b8e3d6f4742c4c81f071b",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "c48964e2bc2de45229b65585ba8a94a9d906aed41b3255d57cfee87894e54533"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

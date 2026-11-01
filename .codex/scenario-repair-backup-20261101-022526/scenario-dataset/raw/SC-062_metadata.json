@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-062",
+  "notes": "Tư vấn giá bán và các chương trình ưu đãi, quà tặng kèm theo cho sản phẩm giày chạy bộ. Giải đáp chi tiết chính sách bảo hành, đổi trả và tiến hành tạo đơn hàng theo yêu cầu của khách.",
+  "customer_goal": "Khách hàng muốn tìm hiểu giá bán, đàm phán ưu đãi và chốt đơn mua giày chạy bộ.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 69,
+    "dry_run": false,
+    "input_digest": "ac9d210289e8def3d3db92eb07e65d4d80b3518914dfe93b0fd3920214e0bf0d",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

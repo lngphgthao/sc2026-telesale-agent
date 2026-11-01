@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-030",
+  "call_index": 1,
+  "customer_turns": [
+    "Chào em, anh đang định đặt đôi giày chạy bộ RunLite 2 Pro size 43 mà thấy bên shop khác bán rẻ hơn chút.",
+    "Bên mình có giảm giá thêm hoặc hỗ trợ gì không để anh chốt bên này luôn?",
+    "Với lại anh đang muốn dùng cái mã ưu đãi của shop nhưng chưa rõ đơn của mình đã đủ điều kiện về giá trị hay số lượng chưa.",
+    "Em kiểm tra giúp anh xem đơn size 43 này có áp mã được không nhé.",
+    "Để anh hỏi lại người nhà xem có cần lấy thêm gì nữa không rồi anh nhắn lại em sau nhé."
+  ],
+  "customer_turns_asr": [
+    "Chào em, anh đang định đặt đôi giày chạy bộ RunLite 2 Pro size 43 mà thấy bên shop khác bán rẻ hơn chút r.",
+    "Bên mình có giảm giá thêm hoặc hỗ trợ gì ko để anh chốt bên này luôn?",
+    "Với lại anh đang muốn dùng cái mã ưu đãi của shop nhưng chưa rõ đơn của mk đã đủ điều kiện về giá trị hay số lượng chưa.",
+    "Em ktra giúp anh xem đơn size 43 này có áp mã đc ko nhé.",
+    "Để anh hỏi lại người nhà xem có cần lấy thêm gì nữa ko rồi anh nhắn lại em sau nhé."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "438097da776f5bd612686e21875742c57e75650e5b7d86aca0d27f9296205a7b",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "0921c6d7d832296738bba7137fe856a2334fe25a87f8fa3d53d9e40c9fd70b3a",
+    "asr_input_digest": "fa0e265f31657f969ff3a539a333516d2b9d2cf56063c9c40655b20e78a4bbe0",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "d4abb23d74f8385c86ed4879bd29516f4cbd0e7f5025be57d2f1cda3e76b1eb2"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-066",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo em ơi, anh Bảo đây, lúc nãy anh có nhắn bên Fanpage hỏi về đôi giày sneaker Urban Classic mà chưa kịp hỏi kỹ.",
+    "Út à, ủa bên em nhắn Facebook báo thế nào nhỉ, anh đang muốn xem lại phần chất liệu vải lưới với đế EVA của đôi này dùng có bền không em.",
+    "Ừ, với lại anh muốn chốt luôn một đôi size vừa chân, em kiểm tra giúp anh xem có màu nào dễ phối đồ không nhé.",
+    "Được rồi, vậy em lên đơn giúp anh nhé, để anh nhắn địa chỉ nhận hàng qua đây luôn."
+  ],
+  "customer_turns_asr": [
+    "alo em ơi anh bảo đây lúc nãy anh có nhắn bên fan page hỏi về đôi giày sneaker ừ ban classic mà chưa kịp hỏi kỹ",
+    "út à ủa bên em nhắn facebook báo thế nào nhỉ anh đang muốn xem lại phần chất liệu vải lưới với đế e v a của đôi này dùng có bền không em",
+    "ừ với lại anh muốn chốt luôn một đôi sai vừa chân em kiểm tra giúp anh xem có màu nào dễ phối đồ không nhé",
+    "được rồi vậy em lên đơn giúp anh nhé để anh nhắn địa chỉ nhận hàng qua đây luôn"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "be606cb1d6b5afd38d331a3d9564846493b8fa29839b14e71c99dc9da60cca14",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "b63325b34d0b8ec090466e32753ca685fdd9ecd74470a24f62923cf4e639eacd",
+    "asr_input_digest": "8718e64445fe7a1472a7c2bcee0d0d75559f600be2bbdead3a1ef58ad62394a5",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "849e957691e0f3986c01a5b0218e8d37c6c0749e65e617c041745eb118bf2cbd"
+  }
+}

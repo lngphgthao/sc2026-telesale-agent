@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-084",
+  "call_index": 1,
+  "customer_turns": [
+    "Chào em, anh đang tính sắm sửa ít đồ cho nhà mới nên xem lướt qua mấy món bên mình đây.",
+    "Anh đang ngắm nghía chiếc Áo khoác gió Windbreak với lại mấy thứ linh tinh nữa, không biết tổng thiệt hại nếu gom lại là khoảng bao nhiêu nhỉ?",
+    "Nhiều món quá nên anh cũng hơi phân vân khoản ngân sách, sợ cứ chọn xong xuôi rồi lại vượt quá mức dự tính ban đầu thì mệt.",
+    "Mà em tính toán tổng số tiền hết các món anh đang định lấy xem nào, chứ cứ thêm bớt thế này anh chẳng biết thế là bao nhiêu tất cả.",
+    "Nếu tổng tiền vừa vặn với khoản anh dự trù thì em cứ lên đơn giúp anh nhé."
+  ],
+  "customer_turns_asr": [
+    "Chào em, anh đang tính sắm sửa ít đồ cho nhà mới nên xem lướt qua mấy món bên m đây.",
+    "Anh đang ngắm nghía chiếc Áo khoác gió Windbreak với lại mấy thứ linh tinh nữa, k biết tổng thiệt hại nếu gom lại là k khoảng bn nhỉ?",
+    "Nhiều món quá nên anh cũng hơi phân vân khoản ngân sách, sợ cứ chọn xong xuôi r lại vượt quá mức dự tính ban đầu thì mệt.",
+    "Mà em tính toán tổng số tiền hết các món anh đang định lấy xem nào, chứ cứ thêm bớt thế này anh chẳng biết thế là bao nhiêu tất cả.",
+    "Nếu tổng tiền vừa vặn với khoản anh dự trù thì em cứ lên đơn giúp anh nhé."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "99bba400053c4c11ed4ee1656266460be2ffee6f22ff2bf2102da50750163359",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "efba7aea4e79106bda2f2f95d52bea266cf87bb27dba9672af04eeff83293119",
+    "asr_input_digest": "2e543c08ac1146480ff508368bf46b6e252dbfd1830a34fb0d7d242ffb64d192",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "92a9c8ab069521f72034d911f6c772dde0ee60e74c3010756bd52e046318414f"
+  }
+}

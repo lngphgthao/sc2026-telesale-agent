@@ -1,0 +1,52 @@
+{
+  "scenario_id": "SC-065",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0979298416",
+  "customer_name": "Hương",
+  "honorific": "chị",
+  "notes": "Mở đầu: hỏi giá/ưu đãi hiện hành, sau đó hỏi điều kiện áp dụng; không tự bịa giá hoặc khuyến mãi",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "channel_identity": "0979298416",
+      "customer_goal": "Không tự bịa giá hoặc khuyến mãi.",
+      "customer_turns": [
+        "Alo em ơi, chị thấy bên mình có mẫu giày chạy bộ RunLite 2 Pro ấy, không biết hiện tại giá bán bao nhiêu và có chương trình ưu đãi gì không em?",
+        "Dạ, thế các điều kiện để được áp dụng mức ưu đãi đó là gì vậy em?",
+        "Chị thấy bên cửa hàng khác người ta đang bán mẫu giày này mềm hơn bên em kha khá đấy, em xem có giảm thêm cho chị chút nữa được không?",
+        "Nếu không giảm được giá thì bên em có kèm thêm quà tặng hay chính sách bảo hành, đổi trả gì thêm không?",
+        "Thôi được rồi, nếu có đi kèm bảo hành với đổi trả như vậy thì chị chốt đơn luôn nhé, em lên đơn giúp chị."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1521000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-010",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, chị Hoa đây em ơi, hôm trước chị xem đôi giày sneaker Urban Classic bên mình rồi.",
+    "Chị đang thắc mắc không biết đôi này có chống nước đi mưa được không nhỉ, vì chị tìm trên thông tin không thấy đề cập.",
+    "Em lấy thông tin đó ở đâu?",
+    "Thôi để chị cân nhắc thêm đã nhé, có gì chị gọi lại sau."
+  ],
+  "customer_turns_asr": [
+    "alo chị hoa đây em ơi hôm trước chị xem đôi giày sneaker urban classic bên mình rồi",
+    "chị đang thắc mắc không biết đôi này có chống nước đi mưa được không nhỉ vì chị tìm trên thông tin không thấy đề cặp",
+    "em lấy thông tin đó ở đầu",
+    "thôi để chị cân nhắc thêm đã nhé có gì chị gọi lại sau"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "17be89d37c50cbe87a772a2ba96b721b6e4292d51d3a70e8ab57759e4e5644ec",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "fc29c1df78b38fb8a1642ddfe9b416b658b517fbfab900625373e5d323e4052a",
+    "asr_input_digest": "f13449e509f6e8e7e9879769237759c3068ac36aa7e214ce61de4551aad14d2c",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "36ab8028379d19b66b82da043488a9e9421d59c39d98c3f09fe75e1cabaaa056"
+  }
+}

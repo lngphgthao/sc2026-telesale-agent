@@ -1,0 +1,126 @@
+{
+  "transcript_id": "SC-033_call_3",
+  "customer_id": "C001",
+  "session_id": "SC-033_call_3",
+  "call_id": "SC-033_call_3",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-19",
+  "persona": "khach_da_kenh_mau_thuan",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-TRK",
+    "prior_channel_quotes_differ": true,
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1990000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1990000,
+    "list_price_vnd": 1990000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_mau_thuan",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chị vừa liên hệ bên hotline rồi qua Zalo, sao bên mình mỗi kênh báo một giá cho đôi giày trekking HikePro vậy em?",
+      "text_asr": "Chị vừa liên hệ bên hotline rồi qua Zalo, sao bên mình mỗi kênh báo một giá cho đôi giày trekking HikePro vậy em?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em rất xin lỗi vì sự bất tiện này đã làm chị phiền lòng ạ. Để em kiểm tra lại thông tin giá của đôi giày trekking HikePro trên hệ thống cho mình ngay ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Bên hotline báo một mức, sang Zalo thì lại lệch, giờ qua Fanpage lại ra giá khác nữa. Em giải thích giúp chị vì sao lại có sự khác biệt này đi.",
+      "text_asr": "Bên hotline báo một mức, sang Zalo thì lại lệch, giờ qua Fanpage lại ra giá khác nữa. Em giải thích giúp chị vì sao lại có sự khác biệt này đi."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, em xin ghi nhận phản hồi của chị về sự chênh lệch giá giữa các kênh. Giá niêm yết chính thức của đôi giày trekking HikePro trên hệ thống hiện tại là 1.990.000đ ạ.",
+      "entities": {
+        "price_vnd": 1990000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chị không tự đưa ra giá hay ép gì cả, nhưng cùng một sản phẩm mà ba kênh ba giá thế này làm chị mất thời gian quá.",
+      "text_asr": "Chị ko tự đưa ra giá hay ép gì cả, nhưng cùng một sản phẩm mà ba kênh ba giá thế này làm chị mất thời gian quá."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, em hiểu cảm giác khó chịu của chị khi gặp tình huống này. Em rất xin lỗi vì sự nhầm lẫn và thiếu đồng bộ giữa các kênh chăm sóc khách hàng bên em ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị muốn lấy mức giá thấp nhất mà các em đã từng báo, hoặc em phải giải thích cực kỳ rõ ràng kèm lời xin lỗi thì chị mới tính tiếp.",
+      "text_asr": "Chị muốn lấy mức giá thấp nhất mà các em đã từng báo, hoặc em phải giải thích cực kỳ rõ ràng kèm lời xin lỗi thì chị mới tính tiếp."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, em xin lỗi chị rất nhiều ạ. Về mức giá, hiện tại sản phẩm giày trekking HikePro có giá niêm yết chính thức là 1.990.000đ, em rất tiếc không thể áp dụng mức giá thấp hơn nếu chưa có chương trình ưu đãi tương ứng được xác nhận từ hệ thống ạ.",
+      "entities": {
+        "price_vnd": 1990000
+      }
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Nếu bên em không giải thích thỏa đáng được thì cho chị gặp quản lý hoặc bộ phận phụ trách đi em.",
+      "text_asr": "Nếu bên em ko giải thích thỏa đáng đc thì cho chị gặp quản lý hoặc bộ phận phụ trách đi em."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ, em rất xin lỗi vì sự cố này đã làm mất thời gian của chị. Em xin phép ghi nhận khiếu nại của chị và chuyển thông tin này lên bộ phận quản lý để hỗ trợ giải quyết thỏa đáng cho mình ngay ạ."
+    }
+  ],
+  "source_scenario_id": "SC-033",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:20:46.707665+00:00",
+    "scenario_sha256": "e6450a1203811b7942cea61d2101366ca90e0a462bd882197bd97ccd2f0ec4f7",
+    "brief_sha256": "e2897b0e0c930da5050363e5fc2da8f7652c318022669ea4f778e994be6d48f8",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "149ca1dcae34a408dfbbbe67d27093314fa053d9507ef714abcb4d3fa5425d6b"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

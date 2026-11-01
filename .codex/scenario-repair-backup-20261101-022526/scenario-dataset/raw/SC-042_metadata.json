@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-042",
+  "notes": "Khách hàng quay lại và có lịch sử trước đó, agent cần chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có. Đồng thời, agent phải giải thích rõ các bước xác nhận để đảm bảo thông tin cá nhân đã được xóa sạch hoàn toàn khỏi hệ thống theo yêu cầu của khách. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Khách hàng muốn biết cụ thể các bước xác nhận để chắc chắn hệ thống đã xóa sạch toàn bộ thông tin cá nhân của mình.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 49,
+    "dry_run": false,
+    "input_digest": "94377b02ead95cc676927c3f33be685fc314da87d02c769de5ea3475ccaf8f74",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

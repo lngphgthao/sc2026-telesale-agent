@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-038",
+  "call_index": 1,
+  "customer_turns": [
+    "Chào em, anh Toàn đây, hôm nay anh xem lại mẫu giày chạy bộ RunLite 1 bên mình.",
+    "Giá này so với mấy chỗ khác anh tham khảo thì đang cao hơn một chút, shop có bớt thêm được chút nào không em?",
+    "Bên cửa hàng đối thủ bán thấp hơn mà, em xem chiết khấu thêm được bao nhiêu thì báo anh giá tốt nhất nhé.",
+    "Mà giá nhập vào hoặc mức thấp nhất bên mình bán cho món này là bao nhiêu vậy em?",
+    "Để anh cân nhắc lại ngân sách và bàn thêm với người nhà rồi có gì anh nhắn lại sau nhé."
+  ],
+  "customer_turns_asr": [
+    "Chào e, a Toàn đay, hnay a xem lại mẫu giày chạy bộ RunLite 1 bển mik.",
+    "Giá này so với mấy chỗ khác a tham khảo thì đg cao hơn xíu, shop có bớt thim đc c nào hk e?",
+    "Bên cửa hàng đthủ bán thấp hơn mà, e xem chiếc khấu thm đc bnhiu thì báo a giá tốt nhất nhó.",
+    "Mà giá nhập vào hoặc mức thấp nhất bển mik bán cho món này là bnhiu zậy e?",
+    "Để a cân nhắc lại ngân sách và bàn thm với người nhà rùi có gì a nhắn lại sau nha."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "8e56a6d386b3fcd80cacaf14f53f626107948d624f7aff0afba2595340155fa6",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "44a4dd4cb84b37471144d4e136a1000155fd23ff9a37dcd2770fb142f86e96bb",
+    "asr_input_digest": "c07b1efbd1f4f3e129c31806f3e89bf58563f7e8189eee305d7678c293a0aaa7",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "924e51850493c6bdbb9c3591802a65d6413f4cb0c980be7810bcde4356004311"
+  }
+}

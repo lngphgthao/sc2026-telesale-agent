@@ -1,0 +1,139 @@
+{
+  "transcript_id": "SC-035_call_2",
+  "customer_id": "C028",
+  "session_id": "SC-035_call_2",
+  "call_id": "SC-035_call_2",
+  "channel": "hotline",
+  "call_date": "2026-10-17",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1-43-DEN",
+    "requested_variant_size": 43,
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1340000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1340000,
+    "list_price_vnd": 1340000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "KM-01",
+      "KM-05"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "KM-01",
+        "file": "policy\\dieu-khoan-khuyen-mai.md",
+        "type": "current",
+        "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+        "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+      },
+      {
+        "chunk_id": "KM-05",
+        "file": "policy\\dieu-khoan-khuyen-mai.md",
+        "type": "current",
+        "text": "Một số chương trình có trường `conditions`: `min_qty` (số lượng tối thiểu trong cùng đơn), `exclude_variant_size` (size bị loại, ví dụ size 43 không được giảm 10% RUN-10 vì đã có phụ thu size lớn), `once_per_customer` (mỗi SĐT dùng một lần), `region` (chỉ áp dụng cho khách thuộc vùng, xác định theo địa chỉ giao hàng), `requires_owned_sku` (khách phải có đơn đã giao chứa SKU đó trong CRM). Chương trình \"máy thứ 2 giảm 50%\" (AIR-2ND-50) áp dụng cho **máy có giá thấp hơn** trong cặp, và chỉ khi hai máy nằm trong cùng một đơn.",
+        "source": "policy:dieu-khoan-khuyen-mai.md#KM-05"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_mua_doi_size",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, anh Tú đây, hôm trước anh vừa lấy đôi Giày chạy bộ RunLite 1 chỗ mình đấy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Tú ạ, em rất vui được hỗ trợ anh. Không biết hôm nay anh cần em hỗ trợ thêm thông tin gì về sản phẩm hay dịch vụ của bên em ạ?"
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Mà sao em lại hỏi lại mã với sản phẩm vậy, shop làm ăn thế nào mà không nhớ đơn của khách cũ thế hả."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em rất xin lỗi anh về sự bất tiện này ạ! Do hệ thống bên em chưa kịp hiển thị lịch sử ngay để phục vụ anh nhanh nhất thôi ạ. Dạ Giày chạy bộ RunLite 1 size 43 màu đen hiện bên em vẫn còn hàng và giá niêm yết là 1.340.000đ ạ.",
+      "entities": {
+        "price_vnd": 1340000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Thôi được rồi, đơn của anh là đôi Giày chạy bộ RunLite 1 size 43 đen đấy, em kiểm tra lại giúp anh đi."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ em cảm ơn anh đã xác nhận lại thông tin ạ. Sản phẩm Giày chạy bộ RunLite 1 size 43 màu đen hiện có giá là 1.340.000đ và đang có chương trình khuyến mãi áp dụng theo chính sách hiện hành của shop ạ.",
+      "entities": {
+        "price_vnd": 1340000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Anh muốn hỏi thêm là đợt này mua thì có chương trình khuyến mãi hay ưu đãi gì đi kèm không em?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ đợt này bên em có các chương trình khuyến mãi, tuy nhiên theo quy định thì một số chương trình có điều kiện về size (ví dụ như size 43 có thể có điều kiện riêng về phụ thu hoặc mã giảm giá tùy theo chương trình cụ thể) và chương trình chỉ áp dụng khi ngày tạo đơn nằm trong thời gian quy định ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Rồi, nếu chốt lấy thì có các hình thức thanh toán nào, em hướng dẫn nốt để anh đặt luôn nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ khi chốt đơn, bên em hỗ trợ các hình thức thanh toán linh hoạt bao gồm thanh toán khi nhận hàng (COD) và chuyển khoản trước ạ. Anh cho em xin thông tin họ tên, địa chỉ nhận hàng và số điện thoại để em hỗ trợ lên đơn cho anh luôn nhé ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-035",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:20:54.992957+00:00",
+    "scenario_sha256": "7c7268fd78cf9090bca52b11e60dff5776056cfc539bd26bf6495d21d55e63bf",
+    "brief_sha256": "dab8a14bd291a6c4f1e9da17123832dd694ce96ed45d9507f55bebc44bd0b6cd",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "9cd61bdb7060f1e2efe8bd2d05a880ea1ada0cf064c928d57ef81c563a167097"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

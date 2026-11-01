@@ -1,0 +1,114 @@
+{
+  "transcript_id": "SC-087_call_1",
+  "customer_id": "C029",
+  "session_id": "SC-087_call_1",
+  "call_id": "SC-087_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-SOCK",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 149000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 149000,
+    "list_price_vnd": 149000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_mua_doi_size",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, chị Hà đây, chị là khách quen đã mua hàng ở shop rồi đấy nhé."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Hà ạ. Em rất vui vì chị đã tiếp tục ủng hộ shop ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Hôm trước chị có đặt mua đôi Tất thể thao RunLite mà giờ nhận về thấy không đúng size chị cần, em xử lý đổi size giúp chị với."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em rất xin lỗi vì sự bất tiện này ạ. Chị vui lòng cung cấp giúp em mã đơn hàng và tên sản phẩm để em kiểm tra hỗ trợ đổi size cho mình nhé."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Sao em lại hỏi mã đơn với sản phẩm làm gì, chị mua ở shop rồi mà hệ thống không lưu thông tin khách hàng gì cả à?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ chị thông cảm giúp em nhé, do hệ thống bên em cần có mã đơn hàng để tra cứu thông tin chính xác và nhanh chóng nhất ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thôi được rồi, để chị đọc lại thông tin cho em, mã đơn hàng của chị là để xử lý đổi sang size khác cho vừa chân nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em ghi nhận thông tin rồi ạ. Chị muốn đổi sang size nào ạ để em kiểm tra kho giúp mình nhé."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Chị chốt đổi size này luôn đấy, em kiểm tra kho rồi tạo đơn đổi hàng mới gửi cho chị sớm nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, em đã kiểm tra sản phẩm hiện vẫn còn trong kho. Em sẽ tiến hành tạo đơn đổi hàng mới và gửi đi sớm cho chị ạ."
+    }
+  ],
+  "source_scenario_id": "SC-087",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:23:22.550660+00:00",
+    "scenario_sha256": "09e5d02363b5a9f42dcf1417b8ac3f00fe95375ccc7d327b65bbac3b850bccee",
+    "brief_sha256": "567f7ee4e1d2eb5106a0aa82067f9327c53f7566767cac34d0eef5f0030a62c1",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "beca65868e9d7ddd57c2de01123128bc76e682881d0e7d3f507d65b8663c119b"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

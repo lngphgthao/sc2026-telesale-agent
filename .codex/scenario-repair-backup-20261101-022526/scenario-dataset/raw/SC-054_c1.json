@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-054",
+  "call_index": 1,
+  "customer_turns": [
+    "Chào shop, anh là Trung hôm trước có hỏi về mẫu Giày chạy bộ RunLite 1 bên mình nè.",
+    "Hôm nay anh nhắn lại để tìm hiểu thêm về các ưu đãi hoặc chính sách đổi trả của dòng này ấy mà.",
+    "Ừa, vì anh vẫn đang cân nhắc kỹ mấy màu với size nên muốn hỏi cho rõ.",
+    "Để anh xem lại rồi có gì báo shop sau nha."
+  ],
+  "customer_turns_asr": [
+    "Chào shop, anh là Trung hôm trước có hỏi về mẫu Giày chạy bộ RunLite 1 bên mình nè.",
+    "Hôm nay anh nhắn lại để tìm hiểu thêm về các ưu đãi hoặc chính sách đổi trả của dòng này ấy mà.",
+    "Ừa, vì anh vẫn đang cân nhắc kỹ mấy màu với size nên muốn hỏi cho rõ.",
+    "Để anh xem lại ròi có gì báo shop sau nha."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "498ef81f944eed1973383e95cd5467cb3db082dd8a7468e175a1959fa002859d",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "fc0ec43971bd8651982c5ec1c78bc0b52531e3b6ce1fbd57cbeea0f9a515767e",
+    "asr_input_digest": "2a691388e32f650415bb28446d3012159612aa3f70d565e90ef5484f279c0b2b",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "14fc8880ca61e9ab396e3dbfd41307dfe31f28de3d4cfdcd8df2d22148b2c7bd"
+  }
+}

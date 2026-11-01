@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-092",
+  "notes": "Cung cấp chính xác thông tin về thành phần vải chống nước của áo khoác gió Windbreak và làm rõ điểm đặc biệt so với các loại áo gió thông thường; chốt đơn một chiếc áo màu tối theo yêu cầu của khách.",
+  "customer_goal": "Tìm hiểu thành phần vải chống nước và điểm đặc biệt của áo khoác gió Windbreak để quyết định mua hàng.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 99,
+    "dry_run": false,
+    "input_digest": "99279ab925aaaaf721ee93f32b240ac3a5b398360d95fd7bf3a733afdb1a4a42",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

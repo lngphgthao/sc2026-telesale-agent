@@ -1,0 +1,97 @@
+{
+  "scenario_id": "SC-023",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": "asr_loi_va_teencode",
+  "customer_phone": "0990853801",
+  "customer_name": "Nhung",
+  "honorific": "chị",
+  "notes": "Mở đầu: nhắn teencode tự nhiên, giữ nguyên mã và dữ kiện; tiếp tục cùng yêu cầu. Khách nhắn bằng teencode và có thể có biến dạng nhận dạng. Agent cần chuẩn hóa nội dung nhưng giữ đúng tên sản phẩm, số liệu và ý định. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "channel_identity": "0990853801",
+      "customer_goal": "Tiếp tục cùng yêu cầu.",
+      "customer_turns": [
+        "Alo, chị Nhung đây em ơi, hồi nãy trên Facebook chị có nhắn tin hỏi về Tất thể thao RunLite (3 đôi) rồi đấy.",
+        "Ừ, bên em có thấy tin nhắn của chị chưa nhỉ? Chị đang muốn tìm mẫu này với tầm giá khoảng 5 triệu đổ lại thôi.",
+        "À, ý chị là chiếc Tất thể thao RunLite (3 đôi) này ấy mà, không biết dùng có bền không và có hợp để tặng không em?",
+        "Thôi để chị hỏi lại người nhà xem thế nào đã nhé, có gì chị sẽ liên hệ lại sau với em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-SOCK",
+        "budget_vnd": 5000000,
+        "blocker": "can hoi nguoi nha",
+        "price_quoted_vnd": 149000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "list_price_vnd": 149000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.nhung.733",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "chào e, c Nhung đâây, hqua c nt hỏi về món Tất thể thao RunLite (3 đôi) tầm 5 củ đó k nhớ ko z",
+        "hqua c bàn vs nhà r, bh c qđ lấy sp đó nha shop",
+        "e check lại giùm c đợt này có quà j kèm ko hay giá vẫn vầy ak",
+        "nếu ko đổi j thì chốt đơn lun cho c gói đó nhé",
+        "ship wa địa chỉ cũ giúp c nha, có j ib lại c"
+      ],
+      "customer_turns": [
+        "chào e, c Nhung đây, hqua c nt hỏi về món Tất thể thao RunLite (3 đôi) tầm 5 củ đó k nhớ ko",
+        "hqua c bàn với nhà r, bh c qđ lấy sp đó nha",
+        "e check lại giùm c đợt này có quà j kèm ko hay giá vẫn vầy",
+        "nếu ko đổi j thì chốt đơn luôn cho c gói đó nhé",
+        "ship qua địa chỉ cũ giúp c nha, có j nhắn lại c"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "budget_vnd": 5000000,
+        "blocker": "can hoi nguoi nha",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

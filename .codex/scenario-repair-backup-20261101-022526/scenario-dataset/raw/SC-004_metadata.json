@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-004",
+  "notes": "Khách hàng quay lại sau tám tháng, agent cần chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có. Agent phải kiểm tra thông tin cũ, xác nhận dữ kiện đã lỗi thời, tra cứu tình trạng hiện tại của Áo khoác gió Windbreak, tư vấn lựa chọn thay thế phù hợp và lên đơn gửi về địa chỉ cũ theo yêu cầu. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Khách hàng muốn tìm mua lại hoặc thay thế Áo khoác gió Windbreak và chốt đơn gửi về địa chỉ cũ.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 11,
+    "dry_run": false,
+    "input_digest": "0f75f5cf68d136f173bec16616e617836b8cda82cde01be325b73052908e1252",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

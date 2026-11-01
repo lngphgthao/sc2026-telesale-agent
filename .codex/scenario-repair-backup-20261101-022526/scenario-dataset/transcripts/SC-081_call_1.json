@@ -1,0 +1,136 @@
+{
+  "transcript_id": "SC-081_call_1",
+  "customer_id": "C001",
+  "session_id": "SC-081_call_1",
+  "call_id": "SC-081_call_1",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-15",
+  "persona": "khach_da_kenh_mau_thuan",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN2",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1521000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1521000,
+    "list_price_vnd": 1690000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "SP-SN-02"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "SP-SN-02",
+        "file": "policy\\spec-thoi-trang-me-be.md",
+        "type": "other",
+        "text": "RunLite 1: upper vải lưới, đế EVA, nặng 240 g/chiếc (size 41). RunLite 2 Pro: upper knit, đế EVA + tấm carbon nửa bàn, nặng 215 g, có phản quang. Urban Classic: da tổng hợp, đế cao su. HikePro: vải chống thấm, đế Vibram-style, cổ cao. Không giặt máy; phơi tránh nắng trực tiếp.",
+        "source": "policy:spec-thoi-trang-me-be.md#SP-SN-02"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_mau_thuan",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, sao chị hỏi mẫu Giày chạy bộ RunLite 2 Pro mà mỗi kênh lại báo một giá khác nhau thế này, em giải thích giúp chị cho nhất quán xem thế nào."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em rất xin lỗi chị vì sự bất tiện này ạ. Để em kiểm tra lại thông tin giá trên hệ thống cho mẫu Giày chạy bộ RunLite 2 Pro này ngay ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị đang cần nhắc mua đôi này với ngân sách khoảng 5 triệu, nhưng nghe báo giá lệch thế này chị không biết đâu mà lần."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, với ngân sách khoảng 5 triệu của chị thì hoàn toàn thoải mái ạ, vì mẫu Giày chạy bộ RunLite 2 Pro này hiện có giá niêm yết là 1.690.000đ và giá ưu đãi là 1.521.000đ ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chị đòi mức giá thấp nhất mà bên em từng báo cho đôi vải lưới đế EVA này đấy nhé, chứ không có chuyện mỗi nơi một phách đâu."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, em xin đính chính lại thông tin kỹ thuật ạ, mẫu RunLite 2 Pro có chất liệu upper knit, đế EVA kết hợp tấm carbon nửa bàn chứ không phải vải lưới đế EVA ạ. Về mức giá, hiện bên em đang áp dụng chương trình khuyến mãi với giá ưu đãi tốt nhất là 1.521.000đ ạ.",
+      "entities": {
+        "price_vnd": 1521000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Em phải giải thích rõ lý do chênh lệch, có khuyến mãi theo thời điểm gì không và xin lỗi khách hàng thì chị mới chấp nhận giá hiện hành được."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, em chân thành xin lỗi chị vì sự chênh lệch giá giữa các kênh khiến chị phiền lòng ạ. Giá bán có thể thay đổi tùy theo từng chương trình khuyến mãi theo từng thời điểm ở mỗi kênh, và mức giá ưu đãi hiện tại của sản phẩm là 1.521.000đ ạ.",
+      "entities": {
+        "price_vnd": 1521000
+      }
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thôi được rồi, nếu em đã giải thích và chốt lại đúng mức giá thống nhất thì chị lấy một đôi Giày chạy bộ RunLite 2 Pro nhé, để chị gửi thông tin nhận hàng."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ, em rất cảm ơn chị đã thông cảm và ủng hộ ạ. Em xin ghi nhận thông tin và lên đơn một đôi Giày chạy bộ RunLite 2 Pro với giá 1.521.000đ cho chị, chị vui lòng gửi giúp em thông tin nhận hàng gồm họ tên, địa chỉ và số điện thoại nhé ạ!",
+      "entities": {
+        "price_vnd": 1521000
+      }
+    }
+  ],
+  "source_scenario_id": "SC-081",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:23:11.184609+00:00",
+    "scenario_sha256": "1240d52e6128915dbe90c606f97602a2d106160a4cefe97b58d17fb46fa517fd",
+    "brief_sha256": "b67964a5250a9eedb69146e36a96b055692a74bc397b511e79a9c7a4402fad00",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "83ae6d49220f6957f10515a9e647207ff48f7be824eaeb15cdb7a34b9ac77c73"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

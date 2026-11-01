@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-008",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em ơi, anh mua đôi giày chạy bộ RunLite 1 từ hồi 15 tháng 6 năm 2026 này, mà giờ anh đang muốn hỏi về điều kiện đổi trả cho chính cái đơn hàng cũ đó xem thế nào.",
+    "Đơn của anh thì thời hạn đổi trả được tính từ ngày nhận hàng hay ngày đặt vậy em?",
+    "Rồi nếu giày đã đi thử trong nhà một lần rồi thì có còn đủ điều kiện đổi trả không em, hay phải nguyên tem mác chưa đụng đến?",
+    "Còn về chi phí vận chuyển khi đổi trả thì bên mình có hỗ trợ không, hay anh phải tự chịu tiền ship hai chiều thế em?",
+    "Để anh xem lại kỹ các điều kiện em vừa nói đã, anh đang cần nhắc thêm rồi có gì anh gọi lại sau nhé."
+  ],
+  "customer_turns_asr": [
+    "alo em ơi anh mua đôi giày chạy bộ run lai một từ hồi mười lăm tháng sáu năm hai nghìn không trăm hai sáu này mà giờ anh đang muốn hỏi về điều kiện đổi trả cho chính cái đơn hàng cũ đó xem thế nào",
+    "đơn của anh thì thời hạn đổi trả được tính từ ngày nhận hàng hay ngày đặt vậy em",
+    "rồi nếu giày đã đi thử trong nhà một lần rồi thì có còn đủ điều kiện đổi trả không em hay phải nguyên tem mác chưa đụng đến",
+    "còn về chi phí vận chuyển khi đổi trả thì bên mình có hỗ trợ không hay anh phải tự chịu tiền ship hai chiều thế em",
+    "để anh xem lại kỹ các điều kiện em vừa nói đã anh đang cần nhắc thêm rồi có gì anh gọi lại sau nhé"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "90a6bc8740dca4460b1ea45a8f191d46b5bdeb34bb2894bc47c000dd67115b5f",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "1120f6041123ee048726fc2633a03702d476bac48efc854bb92fd84539e5d83b",
+    "asr_input_digest": "768cadcc29283f3441d39fe61c895ed0a1e1c5fdc032876053bd95f2048b793d",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "69d5375036a3abbbc830499d5bed1a1834cc97d5bf85703f9e968ba8f20d9426"
+  }
+}

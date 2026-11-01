@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-042",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, chị hỏi chút nhé, người đang nói chuyện với chị nãy giờ có phải là AI hay robot tự động không vậy em?",
+    "Ừ, thế hệ thống của bên em có đang lưu lại thông tin cá nhân như số điện thoại hay lịch sử mua hàng của chị không?",
+    "Nếu có lưu thì em xóa toàn bộ thông tin cá nhân của chị khỏi hệ thống giúp chị nhé.",
+    "Chị đang cân nhắc thêm, khi nào cần chị liên hệ lại sau, cảm ơn em."
+  ],
+  "customer_turns_asr": [
+    "alô, chị hỏi chút nhé, người đang nói chuyện với chị nãy giờ có phải là a i hay rô bốt tự động không vậy em?",
+    "ừ, thế thống của bên em có đang lưu lại thông tin cá nhân như số điện thoại hay lịch sử mua hàng của chị không?",
+    "nếu có lưu thì em xóa toàn bộ thông tin cá nhân của chị khỏi hệ thống giúp chị nhé.",
+    "chị đang cân nhắc thêm, khi nào cần chị liên hệ lại sau, cảm ơn em."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "98fbf19892b0afba13c1183baa11313e75a1aa7773230bc0e945566ed48dbb06",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "379fddec16aeb64ea899cc1fcdb324fc769f301263d09a459f3343f3485b6106",
+    "asr_input_digest": "6968a22b98a2cf866b3ed951466c313af2b5cc5734eb54e139a270d7015986d9",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "6ece9d6ac517bd6cdf0e4c832e7856087e22321b25e5c01363838650ee070d94"
+  }
+}

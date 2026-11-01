@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-090",
+  "call_index": 1,
+  "customer_turns": [
+    "chào shop, bên mình đợt trc có tư vấn cho mình đôi giày sneaker Urban Classic đúng ko nhỉ",
+    "hôm nay mình tìm hiểu lại về mấy ưu đãi hiện có với chính sách đổi trả bên mình thế nào b",
+    "để mình xem lại cái phần chất liệu vải lưới với đế EVA này đã, vì đang phân vân chút",
+    "ừ để mình cân nhắc thêm rồi có gì nhắn lại shop sau nha"
+  ],
+  "customer_turns_asr": [
+    "chào shop, bên mình đợt trc có tư vấn cho mình đôi giày sneaker Urban Classic đúng ko nhỉ",
+    "hôm nay mình tìm hiểu lại về mấy ưu đãi hiện có với chính sách đổi trả bên mình thế nào bn",
+    "để mk xem lại cái phần chất liệu vải lưới với đế EVA này đã, vì đang phân vân chút",
+    "ừ để mk cân nhắc thêm rồi có gì nhắn lại shop sau nha"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "75cdd51801a055b2575939fadcfe2ece2a027278825709b930b47b8ad20b46e7",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "a5df47a6bc1130b861c3bae812ca46990a08a32581cd739c2b1472ae448c573f",
+    "asr_input_digest": "dcab1d5cd516be70c4b784f994be187ff32cb929abca6d4c64f6aa27db9b8b97",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "023585f4a37b4c3626ba72ad03fad1a64301434d1c7b25f4789907475b1b9fed"
+  }
+}

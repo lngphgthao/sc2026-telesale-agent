@@ -1,0 +1,118 @@
+{
+  "scenario_id": "SC-073",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": null,
+  "customer_phone": "0984726714",
+  "customer_name": "Hoa",
+  "honorific": "chị",
+  "notes": "Mở đầu: hỏi sản phẩm theo nhu cầu, chưa quyết mua và cần hỏi người nhà; quay lại sau khi cân nhắc. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "channel_identity": "0984726714",
+      "customer_goal": "Quay lại sau khi cân nhắc.",
+      "customer_turns": [
+        "Alo em ơi, chị muốn hỏi xem bên mình có mẫu giày chạy bộ RunLite 2 Pro không nhỉ?",
+        "Chị đang xem tầm giá quanh 5 triệu cho đôi này, nhưng chị chưa quyết mua ngay đâu.",
+        "Để chị còn phải hỏi lại người nhà xem thế nào đã rồi mới tính tiếp được.",
+        "Chị cứ cân nhắc kỹ đã, có gì chị quay lại sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1521000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "SP-SN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "SP-SN-02",
+            "file": "policy\\spec-thoi-trang-me-be.md",
+            "type": "other",
+            "text": "RunLite 1: upper vải lưới, đế EVA, nặng 240 g/chiếc (size 41). RunLite 2 Pro: upper knit, đế EVA + tấm carbon nửa bàn, nặng 215 g, có phản quang. Urban Classic: da tổng hợp, đế cao su. HikePro: vải chống thấm, đế Vibram-style, cổ cao. Không giặt máy; phơi tránh nắng trực tiếp.",
+            "source": "policy:spec-thoi-trang-me-be.md#SP-SN-02"
+          }
+        ]
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hoa73",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em ơi, hôm trước chị có hỏi về đôi giày chạy bộ RunLite 2 Pro ấy nhó.",
+        "Chị đang xem lại để mua trong tầm ngân sách khoảng 5 triệu mà shop tư vấn hôm trc.",
+        "Để chị hỏi lại người nhà xem có ưng mẫu này ko đã nhé.",
+        "Chị chưa quyết ngay đc đâu, để chị cân nhắc thêm rồi nhắn lại em sau nha."
+      ],
+      "customer_turns": [
+        "Em ơi, hôm trước chị có hỏi về đôi giày chạy bộ RunLite 2 Pro ấy nhỉ.",
+        "Chị đang xem lại để mua trong tầm ngân sách khoảng 5 triệu mà shop tư vấn hôm trước.",
+        "Để chị hỏi lại người nhà xem có ưng mẫu này không đã nhé.",
+        "Chị chưa quyết ngay được đâu, để chị cân nhắc thêm rồi nhắn lại em sau nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1521000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "SP-SN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "SP-SN-02",
+            "file": "policy\\spec-thoi-trang-me-be.md",
+            "type": "other",
+            "text": "RunLite 1: upper vải lưới, đế EVA, nặng 240 g/chiếc (size 41). RunLite 2 Pro: upper knit, đế EVA + tấm carbon nửa bàn, nặng 215 g, có phản quang. Urban Classic: da tổng hợp, đế cao su. HikePro: vải chống thấm, đế Vibram-style, cổ cao. Không giặt máy; phơi tránh nắng trực tiếp.",
+            "source": "policy:spec-thoi-trang-me-be.md#SP-SN-02"
+          }
+        ]
+      }
+    }
+  }
+}

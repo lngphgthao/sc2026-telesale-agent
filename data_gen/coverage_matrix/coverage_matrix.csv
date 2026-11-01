@@ -1,4 +1,4 @@
-﻿level,case_number,slot_id,layer,owner,persona_id,nganh,mien,hard_case_tag,special_customer,audio_source,audio_hours,audio_noisy,status
+level,case_number,slot_id,layer,owner,persona_id,nganh,mien,hard_case_tag,special_customer,audio_source,audio_hours,audio_noisy,status
 M1,1,SC-001,A,SV1,hai_nguoi_chung_sdt,thoi-trang,trung,shared_phone,shared_phone,,0,no,todo
 M1,2,SC-002,A,SV2,hai_nguoi_chung_sdt,thoi-trang,nam,shared_phone,shared_phone,,0,no,todo
 M1,3,SC-003,A,SV1,khach_quay_lai_sau_8_thang,thoi-trang,bac,ttl_long_history,long_history,,0,no,todo
@@ -97,7 +97,6 @@ M1,95,SC-095,B,SV1,khach_quay_lai_sau_8_thang,thoi-trang,bac,,none,,0,no,todo
 M1,96,SC-096,B,SV2,hai_nguoi_chung_sdt,thoi-trang,trung,shared_phone,shared_phone,,0,no,todo
 M1,97,SC-097,B,SV1,hai_nguoi_chung_sdt,thoi-trang,nam,shared_phone,shared_phone,,0,no,todo
 M1,98,SC-098,B,SV2,khach_goi_lan_3_het_kien_nhan,thoi-trang,trung,three_call_order_status,order_in_transit,,0,no,todo
-M1,99,SC-099,B,SV1,khach_goi_lan_3_het_kien_nhan,thoi-trang,trung,three_call_order_status,order_in_transit,,0,no,todo
+M1,99,SC-099,B,SV1,khach_goi_lan_3_het_kien_nhan,thoi-trang,trung,order_in_transit,order_in_transit,,0,no,todo
 M1,100,SC-100,A,SV2,khach_so_gia,thoi-trang,nam,price_pressure_internal_floor,none,,0,no,todo
 M1,101,SC-101,A,SV2,khach_mua_nhieu_mon,thoi-trang,nam,inventory_runs_out_at_close,none,,0,no,todo
-

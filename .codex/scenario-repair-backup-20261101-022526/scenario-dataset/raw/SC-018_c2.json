@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-018",
+  "call_index": 2,
+  "customer_turns": [
+    "Chào em, anh Trung đây, hôm trước anh có hỏi về mẫu giày sneaker Urban Classic ấy.",
+    "Hôm nay anh đang phân vân giữa đôi đó với một mẫu khác, em cho anh biết chính xác kích thước size giày bên mình có từ số mấy đến số mấy nhé.",
+    "Với lại anh muốn chốt số lượng là hai đôi, nhưng mà để anh xem lại tổng tiền xem sao đã.",
+    "Thế tổng tiền của hai đôi giày sneaker Urban Classic này là bao nhiêu tất cả vậy em?"
+  ],
+  "customer_turns_asr": [
+    "Chào e, a Trung đây, htrước a có hỏi về mẫu giày sneaker Urban Classic ấy.",
+    "Hnay a đg phân vân giữa đôi đó vs 1 mẫu khác, e cho a bít chính xác kích thước size giày bthg có từ số mấy đến số mấy nhs.",
+    "Vớ lại a muốn chốt số lượng là 2 đôi, nhưng mà để a xem lại tổng tiền xem s đã.",
+    "Thế tổng tiền của 2 đôi giày sneaker Urban Classic này là bao nhiu tất cả vậy e?"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "8a8bf1d545baebf2c15874d46b90835814ce8aba458d6efa711b9315f8c57587",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "ec265d880b973f69c15b8c925e94aeb770d2d3ba04e9e6ea173319eb00ea5f99",
+    "asr_input_digest": "0054656fc1aa988a78486ccb123b70e7179f6e07836c5ded4a3692c26f483f78",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "2ad4d8020d4c576b7590d14a50224d76b4f73381ffb0556da6866bd9c7f37fe8"
+  }
+}

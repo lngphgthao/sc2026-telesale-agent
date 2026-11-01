@@ -1,0 +1,117 @@
+{
+  "transcript_id": "SC-074_call_1",
+  "customer_id": "C011",
+  "session_id": "SC-074_call_1",
+  "call_id": "SC-074_call_1",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-15",
+  "persona": "khach_so_gia",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-CAS",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 890000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 890000,
+    "list_price_vnd": 890000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "SP-SN-02"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "SP-SN-02",
+        "file": "policy\\spec-thoi-trang-me-be.md",
+        "type": "other",
+        "text": "RunLite 1: upper vải lưới, đế EVA, nặng 240 g/chiếc (size 41). RunLite 2 Pro: upper knit, đế EVA + tấm carbon nửa bàn, nặng 215 g, có phản quang. Urban Classic: da tổng hợp, đế cao su. HikePro: vải chống thấm, đế Vibram-style, cổ cao. Không giặt máy; phơi tránh nắng trực tiếp.",
+        "source": "policy:spec-thoi-trang-me-be.md#SP-SN-02"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_so_gia",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, chị đang tìm mua đôi giày sneaker Urban Classic nhưng đang cân nhắc kỹ về ngân sách.",
+      "text_asr": "Chào em, chị đang tìm mua đôi giày sneaker Urban Classic nhưng đg cân nhắc kỹ về ngân sách."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị ạ! Chị đang quan tâm đến mẫu giày sneaker Urban Classic đúng không ạ? Mẫu này làm bằng da tổng hợp, đế cao su rất bền đẹp và hiện bên em vẫn đang có hàng sẵn phục vụ chị nhé."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị thấy bên khác bán mẫu này hoặc dòng tương tự rẻ hơn chút, không biết bên mình hiện bán giá bao nhiêu và có ưu đãi gì áp dụng được không em?",
+      "text_asr": "Chị thấy bên khác bán mẫu này hoặc dòng tương tự rẻ hơn chút, ko biết bên mình hiện bán giá bnhieu và có ưu đãi gì áp dụng đc ko em?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, mẫu giày Urban Classic bên em hiện có giá niêm yết là 890.000đ và đang có chương trình ưu đãi áp dụng ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Giá này vẫn hơi cao so với chỗ khác chị tham khảo, em xem có giảm thêm chút nào cho chị được không?",
+      "text_asr": "Giá này vẫn hơi cao so với chỗ khác chị tham khảo, em xem có giảm thêm chút nào cho chị đc ko?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, rất tiếc là mức giá 890.000đ là mức giá tốt nhất bên em hiện tại rồi nên em không thể giảm thêm được nữa, mong chị thông cảm giúp em nhé ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị thấy giá vẫn vậy nhưng nếu có thêm bảo hành hoặc quà tặng đi kèm thì để chị chốt luôn đôi này nhé.",
+      "text_asr": "Chị thấy giá vẫn vậy nhưng nếu có thêm bảo hành hoặc quà tặng đi kèm thì để chị chốt lun đôi này nhrs."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, nếu chị chốt đơn đôi Urban Classic này ngay hôm nay, bên em sẽ gửi kèm chính sách bảo hành đầy đủ theo quy định để chị yên tâm sử dụng ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-074",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:12:29.866554+00:00",
+    "scenario_sha256": "c6cec2824b6071b901cb70a73925be26134d2cc8ce8bd3314c89bf152a012a00",
+    "brief_sha256": "75a24403ce82688749c7b01e17153f406eefbae125a60a46f6720049f280f7ae",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "a4bce4af9fc20b5fa1c9065dc8d146b4d353e9f1b7182931ed3ff2168f0d8840"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

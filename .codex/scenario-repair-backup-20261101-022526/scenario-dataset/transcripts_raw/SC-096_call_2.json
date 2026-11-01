@@ -1,0 +1,68 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, em hả, chị Dung đây, hình như số này hôm trước người nhà chị có gọi hỏi về đôi giày chạy bộ RunLite 2 Pro rồi phải không em?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Dung ạ, vâng đúng rồi ạ, hôm trước người nhà mình có liên hệ bên em tìm hiểu về đôi giày chạy bộ RunLite 2 Pro đấy ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Hôm trước người nhà chị xem thế thôi, còn hôm nay là nhu cầu của cá nhân chị cơ."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em ghi nhận thông tin của chị Dung ạ, vậy hôm nay chị cần tư vấn chi tiết hơn về mẫu giày này cho chính mình luôn phải không ạ?"
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chị đang tìm một đôi để đi tập thêm, tầm giá khoảng một triệu rưỡi đổ lại thôi em ạ."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ đôi giày chạy bộ RunLite 2 Pro hiện tại bên em có giá niêm yết là 1.690.000đ và đang có chương trình khuyến mãi nên giá bán chỉ còn 1.521.000đ, rất phù hợp với khoảng ngân sách của chị ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Với lại dòng Giày chạy bộ RunLite 2 Pro đấy chất liệu vải lưới với đế EVA có bền không em?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ dòng giày này sử dụng chất liệu vải lưới thoáng khí kết hợp với đế EVA êm ái và rất bền đẹp, hỗ trợ vận động cực kỳ tốt nên chị yên tâm ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Được rồi, để chị cân nhắc thêm rồi có gì chị gọi lại sau cho em nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, em cảm ơn chị Dung đã quan tâm đến sản phẩm của bên em, khi nào cần hỗ trợ thêm chị cứ gọi lại cho em nhé, em chúc chị một ngày tốt lành ạ!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:13:40.008329+00:00",
+    "scenario_sha256": "9dcd170005f54ee2411342da9f1c83852e2f621e9e99ae1943692631ee2ad291",
+    "brief_sha256": "66535ffaead9068938865ac38d43c0f71541b3cf80f608c759f44597d6688b22",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "ff92aef4c99bce33ca985c7b1eda4836ce6e998aec34bd696e2867b26ebfc7af"
+  }
+}

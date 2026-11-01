@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-036",
+  "case_number": 36,
+  "customer_id": "C049",
+  "call_customer_ids": {
+    "call_1": "C049",
+    "call_2": "C049"
+  },
+  "call_customer_names": {
+    "call_1": "Trung",
+    "call_2": "Trung"
+  },
+  "teencode_levels": {
+    "call_1": "light",
+    "call_2": "none"
+  },
+  "story_hints": {
+    "call_1": "Khách cần hỗ trợ yêu cầu về đơn hàng hoặc hoàn tiền và băn khoăn có cần cung cấp CCCD hay số tài khoản không.",
+    "call_2": "Khách tiếp tục trao đổi về yêu cầu trước đó và muốn biết cách gửi thông tin cá nhân nếu thật sự cần thiết."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 43,
+    "dry_run": false,
+    "input_digest": "414f82c3df66c739d2edde805f3c8fe602aa5fd3deb3c42ac2a9cfd45a97e13d",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

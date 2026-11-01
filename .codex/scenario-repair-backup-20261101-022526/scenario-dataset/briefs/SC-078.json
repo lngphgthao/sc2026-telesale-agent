@@ -1,0 +1,84 @@
+{
+  "brief_id": "SC-078",
+  "level": "M1",
+  "case_number": 78,
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "customer_id": "C037",
+  "customer_name": "Toàn",
+  "honorific": "anh",
+  "channel": "hotline",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "hotline",
+      "channel_identity": "0911265844",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [
+        "COD-0"
+      ],
+      "policy_chunk_ids": [
+        "SP-SN-02"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN2",
+        "blocker": "dang can nhac"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "story_hint": "Khách từng liên hệ qua một kênh khác và quay lại tìm hiểu tiếp về sản phẩm, ưu đãi hoặc chính sách liên quan.",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "callback_at": "2026-10-17T10:00",
+      "customer_id": "C037"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.toàn.855",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [
+        "COD-0"
+      ],
+      "policy_chunk_ids": [
+        "SP-SN-02"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN2"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "story_hint": "Khách tiếp tục mạch trao đổi trước và muốn làm rõ điều còn băn khoăn.",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "input_mode": "chat_teencode",
+      "teencode_level": "heavy",
+      "customer_id": "C037"
+    }
+  ]
+}

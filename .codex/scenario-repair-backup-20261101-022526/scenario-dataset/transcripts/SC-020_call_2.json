@@ -1,0 +1,135 @@
+{
+  "transcript_id": "SC-020_call_2",
+  "customer_id": "C015",
+  "session_id": "SC-020_call_2",
+  "call_id": "SC-020_call_2",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-17",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-JK-WND",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 690000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 690000,
+    "list_price_vnd": 690000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "VC-01",
+      "FAQ-17"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "VC-01",
+        "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+        "type": "current",
+        "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+        "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+      },
+      {
+        "chunk_id": "FAQ-17",
+        "file": "policy\\faq.md",
+        "type": "current",
+        "text": "Khi tool `inventory.check` trả `in_stock: false`: không tạo đơn chờ, không hứa ngày về trừ khi có trong ghi chú nhập hàng (chỉ được nói **ngày dự kiến**, không nói số lượng hay nhà cung cấp); đề xuất sản phẩm tương đương còn hàng hoặc đặt lịch báo lại khi có hàng.",
+        "source": "policy:faq.md#FAQ-17"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Hôm trước chị có nhắn hỏi bên mình về cái áo khoác gió Windbreak ấy.",
+      "text_asr": "Hôm trc c có nhắn hỏi bên mk về cái áo khoác gió Windbreak ấy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị ạ! Chị cần em hỗ trợ thông tin gì về áo khoác gió Windbreak ạ?"
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị muốn tìm hiểu kỹ hơn xem áo này chất gió chống nước hay chống gió là chính, với mặc lúc trời lạnh khoảng bao nhiêu độ thì vừa vậy em?",
+      "text_asr": "C muốn tìm hiểu kĩ hơn xem áo này chất gió chống nc hay chống gió là chính, với mặc lúc trời lạnh khoảng bnhieu độ thì vừa vậy e?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, áo khoác gió Windbreak bên em thiết kế chuyên dụng để vừa chống gió tốt vừa có khả năng chống nước nhẹ ạ. Áo phù hợp mặc khi trời se lạnh hoặc có gió nhẹ ở nhiệt độ khoảng từ 18 đến 23 độ C rất vừa vặn ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Còn giá sau ưu đãi hiện tại của mẫu này là bao nhiêu thế em?",
+      "text_asr": "Còn giá sau ưu đãi hiện tại của mẫu này là bnhieu thế e?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, giá hiện tại của mẫu áo khoác gió Windbreak này là 690.000đ chị nhé.",
+      "entities": {
+        "price_vnd": 690000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Bên mình hiện còn đủ màu với size M không em để chị cân nhắc?",
+      "text_asr": "Bên mk hiện còn đủ màu với size M ko e để c cân nhắc?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, hiện tại sản phẩm này bên em vẫn còn đủ màu và còn size M ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Ừ, để chị xem thêm.",
+      "text_asr": "Ừ, để c xem thim."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, nếu chị cần thêm thông tin gì về sản phẩm, chị cứ nhắn em hỗ trợ thêm nhé. Em cảm ơn chị ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-020",
+  "review_status": "rejected",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:08:39.963452+00:00",
+    "scenario_sha256": "28d6ac1eda8e46fd723f7d0ec2c98d105f8d3a7cac8bb9cb0656386a2f01b961",
+    "brief_sha256": "e09c089b2794c1c0f121ee58c2e7ae8a5c32691b564984c0620f56918641cbc7",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "675e1e2978bf3fd2b4d430fb330cc17b6544e88626d728ca2c7bc94eb555e294"
+  },
+  "validation": {
+    "status": "failed",
+    "errors": [
+      "internal_data_leak"
+    ],
+    "btc_validator": "unavailable_unverified"
+  }
+}

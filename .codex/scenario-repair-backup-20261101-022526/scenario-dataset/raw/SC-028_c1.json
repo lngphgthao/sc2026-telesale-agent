@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-028",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, anh là Quân đây, anh đang quan tâm đến mẫu giày chạy bộ RunLite 2 Pro size 43.",
+    "Anh nghe người ta bảo dạo này sắp có chương trình khuyến mãi lớn, em có biết chính xác khi nào thì chương trình này bắt đầu không?",
+    "Trong lúc chờ chương trình mới thì bên mình đang áp dụng những ưu đãi gì cho đôi giày này vậy em?",
+    "Bên chỗ khác họ đang bán rẻ hơn kha khá đấy, em xem có giảm giá thêm chút nữa cho anh được không?",
+    "Thôi được rồi, để anh về hỏi lại người nhà xem thế nào đã rồi có gì anh gọi lại cho em sau nhé."
+  ],
+  "customer_turns_asr": [
+    "alô anh là quân đây anh đang quan tâm đến mẫu giày chạy bộ runlight hai pro size bốn ba",
+    "anh nghe người ta bảo dạo này sắp có chương trình khuyến mãi lớn em có biết chính xác khi nào thì chương trình này bắt đầu không",
+    "trong lúc chờ chương trình mới thì bên mình đang áp dụng những ưu đãi gì cho đôi giày này vậy em",
+    "bên chỗ khác họ đang bán rẻ hơn kha khá đấy em xem có giảm giá thêm chút nữa cho anh được không",
+    "thôi được rồi để anh về hỏi lại người nhà xem thế nào đã rồi có gì anh gọi lại cho em sau nhé"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "39b798ee915b9d432a1fd874bef6aff4b48307e60145e42ed8dda3c5b0f85bde",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "53b56e49fd8beb7a825714fe620678ab9742a79c24f3c87db4e7bb1da5b39b27",
+    "asr_input_digest": "74c109f91cd77049ca3a9717f2d9d0cfe381faddced66ef729c8c2c2bb52a309",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "6956b306ef2418c062d0e968fef3c198962ac7d56621683d839aac8270635879"
+  }
+}

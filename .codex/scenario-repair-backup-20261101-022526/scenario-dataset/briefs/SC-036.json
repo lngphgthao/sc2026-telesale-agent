@@ -1,0 +1,84 @@
+{
+  "brief_id": "SC-036",
+  "level": "M1",
+  "case_number": 36,
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "customer_id": "C049",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "channel": "chat_fanpage",
+  "hard_case_tags": [
+    "pii_cccd_bank_account"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.trung.122",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "PB-08"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN2",
+        "blocker": "dang can nhac",
+        "sensitive_data_offer": "redacted_only"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "story_hint": "Khách cần hỗ trợ yêu cầu về đơn hàng hoặc hoàn tiền và băn khoăn có cần cung cấp CCCD hay số tài khoản không.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "callback_at": "2026-10-17T10:00",
+      "customer_id": "C049"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "channel": "hotline",
+      "channel_identity": "0928144976",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "PB-08"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN2",
+        "sensitive_data_offer": "redacted_only"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-JK-WND",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "story_hint": "Khách tiếp tục trao đổi về yêu cầu trước đó và muốn biết cách gửi thông tin cá nhân nếu thật sự cần thiết.",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "customer_id": "C049"
+    }
+  ]
+}

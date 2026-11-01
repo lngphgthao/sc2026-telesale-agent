@@ -1,0 +1,111 @@
+{
+  "transcript_id": "SC-013_call_2",
+  "customer_id": "C005",
+  "session_id": "SC-013_call_2",
+  "call_id": "SC-013_call_2",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-17",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chị Hương đây em ơi, bữa trước chị đang xem cái Giày chạy bộ RunLite 1 ấy mà còn dở dang.",
+      "text_asr": "Chị Hương đây em ơi, bữa trước chị đang xem cái Giày chạy bộ RunLite 1 ấy mà còn dở dang ko."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Hương ạ. Em rất vui được hỗ trợ chị tiếp tục tìm hiểu về sản phẩm Giày chạy bộ RunLite 1 ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Em cho chị hỏi chút, cái phần keo dán đế của đôi giày này dùng keo gì vậy em, có bị mùi hay dễ bong không?",
+      "text_asr": "Em cho chị hỏi chút, cái phần keo dán đế của đôi giày này dùng keo gì vậy em, có bị mùi hay dễ bong k?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ về thành phần keo dán đế cụ thể của sản phẩm này thì hiện tại hệ thống của em chưa có thông tin chi tiết. Em xin phép ghi nhận lại câu hỏi và sẽ kiểm tra lại với bộ phận kỹ thuật rồi thông tin lại cho chị sau nhé ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Em lấy thông tin đó ở đâu thế, trên mô tả web có ghi rõ thành phần keo đâu nhỉ?",
+      "text_asr": "Em lấy thông tin đó ở đâu thế, trên mô tả web có ghi rõ thành phần keo đâu nhỉ, sp này sao vậy?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ thông tin này em dựa trên tài liệu kỹ thuật chung của nhà sản xuất cung cấp cho hệ thống ạ. Do chưa có sẵn chi tiết về loại keo trên hệ thống nên em chưa thể giải đáp chính xác ngay cho chị được ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thôi nếu chưa chắc chắn thì thôi em nhé, với mức tầm năm triệu như chị dự tính thì chắc chị xem thêm hãng khác vậy, cảm ơn em.",
+      "text_asr": "Thôi nếu chưa chắc chắn thì thôi em nhé, với mức tầm năm triệu như chị dự tính thì chắc chị xem thêm hãng khác vậy, tks em r."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em rất tiếc vì chưa giải đáp được đúng thắc mắc của chị. Giày chạy bộ RunLite 1 hiện có giá ưu đãi là 1.161.000đ (giá gốc 1.290.000đ). Nếu chị cần tham khảo thêm các mẫu giày khác phù hợp với ngân sách của mình, chị cứ nhắn em hỗ trợ thêm nhé ạ. Em cảm ơn chị đã quan tâm ạ."
+    }
+  ],
+  "source_scenario_id": "SC-013",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:19:30.637044+00:00",
+    "scenario_sha256": "444c2531b6f212d4b92637c3cfcbbec00a56566ea774b0d3738b81c1f5374306",
+    "brief_sha256": "3c2942bc80a1d87d2148988daecb30124a469a3655d9f9fadd7d88acfd5b2859",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "98d98678007222f7d6d76d9ca2089d8e4b50acb1ac2e589504f50e555ac538ea"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

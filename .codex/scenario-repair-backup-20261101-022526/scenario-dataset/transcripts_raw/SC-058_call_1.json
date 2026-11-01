@@ -1,0 +1,64 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, chị đang tìm hiểu mẫu Giày sneaker Urban Classic bên em để mua đi lại hằng ngày."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị ạ! Mẫu Giày sneaker Urban Classic bên em hiện đang có giá bán là 890.000đ và sản phẩm đang có sẵn hàng để phục vụ mình đi lại hằng ngày rất êm chân ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị thấy bên shop khác bán mẫu này hoặc dòng tương tự mềm hơn một chút, bên mình có giảm giá thêm hay hỗ trợ gì không em?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, giá niêm yết của mẫu Urban Classic bên em là 890.000đ ạ. Em rất tiếc hiện tại bên em không áp dụng giảm giá thêm hay hỗ trợ giảm giá ngoài mức giá này, nhưng sản phẩm có chất lượng rất tốt và bền đẹp ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Thế ngoài giá đó ra thì có chương trình ưu đãi gì đi kèm không em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ hiện tại bên em đang có chương trình ưu đãi áp dụng với mã ưu đãi COD-0 ạ. Chị có muốn em hỗ trợ lên đơn luôn cho mình không ạ?"
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị thấy bảo hành với đổi trả vậy cũng được, nếu shop cam kết đúng chất liệu vải lưới đế EVA thì để chị chốt lấy một đôi nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em xin phép đính chính lại thông tin kỹ thuật một chút theo đúng tài liệu sản phẩm ạ: mẫu Urban Classic bên em có chất liệu upper là da tổng hợp và đế cao su ạ (chất liệu vải lưới và đế EVA là của dòng RunLite 1). Chị yên tâm về chất lượng sản phẩm và chính sách đổi trả bên em nhé, em xin phép chốt đơn cho chị ạ!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:11:45.121994+00:00",
+    "scenario_sha256": "b13fff474327c8df69d680e9d8607ba473df3cf64e886bc8a7141624dc97830c",
+    "brief_sha256": "8cfe39df6093370d87282a54d87c023a0a5ed34d0071a6b8edb542c5e1eea2ff",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "717bcf5d8afa841d2158adec45c68a8f85ad4820d586d08e852aa940955336bd"
+  }
+}

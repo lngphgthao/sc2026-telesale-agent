@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-064",
+  "notes": "Tư vấn chi tiết về chất liệu vải lưới và đế EVA của mẫu giày chạy bộ, đồng thời giải đáp rõ chính sách bảo hành, điều kiện và thời hạn đổi size, cùng với chi phí vận chuyển khi đổi trả sản phẩm.",
+  "customer_goal": "Khách hàng muốn tìm hiểu kỹ thông tin về chất liệu và chính sách đổi trả, bảo hành của mẫu giày chạy bộ trước khi cân nhắc mua.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 71,
+    "dry_run": false,
+    "input_digest": "5958184e840c694bec3c1cea218b4ef3735c05e1ac8e65256e8336ce229e77f0",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

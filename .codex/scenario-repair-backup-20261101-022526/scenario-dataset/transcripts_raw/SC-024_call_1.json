@@ -1,0 +1,51 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "chào shop, bên mình đang tìm mẫu Giày chạy bộ RunLite 1 này nè",
+      "text_asr": "chào shop, bên mik đang tìm mẫu Giày chạy bộ RunLite 1 này nè"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh ạ! Sản phẩm Giày chạy bộ RunLite 1 hiện đang có sẵn tại shop mình anh nhé."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "cho anh hỏi sp này có điều kiện khuyến mãi gì ko em",
+      "text_asr": "cho anh hỏi sp này có điều kiện khuyến mãi j ko e"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, sản phẩm này hiện đang có chương trình khuyến mãi với giá ưu đãi là 1.161.000đ (giá gốc 1.290.000đ) và áp dụng mã giảm giá COD-0, RUN-10 ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "để anh hỏi thêm ý kiến người nhà rùi chốt sau nha",
+      "text_asr": "để anh hỏi thim ý kiến ng nhà rùi chốt sau nha"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, anh cứ thong thả tham khảo ý kiến người nhà nhé. Khi nào cần chốt đơn anh cứ nhắn lại để em hỗ trợ mình nha!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:08:54.655428+00:00",
+    "scenario_sha256": "f1d1a3e1504a32e6720591ccabb19c0265bf8f43fa075f0bef768fc70b55e4d7",
+    "brief_sha256": "bc351fdd579d04d0b5e5ccbb875cb2d0032899b932212c4a1bf897bc3918b5b6",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "21e2c806439ccef13abdefd31f2d62b931416d5cc144f13d4f919a98d36502fe"
+  }
+}

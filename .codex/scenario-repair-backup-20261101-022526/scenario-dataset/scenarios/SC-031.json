@@ -1,0 +1,104 @@
+{
+  "scenario_id": "SC-031",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "khuyen_mai_co_dieu_kien",
+  "customer_phone": "0930976582",
+  "customer_name": "Cường",
+  "honorific": "anh",
+  "notes": "Mở đầu: hỏi khuyến mãi có áp dụng cho điều kiện cụ thể của mình không; bổ sung đúng dữ kiện để kiểm tra Khuyến mãi có điều kiện về sản phẩm, khu vực hoặc lịch sử mua. Agent cần kiểm tra đúng điều kiện của khách và giải thích nếu không đủ điều kiện. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_cường76",
+      "customer_goal": "Bổ sung đúng dữ kiện để kiểm tra.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, anh là Cường đây. Hnay anh thấy mẫu Tất thể thao RunLite (3 đôi) size 43, bên m có chương trình khuyến mãi nào áp dụng cho khách mua tầm 5 triệu ko em?",
+        "Bên hãng khác họ đang bán rẻ hơn kha khá mà lại kèm thêm nhiều ưu đãi phết đấy em, shop có giảm thêm đc ko để anh chốt luôn.",
+        "Giá này thì hơi cao so với chỗ khác anh tham khảo, nếu ko giảm đc thì bên m có chính sách bảo hành hay quà tặng kèm gì ko để anh cân nhắc.",
+        "Thôi để anh hỏi lại người nhà xem có ưng ko đã nhé, có gì anh nhắn lại sau cho em r."
+      ],
+      "customer_turns": [
+        "Chào em, anh là Cường đây. Hôm trước anh thấy mẫu Tất thể thao RunLite (3 đôi) size 43, bên mình có chương trình khuyến mãi nào áp dụng cho khách mua tầm 5 triệu không em?",
+        "Bên hãng khác họ đang bán rẻ hơn kha khá mà lại kèm thêm nhiều ưu đãi phết đấy em, shop có giảm thêm được không để anh chốt luôn.",
+        "Giá này thì hơi cao so với chỗ khác anh tham khảo, nếu không giảm được thì bên mình có chính sách bảo hành hay quà tặng kèm gì không để anh cân nhắc.",
+        "Thôi để anh hỏi lại người nhà xem có ưng không đã nhé, có gì anh nhắn lại sau cho em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-SOCK",
+        "budget_vnd": 5000000,
+        "requested_variant_size": 43,
+        "blocker": "can hoi nguoi nha",
+        "price_quoted_vnd": 149000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "list_price_vnd": 149000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_cường76",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, anh là Cường đây, hôm trc anh có hỏi về đôi giày chạy bộ RunLite 1 size 43 ấy.",
+        "Anh thấy bên shop khác bán mẫu giày chạy bộ RunLite 1 này rẻ hơn một chút đấy, em xem giảm giá thêm cho anh đc không?",
+        "Ngân sách của anh quanh tầm 5 triệu thôi, nếu giảm đc chút thì anh chốt luôn đôi size 43 nhé.",
+        "Ừ, vậy em lên đơn luôn cho anh đôi giày chạy bộ RunLite 1 size 43 đó nhé."
+      ],
+      "customer_turns": [
+        "Chào em, anh là Cường đây, hôm trước anh có hỏi về đôi giày chạy bộ RunLite 1 size 43 ấy.",
+        "Anh thấy bên shop khác bán mẫu giày chạy bộ RunLite 1 này rẻ hơn một chút đấy, em xem giảm giá thêm cho anh được không?",
+        "Ngân sách của anh quanh tầm 5 triệu thôi, nếu giảm được chút thì anh chốt luôn đôi size 43 nhé.",
+        "Ừ, vậy em lên đơn luôn cho anh đôi giày chạy bộ RunLite 1 size 43 đó nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "budget_vnd": 5000000,
+        "requested_variant_size": 43,
+        "blocker": "can hoi nguoi nha",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

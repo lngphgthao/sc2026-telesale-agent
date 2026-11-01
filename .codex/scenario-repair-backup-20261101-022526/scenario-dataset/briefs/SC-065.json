@@ -1,0 +1,47 @@
+{
+  "brief_id": "SC-065",
+  "level": "M1",
+  "case_number": 65,
+  "persona_id": "khach_so_gia",
+  "customer_id": "C005",
+  "customer_name": "Hương",
+  "honorific": "chị",
+  "channel": "hotline",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "hotline",
+      "channel_identity": "0979298416",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [
+        "RUN-10"
+      ],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-CAS",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "story_hint": "Mở đầu: hỏi giá/ưu đãi hiện hành, sau đó hỏi điều kiện áp dụng; không tự bịa giá hoặc khuyến mãi",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "customer_id": "C005"
+    }
+  ]
+}

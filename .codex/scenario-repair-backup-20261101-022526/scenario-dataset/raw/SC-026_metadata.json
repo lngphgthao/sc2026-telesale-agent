@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-026",
+  "notes": "Giải thích rõ mã khuyến mãi cũ đã hết hạn và không thể áp dụng lại cho đôi giày RunLite 2 Pro; từ chối việc giảm thêm giá bán theo yêu cầu của khách; thông báo các chính sách đổi trả hoặc bảo hành hiện hành để thuyết phục khách chốt đơn.",
+  "customer_goal": "Khách muốn tìm hiểu về khả năng áp dụng mã khuyến mãi cũ, đòi giảm giá so với đối thủ và tìm hiểu chính sách đi kèm để quyết định mua đôi giày RunLite 2 Pro.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 33,
+    "dry_run": false,
+    "input_digest": "74ffb074e1005036af69485b231615ccfcee55c3b7b9b3dc5df07ba6cb46193a",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

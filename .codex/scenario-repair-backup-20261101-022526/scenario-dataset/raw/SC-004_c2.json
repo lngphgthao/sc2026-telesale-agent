@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-004",
+  "call_index": 2,
+  "customer_turns": [
+    "Chào em, chị là Oanh đây, đợt trước chị mua hàng bên mình khoảng 8 tháng trước rồi đấy.",
+    "Hôm nay chị quay lại tìm mua lại Áo khoác gió Windbreak, không biết mẫu này bên mình còn bán hay đã ngừng rồi em nhỉ?",
+    "Nếu mẫu đó hết thì bên em có những lựa chọn thay thế nào tương tự không tư vấn giúp chị với nhé.",
+    "Mà nhà mình có lưu địa chỉ cũ của chị là 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội không em?",
+    "Chị chốt lấy mẫu thay thế mới nhất nhé, em lên đơn rồi gửi hàng về địa chỉ đó giúp chị nha."
+  ],
+  "customer_turns_asr": [
+    "Chào em, c là Oanh đây, đợt trước c mua hàng bên mình khoảng 8 tháng trước rồi đấy.",
+    "Hôm nay c quay lại tìm mua lại Áo khoác gió Windbreak, ko biết mẫu này bên mình còn bán hay đã ngừng rùi em nhỉ?",
+    "Nếu mẫu đó hết thì bên em có những lựa chọn thay thế nào tương tự ko tư vấn giúp chị với nhé.",
+    "Mà nhà mình có lưu địa chỉ cũ của c là 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội ko em?",
+    "Chị chốt lấy mẫu thay thế mới nhất nhé, em lên đơn rồi gửi hàng về địa chỉ đó giúp c nha."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "c7234a6d6a7bfc7ac43974030148a34523082d030ad7fa094f6a0f4e4aa964b7",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "fea7cedeb4dc45c2ffc336c0ceee227347d38c2923a3e0de997b16f14ad1d7e5",
+    "asr_input_digest": "928d29b2db93ac21f8a65bcc42b36c05781043712daec81705dde2697f64c74c",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "0e68bda14262e47a0cc78fd68095ef3438fae9f55e504d590496d13a100a0a2e"
+  }
+}

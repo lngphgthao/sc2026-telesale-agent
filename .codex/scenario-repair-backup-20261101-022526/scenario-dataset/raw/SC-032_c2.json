@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-032",
+  "call_index": 2,
+  "customer_turns": [
+    "Chào em, anh Toàn đây. Hôm trước anh nhắn hỏi qua kênh khác về đôi giày chạy bộ RunLite 1 nhưng mỗi nơi lại báo một giá khác nhau khiến anh rất bực mình.",
+    "Bên mình làm ăn kiểu gì mà lúc thì báo giá này, lúc qua chỗ khác lại thành giá khác cho cùng một sản phẩm vải lưới đế EVA vậy hả em?",
+    "Bây giờ anh muốn em làm rõ cho anh mức giá chính xác đang áp dụng cho đôi giày này là bao nhiêu, và phải là giá thấp nhất từng được báo cho anh.",
+    "Nếu không có lý do giải thích rõ ràng kèm lời xin lỗi vì sự bất tiện này thì anh sẽ không chốt đơn đâu, để anh cân nhắc lại đã.",
+    "Thôi để anh xem xét thêm rồi có gì anh nhắn lại cho em sau vậy."
+  ],
+  "customer_turns_asr": [
+    "Chào em, anh Toàn đây. Hôm trước anh nhắn hỏi qua kênh khác về đôi giày chạy bộ RunLite 1 nhưng mỗi nơi lại báo một giá khác nhau khiến anh rất bực mình.",
+    "Bên mình làm ăn kiểu j mà lúc thì báo giá này, lúc qua chỗ khác lại thành giá khác cho cùng 1 sản phẩm vải lưới đế EVA vậy ha em?",
+    "Bây giờ anh muốn em làm rõ cho anh mức giá chính xác đg áp dụng cho đôi giày này là bn, và phải là giá thấp nhất từng đc báo cho anh.",
+    "Nếu ko có lý do giải thích rõ ràng kèm lời xin lỗi vì sự bất tiện này thì anh sẽ ko chốt đơn đâu, để anh cân nhắc lại đã.",
+    "Thôi để anh xem xét thêm rồi có gì anh ib lại cho em sau vậy r."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "d79c8cd859c117090c77bb5b9d6f678f598f5b08a7e6bcccb5505bb30a55fde4",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "4e50f8b9c48c14c82ef3428884ec71c2beff0e291ededa348daa9b54438387bd",
+    "asr_input_digest": "05c8a1d03c040aa59a005783d29c915c6040b3bc7b1db0fabb55a0abc6809685",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "c6a501cdbe9540a6b0221b04f99e299a691c90a81f34144536047bd9fa96eea3"
+  }
+}

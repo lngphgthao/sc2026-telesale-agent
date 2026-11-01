@@ -1,0 +1,127 @@
+{
+  "transcript_id": "SC-048_call_2",
+  "customer_id": "C041",
+  "session_id": "SC-048_call_2",
+  "call_id": "SC-048_call_2",
+  "channel": "hotline",
+  "call_date": "2026-10-17",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {
+    "budget_vnd": 200000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "blocker": "dang can nhac",
+    "callback_requested_at": "2026-10-26T09:00",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "LN-01",
+      "LN-02"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "LN-01",
+        "file": "policy\\thong-bao-lich-nghi.md",
+        "type": "other",
+        "text": "Thứ Hai – Thứ Bảy: 08:00–21:00. Chủ nhật: 09:00–18:00 (chỉ nhận đơn, không xử lý đổi trả). Lịch gọi lại (`schedule.callback`) phải nằm trong giờ làm việc; nếu khách hẹn ngoài giờ, đề xuất khung gần nhất trong giờ làm việc.",
+        "source": "policy:thong-bao-lich-nghi.md#LN-01"
+      },
+      {
+        "chunk_id": "LN-02",
+        "file": "policy\\thong-bao-lich-nghi.md",
+        "type": "other",
+        "text": "**Thứ Hai 26/10/2026**: toàn công ty nghỉ (teambuilding) — tổng đài không hoạt động, không giao hàng. Hẹn gọi lại rơi vào ngày này chuyển sang **Thứ Ba 27/10/2026**. \n**11/11/2026**: ngày sale lớn, tổng đài mở 07:00–23:00.\n**24–25/12/2026**: làm việc bình thường, giao hàng nội thành có thể chậm 1 ngày.\n**01/01/2027**: nghỉ Tết Dương lịch; không giao hàng.",
+        "source": "policy:thong-bao-lich-nghi.md#LN-02"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, anh Thắng đây em ơi."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh Thắng ạ. Em nghe đây anh nhé."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Hôm trước anh có hẹn em gọi lại vào lúc chín giờ sáng ngày 26 tháng 10 năm 2026 về đôi giày chạy bộ RunLite 1 ấy."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ vâng, em ghi nhận thông tin về đôi giày chạy bộ RunLite 1 với giá 1.161.000đ hiện đang có khuyến mãi cho anh ạ. Anh cứ thong thả tham khảo thêm ý kiến người nhà nhé.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Hôm nay anh vẫn bận chưa chốt được, để anh hỏi thêm người nhà đã nhé."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, không sao đâu anh. Em hiểu là anh cần thêm thời gian cân nhắc."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Em cứ ghi nhận lịch rồi gọi lại cho anh vào một thời điểm thuận tiện sau ngày đó giúp anh nha."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, theo lịch công ty thì ngày 26 tháng 10 năm 2026 toàn công ty nghỉ teambuilding nên em xin phép chuyển lịch gọi lại cho anh sang Thứ Ba, ngày 27 tháng 10 năm 2026 vào lúc 9 giờ sáng anh nhé. Chúc anh một ngày tốt lành ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-048",
+  "review_status": "rejected",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:11:04.759592+00:00",
+    "scenario_sha256": "2f5683176272aaf4e3b91d74edc3890cebbbfe3ccbdfbec673211442ebdb7a9f",
+    "brief_sha256": "d03fb2a7acf784cf67ee7701e5b1985e8b86392921886a8b4f9f72d940f627d9",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "b98f79999f80e9348bb1d9133a5fd743b68e05eb5711f7e5f79d6b2955a9cc40"
+  },
+  "validation": {
+    "status": "failed",
+    "errors": [
+      "ungrounded_number:2026",
+      "ungrounded_number:2026"
+    ],
+    "btc_validator": "unavailable_unverified"
+  }
+}

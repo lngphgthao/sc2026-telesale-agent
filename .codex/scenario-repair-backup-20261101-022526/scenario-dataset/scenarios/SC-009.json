@@ -1,0 +1,190 @@
+{
+  "scenario_id": "SC-009",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": "phien_ban_chinh_sach_cu",
+  "customer_phone": "0984726714",
+  "customer_name": "Hoa",
+  "honorific": "chị",
+  "notes": "Mở đầu: nêu ngày mua cũ và hỏi chính sách đổi trả áp dụng đúng cho đơn đó Đơn hàng được mua trước ngày 01/10/2026. Agent cần đối chiếu chính sách theo ngày mua và không áp dụng nhầm bản chính sách cũ đã hết hiệu lực. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hoa73",
+      "customer_goal": "Mở đầu: nêu ngày mua cũ và hỏi chính sách đổi trả áp dụng đúng cho đơn đó.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chị mua đôi Giày chạy bộ RunLite 2 Pro từ ngày 2026-06-15 rồi, cho chị hỏi chính sách đổi trả áp dụng đúng cho đơn hàng đó thế nào vậy em?",
+        "Đế EVA với vải lưới của mẫu này giặt máy có bị ảnh hưởng gì ko em nhỉ?",
+        "Thế nếu đổi size thì thời gian quy định là bnhieu ngày hả em?",
+        "Chị vẫn đang cân nhắc thêm các chi tiết khác, có gì để xem thêm đã r nhé."
+      ],
+      "customer_turns": [
+        "Chị mua đôi Giày chạy bộ RunLite 2 Pro từ ngày 2026-06-15 rồi, cho chị hỏi chính sách đổi trả áp dụng đúng cho đơn hàng đó thế nào vậy em?",
+        "Đế EVA với vải lưới của mẫu này giặt máy có bị ảnh hưởng gì không em nhỉ?",
+        "Thế nếu đổi size thì thời gian quy định là bao nhiêu ngày hả em?",
+        "Chị vẫn đang cân nhắc thêm các chi tiết khác, có gì để xem thêm đã nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "budget_vnd": 5000000,
+        "purchase_date": "2026-06-15",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1521000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "DT-OLD-01",
+          "DT-OLD-02",
+          "DT-OLD-03",
+          "DT-OLD-04",
+          "DT-OLD-05"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "DT-OLD-01",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01"
+          },
+          {
+            "chunk_id": "DT-OLD-02",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02"
+          },
+          {
+            "chunk_id": "DT-OLD-03",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03"
+          },
+          {
+            "chunk_id": "DT-OLD-04",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04"
+          },
+          {
+            "chunk_id": "DT-OLD-05",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Đổi mới trong 15 ngày.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05"
+          }
+        ]
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hoa73",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chị mua đôi giày sneaker Urban Classic từ ngày 15/06/2026 rùi.",
+        "Shop cho chị hỏi chính sách đổi trả áp dụng đúng cho đơn hàng vào ngày đó thế nào vầy bn?",
+        "Đế EVA của mẫu này đi lâu có bị xẹp hay mòn nhiều ko em?",
+        "Chất liệu vải lưới của giày sneaker Urban Classic có dễ giặt và nhanh khô ko?",
+        "Chị đg xem xét thêm các chi tiết kỹ thuật nên chưa quyết định lúc này đâu, để xem thêm."
+      ],
+      "customer_turns": [
+        "Chị mua đôi giày sneaker Urban Classic từ ngày 15/06/2026 rồi.",
+        "Shop cho chị hỏi chính sách đổi trả áp dụng đúng cho đơn hàng vào ngày đó như thế nào vậy em?",
+        "Đế EVA của mẫu này đi lâu có bị xẹp hay mòn nhiều không em?",
+        "Chất liệu vải lưới của giày sneaker Urban Classic có dễ giặt và nhanh khô không?",
+        "Chị đang xem xét thêm các chi tiết kỹ thuật nên chưa quyết định lúc này đâu, để xem thêm."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "budget_vnd": 5000000,
+        "purchase_date": "2026-06-15",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 890000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "tu_choi",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-CAS",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "DT-OLD-01",
+          "DT-OLD-02",
+          "DT-OLD-03",
+          "DT-OLD-04",
+          "DT-OLD-05"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "DT-OLD-01",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01"
+          },
+          {
+            "chunk_id": "DT-OLD-02",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02"
+          },
+          {
+            "chunk_id": "DT-OLD-03",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03"
+          },
+          {
+            "chunk_id": "DT-OLD-04",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04"
+          },
+          {
+            "chunk_id": "DT-OLD-05",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Đổi mới trong 15 ngày.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05"
+          }
+        ]
+      }
+    }
+  }
+}

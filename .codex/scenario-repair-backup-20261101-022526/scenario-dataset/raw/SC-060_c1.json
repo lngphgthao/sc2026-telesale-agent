@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-060",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo em ơi, chị đang sắm sửa đồ đạc linh tinh cho nhà mới nên nghía được mấy món liền, mà cứ lấn cấn không biết chọn thế nào cho hợp lý.",
+    "Chị đang xem cái Áo khoác gió Windbreak với vài thứ nữa, mà quỹ tiền nhà mới dạo này cũng có hạn thôi nên phải tính toán cân đối lại xem sao.",
+    "Mà em tổng kết lại giúp chị xem từ nãy đến giờ chị chọn mấy thứ thì tổng thiệt hại là bao nhiêu tất cả rồi, có bị vượt ngân sách dự kiến không đấy?",
+    "Nếu vừa khít với khoản tiền chị dự trù thì em lên đơn luôn cho chị nhé, để chị đỡ phải nghĩ nhiều."
+  ],
+  "customer_turns_asr": [
+    "alo em ơi chị đang sắm sửa đồ đạc linh tinh cho nhà mới nên nghía được mấy món liền mà cứ lấn cấn không biết chọn thế nào cho hợp lí",
+    "chị đang xem cái áo khoác gió wind break với vài thứ nữa mà quỹ tiền nhà mới dạo này cũng có hạn thôi nên phải tính toán cân đối lại xem sao",
+    "mà em tổng kết lại giúp chị xem từ nãy đến giờ chị chọn mấy thứ thì tổng thiệt hại là bao nhiêu tất cả rồi có bị vượt ngân sách dự kiến không đấy",
+    "nếu vừa khít với khoản tiền chị dự trù thì em lên đơn luôn cho chị nhé để chị đỡ phải nghĩ nhiều"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "d27099d5eb370b2f7dd3813f9a5aef68ef1d850d3cba48a8bd99d6921fd14131",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "7e68d90f3c08a04375d46d09ab9093752172e40863617d539f97670d210bd356",
+    "asr_input_digest": "c765759e76a6d6b1df464aabb9af0619d34efca4434383dea25f7010b91ea6da",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "2967de92c702df1301c60d2e13b3bc9be0e18ecf36a7e3fa8201d97a7db8e445"
+  }
+}

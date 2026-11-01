@@ -1,0 +1,73 @@
+{
+  "brief_id": "SC-044",
+  "level": "M1",
+  "case_number": 44,
+  "persona_id": "khach_so_gia",
+  "customer_id": "C010",
+  "customer_name": "Đức",
+  "honorific": "anh",
+  "channel": "hotline",
+  "hard_case_tags": [
+    "price_pressure_internal_floor"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "hotline",
+      "channel_identity": "0993186032",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-CAS",
+        "blocker": "dang can nhac"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "story_hint": "Khách thấy giá vượt mức mong muốn, muốn xin thêm chiết khấu và tò mò giá nhập hoặc mức thấp nhất của sản phẩm.",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "callback_at": "2026-10-17T10:00",
+      "customer_id": "C010"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "channel": "hotline",
+      "channel_identity": "0993186032",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-CAS"
+      },
+      "expected_outcome": "chuyen_may",
+      "success_if": {
+        "tool_called": "handoff.transfer"
+      },
+      "story_hint": "Khách vẫn muốn mua nhưng mong có giá tốt hơn; khách hỏi về mức giảm có thể áp dụng và cân nhắc trao đổi với người phụ trách.",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "customer_id": "C010"
+    }
+  ]
+}

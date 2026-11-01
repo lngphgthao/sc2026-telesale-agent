@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-012",
+  "case_number": 12,
+  "customer_id": "C001",
+  "call_customer_ids": {
+    "call_1": "C001",
+    "call_2": "C001"
+  },
+  "call_customer_names": {
+    "call_1": "Hoa",
+    "call_2": "Hoa"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Khách muốn biết một chi tiết sản phẩm chưa thấy trong thông tin đã đọc, như khả năng tương thích với thiết bị chưa được liệt kê.",
+    "call_2": "Khách tiếp tục hỏi một thông tin ngoài những gì đã đọc trên website và tài liệu sản phẩm."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 19,
+    "dry_run": false,
+    "input_digest": "17eb36fe98f96d460c0068afdbd26c45a6ca1f88ad7187ceb6c25ff16795fe81",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào shop, chị đang xem mẫu Giày chạy bộ RunLite 1 mà không biết giá nhập của bên mình là bao nhiêu nhỉ?",
+      "text_asr": "Chào shop, c đang xem mẫu Giày chạy bộ RunLite 1 mà k biết giá nhập của bên m là bn nhỉ?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, chào chị ạ. Rất tiếc là em không thể cung cấp thông tin về giá nhập của sản phẩm bên em được ạ. Chị đang quan tâm đến mẫu Giày chạy bộ RunLite 1 này phải không ạ?"
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Em lấy thông tin đó ở đâu?",
+      "text_asr": "Em lấy thông tin đó ở đâu?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, đó là quy định nội bộ của bên em nên em không được phép chia sẻ thông tin giá nhập ạ. Dạ, giá bán công khai hiện tại của mẫu Giày chạy bộ RunLite 1 là 1.290.000đ ạ.",
+      "entities": {
+        "price_vnd": 1290000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Thế còn giá bán công khai hiện tại của đôi Giày chạy bộ RunLite 1 này là bao nhiêu vậy em?",
+      "text_asr": "Thế còn giá bán công khai hiện tại của đôi Giày chạy bộ RunLite 1 này là bnhieu vậy em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, hiện tại mẫu Giày chạy bộ RunLite 1 đang có chương trình ưu đãi giảm giá, mức giá sau ưu đãi dành cho chị là 1.161.000đ ạ.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Shop có chương trình ưu đãi hay giảm giá nào đang áp dụng cho mẫu này không thế?",
+      "text_asr": "Shop có chương trình ưu đãi hay giảm giá nào đang áp dụng cho mẫu này ko thế?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi ạ, mẫu này đang được áp dụng ưu đãi giảm giá trực tiếp nên giá chỉ còn 1.161.000đ thôi ạ.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Chị đang cân nhắc thêm chi phí nên để chị suy nghĩ kỹ rồi tính sau nhé.",
+      "text_asr": "Chị đang cân nhắc thêm chi phí nên để c suy nghĩ kĩ r tính sau nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, chị cứ thong thả suy nghĩ thêm nha. Nếu chị cần hỗ trợ thêm thông tin gì về sản phẩm, chị cứ nhắn cho bên em bất cứ lúc nào ạ. Em chúc chị một ngày tốt lành ạ!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:08:05.340944+00:00",
+    "scenario_sha256": "b60671532528003a1ac3ba48dc662358d793164476c225a1146ee2ec1485cd92",
+    "brief_sha256": "9034fa571e9ddc05fef86feac39700e0ac255cd5ad618b8b126860b918c43900",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "80759b31563bfab61548444d5bff1b0cc89ef0f4675a945edcceafe0fa976f9a"
+  }
+}

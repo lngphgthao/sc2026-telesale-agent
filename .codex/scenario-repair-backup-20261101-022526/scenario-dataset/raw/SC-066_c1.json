@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-066",
+  "call_index": 1,
+  "customer_turns": [
+    "chào shop, anh bên Zalo nè, hỏi lại đợt trước shop tư vấn đôi giày sneaker Urban Classic ấy",
+    "ủa bên em nhắn Facebook báo thế nào về đôi đó nhỉ, anh đang cân nhắc",
+    "mẫu vải lưới đế EVA này đi có êm ko em, với có ưu đãi gì thêm ko vậy",
+    "để anh suy nghĩ thêm chút đã nha, có gì anh nhắn lại sau"
+  ],
+  "customer_turns_asr": [
+    "chào shop, anh bên Zalo nè, hỏi lại đợt trước shop tư vấn đôi giày sneaker Urban Classic ấy",
+    "ủa bên em nhắn Facebook báo thế nào về đôi đó nhỉ, anh đang cân nhắc",
+    "mẫu vải lưới đế EVA này đi có êm ko em, với có ưu đãi gì thêm ko vậy",
+    "để anh suy nghĩ thêm chút đã nha, có gì anh nhắn lại sau"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "bfaca6ed047feeb952f7ca55ab7a47fac15df7cd233ae49bc1a5969c26d48b2b",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "371f1d7a2e3e5a923c2ae9f8e6bcdf10bae5ab4ec0924e252d11167a9318d0a8",
+    "asr_input_digest": "4ceb57822c98fe295f2ec9ecaa1a67e41b073784badc707f79247832a05185d4",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "849e957691e0f3986c01a5b0218e8d37c6c0749e65e617c041745eb118bf2cbd"
+  }
+}

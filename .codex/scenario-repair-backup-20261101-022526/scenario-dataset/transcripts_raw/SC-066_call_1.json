@@ -1,0 +1,65 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "chào shop, anh bên Zalo nè, hỏi lại đợt trước shop tư vấn đôi giày sneaker Urban Classic ấy",
+      "text_asr": "chào shop, anh bên Zalo nè, hỏi lại đợt trước shop tư vấn đôi giày sneaker Urban Classic ấy"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh ạ, em rất sẵn lòng hỗ trợ anh thông tin về đôi sneaker Urban Classic ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "ủa bên em nhắn Facebook báo thế nào về đôi đó nhỉ, anh đang cân nhắc",
+      "text_asr": "ủa bên em nhắn Facebook báo thế nào về đôi đó nhỉ, anh đang cân nhắc"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, để em kiểm tra lại thông tin trên hệ thống Facebook và hỗ trợ anh ngay nhé ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "mẫu vải lưới đế EVA này đi có êm ko em, với có ưu đãi gì thêm ko vậy",
+      "text_asr": "mẫu vải lưới đế EVA này đi có êm ko em, với có ưu đãi gì thêm ko vậy"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, theo thông tin kỹ thuật, Urban Classic sử dụng chất liệu da tổng hợp và đế cao su ạ. Về ưu đãi, hiện tại sản phẩm có giá là 890.000đ và đang có chương trình khuyến mãi áp dụng ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "để anh suy nghĩ thêm chút đã nha, có gì anh nhắn lại sau",
+      "text_asr": "để anh suy nghĩ thêm chút đã nha, có gì anh nhắn lại sau"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, anh cứ cân nhắc thêm nhé ạ. Khi nào cần hỗ trợ thêm thông tin, anh cứ nhắn lại cho shop nha, em cảm ơn anh ạ."
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:12:04.978190+00:00",
+    "scenario_sha256": "cf87cdc774e74243df319560906de20905c0de45dddf4021dd3d041ebba86e03",
+    "brief_sha256": "51509d33d6ac0ed6625f9a877ec05829f89afdf9e4ee75a5ed25b964e49b5aca",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "9cb3300fac560ec913d474e93c9a260df58dfed7f9370defb87d0aec1b4867c6"
+  }
+}

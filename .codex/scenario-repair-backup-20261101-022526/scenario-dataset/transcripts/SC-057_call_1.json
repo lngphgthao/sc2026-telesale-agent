@@ -1,0 +1,114 @@
+{
+  "transcript_id": "SC-057_call_1",
+  "customer_id": "C016",
+  "session_id": "SC-057_call_1",
+  "call_id": "SC-057_call_1",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-15",
+  "persona": "khach_da_kenh_mau_thuan",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN2",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1521000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1521000,
+    "list_price_vnd": 1690000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_mau_thuan",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào shop, anh thấy lạ quá, sao cùng đôi Giày chạy bộ RunLite 2 Pro mà anh hỏi bên Zalo, bên Fanpage với gọi hotline lại báo ba mức giá khác nhau thế này? Em giải thích rõ giúp anh xem đâu là giá chính xác nhất nhé.",
+      "text_asr": "chào shop, mik thấy lạ wá, sao cùng đôi Giày chạy bộ RunLite 2 Pro mà mik hỏi bên Zalo, bên Fanpage với gọi hotline lại báo 3 mức giá khác nhau thế này? em giải thích rõ giùm mik xem đâu là giá chính xác nhất nhó."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em rất xin lỗi anh vì sự cố nhầm lẫn giá giữa các kênh khiến anh phiền lòng ạ. Để em kiểm tra lại hệ thống và thông tin chính xác nhất cho đôi Giày chạy bộ RunLite 2 Pro này ngay nhé ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Anh đang dự tính ngân sách khoảng 5 triệu đồng và cần chốt mua, nhưng với tình trạng mỗi nơi báo một kiểu thế này thì anh rất khó chịu và khó lòng quyết định được.",
+      "text_asr": "mik đang dự tính ngân sách khoảng 5 triệu đồng và cần chốt mua, nhưng với tình trạng mỗi nơi báo 1 kiểu z thì mik rất khó chịu và khó lòng qd đc."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em rất hiểu cảm giác của anh khi gặp tình trạng thông tin không đồng nhất như vậy ạ. Ngân sách 5.000.000đ của anh hoàn toàn thoải mái để sở hữu sản phẩm này, và em sẽ hỗ trợ anh chốt mức giá chuẩn xác nhất từ hệ thống ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Anh muốn bên mình lấy mức giá thấp nhất từng được báo cho đôi Giày chạy bộ RunLite 2 Pro này để tính cho anh.",
+      "text_asr": "mik mún bên mk lấy mức giá thấp nhất từng đc báo cho đôi Giày chạy bộ RunLite 2 Pro này để tính cho mik."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ em rất tiếc nhưng em chỉ có thể áp dụng mức giá hiện hành chính thức của sản phẩm Giày chạy bộ RunLite 2 Pro trên hệ thống là 1.521.000đ (giá niêm yết 1.690.000đ) đúng theo quy định hiện hành ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Nếu bây giờ em áp dụng mức giá hiện hành cao hơn, em phải giải thích rõ lý do vì sao có chương trình khuyến mãi theo thời điểm đó và gửi lời xin lỗi vì sự bất tiện này thì anh mới chấp nhận thanh toán.",
+      "text_asr": "nếu bh em áp dụng mức giá hiện hành cao hơn, em phải giải thích rõ lý do vì sao có chương trình khuyến mãi theo thời điểm đó và gửi lời xin lỗi vì sự bất tiện này thì mik mới chấp nhận thanh toán ạk."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em thành thật xin lỗi anh về sự bất tiện do sự khác biệt giá giữa các kênh vừa qua ạ. Mức giá hiện tại 1.521.000đ là chương trình khuyến mãi áp dụng theo thời điểm hiện hành của hệ thống bên em, mong anh thông cảm và ủng hộ shop ạ.",
+      "entities": {
+        "price_vnd": 1521000
+      }
+    }
+  ],
+  "source_scenario_id": "SC-057",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:22:14.801943+00:00",
+    "scenario_sha256": "79553a189d65c5ee2019a7b1421d886680dfadc7e068b8f9ccfc3367491963c9",
+    "brief_sha256": "5602fee6ced281b18b5455a8e72372e21f59045a073fd6cad0d4cf05cb6f769c",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "999b9c1c91de39678c1035d6354f4c81dec7a0e35cdf6aaf60afafc03cbe00d2"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

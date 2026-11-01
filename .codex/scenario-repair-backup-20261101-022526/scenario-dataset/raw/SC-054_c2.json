@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-054",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo em ơi, anh Trung đây, hồi nãy anh có nhắn qua Facebook hỏi về đôi giày chạy bộ RunLite 1 ấy mà.",
+    "Ủa bên em hình như chưa đọc kịp hay sao nhỉ, ý là anh muốn hỏi thêm về chất liệu vải lưới với đế EVA của đôi này dùng chạy bộ có bền không em.",
+    "Với lại anh đang băn khoăn không biết có đủ size cho chân anh không nữa.",
+    "Thế thôi để anh chốt luôn một đôi nhé, em kiểm tra giúp anh xem có ship luôn trong hôm nay được không."
+  ],
+  "customer_turns_asr": [
+    "alo em ơi anh trung đây hồi nãy anh có nhắn qua face book hỏi về đôi giày chạy bộ run lai một ấy mà",
+    "ủa bên em hình như chưa đọc kịp hay sao nhỉ ý là anh muốn hỏi thêm về chất liệu vải lưới với đế eva của đôi này dùng chạy bộ có bền không em",
+    "với lại anh đang băn khoăn không biết có đủ sai cho chân anh không nữa",
+    "thế thôi để anh chốt luôn một đôi nhé em kiểm tra giúp anh xem có síp luôn trong hôm nay được không"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "ef05b2deefe36dbc43633aeebf0ccd2448b8e5960623d1c2e99595f9b883a6cb",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "18b0ea9d971b643b33afd1e7a72ce00ce4378febac8d964da9afa18dbfc5d9cb",
+    "asr_input_digest": "5e29b2d77a38901d2103e6a6071a656b3efcace9800ee6f9edfb6d760bfc20a1",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "14fc8880ca61e9ab396e3dbfd41307dfe31f28de3d4cfdcd8df2d22148b2c7bd"
+  }
+}

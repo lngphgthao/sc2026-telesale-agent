@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-028",
+  "notes": "Yêu cầu agent chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có do khách hàng quay lại. Agent cần tư vấn thời gian diễn ra chương trình khuyến mãi, các ưu đãi hiện hành cho sản phẩm và giải quyết yêu cầu giảm giá thêm so với đối thủ. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Khách hàng muốn tìm hiểu về thời gian khuyến mãi, ưu đãi hiện có và thương lượng giảm giá cho mẫu giày chạy bộ RunLite 2 Pro size 43.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 35,
+    "dry_run": false,
+    "input_digest": "31899412e2152d9934cbe962ffc3ee08017cd9d537d04f7245cf1d1c701ad27c",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

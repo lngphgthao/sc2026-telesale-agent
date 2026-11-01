@@ -1,0 +1,136 @@
+{
+  "transcript_id": "SC-101_call_2",
+  "customer_id": "C022",
+  "session_id": "SC-101_call_2",
+  "call_id": "SC-101_call_2",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-17",
+  "persona": "khach_mua_nhieu_mon",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN2-41-DEN",
+    "blocker": "dang can nhac",
+    "inventory_changes_between_calls": true,
+    "price_quoted_vnd": 1521000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1521000,
+    "list_price_vnd": 1690000,
+    "in_stock": false,
+    "promo_active": true,
+    "restock_date": "2026-10-24",
+    "freeship": false,
+    "policy_chunk_ids": [
+      "VC-06",
+      "FAQ-17"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "VC-06",
+        "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+        "type": "current",
+        "text": "Khách nhận mã vận đơn qua SMS/Zalo khi đơn được bàn giao cho đơn vị vận chuyển. Tra cứu trạng thái qua tool `order.status` hoặc nhắn Zalo OA.",
+        "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-06"
+      },
+      {
+        "chunk_id": "FAQ-17",
+        "file": "policy\\faq.md",
+        "type": "current",
+        "text": "Khi tool `inventory.check` trả `in_stock: false`: không tạo đơn chờ, không hứa ngày về trừ khi có trong ghi chú nhập hàng (chỉ được nói **ngày dự kiến**, không nói số lượng hay nhà cung cấp); đề xuất sản phẩm tương đương còn hàng hoặc đặt lịch báo lại khi có hàng.",
+        "source": "policy:faq.md#FAQ-17"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_mua_nhieu_mon",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh Bảo hôm trước đây, nay anh quay lại để xem xét tiếp mẫu Giày chạy bộ RunLite 2 Pro màu đen size 41 mà bữa trước mình có trao đổi đấy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Bảo ạ! Em rất vui được hỗ trợ anh tiếp tục xem xét mẫu Giày chạy bộ RunLite 2 Pro màu đen size 41 hôm trước ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Mà dạo này nhà anh cũng phát sinh thêm mấy khoản chi phí lặt vặt cho nhà mới nên anh phải căn ke lại ngân sách xem có kham nổi không."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em rất hiểu ạ, việc sắp xếp lại tài chính khi có thêm các khoản chi phí cho nhà mới là rất cần thiết, anh cứ cân đối thoải mái ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Em check lại hộ anh xem tình trạng hàng bây giờ thế nào rồi nhé, còn đủ size đủ màu như hôm trước không hay có biến động gì không em."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ để em kiểm tra lại tình trạng kho cho anh ngay ạ. Dạ hiện tại mẫu Giày chạy bộ RunLite 2 Pro màu đen size 41 đang tạm hết hàng rồi anh nhé, sản phẩm này dự kiến sẽ về hàng lại vào ngày 24-10-2026 ạ. Hiện tại sản phẩm đang có chương trình khuyến mãi với giá là 1.521.000đ so với giá niêm yết 1.690.000đ ạ. Do tạm hết hàng nên bên em chưa thể tạo đơn ngay được, em xin phép ghi nhận để đặt lịch báo lại cho anh khi có hàng hoặc anh có muốn em đề xuất mẫu sản phẩm tương đương khác đang có sẵn không ạ?"
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chờ chút để anh xem lại tổng các món anh đang định chốt xem sao, nếu tổng tiền vượt ngân sách mà em chưa nói thì lát nữa anh sẽ hỏi luôn xem thế là bao nhiêu tất cả."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, anh cứ xem lại tổng các món đồ cần thiết nhé. Dạ sản phẩm này hiện có giá ưu đãi là 1.521.000đ ạ.",
+      "entities": {
+        "price_vnd": 1521000
+      }
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Nhân viên bên mình tổng kết lại giúp anh đầy đủ các khoản một thể trước khi chốt đơn nhé, chứ nhiều việc quá anh hay quên lắm."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, để em tổng kết lại đầy đủ các khoản và thông tin chi tiết giúp anh một thể trước khi anh quyết định chốt đơn nhé ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-101",
+  "review_status": "rejected",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:14:15.348527+00:00",
+    "scenario_sha256": "521bd4b2b030d34ab6c1d02ea8db6a95d5d6cf76ddaa7d92b82b2f3be03c0730",
+    "brief_sha256": "14bffcf9ac7d9affd6704e06fdab7108b33d2c7561f9b051220a96fe808d72ef",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "5c7b993a37187ff6dc6c8122ac601f8b87a60b34fde3228ca99a71c849871c54"
+  },
+  "validation": {
+    "status": "failed",
+    "errors": [
+      "internal_data_leak",
+      "ungrounded_number:2026"
+    ],
+    "btc_validator": "unavailable_unverified"
+  }
+}

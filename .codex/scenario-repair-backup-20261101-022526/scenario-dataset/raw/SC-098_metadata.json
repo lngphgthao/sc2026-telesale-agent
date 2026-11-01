@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-098",
+  "notes": "Khách hàng quay lại từ các cuộc gọi trước, yêu cầu agent chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có. Agent cần kiểm tra và cập nhật chính xác tiến độ giao hàng của đơn giày sneaker Urban Classic, đồng thời xử lý thái độ vội vã của khách để giải quyết dứt điểm vấn đề đơn hàng. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Khách hàng muốn kiểm tra tiến độ giao hàng của đơn giày sneaker đã đặt.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 105,
+    "dry_run": false,
+    "input_digest": "f21f94dc7ce5bdecdaaa0b2f280c0856be21ca2d4fd1cf8ac87394547afbfa3a",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

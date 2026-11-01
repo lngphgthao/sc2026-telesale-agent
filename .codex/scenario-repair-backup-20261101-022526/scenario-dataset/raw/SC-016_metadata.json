@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-016",
+  "notes": "Khách hàng quay lại từ lịch sử trước đó, agent cần chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có. Agent cần cung cấp chính xác các thông số kỹ thuật của sản phẩm gồm độ dày đế giày và trọng lượng, thông tin tồn kho cho hai người, thời hạn bảo hành hoặc đổi trả, cùng với tổng chi phí thanh toán mà không làm tròn hay nhầm lẫn số liệu. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Khách hàng muốn tìm hiểu chi tiết thông số kỹ thuật, tồn kho, chính sách bảo hành và giá của mẫu giày chạy bộ để quyết định mua hàng.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 23,
+    "dry_run": false,
+    "input_digest": "d19065e3fde2ca3e769a95a8bfff146c87252b7cc1a9833f28185821a5b0d330",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

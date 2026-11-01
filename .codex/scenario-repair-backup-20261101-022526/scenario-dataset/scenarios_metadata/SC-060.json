@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SC-060",
+  "case_number": 60,
+  "customer_id": "C017",
+  "call_customer_ids": {
+    "call_1": "C017"
+  },
+  "call_customer_names": {
+    "call_1": "Hạnh"
+  },
+  "teencode_levels": {
+    "call_1": "none"
+  },
+  "story_hints": {
+    "call_1": "Khách đang xem nhiều sản phẩm và muốn cân đối lựa chọn với tổng ngân sách dự kiến."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 67,
+    "dry_run": false,
+    "input_digest": "c923cf6744e29328c147a23e519878c892d2bd047eb89c875a1f956f2c57e891",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

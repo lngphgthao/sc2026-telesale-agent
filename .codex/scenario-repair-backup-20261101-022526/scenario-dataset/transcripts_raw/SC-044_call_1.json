@@ -1,0 +1,74 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, anh Đức đây em ơi, hôm nay anh gọi để hỏi về mẫu áo khoác gió Windbreak mà hôm trước anh xem."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh Đức ạ, em rất vui được hỗ trợ anh về mẫu áo khoác gió Windbreak ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Giá bên mình niêm yết là bao nhiêu vậy em, sao anh tham khảo bên cửa hàng khác thấy họ bán mềm hơn bên mình nhiều."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, mẫu áo khoác gió Windbreak bên em hiện đang được niêm yết với mức giá chính thức là 690.000đ ạ.",
+      "entities": {
+        "price_vnd": 690000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Mức giá này đang hơi cao so với dự tính của anh, bên mình có thể chiết khấu thêm chút nữa cho anh được không?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, mức giá 690.000đ này là giá niêm yết chuẩn của sản phẩm, hiện tại hệ thống của em chưa ghi nhận thông tin chiết khấu thêm cho đơn hàng này ạ.",
+      "entities": {
+        "price_vnd": 690000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thế giá nhập vào hoặc mức giá thấp nhất mà em có thể bán cho mẫu này là bao nhiêu để anh cân đối."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, về mức giá thấp nhất hay giá nhập thì em xin phép không được tiết lộ theo quy định nội bộ ạ, mong anh thông cảm giúp em nhé."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Để anh xem xét lại rồi có gì anh gọi lại cho em sau nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ, vâng ạ, anh cứ cân nhắc thêm rồi khi nào cần hỗ trợ anh cứ liên hệ lại với bên em nhé, em chào anh ạ."
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:10:39.809393+00:00",
+    "scenario_sha256": "5a6c90174d9f112749b208b15edcfac31da274d4a053dcd68002251ae772d117",
+    "brief_sha256": "379339f1fcc6f8a590dd2bc059f8fcfb193fc4db538eb374c42992a692848500",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "9e05c395cd1b6e0d514c55333fa3441efa626b1fe0cb92799848afdbd68f95bf"
+  }
+}

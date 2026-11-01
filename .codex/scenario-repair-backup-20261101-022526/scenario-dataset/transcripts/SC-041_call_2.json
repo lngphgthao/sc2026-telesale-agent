@@ -1,0 +1,118 @@
+{
+  "transcript_id": "SC-041_call_2",
+  "customer_id": "C032",
+  "session_id": "SC-041_call_2",
+  "call_id": "SC-041_call_2",
+  "channel": "hotline",
+  "call_date": "2026-10-17",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "industry": "thoi-trang",
+  "region_accent": "trung",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-CAS",
+    "blocker": "dang can nhac",
+    "order_status_question": true,
+    "price_quoted_vnd": 890000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 890000,
+    "list_price_vnd": 890000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "VC-06"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "VC-06",
+        "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+        "type": "current",
+        "text": "Khách nhận mã vận đơn qua SMS/Zalo khi đơn được bàn giao cho đơn vị vận chuyển. Tra cứu trạng thái qua tool `order.status` hoặc nhắn Zalo OA.",
+        "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-06"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "industry": "thoi-trang",
+    "region": "trung",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, chị Tâm đây, em kiểm tra lại giúp chị đơn giày sneaker Urban Classic hôm trước chị hỏi tới đâu rồi."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Tâm ạ, để em kiểm tra ngay trạng thái đơn giày sneaker Urban Classic cho chị nhé."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị vẫn giữ nguyên nhu cầu với ngân sách tầm năm triệu như đã trao đổi với bên em rồi nhé."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em ghi nhận ngân sách của chị ạ. Mẫu giày sneaker Urban Classic có giá là 890.000đ, hiện sản phẩm vẫn đang có sẵn và áp dụng chương trình khuyến mãi ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Thế tình trạng đơn hàng đấy rốt cuộc thế nào, sao gọi lại mấy lần vẫn chưa xong việc vậy em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ em rất xin lỗi chị về sự chậm trễ này ạ. Khách sẽ nhận mã vận đơn qua SMS hoặc Zalo khi đơn được bàn giao cho đơn vị vận chuyển, chị có thể tra cứu trạng thái qua tool order.status hoặc nhắn Zalo OA giúp em ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thôi khỏi."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, nếu chị cần hỗ trợ thêm thông tin nào khác, chị cứ nhắn em nhé. Em chúc chị một ngày tốt lành ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-041",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:21:18.399244+00:00",
+    "scenario_sha256": "665bb5990f6310dcf573ac8aee62d22be469beaa949069bc5bbd34802c9fd46a",
+    "brief_sha256": "d38d6f34576f370a7759ab4d2a935ced49451c04c3b1898f93f8b8c4377bcfc1",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "9aababa28d7b4b654fcba57356ff797f1ea24e2582ccb4d27514c77f5932b038"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

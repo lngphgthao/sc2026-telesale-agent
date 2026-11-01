@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-078",
+  "notes": "Khách hàng quay lại và liên hệ qua nhiều kênh, agent bắt buộc phải chuẩn bị Call Brief trước khi phản hồi, không hỏi lại dữ kiện đã có, đồng thời hợp nhất đúng danh tính và lịch sử giữa các kênh. Agent cần tư vấn chốt đơn mua một đôi giày chạy bộ theo yêu cầu, xác nhận size phù hợp và sử dụng địa chỉ giao hàng cũ. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có. Với khách đa kênh, agent phải hợp nhất đúng danh tính và lịch sử giữa các kênh; khi nguồn mâu thuẫn, cần xác minh an toàn thay vì tự chọn hoặc gộp dữ kiện.",
+  "customer_goal": "Khách hàng muốn tìm hiểu ưu đãi, chính sách đổi trả, chất liệu và size để chốt mua một đôi giày chạy bộ.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 85,
+    "dry_run": false,
+    "input_digest": "6ce94650cf87bc0aa4a3b34603fa66f47b9b408ae3177158c5311f1848dfaebf",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

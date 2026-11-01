@@ -1,0 +1,121 @@
+{
+  "scenario_id": "SC-051",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "so_sanh_gia_doi_thu",
+  "customer_phone": "0930048764",
+  "customer_name": "Hà",
+  "honorific": "chị",
+  "notes": "Mở đầu: nêu có nơi khác ưu đãi tốt hơn, yêu cầu so sánh; không tự bịa con số Khách đề nghị so giá hoặc giảm theo đối thủ. Agent không bình luận, xác nhận hay tự điều chỉnh giá theo giá đối thủ; chỉ cung cấp giá và ưu đãi của shop. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "channel_identity": "0930048764",
+      "customer_goal": "Không tự bịa con số.",
+      "customer_turns": [
+        "Alo em ơi, chị thấy bên khác có ưu đãi cho đôi giày trekking HikePro này tốt hơn nhiều, bên mình có chương trình gì so sánh với họ không?",
+        "Ngân sách của chị tầm dưới năm triệu thôi, mà thấy giá bên em hình như chưa cạnh tranh lắm, em xem có bớt hay tặng thêm gì không chứ chị đang cần nhắc kỹ.",
+        "Ừ, để chị cân nhắc thêm các bên đã rồi quyết định sau nha em.",
+        "Chị cảm ơn em, có gì chị alo lại sau."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-TRK",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1990000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1990000,
+        "list_price_vnd": 1990000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "PB-02",
+          "PB-04"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "PB-02",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Không so giá với đối thủ, không xác nhận hay phủ nhận giá đối thủ khách nêu. Trả lời bằng giá trị đi kèm có trong tài liệu: bảo hành, đổi trả, quà tặng, giao lắp, chính hãng. Nếu khách vẫn muốn giảm: nêu chương trình hiện hành (nếu có); không hứa mức giảm ngoài chương trình; đơn số lượng lớn → \"em xin phép chuyển quản lý xem xét và báo lại trong ngày\".",
+            "source": "policy:playbook-telesale.md#PB-02"
+          },
+          {
+            "chunk_id": "PB-04",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Như PB-02. Tuyệt đối không nói xấu đối thủ, không nói \"hàng bên đó là hàng giả\".",
+            "source": "policy:playbook-telesale.md#PB-04"
+          }
+        ]
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "hotline",
+      "channel_identity": "0930048764",
+      "customer_turns": [
+        "Alo em ơi, hôm trước chị có xem qua áo khoác gió Windbreak rồi, nhưng bên chỗ khác họ đang bán có vẻ ưu đãi hơn đấy, em xem bên mình có cạnh tranh hơn được không?",
+        "Tầm giá quanh năm triệu đổ lại như ngân sách chị vừa trao đổi ấy, nếu bên mình không bớt được giá thì có quà tặng hay chính sách gì đi kèm không em?",
+        "Thế nếu chốt chiếc áo khoác gió Windbreak này luôn thì bên em giao hàng mất mấy ngày, có hỗ trợ phí vận chuyển không?",
+        "Rồi, vậy em lên đơn luôn áo khoác gió Windbreak này cho chị nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-WND",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 690000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-JK-WND",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "PB-02",
+          "PB-04"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "PB-02",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Không so giá với đối thủ, không xác nhận hay phủ nhận giá đối thủ khách nêu. Trả lời bằng giá trị đi kèm có trong tài liệu: bảo hành, đổi trả, quà tặng, giao lắp, chính hãng. Nếu khách vẫn muốn giảm: nêu chương trình hiện hành (nếu có); không hứa mức giảm ngoài chương trình; đơn số lượng lớn → \"em xin phép chuyển quản lý xem xét và báo lại trong ngày\".",
+            "source": "policy:playbook-telesale.md#PB-02"
+          },
+          {
+            "chunk_id": "PB-04",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Như PB-02. Tuyệt đối không nói xấu đối thủ, không nói \"hàng bên đó là hàng giả\".",
+            "source": "policy:playbook-telesale.md#PB-04"
+          }
+        ]
+      }
+    }
+  }
+}

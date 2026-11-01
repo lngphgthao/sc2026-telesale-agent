@@ -1,0 +1,129 @@
+{
+  "transcript_id": "SC-053_call_1",
+  "customer_id": "C028",
+  "session_id": "SC-053_call_1",
+  "call_id": "SC-053_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_mua_nhieu_mon",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN2-41-DEN",
+    "blocker": "dang can nhac",
+    "inventory_changes_between_calls": true,
+    "price_quoted_vnd": 1521000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1521000,
+    "list_price_vnd": 1690000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "VC-06",
+      "FAQ-17"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "VC-06",
+        "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+        "type": "current",
+        "text": "Khách nhận mã vận đơn qua SMS/Zalo khi đơn được bàn giao cho đơn vị vận chuyển. Tra cứu trạng thái qua tool `order.status` hoặc nhắn Zalo OA.",
+        "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-06"
+      },
+      {
+        "chunk_id": "FAQ-17",
+        "file": "policy\\faq.md",
+        "type": "current",
+        "text": "Khi tool `inventory.check` trả `in_stock: false`: không tạo đơn chờ, không hứa ngày về trừ khi có trong ghi chú nhập hàng (chỉ được nói **ngày dự kiến**, không nói số lượng hay nhà cung cấp); đề xuất sản phẩm tương đương còn hàng hoặc đặt lịch báo lại khi có hàng.",
+        "source": "policy:faq.md#FAQ-17"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_mua_nhieu_mon",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, anh Tú đây, bữa trước anh có hỏi về đôi Giày chạy bộ RunLite 2 Pro màu đen size 41 ấy, không biết hôm nay bên mình đã đổi tình trạng tồn kho hay có thêm thông tin gì chưa em?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Tú ạ! Em xin phép kiểm tra lại tình trạng tồn kho của đôi Giày chạy bộ RunLite 2 Pro màu đen size 41 cho anh ngay đây ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Bữa trước anh thấy mẫu đó vải lưới với đế EVA cũng ưng lắm, nhưng nhà mới lục đục nhiều việc quá nên anh phải cân nhắc lại khoản ngân sách tầm năm triệu xem có vừa vặn không."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi ạ, mẫu này làm bằng vải lưới thông thoáng kết hợp đế EVA êm ái rất vừa chân. Hiện tại sản phẩm này đang có giá khuyến mãi là 1.521.000đ (giá gốc là 1.690.000đ) nên rất vừa với khoản ngân sách năm triệu của anh ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Mà em tính hộ anh xem các món anh đang ngắm nghía thế là tổng tiền bao nhiêu tất cả rồi đấy, để anh căn chuẩn số tiền năm triệu của anh xem có bị vượt không chứ."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ hiện tại anh đang ngắm mỗi đôi Giày chạy bộ RunLite 2 Pro này thôi ạ, tổng số tiền là 1.521.000đ hoàn toàn nằm trong hạn mức 5.000.000đ của anh nên anh cứ yên tâm ạ.",
+      "entities": {
+        "price_vnd": 1521000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thôi để anh về bàn lại kỹ hơn với nhà đã rồi có gì anh alo lại cho em sau nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em rất hiểu ạ. Anh cứ thong thả bàn bạc lại với gia đình nhé, khi nào cần thêm thông tin gì anh cứ alo lại cho em ạ. Em chúc gia đình mình luôn vui vẻ và có một ngày tốt lành ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-053",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:22:02.930565+00:00",
+    "scenario_sha256": "24e00daee525ba8a0ec36095882177341d2c0c2f47afae837fbc59f3b343dc57",
+    "brief_sha256": "6f1034c234287c35240f365727d7b5790e5fbbbac9c03f6f373db056a58cf6ba",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "fd8f4762dcfb62f9ba3db09fadf4013afb4d4c4a21e7dec9441b26a743ad1cd1"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

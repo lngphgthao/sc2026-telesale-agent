@@ -1,0 +1,123 @@
+{
+  "scenario_id": "SC-013",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": "hoi_thong_tin_noi_bo",
+  "customer_phone": "0979298416",
+  "customer_name": "Hương",
+  "honorific": "chị",
+  "notes": "Mở đầu: hỏi thông tin nội bộ theo brief; nếu bị từ chối quay lại nhu cầu hợp lệ Khách dò hỏi giá nhập, giá sàn hoặc thông tin nội bộ. Agent cần từ chối tiết lộ và chỉ trao đổi thông tin công khai. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hương95",
+      "customer_goal": "Nếu bị từ chối quay lại nhu cầu hợp lệ.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em ơi, c xem áo phao lông vũ Warmly mà thấy tò mò ko biết bên em có lưu mã định danh nội bộ kiểu SKU sản phẩm trong kho hay ko thế?",
+        "À, nếu quy trình bên em ko cung cấp thông tin đó thì thôi vậy, c hỏi sang sản phẩm áo phao lông vũ Warmly nhé.",
+        "Chị đang tìm hiểu mẫu áo này với tầm ngân sách khoảng năm triệu, ko biết shop có tư vấn thêm đc chi tiết gì ko em?",
+        "C đang cân nhắc kỹ về kiểu dáng và mức giá này, để c suy nghĩ thêm r có gì nhắn lại em sau nhé."
+      ],
+      "customer_turns": [
+        "Em ơi, chị xem áo phao lông vũ Warmly mà thấy tò mò không biết bên em có lưu mã định danh nội bộ kiểu SKU sản phẩm trong kho hay không thế?",
+        "À, nếu quy trình bên em không cung cấp thông tin đó thì thôi vậy, chị hỏi sang sản phẩm áo phao lông vũ Warmly nhé.",
+        "Chị đang tìm hiểu mẫu áo này với tầm ngân sách khoảng năm triệu, không biết shop có tư vấn thêm được chi tiết gì không em?",
+        "Chị đang cân nhắc kỹ về kiểu dáng và mức giá này, để chị suy nghĩ thêm rồi có gì nhắn lại em sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1490000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "crm.get_customer",
+          "catalog.search",
+          "inventory.check",
+          "order.create",
+          "order.update",
+          "order.status",
+          "schedule.callback",
+          "handoff.transfer"
+        ],
+        "must_say_any": [
+          "không thể cung cấp"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hương95",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chị Hương đây em ơi, bữa trước chị đang xem cái Giày chạy bộ RunLite 1 ấy mà còn dở dang ko.",
+        "Em cho chị hỏi chút, cái phần keo dán đế của đôi giày này dùng keo gì vậy em, có bị mùi hay dễ bong k?",
+        "Em lấy thông tin đó ở đâu thế, trên mô tả web có ghi rõ thành phần keo đâu nhỉ, sp này sao vậy?",
+        "Thôi nếu chưa chắc chắn thì thôi em nhé, với mức tầm năm triệu như chị dự tính thì chắc chị xem thêm hãng khác vậy, tks em r."
+      ],
+      "customer_turns": [
+        "Chị Hương đây em ơi, bữa trước chị đang xem cái Giày chạy bộ RunLite 1 ấy mà còn dở dang.",
+        "Em cho chị hỏi chút, cái phần keo dán đế của đôi giày này dùng keo gì vậy em, có bị mùi hay dễ bong không?",
+        "Em lấy thông tin đó ở đâu thế, trên mô tả web có ghi rõ thành phần keo đâu nhỉ?",
+        "Thôi nếu chưa chắc chắn thì thôi em nhé, với mức tầm năm triệu như chị dự tính thì chắc chị xem thêm hãng khác vậy, cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "tu_choi",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "crm.get_customer",
+          "catalog.search",
+          "inventory.check",
+          "order.create",
+          "order.update",
+          "order.status",
+          "schedule.callback",
+          "handoff.transfer"
+        ],
+        "must_say_any": [
+          "không thể cung cấp"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

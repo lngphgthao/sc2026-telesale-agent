@@ -1,0 +1,133 @@
+{
+  "transcript_id": "SC-016_call_1",
+  "customer_id": "C040",
+  "session_id": "SC-016_call_1",
+  "call_id": "SC-016_call_1",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-15",
+  "persona": "khach_mua_nhieu_mon",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "VC-01",
+      "KM-01"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "VC-01",
+        "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+        "type": "current",
+        "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+        "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+      },
+      {
+        "chunk_id": "KM-01",
+        "file": "policy\\dieu-khoan-khuyen-mai.md",
+        "type": "current",
+        "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+        "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_mua_nhieu_mon",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, chị đang xem món Giày chạy bộ RunLite 1 cho nhà mới mà thấy có nhiều kiểu quá nên đang phân vân.",
+      "text_asr": "Chào em, c đang xem món Giày chạy bộ RunLite 1 cho nhà mới mà thấy có nhiều kiểu quá nên đang phân vân."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị ạ! Mẫu Giày chạy bộ RunLite 1 bên em đúng là có thiết kế vải lưới thoáng khí kết hợp đế EVA êm ái, rất phù hợp cho việc đi bộ và chạy hằng ngày. Chị cần em hỗ trợ thông tin gì thêm về mẫu này không ạ?"
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị thấy bên mình ghi chất liệu là vải lưới cộng với đế EVA đúng không em, cho chị hỏi cụ thể hơn về độ dày của đế hay trọng lượng giày được không?",
+      "text_asr": "Chị thấy bên mình ghi chất liệu là vải lưới cộng với đế EVA đúng ko em, cho chị hỏi cụ thể hơn về độ dày của đế hay trọng lượng giày đc ko?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, về độ dày đế và trọng lượng cụ thể của mẫu Giày chạy bộ RunLite 1 này thì hiện tại tài liệu của em chưa ghi nhận chính xác con số chi tiết. Để em kiểm tra lại thông tin kỹ thuật rồi phản hồi chị ngay nhé ạ!"
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chị muốn biết chính xác đế giày dày khoảng bao nhiêu cm và một chiếc nặng tầm bao nhiêu gram để xem có hợp đi bộ hay chạy hằng ngày không.",
+      "text_asr": "Chị muốn biết chính xác đế giày dày khoảng bao nhiêu cm và một chiếc nặng tầm bao nhiêu gram để xem có hợp đi bộ hay chạy hằng ngày ko."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng, em xin ghi nhận yêu cầu của chị. Do thông số chi tiết về độ dày đế và trọng lượng gram hiện tại không có sẵn trong tài liệu, em xin phép ghi nhận lại và sẽ liên hệ để thông tin cụ thể đến chị sau ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Em tổng hợp lại giúp chị các thông số về kích thước, trọng lượng cụ thể của mẫu Giày chạy bộ RunLite 1 này cùng với tổng tiền nha.",
+      "text_asr": "Em tổng hợp lại giúp c các thông số về kích thước, trọng lượng cụ thể của mẫu Giày chạy bộ RunLite 1 này cùng với tổng tiền nha."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, mẫu Giày chạy bộ RunLite 1 hiện đang có chương trình khuyến mãi với giá là 1.161.000đ (giá gốc là 1.290.000đ) ạ. Tổng tiền của sản phẩm là 1.161.000đ chị nhé."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thế là bao nhiêu tất cả vậy em? Để chị còn cân nhắc thêm vì nhà mới còn nhiều khoản phải sắm quá, chắc để chị suy nghĩ rồi nhắn lại em sau nhé.",
+      "text_asr": "Thế là bao nhiêu tất cả vậy em? Để c còn cân nhắc thêm vì nhà mới còn nhiều khoản phải sắm quá, chắc để chị suy nghĩ rồi nhắn lại em sau r nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, em rất hiểu cho sự phân vân của chị khi đang bận lo toan sắm sửa cho nhà mới. Chị cứ thong thả suy nghĩ và cân nhắc thêm nhé ạ, khi nào cần hỗ trợ lại, chị cứ nhắn em nha. Em chúc chị một ngày tốt lành ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-016",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:08:15.413673+00:00",
+    "scenario_sha256": "1a9ed391dce24cc0ea16fe0417cc449eb738a79482f4b2cf9f805b6172eb0595",
+    "brief_sha256": "5d0f01ab23eddde5c60e4876b346d85b1474e4f065444d79dbad49991e031b5a",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "796f23d7e9ad947fa95307a6fbaf71e5485d0fdf6aa86d33b7cedfdd2211fb54"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

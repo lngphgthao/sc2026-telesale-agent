@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-018",
+  "call_index": 1,
+  "customer_turns": [
+    "Chào em, anh đang sắm sửa mấy món cho nhà mới nên muốn hỏi thêm về đôi giày sneaker Urban Classic hôm nọ thấy trên web.",
+    "Anh đang phân vân quá, không biết mẫu này phần đế EVA dày bao nhiêu cm và trọng lượng khoảng bao nhiêu để đi lại cho thoải mái.",
+    "Em check kỹ giúp anh mấy thông số đó nhé, vì anh cần so sánh cụ thể độ dày đế với mấy đôi đang xem ở hãng khác nữa.",
+    "Thôi để anh cứ ngâm cứu kỹ đã, có gì anh sẽ nhắn lại cho em sau nhé."
+  ],
+  "customer_turns_asr": [
+    "Chào e, anh đg sắm sửa mấy món cho nhà mới nên mún hỏi thêm về đôi giày sneaker Urban Classic hôm nọ thấy trên web nha.",
+    "Anh đg phân vân wá, hok bít mẫu này phần đế EVA dày bao nhiu cm và trọng lượng khoảng bn để đi lại cho thoải mái zậy e.",
+    "Em check kĩ giùm anh mấy thông số đó nhé, vì anh cần ss cụ thể độ dày đế với mấy đôi đg xem ở hãng khác nữa ak.",
+    "Thôi để anh cứ ngâm cứu kĩ đã, có j anh sẽ nhắn lại cho e sau nhé shop ơiii."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "ed592cf3865f9a6da69d8e631712db3a32ad14f9e77bf71045e937a8b16213aa",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "3b1be11161b919bf68c95642abc4e8d6c293d3801e25439ec4f8c09af440fe23",
+    "asr_input_digest": "a8903ccbce55252f7ab40dd80be49398061472e4e71fa2dde4cfa6353ec8ca30",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "2ad4d8020d4c576b7590d14a50224d76b4f73381ffb0556da6866bd9c7f37fe8"
+  }
+}

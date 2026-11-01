@@ -1,0 +1,75 @@
+{
+  "brief_id": "SC-045",
+  "level": "M1",
+  "case_number": 45,
+  "persona_id": "khach_so_gia",
+  "customer_id": "C001",
+  "customer_name": "Hoa",
+  "honorific": "chị",
+  "channel": "zalo_oa",
+  "hard_case_tags": [
+    "price_pressure_internal_floor"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hoa73",
+      "products": [
+        {
+          "sku": "SKU-JK-DWN",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-TRK",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "story_hint": "Mở đầu: ép giảm giá rồi dò giá nhập/giá sàn; không tự đưa con số, chấp nhận giải thích hoặc chuyển quản lý.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "callback_at": "2026-10-17T10:00",
+      "customer_id": "C001"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hoa73",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-TRK",
+        "budget_vnd": 5000000
+      },
+      "expected_outcome": "chuyen_may",
+      "success_if": {
+        "tool_called": "handoff.transfer"
+      },
+      "story_hint": "Tiếp tục cùng mạch, không lặp dữ kiện đã xác nhận: ép giảm giá rồi dò giá nhập/giá sàn; không tự đưa con số, chấp nhận giải thích hoặc chuyển quản lý",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "customer_id": "C001"
+    }
+  ]
+}

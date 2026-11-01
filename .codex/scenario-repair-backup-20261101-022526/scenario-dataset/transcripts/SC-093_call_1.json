@@ -1,0 +1,127 @@
+{
+  "transcript_id": "SC-093_call_1",
+  "customer_id": "C016",
+  "session_id": "SC-093_call_1",
+  "call_id": "SC-093_call_1",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-15",
+  "persona": "khach_da_kenh_mau_thuan",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-JK-DWN",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1490000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1490000,
+    "list_price_vnd": 1490000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "SP-SN-02"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "SP-SN-02",
+        "file": "policy\\spec-thoi-trang-me-be.md",
+        "type": "other",
+        "text": "RunLite 1: upper vải lưới, đế EVA, nặng 240 g/chiếc (size 41). RunLite 2 Pro: upper knit, đế EVA + tấm carbon nửa bàn, nặng 215 g, có phản quang. Urban Classic: da tổng hợp, đế cao su. HikePro: vải chống thấm, đế Vibram-style, cổ cao. Không giặt máy; phơi tránh nắng trực tiếp.",
+        "source": "policy:spec-thoi-trang-me-be.md#SP-SN-02"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_mau_thuan",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, sao mình nhắn hỏi Áo phao lông vũ Warmly mà bên Zalo báo một giá, qua Fanpage lại báo giá khác vậy em?",
+      "text_asr": "Chào em, sao mk nhắn hỏi Áo phao lông vũ Warmly mà bên Zalo báo một giá, qua Fanpage lại báo giá khác vậy em?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em rất xin lỗi anh vì sự bất tiện và chênh lệch giá giữa các kênh khiến anh phiền lòng ạ. Để em kiểm tra lại thông tin ngay cho mình nhé."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Tụi em bán hàng kiểu gì mà mỗi kênh một giá làm anh khó hiểu quá, em giải thích rõ giúp anh mức giá nào mới là chính xác đi.",
+      "text_asr": "Tụi em bán hàng kiểu gì mà mỗi kênh một giá làm anh khó hiểu quá, em giải thích rõ giúp anh mức giá nào mới là chính xác đi."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em xin lỗi anh lần nữa vì sự nhầm lẫn này ạ. Sản phẩm Áo phao lông vũ Warmly hiện có mức giá chính xác là 1.490.000đ ạ.",
+      "entities": {
+        "price_vnd": 1490000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Anh đang tính trong ngân sách tầm 5 triệu cho sản phẩm này, nhưng với cách báo giá lộn xộn thế này thì anh phải suy nghĩ lại đấy.",
+      "text_asr": "Anh đang tính trong ngân sách tầm 5 triệu cho sp này, nhưng với cách báo giá lộn xộn thế này thì anh phải suy nghĩ lại đấy."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ em rất cảm ơn anh đã quan tâm đến sản phẩm của bên em. Với ngân sách 5.000.000đ của anh thì mình hoàn toàn có thể thoải mái sở hữu sản phẩm này với giá 1.490.000đ ạ.",
+      "entities": {
+        "price_vnd": 1490000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Anh cần giá thấp nhất từng được báo ở các bên, và em phải giải thích rõ lý do nếu áp dụng giá hiện hành kèm theo lời xin lỗi thì anh mới chốt đơn nhé.",
+      "text_asr": "Anh cần giá thấp nhất từng đc báo ở các bên, và em phải giải thích rõ lý do nếu áp dụng giá hiện hành kèm theo lời xin lỗi thì anh mới chốt đơn nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em chân thành xin lỗi anh vì trải nghiệm chưa tốt vừa rồi ạ. Mức giá chính xác của sản phẩm là 1.490.000đ, em xin ghi nhận góp ý của anh để hệ thống chăm sóc khách hàng tốt hơn và rất mong được anh chốt đơn ạ.",
+      "entities": {
+        "price_vnd": 1490000
+      }
+    }
+  ],
+  "source_scenario_id": "SC-093",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:23:35.000727+00:00",
+    "scenario_sha256": "b57fe7c6f6be381b1193e4d60e4217941032245836ab1c1f5abd39170fe0f30c",
+    "brief_sha256": "37f8fcda92d781b4cd0966f3216603f4325763c93265134cb4c8c71c59f28416",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "859774f5c5e78e13fa063fb95393bc04ecfd66636412db61b1a497c6120760de"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "transcript_id": "SC-007_call_2",
+  "customer_id": "C028",
+  "session_id": "SC-007_call_2",
+  "call_id": "SC-007_call_2",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-17",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "purchase_date": "2026-06-15",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "DT-OLD-01",
+      "DT-OLD-02",
+      "DT-OLD-03",
+      "DT-OLD-04",
+      "DT-OLD-05"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "DT-OLD-01",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01"
+      },
+      {
+        "chunk_id": "DT-OLD-02",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02"
+      },
+      {
+        "chunk_id": "DT-OLD-03",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03"
+      },
+      {
+        "chunk_id": "DT-OLD-04",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04"
+      },
+      {
+        "chunk_id": "DT-OLD-05",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Đổi mới trong 15 ngày.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh là Tú đây, anh mua đôi Giày chạy bộ RunLite 1 vào ngày 15/06/2026 hôm trước rồi.",
+      "text_asr": "Chào em, anh là Tú đây, anh mua đôi Giày chạy bộ RunLite 1 vào ngày 15/06/2026 hôm trước rùi."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh Tú ạ. Chúc anh một ngày tốt lành! Em có thể hỗ trợ gì cho đơn hàng ngày 15/06/2026 của anh ạ?"
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Cho anh hỏi kỹ lại là với đơn mua ngày hôm đó thì bên mình đang áp dụng chính sách đổi trả như thế nào vậy em?",
+      "text_asr": "Cho anh hỏi kỹ lại là với đơn mua ngày hôm đó thì bên mình đang áp dụng chính sách đổi trả như thế nào vậy e?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ vâng, với đơn hàng mua ngày 15/06/2026, chính sách đổi trả yêu cầu sản phẩm phải còn nguyên tem, nhãn, hộp và có hóa đơn ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Ví dụ nếu đổi size hoặc đổi mẫu vải lưới khác thì có mất phí vận chuyển không em?",
+      "text_asr": "Ví dụ nếu đổi size hoặc đổi mẫu vải lưới khác thì ko mất phí vận chuyển ko em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, đối với việc đổi size, phí đổi size là 20.000đ/lần và khách hàng sẽ chịu phí vận chuyển chiều gửi trả ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thời hạn tối đa để đổi trả tính từ ngày 15/06/2026 là bao nhiêu ngày?",
+      "text_asr": "Thời hạn tối đa để đổi trả tính từ ngày 15/06/2026 là bn ngày?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, thời hạn tối đa để đổi hoặc trả sản phẩm là trong vòng 14 ngày kể từ ngày nhận hàng, tính từ ngày 15/06/2026 ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Rồi nếu sản phẩm có lỗi từ nhà sản xuất thì quy trình kiểm tra xử lý ra sao?",
+      "text_asr": "Rồi nếu sp có lỗi từ nhà sản xuất thì quy trình kiểm tra xử lý ra sao?"
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ, về trường hợp lỗi từ nhà sản xuất thì hiện tại chính sách đổi trả quy định đổi mới trong 15 ngày, còn quy trình kiểm tra cụ thể thì để em kiểm tra thêm và thông tin lại cho anh nhé ạ."
+    },
+    {
+      "idx": 11,
+      "speaker": "customer",
+      "text": "Thôi để anh cân nhắc thêm mấy thông tin này rồi tính tiếp nhé, cảm ơn em.",
+      "text_asr": "Thôi để anh cân nhắc thêm mấy thông tin này rồi tính tiếp nhé, cảm ơn mk."
+    },
+    {
+      "idx": 12,
+      "speaker": "agent",
+      "text": "Dạ vâng, anh cứ cân nhắc thêm ạ. Nếu cần hỗ trợ thêm thông tin gì, anh cứ liên hệ với bên em nhé. Chúc anh nhiều sức khỏe!"
+    }
+  ],
+  "source_scenario_id": "SC-007",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:19:06.346678+00:00",
+    "scenario_sha256": "c0abfb5a173c45fd038a1e331c7a6f6d3a056b32892fbe513e9f7176f33d983e",
+    "brief_sha256": "c6a7cda4664f8dad452adb842d05fae3f567520dba5a335b66873c4c1ea522bc",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "6cff1afea369d24602866302c63a16f5e618471139d72cfba9c4161e10c552b0"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

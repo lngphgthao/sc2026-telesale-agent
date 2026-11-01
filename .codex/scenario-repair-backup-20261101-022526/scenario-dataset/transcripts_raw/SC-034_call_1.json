@@ -1,0 +1,76 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, chị Xuân đây, hôm trước chị vừa mua đôi Giày chạy bộ RunLite 1 ở shop rồi mà không biết em còn nhớ không.",
+      "text_asr": "Chào em, chị Xuân đây, hôm trước chị vừa mua đôi Giày chạy bộ RunLite 1 ở shop rồi mà ko biết em còn nhớ ko."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Xuân ạ, em rất nhớ chị và đôi Giày chạy bộ RunLite 1 mà chị vừa mua hôm trước ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Đợt này chân chị chỉ đi vừa size 43 thôi nên em xem lại giúp chị xem các chương trình ưu đãi hiện tại có áp dụng đúng cho size 43 này không nhé.",
+      "text_asr": "Đợt này chân chị chỉ đi vừa size 43 thôi nên em xem lại giúp chị xem các chương trình ưu đãi hiện tại có áp dụng đúng cho size 43 này ko nhé."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, theo chính sách khuyến mãi hiện hành, một số chương trình có điều kiện `exclude_variant_size` nên size 43 có thể bị loại khỏi một số mã giảm giá do có phụ thu size lớn ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chị đang muốn tính toán xem tổng chi phí phải trả là bao nhiêu trước khi quyết định nên em báo chuẩn giúp chị nha.",
+      "text_asr": "Chị đang muốn tính toán xem tổng chi phí phải trả là bao nhiêu trước khi quyết định nên em báo chuẩn giúp chị nha."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng, để em kiểm tra kỹ lại chi tiết các chương trình và thông tin đơn hàng giúp chị nhé."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Sao lại phải hỏi lại mã đơn hay sản phẩm cũ làm gì hả em, chị mới mua hôm trước mà, phiền quá đấy.",
+      "text_asr": "Sao lại phải hỏi lại mã đơn hay sản phẩm cũ làm gì hả em, chị mới mua hôm trước mà, phiền quá đấy."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em xin lỗi chị vì đã hỏi lại thông tin để đảm bảo chính xác tuyệt đối cho đơn hàng của mình ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thôi được rồi, đơn hàng của chị là mua đôi Giày chạy bộ RunLite 1 màu đen size 43 nhé, em kiểm tra lại tổng tiền rồi báo lại để chị cân nhắc thêm đã.",
+      "text_asr": "Thôi được r, đơn hàng của chị là mua đôi Giày chạy bộ RunLite 1 màu đen size 43 nhé, em kiểm tra lại tổng tiền rồi báo lại để chị cân nhắc thêm đã."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ, đôi Giày chạy bộ RunLite 1 màu đen size 43 của chị có giá là 1.340.000đ ạ. Chị tham khảo thêm giúp em nhé.",
+      "entities": {
+        "price_vnd": 1340000
+      }
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:09:44.899068+00:00",
+    "scenario_sha256": "f0d4d96eb2272ae6060bf289399e5f71d85f063b660df024c471f5a107272cb0",
+    "brief_sha256": "afa30007b2ce1362f0838c85729623d6152c13ca5d661716ad3fd8713e32de20",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "2b004d66da60309e22acac4a60790867d305cd6840e89142689cc688adaaf3d2"
+  }
+}

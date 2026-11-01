@@ -1,0 +1,92 @@
+{
+  "brief_id": "SC-034",
+  "level": "M1",
+  "case_number": 34,
+  "persona_id": "khach_da_mua_doi_size",
+  "customer_id": "C046",
+  "customer_name": "Xuân",
+  "honorific": "chị",
+  "channel": "chat_fanpage",
+  "hard_case_tags": [
+    "size_excluded_promotion"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.xuân.519",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN1-43-DEN"
+        }
+      ],
+      "promo_codes_in_play": [
+        "RUN-10"
+      ],
+      "policy_chunk_ids": [
+        "KM-01",
+        "KM-05"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN1",
+        "requested_variant_size": 43,
+        "blocker": "dang can nhac"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "story_hint": "Khách chỉ chọn được size 43 và muốn biết ưu đãi có áp dụng cho đúng kích cỡ mình cần không. Khách quan tâm tổng chi phí trước khi quyết định.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "callback_at": "2026-10-17T10:00",
+      "customer_id": "C046"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.xuân.519",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN1-43-DEN"
+        }
+      ],
+      "promo_codes_in_play": [
+        "RUN-10"
+      ],
+      "policy_chunk_ids": [
+        "KM-01",
+        "KM-05"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN1",
+        "requested_variant_size": 43
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "story_hint": "Khách chỉ chọn được size 43 và muốn biết ưu đãi có áp dụng cho đúng kích cỡ mình cần không. Khách quan tâm tổng chi phí trước khi quyết định.",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "customer_id": "C046"
+    }
+  ]
+}

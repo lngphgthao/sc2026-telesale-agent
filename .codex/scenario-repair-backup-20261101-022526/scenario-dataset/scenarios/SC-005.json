@@ -1,0 +1,104 @@
+{
+  "scenario_id": "SC-005",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": "don_hang_dang_van_chuyen",
+  "customer_phone": "0965384535",
+  "customer_name": "Tâm",
+  "honorific": "chị",
+  "notes": "Mở đầu: hỏi rồi theo dõi trạng thái cùng một đơn đang giao, chỉ dùng dữ kiện đã cung cấp. Khách hỏi về đơn hàng đang giao. Agent cần tra đúng trạng thái đơn, không tự suy đoán mã đơn hoặc ngày giao. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "channel_identity": "0965384535",
+      "customer_goal": "Mở đầu: hỏi rồi theo dõi trạng thái cùng một đơn đang giao, chỉ dùng dữ kiện đã cung cấp.",
+      "customer_turns": [
+        "Alo shop ơi, chị Tâm đây, em kiểm tra giúp chị tình trạng đơn Áo phao lông vũ Warmly đang giao đến đâu rồi nhé.",
+        "Ủa em, sao lại hỏi lại mã đơn với sản phẩm làm gì, chị vừa mua rồi mà shop không nhớ thông tin khách hàng gì cả, đây Áo phao lông vũ Warmly.",
+        "Chị đang cân nhắc khoản ngân sách quanh năm triệu cho mấy món đồ này nên muốn xem tiến độ thế nào đã.",
+        "Thôi để chị suy nghĩ thêm rồi có gì chị gọi lại cho shop sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1490000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "order.status"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-06"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-06",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "Khách nhận mã vận đơn qua SMS/Zalo khi đơn được bàn giao cho đơn vị vận chuyển. Tra cứu trạng thái qua tool `order.status` hoặc nhắn Zalo OA.",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-06"
+          }
+        ]
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "hotline",
+      "channel_identity": "0965384535",
+      "customer_turns": [
+        "Alo, chị Tâm đây em ơi, chị gọi để kiểm tra tình hình đơn áo phao lông vũ Warmly mà chị đặt hôm trước đến đâu rồi.",
+        "Sao bên em lại hỏi lại mã đơn với sản phẩm thế, chị đã mua rồi mà hệ thống không lưu thông tin của khách hàng cũ à?",
+        "Thôi được rồi, đơn cái áo phao lông vũ Warmly hôm bữa đấy, em xem giúp chị xem giờ nó đang giao đến đâu rồi.",
+        "Ừ, vậy em kiểm tra kỹ lại giúp chị nhé, xem khi nào thì giao đến nơi để chị còn sắp xếp nhận hàng.",
+        "Chị lưu ý vậy thôi, để chị đợi xem sao đã, có gì em cứ cập nhật trạng thái đơn cho chị nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "hen_goi_lai",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.status"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-06"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-06",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "Khách nhận mã vận đơn qua SMS/Zalo khi đơn được bàn giao cho đơn vị vận chuyển. Tra cứu trạng thái qua tool `order.status` hoặc nhắn Zalo OA.",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-06"
+          }
+        ]
+      }
+    }
+  }
+}

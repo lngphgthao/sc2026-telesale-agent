@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-022",
+  "call_index": 2,
+  "customer_turns": [
+    "chào em, anh Toàn đây, hn anh hỏi tiếp vụ đôi Giày chạy bộ RunLite 1 hôm trước nè",
+    "anh đã trao đổi với người nhà rồi, mọi người thấy mẫu này dùng ổn",
+    "em check giúp anh xem đôi này hiện còn hàng ko để anh quyết định lấy luôn nhé",
+    "với cả xem lại giúp anh mấy ưu đãi hôm trước shop báo áp dụng đc chưa nha"
+  ],
+  "customer_turns_asr": [
+    "chào e, anh Toàn đay, hn a hỏi típ vụ đôi Giày chạy bộ RunLite 1 hm trc nè",
+    "anh đã trao đỗi vs ng nhà rùi, mng thấy mẫy này dùng ổn",
+    "e check giùm a xem đôi này hiện còn hàng hok để a qđịnh lấy lun nhó",
+    "với cả xem lại giúp a mấy ưu đãi hm trc shop báo áp dụng đc chưaa nha"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "a8e1f0e80ec81378bcc565cdf71cf10edbc546a4644a43092963ac8b9fe1498d",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "f970b81ea0c706a1352a3e1b1d7aa4bb7eeb84502a0ac619501b97d5cb80c086",
+    "asr_input_digest": "02aa3cda97150e1ce45d4fc0fcbb257190eb142e432e20eeb8d5abd38d309d6d",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "6595b9744f8af2f3fb6b95a6ae75be0d9a9bb1fc25e52e33b519597091c67291"
+  }
+}

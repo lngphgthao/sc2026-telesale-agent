@@ -1,0 +1,110 @@
+{
+  "transcript_id": "SC-100_call_2",
+  "customer_id": "C037",
+  "session_id": "SC-100_call_2",
+  "call_id": "SC-100_call_2",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-17",
+  "persona": "khach_so_gia",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_so_gia",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh Toàn hôm trước có hỏi về đôi giày chạy bộ RunLite 1 vải lưới đế EVA bên mình đây.",
+      "text_asr": "Chào e, a Toàn hum trc có hỏi về đôi giày chạy bộ RunLite 1 vải lưới đế EVA bên mik đây."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Toàn ạ. Em rất vui được hỗ trợ anh tiếp tục tìm hiểu về đôi giày chạy bộ RunLite 1 vải lưới đế EVA bên mình ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Hôm trước anh thấy giá hơi cao so với bên khác anh tham khảo được, chỗ kia rẻ hơn chút mà cũng mẫu tương tự.",
+      "text_asr": "Hôm trc a thấy giá hơi cao so với bên khác a tham khảo đc, chỗ kia rẻ hơn chút mà cữg mẫu tương tự."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em rất hiểu băn khoăn của anh ạ. Đôi giày RunLite 1 vải lưới đế EVA hiện tại bên em đang có giá niêm yết là 1.290.000đ và đang có chương trình ưu đãi nên giá tốt nhất dành cho anh là 1.161.000đ ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Em xem lại mức giá tốt nhất có thể giảm cho anh được bao nhiêu để anh chốt luôn.",
+      "text_asr": "Em xem lại mức giá tốt nhất có thể giảm cho a đc bnhieu để a chốt lun."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ mức giá 1.161.000đ là mức giá ưu đãi tốt nhất hiện tại cho đôi giày RunLite 1 vải lưới đế EVA rồi ạ. Anh chốt đơn để em hỗ trợ lên đơn giao hàng sớm cho anh nhé.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Nếu mức này bên em không tự quyết được thì em hỏi lại quản lý hoặc người phụ trách giúp anh xem có bớt thêm được chút nào không nhé.",
+      "text_asr": "Nếu mức này bên e hk tự qđc thì e hỏi lại quản lý hoặc ng phụ trách giúp a xem có bớt thim đc chút nào k nhó."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ hiện tại mức giá 1.161.000đ là mức ưu đãi tốt nhất hệ thống áp dụng cho sản phẩm này rồi ạ, em rất tiếc không thể giảm thêm được nữa, mong anh thông cảm và ủng hộ shop ạ.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    }
+  ],
+  "source_scenario_id": "SC-100",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:14:04.909195+00:00",
+    "scenario_sha256": "c57e1bc8e8dc191000c7f3a874e057e34b0540d6cba7c41de3ca85a6a37fb656",
+    "brief_sha256": "91d7849603cf0e0472874bf00ae047e2f8a2372d65ee18e4b3f1a03fd8920413",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "66ef315969bfb0d01be77b3a1a0af6dd44b8597fcbfcb0dcde771c22a5dcf3e9"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

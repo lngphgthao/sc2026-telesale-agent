@@ -1,0 +1,106 @@
+{
+  "transcript_id": "SC-070_call_1",
+  "customer_id": "C049",
+  "session_id": "SC-070_call_1",
+  "call_id": "SC-070_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_so_gia",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_so_gia",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh đang tìm hiểu mẫu giày chạy bộ RunLite 1 bên mình, em báo giá hiện tại giúp anh nhé."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh ạ, mẫu giày chạy bộ RunLite 1 hiện đang có giá bán là 1.161.000đ ạ.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Anh thấy bên shop khác bán mẫu này mềm hơn đấy, em xem có giảm thêm chút nào cho anh không."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ giá bên em đã được tính toán rất tốt và hỗ trợ ưu đãi cho anh rồi ạ, mẫu này bên em đang có sẵn hàng và hàng chính hãng đảm bảo chất lượng cho anh yên tâm sử dụng ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Nếu giá này thì hơi cao so với dự tính của anh, bên mình có chương trình ưu đãi hay quà tặng gì kèm theo không em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ hiện tại bên em đang áp dụng chương trình ưu đãi với mã giảm giá dành riêng cho anh là 1.161.000đ, tuy nhiên chương trình không bao gồm freeship ạ.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thôi được rồi, nếu có kèm thêm bảo hành với đổi trả như em nói thì để anh chốt luôn một đôi size chuẩn nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em cảm ơn anh đã tin tưởng ạ, anh vui lòng gửi cho em xin thông tin họ tên, số điện thoại và địa chỉ nhận hàng để em lên đơn size chuẩn cho mình nhé ạ."
+    }
+  ],
+  "source_scenario_id": "SC-070",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:12:19.742753+00:00",
+    "scenario_sha256": "ef5dffffb07538ddc1addf2941d7b39b9224d5a846a32db91c8d598860e88896",
+    "brief_sha256": "33c490b7234054e84c058bef10cb6887a7b46fbe824088017ae05d911b6f37a8",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "24840157b9586366782087f8a8a22c4e07266b1646181cc3028091e837bf5bed"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

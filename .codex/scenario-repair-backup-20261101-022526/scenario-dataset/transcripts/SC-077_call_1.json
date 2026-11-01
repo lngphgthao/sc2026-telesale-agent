@@ -1,0 +1,117 @@
+{
+  "transcript_id": "SC-077_call_1",
+  "customer_id": "C025",
+  "session_id": "SC-077_call_1",
+  "call_id": "SC-077_call_1",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-15",
+  "persona": "khach_so_gia",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-JK-DWN",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1490000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1490000,
+    "list_price_vnd": 1490000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_so_gia",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, chị đang quan tâm mẫu Áo phao lông vũ Warmly, bên mình hiện có giá và ưu đãi gì không?",
+      "text_asr": "Chào e, c đang qtam mẫu Áo phao lông vũ Warmly, b mik hiện có giá và ưu đãi j hok?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị ạ. Mẫu Áo phao lông vũ Warmly hiện đang có giá niêm yết là 1.490.000đ và bên em đang có chương trình ưu đãi áp dụng cho sản phẩm này ạ.",
+      "entities": {
+        "price_vnd": 1490000
+      }
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chương trình ưu đãi đó thì có điều kiện áp dụng gì kèm theo không em?",
+      "text_asr": "Chương trình ưu đãi đó thì có đk áp dụng gì kèm theo ko e?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, chương trình ưu đãi hiện tại được áp dụng trực tiếp cho sản phẩm ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Bên cửa hàng đối thủ khác đang bán mẫu áo phao này rẻ hơn đấy, bên mình có giảm thêm được chút nào nữa không?",
+      "text_asr": "Bên cửa hàng đối thủ khác đnag bán mẫu áo phao này rẻ hơn đấm, b mik có giảm thim đc chút nào nữa k?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, mức giá 1.490.000đ là giá niêm yết chính thức của sản phẩm bên em rồi ạ, em rất tiếc không thể giảm thêm được nữa ạ.",
+      "entities": {
+        "price_vnd": 1490000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị thấy ngân sách của chị khoảng 5 triệu, nếu được mức giá tốt hơn thì chị chốt đơn luôn nhé.",
+      "text_asr": "C thấy ngân sách của c khoảng 5 triệu, nếu đc mức giá tốt hơn thì c chốt đơn lun nhó."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, với ngân sách 5.000.000đ của chị thì hoàn toàn có thể mua được mẫu áo này với giá 1.490.000đ ạ. Chị để lại thông tin để em hỗ trợ lên đơn giúp chị nhé ạ!",
+      "entities": {
+        "price_vnd": 1490000
+      }
+    }
+  ],
+  "source_scenario_id": "SC-077",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:23:02.176137+00:00",
+    "scenario_sha256": "7e55793c0be6495e24835e582fd9669accd333bbda9b1cfbb9e67ee89cf361b6",
+    "brief_sha256": "c8851d6e2da8a1d9eb452ac474790d30bcc57f59168ee5bbce705f9f98e4b67b",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "939ef2952b2d8c2417cf8670531a7dd1374994fab27811a8f2c569743f74a0b1"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SC-080",
+  "case_number": 80,
+  "customer_id": "C022",
+  "call_customer_ids": {
+    "call_1": "C022"
+  },
+  "call_customer_names": {
+    "call_1": "Bảo"
+  },
+  "teencode_levels": {
+    "call_1": "none"
+  },
+  "story_hints": {
+    "call_1": "Khách đang tìm hiểu sản phẩm và muốn hỏi thêm một thông tin chưa thấy trong nội dung đã đọc."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 87,
+    "dry_run": false,
+    "input_digest": "157100160577a2d79c6a709d8f256bd79949540073b947a223658e01ff741d31",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

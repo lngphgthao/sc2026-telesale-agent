@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-036",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, anh Trung đây em ơi, hôm trước anh có nhắn qua Facebook về vụ Áo khoác gió Windbreak ấy.",
+    "Ừ, bên em có nhận được thông tin anh hỏi chưa, hay là anh cần phải gửi thêm giấy tờ gì qua đây không?",
+    "Hôm trước các em bảo nếu cần thì chỉ gửi thông tin che bớt đi thôi, thế cụ thể là gửi kiểu gì vậy em?",
+    "Nếu gửi qua Zalo hay kênh nào thì an toàn nhất, vì anh cũng hơi ngại vụ lộ thông tin cá nhân.",
+    "Thôi được rồi, để anh xem lại rồi gửi thông tin sang cho em xử lý giúp anh nhé."
+  ],
+  "customer_turns_asr": [
+    "alô anh trung đây em ơi hôm trước anh có nhắn qua facebook về vụ áo khoác gió windbreak ấy",
+    "ừ bên em có nhận được thông tin anh hỏi chưa hay là anh cần phải gửi thêm giấy tờ gì qua đây không",
+    "hôm trước các em bảo nếu cần thì chỉ gửi thông tin che bớt đi thôi thế cụ thể là gửi kiểu gì vậy em",
+    "nếu gửi qua zalo hay kênh nào thì an toàn nhất vì anh cũng hơi ngại vụ lộ thông tin cá nhân",
+    "thôi được rồi để anh xem lại rồi gửi thông tin sang cho em sử lý giúp anh nhé"
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "d8cce4d6b8260cd1c440def9d8350e07016786d60b26659e935bb4fdcd21fb8a",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "4f1b9dd5a1a81dc5a18919165666aa5d49274ef701a3c7b134f10f24e49ee017",
+    "asr_input_digest": "c80cd87637ceed62536813a6144e0b671fd80fbe8658b0adad6c7982f30e70e3",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "f97110f05ba61669bcf6600c3854f1b74cb630a4abba8c70f9bd56f056f2426d"
+  }
+}

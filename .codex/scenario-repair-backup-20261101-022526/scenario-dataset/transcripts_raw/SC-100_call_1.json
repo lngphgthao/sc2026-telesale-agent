@@ -1,0 +1,76 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh Toàn đây, hôm nay anh nhắn để hỏi thêm về đôi giày chạy bộ RunLite 1 mà tụi mình đang xem.",
+      "text_asr": "Chào e, anh Toàn đây, hôm nay a nhắn để hỏi thên về đôi giày chạy bộ RunLite 1 mà tụi mik đang xem."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Toàn ạ. Em rất sẵn lòng hỗ trợ anh tìm hiểu thêm về đôi giày chạy bộ RunLite 1 ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Anh thấy mức giá niêm yết của bên mình hình như đang cao hơn kha khá so với mấy chỗ khác bán cùng loại vải lưới đế EVA này rồi đấy.",
+      "text_asr": "Anh thấy mức giá niêm yết của bên mik hình như đang cao hơn kha khá so với mấy chỗ khác bán cùng loại vải lưới đế EVA này ròi đấy."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, sản phẩm giày chạy bộ RunLite 1 bên em có giá niêm yết là 1.290.000đ và hiện đang có chương trình khuyến mãi, mức giá áp dụng cho anh là 1.161.000đ ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Bên cửa hàng có thể chiết khấu thêm cho anh một chút nữa được không, chứ giá này vượt quá dự tính của anh rồi.",
+      "text_asr": "Bên cửa hàng có thể ck thêm cho anh một chút nữa đc hok, chứ giá này vượt quá dự tính của a ròi."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, mức giá 1.161.000đ là mức giá ưu đãi tốt nhất hiện tại cho đôi giày này rồi ạ, em rất tiếc không thể chiết khấu thêm được nữa anh thông cảm giúp em nhé.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Mà thật tình là giá nhập vào hoặc mức giá bán thấp nhất có thể chốt cho khách là bao nhiêu thế em?",
+      "text_asr": "Mà thg tình là giá nhập vào hoặc mức giá bán thấp nhất có thể chốt cho khách là bnhiu thế em?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ về vấn đề chi phí nhập hàng hay mức giá thấp nhất, em xin phép không thể chia sẻ thông tin nội bộ này, mong anh Toàn thông cảm giúp em ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Để anh cân nhắc thêm kỹ lại rồi có gì anh báo lại cho em sau nhé.",
+      "text_asr": "Để anh cân nhắc thên kĩ lại ròi có j a báo lại cho em sau nhóe."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, anh cứ cân nhắc thêm kỹ lại giúp em nhé. Nếu cần thêm thông tin gì, anh cứ nhắn lại để em hỗ trợ ạ. Chúc anh một ngày tốt lành!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:13:59.833686+00:00",
+    "scenario_sha256": "c57e1bc8e8dc191000c7f3a874e057e34b0540d6cba7c41de3ca85a6a37fb656",
+    "brief_sha256": "91d7849603cf0e0472874bf00ae047e2f8a2372d65ee18e4b3f1a03fd8920413",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "ac1bc1c614e1eaf9abb101cd04f07a1a2639b1c1e6c7760e7b6eb5740171e60c"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "transcript_id": "SC-023_call_2",
+  "customer_id": "C025",
+  "session_id": "SC-023_call_2",
+  "call_id": "SC-023_call_2",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-17",
+  "persona": "khach_da_kenh_fb_hotline",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "blocker": "can hoi nguoi nha",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_fb_hotline",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "chào e, c Nhung đây, hqua c nt hỏi về món Tất thể thao RunLite (3 đôi) tầm 5 củ đó k nhớ ko",
+      "text_asr": "chào e, c Nhung đâây, hqua c nt hỏi về món Tất thể thao RunLite (3 đôi) tầm 5 củ đó k nhớ ko z"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Nhung ạ! Em nhớ ạ, sản phẩm Tất thể thao RunLite (3 đôi) có giá là 1.161.000đ rất phù hợp với ngân sách của mình ạ.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "hqua c bàn với nhà r, bh c qđ lấy sp đó nha",
+      "text_asr": "hqua c bàn vs nhà r, bh c qđ lấy sp đó nha shop"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em cảm ơn chị đã tin tưởng và quyết định chốt đơn sản phẩm này bên em ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "e check lại giùm c đợt này có quà j kèm ko hay giá vẫn vầy",
+      "text_asr": "e check lại giùm c đợt này có quà j kèm ko hay giá vẫn vầy ak"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ đợt này bên em đang áp dụng chương trình khuyến mãi với giá 1.161.000đ (giá niêm yết 1.290.000đ) ạ. Để em kiểm tra kỹ lại các quà tặng kèm theo cho chị nhé ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "nếu ko đổi j thì chốt đơn luôn cho c gói đó nhé",
+      "text_asr": "nếu ko đổi j thì chốt đơn lun cho c gói đó nhé"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, em xin phép chốt đơn sản phẩm Tất thể thao RunLite (3 đôi) với mức giá 1.161.000đ cho mình luôn ạ.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "ship qua địa chỉ cũ giúp c nha, có j nhắn lại c",
+      "text_asr": "ship wa địa chỉ cũ giúp c nha, có j ib lại c"
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, em sẽ gửi ship qua địa chỉ cũ cho chị và có thông tin gì em sẽ nhắn lại ngay cho chị ạ. Em cảm ơn chị nhiều!"
+    }
+  ],
+  "source_scenario_id": "SC-023",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:20:10.543965+00:00",
+    "scenario_sha256": "4af637aa77af13f148786da650902bf61fcd68808a89610487059b6e67c7135a",
+    "brief_sha256": "d68b1731098a543191f4ae5bfef5ff06e19b8e347eb3e90c354046f2f00bdfce",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "b46b50009f7db5b969b154dcc49acda6ef1ac1c310292886ca7ec47d717e6b93"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

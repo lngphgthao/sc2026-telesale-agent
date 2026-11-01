@@ -1,0 +1,79 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh đang sắm sửa đồ đạc cho nhà mới nên muốn xem qua mấy món trên web bên mình để chọn cho phù hợp.",
+      "text_asr": "Chào em, anh đang sắm sửa đồ đạc cho nhà mới nên muốn xem qua mấy món trên web bên mình để chọn cho phù hợp ko."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh ạ! Rất vui được hỗ trợ anh mua sắm đồ đạc cho nhà mới. Anh cứ thoải mái tham khảo, cần thông tin chi tiết món nào anh cứ bảo em nhé ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Ngoài đôi Giày chạy bộ RunLite 1 bằng vải lưới đế EVA mà em vừa giới thiệu thì anh cũng đang nghía thêm mấy món khác nữa cho cả nhà.",
+      "text_asr": "Ngoài đôi Giày chạy bộ RunLite 1 bằng vải lưới đế EVA mà em vừa giới thiệu thì mk cũng đang nghía thêm mấy món khác nữa cho cả nhà."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, vâng ạ! Giày chạy bộ RunLite 1 bên em đang có giá ưu đãi còn 1.161.000đ và còn hàng sẵn đấy ạ. Anh cứ tiếp tục xem thêm các món khác cho gia đình nha anh.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Nhiều đồ quá nên anh cũng hơi phân vân, không biết tổng chi phí cho mấy món này là khoảng bao nhiêu để anh cân đối lại cái ngân sách dự kiến ban đầu.",
+      "text_asr": "Nhiều đồ quá nên anh cũng hơi phân vân, ko biết tổng chi phí cho mấy món này là khoảng bao nhiêu để anh cân đối lại cái ngân sách dự kiến ban đầu."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, anh cứ chọn đủ các món mình cần đi ạ, rồi gửi danh sách qua đây để em tổng hợp và tính chi tiết tổng chi phí giúp anh cân đối ngân sách nhé ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Em tổng kết lại giúp anh danh sách các món và tính tổng tiền cụ thể hộ anh xem thế nào nhé, chứ cứ chọn rời rạc thế này anh khó áng chừng quá.",
+      "text_asr": "Em tổng kết lại giúp anh danh sách các món và tính tổng tiền cụ thể hộ anh xem thế nào nhé, chứ cứ chọn rời rạc thế này bn khó áng chừng quá."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, anh gửi danh sách các món anh đã chọn đi ạ, em sẽ lên bảng tổng kết chi tiết từng món kèm tổng tiền chính xác cho anh ngay ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thế là bao nhiêu tất cả hả em? Nếu vừa vặn với khoản anh dự tính thì để anh chốt đơn luôn thể nhé.",
+      "text_asr": "Thế là bao nhiêu tất cả hả em? Nếu vừa vặn với khoản anh dự tính thì để anh chốt đơn rùi nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ, tổng chi phí cho các món anh chọn là 1.161.000đ ạ. Mức giá này đã vừa vặn với ngân sách của anh chưa ạ? Nếu anh đồng ý thì em hỗ trợ anh chốt đơn luôn nhé ạ!",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:12:25.177966+00:00",
+    "scenario_sha256": "399a927ea1a04a3c41c118a7c80befb20336108e90b5db28d88e5f6ceb57fb70",
+    "brief_sha256": "590ee7779b150d730415637346be92ebd885a2367bc90555bec5a9ac1c516dd8",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "9437db2bdf78afefcf0310555eac00a3a18c37866778d226c15879b48166c991"
+  }
+}

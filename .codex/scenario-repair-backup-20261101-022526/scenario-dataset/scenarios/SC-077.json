@@ -1,0 +1,55 @@
+{
+  "scenario_id": "SC-077",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0990853801",
+  "customer_name": "Nhung",
+  "honorific": "chị",
+  "notes": "Mở đầu: hỏi giá/ưu đãi hiện hành, sau đó hỏi điều kiện áp dụng; không tự bịa giá hoặc khuyến mãi",
+  "calls": {
+    "call_1": {
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.nhung.733",
+      "customer_goal": "Không tự bịa giá hoặc khuyến mãi.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào e, c đang qtam mẫu Áo phao lông vũ Warmly, b mik hiện có giá và ưu đãi j hok?",
+        "Chương trình ưu đãi đó thì có đk áp dụng gì kèm theo ko e?",
+        "Bên cửa hàng đối thủ khác đnag bán mẫu áo phao này rẻ hơn đấm, b mik có giảm thim đc chút nào nữa k?",
+        "C thấy ngân sách của c khoảng 5 triệu, nếu đc mức giá tốt hơn thì c chốt đơn lun nhó."
+      ],
+      "customer_turns": [
+        "Chào em, chị đang quan tâm mẫu Áo phao lông vũ Warmly, bên mình hiện có giá và ưu đãi gì không?",
+        "Chương trình ưu đãi đó thì có điều kiện áp dụng gì kèm theo không em?",
+        "Bên cửa hàng đối thủ khác đang bán mẫu áo phao này rẻ hơn đấy, bên mình có giảm thêm được chút nào nữa không?",
+        "Chị thấy ngân sách của chị khoảng 5 triệu, nếu được mức giá tốt hơn thì chị chốt đơn luôn nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1490000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-JK-DWN",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh đang tìm hiểu mẫu giày chạy bộ RunLite 1 bên mình.",
+      "text_asr": "Chào em, anh đang tìm hiểu mẫu giày chạy bộ RunLite 1 bên mk."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh ạ! Mẫu giày chạy bộ RunLite 1 bên em có chất liệu upper vải lưới và đế EVA, trọng lượng nặng 240 g cho chiếc size 41 ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Anh thấy bên shop khác bán mẫu giày này mềm hơn mà lại còn freeship nữa, bên em có giảm giá thêm được không?",
+      "text_asr": "Anh thấy bên shop khác bán mẫu giày này mềm hơn mà lại còn freeship nữa, bên em có giảm giá thêm đc ko?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, giá niêm yết của giày chạy bộ RunLite 1 là 1.290.000đ và hiện tại đang có mức giá ưu đãi là 1.161.000đ ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Thế hiện tại giá niêm yết của giày chạy bộ RunLite 1 là bao nhiêu và có chương trình ưu đãi nào áp dụng không em?",
+      "text_asr": "Thế hiện tại giá niêm yết của giày chạy bộ RunLite 1 là bao nhiêu và có chương trình ưu đãi nào áp dụng ko em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi ạ, giá hiện tại của RunLite 1 là 1.161.000đ trên giá niêm yết 1.290.000đ ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Nếu có bảo hành với đổi trả đầy đủ thì để anh chốt luôn một đôi nhé.",
+      "text_asr": "Nếu có bảo hành với đổi trả đầy đủ thì để anh chốt luôn r nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em cảm ơn anh ạ! Anh vui lòng gửi thông tin nhận hàng để em hỗ trợ lên đơn đôi giày RunLite 1 cho mình nhé."
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:13:29.667773+00:00",
+    "scenario_sha256": "cabf7006a1c3423ea58efe4c48cb90615c676334853bd8e85aeb030592e27949",
+    "brief_sha256": "ca9abead8d5b4e578b7f68901dd2f64a7192652b66cf3b0ba7c53534778b23db",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "b9a2053d615cf727e12205ed49d91770587c9daa9836f8f6681fb17d91742d2f"
+  }
+}

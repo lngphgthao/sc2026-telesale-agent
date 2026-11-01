@@ -1,0 +1,58 @@
+{
+  "scenario_id": "SC-063",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": null,
+  "customer_phone": "0985003703",
+  "customer_name": "Oanh",
+  "honorific": "chị",
+  "notes": "Mở đầu: nêu vấn đề đổi size/khiếu nại theo lịch sử mua được brief thiết lập, tiếp tục xử lý cùng đơn",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_oanh96",
+      "customer_goal": "Mở đầu: nêu vấn đề đổi size/khiếu nại theo lịch sử mua được brief thiết lập, tiếp tục xử lý cùng đơn.",
+      "customer_turns": [
+        "Chào em, chị Oanh đây, chị muốn tiếp tục xử lý nốt cái đơn Tất thể thao RunLite (3 đôi) hôm trước mình đang trao đổi dở dang để đổi lại size nhé.",
+        "Sao em lại hỏi lại mã đơn với sản phẩm làm gì, hôm trước chị đã trao đổi kỹ với bên em rồi cơ mà, em cứ kiểm tra lại hệ thống hộ chị cái.",
+        "Thôi được rồi, đơn đó sản phẩm là Tất thể thao RunLite (3 đôi) đấy, em check nhanh giúp chị xem tình trạng xử lý đến đâu rồi.",
+        "Chị vẫn đang cân đối khoản ngân sách tầm 5 triệu để ghé xem thêm vài món nữa, nhưng em cứ chốt giúp chị phần đổi size đơn cũ này trước đã nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-SOCK",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 149000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-SOCK",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "list_price_vnd": 149000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "SP-SN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "SP-SN-02",
+            "file": "policy\\spec-thoi-trang-me-be.md",
+            "type": "other",
+            "text": "RunLite 1: upper vải lưới, đế EVA, nặng 240 g/chiếc (size 41). RunLite 2 Pro: upper knit, đế EVA + tấm carbon nửa bàn, nặng 215 g, có phản quang. Urban Classic: da tổng hợp, đế cao su. HikePro: vải chống thấm, đế Vibram-style, cổ cao. Không giặt máy; phơi tránh nắng trực tiếp.",
+            "source": "policy:spec-thoi-trang-me-be.md#SP-SN-02"
+          }
+        ]
+      }
+    }
+  }
+}

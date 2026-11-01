@@ -1,0 +1,89 @@
+{
+  "scenario_id": "SC-003",
+  "level": "M1",
+  "persona": "khach_quay_lai_sau_8_thang",
+  "hard_case": "khach_cu_sau_8_thang",
+  "customer_phone": "0985003703",
+  "customer_name": "Oanh",
+  "honorific": "chị",
+  "notes": "Mở đầu: quay lại sau thời gian dài, nhắc mang máng lần mua trước và xác nhận lại dữ kiện có thể lỗi thời. Khách quay lại sau tám tháng. Agent cần kiểm tra thông tin cũ còn phù hợp, xác nhận dữ kiện đã lỗi thời và tra tình trạng hiện tại của sản phẩm trước khi tư vấn. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.oanh.620",
+      "customer_goal": "Mở đầu: quay lại sau thời gian dài, nhắc mang máng lần mua trước và xác nhận lại dữ kiện có thể lỗi thời.",
+      "customer_turns": [
+        "Chào shop, chị quay lại đây sau một thời gian dài. Chị nhớ mang máng là khoảng 8 tháng trước bên mình có tư vấn cho chị đôi Giày trekking HikePro, không biết lúc đó chị nhớ có chuẩn không hay dữ liệu bên em có thay đổi gì không nhỉ?",
+        "Chị đang tìm hiểu lại để mua dùng, với tầm tài chính khoảng 5 triệu đổ lại thì không biết mẫu này có còn phù hợp không em?",
+        "Chị thấy mẫu này làm bằng vải lưới với đế EVA đúng không em?",
+        "Để chị cân nhắc thêm kỹ lưỡng rồi có gì chị nhắn lại shop sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-TRK",
+        "budget_vnd": 5000000,
+        "customer_history_months": 8,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1990000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1990000,
+        "list_price_vnd": 1990000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "hotline",
+      "channel_identity": "0985003703",
+      "customer_turns": [
+        "Alo, chị Oanh đây em ơi. Hồi trước hình như chị có ghé bên mình xem cái áo khoác gió Windbreak phải không ta, tự dưng dạo này nhớ mang máng nên lại gọi hỏi thăm.",
+        "Mà thời gian qua lâu rồi không biết bên em còn giữ địa chỉ của chị không nhỉ, nhà mình ở 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội đấy, không biết bên em không lưu à?",
+        "Chị vẫn nhớ tầm tài chính loanh quanh khoảng năm triệu đổ lại như đợt trước trao đổi, giờ không biết có mẫu áo khoác nào mới ra hợp với tầm đó không em.",
+        "Thôi được rồi, nếu mẫu áo khoác gió Windbreak đó vẫn ổn và vừa vặn thì em cứ lên đơn giúp chị nhé, gửi về đúng địa chỉ cũ hộ chị nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-WND",
+        "budget_vnd": 5000000,
+        "customer_history_months": 8,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 690000,
+        "promo_code": "COD-0",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-JK-WND",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

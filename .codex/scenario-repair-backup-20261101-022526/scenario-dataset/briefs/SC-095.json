@@ -1,0 +1,45 @@
+{
+  "brief_id": "SC-095",
+  "level": "M1",
+  "case_number": 95,
+  "persona_id": "khach_quay_lai_sau_8_thang",
+  "customer_id": "C025",
+  "customer_name": "Nhung",
+  "honorific": "chị",
+  "channel": "chat_fanpage",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.nhung.733",
+      "products": [
+        {
+          "sku": "SKU-SN-SOCK",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-JK-WND",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-SOCK",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "story_hint": "Mở đầu: quay lại sau nhiều tháng, nhớ mang máng lịch sử và xác nhận dữ kiện cũ",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "customer_id": "C025"
+    }
+  ]
+}

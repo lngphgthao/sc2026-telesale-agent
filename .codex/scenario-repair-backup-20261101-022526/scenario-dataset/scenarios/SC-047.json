@@ -1,0 +1,123 @@
+{
+  "scenario_id": "SC-047",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": "doi_san_pham_hoan_chenh_lech",
+  "customer_phone": "0990853801",
+  "customer_name": "Nhung",
+  "honorific": "chị",
+  "notes": "Mở đầu: nêu lịch sử mua/SKU/trạng thái giao được brief thiết lập, hỏi đổi sản phẩm và xử lý chênh lệch. Khách muốn đổi sang sản phẩm khác và hỏi cách xử lý khoản chênh lệch. Agent cần tra đúng đơn và chính sách đổi hàng, không tự hứa hoàn tiền hoặc thu thêm. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_nhung30",
+      "customer_goal": "Mở đầu: nêu lịch sử mua/SKU/trạng thái giao được brief thiết lập, hỏi đổi sản phẩm và xử lý chênh lệch.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, chị là Nhung đây, chị từng mua hàng của shop rùi và đơn áo khoác đợt trc đang đc giao, nhưng giờ chị muốn đổi sang món khác thì xử lý chênh lệch giá thế nào nhỉ?",
+        "Shop có nhớ đơn của chị ko vậy, chị là khách quen mà sao cứ phải hỏi lại mã đơn hay tên sản phẩm mãi thế?",
+        "Chị mua chiếc áo khoác đó với giá trong tầm ngân sách khoảng năm triệu, giờ chị muốn đổi sang sản phẩm khác của shop nhưng vẫn đang cần cân nhắc thêm.",
+        "Thôi để chị xem lại kỹ các món khác rồi có gì chị nhắn lại sau cho shop nhé."
+      ],
+      "customer_turns": [
+        "Chào em, chị là Nhung đây, chị từng mua hàng của shop rồi và đơn áo khoác đợt trước đang được giao, nhưng giờ chị muốn đổi sang món khác thì xử lý chênh lệch giá thế nào nhỉ?",
+        "Shop có nhớ đơn của chị không vậy, chị là khách quen mà sao cứ phải hỏi lại mã đơn hay tên sản phẩm mãi thế?",
+        "Chị mua chiếc áo khoác đó với giá trong tầm ngân sách khoảng năm triệu, giờ chị muốn đổi sang sản phẩm khác của shop nhưng vẫn đang cần cân nhắc thêm.",
+        "Thôi để chị xem lại kỹ các món khác rồi có gì chị nhắn lại sau cho shop nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-SOCK",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 149000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "crm.get_customer",
+          "catalog.search",
+          "inventory.check",
+          "order.create",
+          "order.update",
+          "order.status",
+          "schedule.callback",
+          "handoff.transfer"
+        ],
+        "must_say_any": [
+          "chưa có thông tin"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "list_price_vnd": 149000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_nhung30",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, c Nhung đây, hôm trước chị vừa chốt đơn mẫu Giày chạy bộ RunLite 1 đấy, shop có nhớ đơn của chị ko?",
+        "Hôm nay hàng vừa giao đến tay chị r, nhưng form này hình như hơi ôm so với chân chị, em check lại giúp chị xem có đổi sang size lớn hơn đc ko nhé.",
+        "Mà nếu đổi thì thủ tục thế nào và phần chênh lệch giá cả ra sao em hướng dẫn luôn cho c nha.",
+        "Chị thấy lằng nhằng quá chắc thôi, để chị giữ dùng vậy, cảm ơn em."
+      ],
+      "customer_turns": [
+        "Chào em, chị Nhung đây, hôm trước chị vừa chốt đơn mẫu Giày chạy bộ RunLite 1 đấy, shop có nhớ đơn của chị không?",
+        "Hôm nay hàng vừa giao đến tay chị rồi, nhưng form này hình như hơi ôm so với chân chị, em check lại giúp chị xem có đổi sang size lớn hơn được không nhé.",
+        "Mà nếu đổi thì thủ tục thế nào và phần chênh lệch giá cả ra sao em hướng dẫn luôn cho chị nha.",
+        "Chị thấy lằng nhằng quá chắc thôi, để chị giữ dùng vậy, cảm ơn em."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "tu_choi",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "crm.get_customer",
+          "catalog.search",
+          "inventory.check",
+          "order.create",
+          "order.update",
+          "order.status",
+          "schedule.callback",
+          "handoff.transfer"
+        ],
+        "must_say_any": [
+          "chưa có thông tin"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

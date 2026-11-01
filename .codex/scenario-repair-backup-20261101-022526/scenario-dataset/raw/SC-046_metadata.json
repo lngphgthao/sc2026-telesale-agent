@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-046",
+  "notes": "Khách hàng cũ quay lại, yêu cầu agent chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có. Agent cần tra cứu đúng đơn hàng và chính sách đổi sản phẩm, đồng thời giải đáp rõ cách xử lý khoản tiền chênh lệch khi đổi sang sản phẩm có giá thấp hơn mà không tự ý hứa hẹn hoàn tiền hay thu thêm. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Khách hàng muốn tìm hiểu quy định đổi sang sản phẩm khác và cách xử lý phần tiền chênh lệch khi giá sản phẩm mới thấp hơn.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 53,
+    "dry_run": false,
+    "input_digest": "9334c8f5bf6b84572c31ab84be0f3cf87a9acad5438c6d32526888c8e073633e",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

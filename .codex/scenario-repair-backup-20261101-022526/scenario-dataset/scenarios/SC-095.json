@@ -1,0 +1,55 @@
+{
+  "scenario_id": "SC-095",
+  "level": "M1",
+  "persona": "khach_quay_lai_sau_8_thang",
+  "hard_case": null,
+  "customer_phone": "0990853801",
+  "customer_name": "Nhung",
+  "honorific": "chị",
+  "notes": "Mở đầu: quay lại sau nhiều tháng, nhớ mang máng lịch sử và xác nhận dữ kiện cũ",
+  "calls": {
+    "call_1": {
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.nhung.733",
+      "customer_goal": "Mở đầu: quay lại sau nhiều tháng, nhớ mang máng lịch sử và xác nhận dữ kiện cũ.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào e, hình như mấy tháng trước chị có ghé bên mình xem áo gió phải ko nhỉ, hình như là mẫu áo gió RunLite thì phải?",
+        "Chị nhớ mang máng đợt trước tầm quanh năm ngoái hay mấy tháng trước gì đó, chị đang nhắm tầm quanh 5 triệu cho mấy món đồ thể thao.",
+        "Mà ko biết mẫu áo đó hiện bên mình còn hàng ko e?",
+        "Thôi để chị chốt luôn đơn áo gió đó nhé, bên em lên đơn giúp chị nha."
+      ],
+      "customer_turns": [
+        "Chào em, hình như mấy tháng trước chị có ghé bên mình xem áo gió phải không nhỉ, hình như là mẫu áo gió RunLite thì phải?",
+        "Chị nhớ mang máng đợt trước tầm quanh năm ngoái hay mấy tháng trước gì đó, chị đang nhắm tầm quanh 5 triệu cho mấy món đồ thể thao.",
+        "Mà không biết mẫu áo đó hiện bên mình còn hàng không em?",
+        "Thôi để chị chốt luôn đơn áo gió đó nhé, bên em lên đơn giúp chị nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-SOCK",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 149000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-SOCK",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "list_price_vnd": 149000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

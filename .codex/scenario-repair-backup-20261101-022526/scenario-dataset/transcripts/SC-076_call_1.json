@@ -1,0 +1,122 @@
+{
+  "transcript_id": "SC-076_call_1",
+  "customer_id": "C017",
+  "session_id": "SC-076_call_1",
+  "call_id": "SC-076_call_1",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-15",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-JK-WND",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 690000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 690000,
+    "list_price_vnd": 690000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "SP-JK-01"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "SP-JK-01",
+        "file": "policy\\spec-thoi-trang-me-be.md",
+        "type": "other",
+        "text": "| Size | Ngực (cm) | Cao (cm) | Nặng (kg) |\n|---|---|---|---|\n| S | 84–90 | 155–162 | 45–55 |\n| M | 90–96 | 160–168 | 55–65 |\n| L | 96–102 | 166–174 | 65–75 |\n| XL | 102–110 | 172–180 | 75–85 (phụ thu 40.000đ) |\nWindbreak: vải polyester chống gió, chống nước nhẹ, không lót. Warmly: lông vũ 80/20, chỉ số 600 fill power, giặt máy chế độ nhẹ.",
+        "source": "policy:spec-thoi-trang-me-be.md#SP-JK-01"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, chị đang tìm hiểu về chiếc áo khoác gió Windbreak bên mình.",
+      "text_asr": "Chào em, chị đang tìm hiểu về chiếc áo khoác gió Windbreak bên mk."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị ạ, chị cần em tư vấn thêm thông tin gì về áo khoác gió Windbreak ạ?"
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Áo này chất liệu vải gì thế em, chống nước được không?",
+      "text_asr": "Áo này chất liệu vải gì thế em, chống nước đc ko?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, áo khoác gió Windbreak được làm từ chất liệu vải polyester chống gió, chống nước nhẹ và không lót chị nhé."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Form áo có ôm không hay rộng rãi thoải mái vậy em?",
+      "text_asr": "Form áo có ôm không hay rộng rãi thoải mái vậy em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ về form áo, theo chính sách sản phẩm thì hiện tại em chưa có thông tin chi tiết về độ ôm hay rộng, chị có thể tham khảo bảng size S từ 45-55kg, M từ 55-65kg, L từ 65-75kg và XL từ 75-85kg ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chính sách đổi trả của shop thế nào nếu mặc không vừa size?",
+      "text_asr": "Chính sách đổi trả của shop thế nào nếu mặc ko vừa size?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, về chính sách đổi trả khi không vừa size, để em kiểm tra lại thông tin này và thông báo với chị sau nhé ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Cảm ơn em, để chị về suy nghĩ thêm rồi có gì nhắn lại sau nhé.",
+      "text_asr": "Cảm ơn em, để chị về suy nghĩ thêm r có gì nhắn lại sau nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, em cảm ơn chị đã quan tâm. Chị cứ suy nghĩ thêm, khi nào cần hỗ trợ chị cứ nhắn lại cho em nhé ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-076",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:12:34.913031+00:00",
+    "scenario_sha256": "c8366d0b97f73f05f555646278fd87f9ed195b34063b22a2cd6d83e353975f70",
+    "brief_sha256": "4dac67b56a43283b1dd4ea081fea68de001aeb28d847d4cf92e89714e90c79b4",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "c6a820b33f690b339ea0624b77a577c22316383d68a86700f34c8152c679ccd9"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

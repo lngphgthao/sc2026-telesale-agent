@@ -1,0 +1,48 @@
+{
+  "brief_id": "SC-074",
+  "level": "M1",
+  "case_number": 74,
+  "persona_id": "khach_so_gia",
+  "customer_id": "C011",
+  "customer_name": "Mai",
+  "honorific": "chị",
+  "channel": "zalo_oa",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_mai37",
+      "products": [
+        {
+          "sku": "SKU-SN-CAS",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [
+        "COD-0"
+      ],
+      "policy_chunk_ids": [
+        "SP-SN-02"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-JK-WND",
+        "blocker": "dang can nhac"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-CAS",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "story_hint": "Khách cân nhắc ngân sách và muốn biết giá hiện tại cùng ưu đãi có thể áp dụng cho nhu cầu của mình.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "customer_id": "C011"
+    }
+  ]
+}

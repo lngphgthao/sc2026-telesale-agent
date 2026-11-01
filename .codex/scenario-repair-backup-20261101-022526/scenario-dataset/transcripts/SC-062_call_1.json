@@ -1,0 +1,113 @@
+{
+  "transcript_id": "SC-062_call_1",
+  "customer_id": "C046",
+  "session_id": "SC-062_call_1",
+  "call_id": "SC-062_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_so_gia",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_so_gia",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, chị Xuân đây, chị đang tìm hiểu đôi giày chạy bộ RunLite 1 bên mình."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị Xuân ạ! Em rất vui được hỗ trợ chị tìm hiểu về đôi giày chạy bộ RunLite 1 bên em ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị đang cân nhắc ngân sách nên em cho chị hỏi giá bán hiện tại của mẫu này là bao nhiêu thế?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, mẫu giày chạy bộ RunLite 1 hiện tại bên em đang có giá niêm yết là 1.290.000đ và đang có chương trình ưu đãi nên giá bán hiện tại là 1.161.000đ ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chị tham khảo bên cửa hàng khác thấy bán rẻ hơn đấy, em xem có giảm giá hay ưu đãi gì thêm cho khách không?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, mức giá 1.161.000đ là giá ưu đãi tốt nhất hiện tại cho mẫu này rồi ạ, sản phẩm hiện vẫn đang có sẵn hàng tại cửa hàng mình chị nhé.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Nếu không giảm thêm được thì có kèm quà tặng hay chính sách bảo hành, đổi trả gì không em?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, khi mua sản phẩm này thì bên em áp dụng chính sách đổi trả theo quy định chung của cửa hàng ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thôi được rồi, nếu vậy em lên đơn luôn cho chị nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ, vâng ạ! Em xin phép lên đơn cho chị Xuân luôn nhé, chị vui lòng chờ em một lát để em xác nhận thông tin giao hàng ạ."
+    }
+  ],
+  "source_scenario_id": "SC-062",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:11:54.725389+00:00",
+    "scenario_sha256": "48a4aa9fc332935e8fa9392736249acaf056d7dada9b51a50c4fd84f0af110e9",
+    "brief_sha256": "d8b8c111601b58b802cec1e285eb0b7d7470636ac0db759e818d7a818657fbd1",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "ad12dee5b2f1599d784e6b598c0723459ef2723e26051e5fdd6fffad1532b701"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

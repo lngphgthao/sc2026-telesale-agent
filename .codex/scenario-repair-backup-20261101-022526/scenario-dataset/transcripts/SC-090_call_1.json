@@ -1,0 +1,104 @@
+{
+  "transcript_id": "SC-090_call_1",
+  "customer_id": "C049",
+  "session_id": "SC-090_call_1",
+  "call_id": "SC-090_call_1",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-15",
+  "persona": "khach_da_kenh_fb_hotline",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-CAS",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 890000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 890000,
+    "list_price_vnd": 890000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_fb_hotline",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "chào shop, bên mình đợt trc có tư vấn cho mình đôi giày sneaker Urban Classic đúng ko nhỉ",
+      "text_asr": "chào shop, bên mình đợt trc có tư vấn cho mình đôi giày sneaker Urban Classic đúng ko nhỉ"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ chào anh/chị ạ, đúng rồi ạ, bên em đợt trước có tư vấn cho mình đôi giày sneaker Urban Classic mã SKU-SN-CAS ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "hôm nay mình tìm hiểu lại về mấy ưu đãi hiện có với chính sách đổi trả bên mình thế nào b",
+      "text_asr": "hôm nay mình tìm hiểu lại về mấy ưu đãi hiện có với chính sách đổi trả bên mình thế nào bn"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ hiện tại đôi sneaker Urban Classic đang có mức giá là 890.000đ và đang có chương trình ưu đãi áp dụng mã COD-0, cùng chính sách đổi trả linh hoạt ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "để mình xem lại cái phần chất liệu vải lưới với đế EVA này đã, vì đang phân vân chút",
+      "text_asr": "để mk xem lại cái phần chất liệu vải lưới với đế EVA này đã, vì đang phân vân chút"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, giày dùng chất liệu vải lưới thoáng khí kết hợp đế EVA êm ái rất thoải mái, anh/chị cứ xem xét kỹ nha ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "ừ để mình cân nhắc thêm rồi có gì nhắn lại shop sau nha",
+      "text_asr": "ừ để mk cân nhắc thêm rồi có gì nhắn lại shop sau nha"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, anh/chị cứ cân nhắc thêm rồi cần gì cứ nhắn lại cho shop nha, chúc anh/chị một ngày tốt lành ạ."
+    }
+  ],
+  "source_scenario_id": "SC-090",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:13:14.687966+00:00",
+    "scenario_sha256": "30dd706152d9aa43baa14c0089130f261b76ca0b5a1d86d6fc44bf5b26a62b26",
+    "brief_sha256": "a0ef0d75e685d5353e166ee7791916988dd655e023977eed223e5c2105b9936c",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "1122cf78516ac8730b186627a79229f98bcfc2679ce1b4d5fca3f2050c925897"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

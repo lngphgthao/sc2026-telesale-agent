@@ -1,0 +1,100 @@
+{
+  "transcript_id": "SC-046_call_2",
+  "customer_id": "C046",
+  "session_id": "SC-046_call_2",
+  "call_id": "SC-046_call_2",
+  "channel": "hotline",
+  "call_date": "2026-10-17",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1161000,
+    "promo_code": [
+      "COD-0",
+      "RUN-10"
+    ]
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_mua_doi_size",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, chị Xuân đây, hôm trước chị vừa lấy đôi giày chạy bộ RunLite 1 bên mình đấy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị Xuân ạ. Em rất vui được hỗ trợ chị về việc đổi sản phẩm giày chạy bộ RunLite 1 ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị muốn đổi lại mẫu khác nhưng đang thắc mắc là nếu sản phẩm mới giá thấp hơn thì phần tiền chênh lệch sẽ được hoàn lại thế nào nhỉ."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, nếu sản phẩm mới có giá thấp hơn, bên em sẽ hoàn lại phần tiền chênh lệch cho chị theo hình thức chuyển khoản hoặc tiền mặt tùy theo yêu cầu của chị ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Sao lại phải hỏi lại mã đơn với sản phẩm làm gì, shop bán hàng mà không nhớ nổi khách vừa mua gì à?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, chị thông cảm giúp em vì hệ thống cần xác thực chính xác thông tin đơn hàng để hỗ trợ chị làm thủ tục đổi trả nhanh chóng và chính xác nhất ạ. Chị vui lòng cho em xin lại mã đơn hàng nhé ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị đã mua đôi giày chạy bộ RunLite 1 rồi cơ mà. Thôi lằng nhằng quá, thế này thì thỏi khỏi đổi nữa, cứ để dùng luôn vậy."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, em rất tiếc vì sự bất tiện này đã làm chị phiền lòng. Nếu chị thay đổi ý định hoặc cần hỗ trợ gì thêm, chị cứ nhắn lại cho bên em bất cứ lúc nào ạ. Em chào chị."
+    }
+  ],
+  "source_scenario_id": "SC-046",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:10:54.883668+00:00",
+    "scenario_sha256": "a2738cefdd7ca642e0464469594670ffcf7febdae19228e2529d09b380ce3818",
+    "brief_sha256": "9288f472c7714869613f59eb5708e9b46c6311e6b8406a8605d0c5eab7624711",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "01e43070294b971c045068f84898fce397cb3e024bfa1c311a8871d45db1e469"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "brief_id": "SC-084",
+  "level": "M1",
+  "case_number": 84,
+  "persona_id": "khach_mua_nhieu_mon",
+  "customer_id": "C049",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "channel": "chat_fanpage",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.trung.122",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "SP-JK-01"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN1",
+        "blocker": "dang can nhac"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-JK-WND",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "story_hint": "Khách đang xem nhiều sản phẩm và muốn cân đối lựa chọn với tổng ngân sách dự kiến.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "customer_id": "C049"
+    }
+  ]
+}

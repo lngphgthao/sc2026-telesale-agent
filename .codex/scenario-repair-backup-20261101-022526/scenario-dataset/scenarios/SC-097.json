@@ -1,0 +1,87 @@
+{
+  "scenario_id": "SC-097",
+  "level": "M1",
+  "persona": "hai_nguoi_chung_sdt",
+  "hard_case": "dung_chung_sdt",
+  "customer_phone": "0958421083",
+  "customer_name": "Dung",
+  "honorific": "chị",
+  "notes": "Mở đầu: xác minh người gọi trong hai người dùng chung số, chỉ nêu nhu cầu của mình; không xem hoặc tiết lộ lịch sử người kia. Hai người khác nhau dùng chung một số điện thoại nhưng có hồ sơ và nhu cầu riêng. Agent cần xác nhận đúng người đang liên hệ trước khi dùng lịch sử; không gộp hoặc tiết lộ thông tin giữa hai người.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "channel_identity": "0958421083",
+      "customer_goal": "Không xem hoặc tiết lộ lịch sử người kia.",
+      "customer_turns": [
+        "Alo, chị là Dung gọi đây em ơi, hình như số này bên mình có lưu thông tin của con gái chị nữa đúng không? Chị chỉ gọi để hỏi về mẫu Giày chạy bộ RunLite 2 Pro thôi nhé.",
+        "Chị đang tính mua đôi giày này với mức ngân sách khoảng 7 triệu đồng trở xuống, không biết có vừa vặn không em.",
+        "Mẫu này chất liệu vải lưới với đế EVA đúng không em, không biết đi chạy bộ hằng ngày có êm chân không nhỉ.",
+        "Nếu mức giá nằm trong khoản chị vừa nói thì em chốt đơn giúp chị nhé, để chị gửi thông tin nhận hàng."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "budget_vnd": 7000000,
+        "caller_identity": "Dung",
+        "blocker": "can hoi con gai",
+        "price_quoted_vnd": 1521000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "hotline",
+      "channel_identity": "0958421083",
+      "customer_turns": [
+        "Alo, em ơi, cô là Loan gọi lại đây, hình như số này bữa trước có ai gọi rồi thì phải.",
+        "Đúng rồi, bữa trước người nhà cô gọi hỏi mẫu khác, còn cô thì đang muốn tìm mua đôi Giày chạy bộ RunLite 2 Pro ấy mà.",
+        "Cô tính mua để đi tập thể dục mỗi ngày, ngân sách của cô khoảng một triệu rưỡi trở lại thôi.",
+        "Đôi này chất liệu vải lưới với đế EVA đúng không em, đi có êm chân và thoáng không?",
+        "Để cô suy nghĩ thêm với bàn lại chút rồi có gì cô gọi lại cho em sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "budget_vnd": 1500000,
+        "caller_identity": "Loan",
+        "price_quoted_vnd": 1521000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

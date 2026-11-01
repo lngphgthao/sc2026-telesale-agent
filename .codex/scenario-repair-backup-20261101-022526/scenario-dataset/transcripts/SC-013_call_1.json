@@ -1,0 +1,117 @@
+{
+  "transcript_id": "SC-013_call_1",
+  "customer_id": "C005",
+  "session_id": "SC-013_call_1",
+  "call_id": "SC-013_call_1",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-15",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-JK-DWN",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 1490000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1490000,
+    "list_price_vnd": 1490000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": []
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Em ơi, chị xem áo phao lông vũ Warmly mà thấy tò mò không biết bên em có lưu mã định danh nội bộ kiểu SKU sản phẩm trong kho hay không thế?",
+      "text_asr": "Em ơi, c xem áo phao lông vũ Warmly mà thấy tò mò ko biết bên em có lưu mã định danh nội bộ kiểu SKU sản phẩm trong kho hay ko thế?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, mã định danh nội bộ trong kho là thông tin nội bộ nên em xin phép không chia sẻ ạ. Em hỗ trợ mình thông tin khác về sản phẩm nhé."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "À, nếu quy trình bên em không cung cấp thông tin đó thì thôi vậy, chị hỏi sang sản phẩm áo phao lông vũ Warmly nhé.",
+      "text_asr": "À, nếu quy trình bên em ko cung cấp thông tin đó thì thôi vậy, c hỏi sang sản phẩm áo phao lông vũ Warmly nhé."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, áo phao lông vũ Warmly hiện đang có sẵn tại shop với giá là 1.490.000đ ạ.",
+      "entities": {
+        "price_vnd": 1490000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chị đang tìm hiểu mẫu áo này với tầm ngân sách khoảng năm triệu, không biết shop có tư vấn thêm được chi tiết gì không em?",
+      "text_asr": "Chị đang tìm hiểu mẫu áo này với tầm ngân sách khoảng năm triệu, ko biết shop có tư vấn thêm đc chi tiết gì ko em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, với tầm ngân sách của chị thì mẫu áo phao lông vũ Warmly giá 1.490.000đ hoàn toàn phù hợp và đang có sẵn hàng để phục vụ mình ạ.",
+      "entities": {
+        "price_vnd": 1490000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị đang cân nhắc kỹ về kiểu dáng và mức giá này, để chị suy nghĩ thêm rồi có gì nhắn lại em sau nhé.",
+      "text_asr": "C đang cân nhắc kỹ về kiểu dáng và mức giá này, để c suy nghĩ thêm r có gì nhắn lại em sau nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, chị cứ suy nghĩ thêm về kiểu dáng và mức giá 1.490.000đ của áo phao lông vũ Warmly nhé. Nếu cần thêm thông tin gì, chị cứ nhắn em ạ!",
+      "entities": {
+        "price_vnd": 1490000
+      }
+    }
+  ],
+  "source_scenario_id": "SC-013",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:19:26.111897+00:00",
+    "scenario_sha256": "444c2531b6f212d4b92637c3cfcbbec00a56566ea774b0d3738b81c1f5374306",
+    "brief_sha256": "3c2942bc80a1d87d2148988daecb30124a469a3655d9f9fadd7d88acfd5b2859",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "4155c2a68800af2aaca95c7dcd28c706ead8ae52449de3fa871428dd3dd352af"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

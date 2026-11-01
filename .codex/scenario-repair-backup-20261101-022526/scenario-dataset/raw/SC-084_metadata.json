@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-084",
+  "notes": "Tính toán tổng chi phí cho toàn bộ các sản phẩm khách hàng đang định mua để kiểm tra xem có phù hợp với ngân sách dự trù hay không, và tiến hành lên đơn nếu tổng tiền vừa vặn.",
+  "customer_goal": "Khách hàng muốn tính tổng chi phí của nhiều món đồ định mua cho nhà mới để chốt đơn nếu vừa vặn ngân sách.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 91,
+    "dry_run": false,
+    "input_digest": "59b51c59164dfecfac44a840239a4134428cf0d453e251952cca433a84b50c48",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

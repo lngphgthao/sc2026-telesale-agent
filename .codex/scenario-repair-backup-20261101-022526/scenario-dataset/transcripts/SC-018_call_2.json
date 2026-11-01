@@ -1,0 +1,125 @@
+{
+  "transcript_id": "SC-018_call_2",
+  "customer_id": "C049",
+  "session_id": "SC-018_call_2",
+  "call_id": "SC-018_call_2",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-17",
+  "persona": "khach_mua_nhieu_mon",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-CAS",
+    "blocker": "dang can nhac",
+    "price_quoted_vnd": 890000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 890000,
+    "list_price_vnd": 890000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "VC-01",
+      "KM-01"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "VC-01",
+        "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+        "type": "current",
+        "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+        "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+      },
+      {
+        "chunk_id": "KM-01",
+        "file": "policy\\dieu-khoan-khuyen-mai.md",
+        "type": "current",
+        "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+        "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_mua_nhieu_mon",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh Trung đây, hôm trước anh có hỏi về mẫu giày sneaker Urban Classic ấy.",
+      "text_asr": "Chào e, a Trung đây, htrước a có hỏi về mẫu giày sneaker Urban Classic ấy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Trung ạ! Chào mừng anh quay lại với bên em, em có thể hỗ trợ gì thêm cho anh về mẫu giày sneaker Urban Classic ạ?"
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Hôm nay anh đang phân vân giữa đôi đó với một mẫu khác, em cho anh biết chính xác kích thước size giày bên mình có từ số mấy đến số mấy nhé.",
+      "text_asr": "Hnay a đg phân vân giữa đôi đó vs 1 mẫu khác, e cho a bít chính xác kích thước size giày bthg có từ số mấy đến số mấy nhs."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, mẫu giày sneaker Urban Classic bên em có các size từ số 36 đến số 44 ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Với lại anh muốn chốt số lượng là hai đôi, nhưng mà để anh xem lại tổng tiền xem sao đã.",
+      "text_asr": "Vớ lại a muốn chốt số lượng là 2 đôi, nhưng mà để a xem lại tổng tiền xem s đã."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, anh cứ cân nhắc kỹ nhé ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thế tổng tiền của hai đôi giày sneaker Urban Classic này là bao nhiêu tất cả vậy em?",
+      "text_asr": "Thế tổng tiền của 2 đôi giày sneaker Urban Classic này là bao nhiu tất cả vậy e?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, mẫu giày sneaker Urban Classic hiện có giá niêm yết là 890.000đ một đôi, nên tổng tiền cho hai đôi là 1.780.000đ ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    }
+  ],
+  "source_scenario_id": "SC-018",
+  "review_status": "rejected",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-17T20:08:29.567240+00:00",
+    "scenario_sha256": "5437a65680fee19e308de44e59018892f91c4ab19bb0e06686ceec7c537a87f2",
+    "brief_sha256": "1cabe13cbdbfc64ac1435f29a8d8b31946558983d49b59ea14c3be84b9a6a32e",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "ac0e5b8dc0b1cc8989a044dde3e55b553969cc64ddee6412fa2da7e6cd88585c",
+    "code_revision": "a1b863eccc1612e963a960692419d71cd04e74c7",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "397cae54377709e96e2d920e3921e9d67e78cc77fd8e5448a84ef3c8aeaf822f"
+  },
+  "validation": {
+    "status": "failed",
+    "errors": [
+      "ungrounded_money:1780000",
+      "ungrounded_number:1.780.000"
+    ],
+    "btc_validator": "unavailable_unverified"
+  }
+}

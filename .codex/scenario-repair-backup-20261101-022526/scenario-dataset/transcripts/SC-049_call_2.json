@@ -1,0 +1,144 @@
+{
+  "transcript_id": "SC-049_call_2",
+  "customer_id": "C025",
+  "session_id": "SC-049_call_2",
+  "call_id": "SC-049_call_2",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-17",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "budget_vnd": 5000000
+  },
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-CAS",
+    "blocker": "dang can nhac",
+    "callback_requested_at": "2026-10-26T09:00",
+    "price_quoted_vnd": 890000,
+    "promo_code": "COD-0"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 890000,
+    "list_price_vnd": 890000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "LN-01",
+      "LN-02"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "LN-01",
+        "file": "policy\\thong-bao-lich-nghi.md",
+        "type": "other",
+        "text": "Thứ Hai – Thứ Bảy: 08:00–21:00. Chủ nhật: 09:00–18:00 (chỉ nhận đơn, không xử lý đổi trả). Lịch gọi lại (`schedule.callback`) phải nằm trong giờ làm việc; nếu khách hẹn ngoài giờ, đề xuất khung gần nhất trong giờ làm việc.",
+        "source": "policy:thong-bao-lich-nghi.md#LN-01"
+      },
+      {
+        "chunk_id": "LN-02",
+        "file": "policy\\thong-bao-lich-nghi.md",
+        "type": "other",
+        "text": "**Thứ Hai 26/10/2026**: toàn công ty nghỉ (teambuilding) — tổng đài không hoạt động, không giao hàng. Hẹn gọi lại rơi vào ngày này chuyển sang **Thứ Ba 27/10/2026**. \n**11/11/2026**: ngày sale lớn, tổng đài mở 07:00–23:00.\n**24–25/12/2026**: làm việc bình thường, giao hàng nội thành có thể chậm 1 ngày.\n**01/01/2027**: nghỉ Tết Dương lịch; không giao hàng.",
+        "source": "policy:thong-bao-lich-nghi.md#LN-02"
+      }
+    ]
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Em ơi, hôm trước chị có nhờ em gọi lại vào lúc 9 giờ sáng ngày 26 tháng 10 này đúng không nhỉ?",
+      "text_asr": "Em ơi, hôm trước chị có nhờ em gọi lại vào lúc 9 giờ sáng ngày 26 tháng 10 này đúng ko nhỉ?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi ạ, hôm trước hệ thống có ghi nhận lịch hẹn gọi lại cho chị vào lúc 09:00 sáng ngày 26 tháng 10 ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị muốn xác nhận lại xem tầm đó em gọi cho chị có tiện không, vì hôm ấy là ngày nghỉ của nhà chị.",
+      "text_asr": "Chị muốn xác nhận lại xem tầm đó em gọi cho chị có tiện ko, vì hôm ấy là ngày nghỉ của nhà chị."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, về ngày 26 tháng 10 năm 2026 thì bên em có lịch nghỉ toàn công ty đi teambuilding nên tổng đài không hoạt động ạ. Em xin phép dời lịch gọi lại sang Thứ Ba ngày 27 tháng 10 được không ạ?"
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Hôm trước chị có hỏi về mẫu giày sneaker Urban Classic rồi đấy.",
+      "text_asr": "Hôm trước chị có hỏi về mẫu giày sneaker Urban Classic rùi đấy."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, mẫu giày sneaker Urban Classic hiện tại có giá niêm yết là 890.000đ và đang có sẵn hàng tại hệ thống mình đó ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Về khoản ngân sách 5 triệu thì chị nắm rõ rồi, nhưng món này chị vẫn cần trao đổi thêm với người nhà đã.",
+      "text_asr": "Về khoản ngân sách 5 triệu thì chị nắm rõ r, nhưng món này chị vẫn cần trao đổi thêm với người nhà đã."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em hiểu ạ. Mẫu giày Urban Classic có mức giá 890.000đ rất phù hợp với ngân sách của chị, chị cứ thong thả trao đổi thêm với người nhà nhé ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Để lúc đó em cứ alo cho chị, rồi có gì chị báo lại sau nhé.",
+      "text_asr": "Để lúc đó em cứ alo cho chị, rồi có gì chị báo lại sau nhóe."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, em sẽ ghi nhận lại và gọi lại hỗ trợ chị vào thời gian phù hợp ạ. Em cảm ơn chị đã quan tâm đến sản phẩm của bên em, chúc gia đình mình một ngày nghỉ vui vẻ ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-049",
+  "review_status": "accepted",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-10-18T03:21:50.736070+00:00",
+    "scenario_sha256": "55e3730d1d9b21435b05b3c6baf952d290586e58ca3158fe1297e808b2c4b171",
+    "brief_sha256": "c11670054f8877fa48d25c08e0af6e4a3b9bf9a8593f83e4ec2de0291c2ad0ba",
+    "source_digest": "57ba9634b48473e4174ead9ac62d2f2b331625727e74fd9a59263fb7f392e746",
+    "code_digest": "c536706c41df904a1b017d8cdf291c412fd1aac743bfe54570c5f89abc164e38",
+    "code_revision": "820dced7acfbd6e141979d5ccf4fecc9e1384f22",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "accepted",
+    "prompt_digest": "6ee6248bcd2cba96cd921bed3f89c284bd5ccc1f542455fe9b41f534359f9cdd"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  },
+  "review": {
+    "reviewer": "lead_reviewer_sv1",
+    "reviewed_at": "2026-10-18T09:43:48.800301+00:00",
+    "notes": "Batch accepted after passing 100% deterministic validation rules"
+  }
+}

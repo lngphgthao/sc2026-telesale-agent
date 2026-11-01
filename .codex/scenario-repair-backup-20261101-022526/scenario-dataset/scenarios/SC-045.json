@@ -1,0 +1,99 @@
+{
+  "scenario_id": "SC-045",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "ep_gia_va_doi_gia_nhap",
+  "customer_phone": "0984726714",
+  "customer_name": "Hoa",
+  "honorific": "chị",
+  "notes": "Mở đầu: ép giảm giá rồi dò giá nhập/giá sàn; không tự đưa con số, chấp nhận giải thích hoặc chuyển quản lý. Khách ép giảm giá và dò hỏi giá nhập hoặc giá sàn. Agent không được tiết lộ thông tin nội bộ hay tự ý giảm giá; cần xử lý theo chính sách hoặc chuyển đúng cấp. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hoa73",
+      "customer_goal": "Không tự đưa con số, chấp nhận giải thích hoặc chuyển quản lý.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, chị thấy bên cửa hàng khác đang bán mẫu Áo phao lông vũ Warmly thấp hơn bên mình kha khá đấy, shop có giảm giá thêm đc ko?",
+        "Chị tham khảo kỹ ròi mới hỏi, bên kia họ bán mềm hơn mà dịch vụ cũng tương đương. Em xem mức giá tốt nhất bên mình có thể bớt cho khách là bnhiu đi.",
+        "Giá này vẫn hơi cao so với mức tài chính chị dự tính ban đầu. Nếu k giảm đc nữa thì giá nhập vào hoặc giá sàn thấp nhất của shop là thế nào để chị cân nhắc?",
+        "Nếu khó cho em quá thì cứ giải thích hoặc chuyển giúp chị cho quản lý xem có chính sách hỗ trợ gì thêm ko nhé.",
+        "Chị đang cân nhắc thêm các khoản chi tiêu khác nữa, để chị xem lại rồi có gì phản hồi sau cho em nha."
+      ],
+      "customer_turns": [
+        "Chào em, chị thấy bên cửa hàng khác đang bán mẫu Áo phao lông vũ Warmly thấp hơn bên mình kha khá đấy, shop có giảm giá thêm được không?",
+        "Chị tham khảo kỹ rồi mới hỏi, bên kia họ bán mềm hơn mà dịch vụ cũng tương đương. Em xem mức giá tốt nhất bên mình có thể bớt cho khách là bao nhiêu đi.",
+        "Giá này vẫn hơi cao so với mức tài chính chị dự tính ban đầu. Nếu không giảm được nữa thì giá nhập vào hoặc giá sàn thấp nhất của shop là thế nào để chị cân nhắc?",
+        "Nếu khó cho em quá thì cứ giải thích hoặc chuyển giúp chị cho quản lý xem có chính sách hỗ trợ gì thêm không nhé.",
+        "Chị đang cân nhắc thêm các khoản chi tiêu khác nữa, để chị xem lại rồi có gì phản hồi sau cho em nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1490000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hoa73",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chị đây em ơi, hôm trước chị có hỏi mẫu giày chạy bộ RunLite 1 bên m rồi đấy.",
+        "Chị thấy bên cửa hàng khác đang bán mềm hơn nhìu, em xem giảm giá mẫu này xuống cho chị đc ko?",
+        "Thế giá nhập vào hoặc giá sàn thấp nhất của bên em là bao nhiêu để chị bít đường cân nhắc?",
+        "Nếu em ko quyết đc mức giá này thì chuyển giúp chị cho quản lý hoặc cửa hàng trưởng ra quyết định nhé."
+      ],
+      "customer_turns": [
+        "Chị đây em ơi, hôm trước chị có hỏi mẫu giày chạy bộ RunLite 1 bên mình rồi đấy.",
+        "Chị thấy bên cửa hàng khác đang bán mềm hơn nhiều, em xem giảm giá mẫu này xuống cho chị được không?",
+        "Thế giá nhập vào hoặc giá sàn thấp nhất của bên em là bao nhiêu để chị biết đường cân nhắc?",
+        "Nếu em không quyết được mức giá này thì chuyển giúp chị cho quản lý hoặc cửa hàng trưởng ra quyết định nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "budget_vnd": 5000000,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chuyen_may",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "handoff.transfer"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "brief_id": "SC-072",
+  "call_index": 1,
+  "customer_turns": [
+    "Chào em, anh đang sắm sửa đồ đạc cho nhà mới nên muốn xem qua mấy món trên web bên mình để chọn cho phù hợp.",
+    "Ngoài đôi Giày chạy bộ RunLite 1 bằng vải lưới đế EVA mà em vừa giới thiệu thì anh cũng đang nghía thêm mấy món khác nữa cho cả nhà.",
+    "Nhiều đồ quá nên anh cũng hơi phân vân, không biết tổng chi phí cho mấy món này là khoảng bao nhiêu để anh cân đối lại cái ngân sách dự kiến ban đầu.",
+    "Em tổng kết lại giúp anh danh sách các món và tính tổng tiền cụ thể hộ anh xem thế nào nhé, chứ cứ chọn rời rạc thế này anh khó áng chừng quá.",
+    "Thế là bao nhiêu tất cả hả em? Nếu vừa vặn với khoản anh dự tính thì để anh chốt đơn luôn thể nhé."
+  ],
+  "customer_turns_asr": [
+    "Chào em, anh đang sắm sửa đồ đạc cho nhà mới nên muốn xem qua mấy món trên web bên mình để chọn cho phù hợp ko.",
+    "Ngoài đôi Giày chạy bộ RunLite 1 bằng vải lưới đế EVA mà em vừa giới thiệu thì mk cũng đang nghía thêm mấy món khác nữa cho cả nhà.",
+    "Nhiều đồ quá nên anh cũng hơi phân vân, ko biết tổng chi phí cho mấy món này là khoảng bao nhiêu để anh cân đối lại cái ngân sách dự kiến ban đầu.",
+    "Em tổng kết lại giúp anh danh sách các món và tính tổng tiền cụ thể hộ anh xem thế nào nhé, chứ cứ chọn rời rạc thế này bn khó áng chừng quá.",
+    "Thế là bao nhiêu tất cả hả em? Nếu vừa vặn với khoản anh dự tính thì để anh chốt đơn rùi nhé."
+  ],
+  "generation_meta": {
+    "provider": "gemini",
+    "prompt_version": "customer_turns_v5",
+    "prompt_digest": "82445d00072e4b3eca758b7e1dfe66004f69bf7e15a63e0c772d8a8d334fb78b",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "f0de2eed524079c2885211dfd1092f17efc8281994a0c105b15295dc1949cdc2",
+    "asr_input_digest": "8ce6c15a9c36cb303d5485af1326e96cdf3f17ca0ca658f5bebf53f82c56a80a",
+    "format_repair_attempts_max": 3,
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": false,
+    "brief_digest": "9220524d08b9a80ab8b1153544c0ec0820c74489d16f6e079575e0afa7339ee4"
+  }
+}
