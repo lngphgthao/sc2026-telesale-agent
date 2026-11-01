@@ -105,7 +105,10 @@ class QdrantVectorStore:
         """Index only static product metadata used by Qdrant filters."""
         collection_name = "products"
         payload_schema = self.client.get_collection(collection_name).payload_schema
-        indexes = (("category", models.PayloadSchemaType.KEYWORD),)
+        indexes = (
+            ("category", models.PayloadSchemaType.KEYWORD),
+            ("sku", models.PayloadSchemaType.KEYWORD),
+        )
 
         for field_name, field_schema in indexes:
             if field_name not in payload_schema:
@@ -235,3 +238,13 @@ class QdrantVectorStore:
         if records:
             return records[0].payload
         return None
+
+    def payloads_by_field(self, collection_name: str, field: str, value: str, limit: int = 6) -> List[Dict[str, Any]]:
+        """Return payload documents whose indexed field equals value."""
+        records, _ = self.client.scroll(
+            collection_name=collection_name,
+            scroll_filter=Filter(must=[FieldCondition(key=field, match=MatchValue(value=value))]),
+            limit=limit,
+            with_payload=True,
+        )
+        return [dict(record.payload) for record in records if record.payload]

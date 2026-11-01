@@ -24,7 +24,8 @@ class _SequenceConnection:
 
     def execute(self, statement, parameters):
         assert "nextval" in str(statement)
-        assert parameters["sequence_name"] == "public.event_id_seq"
+        # The request search_path chooses public or the isolated evaluation schema.
+        assert parameters["sequence_name"] == "event_id_seq"
         with self.lock:
             value = next(self.sequence)
         return _Result(value)

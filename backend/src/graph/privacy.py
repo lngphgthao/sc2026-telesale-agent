@@ -34,6 +34,8 @@ class PrivacyVault:
                 self.ref(value["value"])
             person = any(k in value for k in ("customer_id", "customer_phone", "phone", "honorific"))
             for key, item in value.items():
+                if key in _KEYS and isinstance(item, dict) and isinstance(item.get("value"), str):
+                    self.ref(item["value"])
                 if (key in _KEYS or key == "name" and person) and isinstance(item, str) and len(item.strip()) >= 2:
                     self.ref(item.strip())
                 self.learn(item)

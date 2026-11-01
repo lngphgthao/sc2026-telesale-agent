@@ -35,16 +35,14 @@ def _restore_identity_from_events(events) -> Dict[str, Any]:
         identity = payload.get("identity", {}) if isinstance(payload, dict) else {}
         if not isinstance(identity, dict):
             continue
-        # Contact fields: first-seen wins (preserve a phone/name from Turn 1).
+        # The latest verified identity replaces a superseded contact or conflict.
         for key in ("phone", "name", "honorific", "zalo_id", "fb_id"):
             value = identity.get(key)
-            if value and key not in restored:
+            if value:
                 restored[key] = value
-        # Customer ID: first resolved wins.
-        if identity.get("customer_id") and not restored_customer_id:
+        if "customer_id" in identity:
             restored_customer_id = identity["customer_id"]
-        # Attempts: highest seen across all events.
-        attempts = max(attempts, int(identity.get("identity_attempts") or 0))
+        attempts = int(identity.get("identity_attempts") or 0)
         # Missing fields / pending_need: latest event overrides earlier ones.
         if identity.get("missing_identity_fields") is not None:
             missing = list(identity["missing_identity_fields"])
@@ -200,7 +198,7 @@ def _invoke_customer_turn_impl(
         "turn_id": active_turn_id,
         "session_ended": session_ended,
         "call_brief": None,
-        "facts_available_for_trace": {},
+        "facts_available_for_trace": events[-1].get("payload", {}).get("facts_available_for_trace", {}) if events else {},
         "finalized": False,
         "persistence_warning": None,
         "retry_count": 0,
@@ -212,6 +210,7 @@ def _invoke_customer_turn_impl(
         "answer_segments": [],
         "answer_block_errors": [],
         "controlled_answer": False,
+        "handoff_state": events[-1].get("payload", {}).get("handoff_state") if events else None,
         "tool_evidence": events[-1].get("payload", {}).get("tool_evidence", []) if events else [],
         "historical_call_brief": (events[-1].get("payload", {}).get("historical_call_brief") if events else None),
         "current_call_context": (events[-1].get("payload", {}).get("current_call_context", {}) if events else {}),
@@ -241,6 +240,7 @@ def _invoke_customer_turn_impl(
             initial_state,
             stream_config,
             stream_mode=["values", "debug"],
+            durability="exit",
         ):
             if mode == "values":
                 final_state = payload
@@ -270,11 +270,12 @@ def _invoke_customer_turn_impl(
         # Parity with the previous invoke() behaviour on an empty stream.
         final_state = initial_state
     ended_ns = time.perf_counter_ns()
+    graph_finished_ns = ended_ns
     if runtime and runtime.first_answer_ns is None:
         reply = response_from_graph(final_state)["reply"]
         runtime.emit(reply)
     measured_first_ns = runtime.first_answer_ns if runtime and runtime.first_answer_ns else ended_ns
-    ended_ns = max(ended_ns, measured_first_ns)
+    ended_ns = (runtime.last_answer_ns if runtime and runtime.on_segment and runtime.last_answer_ns else max(ended_ns, measured_first_ns))
     if request_started_ns is not None:
         measured_total_ms = max(0, (ended_ns - request_started_ns) // 1_000_000)
         try:
@@ -291,15 +292,27 @@ def _invoke_customer_turn_impl(
             from src.eval.trace_capture import capture_turn
             from src.eval.trace_export import append_trace
             row, evidence = capture_turn(final_state, eval_metadata, request_started_ns, ended_ns, first_brief_latency, customer_text=message)
+            evidence["post_answer_graph_ms"] = max(0, (graph_finished_ns - ended_ns) // 1_000_000)
             if scope.get() is not None:
                 final_state["_eval_trace"] = row
                 final_state["_eval_evidence"] = evidence
             else:
                 append_trace(row, memory_expected=bool(eval_metadata.get("memory_expectation")))
-        except Exception:
+        except Exception as error:
             logger.exception("Evaluation trace export incomplete for turn_id=%s", active_turn_id)
             if scope.get() is not None:
-                raise
+                from src.eval.trace_export import mask_known, sensitive_values
+                actual_calls = scope.get().executed_tools
+                known_pii = sensitive_values([final_state.get("customer_info") or {}, final_state.get("call_brief") or {}, actual_calls])
+                final_state["_eval_trace"] = None
+                final_state["_eval_evidence"] = mask_known({
+                    "graph_completed": True, "session_id": active_session_id, "finalized": bool(final_state.get("finalized")),
+                    "completion_status": "incomplete" if runtime and runtime.incomplete_reason else "completed",
+                    "export_status": "failed", "export_errors": [{"field": "exporter", "type": type(error).__name__}],
+                    "execution_record": {"customer_text": message, "agent_text": response_from_graph(final_state)["reply"],
+                                         "tool_calls": actual_calls, "latency": ({"ttft_ms": int(max(0, (measured_first_ns - request_started_ns) // 1_000_000)),
+                                                                                 "total_ms": int(max(0, (ended_ns - request_started_ns) // 1_000_000))} if request_started_ns is not None else None)},
+                }, known_pii)
     return final_state
 
 

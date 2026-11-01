@@ -3,7 +3,7 @@ import logging
 import time
 from queue import Queue
 from threading import Thread
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from pydantic import field_validator
@@ -87,8 +87,8 @@ def end_chat_session(request: ChatEndSessionRequest):
 
 
 @router.post("/chat")
-def handle_chat(request: ChatRequest, x_sc2026_eval_token: Optional[str] = Header(default=None)):
-    received_ns = time.perf_counter_ns()
+def handle_chat(request: ChatRequest, http_request: Request = None, x_sc2026_eval_token: Optional[str] = Header(default=None)):
+    received_ns = http_request.scope.get("sc2026_received_ns", time.perf_counter_ns()) if http_request else time.perf_counter_ns()
     from src.eval.context import scope
     from src.eval.environment import authorize, enabled
     current = None
@@ -140,8 +140,8 @@ def handle_chat(request: ChatRequest, x_sc2026_eval_token: Optional[str] = Heade
         if state.get("_execution_status"):
             response["execution_status"] = state["_execution_status"]
         if current:
-            response["eval_trace"] = state["_eval_trace"]
-            response["eval_evidence"] = state["_eval_evidence"]
+            response["eval_trace"] = state.get("_eval_trace")
+            response["eval_evidence"] = state.get("_eval_evidence")
             from src.eval.service import finish_request
             finish_request(request.eval_context_id, request.eval_metadata, response)
         return response

@@ -11,6 +11,10 @@ reporter = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(reporter)
 
 
+def test_reporter_uses_canonical_btc_evaluator():
+    assert Path(reporter.official.__file__).resolve() == (ROOT / "data/eval_btc/reference_eval.py").resolve()
+
+
 def fixture_files(tmp_path, full_question="confirm"):
     folder = tmp_path / "scenarios" / "nested"
     folder.mkdir(parents=True)
@@ -112,6 +116,14 @@ def test_report_cli_preserves_existing_outputs_and_does_not_call_agent(tmp_path)
     argv = ["--scenarios", str(scenarios), "--trace", str(full), "--baseline", str(baseline), "--out", str(out)]
     assert reporter.main(argv) == 3
     original = out.read_bytes()
+    result = json.loads(original)
+    expected_scenarios, _ = reporter.load_scenarios(scenarios)
+    assert set(result) == {"n_scenarios", "system", "baseline", "comparison"}
+    assert result["system"] == reporter.official.evaluate(expected_scenarios, reporter.official.load_trace(full))
+    assert result["baseline"] == reporter.official.evaluate(expected_scenarios, reporter.official.load_trace(baseline))
+    assert "meets_tsr_70pct" in result["comparison"]
+    summary = (tmp_path / "summary.md").read_text(encoding="utf-8")
+    assert "fewer than 100" in summary and "Coverage" not in result
     assert reporter.main(argv) == 2
     assert out.read_bytes() == original
 

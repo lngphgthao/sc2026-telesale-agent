@@ -80,9 +80,9 @@ def test_unpublished_partial_prefix_is_discarded_on_retry(runtime, monkeypatch):
     def stream(_):
         calls.append(1)
         if len(calls) == 1:
-            yield AIMessageChunk(content='{"kind":"answer_')
+            yield AIMessageChunk(content="Dạ em")
             raise TimeoutError("timed out")
-        yield AIMessageChunk(content='{"kind":"answer_manifest","blocks":[{"kind":"ai_disclosure"}]}\n')
+        yield AIMessageChunk(content="Dạ em là trợ lý AI của shop ạ.\n")
     monkeypatch.setattr(planner, "planner_llm", Mock(stream=stream))
     emitted = []
     runtime.on_segment = emitted.append
@@ -159,9 +159,9 @@ def test_cached_brief_verification_does_not_reset_source_or_duplicate_prompt(run
     assert reusable_evidence(current)[0]["source_turn_id"] == "S000201-T001"
     prompt = planner.build_planner_prompt(current)
     data = json.loads(prompt[1].content.split("\n", 1)[1])
-    assert "current_verifications" not in data["CALL_BRIEF"]
-    assert len(data["VERIFIED_TOOL_EVIDENCE"]) == 1
-    assert data["VERIFIED_TOOL_EVIDENCE"][0]["source_turn_id"] == "S000201-T001"
+    assert "current_verifications" not in json.dumps(data["call_brief"])
+    assert len(data["evidence"]) == 1
+    assert data["evidence"][0]["source_turn_id"] == "S000201-T001"
     current["current_call_context"] = {"slots": {}}
     current["tool_evidence"][0]["observed_at"] = time.time() - 3600
     assert not reusable_evidence(current)
@@ -173,25 +173,23 @@ def test_cached_brief_verification_does_not_reset_source_or_duplicate_prompt(run
 def test_invalid_manifest_emits_nothing_and_returns_required_tool(runtime, monkeypatch):
     emitted = []
     runtime.on_segment = emitted.append
-    model = Mock(stream=lambda _: iter([AIMessageChunk(content=json.dumps({"kind": "answer_manifest", "blocks": [
-        {"kind": "ai_disclosure"}, {"kind": "quote", "sku": "SKU-X"}]}) + "\n")]))
+    model = Mock(stream=lambda _: iter([AIMessageChunk(content="Dạ giá là 4.890.000 đồng ạ.\n")]))
     monkeypatch.setattr(planner, "planner_llm", model)
     result = planner.plan_step_node(state())
     assert not emitted
-    assert '"tool": "pricing.get_quote"' in str(result["answer_block_errors"])
+    assert "pricing.get_quote" in str(result["answer_block_errors"])
 
 
 def test_failure_after_manifest_does_not_duplicate_or_crash_stream(runtime, monkeypatch):
     emitted = []
     runtime.on_segment = emitted.append
     def stream(_):
-        yield AIMessageChunk(content='{"kind":"answer_manifest","blocks":[{"kind":"ai_disclosure"}]}\n')
+        yield AIMessageChunk(content="Dạ em đang kiểm tra")
         raise TimeoutError("provider timed out")
     monkeypatch.setattr(planner, "planner_llm", Mock(stream=stream))
     result = planner.plan_step_node(state())
-    assert len(emitted) == 2
-    assert result["messages"][0].content == "".join(emitted)
-    assert runtime.incomplete_reason == "timeout"
+    assert emitted == []
+    assert "quá tải" in result["messages"][0].content
     assert runtime.provider_events[0]["code"] == "timeout"
 
 

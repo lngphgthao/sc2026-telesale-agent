@@ -17,6 +17,19 @@ def sample():
     }
 
 
+def test_export_drops_fields_the_schema_does_not_declare(tmp_path):
+    row = sample()
+    row["debug"] = {"internal": True}
+    row["latency"]["extractor_ms"] = 9
+    row["tool_calls"][0].update(duration_ms=12, status="success", error="ignored")
+    path = tmp_path / "trace.jsonl"
+    append_trace(row, path=str(path))
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert "debug" not in saved and set(saved["latency"]) == {"ttft_ms", "total_ms"}
+    assert set(saved["tool_calls"][0]) == {"name", "args", "result"}
+    assert saved["tool_calls"][0]["result"]["email"] == "[REDACTED]"
+
+
 def test_schema_validation_and_nested_pii_mask(tmp_path):
     path = tmp_path / "trace.jsonl"
     append_trace(sample(), path=str(path))
@@ -53,17 +66,23 @@ def test_invalid_schema_rejected_before_append():
     assert not path.exists()
 
 
-def test_call_brief_condition_is_enforced():
+def test_missing_call_brief_is_nullable_under_official_schema(tmp_path):
     row = sample()
-    row.update(call="call_2", turn=1)
-    with pytest.raises(ValueError, match="call_brief_latency_ms"):
-        append_trace(row, path=str(Path(__file__).with_name(f"trace-{uuid4().hex}.jsonl")))
+    row.update(call="call_2", turn=1, call_brief_latency_ms=None)
+    path = tmp_path / "trace.jsonl"
+    append_trace(row, path=str(path))
+    assert json.loads(path.read_text(encoding="utf-8"))["call_brief_latency_ms"] is None
 
 
 def test_mask_nested_structures():
     assert mask({"memory_writes": [{"customer_id": "C123", "value": "phone 0901234567"}]}) == {
         "memory_writes": [{"customer_id": "[REDACTED]", "value": "phone [PHONE]"}]
     }
+
+
+def test_run_id_dates_are_not_masked_as_phone_numbers():
+    run_id = "sample02-20261101-001707"
+    assert mask({"run_id": run_id, "customer_text": "Gọi 0901234567 nhé"})["run_id"] == run_id
 
 
 def test_evidence_hashes_are_not_mistaken_for_phone_numbers():

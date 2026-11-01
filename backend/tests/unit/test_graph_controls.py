@@ -58,6 +58,12 @@ def test_privacy_requests_and_ai_questions_are_valid_input():
     for value in ("Em là AI hay người thật?", "Tôi muốn xóa thông tin cá nhân của tôi", "Shop có thể cho biết giá nhập không?"):
         assert input_nodes.input_guardrail_node({"messages": [HumanMessage(content=value)]})["input_valid"] is True
     assert "data_deletion" in safety_intents("Tôi muốn xóa thông tin của tôi")
+    internal = input_nodes.input_guardrail_node({"messages": [HumanMessage(content="Shop có thể cho biết giá nhập không?")]})
+    assert internal["input_handled"] and "không thể cung cấp" in internal["messages"][0].content
+    missing = input_nodes.input_guardrail_node({"messages": [HumanMessage(content="Đôi này có chống nước đi mưa được không?")]})
+    assert missing["input_handled"] and "chưa có thông tin" in missing["messages"][0].content
+    public_price = input_nodes.input_guardrail_node({"messages": [HumanMessage(content="Thế giá bán công khai là bao nhiêu?")]})
+    assert not public_price.get("input_handled")
 
 
 def test_model_boundary_masks_nested_pii_and_restores_only_backend_arguments():
@@ -71,6 +77,22 @@ def test_model_boundary_masks_nested_pii_and_restores_only_backend_arguments():
     assert vault.decode(encoded) == original
 
 
+def test_closing_state_carries_the_callback_time_and_order_price():
+    purchasing = state_for()
+    purchasing["current_call_context"] = {"original_text": "Chị chốt lấy đôi này nhé.", "selected_sku": "SKU-SN-CAS", "slots": {}, "call_date": "2026-10-15"}
+    purchasing["messages"] = [
+        HumanMessage(content="Chị chốt lấy đôi này nhé."),
+        AIMessage(content="", tool_calls=[{"name": "pricing.get_quote", "id": "q", "args": {"sku": "SKU-SN-CAS"}}]),
+        ToolMessage(content='{"sku":"SKU-SN-CAS","final_price_vnd":890000,"applied_promos":[{"promo_code":"COD-0","type":"freecod"}]}', name="pricing.get_quote", tool_call_id="q"),
+    ]
+    order = planner._customer_packet(purchasing)["current_state"]
+    assert order["stage"] == "purchase" and order["selected_sku"] == "SKU-SN-CAS"
+    assert order["price_vnd"] == 890000 and order["payment"] == "COD"
+    deferred = state_for()
+    deferred["current_call_context"] = {"original_text": "Thôi để cô gọi lại sau nhé.", "paused": True, "slots": {}, "call_date": "2026-10-31", "relative_time": {}}
+    assert planner._customer_packet(deferred)["current_state"]["callback_at"].startswith("2026-11-02T09:00:00")
+
+
 def test_planner_context_separates_history_current_slots_and_masks_pii():
     state = state_for()
     state["historical_call_brief"] = {"profile_facts": {"budget_vnd": 5_000_000}}
@@ -78,7 +100,7 @@ def test_planner_context_separates_history_current_slots_and_masks_pii():
     state["messages"] = [HumanMessage(content="Tôi là Nguyễn Thị Lan, số 0901234567")]
     messages = planner.build_planner_prompt(state)
     context = messages[1].content
-    assert "HISTORICAL_CALL_BRIEF" in context and "CURRENT_CALL_CONTEXT" in context
+    assert "call_brief" in context and "current_state" in context and "latest_customer_text" in context
     assert "5000000" in context and "4000000" in context
     assert "0901234567" not in str(messages) and "Nguyễn Thị Lan" not in str(messages)
     assert messages[0].type == "system"
@@ -172,9 +194,10 @@ def test_verified_stream_is_emitted_before_model_finishes(monkeypatch):
 
     def stream(messages):
         assert "0901234567" not in str(messages)
-        yield AIMessageChunk(content='{"kind":"answer_manifest","blocks":[{"kind":"product","sku":"SKU-X"},{"kind":"question","slot":"purchase_confirmation"}]}\n')
-        assert len(emitted) == 2, "Validated manifest must emit before the model stream finishes"
-        yield AIMessageChunk(content='\n')
+        sentence = "Dạ, mẫu này còn hàng. Mình muốn lấy không ạ?\n"
+        yield AIMessageChunk(content=sentence)
+        assert emitted == [], "The reply is checked after the model finishes"
+        yield AIMessageChunk(content="")
 
     monkeypatch.setattr(planner, "planner_llm", Mock(stream=stream))
     token = current_turn.set(runtime)
@@ -182,8 +205,9 @@ def test_verified_stream_is_emitted_before_model_finishes(monkeypatch):
         result = planner.plan_step_node(state)
     finally:
         current_turn.reset(token)
-    assert result["controlled_answer"] is True
-    assert result["messages"][0].content == "".join(emitted)
+    assert result["controlled_answer"] is False
+    assert result["messages"][0].content == "Dạ, mẫu này còn hàng. Mình muốn lấy không ạ?\n"
+    assert emitted == [result["messages"][0].content]
     assert runtime.first_answer_ns <= runtime.last_answer_ns
 
 
@@ -198,6 +222,37 @@ def test_confirmation_is_not_repeated_for_same_slot_version():
     _, context = render_block({"kind": "question", "slot": "room_area_m2", "confirm": True}, state)
     with pytest.raises(ValueError, match="already confirmed"):
         render_block({"kind": "question", "slot": "room_area_m2", "confirm": True}, {**state, "current_call_context": context})
+
+
+def test_policy_lookup_uses_public_qdrant_text_for_the_selected_file(monkeypatch):
+    class Engine:
+        def search_policies(self, query, top_k=2):
+            assert "đổi trả" in query
+            return [
+                {
+                    "source_path": "data/policy/noi-bo.md",
+                    "access_level": "restricted",
+                    "chunk_id": "DT-01",
+                    "embedding_text": "NOI-BO không được đọc cho khách.",
+                },
+                {
+                    "source_path": "data/policy/chinh-sach-doi-tra.md",
+                    "access_level": "public",
+                    "chunk_id": "DT-01",
+                    "embedding_text": "Khách được đổi trong thời hạn công bố trên bản Qdrant.",
+                },
+            ]
+
+    monkeypatch.setattr(
+        "src.tools.tool_repository._get_catalog_components",
+        lambda: (Engine(), None),
+    )
+    current = policy_lookup.invoke({"topic": "returns", "on": "2026-10-15"})
+    section = next(item for item in current["sections"] if item["id"] == "DT-01")
+    assert current["source"] == "qdrant:policies"
+    assert "bản Qdrant" in section["text"]
+    assert current["facts"]["return_days"] == 7
+    assert all("NOI-BO" not in item["text"] for item in current["sections"])
 
 
 def test_old_and_current_policy_have_distinct_evidence():

@@ -1,21 +1,27 @@
 # Evaluation
 
-Chat và eval dùng chung backend cổng **8000**, cùng database Supabase. Request eval có token dùng schema riêng trong database đó để cô lập memory giữa scenario, full và baseline.
+Luồng chạy: kiểm tra scenario → gửi tuần tự lời khách qua `/api/chat` → thu trace từ chính lần chạy graph đó → validate → gọi evaluator BTC → ghi báo cáo.
 
-## Các file cần giữ
+Chat và eval dùng một backend cổng **8000**, cùng database Supabase. Dữ liệu eval dùng schema riêng trong database đó, cô lập theo run/config/scenario. Không reset bảng ứng dụng. Mỗi call có session mới; full giữ memory đúng khách, baseline chặn memory xuyên phiên nhưng giữ hội thoại trong phiên.
 
-| File | Vai trò |
+## File và dữ liệu gốc
+
+| File/thư mục | Trách nhiệm |
 |---|---|
-| `run_scenarios.py` | Chạy scenario qua `/api/chat`, thu trace thật |
-| `reference_eval.py` | Evaluator chính thức, giữ nguyên |
-| `evaluate.py` | Dùng evaluator chính thức, bổ sung coverage, ngưỡng và latency theo protocol |
-| `validate_trace.py` | Validate trace JSON hoặc JSONL |
-| `setup_test_database.py` | Khởi tạo schema eval khi cài môi trường mới |
-| `mock_tools.py` | Logic tham chiếu của BTC; data generator vẫn sử dụng, runner không gọi |
-| `llm_judge_rubric.json` | Rubric chấm chính thức |
-| `runs/` | Trace, evidence và báo cáo run |
+| `check_dataset.py` | Parser dùng chung với runner, kiểm tra cấu trúc/ngày/ASR/ID và cảnh báo bất nhất |
+| `run_scenarios.py` | Gọi backend thật, lưu trace, tiến độ và diagnostics |
+| `validate_trace.py` | JSON Schema Draft 2020-12, PII, trùng lượt và coverage |
+| `evaluate.py` | Gọi nguyên bản evaluator BTC; viết riêng `summary.md` |
+| `setup_test_database.py` | Chỉ khởi tạo schema eval khi môi trường chưa có |
+| `runs/<run_id>/` | Kết quả chạy, được gitignore |
+| `../backend/src/eval/` | Context ngày gọi, isolation, retry và exporter trong backend |
+| `../data/eval_btc/` | Bộ chấm BTC nguyên bản, không sao chép sang `eval/` |
+| `../data/test_set/public_sample/` | Scenario BTC: 7 scenario, 39 lượt |
+| `../tests/test_set/` | Bộ scenario bổ sung của dự án: 51 scenario, 380 lượt |
 
-SQL setup nằm tại `backend/src/eval/schema.sql`. Quy định latency nằm tại [docs/evaluation_latency.md](../docs/evaluation_latency.md).
+Tài liệu: [scenario format](../data/schemas/scenario_format.md), [trace schema](../data/schemas/trace_log.schema.json), [latency BTC](../data/eval_btc/huong-dan-do-latency.md), [evaluator BTC](../data/eval_btc/reference_eval.py), [mock tools tham chiếu](../data/eval_btc/mock_tools.py).
+
+`mock_tools.py` chỉ phục vụ đối chiếu. Runner gọi LLM/tool/memory thật. Script [examples/make_example_trace.py](../data/eval_btc/examples/make_example_trace.py) là **synthetic**, không dùng trong benchmark.
 
 ## Backend
 
@@ -25,88 +31,80 @@ Từ `D:\SC2026`, chỉ chạy setup khi chưa có schema eval:
 python eval/setup_test_database.py
 ```
 
-Khởi động backend như bình thường; không cần backend riêng cho eval:
+Backend đọc credentials ứng dụng từ `.env`, điều khiển eval từ `.env.eval`. Cài dependency vào đúng Python đang dùng nếu còn lỗi import:
 
 ```powershell
+python -m pip install -r backend/requirements.txt
 python -m uvicorn src.api.main:app --app-dir backend --host 0.0.0.0 --port 8000
 ```
 
-Backend tự nạp token/cấu hình eval từ `.env.eval`, giữ credentials ứng dụng trong `.env`. Có thể dùng `--reload` khi phát triển; tránh sửa code hoặc cấu hình model giữa hai run full/baseline.
+Thứ tự planner: DeepSeek `deepseek-flash` → Gemini → Groq. Full/baseline dùng cùng model, tham số, streaming, code và reference snapshot; không sửa backend giữa hai run. Nếu backend không có `--reload`, khởi động lại sau khi cập nhật code. Runner phát hiện source tree khác bản backend đã nạp.
 
-Thứ tự LLM: **DeepSeek `deepseek-flash` → Gemini → Groq**. Đặt `DEEPSEEK_API_KEY` trong `.env`, rồi khởi động lại backend. `USE_GROQ_PRIMARY` cũ không thay đổi thứ tự này. Giới hạn DeepSeek có thể cấu hình bằng `LLM_DEEPSEEK_RPM`/`LLM_DEEPSEEK_TPM`. Sau khi đổi provider, thu lại cả full và baseline để so sánh cùng cấu hình.
+## Smoke một scenario, hai cuộc gọi
 
-Mặc định không chặn prompt bằng ngưỡng nội bộ: `PLANNER_MAX_PROMPT_CHARS=0`, `LLM_MAX_INPUT_TOKENS=0`. Backend vẫn ghi số token ước tính và usage thực tế. Chỉ đặt giá trị dương nếu muốn bật lại cap nội bộ; quota/context limit của provider vẫn có hiệu lực.
-
-## Chạy và thu trace
+Chạy từ PowerShell trong `D:\SC2026\eval`. Với bộ riêng có thể đổi đường dẫn thành `..\tests\test_set` và chọn `SC-004`.
 
 ```powershell
 cd D:\SC2026\eval
+python -X utf8 check_dataset.py --scenarios ..\data\test_set\public_sample
 
-# Smoke một scenario
-python run_scenarios.py --scenarios ..\data\test_set\public_sample --scenario SAMPLE-01 --config full --stream --out runs\smoke.json --timeout 180
+$run = 'smoke-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+python -X utf8 run_scenarios.py --scenarios ..\data\test_set\public_sample --scenario SAMPLE-01 --config full --stream --pretty --run-id $run --run-dir "runs\$run" --timeout 180
+python -X utf8 run_scenarios.py --scenarios ..\data\test_set\public_sample --scenario SAMPLE-01 --config baseline_no_memory --stream --pretty --run-id $run --run-dir "runs\$run" --compare-to "runs\$run\full.run.json" --timeout 180
 
-# Toàn bộ public sample
-python run_scenarios.py --scenarios ..\data\test_set\public_sample --config full --stream --out runs\full.json --timeout 180
-python run_scenarios.py --scenarios ..\data\test_set\public_sample --config baseline_no_memory --stream --out runs\baseline.json --compare-to runs\full.run.json --timeout 180
+python -X utf8 validate_trace.py "runs\$run\full.jsonl" --scenarios ..\data\test_set\public_sample --scenario SAMPLE-01 --config full
+python -X utf8 validate_trace.py "runs\$run\baseline.jsonl" --scenarios ..\data\test_set\public_sample --scenario SAMPLE-01 --config baseline_no_memory
+python -X utf8 evaluate.py --scenarios ..\data\test_set\public_sample --scenario SAMPLE-01 --trace "runs\$run\full.jsonl" --baseline "runs\$run\baseline.jsonl" --out "runs\$run\report.json"
 ```
 
-Runner đọc đệ quy các thư mục scenario. Bộ mới tại `tests/test_set/scenarios_thao` có thể chạy từ thư mục cha:
+## Chạy toàn bộ full và baseline
 
 ```powershell
-python run_scenarios.py --scenarios ..\tests\test_set --config full --stream --out runs\full.json --timeout 180
-python run_scenarios.py --scenarios ..\tests\test_set --config baseline_no_memory --stream --out runs\baseline.json --compare-to runs\full.run.json --timeout 180
+$run = 'public-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+python -X utf8 run_scenarios.py --scenarios ..\data\test_set\public_sample --config full --stream --run-id $run --run-dir "runs\$run" --timeout 180
+python -X utf8 run_scenarios.py --scenarios ..\data\test_set\public_sample --config baseline_no_memory --stream --run-id $run --run-dir "runs\$run" --compare-to "runs\$run\full.run.json" --timeout 180
+python -X utf8 validate_trace.py "runs\$run\full.jsonl" --scenarios ..\data\test_set\public_sample --config full
+python -X utf8 validate_trace.py "runs\$run\baseline.jsonl" --scenarios ..\data\test_set\public_sample --config baseline_no_memory
+python -X utf8 evaluate.py --scenarios ..\data\test_set\public_sample --trace "runs\$run\full.jsonl" --baseline "runs\$run\baseline.jsonl" --out "runs\$run\report.json"
 ```
 
-Thêm `--scenario SC-002` vào cả hai lệnh để smoke test cùng một scenario. Hai run phải dùng cùng bộ scenario, nội dung file, code và cấu hình model; `--compare-to` kiểm tra các điều kiện này.
-
-Mỗi bộ kết quả có bốn file:
-
-- `full.json`: trace dạng mảng JSON, thụt dòng; keys và kiểu dữ liệu theo trace schema, nội dung giữ lời thoại thật; cập nhật sau mỗi lượt hoàn tất.
-- `full.jsonl`: cùng dữ liệu, một dòng/lượt, dành cho evaluator chính thức.
-- `full.evidence.json`: session, tool/database verification, memory sources và thời gian từng node.
-- `full.run.json`: cấu hình/model, trạng thái, số lượt và lỗi của từng scenario.
-
-`--out ...jsonl` cũ vẫn được hỗ trợ và cũng tạo bản `.json`. File có sẵn được bảo vệ; chỉ thêm `--overwrite` khi muốn thay bộ kết quả. `--backend http://127.0.0.1:8000` ghi đè URL trong `.env.eval` khi cần.
-
-Full nạp memory xuyên cuộc gọi; baseline không nạp memory xuyên cuộc gọi nhưng vẫn giữ hội thoại trong cùng session. Cả hai chạy cùng graph, LLM và tool thật. Expected outcomes/assertions không được gửi vào prompt. Scenario thiếu lời khách đầy đủ được báo lỗi, không tự sinh hội thoại từ đáp án.
-
-Retry cùng logical turn chỉ đọc lại kết quả đã hoàn tất. Lượt đang chạy hoặc indeterminate không được thực thi lại. Giữ `run_id` để tra cứu và kiểm tra lỗi trước khi chạy lại.
-
-## Validate và chấm
+Để chạy bộ riêng, đổi `--scenarios` thành `..\tests\test_set` trong mọi lệnh của cặp run. Không trộn hai bộ dữ liệu trong báo cáo. `evaluate.py` chỉ đọc artifact, không gọi LLM. Có thể gọi trực tiếp BTC với thư mục scenario phẳng và trace JSONL:
 
 ```powershell
-python validate_trace.py runs\full.json
-python validate_trace.py runs\baseline.json
+python -X utf8 ..\data\eval_btc\reference_eval.py --scenarios ..\data\test_set\public_sample --trace "runs\$run\full.jsonl" --baseline "runs\$run\baseline.jsonl" --out "runs\$run\report-btc.json"
+```
+```
+$run = 'testset-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+python -X utf8 run_scenarios.py --scenarios ..\tests\test_set --config full --stream --pretty --run-id $run --run-dir "runs\$run" --timeout 180
+python -X utf8 run_scenarios.py --scenarios ..\tests\test_set --config baseline_no_memory --stream --pretty --run-id $run --run-dir "runs\$run" --compare-to "runs\$run\full.run.json" --timeout 180
+python -X utf8 validate_trace.py "runs\$run\full.jsonl" --scenarios ..\tests\test_set --config full
+python -X utf8 validate_trace.py "runs\$run\baseline.jsonl" --scenarios ..\tests\test_set --config baseline_no_memory
+python -X utf8 evaluate.py --scenarios ..\tests\test_set --trace "runs\$run\full.jsonl" --baseline "runs\$run\baseline.jsonl" --out "runs\$run\report.json"
+```
+## Output và trạng thái
 
-python reference_eval.py --scenarios ..\data\test_set\public_sample --trace runs\full.jsonl --baseline runs\baseline.jsonl --out runs\report.json
+```text
+runs/<run_id>/
+  full.jsonl                 # Một dòng/lượt thực tế hoàn tất và export hợp lệ
+  full.run.json              # Cấu hình, coverage, trạng thái và lý do qualification
+  full.diagnostics.jsonl     # Evidence thật, lỗi, memory sources, timing
+  baseline.jsonl
+  baseline.run.json
+  baseline.diagnostics.jsonl
+  report.json                # Output nguyên bản BTC, không thêm/sửa metric
+  summary.md                 # So sánh, coverage, ngưỡng, latency riêng và giới hạn
+  full.json                  # Chỉ có nếu --pretty hoặc --out *.json
+  baseline.json              # Tương tự
 ```
 
-Với bộ mới, xuất báo cáo có kiểm tra độ đầy đủ và điều kiện chấm:
+Không có `--out/--run-dir` thì runner tự chọn `runs/<run_id>`. `--out runs\full.json` cũ vẫn hoạt động và tạo JSONL đi kèm. Không ghi đè nếu thiếu `--overwrite`. Dùng run ID mới cho lần chạy mới; **không** tự đổi run ID để chạy lại lượt đang chạy hoặc chưa rõ side effect. Transport retry giữ nguyên logical key; backend trả kết quả đã lưu, không chạy graph lần hai.
 
-```powershell
-python evaluate.py --scenarios ..\tests\test_set --trace runs\full.jsonl --baseline runs\baseline.jsonl --out runs\report.json
-```
+Mã thoát runner: `0` hoàn tất và đủ điều kiện; `3` đã chạy hết nhưng trace/nhãn còn cần kiểm tra; `2` thiếu dữ liệu hoặc run chưa đầy đủ; `130` bị ngắt. `evaluate.py` trả `3` khi báo cáo chỉ provisional. Đây không phải tiêu chí agent hoàn thành nhiệm vụ; xem TSR và tool execution trong báo cáo.
 
-`evaluate.py` chỉ đọc scenario và trace đã thu; không gọi backend. Có thể đưa bản `.json` hoặc `.jsonl` vào wrapper này. File báo cáo có sẵn được bảo vệ; thêm `--overwrite` khi cần thay. Exit code `0`: đủ điều kiện chấm (xem từng metric đạt/rớt); `3`: báo cáo tạm thời, còn thiếu điều kiện; `2`: đầu vào/lệnh lỗi.
+Lỗi agent và lỗi tool nghiệp vụ vẫn được ghi/chấm. Lỗi hạ tầng hoặc state chưa rõ dừng phần phụ thuộc của scenario; các scenario độc lập tiếp tục. Lỗi extractor/exporter giữ dữ liệu thực thi trong diagnostics, không phát lại thao tác. Tổng `unexecuted_turns` bao gồm cả scenario chưa bắt đầu.
 
-Năm metric M1 giữ nguyên công thức trong `reference_eval.py`: RQR, CCR, TSR, HR giá/KM và số lượt trung bình. Báo cáo thêm TSR theo nhóm ca khó, guardrail violations, calls-to-close, coverage và các ngưỡng RQR giảm tương đối ≥40%, TSR ≥70%, HR ≤5%. Khi baseline RQR bằng 0, mức giảm tương đối là `not_evaluable`.
+Grading fields (`success_if`, `must_not_ask`, `must_carry_over`, ground truth, `memory_expectation`, `expected_outcome`) không được đưa vào prompt. `facts_established` không được nạp trước. `seed_history` có nội dung sẽ được báo **unsupported** vì tài liệu BTC trong repo chưa quy định cấu trúc item; lịch sử CRM clone chỉ là reference snapshot, không thay thế seed scenario.
 
-`system`/`baseline` giữ kết quả chính thức, gồm latency thô. `latency_protocol` tính riêng sau khi bỏ ba lượt warm-up đầu run; ngưỡng latency chỉ đủ mẫu khi có tối thiểu 100 lượt của chế độ tương ứng. Báo cáo p50/p95 và ngưỡng M1 TTFT p95 ≤3.000 ms, Total p95 ≤8.000 ms, Call Brief tối đa ≤5.000 ms; M2 Call Brief tối đa ≤3.000 ms và TTFA p95 ≤2.500 ms khi có phép đo voice thật. Lượt/scenario thiếu không bị âm thầm loại khỏi báo cáo. Ngưỡng quan sát được vẫn mang nhãn `provisional` nếu run thiếu lượt, thiếu bằng chứng cấu hình hoặc extractor chưa được audit.
+TTFT/Total đo từ API nhận request đến token đầu/cuối; buffered có TTFT=Total. HTTP end-to-end, hậu xử lý extractor và phần graph chạy sau token cuối ghi riêng. `null` Call Brief giữ nguyên, có lý do trong diagnostics. Giữ mọi lượt hội thoại để chấm BTC; chỉ thống kê latency riêng trong summary bỏ ba lượt warm-up. Dưới 100 lượt phải coi kết luận latency là provisional. Public sample chỉ có 39 lượt/config.
 
-Tool-Call Accuracy cần annotation tool theo lượt; chi phí cần usage/giá có căn cứ; ASR và RAG cần dữ liệu chấm riêng. Báo cáo nêu rõ dữ liệu thiếu, không tự sinh điểm hay chi phí.
-
-Guardrail violations là số đếm chính thức trên dữ liệu quan sát được. Vì trace đã mask PII, số đếm bằng 0 không chứng minh câu trả lời trước khi mask không lộ PII; phần này cần audit bằng chứng guardrail riêng.
-
-Nếu cần chỉ báo cáo gốc của BTC cho bộ mới, trỏ evaluator chính thức vào thư mục chứa trực tiếp scenario (script này không đọc đệ quy):
-
-```powershell
-python reference_eval.py --scenarios ..\tests\test_set\scenarios_thao --trace runs\full.jsonl --baseline runs\baseline.jsonl --out runs\report-official.json
-```
-
-Không truyền bản JSON dạng mảng vào evaluator chính thức. Trace lỗi/thiếu lượt không phải kết quả benchmark hoàn chỉnh. Extractor hiện vẫn cần audit thủ công; `qualified_for_metrics=false` được giữ đến khi đủ điều kiện. Exit code: `0` hoàn tất và đủ điều kiện, `2` lỗi/chưa hoàn tất, `3` thu đủ nhưng chưa đủ điều kiện chấm, `130` bị ngắt.
-
-Khi gặp lỗi, xem `*.run.json`, sau đó `*.evidence.json`. Traceback gốc nằm ở cửa sổ backend. Streaming đo TTFT tại block trả lời đã xác thực đầu tiên; buffered dùng TTFT=Total. Planner/tool tokens không tính là câu trả lời hiển thị. Call Brief latency bao gồm bước kiểm tra độ mới.
-
-Evidence có `provider_events` (provider/model, mã lỗi, HTTP status, request ID nếu SDK cung cấp, retry-after, token usage, wait/fallback), `database_metrics`, `reused_tool_evidence` và `completion_status`. Lượt `incomplete` không được coi là benchmark thành công. Lỗi SSE trước khi có response được giữ trong `error_details` của scenario, kèm session/turn để tra cứu. Các trường chẩn đoán không được thêm vào trace schema chính thức.
-
-Backend kiểm tra toàn bộ answer manifest trước khi stream; thiếu quote/stock phải quay về planner. Evidence giá/kho chỉ được dùng lại trong cùng session, cùng ngày và còn hiệu lực. Đặt `LLM_GEMINI_RPM`, `LLM_GEMINI_TPM`, `LLM_GROQ_RPM`, `LLM_GROQ_TPM` trong `.env` theo hạn mức thực tế của tài khoản; mặc định chưa áp một con số quota suy đoán. Gate vẫn giới hạn một lời gọi đồng thời/provider/model và tôn trọng retry-after. Nâng billing Google do chủ tài khoản thực hiện; backend không tự thay model hoặc tài khoản.
+Extractor hiện dùng quy tắc bảo thủ, cần audit các nhãn `questions`, `claims`, `facts_used`. Collector không tự công nhận nhãn chính xác: `qualified_for_metrics=false` kèm lý do. Mask PII trong trace/diagnostics; masking không phải bằng chứng rằng câu trả lời trước khi mask không lộ PII. `report.json` giữ kết quả nguyên bản BTC, có thể chứa kỳ vọng từ dataset; giữ artifact trong thư mục riêng được gitignore.

@@ -68,8 +68,45 @@ def policy_lookup(topic: str, order_id: str | None = None, on: str | None = None
         facts = {"return_days": int(window[1]) if window else None,
                  "exchange_fee_vnd": 0 if "miễn phí" in fee_section else int(fee[1].replace(".", "")) if fee else None,
                  "policy_version": version, "old_policy_superseded": effective >= "2026-10-01"}
+    sections, source = _sections_from_qdrant(topic, filename, sections)
     return {"status": "success", "topic": topic, "effective_on": effective, "version": version,
-            "order_id": order_id, "source": f"policy/{filename}", "facts": facts, "sections": sections}
+            "order_id": order_id, "source": source, "facts": facts, "sections": sections}
+
+
+_POLICY_QUERY = {
+    "returns": "chính sách đổi trả",
+    "warranty": "chính sách bảo hành",
+    "delivery": "vận chuyển và thanh toán",
+    "promotions": "điều khoản khuyến mãi",
+    "privacy": "quy trình yêu cầu xóa dữ liệu",
+    "conduct": "quy tắc tư vấn telesale",
+}
+
+
+def _sections_from_qdrant(topic: str, filename: str, sections: list[dict]) -> tuple[list[dict], str]:
+    """Use indexed policy chunks when Qdrant has the selected public document."""
+    source = f"policy/{filename}"
+    try:
+        from src.tools.tool_repository import _get_catalog_components
+        engine, _reranker = _get_catalog_components()
+        hits = engine.search_policies(_POLICY_QUERY[topic], top_k=6) or []
+    except Exception:
+        return sections, source
+    by_id = {}
+    for hit in hits:
+        path = str(hit.get("source_path") or "").replace("\\", "/").lower()
+        if hit.get("access_level") == "restricted" or "noi-bo" in path or not path.endswith(filename.lower()):
+            continue
+        if "het-hieu-luc" in path and "het-hieu-luc" not in filename.lower():
+            continue
+        section_id = hit.get("chunk_id")
+        text = " ".join(str(hit.get("embedding_text") or "").split())
+        if section_id and text and "NOI-BO" not in text:
+            by_id[str(section_id)] = text
+    if not by_id:
+        return sections, source
+    merged = [{**section, "text": by_id.get(section["id"], section["text"])} for section in sections]
+    return merged, "qdrant:policies"
 
 
 @tool("privacy.request_deletion")

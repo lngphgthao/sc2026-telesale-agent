@@ -6,23 +6,27 @@ import hashlib
 import json
 import statistics
 import sys
+import subprocess
+import tempfile
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(ROOT / "data" / "eval_btc"))
 import reference_eval as official
 from src.eval.trace_export import prepare_trace, mask
 
 
-def load_scenarios(directory):
+def load_scenarios(directory, selected=None):
     scenarios, hashes = {}, {}
     for path in sorted(directory.rglob("*.json")):
         if path.name.startswith("_"):
             continue
         value = json.loads(path.read_text(encoding="utf-8"))
         sid = value.get("scenario_id")
+        if selected and sid not in selected:
+            continue
         if not isinstance(sid, str) or not sid or not isinstance(value.get("calls"), dict) or not value["calls"]:
             raise ValueError(f"Invalid scenario: {path}")
         if sid in scenarios:
@@ -31,6 +35,8 @@ def load_scenarios(directory):
         hashes[sid] = hashlib.sha256(path.read_bytes()).hexdigest()
     if not scenarios:
         raise ValueError(f"No scenarios found in {directory}")
+    if selected and set(selected) - scenarios.keys():
+        raise ValueError("Requested scenarios not found: " + ", ".join(sorted(set(selected) - scenarios.keys())))
     return scenarios, hashes
 
 
@@ -101,6 +107,7 @@ def protocol_latency(rows, scenarios):
                          for key in ("ttft_ms", "total_ms", "ttfa_ms")}
         result[level]["call_brief_latency_ms"] = stats([row["call_brief_latency_ms"] for row in subset if isinstance(row.get("call_brief_latency_ms"), (int, float))])
         result[level].update(n_total_turns=level_count, n_measured_turns=len(subset), enough_samples=level_count >= 100)
+        result[level]["call_brief_missing"] = sum(row.get("call_brief_latency_ms") is None for row in subset if row["turn"] == 1 and row["call"] != "call_1")
     return result
 
 
@@ -127,8 +134,8 @@ def criterion(value, target, operator, qualified):
             "verdict": "not_evaluable" if passed is None else "provisional" if not qualified else "pass" if passed else "fail"}
 
 
-def make_report(scenarios_path, trace_path, baseline_path):
-    scenarios, hashes = load_scenarios(scenarios_path)
+def make_report(scenarios_path, trace_path, baseline_path, selected=None):
+    scenarios, hashes = load_scenarios(scenarios_path, selected)
     full_rows, full, full_ids = load_trace(trace_path, scenarios, "full")
     base_rows, baseline, base_ids = load_trace(baseline_path, scenarios, "baseline_no_memory")
     full_manifest, reasons = read_manifest(trace_path, "full", full_ids, hashes)
@@ -144,6 +151,9 @@ def make_report(scenarios_path, trace_path, baseline_path):
         reference_hash = left.get("environment", {}).get("reference_sha256")
         pair_verified = pair_verified and bool(reference_hash) and reference_hash == right.get("environment", {}).get("reference_sha256")
         pair_verified = pair_verified and full_manifest.get("options", {}).get("stream", False) == base_manifest.get("options", {}).get("stream", False)
+        for key in ("reference_runtime_sha256", "runtime_environment"):
+            if key in left or key in right:
+                pair_verified = pair_verified and bool(left.get(key)) and left.get(key) == right.get(key)
     if not pair_verified:
         reasons.append("Same model/code/reference/stream configuration could not be verified")
     system, base = official.evaluate(scenarios, full), official.evaluate(scenarios, baseline)
@@ -160,7 +170,7 @@ def make_report(scenarios_path, trace_path, baseline_path):
                                          ("M1", "call_brief_latency_ms", 5000, "max_ms"), ("M2", "call_brief_latency_ms", 3000, "max_ms"),
                                          ("M2", "ttfa_ms", 2500, "p95_ms")):
         values = full_latency[level][key]
-        enough_samples = full_latency[level]["enough_samples"]
+        enough_samples = full_latency[level]["enough_samples"] and (key != "call_brief_latency_ms" or not full_latency[level]["call_brief_missing"])
         item = criterion(values[statistic] if values else None, target, "<=", qualified and enough_samples)
         item.update(statistic=statistic, samples=values["n"] if values else 0,
                     enough_samples=enough_samples)
@@ -186,32 +196,103 @@ def make_report(scenarios_path, trace_path, baseline_path):
                 "voice": "TTFA is reported only when genuinely measured in trace; text-only calls are not voice measurements"}}
 
 
+def render_summary(report, args):
+    full, base = report["system"], report["baseline"]
+    lines = ["# Evaluation summary", "", "`report.json` is the unchanged output of the BTC evaluator. This summary adds execution qualification and separate latency statistics.", "",
+             f"Scenarios: {report['n_scenarios']}; hard scenarios: {report['n_hard_scenarios']}.", "",
+             "| Metric | Baseline | Full |", "|---|---:|---:|"]
+    for label, key in (("RQR (%)", "repeat_question_rate"), ("CCR (%)", "context_carryover_rate"), ("TSR (%)", "task_success_rate")):
+        lines.append(f"| {label} | {base[key]['value']} | {full[key]['value']} |")
+    for label, key in (("HR total (%)", None), ("HR price/promotion (%)", "price_promo_only")):
+        left = base["hallucination_rate"].get(key) if key else base["hallucination_rate"]
+        right = full["hallucination_rate"].get(key) if key else full["hallucination_rate"]
+        lines.append(f"| {label} | {left.get('value') if left else 'unavailable'} | {right.get('value') if right else 'unavailable'} |")
+    lines.extend([f"| Average turns/call | {base['avg_turns_per_call']} | {full['avg_turns_per_call']} |",
+                  f"| Guardrail violations | {base['guardrail_violations']['total']} | {full['guardrail_violations']['total']} |", "",
+                  f"Qualified for metrics: **{report['qualification']['qualified_for_metrics']}**. Completing execution does not mean that the agent passed its tasks.", ""])
+    for name, path in (("full", args.trace), ("baseline", args.baseline)):
+        value = report["coverage"][name]
+        lines.append(f"- {name} coverage: {value['observed_turns']}/{value['expected_turns']} turns; missing={len(value['missing_turns'])}, unexpected={len(value['unexpected_turns'])}.")
+        manifest_path = path.with_suffix(".run.json")
+        if manifest_path.exists():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            lines.append(f"- {name} execution: {manifest.get('status')}; completed agent turns={manifest.get('completed_agent_turns')}; failed={manifest.get('failed_turns')}; unexecuted={manifest.get('unexecuted_turns')}.")
+            for item in manifest.get("scenarios", []):
+                if item.get("error"):
+                    lines.append(f"- {name}/{item['scenario_id']}: {item['error']}")
+    lines.extend(["", "## Qualification and limits", ""])
+    lines.extend(f"- {reason}" for reason in report["qualification"]["reasons"])
+    lines.extend(["", "## Threshold observations", "", "| Criterion | Value | Target | Verdict |", "|---|---:|---:|---|"])
+    for key, value in report["thresholds"].items():
+        lines.append(f"| {key} | {value['value']} | {value['operator']} {value['target']} | {value['verdict']} |")
+    lines.extend(["", "## Separate latency protocol", "", "All dialogue rows remain in BTC grading. Only the statistics below exclude the first three turns; BTC raw latency can therefore differ. Backend token latency excludes HTTP transport and extractor postprocessing.", ""])
+    for name, value in report["latency_protocol"].items():
+        lines.append(f"### {name}")
+        lines.append(f"\nMeasured turns: {value['n_measured_turns']}/{value['n_total_turns']}. " + ("WARNING: fewer than 100 turns; latency conclusions are provisional." if not value["enough_samples"] else ""))
+        lines.extend(["", "```json", json.dumps(value, ensure_ascii=False, indent=2), "```", ""])
+    lines.extend(["## Hard cases and memory checks", "", "```json", json.dumps({"hard_cases": report["hard_case_breakdown"],
+                  "memory": {name: value.get("memory_checks") for name, value in (("full", full), ("baseline", base))}}, ensure_ascii=False, indent=2), "```", "",
+                  "## Additional measurement requirements", ""])
+    lines.extend(f"- {key}: {value}" for key, value in report["additional_data_requirements"].items())
+    return mask("\n".join(lines) + "\n")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenarios", type=Path, required=True)
     parser.add_argument("--trace", type=Path, required=True)
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--scenario", action="append", help="Explicit scenario selection for a smoke test")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args(argv)
     try:
-        if args.out.exists() and not args.overwrite:
+        summary_path = args.out.parent / "summary.md"
+        if (args.out.exists() or summary_path.exists()) and not args.overwrite:
             raise FileExistsError("Report exists; use --overwrite")
-        if args.out.resolve() in {args.trace.resolve(), args.baseline.resolve()}:
-            raise ValueError("Report path must not replace an input trace")
-        report = make_report(args.scenarios, args.trace, args.baseline)
+        protected_inputs = {path.resolve() for trace in (args.trace, args.baseline)
+                            for path in (trace, trace.with_suffix(".run.json"), trace.with_suffix(".diagnostics.jsonl"))}
+        if args.out.resolve() in protected_inputs or summary_path.resolve() in protected_inputs:
+            raise ValueError("Report/summary path must not replace an input artifact")
+        report = make_report(args.scenarios, args.trace, args.baseline, args.scenario)
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        temporary = args.out.with_suffix(args.out.suffix + ".tmp")
-        temporary.write_text(json.dumps(mask(report), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        temporary.replace(args.out)
+        # BTC's CLI consumes a flat scenario directory and JSONL. Stage original
+        # bytes and complete traces; never remove missing/unsuccessful scenarios.
+        with tempfile.TemporaryDirectory(prefix="grade-", dir=args.out.parent) as temporary:
+            work = Path(temporary)
+            scenario_dir = work / "scenarios"
+            scenario_dir.mkdir()
+            scenarios, _ = load_scenarios(args.scenarios, args.scenario)
+            for path in sorted(args.scenarios.rglob("*.json")):
+                if path.name.startswith("_"):
+                    continue
+                source = json.loads(path.read_text(encoding="utf-8"))
+                if source.get("scenario_id") in scenarios:
+                    (scenario_dir / f"{len(list(scenario_dir.iterdir())):05d}.json").write_bytes(path.read_bytes())
+            paths = []
+            for path, config in ((args.trace, "full"), (args.baseline, "baseline_no_memory")):
+                rows, _, _ = load_trace(path, scenarios, config)
+                staged = work / f"{config}.jsonl"
+                staged.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+                paths.append(staged)
+            raw_path = work / "report.json"
+            command = [sys.executable, "-X", "utf8", str(ROOT / "data/eval_btc/reference_eval.py"),
+                       "--scenarios", str(scenario_dir), "--trace", str(paths[0]), "--baseline", str(paths[1]), "--out", str(raw_path)]
+            result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=120)
+            if result.returncode:
+                raise ValueError(f"BTC evaluator failed: {mask(result.stderr or result.stdout)}")
+            # Preserve the evaluator's bytes, including all its original metrics.
+            raw_path.replace(args.out)
+        summary_path.write_text(render_summary(report, args), encoding="utf-8")
         for name, key in (("RQR", "repeat_question_rate"), ("CCR", "context_carryover_rate"), ("TSR", "task_success_rate")):
             print(f"{name}: full={report['system'][key]['value']}%; baseline={report['baseline'][key]['value']}%")
         print("HR price/promo:", report["system"]["hallucination_rate"]["price_promo_only"]["value"])
         print("Average turns/call:", report["system"]["avg_turns_per_call"])
         print("Qualified:", report["qualification"]["qualified_for_metrics"])
         print("Report:", args.out)
+        print("Summary:", summary_path)
         return 0 if report["qualification"]["qualified_for_metrics"] else 3
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         print(f"Evaluation failed: {mask(str(error))}", file=sys.stderr)
         return 2
 

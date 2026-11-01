@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
+import logging
 import os
 import re
 from threading import RLock
@@ -27,6 +28,8 @@ from src.memory.ids import (
     new_turn_id,
     next_event_id,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def _json_default(obj: Any) -> Any:
@@ -178,7 +181,13 @@ class PostgresMemoryStore:
         configured_url = database_url or default_database_url()
         url = _normalized_database_url(configured_url)
         connect_args = (
-            {"connect_timeout": 10}
+            {
+                "connect_timeout": 10,
+                "keepalives": 1,
+                "keepalives_idle": 30,
+                "keepalives_interval": 10,
+                "keepalives_count": 5,
+            }
             if url.get_backend_name() == "postgresql"
             else {}
         )
@@ -186,6 +195,8 @@ class PostgresMemoryStore:
         if url.get_backend_name() == "postgresql":
             from src.memory.database_metrics import TimedQueuePool
             engine_options["poolclass"] = TimedQueuePool
+            engine_options["pool_size"] = 5
+            engine_options["max_overflow"] = 5
         if url.get_backend_name() == "sqlite" and url.database in (None, "", ":memory:"):
             # Keep the schema on one in-memory connection while inspection and
             # transaction helpers open nested engine connections in tests.
@@ -203,6 +214,20 @@ class PostgresMemoryStore:
         instrument_engine(self.engine)
         from src.eval.environment import scope_engine
         scope_engine(self.engine)
+
+    def warm_pool(self, count: int = 2) -> None:
+        """Open connections at startup so the first CRM lookup is not a new TLS handshake."""
+        if self.engine.dialect.name != "postgresql":
+            return
+        held = []
+        try:
+            for _ in range(max(1, count)):
+                held.append(self.engine.connect())
+        except Exception:
+            logger.warning("postgres pool warmup failed", exc_info=True)
+        finally:
+            for connection in held:
+                connection.close()
 
     def allocate_turn_id(
         self,

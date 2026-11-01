@@ -220,3 +220,25 @@ def reference_digest() -> str:
                 digest.update(path.relative_to(ROOT).as_posix().encode())
                 digest.update(path.read_bytes())
     return digest.hexdigest()
+
+
+@in_evaluation_storage
+def runtime_reference_digest(engine) -> str:
+    """Fingerprint reference rows actually read by tools, without exporting PII."""
+    value = hashlib.sha256(reference_digest().encode())
+    with engine.connect() as connection:
+        for table in ("products", "product_variants", "inventory_snapshots", "promotions", "promotion_products"):
+            fingerprint = connection.execute(text(
+                f"SELECT md5(COALESCE(string_agg(row_data, '' ORDER BY row_data), '')) "
+                f"FROM (SELECT to_jsonb(r)::text AS row_data FROM public.{table} r) rows"
+            )).scalar_one()
+            value.update(f"public.{table}:{fingerprint}".encode())
+        # Reference CRM excludes every customer/session produced by a run.
+        for table in ("customers", "conversation_sessions", "turns", "profile_facts", "episodes", "orders"):
+            fingerprint = connection.execute(text(
+                f"SELECT md5(COALESCE(string_agg(row_data, '' ORDER BY row_data), '')) FROM "
+                f"(SELECT to_jsonb(r)::text AS row_data FROM {data_schema()}.{table} r "
+                "WHERE r.customer_id NOT IN (SELECT jsonb_array_elements_text(customer_ids) FROM sc2026_eval.scenarios)) rows"
+            )).scalar_one()
+            value.update(f"reference.{table}:{fingerprint}".encode())
+    return value.hexdigest()

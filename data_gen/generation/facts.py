@@ -156,7 +156,7 @@ def build_fact_pack(brief: dict, call_index: int) -> dict[str, Any]:
                 ])),
                 sku, quote, call["call_date"],
             ),
-            "source": {"catalog": "eval.mock_tools.catalog_search + catalog/products.json", "quote": "eval.mock_tools.pricing_get_quote", "inventory": "eval.mock_tools.inventory_check"},
+            "source": {"catalog": "data/eval_btc/mock_tools.py:catalog_search + catalog/products.json", "quote": "data/eval_btc/mock_tools.py:pricing_get_quote", "inventory": "data/eval_btc/mock_tools.py:inventory_check"},
         })
     policies = extract_policy_chunks(call.get("policy_chunk_ids", []))
     safe_policy = [p for p in policies if p["type"] != "internal"]
@@ -168,7 +168,7 @@ def build_fact_pack(brief: dict, call_index: int) -> dict[str, Any]:
         "policy": safe_policy, "internal_policy_ids": [p["chunk_id"] for p in policies if p["type"] == "internal"],
         "requested_policy_chunk_ids": call.get("policy_chunk_ids", []),
         "promo_codes_in_play": call.get("promo_codes_in_play", []),
-        "sources": {"crm": "eval.mock_tools.crm_get_customer + catalog/crm_seed.json", "policy": "data/policy/*.md"},
+        "sources": {"crm": "data/eval_btc/mock_tools.py:crm_get_customer + catalog/crm_seed.json", "policy": "data/policy/*.md"},
     }
 
 

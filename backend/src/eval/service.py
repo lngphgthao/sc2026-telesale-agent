@@ -61,7 +61,7 @@ def prepare_scenario(payload: dict) -> dict:
         if old:
             if old["request_hash"] != fingerprint:
                 raise HTTPException(409, "Scenario registration differs from the previous request")
-            return {"context_id": old["context_id"]}
+            return {"context_id": old["context_id"], "initial_history_source": "reference_crm_clone"}
         context_id = uuid4().hex
         metadata = MetaData()
         customers = Table("customers", metadata, schema=data_schema(), autoload_with=connection)
@@ -103,13 +103,13 @@ def prepare_scenario(payload: dict) -> dict:
             "VALUES (:context_id, :run_id, :config, :scenario_id, CAST(:customers AS jsonb), CAST(:identity AS jsonb), :hash)"
         ), {**payload, "context_id": context_id, "customers": json.dumps(clones),
             "identity": json.dumps(stored_identity), "hash": fingerprint})
-        return {"context_id": context_id}
+        return {"context_id": context_id, "initial_history_source": "reference_crm_clone"}
 
 
 def _clone_reference_history(connection, metadata, source_id: str, customer_id: str) -> None:
-    from src.memory.ids import new_order_id, next_episode_id
+    from src.memory.ids import new_order_id, next_episode_id, next_profile_fact_id, format_turn_id
     tables = {name: Table(name, metadata, schema=data_schema(), autoload_with=connection)
-              for name in ("conversation_sessions", "episodes", "orders", "order_items")}
+              for name in ("conversation_sessions", "turns", "profile_facts", "profile_fact_versions", "episodes", "orders", "order_items")}
     sessions = {}
     table = tables["conversation_sessions"]
     for original in connection.execute(select(table).where(table.c.customer_id == source_id)).mappings():
@@ -120,6 +120,28 @@ def _clone_reference_history(connection, metadata, source_id: str, customer_id: 
         row["call_brief_json"] = None
         connection.execute(table.insert().values(**row))
         sessions[old_id] = row["session_id"]
+    turns = {}
+    table = tables["turns"]
+    if sessions:
+        for original in connection.execute(select(table).where(table.c.session_id.in_(sessions))).mappings():
+            row = dict(original)
+            old_id = row["turn_id"]
+            row.update(turn_id=format_turn_id(sessions[row["session_id"]], row["turn_number"]),
+                       session_id=sessions[row["session_id"]], customer_id=customer_id, client_retry_key=None, trace_json=None)
+            connection.execute(table.insert().values(**row))
+            turns[old_id] = row["turn_id"]
+    table = tables["profile_facts"]
+    versions = tables["profile_fact_versions"]
+    for original in connection.execute(select(table).where(table.c.customer_id == source_id)).mappings():
+        row = dict(original)
+        old_id = row["fact_id"]
+        row.update(fact_id=next_profile_fact_id(connection.engine, connection), customer_id=customer_id)
+        connection.execute(table.insert().values(**row))
+        for index, original_version in enumerate(connection.execute(select(versions).where(versions.c.fact_id == old_id).order_by(versions.c.recorded_at, versions.c.version_id)).mappings(), 1):
+            version = dict(original_version)
+            version.update(version_id=f"{row['fact_id']}-V{index:03d}", fact_id=row["fact_id"],
+                           source_turn_id=turns.get(version.get("source_turn_id")))
+            connection.execute(versions.insert().values(**version))
     table = tables["episodes"]
     for original in connection.execute(select(table).where(table.c.customer_id == source_id)).mappings():
         row = dict(original)

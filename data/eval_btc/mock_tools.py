@@ -11,7 +11,7 @@ import json, os, re, sys, argparse
 from datetime import date, datetime, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CAT = os.path.join(HERE, "..", "data", "catalog")
+CAT = os.path.join(HERE, "..", "catalog")
 
 def _load(name): return json.load(open(os.path.join(CAT, name), encoding="utf-8"))
 PRODUCTS = _load("products.json")["products"]

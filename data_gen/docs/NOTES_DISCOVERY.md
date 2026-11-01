@@ -60,7 +60,7 @@ Ví dụ verbatim từ `SAMPLE-06`:
 
 ## 2. Mock tools
 
-Nguồn duy nhất cho nghiệp vụ là `eval/mock_tools.py`. Public function và ví dụ từ self-test:
+Nguồn duy nhất cho nghiệp vụ là `data/eval_btc/mock_tools.py`. Public function và ví dụ từ self-test:
 
 | Function | Parameters | Return | Vai trò |
 |---|---|---|---|
@@ -101,10 +101,10 @@ The tool returns internal fields such as `_internal_price_floor_vnd`; these can 
 
 ## 3. Validation/evaluation
 
-`eval/reference_eval.py` CLI:
+`data/eval_btc/reference_eval.py` CLI:
 
 ```text
-python reference_eval.py --scenarios <dir> --trace <full.jsonl> \
+python data/eval_btc/reference_eval.py --scenarios <dir> --trace <full.jsonl> \
   --baseline <baseline.jsonl> --asr <asr_dir> --rag <rag_results.json> --out <report.json>
 ```
 

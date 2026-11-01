@@ -1106,14 +1106,38 @@ def catalog_search(
         if not search_query:
             return {"items": [], "error": "query, sku, or category is required."}
 
+        direct_name_match = False
+        named_candidates = []
+        engine = reranker = None
+        qdrant_hits: List[Dict[str, Any]] = []
+        if query and not sku and 4 <= len(query.strip()) <= 100:
+            # Name lookup supplies SKUs. Qdrant still supplies the product text.
+            name_query = _get_supabase().table("products").select("sku")
+            if callable(getattr(name_query, "ilike", None)):
+                literal = query.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+                named_candidates = _rows(_execute_supabase_query(name_query.ilike("name", f"%{literal}%").limit(6)))
+        if not sku:
+            try:
+                engine, reranker = _get_catalog_components()
+                qdrant_hits = engine.search_products(str(search_query), top_k=30, category=category) or []
+            except Exception as error:
+                logger.warning("catalog.search Qdrant retrieval failed: %s", error)
+                qdrant_hits = []
         if sku:
             client = _get_supabase()
             matches = _rows(_execute_supabase_query(client.table("product_variants").select("product_sku").eq("variant_sku", sku).limit(1)))
             candidates = [{"sku": matches[0]["product_sku"] if matches else sku}]
+        elif named_candidates:
+            # Exact name hits stay the shortlist. Qdrant hits only supply description text.
+            candidates = named_candidates
+            direct_name_match = True
         else:
-            engine, reranker = _get_catalog_components()
-            candidates = engine.search_products(str(search_query), top_k=30, category=category)
-        ranked = candidates
+            candidates = [item for item in qdrant_hits if item.get("sku")]
+        unique_candidates = {}
+        for candidate in candidates:
+            if candidate.get("sku"):
+                unique_candidates.setdefault(str(candidate["sku"]), candidate)
+        ranked = list(unique_candidates.values())
         candidate_skus = list(
             dict.fromkeys(
                 str(item["sku"]) for item in ranked if item.get("sku")
@@ -1121,6 +1145,11 @@ def catalog_search(
         )
         if not candidate_skus:
             return {"items": []}
+        if engine is None:
+            try:
+                engine, reranker = _get_catalog_components()
+            except Exception as error:
+                logger.warning("catalog.search Qdrant content unavailable: %s", error)
 
         client = _get_supabase()
         products = _rows(
@@ -1198,10 +1227,12 @@ def catalog_search(
                     "in_stock": total_stock > 0,
                     "attributes": product_attributes,
                     "variants": live_variants,
+                    "content": _qdrant_product_content(engine, product_sku, qdrant_hits),
                 }
             )
-        if not sku and hydrated:
-            hydrated = reranker.rerank(str(search_query), hydrated[:10], top_n=min(10, len(hydrated))) + hydrated[10:]
+        if not sku and hydrated and not direct_name_match:
+            hydrated = reranker.rerank(str(search_query), hydrated[:10], top_n=min(5, len(hydrated)))[:5]
+        hydrated = hydrated[:5]
         formatted_items = format_catalog_results(hydrated)
         from src.graph.tool_observer import log_catalog_search_detail
         log_catalog_search_detail(
@@ -1284,9 +1315,37 @@ def format_catalog_results(raw_items: List[Dict[str, Any]]) -> List[Dict[str, An
                 "attributes": attributes,
                 "variants": item.get("variants") or [],
                 "features": attributes.get("features"),
+                "content": item.get("content") or None,
             }
         )
     return compact_items
+
+
+def _qdrant_product_content(engine: Any, sku: str, hits: List[Dict[str, Any]]) -> Optional[str]:
+    """Product description from Qdrant. Price and stock stay on the Supabase row."""
+    texts: List[str] = []
+
+    def add(value: Any) -> None:
+        text = " ".join(str(value or "").split())
+        if text and text not in texts:
+            texts.append(text)
+
+    for hit in hits:
+        if str(hit.get("sku") or "") == sku:
+            add(hit.get("embedding_text"))
+    store = getattr(engine, "vector_store", None)
+    if store is not None and hasattr(store, "payloads_by_field"):
+        try:
+            payloads = store.payloads_by_field("products", "sku", sku, limit=4)
+            if isinstance(payloads, list):
+                for payload in payloads:
+                    if isinstance(payload, dict):
+                        add(payload.get("embedding_text"))
+        except Exception as error:
+            logger.warning("catalog.search Qdrant content lookup failed for %s: %s", sku, error)
+    if not texts:
+        return None
+    return "\n".join(texts)[:1500]
 
 
 # ---------------------------------------------------------------------------
@@ -2139,6 +2198,18 @@ def order_status(
 # Callback
 # ---------------------------------------------------------------------------
 
+def choose_customer_id(customer_ids, customer_id: Optional[str] = None):
+    """Pick the resolved person when one phone belongs to more than one profile."""
+    distinct = set(customer_ids)
+    if customer_id:
+        if customer_id not in distinct:
+            return None, "customer_not_found"
+        return customer_id, None
+    if len(distinct) != 1:
+        return None, "ambiguous" if distinct else "customer_not_found"
+    return next(iter(distinct)), None
+
+
 class ScheduleCallbackInput(BaseModel):
     customer_phone: str = Field(
         description="Customer phone number",
@@ -2149,6 +2220,10 @@ class ScheduleCallbackInput(BaseModel):
     note: Optional[str] = Field(
         default=None,
         description="Callback note",
+    )
+    customer_id: Optional[str] = Field(
+        default=None,
+        description="Resolved CRM customer when the phone is shared",
     )
     on: Optional[str] = Field(
         default=None,
@@ -2161,6 +2236,7 @@ def schedule_callback(
     customer_phone: str,
     callback_at: str,
     note: Optional[str] = None,
+    customer_id: Optional[str] = None,
     on: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Schedule a callback and confirm it only after the row commits."""
@@ -2186,13 +2262,9 @@ def schedule_callback(
             if not _columns(connection, "callbacks"):
                 return {"callback_id": None, "moved_from": moved_from, "error": "unavailable"}
             customers = _resolve_crm_customers(connection, phone=_normalize_phone(customer_phone))
-            distinct = {row["customer_id"] for row in customers}
-            if len(distinct) != 1:
-                return {
-                    "callback_id": None,
-                    "moved_from": moved_from,
-                    "error": "ambiguous" if len(distinct) > 1 else "customer_not_found",
-                }
+            chosen, error = choose_customer_id({row["customer_id"] for row in customers}, customer_id)
+            if error:
+                return {"callback_id": None, "moved_from": moved_from, "error": error}
             callback_id = next_callback_id(engine, connection)
             connection.execute(
                 text(
@@ -2203,7 +2275,7 @@ def schedule_callback(
                 ),
                 {
                     "callback_id": callback_id,
-                    "customer_id": next(iter(distinct)),
+                    "customer_id": chosen,
                     "scheduled_at": scheduled.isoformat(),
                     "note": note,
                 },

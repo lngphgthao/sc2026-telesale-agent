@@ -1,5 +1,8 @@
 import logging
 import os
+import time
+import hashlib
+from pathlib import Path
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -41,6 +44,11 @@ async def lifespan(app: FastAPI):
     app.state.shared_connections = get_shared_connections()
     try:
         initialize_graph_checkpointer()
+        try:
+            from src.memory.working.postgres_store import get_postgres_memory_store
+            get_postgres_memory_store().warm_pool()
+        except Exception:
+            logger.warning("Postgres pool warmup failed", exc_info=True)
         warmup_reranker()
         from src.config import deepseek_llm, groq_llm, llm
 
@@ -76,6 +84,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def timestamp_request(request, call_next):
+    request.scope["sc2026_received_ns"] = time.perf_counter_ns()
+    return await call_next(request)
+
 app.include_router(health.router, tags=["Health"])
 app.include_router(chat.router, prefix="/api", tags=["Chat"])
 app.include_router(calls.router, prefix="/api", tags=["Calls"])
@@ -83,6 +97,18 @@ app.include_router(reference_data.router, prefix="/api", tags=["Reference data"]
 from src.api.routers import evaluation
 app.include_router(evaluation.router, prefix="/api/eval", tags=["Evaluation"])
 mount_mcp(app)
+
+
+def application_source_sha256():
+    root = Path(__file__).resolve().parents[3]
+    value = hashlib.sha256()
+    for path in sorted((root / "backend/src").rglob("*.py")):
+        value.update(path.relative_to(root).as_posix().encode())
+        value.update(path.read_bytes())
+    return value.hexdigest()
+
+
+APPLICATION_SHA256 = application_source_sha256()
 
 if __name__ == "__main__":
     uvicorn.run(

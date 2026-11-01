@@ -58,6 +58,56 @@ class FakeSupabase:
         return FakeSupabaseQuery(self.tables, name)
 
 
+def test_catalog_search_keeps_qdrant_content_and_supabase_price(monkeypatch):
+    class FakeStore:
+        def payloads_by_field(self, collection_name, field, value, limit=6):
+            assert collection_name == "products" and field == "sku" and value == "SKU-1"
+            return [{"sku": "SKU-1", "embedding_text": "Chất liệu: vải lưới + đế EVA."}]
+
+    class FakeEngine:
+        vector_store = FakeStore()
+
+        def search_products(self, query, top_k, category):
+            return [{"sku": "SKU-1", "embedding_text": "Giày sneaker Urban Classic."}]
+
+    class FakeReranker:
+        def rerank(self, query, documents, top_n):
+            return documents
+
+    monkeypatch.setattr(tool_repository, "_get_catalog_components", lambda: (FakeEngine(), FakeReranker()))
+    monkeypatch.setattr(tool_repository, "_get_supabase", lambda: FakeSupabase({
+        "products": [{"sku": "SKU-1", "name": "Giày sneaker Urban Classic", "list_price_vnd": 890000, "stock": 3, "attributes": {}}],
+        "product_variants": [],
+    }))
+    result = tool_repository.catalog_search.invoke({"query": "giày đi lại hằng ngày"})
+    item = result["items"][0]
+    assert item["list_price_vnd"] == 890000
+    assert "vải lưới" in item["content"]
+    assert "Urban Classic" in item["content"]
+
+
+def test_catalog_search_loads_qdrant_content_for_exact_sku(monkeypatch):
+    class FakeStore:
+        def payloads_by_field(self, collection_name, field, value, limit=6):
+            return [{"sku": value, "embedding_text": "Chất liệu: vải lưới + đế EVA."}]
+
+    class FakeEngine:
+        vector_store = FakeStore()
+
+        def search_products(self, query, top_k, category):
+            raise AssertionError("exact sku lookup must not run a broad product search")
+
+    monkeypatch.setattr(tool_repository, "_get_catalog_components", lambda: (FakeEngine(), None))
+    monkeypatch.setattr(tool_repository, "_get_supabase", lambda: FakeSupabase({
+        "products": [{"sku": "SKU-SN-RUN1", "name": "RunLite", "list_price_vnd": 1161000, "stock": 4, "attributes": {}}],
+        "product_variants": [],
+    }))
+    result = tool_repository.catalog_search.invoke({"sku": "SKU-SN-RUN1"})
+    item = result["items"][0]
+    assert item["list_price_vnd"] == 1161000
+    assert item["content"] == "Chất liệu: vải lưới + đế EVA."
+
+
 def test_catalog_search_hydrates_semantic_candidates_and_hard_filters(monkeypatch):
     class FakeEngine:
         def search_products(self, query, top_k, category):
@@ -124,6 +174,7 @@ def test_catalog_search_hydrates_semantic_candidates_and_hard_filters(monkeypatc
             "attributes": {"room_area_m2": 40},
             "variants": [{"variant_sku": "SKU-1-BLACK", "size": None, "color": "đen", "stock": 2, "price_delta_vnd": 100}],
             "features": None,
+            "content": None,
         }
     ]
 

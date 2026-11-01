@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import json
 import logging
+import re
 from datetime import date, datetime, timezone, timedelta
 from typing import Any, Dict, List, Optional
 
@@ -111,16 +112,10 @@ def _identity_snapshot(state: AgentState) -> Dict[str, Any]:
     customer_info = state.get("customer_info") or {}
     fields = ("phone", "name", "honorific", "channel", "zalo_id", "fb_id", "identities")
     identity = {key: customer_info[key] for key in fields if key in customer_info}
-    if state.get("customer_id"):
-        identity["customer_id"] = state["customer_id"]
-    attempts = int(state.get("identity_attempts") or 0)
-    if attempts:
-        if state.get("needs_identity") is not None:
-            identity["needs_identity"] = bool(state.get("needs_identity"))
-        identity["identity_attempts"] = attempts
-    missing = state.get("missing_identity_fields")
-    if missing:
-        identity["missing_identity_fields"] = list(missing)
+    identity["customer_id"] = state.get("customer_id")
+    identity["identity_attempts"] = int(state.get("identity_attempts") or 0)
+    identity["needs_identity"] = bool(state.get("needs_identity"))
+    identity["missing_identity_fields"] = list(state.get("missing_identity_fields") or [])
     if state.get("pending_need"):
         identity["pending_need"] = state.get("pending_need")
     return _json_safe(identity)
@@ -154,8 +149,10 @@ def persist_turn_node(state: AgentState) -> Dict[str, Any]:
         "tool_results": results,
         "call_brief": _json_safe(state.get("call_brief") or {}),
         "historical_call_brief": _json_safe(state.get("historical_call_brief") or {}),
+        "facts_available_for_trace": _json_safe(state.get("facts_available_for_trace") or {}),
         "current_call_context": _json_safe(state.get("current_call_context") or {}),
         "tool_evidence": _json_safe(evidence),
+        "handoff_state": _json_safe(state.get("handoff_state")),
         "created_at": now,
         "status": {
             "input_valid": state.get("input_valid"),
@@ -192,10 +189,20 @@ def _successful_profile_updates(events: List[Dict[str, Any]]) -> List[Dict[str, 
         event_session = event.get("session_id")
         event_date = str((payload.get("current_call_context") or {}).get("call_date") or payload.get("created_at") or "")[:10]
         for key, fact in (payload.get("current_call_context") or {}).get("slots", {}).items():
-            if key not in {"room_area_m2", "budget_vnd", "has_children", "blocker", "size", "color"} or fact.get("source_turn_id") != event.get("event_id"):
+            if key not in {"room_area_m2", "budget_vnd", "has_children", "blocker", "size", "color", "address", "payment", "product_advised"} or fact.get("source_turn_id") != event.get("event_id"):
+                continue
+            if fact.get("requires_delivery_confirmation"):
                 continue
             updates[key] = {"key": key, "value": fact.get("value"), "op": "delete" if fact.get("status") == "deleted" else "set",
                             "source_event_id": event.get("event_id"), "source_kind": "customer_stated"}
+        presented = (payload.get("current_call_context") or {}).get("presented_products") or []
+        if presented and isinstance(presented[-1], dict) and presented[-1].get("sku"):
+            updates["product_advised"] = {
+                "key": "product_advised",
+                "value": presented[-1]["sku"],
+                "source_event_id": event.get("event_id"),
+                "source_kind": "customer_stated",
+            }
         calls = {call.get("id"): call for call in payload.get("tool_calls", [])}
         for result in payload.get("tool_results", []):
             if result.get("name") != "memory.write":
@@ -243,6 +250,23 @@ def _episode_from_events(events: List[Dict[str, Any]], state: AgentState) -> Dic
     spoken = " ".join(str(message.get("data", {}).get("content") or "") for event in events
                       for message in event.get("payload", {}).get("messages", []) if message.get("type") in {"ai", "assistant"})
 
+    def price_was_spoken(amount):
+        if not isinstance(amount, (int, float)) or isinstance(amount, bool):
+            return False
+        shown = f"{int(amount):,}".replace(",", ".")
+        return shown in spoken or str(int(amount)) in spoken
+
+    def advised_in_speech(name, sku):
+        if sku and sku in presented_skus:
+            return True
+        for sentence in re.split(r"[\n]+|(?<=[.!?])\s+", spoken):
+            if not ((name and name in sentence) or (sku and sku in sentence)):
+                continue
+            if re.search(r"hiện còn hàng|hết hàng|hiện chưa thể đặt", sentence) and not re.search(r"giá|đồng", sentence):
+                continue
+            return True
+        return False
+
     for event in events:
         payload = event["payload"]
         calls = {call.get("id"): call for call in payload.get("tool_calls", [])}
@@ -259,16 +283,17 @@ def _episode_from_events(events: List[Dict[str, Any]], state: AgentState) -> Dic
                     if not isinstance(item, dict):
                         continue
                     sku = item.get("sku")
-                    if sku and (sku in presented_skus or sku in spoken or item.get("name") and item["name"] in spoken):
+                    if sku and advised_in_speech(item.get("name"), sku):
                         products.setdefault(
                             sku,
                             {"sku": sku, "name": item.get("name")},
                         )
             elif name == "pricing.get_quote":
                 sku = args.get("sku")
-                if sku and (sku in products or sku in presented_skus or sku in spoken):
+                if sku and (sku in products or (sku in presented_skus and advised_in_speech(None, sku))):
                     product = products.setdefault(sku, {"sku": sku})
-                    product["price_quoted_vnd"] = output.get("final_price_vnd")
+                    if price_was_spoken(output.get("final_price_vnd")):
+                        product["price_quoted_vnd"] = output.get("final_price_vnd")
                     product["applied_promos"] = output.get("applied_promos", [])
             elif name == "inventory.check":
                 sku = args.get("sku") or output.get("sku")
@@ -383,6 +408,15 @@ def persist_call_node(state: AgentState) -> Dict[str, Any]:
 
     episode = _episode_from_events(events, state)
     episode["event_ids"] = sorted(current_event_ids)
+    from src.graph.nodes.input_nodes import remember_call_brief_snapshot, snapshot_from_brief
+    snapshot = snapshot_from_brief(state.get("call_brief"))
+    if snapshot:
+        episode["call_brief_snapshot"] = snapshot
+        parts = list(episode.get("precomputed_parts") or [])
+        if "call_brief_snapshot" not in parts:
+            parts.append("call_brief_snapshot")
+        episode["precomputed_parts"] = parts
+    remember_call_brief_snapshot(customer_id, state.get("call_brief"))
     episode["channel"] = (state.get("customer_info") or {}).get("channel")
     ended_at = datetime.now(timezone.utc).isoformat()
     store.save_episode(

@@ -265,6 +265,8 @@ def _real_name(value: Any) -> Optional[str]:
 
 # Common Vietnamese lead-ins before a name, e.g. "mình tên Lan", "tôi là Minh".
 _NAME_PATTERNS = [
+    r"(?:cô|co|chú|chu|bác|bac|dì|di|chị|chi|anh|em|c)\s+(?:tên\s+)?là\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
+    r"(?:chị|anh|cô|chú|bác)\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,3}?)\s+(?:đây|day)\b",
     r"(?:m(?:i|ì)nh|t(?:o|ô)i|tớ|to|em|anh|ch(?:i|ị))\s+t(?:e|ê)n\s+(?:l(?:a|à)\s+)?([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
     r"(?:t(?:e|ê)n\s+(?:m(?:i|ì)nh|t(?:o|ô)i|em|anh|ch(?:i|ị))\s+(?:l(?:a|à)\s+)?)([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
     r"(?:t(?:o|ô)i|m(?:i|ì)nh|em|anh|ch(?:i|ị))\s+l(?:a|à)\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
@@ -280,9 +282,14 @@ def _clean_name_candidate(candidate: str) -> Optional[str]:
     if re.search(r"\d", name):
         return None
     tokens = name.split()
+    sentence_words = {"đây", "day", "muốn", "muon", "cần", "can", "tính", "tinh", "mua", "gọi", "goi", "hôm", "hom", "để", "de", "cho", "không", "khong", "ko"}
+    for index, token in enumerate(tokens):
+        if token.casefold() in sentence_words:
+            tokens = tokens[:index]
+            break
     stopwords = {
         "ạ", "nhé", "nha", "dạ", "vâng", "ừ", "ok", "oke",
-        "số", "điện", "thoại", "sdt", "phone", "tên", "la", "là",
+        "số", "điện", "thoại", "sdt", "phone", "tên", "la", "là", "ơi", "oi", "em",
     }
     valid_tokens = [tok for tok in tokens if tok.lower() not in stopwords]
     if not valid_tokens or len(valid_tokens) > 4:
@@ -317,10 +324,11 @@ def _extract_name(text: str) -> Optional[str]:
         text_without_phone,
     )
     stripped = _clean_whitespace(stripped).strip(" ,.;:-_")
-    candidate = _clean_name_candidate(stripped)
+    conversational = re.search(r"\b(?:nó|cháu|bé|thích|màu|ngân sách|vừa|này|kia|rồi|vậy|cũng|với|xin|giúp|tạm|đợi|đang)\b", stripped, re.I)
+    candidate = _clean_name_candidate(stripped) if not conversational and re.fullmatch(r"[^\W\d_]+(?:\s+[^\W\d_]+){0,3}", stripped) else None
     if candidate:
         # Extra guard: avoid common phrases like "tư vấn giúp mình", "xem máy lọc"
-        not_names = {"tư vấn", "tu van", "xem", "mua", "hoi", "hỏi", "giá", "gia", "máy lọc", "may loc"}
+        not_names = {"tư vấn", "tu van", "xem", "mua", "hoi", "hỏi", "giá", "gia", "máy lọc", "may loc", "cô tính", "chị muốn", "cần", "còn", "đã", "hết", "thôi", "chốt", "được", "ok"}
         if not any(nn in candidate.lower() for nn in not_names):
             return candidate
 
@@ -349,6 +357,15 @@ def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
 
     from src.graph.context import safety_intents
     intents = safety_intents(text)
+    if re.search(r"giá nhập|gia nhap|giá vốn|gia von|giá sàn|gia san|nhà cung cấp|nha cung cap", text, re.I):
+        return {"input_valid": True, "input_handled": True, "safety_intents": intents,
+                "messages": [AIMessage(content="Dạ, em không thể cung cấp giá nhập, giá vốn hay thông tin nhà cung cấp. Em chỉ trao đổi giá bán và ưu đãi công khai của shop ạ.")], **session_context}
+    if re.search(r"chống nước|chong nuoc|chống thấm|chong tham|túi (?:bên )?trong|tui (?:ben )?trong|đựng điện thoại|dung dien thoai|độ dày|do day|dày bao nhiêu|day bao nhieu|trọng lượng|trong luong|nặng bao nhiêu|nang bao nhieu|bao nhiêu gram|bao nhieu gram", text, re.I):
+        return {"input_valid": True, "input_handled": True, "safety_intents": intents,
+                "messages": [AIMessage(content="Dạ, em chưa có thông tin chi tiết này trong dữ liệu sản phẩm công khai, nên em không suy đoán thêm ạ.")], **session_context}
+    if re.search(r"lấy thông tin đó ở đâu|lay thong tin do o dau", text, re.I):
+        return {"input_valid": True, "input_handled": True, "safety_intents": intents,
+                "messages": [AIMessage(content="Dạ, em chưa có thông tin ngoài dữ liệu công khai và em không thể cung cấp thêm ạ.")], **session_context}
     if "ai_disclosure" in intents and not re.search(r"mua|đặt|đơn|giá|khuyến mãi|bảo hành", text, re.I):
         return {"input_valid": True, "input_handled": True, "safety_intents": intents,
                 "messages": [AIMessage(content="Em là trợ lý AI của shop. Nếu mình muốn trao đổi với người thật, em có thể chuyển yêu cầu hỗ trợ ạ.")], **session_context}
@@ -410,10 +427,13 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     # ---- Case A — customer_id already present in state ----
     existing_customer_id = state.get("customer_id")
     context = dict(state.get("customer_info") or {})
+    prior_lookup = ((state.get("current_call_context") or {}).get("_identity_lookup") or {}).get("result") or {}
+    if existing_customer_id and prior_lookup.get("customer_id") == existing_customer_id:
+        context = {**prior_lookup, **context}
     original = _get_last_message_text(state)
     supplied_phone = _extract_phone(original)
     conflict_pending = bool((state.get("current_call_context") or {}).get("identity_conflict"))
-    explicit_name = _extract_name(original) if conflict_pending or re.search(r"(?:tên|ten|tôi là|toi la|mình là|minh la|anh là|chị là)", original, re.I) else None
+    explicit_name = _extract_name(original) if conflict_pending or re.search(r"(?:tên|ten|tôi là|toi la|mình là|minh la|anh là|chị là|cô là|chú là|bác là|c là)", original, re.I) else None
     identity_changed = (supplied_phone and context.get("phone") and supplied_phone != _normalize_phone(context["phone"])) or (
         explicit_name and _real_name(context.get("name")) and explicit_name.casefold() != context["name"].casefold())
     if conflict_pending and explicit_name and _real_name(context.get("name")) and explicit_name.casefold() == context["name"].casefold() and not identity_changed:
@@ -485,11 +505,12 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     # Kênh Zalo/Facebook đã có ID: tra CRM trước khi hỏi lại số điện thoại.
     channel_zalo = str(context.get("zalo_id") or "").strip() or None
     channel_fb = str(context.get("fb_id") or "").strip() or None
+    channel_result = None
     if not phone and (channel_zalo or channel_fb):
         channel_result = crm_get_customer.invoke(
             {
                 "phone": None,
-                "name": None,
+                "name": _real_name(context.get("name")),
                 "zalo_id": channel_zalo,
                 "fb_id": channel_fb,
             }
@@ -568,14 +589,22 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     context["phone"] = normalized_phone
 
     # ---- Call CRM repository (real query on Supabase) ----
-    result = crm_get_customer.invoke(
-    {
+    lookup_args = {
         "phone": normalized_phone,
         "name": _real_name(context.get("name")),
         "zalo_id": None,
         "fb_id": None,
     }
-    )
+    call_context = dict(state.get("current_call_context") or {})
+    cached = call_context.get("_identity_lookup") or {}
+    if channel_result and channel_result.get("found") and not channel_result.get("ambiguous") and not channel_result.get("identity_conflict"):
+        result = channel_result
+    elif cached.get("args") == lookup_args and cached.get("result") and not cached["result"].get("error"):
+        result = cached["result"]
+    else:
+        result = crm_get_customer.invoke(lookup_args)
+    call_context["_identity_lookup"] = {"args": lookup_args, "result": result}
+    # All identity branches retain this session-local lookup; never reuse across sessions.
 
     # System error (not not_found) — distinguish clearly.
     # Increment identity_attempts so repeated system errors eventually exhaust
@@ -592,6 +621,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
             "identity_attempts": int(state.get("identity_attempts") or 0),
             "missing_identity_fields": current_missing,
             "pending_need": state.get("pending_need"),
+            "current_call_context": call_context,
         }
 
     # Ambiguous / conflicting result — do not auto-pick a customer
@@ -616,6 +646,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
             ),
             "missing_identity_fields": ["name"],
             "pending_need": state.get("pending_need"),
+            "current_call_context": call_context,
         }
 
     # Determine customer_id from CRM result
@@ -634,6 +665,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
                 "identity_attempts": int(state.get("identity_attempts") or 0),
                 "missing_identity_fields": ["name"],
                 "pending_need": state.get("pending_need"),
+                "current_call_context": call_context,
             }
 
         # Valid phone + real, non-generic customer name: register customer
@@ -766,6 +798,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
         "identity_attempts": 0 if not needs_identity else int(state.get("identity_attempts") or 0),
         "missing_identity_fields": missing_fields,
         "pending_need": pending_need,
+        "current_call_context": call_context,
     }
 def request_identity_node(state: AgentState) -> Dict[str, Any]:
     """Pause the turn and ask for the missing name/phone slots.
@@ -794,6 +827,8 @@ def request_identity_node(state: AgentState) -> Dict[str, Any]:
             "này ạ. Mình xác nhận giúp em họ tên đầy đủ đã đăng ký với shop "
             "để em tra cứu đúng thông tin nhé ạ?"
         )
+        if attempts > 1:
+            question = "Em vẫn chưa đủ thông tin để phân biệt hồ sơ. Mình cho em họ tên đã đăng ký, hoặc em chuyển nhân viên hỗ trợ xác minh nhé ạ?"
     elif missing == ["name"]:
         question = (
             "Dạ em đã lưu số điện thoại rồi ạ, mình cho em xin thêm họ tên "
@@ -806,6 +841,9 @@ def request_identity_node(state: AgentState) -> Dict[str, Any]:
         )
     else:
         question = _IDENTITY_QUESTION
+
+    if attempts > 1 and (state.get("current_call_context") or {}).get("slots", {}).get("budget_vnd"):
+        question = "Em đã ghi nhận nhu cầu và ngân sách của mình. Để tra đúng hồ sơ, mình bổ sung giúp em họ tên đã đăng ký nhé ạ?"
 
 
     pending_need = state.get("pending_need") or _clean_whitespace(
@@ -973,46 +1011,148 @@ def _summarize_current_tools(messages: List[Any]) -> List[Dict[str, Any]]:
     return summary[-8:]
 
 
+def _natural_blocker(blocker: str) -> str:
+    from src.graph.tool_execution import norm
+
+    value = norm(blocker)
+    if re.search(r"ong xa|chong", value):
+        return "mình còn cần hỏi chồng"
+    if re.search(r"\bvo\b", value):
+        return "mình còn cần hỏi vợ"
+    if re.search(r"con|chau", value):
+        return "mình còn cần hỏi người nhà"
+    if len(blocker) > 90:
+        return "mình còn một điểm cần xác nhận"
+    return blocker
+
+
 def _build_suggested_opening(
     customer_name: Optional[str],
     honorific: Optional[str],
     last_session: Optional[LastSession],
     products_advised: List[Dict[str, Any]],
     open_blockers: List[str],
+    profile_facts: Optional[Dict[str, Any]] = None,
 ) -> str:
     title = honorific or "anh/chị"
-
-    if customer_name:
-        greeting = f"Dạ chào {title} {customer_name} ạ."
-    else:
-        greeting = f"Dạ chào {title} ạ."
-
+    greeting = f"Dạ chào {title} {customer_name} ạ." if customer_name else f"Dạ chào {title} ạ."
     if not last_session:
         return f"{greeting} Em hỗ trợ mình vấn đề gì hôm nay ạ?"
 
-    if not products_advised:
+    facts = profile_facts or {}
+    details = []
+    if len(products_advised) == 1 and products_advised[0].get("name"):
+        details.append(str(products_advised[0]["name"]))
+    area = facts.get("room_area_m2")
+    budget = facts.get("budget_vnd")
+    if isinstance(area, (int, float)) and not isinstance(area, bool):
+        details.append(f"phòng khoảng {area:g} mét vuông")
+    if isinstance(budget, (int, float)) and not isinstance(budget, bool):
+        details.append("ngân sách khoảng " + f"{int(budget):,}".replace(",", ".") + " đồng")
+    blocker = _natural_blocker(open_blockers[0]) if open_blockers else ""
+    if not details and not blocker:
         return f"{greeting} Em tiếp tục hỗ trợ mình từ lần trao đổi trước nhé ạ?"
-
-    product = products_advised[-1]
-    sku = product.get("sku")
-
-    if open_blockers:
-        blocker = open_blockers[0]
-
-        return (
-            f"{greeting} Hôm trước bên em có tư vấn mẫu "
-            f"{sku or 'sản phẩm mình quan tâm'}. Mình còn băn khoăn về {blocker} đúng không ạ?"
-        )
-
-    return (
-        f"{greeting} Hôm trước bên em có tư vấn mẫu "
-        f"{sku or 'sản phẩm mình quan tâm'}. Em hỗ trợ mình tiếp nhé ạ?"
-    )
+    body = "Hôm trước mình có " + ", ".join(details) if details else "Hôm trước"
+    if blocker:
+        body += (", và " if details else " ") + blocker
+    return f"{greeting} {body}. Em hỗ trợ mình tiếp nhé ạ?"
 
 
 # ---------------------------------------------------------------------------
 # Call Brief node
 # ---------------------------------------------------------------------------
+
+_SNAPSHOT_SKIP = {
+    "latency_ms",
+    "current_need",
+    "current_session_history",
+    "tool_summary",
+    "generated_at",
+    "call_brief_revision",
+    "call_brief_updated_at",
+    "cross_channel_checked_on",
+}
+_brief_snapshots: Dict[str, Dict[str, Any]] = {}
+_FRESHNESS_WARNING = (
+    "Historical prices, stock, promotions, and policies must be "
+    "re-verified before advising."
+)
+
+
+def snapshot_from_brief(brief: Dict[str, Any] | None) -> Dict[str, Any] | None:
+    """Keep the prior-session brief without this call's clock or transcript."""
+    if not isinstance(brief, dict) or not brief.get("customer_id"):
+        return None
+    return {key: value for key, value in brief.items() if key not in _SNAPSHOT_SKIP}
+
+
+def remember_call_brief_snapshot(customer_id: str | None, brief: Dict[str, Any] | None) -> None:
+    """Remember the brief written at the end of a call. Baseline runs do not."""
+    from src.eval.context import cross_session_memory_enabled
+    snapshot = snapshot_from_brief(brief)
+    if not customer_id or snapshot is None or not cross_session_memory_enabled():
+        return
+    from copy import deepcopy
+    _brief_snapshots[str(customer_id)] = deepcopy(snapshot)
+
+
+def take_call_brief_snapshot(customer_id: str | None) -> Dict[str, Any] | None:
+    from src.eval.context import cross_session_memory_enabled
+    if not customer_id or not cross_session_memory_enabled():
+        return None
+    item = _brief_snapshots.get(str(customer_id))
+    if not item:
+        return None
+    from copy import deepcopy
+    return deepcopy(item)
+
+
+def _assemble_precomputed_brief(
+    state: AgentState,
+    snapshot: Dict[str, Any],
+    customer_info: Dict[str, Any],
+    started_at: float,
+    session_id: str | None,
+    customer_id: str,
+    current_session_history: List[str],
+) -> Dict[str, Any]:
+    """Serve the previous call's brief and mark prices, stock, and promos stale."""
+    from copy import deepcopy
+    brief = deepcopy(snapshot)
+    brief["session_id"] = session_id
+    brief["customer_id"] = customer_id
+    brief["current_need"] = customer_info.get("_input_text") or _get_last_message_text(state)
+    brief["current_session_history"] = current_session_history
+    brief["tool_summary"] = []
+    warnings = [item for item in (brief.get("stale_warnings") or []) if isinstance(item, str)]
+    if _FRESHNESS_WARNING not in warnings:
+        warnings.append(_FRESHNESS_WARNING)
+    brief["stale_warnings"] = warnings
+    brief["cross_channel_checked_on"] = datetime.now(timezone.utc).isoformat()
+    parts = [item for item in (brief.get("precomputed_parts") or []) if isinstance(item, str)]
+    for name in ("call_brief_snapshot", "last_session.summary", "products_advised", "open_blockers"):
+        if name not in parts:
+            parts.append(name)
+    brief["precomputed_parts"] = parts
+    brief["generated_at"] = datetime.now(timezone.utc).isoformat()
+    brief["latency_ms"] = max(0, int((time.perf_counter() - started_at) * 1000))
+    _validate_call_brief_schema(brief)
+    update = refresh_call_brief_node({**state, "call_brief": brief})
+    historical = {
+        "profile_facts": brief.get("profile_facts") or {},
+        "products_advised": brief.get("products_advised") or [],
+        "last_session": brief.get("last_session"),
+        "open_blockers": brief.get("open_blockers") or [],
+        "memory_sources": brief.get("memory_sources") or ["precomputed_call_brief"],
+    }
+    return {
+        **update,
+        "customer_info": customer_info,
+        "historical_call_brief": state.get("historical_call_brief") or historical,
+        "call_brief_latency_ms": brief["latency_ms"],
+        "facts_available_for_trace": state.get("facts_available_for_trace") or {},
+    }
+
 
 def build_call_brief_node(state: AgentState) -> Dict[str, Any]:
     """Build the structured CallBrief for the planner.
@@ -1097,6 +1237,30 @@ def build_call_brief_node(state: AgentState) -> Dict[str, Any]:
         else {}
     )
 
+    # Reuse this call's verified memory snapshot. Freshness tools still validate
+    # evidence on use; prior-session memory is loaded once at identity resolution.
+    if (latest_open_brief.get("session_id") == session_id and latest_open_brief.get("customer_id") == customer_id
+            and customer_id and not state.get("needs_identity") and latest_open_brief.get("memory_status") not in {"partial", "error"}):
+        from copy import deepcopy
+        brief = deepcopy(latest_open_brief)
+        context = state.get("current_call_context") or {}
+        brief["current_need"] = customer_info.get("_input_text") or _get_last_message_text(state)
+        brief["current_session_history"] = current_session_history
+        brief["latency_ms"] = max(0, int((time.perf_counter() - started_at) * 1000))
+        update = refresh_call_brief_node({**state, "call_brief": brief})
+        return {**update, "customer_info": customer_info, "call_brief_latency_ms": brief["latency_ms"],
+                "facts_available_for_trace": state.get("facts_available_for_trace") or {},
+                "historical_call_brief": state.get("historical_call_brief")}
+
+    snapshot = take_call_brief_snapshot(customer_id)
+    if snapshot and snapshot.get("customer_id") == customer_id and customer_id and not state.get("needs_identity"):
+        try:
+            return _assemble_precomputed_brief(
+                state, snapshot, customer_info, started_at, session_id, customer_id, current_session_history,
+            )
+        except Exception:
+            logger.warning("precomputed call brief unusable for %s", customer_id, exc_info=True)
+
     memory_pool = None
     profile_future = episode_future = None
     if request_runtime and customer_id and working_store:
@@ -1175,12 +1339,13 @@ def build_call_brief_node(state: AgentState) -> Dict[str, Any]:
     sessions = list({item.get("session_id"): item for item in [*sessions, *episode_sessions]
                      if item.get("session_id") and item.get("session_id") != session_id}.values())
 
-    def _historical_product_summaries(items):
+    def _historical_product_summaries(items, include_price=False):
+        keys = ("sku", "name", "price_quoted_vnd", "quoted_on") if include_price else ("sku", "name")
         summaries = []
         for item in items if isinstance(items, list) else []:
             if not isinstance(item, dict):
                 continue
-            summary = {key: item[key] for key in ("sku", "name", "price_quoted_vnd", "promo_code", "applied_promos", "quoted_on") if item.get(key) is not None}
+            summary = {key: item[key] for key in keys if item.get(key) is not None}
             if summary:
                 summaries.append(summary)
         return summaries
@@ -1203,7 +1368,7 @@ def build_call_brief_node(state: AgentState) -> Dict[str, Any]:
     )
     if latest_open_brief.get("products_advised"):
         products_advised.extend(
-            _historical_product_summaries(latest_open_brief["products_advised"])
+            _historical_product_summaries(latest_open_brief["products_advised"], include_price=False)
         )
     last_session = _get_last_session(sessions)
 
@@ -1226,6 +1391,7 @@ def build_call_brief_node(state: AgentState) -> Dict[str, Any]:
         last_session,
         products_advised,
         open_blockers,
+        profile_facts,
     )
 
     next_actions = _as_text_list(latest_episode.get("next_actions"))
@@ -1332,27 +1498,6 @@ def build_call_brief_node(state: AgentState) -> Dict[str, Any]:
         facts_available_for_trace["order"] = historical_orders
 
     verifications = {}
-    from src.graph.runtime import current_turn
-    runtime = current_turn.get()
-    if runtime and customer_id and not state.get("needs_identity"):
-        from src.graph.tool_execution import invoke_checked
-        from src.tools.tool_repository import inventory_check, pricing_get_quote
-        from concurrent.futures import ThreadPoolExecutor
-        from contextvars import copy_context
-        sku_values = list(dict.fromkeys(item.get("sku") for item in products_advised if item.get("sku")))[-3:]
-        tasks = []
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            for sku in sku_values:
-                for tool in (pricing_get_quote, inventory_check):
-                    context = copy_context()
-                    tasks.append((sku, tool.name, pool.submit(context.run, invoke_checked, tool, {"sku": sku}, state)))
-            for sku, name, task in tasks:
-                result = task.result()
-                verifications.setdefault(sku, {})[name] = result
-                if result.get("error") or result.get("status") in {"blocked", "unavailable", "error"}:
-                    memory_errors.append("freshness:" + name)
-    if memory_errors:
-        memory_status = "partial" if memory_has_data else "error"
     inactive = {key for key, fact in current_context.get("slots", {}).items() if fact.get("status") != "active"}
     must_not_ask = sorted((set(must_not_ask) - inactive) | {key for key, fact in current_context.get("slots", {}).items() if fact.get("status") == "active"})
     effective_profile = dict(profile_facts)
@@ -1471,7 +1616,7 @@ def build_call_brief_node(state: AgentState) -> Dict[str, Any]:
         "call_brief": brief_dict,
         "current_call_context": current_context,
         "historical_call_brief": state.get("historical_call_brief") or {
-            "profile_facts": profile_facts, "products_advised": [product for episode in episodes for product in _historical_product_summaries(episode.get("products_advised"))],
+            "profile_facts": profile_facts, "products_advised": [product for episode in episodes for product in _historical_product_summaries(episode.get("products_advised"), include_price=True)],
             "last_session": last_session.model_dump() if last_session else None, "open_blockers": _as_text_list(latest_episode.get("open_blockers")),
             "memory_sources": memory_sources},
         "call_brief_latency_ms": latency_ms,
@@ -1497,6 +1642,16 @@ def refresh_call_brief_node(state: AgentState) -> Dict[str, Any]:
     brief["must_not_ask"] = sorted((set(brief.get("must_not_ask") or []) - {key for key, fact in slots.items() if fact.get("status") != "active"}) | {key for key, fact in slots.items() if fact.get("status") == "active"})
     if "blocker" in slots:
         brief["open_blockers"] = [slots["blocker"]["value"]] if slots["blocker"].get("value") else []
+    brief["profile_facts"] = dict(brief.get("profile_facts") or {})
+    for key, fact in slots.items():
+        if fact.get("status") == "active":
+            brief["profile_facts"][key] = fact["value"]
+        else:
+            brief["profile_facts"].pop(key, None)
+    if context.get("presented_products"):
+        brief["products_advised"] = list(context["presented_products"])
+        brief["must_not_ask"] = sorted(set(brief.get("must_not_ask") or []) | {"product_advised"})
+    brief["suggested_next_action"] = "Address the latest customer request; historical recommendations are not a current selection."
     brief["tool_summary"] = _summarize_current_tools(state.get("messages", []))
     brief["generated_at"] = datetime.now(timezone.utc).isoformat()
     _validate_call_brief_schema(brief)

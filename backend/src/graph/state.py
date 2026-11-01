@@ -49,6 +49,7 @@ class AgentState(TypedDict, total=False):
     # Control flow
     is_handoff: bool
     handoff_reason: Optional[str]
+    handoff_state: Optional[Dict[str, Any]]
     retry_count: int
     current_call_context: Dict[str, Any]
     historical_call_brief: Optional[Dict[str, Any]]

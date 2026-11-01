@@ -140,8 +140,10 @@ def test_partial_run_keeps_readable_trace_and_evidence(monkeypatch, tmp_path):
     assert runner.run(args) == 2
     rows = json.loads((tmp_path / "full.json").read_text(encoding="utf-8"))
     assert len(rows) == 1 and rows[0]["agent_text"] == "fixture answer"
-    assert len(json.loads((tmp_path / "full.evidence.json").read_text(encoding="utf-8"))) == 1
-    assert not (tmp_path / "full.evidence.jsonl").exists()
+    diagnostics = [json.loads(line) for line in (tmp_path / "full.diagnostics.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert len(diagnostics) == 2
+    assert diagnostics[0]["category"] == "execution"
+    assert diagnostics[1]["category"] == "infrastructure"
     report = json.loads((tmp_path / "full.run.json").read_text(encoding="utf-8"))
     assert report["status"] == "incomplete" and report["successful_turns"] == 1
 
@@ -285,3 +287,14 @@ def test_capture_uses_actual_api_input_instead_of_internal_retry_feedback():
     assert row["agent_text"] == "Actual final answer"
     assert row["latency"] == {"ttft_ms": 5, "total_ms": 5}
     assert evidence["customer_input_sha256"] == runner.digest("actual ASR input")
+
+
+def test_shared_phone_new_caller_must_not_inherit_previous_persons_memory():
+    evidence = {"prior_episode_session_ids": [], "profile_source_session_ids": [], "profile_fact_keys": [],
+                "customer_fingerprint": "caller-two", "identity_resolution": {"status": "resolved", "different_caller_declared": True}}
+    assert runner.continuity_errors(evidence, "S000001", "caller-one", "full") == []
+    leaked = {**evidence, "prior_episode_session_ids": ["S000001"]}
+    assert "Loaded another caller's memory on a shared phone" in runner.continuity_errors(leaked, "S000001", "caller-one", "full")
+    unverified = {**evidence, "identity_resolution": {"status": "ambiguous", "different_caller_declared": True}}
+    assert runner.continuity_errors(unverified, "S000001", "caller-one", "full") == []
+    assert "Previous call memory was not loaded" in runner.continuity_errors({**evidence, "customer_fingerprint": "caller-one"}, "S000001", "caller-one", "full")

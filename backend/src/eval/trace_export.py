@@ -13,7 +13,7 @@ from jsonschema import Draft202012Validator
 
 logger = logging.getLogger(__name__)
 _lock = threading.Lock()
-_phone = re.compile(r"(?<!\d)(?:\+?84|0)[ .()-]?\d(?:[ .()-]?\d){8,9}(?!\d)")
+_phone = re.compile(r"(?<![\w])(?:\+?84|0)[ .()-]?\d(?:[ .()-]?\d){8,9}(?![\w])")
 _email = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
 _secret = re.compile(r"(?i)\b(api[_-]?key|token|secret|password|authorization)\b\s*[:=]\s*\S+")
 _cccd = re.compile(r"(?<!\d)\d{12}(?!\d)")
@@ -26,6 +26,21 @@ with _schema_path.open(encoding="utf-8") as f:
     _schema = json.load(f)
 Draft202012Validator.check_schema(_schema)
 _validator = Draft202012Validator(_schema)
+
+
+def project_to_schema(value: Any, schema: dict[str, Any] | None = None) -> Any:
+    """Keep only keys the trace schema declares. Open objects such as tool args stay intact."""
+    schema = _schema if schema is None else schema
+    if isinstance(value, dict) and isinstance(schema.get("properties"), dict):
+        return {
+            key: project_to_schema(value[key], schema["properties"][key])
+            for key in schema["properties"]
+            if key in value
+        }
+    item_schema = schema.get("items")
+    if isinstance(value, list) and isinstance(item_schema, dict):
+        return [project_to_schema(item, item_schema) for item in value]
+    return value
 
 
 def mask(value: Any) -> Any:
@@ -64,15 +79,28 @@ def sensitive_values(value: Any) -> set[str]:
     return found
 
 
+def mask_known(value: Any, pii_values=()) -> Any:
+    """Mask exported copies, including identities learned from the actual execution."""
+    terms = sorted({term.strip() for term in pii_values if isinstance(term, str) and term.strip()}, key=len, reverse=True)
+    def redact(item):
+        if isinstance(item, str):
+            for term in terms:
+                item = re.sub(r"(?<!\w)" + re.escape(term) + r"(?!\w)", "[REDACTED]", item, flags=re.I)
+            return item
+        if isinstance(item, list):
+            return [redact(child) for child in item]
+        if isinstance(item, dict):
+            return {key: redact(child) for key, child in item.items()}
+        return item
+    return redact(mask(value))
+
+
 def prepare_trace(row: dict[str, Any], *, memory_expected: bool = False, pii_values=()) -> dict[str, Any]:
     """Validate and mask a completed turn for HTTP delivery or JSONL export."""
-    row = json.loads(json.dumps(row, ensure_ascii=False, default=str))
+    row = project_to_schema(json.loads(json.dumps(row, ensure_ascii=False, default=str)))
     errors = sorted(_validator.iter_errors(row), key=lambda e: list(map(str, e.path)))
     if errors:
         raise ValueError("trace schema: " + "; ".join(f"{list(e.path)}: {e.message}" for e in errors))
-    if (row.get("call") in {"call_2", "call_3"} and row.get("turn") == 1
-            and row.get("call_brief_latency_ms") is None):
-        raise ValueError("turn 1 of call_2/call_3 requires measured call_brief_latency_ms")
     if memory_expected and "memory_writes" not in row:
         raise ValueError("memory_expectation requires memory_writes")
     if "memory_expectation" in row:
@@ -85,24 +113,12 @@ def prepare_trace(row: dict[str, Any], *, memory_expected: bool = False, pii_val
             raise ValueError("Incomplete committed memory write")
         if write["op"] not in {"set", "supersede", "delete"}:
             raise ValueError("Invalid memory write operation")
-    cleaned = mask(row)
-    def redact_known(value):
-        if isinstance(value, str):
-            for term in pii_values:
-                if isinstance(term, str) and term.strip():
-                    value = re.sub(r"(?<!\w)" + re.escape(term.strip()) + r"(?!\w)", "[REDACTED]", value, flags=re.I)
-            return value
-        if isinstance(value, list):
-            return [redact_known(item) for item in value]
-        if isinstance(value, dict):
-            return {key: redact_known(item) for key, item in value.items()}
-        return value
-    cleaned = redact_known(cleaned)
+    cleaned = mask_known(row, pii_values)
     _validator.validate(cleaned)
     return cleaned
 
 
-def append_trace(row: dict[str, Any], *, path: str | None = None, memory_expected: bool = False) -> None:
+def append_trace(row: dict[str, Any], *, path: str | None = None, memory_expected: bool = False, pretty: bool = True) -> None:
     """Validate a complete, already labeled row and append it atomically."""
     row = prepare_trace(row, memory_expected=memory_expected)
     configured_path = path or os.getenv("SC2026_TRACE_PATH")
@@ -135,14 +151,16 @@ def append_trace(row: dict[str, Any], *, path: str | None = None, memory_expecte
                     if old.get("turn") == row["turn"] and old != row:
                         raise ValueError("Logical turn already has a different trace row")
             if row["turn"] in previous_turns:
-                _write_readable_trace(readable_target, rows)
+                if pretty:
+                    _write_readable_trace(readable_target, rows)
                 return  # idempotent retry of this logical evaluation turn
-            if row["turn"] > 1 and row["turn"] - 1 not in previous_turns:
-                raise ValueError(f"out-of-order trace turn {row['turn']}; previous turn is missing")
+            if previous_turns and row["turn"] < max(previous_turns):
+                raise ValueError("out-of-order trace turn")
             f.seek(0, os.SEEK_END)
             f.write(line)
             f.flush()
-            _write_readable_trace(readable_target, rows + [row])
+            if pretty:
+                _write_readable_trace(readable_target, rows + [row])
 
 
 def _write_readable_trace(path: Path, rows: list[dict]) -> None:

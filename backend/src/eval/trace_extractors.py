@@ -50,15 +50,34 @@ def extract_questions(agent_text: str) -> list[dict[str, str]]:
         norm = _norm(part)
         if not _is_question(part):
             continue
-        candidates = [
-            (len(_norm(term)), slot)
-            for slot, terms in SLOT_TERMS.items()
-            for term in terms
-            if _norm(term) and _norm(term) in norm
-        ]
-        matched_slots = sorted({slot for _, slot in candidates}, key=lambda key: max(
-            (length for length, candidate_slot in candidates if candidate_slot == key), default=0
-        ), reverse=True)
+        patterns = {
+            "room_area_m2": r"dien tich|(?:phong|nha).{0,25}(?:bao nhieu|rong)|met vuong|\bm2\b",
+            "budget_vnd": r"ngan sach|du kien chi|du tru|muc chi|chi toi da",
+            "customer_phone": r"so dien thoai|\bsdt\b",
+            "recipient_name": r"ten nguoi nhan|ai nhan hang",
+            "customer_name": r"ho ten|ten day du|xin ten\b|ten (?:da )?dang ky",
+            "address": r"dia chi|giao ve dau|nha minh o dau|noi nhan",
+            "has_children": r"tre nho|em be|be nho|con nho|co tre",
+            "blocker": r"can tro|ban khoan|ly do chua|chong.{0,20}(?:dong y|cho phep)|vo.{0,20}(?:dong y|cho phep)",
+            "product_advised": r"(?:san pham|mau|may|giay).{0,15}nao\b|ten san pham",
+            "price_quoted_vnd": r"\bgia\b.{0,40}(?:bao nhieu|dung khong|van|the nao)|bao nhieu tien",
+            "warranty_months": r"bao hanh",
+            "delivery_days": r"(?:giao|nhan).{0,30}(?:bao lau|may ngay|bao nhieu ngay|khi nao)",
+            "return_days": r"(?:doi tra|tra hang).{0,35}(?:ngay|bao lau)",
+            "exchange_fee_vnd": r"phi doi|phi doi size|doi.{0,20}mat phi",
+            "callback_time": r"goi lai|hen luc nao|thoi gian goi",
+            "in_stock": r"con hang|het hang|ton kho|san hang",
+            "promo_active": r"khuyen mai|uu dai|qua tang|giam gia",
+            "quantity": r"so luong|may cai|bao nhieu cai",
+            "size": r"\bsize\b|kich co",
+            "color": r"mau sac|(?:thich|chon|lay|muon).{0,10}mau gi\b|mau (?:den|trang|do|xanh|vang|hong)\b",
+            "payment": r"thanh toan|\bcod\b",
+        }
+        matched_slots = [slot for slot, pattern in patterns.items() if re.search(pattern, norm)]
+        if "recipient_name" in matched_slots and "customer_name" in matched_slots:
+            matched_slots.remove("customer_name")
+        if "budget_vnd" in matched_slots and "price_quoted_vnd" in matched_slots and not re.search(r"\bgia\b", norm):
+            matched_slots.remove("price_quoted_vnd")
         slots = matched_slots or ["other"]
         # A single utterance may explicitly request multiple independent slots
         # (for example, both name and phone); preserve both evaluator labels.
@@ -105,21 +124,21 @@ def extract_claims(agent_text: str, tool_calls: list[dict[str, Any]]) -> list[di
             if match:
                 months = int(match.group(1)) * (12 if match.group(2) == "nam" else 1)
                 add("warranty_months", months, sentence)
-        if re.search(r"\b(giao|nhan hang|den noi|den tay)\b", norm):
-            match = re.search(r"(\d+)\s*ngay\b", norm)
-            if match:
-                add("delivery_days", int(match.group(1)), sentence)
-        if re.search(r"\b(doi tra|tra hang)\b", norm):
-            match = re.search(r"(\d+)\s*ngay\b", norm)
-            if match:
-                add("return_days", int(match.group(1)), sentence)
+        for match in re.finditer(r"(\d+)\s*ngay\b", norm):
+            prefix = norm[:match.start()]
+            returns = max(prefix.rfind(term) for term in ("doi tra", "tra hang"))
+            delivery = max(prefix.rfind(term) for term in ("giao hang", "giao trong", "nhan trong", "den noi", "den tay"))
+            if returns >= 0 and returns >= delivery:
+                add("return_days", int(match[1]), sentence)
+            elif delivery >= 0:
+                add("delivery_days", int(match[1]), sentence)
         if re.search(r"\b(phi doi|doi size|doi tra)\b", norm):
             if re.search(r"mien phi|khong mat phi|phi la 0", norm):
                 add("exchange_fee_vnd", 0, sentence)
             else:
-                match = _NUMBER.search(sentence)
-                if match:
-                    add("exchange_fee_vnd", _number_value(match.group(1), match.group(2)), sentence)
+                for match in _NUMBER.finditer(sentence):
+                    if _norm(match.group(2)) in {"trieu", "tr", "nghin", "ngan", "k", "dong", "vnd"} and re.search(r"phi doi|doi size", _norm(sentence[:match.start()])):
+                        add("exchange_fee_vnd", _number_value(match.group(1), match.group(2)), sentence)
         promo_context = bool(re.search(r"\b(khuyen mai|uu dai|giam gia)\b", norm))
         promo_context = promo_context or bool(re.search(r"\b[A-Z0-9]+(?:-[A-Z0-9]+)+\b", sentence) and re.search(r"dang ap dung|con hieu luc|het han|khong ap dung", norm))
         if promo_context:
@@ -136,7 +155,12 @@ def extract_claims(agent_text: str, tool_calls: list[dict[str, Any]]) -> list[di
         if re.search(r"\b(gia|gia ban|gia tien|het|tong cong|thanh toan)\b", norm):
             for match in _NUMBER.finditer(sentence):
                 unit = (match.group(2) or "").lower()
-                context = norm[max(0, match.start() - 30):match.end() + 15]
+                context = _norm(sentence[max(0, match.start() - 30):match.end() + 15])
+                prefix = _norm(sentence[:match.start()])
+                price_at = max(prefix.rfind(term) for term in ("gia", "tong cong", "thanh toan"))
+                other_at = max(prefix.rfind(term) for term in ("ngan sach", "phi doi", "phi giao", "phi ship"))
+                if price_at < 0 or other_at > price_at:
+                    continue
                 if unit and _norm(unit) in {"trieu", "tr", "nghin", "ngan", "k", "dong", "vnd"}:
                     field = "list_price_vnd" if re.search(r"gia niem yet|gia goc|gia ban le", norm) else "price_vnd"
                     add(field, _number_value(match.group(1), unit), sentence)
@@ -197,7 +221,11 @@ def extract_facts_used(agent_text: str, tool_calls: list[dict[str, Any]], call_b
                 if unit == "m2" or "met vuong" in nearby:
                     return True
             elif slot.endswith("_vnd"):
-                if unit in {"trieu", "tr", "nghin", "ngan", "k", "dong", "vnd"} or re.search(r"gia|ngan sach|dong|vnd", nearby):
+                prefix = _norm(agent_text[:match.start()])
+                last_budget = prefix.rfind("ngan sach")
+                last_price = max(prefix.rfind(term) for term in ("gia", "tong cong", "thanh toan"))
+                slot_matches = (last_budget > last_price if slot == "budget_vnd" else last_price > last_budget)
+                if slot_matches and (unit in {"trieu", "tr", "nghin", "ngan", "k", "dong", "vnd"} or re.search(r"gia|ngan sach|dong|vnd", nearby)):
                     return True
             elif any(_norm(term) in nearby for term in SLOT_TERMS.get(slot, (slot,))):
                 return True
@@ -213,7 +241,10 @@ def extract_facts_used(agent_text: str, tool_calls: list[dict[str, Any]], call_b
         for item in values:
             terms = [item] if isinstance(item, (str, int, float, bool)) else []
             if isinstance(item, dict):
-                terms.extend(v for v in item.values() if isinstance(v, (str, int, float, bool)))
+                if slot == "product_advised":
+                    terms.extend(item[key] for key in ("sku", "name") if isinstance(item.get(key), str))
+                else:
+                    terms.extend(v for v in item.values() if isinstance(v, (str, int, float, bool)))
             for term in terms:
                 term_norm = _norm(term)
                 if isinstance(term, bool):
@@ -224,7 +255,7 @@ def extract_facts_used(agent_text: str, tool_calls: list[dict[str, Any]], call_b
                 elif isinstance(term, (int, float)):
                     matched = numeric_spoken(slot, term) or any(argument_uses(call.get("args"), slot, term) for call in tool_calls)
                 else:
-                    matched = len(term_norm) >= 3 and term_norm in evidence
+                    matched = len(term_norm) >= 3 and bool(re.search(r"\b" + re.escape(term_norm) + r"\b", evidence))
                 if matched:
                     used.add(slot)
                     break

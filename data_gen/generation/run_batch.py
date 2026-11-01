@@ -147,7 +147,7 @@ def source_digest() -> str:
         path = BTC_DIR / relative
         digest.update(relative.encode("utf-8"))
         digest.update(path.read_bytes())
-    digest.update(b"eval/mock_tools.py")
+    digest.update(str((EVAL_DIR / "mock_tools.py").relative_to(BTC_DIR)).replace("\\", "/").encode())
     digest.update((EVAL_DIR / "mock_tools.py").read_bytes())
     return digest.hexdigest()
 

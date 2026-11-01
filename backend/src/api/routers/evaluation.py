@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import os
-import hashlib
+import platform
 from typing import Literal
 
 from fastapi import APIRouter, Header
@@ -43,16 +43,17 @@ def status(x_sc2026_eval_token: str | None = Header(default=None)):
     marker = verify_database(get_postgres_memory_store().engine)
     from src.graph.builder import ensure_evaluation_checkpointer
     ensure_evaluation_checkpointer()
-    from src.eval.environment import ROOT
-    source_hash = hashlib.sha256()
-    for path in sorted((ROOT / "backend/src").rglob("*.py")):
-        source_hash.update(path.relative_to(ROOT).as_posix().encode())
-        source_hash.update(path.read_bytes())
+    from src.api.main import APPLICATION_SHA256, application_source_sha256
     from src.graph.builder import graph, GRAPH_RECURSION_LIMIT
     from src.config import deepseek_llm, llm, groq_llm, PROVIDER_ORDER
+    from src.eval.environment import runtime_reference_digest
     return {
         "protocol": 1, "environment": marker, "isolated_storage": True, "storage_mode": "shared_database_private_schema",
-        "application_sha256": source_hash.hexdigest(),
+        "application_sha256": APPLICATION_SHA256,
+        "source_tree_matches_runtime": APPLICATION_SHA256 == application_source_sha256(),
+        "reference_runtime_sha256": runtime_reference_digest(get_postgres_memory_store().engine),
+        "runtime_environment": {"host": platform.node(), "platform": platform.platform(),
+                                "python": platform.python_version(), "processor": platform.processor(), "cpu_count": os.cpu_count()},
         "execution": {"graph_recursion_limit": GRAPH_RECURSION_LIMIT, "response_mode": "buffered_or_verified_segments",
                       "answer_protocol": "preflight_manifest_v1", "max_planner_rounds": 6, "max_observed_tools": 16,
                       "provider_retry_limit": 1, "input_token_budget": int(os.getenv("LLM_MAX_INPUT_TOKENS", "0")),
@@ -76,8 +77,8 @@ def status(x_sc2026_eval_token: str | None = Header(default=None)):
             "embedding": os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001"),
         },
         "capabilities": {"full_graph": graph.checkpointer_enabled and any(client is not None for client in (deepseek_llm, llm, groq_llm)), "baseline_memory_gate": True,
-                         "at_most_once_turns": True, "trace_from_same_execution": True},
-        "extractor": {"version": "conservative-rules-v2", "metric_ready": False,
+                         "at_most_once_turns": True, "trace_from_same_execution": True, "export_diagnostics_v2": True},
+        "extractor": {"version": "conservative-rules-v3", "metric_ready": False,
                       "limitations": ["Regex labels require manual audit for paraphrases and numeric/boolean fact usage"]},
     }
 

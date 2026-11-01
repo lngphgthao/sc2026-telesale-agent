@@ -385,7 +385,7 @@ def _validate_promotions(
 
     if quote.get("freeship") is False and not re.search(r"(?:không|chưa).{0,15}(?:freeship|miễn phí vận chuyển)", response, re.I) and any(
         phrase in response.lower()
-        for phrase in ("freeship", "miễn phí vận chuyển")
+        for phrase in ("freeship", "miễn phí vận chuyển", "miễn phí giao")
     ):
         return "The response promises free shipping, but pricing.get_quote reports freeship=false."
     return None
@@ -416,7 +416,7 @@ def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
             "guardrail_feedback": "The response is empty.",
         }
 
-    tool_results = _get_current_tool_results(messages)
+    tool_results = _verified_tool_results(state)
     public_failure = _validate_public_response(response, state, tool_results)
     if public_failure:
         return {"output_valid": False, "guardrail_feedback": public_failure}
@@ -437,7 +437,61 @@ def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
             "output_valid": False,
             "guardrail_feedback": "\n".join(failures),
         }
+    closing = _missing_closing_tool(state)
+    if closing:
+        return {"output_valid": False, "guardrail_feedback": closing}
     return {"output_valid": True, "guardrail_feedback": None}
+
+
+def _closing_tool_succeeded(state: AgentState, name: str) -> bool:
+    """The matching write already completed in this turn, so prose may follow it."""
+    for message in state.get("messages") or []:
+        if getattr(message, "type", None) != "tool" or getattr(message, "name", None) != name:
+            continue
+        content = getattr(message, "content", "")
+        try:
+            payload = json.loads(content) if isinstance(content, str) else content
+        except ValueError:
+            payload = {}
+        if not isinstance(payload, dict) or payload.get("error"):
+            continue
+        if name == "order.create" and payload.get("status") == "created" and payload.get("order_id"):
+            return True
+        if name == "schedule.callback" and payload.get("callback_id"):
+            return True
+    return False
+
+
+def _missing_closing_tool(state: AgentState) -> str | None:
+    """A confirmed order or a deferred call still needs its tool. Prose is not enough."""
+    from src.graph.tool_execution import purchase_confirmed
+
+    context = state.get("current_call_context") or {}
+    spoken = context.get("original_text") or ""
+    if context.get("paused"):
+        relative = context.get("relative_time") or {}
+        if relative.get("needs_time_confirmation") and not relative.get("datetime"):
+            return None
+        if _closing_tool_succeeded(state, "schedule.callback"):
+            return None
+        return (
+            "current_state.stage is deferred. Call schedule.callback with current_state.callback_at "
+            "and the resolved customer_id. Do not answer with prose only."
+        )
+    if context.get("selected_sku") and purchase_confirmed(spoken):
+        if _closing_tool_succeeded(state, "order.create"):
+            return None
+        return (
+            "current_state.stage is purchase. Call order.create for current_state.selected_sku "
+            "using current_state.price_vnd and current_state.payment. Do not answer with prose only."
+        )
+    return None
+
+
+def _verified_tool_results(state):
+    from src.graph.evidence import collect_evidence
+    return [ToolMessage(content=json.dumps(entry["result"], ensure_ascii=False, default=str), name=entry["name"], tool_call_id=f"verified-{index}")
+            for index, entry in enumerate(collect_evidence(state))]
 
 
 def _validate_public_response(response, state, tool_results):
@@ -477,15 +531,39 @@ def retry_node(state: AgentState) -> Dict[str, Any]:
     }
 
 
+def customer_needs_human(state: AgentState) -> bool:
+    """A person is required only for an explicit request or a medical/safety issue."""
+    context = state.get("current_call_context") or {}
+    text = context.get("original_text") or ""
+    if re.search(r"gặp\s+(?:nhân viên|người thật|tư vấn viên)|chuyển\s+(?:máy|cho người)|nói chuyện với người", text, re.I):
+        return True
+    if re.search(r"\b(?:đau|bệnh|thuốc|mang thai|dị ứng|y tế|khó thở)\b", text, re.I):
+        return True
+    feedback = (state.get("guardrail_feedback") or "").lower()
+    return "y tế" in feedback or "medical" in feedback
+
+
+def safe_fallback_node(state: AgentState) -> dict:
+    """Stop after failed answer checks without transferring the call."""
+    context = dict(state.get("current_call_context") or {})
+    return {
+        "messages": [AIMessage(content="Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n")],
+        "controlled_answer": False,
+        "current_call_context": context,
+        "answer_block_errors": [],
+        "guardrail_feedback": None,
+    }
+
+
 def route_after_retry(
     state: AgentState,
-) -> Literal["plan_step", "handoff_to_human"]:
-    """Retry twice; then route an invalid response to a human."""
-    return (
-        "plan_step"
-        if state.get("retry_count", 0) <= _MAX_RETRIES
-        else "handoff_to_human"
-    )
+) -> Literal["plan_step", "handoff_to_human", "safe_fallback"]:
+    """Retry twice. Ordinary validation failure does not transfer the call."""
+    if state.get("retry_count", 0) <= _MAX_RETRIES:
+        return "plan_step"
+    if customer_needs_human(state):
+        return "handoff_to_human"
+    return "safe_fallback"
 
 
 def _infer_escalation_reason(state: AgentState) -> str:
@@ -535,6 +613,10 @@ def _build_handoff_summary(state: AgentState) -> str:
 
 def handoff_to_human_node(state: AgentState) -> Dict[str, Any]:
     """Create and submit a validated handoff brief after safety retries fail."""
+    previous = state.get("handoff_state") or {}
+    if previous.get("session_id") == state.get("session_id") and previous.get("status") in {"queued", "success"}:
+        return {"is_handoff": True, "output_valid": True, "handoff_state": previous,
+                "messages": [AIMessage(content="Yêu cầu của mình đã được chuyển tới nhân viên hỗ trợ. Em đã ghi nhận thêm thông tin để nhân viên tiếp tục xử lý ạ.")]}
     customer_info = state.get("customer_info") or {}
     call_brief = state.get("call_brief") or {}
     customer_phone = customer_info.get("phone") or call_brief.get("customer_phone")
@@ -597,6 +679,7 @@ def handoff_to_human_node(state: AgentState) -> Dict[str, Any]:
     return {
         "is_handoff": True,
         "handoff_reason": reason,
+        "handoff_state": {**transfer_result, "session_id": state.get("session_id")},
         "output_valid": True,
         "messages": [
             AIMessage(
