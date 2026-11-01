@@ -660,7 +660,7 @@ def test_transcription_returns_text_and_segments(client, monkeypatch):
             text="em muốn mua máy lọc",
             segments=[{"start_ms": 0, "end_ms": 1200, "text": "em muốn mua máy lọc"}],
             duration_ms=1200,
-            model="faster-whisper-small",
+            model="zipformer-30m-rnnt",
         )
 
     monkeypatch.setattr(asr_service, "transcribe", fake_transcribe)
@@ -670,7 +670,7 @@ def test_transcription_returns_text_and_segments(client, monkeypatch):
     body = response.json()
     assert body["text"] == "em muốn mua máy lọc"
     assert body["segments"][0]["end_ms"] == 1200
-    assert body["model"] == "faster-whisper-small"
+    assert body["model"] == "zipformer-30m-rnnt"
     assert seen == {"language": "vi", "bytes": b"audio-bytes"}
 
     monkeypatch.setattr(asr_service, "transcribe", lambda *_args: asr_service.Transcript("", [], 0, "m"))

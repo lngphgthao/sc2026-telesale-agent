@@ -1,14 +1,15 @@
-"""ASR local bằng faster-whisper (M1 bắt buộc chạy local), nạp model một lần."""
+"""ASR local bằng Zipformer RNNT (sherpa-onnx, ``src.asr``); M1 bắt buộc chạy local."""
 
 from __future__ import annotations
 
 import os
+import subprocess
+import uuid
 from dataclasses import dataclass
-from threading import Lock
-from typing import Any, List, Optional
+from pathlib import Path
+from typing import List
 
-_model: Optional[Any] = None
-_model_lock = Lock()
+MODEL_LABEL = "zipformer-30m-rnnt"
 
 
 @dataclass
@@ -19,43 +20,30 @@ class Transcript:
     model: str
 
 
-def model_name() -> str:
-    return os.getenv("ASR_MODEL", "small")
-
-
-def _get_model() -> Any:
-    global _model
-    if _model is None:
-        with _model_lock:
-            if _model is None:
-                try:
-                    from faster_whisper import WhisperModel
-                except ImportError as error:
-                    raise RuntimeError("faster-whisper is not installed.") from error
-                # ASR_MODEL là tên model (small, large-v3, ...) hoặc thư mục model local.
-                _model = WhisperModel(
-                    model_name(),
-                    device=os.getenv("ASR_DEVICE", "cpu"),
-                    compute_type=os.getenv("ASR_COMPUTE_TYPE", "int8"),
-                )
-    return _model
-
-
 def transcribe(audio_path: str, language: str = "vi") -> Transcript:
-    """Nhận dạng một file audio; cùng tham số với ``data_gen/transcripts/asr_eval.py``."""
-    segments, info = _get_model().transcribe(audio_path, language=language, vad_filter=True)
-    items = [
-        {
-            "start_ms": int(segment.start * 1000),
-            "end_ms": int(segment.end * 1000),
-            "text": segment.text.strip(),
-        }
-        for segment in segments
-    ]
-    label = os.path.basename(model_name().rstrip("/\\"))
+    """Nhận dạng một file audio; ``language`` bị bỏ qua vì model chỉ hỗ trợ tiếng Việt."""
+    model_dir = os.getenv("ASR_MODEL_DIR")
+    if not model_dir:
+        raise RuntimeError("ASR_MODEL_DIR is not set.")
+    try:
+        # Import trễ để API vẫn khởi động khi thiếu soundfile/sherpa-onnx.
+        from src.asr.pipeline import transcribe_file
+
+        # shortcut: transcribe_file nạp lại model mỗi request (~1 s); cache engine nếu p95 latency vượt ngưỡng.
+        dialogue = transcribe_file(Path(audio_path), uuid.uuid4().hex, Path(model_dir))
+    except (ImportError, FileNotFoundError, subprocess.CalledProcessError) as error:
+        raise RuntimeError("Local ASR failed.") from error
+    turns = dialogue.get("turns") or dialogue.get("speaker_segments") or []
     return Transcript(
-        text=" ".join(item["text"] for item in items if item["text"]).strip(),
-        segments=items,
-        duration_ms=int(float(getattr(info, "duration", 0) or 0) * 1000),
-        model=f"faster-whisper-{label}",
+        text=dialogue["text"].strip(),
+        segments=[
+            {
+                "start_ms": int(turn["start"] * 1000),
+                "end_ms": int(turn["end"] * 1000),
+                "text": turn["text"],
+            }
+            for turn in turns
+        ],
+        duration_ms=int(dialogue["audio_duration_seconds"] * 1000),
+        model=MODEL_LABEL,
     )
