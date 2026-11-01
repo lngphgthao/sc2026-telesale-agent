@@ -22,11 +22,7 @@ langchain-groq>=0.3.0
 SQLAlchemy>=2.0.0
 psycopg2-binary>=2.9.0
 supabase>=2.0.0
-<<<<<<< HEAD
-jsonschema>=4.18.0
 python-multipart>=0.0.9
 faster-whisper>=1.0.0
-=======
 # Local Zipformer RNNT ASR dependencies.
 -r src/asr/requirements.txt
->>>>>>> origin/features/asr
