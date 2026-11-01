@@ -1,6 +1,6 @@
 ﻿"""Regression: order delivery date, memory provenance commit, identity reuse."""
 
-from datetime import date, datetime, timedelta
+from datetime import datetime
 from sqlalchemy import create_engine, text
 import pytest
 
@@ -23,25 +23,21 @@ def _new_sqlite_memory_store(database_url):
 
 
 def test_order_delivery_never_in_past_and_skips_sunday_and_holiday(monkeypatch):
-    # Friday order -> Saturday delivery (>= order date, not Sunday).
-    friday = "2026-10-16"
-    delivery = compute_estimated_delivery(friday)
-    assert delivery >= friday
-    assert datetime.strptime(delivery, "%Y-%m-%d").weekday() != 6
+    # Thứ Sáu 16/10, không nội thành: 4 ngày làm việc, bỏ Chủ nhật 18/10.
+    assert compute_estimated_delivery("2026-10-16") == "2026-10-21"
+    assert datetime.strptime(compute_estimated_delivery("2026-10-16"), "%Y-%m-%d").weekday() != 6
 
-    # Saturday order -> next Monday (Sunday skipped).
-    saturday = "2026-10-17"
-    assert compute_estimated_delivery(saturday) == "2026-10-19"
+    # Hà Nội: 2 ngày làm việc. 16/10 → 19/10 (bỏ Chủ nhật).
+    assert compute_estimated_delivery("2026-10-16", "Hà Nội") == "2026-10-19"
 
-    # Order before 30/04 + 01/05 holidays -> next working day after 01/05.
-    holiday_run = compute_estimated_delivery("2026-04-29")
-    assert holiday_run >= "2026-05-02"
-    assert holiday_run not in {"2026-04-30", "2026-05-01"}
+    # Thứ Bảy 17/10, 4 ngày làm việc.
+    assert compute_estimated_delivery("2026-10-17") == "2026-10-22"
 
-    # No fixed date: default (today) must produce a future-or-today-lead date.
-    today_default = compute_estimated_delivery(None)
-    assert today_default >= date.today().isoformat()
-    assert today_default != "2026-10-10"
+    # Nội thành trước ngày nghỉ 26/10: bỏ Chủ nhật và 26/10, giao 27/10.
+    assert compute_estimated_delivery("2026-10-23", "Đà Nẵng") == "2026-10-27"
+
+    with pytest.raises(ValueError):
+        compute_estimated_delivery(None)
 
     # Tool output wired to the same helper.
     engine = create_engine("sqlite+pysqlite://")

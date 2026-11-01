@@ -17,6 +17,7 @@ if str(BACKEND_ROOT) not in sys.path:
 from langchain_core.messages import AIMessage, HumanMessage
 
 from src.graph.nodes import input_nodes
+from src.graph.privacy import abbreviate_phone
 
 
 class _FakePostgresStore:
@@ -30,13 +31,6 @@ class _FakePostgresStore:
 class _FakeProfileStore:
     def get_profile_facts(self, _customer_id):
         return {"name": "An"}
-
-
-def _mask_phone(phone):
-    digits = str(phone or "")
-    if len(digits) == 10 and digits.startswith("0"):
-        return f"{digits[:3]}***{digits[-4:]}"
-    return phone or "none"
 
 
 def main():
@@ -66,7 +60,7 @@ def main():
     print("[NODE] build_call_brief_node: running")
     print("[INPUT] customer_id: CUST-1029")
     print("[INPUT] customer_name: An")
-    print("[INPUT] customer_phone: 091***5678")
+    print(f"[INPUT] customer_phone: {abbreviate_phone('0912345678')}")
     print("[INPUT] pending_need: minh muon mua may loc khong khi phong 30m2")
     print("[INPUT] current_message: tu van mau so 2")
 
@@ -83,7 +77,7 @@ def main():
 
     logged = dict(brief)
     if logged.get("customer_phone"):
-        logged["customer_phone"] = _mask_phone(logged["customer_phone"])
+        logged["customer_phone"] = abbreviate_phone(logged["customer_phone"])
     print("[OUTPUT]")
     print(json.dumps(logged, ensure_ascii=False, indent=2))
 

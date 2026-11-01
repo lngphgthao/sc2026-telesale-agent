@@ -61,15 +61,38 @@ def test_trace_node_pair_uses_real_timestamps_and_format():
     assert "END status=success" in text
 
 
-def test_trace_masks_phone_and_secrets():
+def test_trace_masks_secrets_and_leaves_phones_for_the_vault():
     masked = sanitize("gọi 0912345678 với api_key=SECRET123 token: abc", limit=200)
-    assert "0912345678" not in masked
+    assert "0912345678" in masked
     assert "SECRET123" not in masked
-    assert "0***" in masked
+    assert "0***" not in masked
     assert "api_key=***" in masked
     long = sanitize("x" * 500, limit=50)
     assert len(long) <= 60
     assert long.endswith("...(cut)")
+
+
+def test_turn_log_replaces_phone_with_private_token():
+    import time
+
+    from src.graph.runtime import TurnRuntime, current_turn
+
+    runtime = TurnRuntime(
+        "S000001", "S000001-T001", "2026-10-15", "goi 0912345678",
+        time.perf_counter_ns(), identity={"phone": "0912345678"},
+    )
+    token = runtime.vault.forward["0912345678"]
+    handle = current_turn.set(runtime)
+    handler = _capture()
+    try:
+        GraphTrace(run_id="priv01").run_end(extra="khach 0912345678")
+    finally:
+        current_turn.reset(handle)
+        trace_mod.LOGGER.removeHandler(handler)
+    text = "\n".join(handler.lines)
+    assert token in text
+    assert "0912345678" not in text
+    assert "0***" not in text
 
 
 def test_trace_silent_level_emits_nothing():

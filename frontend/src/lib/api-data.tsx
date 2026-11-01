@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiErrorMessage, type Page } from "@/types/api";
+import { apiErrorMessage, type EndSessionResult, type Page } from "@/types/api";
 
 export async function fetchJson<T>(
 	url: string,
@@ -11,6 +11,29 @@ export async function fetchJson<T>(
 	const body = await res.json().catch(() => null);
 	if (!res.ok) throw new Error(apiErrorMessage(body, `HTTP ${res.status}`));
 	return body as T;
+}
+
+/** Kết thúc phiên. ``metadata`` chỉ có ở cổng khách; workspace gửi ``customerId``. */
+export async function postSessionEnd(
+	sessionId: string,
+	body: {
+		customerId?: string | null;
+		metadata?: Record<string, unknown> | null;
+	},
+	init?: RequestInit,
+): Promise<EndSessionResult> {
+	return fetchJson<EndSessionResult>(
+		`/api/sessions/${encodeURIComponent(sessionId)}/end`,
+		{
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				customer_id: body.customerId ?? null,
+				metadata: body.metadata ?? null,
+			}),
+			signal: init?.signal,
+		},
+	);
 }
 
 function withCursor(url: string, cursor: string) {

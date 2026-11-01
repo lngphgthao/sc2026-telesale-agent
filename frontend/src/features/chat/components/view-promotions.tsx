@@ -11,7 +11,7 @@ export function promoApplies(promo: Promotion, product: Pick<Product, "sku" | "c
 			(t.target_type === "sku" && t.target_value === product.sku) ||
 			(t.target_type === "category" &&
 				!!product.category &&
-				(product.category === t.target_value || product.category.startsWith(`${t.target_value}/`))),
+				product.category.startsWith(t.target_value)),
 	);
 }
 

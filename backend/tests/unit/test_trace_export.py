@@ -92,3 +92,36 @@ def test_evidence_hashes_are_not_mistaken_for_phone_numbers():
                    "customer_phone": "0901234567", "message": "call 0901234567"})
     assert result["customer_input_sha256"] == fingerprint and result["customer_fingerprint"] == fingerprint
     assert result["customer_phone"] == "[REDACTED]" and "0901234567" not in result["message"]
+
+
+def test_vault_and_export_share_detectors():
+    from src.graph.privacy import PrivacyVault, abbreviate_phone
+
+    phone = "0901234567"
+    payload = {
+        "phone": phone,
+        "channel_identity": "zalo-user-42",
+        "customer_fingerprint": "ab" * 32,
+        "note": "giao toi 12 Nguyen Trai, Quan 1. Call 0901234567.",
+    }
+    vault = PrivacyVault()
+    vault.learn(payload)
+    encoded = vault.encode(payload)
+    blob = json.dumps(encoded, ensure_ascii=False)
+    phone_token = vault.forward[phone]
+    assert phone_token.startswith("[PRIVATE_")
+    assert blob.count(phone_token) >= 2
+    assert "zalo-user-42" not in blob
+    assert "12 Nguyen Trai" not in blob
+    assert phone not in blob
+
+    exported = mask(payload)
+    assert exported["phone"] == "[REDACTED]"
+    assert exported["channel_identity"] == "[REDACTED]"
+    assert exported["customer_fingerprint"] == "ab" * 32
+    assert exported["note"].count("[PHONE]") == 1
+    assert "[ADDRESS]" in exported["note"]
+    assert phone not in exported["note"]
+    assert "12 Nguyen Trai" not in exported["note"]
+    assert abbreviate_phone(phone) == "090***4567"
+    assert abbreviate_phone("+84901234567") == "none"

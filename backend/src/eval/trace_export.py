@@ -11,15 +11,11 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
+from src.graph.privacy import _ADDRESS, _BANK, _EMAIL, _ID, _KEYS, _PHONE, _SECRET
+
 logger = logging.getLogger(__name__)
 _lock = threading.Lock()
-_phone = re.compile(r"(?<![\w])(?:\+?84|0)[ .()-]?\d(?:[ .()-]?\d){8,9}(?![\w])")
-_email = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
-_secret = re.compile(r"(?i)\b(api[_-]?key|token|secret|password|authorization)\b\s*[:=]\s*\S+")
-_cccd = re.compile(r"(?<!\d)\d{12}(?!\d)")
-_bank = re.compile(r"(?i)((?:số tài khoản|so tai khoan|stk|cccd|cmnd)\s*[:\-]?\s*)(\d[\d .-]{5,23}\d)")
-_address = re.compile(r"(?i)((?:địa chỉ|dia chi|giao về|giao ve|giao tới|giao toi|ở số|o so)\s*[:\-]?\s*)(\d{1,5}[^.!?\n]{3,160})")
-_pii_keys = {"phone", "customer_phone", "customer_id", "customer_name", "full_name", "email", "account_number", "cccd", "stk", "address", "address_line", "delivery_address", "zalo_id", "fb_id", "channel_identity"}
+_pii_keys = _KEYS
 _secret_keys = {"api_key", "apikey", "token", "secret", "password", "authorization", "access_token", "refresh_token"}
 _schema_path = Path(__file__).resolve().parents[3] / "data" / "schemas" / "trace_log.schema.json"
 with _schema_path.open(encoding="utf-8") as f:
@@ -45,12 +41,12 @@ def project_to_schema(value: Any, schema: dict[str, Any] | None = None) -> Any:
 
 def mask(value: Any) -> Any:
     if isinstance(value, str):
-        value = _bank.sub(r"\1[REDACTED]", value)
-        value = _secret.sub(r"\1=***", value)
-        value = _phone.sub("[PHONE]", value)
-        value = _cccd.sub("[ID]", value)
-        value = _address.sub(r"\1[ADDRESS]", value)
-        return _email.sub("[EMAIL]", value)
+        value = _BANK.sub(r"\1[REDACTED]", value)
+        value = _SECRET.sub(r"\1=***", value)
+        value = _PHONE.sub("[PHONE]", value)
+        value = _ID.sub("[ID]", value)
+        value = _ADDRESS.sub(r"\1[ADDRESS]", value)
+        return _EMAIL.sub("[EMAIL]", value)
     if isinstance(value, list):
         return [mask(x) for x in value]
     if isinstance(value, dict):

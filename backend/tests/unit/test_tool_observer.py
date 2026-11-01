@@ -22,7 +22,7 @@ class TestToolObserver:
     2. Tool thành công nhưng rỗng (status=success_empty, result_count=0).
     3. Tool phát sinh exception (status=error, exception captured, re-raised).
     4. Tool trả về dữ liệu lớn (payload truncated/sanitized).
-    5. Dữ liệu nhạy cảm được che (phone -> 0***, secret -> ***).
+    5. Secret được che trước khi ghi log. SĐT trong log của một lượt thành ``[PRIVATE_n]``.
     6. Trạng thái lỗi không bị ghi nhầm thành success.
     7. Tool call được liên kết đúng với run/session/turn.
     """
@@ -103,10 +103,32 @@ class TestToolObserver:
     def test_sensitive_data_masked(self):
         text = "Khách hàng 0987654321 api_key=secret_xyz123 password=my_pass"
         sanitized = _sanitize(text)
-        assert "0***" in sanitized
-        assert "0987654321" not in sanitized
+        assert "0987654321" in sanitized
+        assert "0***" not in sanitized
         assert "secret_xyz123" not in sanitized
         assert "***" in sanitized
+
+    def test_turn_log_replaces_phone_with_private_token(self, caplog):
+        import time
+
+        from src.graph.runtime import TurnRuntime, current_turn
+        import src.graph.tool_observer as observer
+
+        runtime = TurnRuntime(
+            "S000001", "S000001-T001", "2026-10-15", "goi",
+            time.perf_counter_ns(), identity={"phone": "0987654321"},
+        )
+        token = runtime.vault.forward["0987654321"]
+        handle = current_turn.set(runtime)
+        caplog.set_level(logging.INFO, logger="src.graph.tool_observer")
+        try:
+            observer.logger.info("khach goi %s", "0987654321")
+        finally:
+            current_turn.reset(handle)
+        text = " ".join(record.getMessage() for record in caplog.records)
+        assert token in text
+        assert "0987654321" not in text
+        assert "0***" not in text
 
     def test_tool_call_correlation_with_run_and_session(self, caplog):
         caplog.set_level(logging.INFO, logger="src.graph.tool_observer")

@@ -1,17 +1,62 @@
-"""Reversible request-local references for external inference, not fake CRM IDs."""
+"""Ba lớp che thông tin: vault đảo ngược được cho model và log, rút gọn SĐT cho Call Brief, mask một chiều cho trace.
+
+Bộ regex ở đây là nguồn duy nhất. Trace export dùng cùng detector nhưng thay bằng
+``[PHONE]``, ``[EMAIL]``, ``[ID]``, ``[ADDRESS]`` và ``[REDACTED]``.
+"""
 from __future__ import annotations
 
 import json
 import logging
 import re
+from typing import Any
 
 _PHONE = re.compile(r"(?<!\w)(?:\+?84|0)[ .()-]?\d(?:[ .()-]?\d){8,9}(?!\d)")
 _EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
 _ID = re.compile(r"(?<!\d)\d{12}(?!\d)")
 _SECRET = re.compile(r"(?i)\b(api[_-]?key|token|secret|password|authorization)\b\s*[:=]\s*\S+")
 _BANK = re.compile(r"(?i)((?:số tài khoản|so tai khoan|stk|cccd|cmnd)\s*[:\-]?\s*)(\d[\d .-]{5,23}\d)")
-_ADDRESS = re.compile(r"(?i)((?:địa chỉ|dia chi|giao về|giao ve|giao tới|ở số)\s*[:\-]?\s*)(\d{1,5}[^.!?\n]{3,160})")
-_KEYS = {"phone", "customer_phone", "customer_id", "customer_name", "full_name", "preferred_name", "email", "address", "address_line", "delivery_address", "shipping_address", "zalo_id", "fb_id", "cccd", "account_number", "stk"}
+_ADDRESS = re.compile(
+    r"(?i)((?:địa chỉ|dia chi|giao về|giao ve|giao tới|giao toi|ở số|o so)"
+    r"\s*[:\-]?\s*)(\d{1,5}[^.!?\n]{3,160})"
+)
+_KEYS = {
+    "phone", "customer_phone", "customer_id", "customer_name", "full_name",
+    "preferred_name", "email", "address", "address_line", "delivery_address",
+    "shipping_address", "zalo_id", "fb_id", "channel_identity", "cccd",
+    "account_number", "stk",
+}
+
+
+_LOG_SECRET = re.compile(
+    r"(?i)\b(api[_-]?key|apikey|token|secret|password|authorization)\b\s*[:=]\s*\S+"
+)
+
+
+def sanitize_log_text(text: Any, limit: int = 200) -> str:
+    """Gộp khoảng trắng, che secret, và giới hạn độ dài.
+
+    Số điện thoại giữ nguyên để ``PrivacyLogFilter`` đổi thành ``[PRIVATE_n]``.
+    """
+    if text is None:
+        return ""
+    if not isinstance(text, str):
+        try:
+            text = json.dumps(text, ensure_ascii=False, default=str)
+        except (TypeError, ValueError):
+            text = str(text)
+    text = _LOG_SECRET.sub(r"\1=***", text)
+    text = " ".join(text.split())
+    if len(text) > limit:
+        text = text[:limit] + "...(cut)"
+    return text
+
+
+def abbreviate_phone(phone: str | None) -> str:
+    """Rút gọn SĐT trên dòng log Call Brief: ``0901234567`` thành ``090***4567``."""
+    digits = str(phone or "")
+    if re.fullmatch(r"0\d{9}", digits) is None:
+        return "none"
+    return f"{digits[:3]}***{digits[-4:]}"
 
 
 class PrivacyVault:
@@ -99,7 +144,18 @@ class PrivacyLogFilter(logging.Filter):
         return True
 
 
+def ensure_privacy_filter(target) -> None:
+    """Gắn bộ lọc vault một lần lên logger hoặc handler."""
+    filters = getattr(target, "filters", ())
+    if not any(isinstance(item, PrivacyLogFilter) for item in filters):
+        target.addFilter(PrivacyLogFilter())
+
+
 def install_log_filter():
-    for handler in logging.getLogger().handlers:
-        if not any(isinstance(item, PrivacyLogFilter) for item in handler.filters):
-            handler.addFilter(PrivacyLogFilter())
+    root = logging.getLogger()
+    for handler in root.handlers:
+        ensure_privacy_filter(handler)
+    trace_logger = logging.getLogger("src.graph.trace")
+    ensure_privacy_filter(trace_logger)
+    for handler in trace_logger.handlers:
+        ensure_privacy_filter(handler)

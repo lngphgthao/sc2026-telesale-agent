@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import {
 	CHANNEL_LABELS,
 	DataStatus,
-	fetchJson,
+	postSessionEnd,
 	formatDateTime,
 	useApiPage,
 	useApiResource,
 } from "@/lib/api-data";
-import type { EndSessionResult, SessionResponse, TurnItem } from "@/types/api";
+import type { SessionResponse, TurnItem } from "@/types/api";
 import { customerName, sessionLabel, stClass } from "./inbox";
 import { MessageMarkdown } from "./message-markdown";
 import { useWorkspace } from "./workspace-provider";
@@ -58,14 +58,10 @@ export function Conversation() {
 		if (!window.confirm("Kết thúc phiên và lưu bộ nhớ?")) return;
 		setEnding(true);
 		try {
-			const result = await fetchJson<EndSessionResult>(
-				`/api/sessions/${encodeURIComponent(id)}/end`,
-				{
-					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: "{}",
-				},
-			);
+			const result = await postSessionEnd(id, {
+				customerId: s?.customer?.customer_id ?? null,
+				metadata: null,
+			});
 			w.showToast(
 				result.status === "failed"
 					? `Chưa lưu được phiên${result.persistence_warning ? `: ${result.persistence_warning}` : "."}`

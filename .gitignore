@@ -20,9 +20,7 @@ __pycache__/
 .coverage.*
 htmlcov/
 coverage/
-.agents/
-.cursor/
-.github/
+.codex/
 
 # Local databases, service state, and evaluation runs.
 *.db
@@ -63,6 +61,6 @@ reports/
 *.dump.md
 
 *.pdf
-generated/scenario-dataset/
+generated/
 AGENTS.md
 graphify-out/

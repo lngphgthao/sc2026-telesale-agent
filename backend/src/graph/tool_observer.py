@@ -16,9 +16,9 @@ Output is via the ``src.graph.tool_observer`` logger so it inherits the
 application log handler without creating duplicate handlers.
 
 Privacy rules:
-- Phone numbers (0xxxxxxxxx) masked to ``0***``.
-- API keys / tokens / secrets masked.
-- Customer name, customer_id, session_id logged only as length or presence flag.
+- During a turn, ``PrivacyLogFilter`` replaces phones and learned names with ``[PRIVATE_n]``.
+- API keys / tokens / secrets are masked before the line is emitted.
+- ``session_id`` is logged only as a length or presence flag.
 - Result payloads truncated to RESULT_PREVIEW_CHARS.
 """
 
@@ -33,7 +33,10 @@ from functools import wraps
 from contextvars import ContextVar
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
+from src.graph.privacy import ensure_privacy_filter
+
 logger = logging.getLogger("src.graph.tool_observer")
+ensure_privacy_filter(logger)
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -54,37 +57,21 @@ def _min_level() -> int:
 # Sanitization
 # ---------------------------------------------------------------------------
 
-_PHONE_RE = re.compile(r"(?<!\d)(0\d{9})(?!\d)")
-_SECRET_RE = re.compile(
-    r"(?i)\b(api[_-]?key|apikey|token|secret|password|authorization)\b\s*[:=]\s*\S+"
-)
-_PII_KEYS = frozenset(
-    {"name", "customer_name", "full_name", "preferred_name", "customer_id", "session_id"}
-)
+_LENGTH_KEYS = frozenset({"session_id"})
 
 
 def _sanitize(text: Any, limit: int = _QUERY_MAX_CHARS) -> str:
-    """Collapse, mask phones/secrets, and cap length."""
-    if text is None:
-        return ""
-    if not isinstance(text, str):
-        try:
-            text = json.dumps(text, ensure_ascii=False, default=str)
-        except (TypeError, ValueError):
-            text = str(text)
-    text = _SECRET_RE.sub(r"\1=***", text)
-    text = _PHONE_RE.sub("0***", text)
-    text = " ".join(text.split())
-    if len(text) > limit:
-        text = text[:limit] + "...(cut)"
-    return text
+    """Gộp khoảng trắng, che secret, và giới hạn độ dài. SĐT để vault của lượt xử lý."""
+    from src.graph.privacy import sanitize_log_text
+
+    return sanitize_log_text(text, limit)
 
 
 def _sanitize_args(args: Dict[str, Any]) -> Dict[str, Any]:
-    """Return a copy of args with PII keys replaced by presence flags."""
+    """Sao chép args; chỉ ``session_id`` thành cờ độ dài. Tên và SĐT để bộ lọc vault che."""
     out: Dict[str, Any] = {}
     for key, value in args.items():
-        if key in _PII_KEYS:
+        if key in _LENGTH_KEYS:
             if isinstance(value, str):
                 out[key] = f"<{len(value)}chars>"
             elif value is None:

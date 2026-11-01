@@ -299,7 +299,7 @@ def test_pricing_quote_classifies_expired_and_applied_promotions(monkeypatch):
     assert result["applied_promos"] == [{"promo_code": "AIR-OCT", "type": "fixed", "discount_vnd": 300000}]
     assert result["expired_promos"] == ["AP-SEP"]
     assert result["ineligible_promos"] == [
-        {"promo_code": "MIN-ORDER", "reason": "minimum_order_vnd:10000000"}
+        {"promo_code": "MIN-ORDER", "reason": "min_order"}
     ]
     assert result["gifts"] == []
     assert result["freeship"] is True

@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from langchain_core.messages import AIMessage
 
 from src.graph.state import AgentState
+from src.graph.privacy import abbreviate_phone
 from src.memory.profile.profile_store import get_profile_store
 from src.memory.working.postgres_store import get_postgres_memory_store
 from src.memory.ids import new_turn_id
@@ -906,13 +907,6 @@ def _build_must_not_ask(
     return sorted(set(slots))
 
 
-def _mask_phone(phone: Optional[str]) -> str:
-    digits = str(phone or "")
-    if not re.fullmatch(r"0\d{9}", digits):
-        return "none"
-    return f"{digits[:3]}***{digits[-4:]}"
-
-
 def _extract_constraints(text: str) -> Dict[str, Any]:
     """Extract lightweight buying constraints from the current/pending need."""
     cleaned = _clean_whitespace(text or "")
@@ -1609,7 +1603,7 @@ def build_call_brief_node(state: AgentState) -> Dict[str, Any]:
         len(brief_dict.get("current_need") or ""),
         [item.get("tool") for item in brief_dict.get("tool_summary") or []],
         latency_ms,
-        _mask_phone(brief_dict.get("customer_phone")),
+        abbreviate_phone(brief_dict.get("customer_phone")),
     )
 
     return {

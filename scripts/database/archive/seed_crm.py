@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -23,6 +22,7 @@ if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
 from src.memory.ids import sync_id_sequences
+from src.tools.shared_rules import normalize_vn_phone as _normalize_phone
 
 load_dotenv(PROJECT_ROOT / ".env")
 
@@ -68,24 +68,6 @@ def _clean(value):
         return None
     value = str(value).strip()
     return value or None
-
-
-def _normalize_phone(raw):
-    """Normalize Vietnamese phone numbers to 10 digits starting with 0."""
-    if not raw:
-        return None
-
-    digits = re.sub(r"\D", "", str(raw))
-
-    if digits.startswith("0084"):
-        digits = "0" + digits[4:]
-    elif digits.startswith("84") and len(digits) == 11:
-        digits = "0" + digits[2:]
-
-    if not re.fullmatch(r"0\d{9}", digits):
-        return None
-
-    return digits
 
 
 def _money(value, label):

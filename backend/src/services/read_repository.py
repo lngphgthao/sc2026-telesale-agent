@@ -16,6 +16,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
 from src.memory.pii import mask_phone, mask_value
+from src.tools.shared_rules import category_matches
 from src.memory.working.postgres_store import iso
 
 LOW_STOCK_THRESHOLD = 5
@@ -259,9 +260,8 @@ def list_promotions(
                 return True
             if target["target_type"] == "sku" and target["target_value"] == sku:
                 return True
-            if target["target_type"] == "category" and category and (
-                category == target["target_value"]
-                or category.startswith(f"{target['target_value']}/")
+            if target["target_type"] == "category" and category_matches(
+                category, target["target_value"]
             ):
                 return True
         return False

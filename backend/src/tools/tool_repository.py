@@ -7,7 +7,7 @@ import re
 import time
 import uuid
 import zlib
-from datetime import date, datetime, timedelta
+from datetime import date
 from threading import Lock
 from typing import Any, Dict, List, Literal, Optional
 from contextvars import ContextVar
@@ -24,6 +24,17 @@ from src.memory.ids import (
     next_customer_id,
     next_request_id,
     next_ticket_id,
+)
+from src.tools.shared_rules import (
+    category_matches,
+    classify_order_price,
+    estimated_delivery,
+    exchange_terms,
+    normalize_vn_phone,
+    parse_call_date,
+    partition_promotions,
+    region_of,
+    shift_callback,
 )
 try:
     from supabase import Client, ClientOptions, create_client
@@ -53,22 +64,8 @@ _CRM_ENGINE_LOCK = Lock()
 
 
 def _normalize_phone(raw: Optional[str]) -> Optional[str]:
-    """Chuẩn hóa số điện thoại Việt Nam.
-
-    - Loại bỏ khoảng trắng, dấu gạch ngang, dấu ngoặc, dấu chấm.
-    - Chuyển mã quốc gia +84 -> 0.
-    - Trả về chuỗi chỉ chứa chữ số hoặc None nếu rỗng.
-    """
-    if not raw:
-        return None
-    digits = re.sub(r"[^\d+]", "", raw)
-    if not digits:
-        return None
-    if digits.startswith("+84"):
-        digits = "0" + digits[3:]
-    elif digits.startswith("84") and len(digits) > 9:
-        digits = "0" + digits[2:]
-    return digits
+    """Chuẩn hóa SĐT Việt Nam về ``0`` + 9 chữ số, hoặc ``None``."""
+    return normalize_vn_phone(raw)
 
 
 def _is_valid_phone(value: Optional[str]) -> bool:
@@ -368,26 +365,12 @@ def _promotions_for_product(
             for target in targets
             if isinstance(target, str) and target.startswith("category:")
         ]
-        category_match = category and any(
-            category == target or category.startswith(f"{target}/")
-            for target in category_targets
+        category_match = any(
+            category_matches(category, target) for target in category_targets
         )
         if "*" in targets or sku in targets or category_match:
             applicable.append(promo)
     return applicable
-
-
-def _address_region(address: Optional[str]) -> Optional[str]:
-    if not address:
-        return None
-    normalized = address.casefold()
-    if any(word in normalized for word in ("miền nam", "tp.hcm", "hồ chí minh", "cần thơ")):
-        return "nam"
-    if any(word in normalized for word in ("miền bắc", "hà nội", "hải phòng")):
-        return "bac"
-    if any(word in normalized for word in ("miền trung", "đà nẵng", "huế")):
-        return "trung"
-    return None
 
 
 def _evaluate_promotion_conditions(
@@ -402,22 +385,21 @@ def _evaluate_promotion_conditions(
     conditions = promo.get("conditions") or {}
     min_order = promo.get("min_order_vnd", conditions.get("min_order_vnd"))
     if min_order is not None and order_total < int(min_order):
-        return f"minimum_order_vnd:{int(min_order)}"
+        return "min_order"
 
     min_qty = conditions.get("min_qty")
     if min_qty is not None and qty < int(min_qty):
-        return f"minimum_quantity:{int(min_qty)}"
+        return "min_qty"
 
     regions = conditions.get("region")
     if regions:
         expected_regions = [regions] if isinstance(regions, str) else regions
-        actual_region = _address_region(address)
-        if actual_region not in expected_regions:
-            return "region_not_eligible"
+        if region_of(address) not in expected_regions:
+            return "region"
 
     excluded_sizes = conditions.get("exclude_variant_size") or []
     if variant_size is not None and str(variant_size) in {str(value) for value in excluded_sizes}:
-        return f"variant_size_excluded:{variant_size}"
+        return "exclude_variant_size"
 
     if conditions.get("requires_owned_sku"):
         if not customer_phone:
@@ -1451,6 +1433,8 @@ def pricing_get_quote(
     basket_skus: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Quote current Supabase price and classify all matching promotions."""
+    if parse_call_date(on) is None:
+        return {"sku": sku, "status": "error", "error": "missing_call_date"}
     try:
         client = _get_supabase()
         variant_rows = _rows(
@@ -1500,7 +1484,9 @@ def pricing_get_quote(
         basket_qty = quantity + len(basket_skus or [])
 
         promotion_rows = _get_all_promotions(client)
-        quote_date = date.fromisoformat(on) if on else date.today()
+        quote_date = parse_call_date(on)
+        if quote_date is None:
+            return {"sku": sku, "status": "error", "error": "missing_call_date"}
         category = product.get("category")
         matching_promotions = _promotions_for_product(
             promotion_rows,
@@ -1544,20 +1530,12 @@ def pricing_get_quote(
                 )
             ):
                 ineligible_promos.append(
-                    {"promo_code": code, "reason": "cheaper_second_item_not_in_quote"}
+                    {"promo_code": code, "reason": "not_cheapest_item"}
                 )
                 continue
             applicable_now.append(promo)
 
-        # Gift promotions stack by default unless explicitly restricted
-        stackable_promos = [
-            promo for promo in applicable_now
-            if promo.get("stackable") or promo.get("type") == "gift"
-        ]
-        exclusive_promos = [
-            promo for promo in applicable_now
-            if not promo.get("stackable") and promo.get("type") != "gift"
-        ]
+        stackable_promos, exclusive_promos = partition_promotions(applicable_now)
 
         def discount_amount(promo: Dict[str, Any]) -> int:
             promo_type = promo.get("type")
@@ -1628,42 +1606,13 @@ def pricing_get_quote(
 # Order creation
 # ---------------------------------------------------------------------------
 
-# Vietnamese public holidays (fixed-date; Tet varies by lunar calendar and is
-# intentionally not hard-coded here).
-_VN_FIXED_HOLIDAYS = {
-    (1, 1),    # Tết Dương lịch
-    (4, 30),   # Ngày Giải phóng miền Nam
-    (5, 1),    # Quốc tế Lao động
-    (9, 2),    # Quốc khánh
-}
-_DELIVERY_LEAD_DAYS = 1  # giao hàng từ ngày kế tiếp (trừ CN + ngày nghỉ)
-
-
 def _parse_iso_date(value: Optional[str]) -> Optional[date]:
-    if not value:
-        return None
-    try:
-        return datetime.strptime(value.strip(), "%Y-%m-%d").date()
-    except ValueError:
-        return None
+    return parse_call_date(value)
 
 
-def compute_estimated_delivery(on: Optional[str]) -> str:
-    """Next working day after the order date; never Sunday/holiday, never past.
-
-    Uses ``on`` (YYYY-MM-DD) when provided, otherwise today — no fixed date.
-    """
-    order_date = _parse_iso_date(on) or date.today()
-    delivery = order_date + timedelta(days=_DELIVERY_LEAD_DAYS)
-    for _ in range(30):  # safety bound
-        if delivery.weekday() != 6 and (
-            delivery.month, delivery.day
-        ) not in _VN_FIXED_HOLIDAYS:
-            break
-        delivery += timedelta(days=1)
-    else:  # pragma: no cover - defensive
-        delivery = order_date + timedelta(days=_DELIVERY_LEAD_DAYS)
-    return delivery.isoformat()
+def compute_estimated_delivery(on: Optional[str], address: Optional[str] = None) -> str:
+    """Ngày giao theo lịch tham chiếu. Thiếu ``on`` thì ném ``ValueError``."""
+    return estimated_delivery(on, address)
 
 
 def _current_session_id(connection) -> Optional[str]:
@@ -1742,7 +1691,7 @@ def _reject_order_if_catalog_disagrees(
             "order_id": None,
             "status": "rejected",
             "error": "out_of_stock",
-            "estimated_delivery": compute_estimated_delivery(on),
+            "estimated_delivery": compute_estimated_delivery(on, address),
         }
     quote = pricing_get_quote.invoke(
         {
@@ -1762,7 +1711,7 @@ def _reject_order_if_catalog_disagrees(
             "status": "rejected",
             "error": "price_mismatch",
             "expected_price_vnd": expected,
-            "estimated_delivery": compute_estimated_delivery(on),
+            "estimated_delivery": compute_estimated_delivery(on, address),
         }
     _validated_order_quote.set(quote)
     return None
@@ -1783,6 +1732,13 @@ def order_create(
 ) -> Dict[str, Any]:
     """Create an order row + one item row in a single transaction."""
 
+    if parse_call_date(on) is None:
+        return {
+            "order_id": None,
+            "status": "invalid_input",
+            "error": "missing_call_date",
+            "estimated_delivery": None,
+        }
     normalized_phone = _normalize_phone(customer_phone)
     clean_sku = sku.strip() if isinstance(sku, str) else ""
     quantity = int(qty or 0)
@@ -1798,14 +1754,7 @@ def order_create(
             "order_id": None,
             "status": "invalid_input",
             "error": "invalid customer phone, sku, quantity, or price",
-            "estimated_delivery": compute_estimated_delivery(on),
-        }
-    if payment == "COD" and quantity * unit_price > 10_000_000:
-        return {
-            "order_id": None,
-            "status": "rejected",
-            "error": "cod_limit_exceeded",
-            "estimated_delivery": compute_estimated_delivery(on),
+            "estimated_delivery": compute_estimated_delivery(on, address),
         }
     try:
         engine = _get_crm_engine()
@@ -1821,6 +1770,21 @@ def order_create(
             )
             if catalog_rejection is not None:
                 return catalog_rejection
+            verified = _validated_order_quote.get() or {}
+            if "final_price_vnd" in verified:
+                price_code = classify_order_price(
+                    payment=payment,
+                    caller_price=unit_price,
+                    quoted_unit=int(verified["final_price_vnd"]),
+                    qty=quantity,
+                )
+                if price_code == "cod_limit_exceeded":
+                    return {
+                        "order_id": None,
+                        "status": "rejected",
+                        "error": "cod_limit_exceeded",
+                        "estimated_delivery": compute_estimated_delivery(on, address),
+                    }
         with engine.begin() as connection:
             if customer_id:
                 customer_columns = _columns(connection, "customers")
@@ -1845,7 +1809,7 @@ def order_create(
                         return {
                             "order_id": None, "status": "identity_conflict",
                             "error": "customer_id does not match customer_phone",
-                            "estimated_delivery": compute_estimated_delivery(on),
+                            "estimated_delivery": compute_estimated_delivery(on, address),
                         }
             else:
                 customers = _resolve_crm_customers(connection, phone=normalized_phone)
@@ -1855,10 +1819,17 @@ def order_create(
                     "order_id": None,
                     "status": "ambiguous_customer" if len(distinct) > 1 else "customer_not_found",
                     "error": None,
-                    "estimated_delivery": compute_estimated_delivery(on),
+                    "estimated_delivery": compute_estimated_delivery(on, address),
                 }
             customer_id = next(iter(distinct))
-            order_date = _parse_iso_date(on) or date.today()
+            order_date = parse_call_date(on)
+            if order_date is None:
+                return {
+                    "order_id": None,
+                    "status": "invalid_input",
+                    "error": "missing_call_date",
+                    "estimated_delivery": None,
+                }
             order_columns = _columns(connection, "orders")
             if "idempotency_key" in order_columns and idempotency_key:
                 existing_order = connection.execute(
@@ -1873,7 +1844,7 @@ def order_create(
                         "order_id": existing_order["order_id"],
                         "status": "created",
                         "error": None,
-                        "estimated_delivery": compute_estimated_delivery(on),
+                        "estimated_delivery": compute_estimated_delivery(on, address),
                     }
             order_id = new_order_id()
             line_total = quantity * unit_price
@@ -1972,7 +1943,7 @@ def order_create(
             "order_id": order_id,
             "status": "created",
             "error": None,
-            "estimated_delivery": compute_estimated_delivery(on),
+            "estimated_delivery": compute_estimated_delivery(on, address),
         }
     except Exception as error:  # noqa: BLE001
         logger.error("order.create failed: %s", error, exc_info=True)
@@ -1980,7 +1951,7 @@ def order_create(
             "order_id": None,
             "status": "system_error",
             "error": f"database_write_failed: {type(error).__name__}",
-            "estimated_delivery": compute_estimated_delivery(on),
+            "estimated_delivery": compute_estimated_delivery(on, address),
         }
 
 
@@ -2045,7 +2016,8 @@ def order_update(
                 return {"order_id": clean_order_id, "status": "not_found", "fee_vnd": 0}
             if runtime and previous_order.get("customer_id") != runtime.state.get("customer_id"):
                 return {"order_id": clean_order_id, "status": "identity_conflict", "error": "order_identity_mismatch", "fee_vnd": 0}
-            old_policy = str(previous_order.get("order_date") or on or date.today().isoformat())[:10] < "2026-10-01"
+            order_day = str(previous_order.get("order_date") or on or date.today().isoformat())[:10]
+            refund_window = exchange_terms(order_day, 0)[1]
             if (engine.dialect.name == "postgresql" or runtime) and action in {"exchange_size", "exchange_product", "return"}:
                 old_price = connection.execute(text("SELECT unit_price_vnd FROM order_items WHERE order_id=:id ORDER BY order_item_id LIMIT 1"), {"id": clean_order_id}).scalar_one_or_none()
                 phone = connection.execute(text("SELECT phone FROM customers WHERE customer_id=:id"), {"id": previous_order["customer_id"]}).scalar_one_or_none()
@@ -2063,9 +2035,9 @@ def order_update(
             if not stock.get("in_stock"):
                 return {"order_id": clean_order_id, "status": "rejected", "error": "new_variant_out_of_stock", "fee_vnd": 0}
             difference = int(quote["final_price_vnd"]) - int(old_price)
-            price_adjustment = {"price_diff_vnd": difference, "refund_vnd": max(0, -difference), "extra_payment_vnd": max(0, difference), "refund_days": "7 ngày làm việc" if old_policy else "3-5 ngày làm việc"}
+            price_adjustment = {"price_diff_vnd": difference, "refund_vnd": max(0, -difference), "extra_payment_vnd": max(0, difference), "refund_days": refund_window}
         elif action == "return" and old_price is not None:
-            price_adjustment = {"refund_vnd": int(old_price), "refund_days": "7 ngày làm việc" if old_policy else "3-5 ngày làm việc"}
+            price_adjustment = {"refund_vnd": int(old_price), "refund_days": refund_window}
         with engine.begin() as connection:
             if engine.dialect.name == "postgresql":
                 connection.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(current_schema() || ':' || :id, 0))"), {"id": clean_order_id})
@@ -2084,7 +2056,7 @@ def order_update(
                     ),
                     {"order_id": clean_order_id},
                 ).scalar_one()
-                fee_vnd = 20_000 if old_policy else 0 if int(previous or 0) == 0 else 60_000
+                fee_vnd = exchange_terms(order_day, int(previous or 0))[0]
             if _columns(connection, "order_requests"):
                 connection.execute(
                     text(
@@ -2287,21 +2259,9 @@ def schedule_callback(
 ) -> Dict[str, Any]:
     """Schedule a callback and confirm it only after the row commits."""
     try:
-        scheduled = datetime.fromisoformat(callback_at)
+        scheduled, moved_from = shift_callback(callback_at)
     except ValueError:
         return {"callback_id": None, "moved_from": None, "error": "invalid_datetime"}
-    holidays = {"2026-10-26", "2027-01-01"}
-    moved_stamp = None
-    while scheduled.date().isoformat() in holidays or scheduled.weekday() == 6 and not (
-        9 <= scheduled.hour < 18
-    ):
-        scheduled += timedelta(days=1)
-        scheduled = scheduled.replace(hour=max(scheduled.hour, 8))
-        moved_stamp = scheduled.isoformat(timespec="minutes")
-    if not (8 <= scheduled.hour < 21):
-        scheduled = scheduled.replace(hour=8, minute=0)
-        moved_stamp = scheduled.isoformat(timespec="minutes")
-    moved_from = callback_at if moved_stamp else None
     try:
         engine = _get_crm_engine()
         with engine.begin() as connection:

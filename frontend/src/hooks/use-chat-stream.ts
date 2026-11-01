@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { postSessionEnd } from "@/lib/api-data";
 import {
 	apiErrorMessage,
 	type CallBriefSummary,
@@ -122,7 +123,6 @@ const REVEAL_CHARS_PER_TICK = 3;
 const END_OK = new Set<EndSessionResult["status"]>([
 	"finalized",
 	"already_finalized",
-	"empty_session",
 ]);
 
 export function useChatStream(connection?: ChatConnection) {
@@ -539,22 +539,18 @@ export function useChatStream(connection?: ChatConnection) {
 		const controller = new AbortController();
 		const timeout = window.setTimeout(() => controller.abort(), 30000);
 		try {
-			const res = await fetch(
-				`/api/sessions/${encodeURIComponent(sessionId)}/end`,
+			const payload = await postSessionEnd(
+				sessionId,
 				{
-					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({
-						customer_id: customer?.customer_id ?? null,
-						metadata: connectionRef.current?.metadata ?? null,
-					}),
-					signal: controller.signal,
+					customerId: customer?.customer_id ?? null,
+					metadata: connectionRef.current?.metadata ?? null,
 				},
+				{ signal: controller.signal },
 			);
-			const payload = await readJson<EndSessionResult>(
-				res,
-				"Không thể kết thúc phiên",
-			);
+			if (payload.status === "empty_session") {
+				setSessionStatus("active");
+				return payload;
+			}
 			// Only report success after backend confirms persistence.
 			if (!END_OK.has(payload.status)) {
 				throw new Error(
