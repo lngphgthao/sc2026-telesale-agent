@@ -47,26 +47,34 @@ class GeminiDenseEmbedder:
         self.session = requests.Session()
 
     def _post(self, endpoint: str, payload: dict[str, Any]) -> dict[str, Any]:
-        max_attempts = 6
-        base_delay = 2.0  # Thời gian chờ cơ bản (giây)
+        from src.graph.runtime import current_turn
+        runtime = current_turn.get()
+        max_attempts = 2 if runtime else 6
+        base_delay = 2.0
+        started = time.perf_counter()
 
         for attempt in range(max_attempts):
+            timeout = self.timeout
+            if runtime:
+                timeout = min(timeout, float(os.getenv("GEMINI_EMBEDDING_INTERACTIVE_TIMEOUT", "8")), runtime.remaining())
+                if timeout <= 0:
+                    raise TimeoutError("Gemini embedding exceeds the remaining turn budget.")
             try:
                 response = self.session.post(
                     endpoint,
                     params={"key": self.api_key},
                     json=payload,
-                    timeout=self.timeout,
+                    timeout=timeout,
                 )
             except requests.Timeout:
-                if attempt == max_attempts - 1:
+                if attempt == max_attempts - 1 or runtime and runtime.remaining() <= base_delay:
                     raise TimeoutError(
-                        f"Gemini embedding request timed out after {self.timeout:g}s."
+                        f"Gemini embedding request timed out after {timeout:g}s."
                     ) from None
                 time.sleep(base_delay * (2 ** attempt))
                 continue
             except requests.RequestException as exc:
-                if attempt == max_attempts - 1:
+                if attempt == max_attempts - 1 or runtime and runtime.remaining() <= base_delay:
                     raise RuntimeError(
                         f"Gemini embedding request failed ({type(exc).__name__})."
                     ) from None
@@ -77,7 +85,17 @@ class GeminiDenseEmbedder:
             if response.status_code in [429, 500, 502, 503, 504]:
                 if attempt < max_attempts - 1:
                     sleep_time = base_delay * (2 ** attempt)
-                    print(f"[\u26A0\ufe0f] API Rate Limit/Error (HTTP {response.status_code}). Retrying in {sleep_time}s...")
+                    try:
+                        sleep_time = max(sleep_time, float(response.headers.get("retry-after", 0)))
+                    except (TypeError, ValueError):
+                        pass
+                    if runtime:
+                        runtime.provider_events.append({"provider": "gemini", "model": self.model_name, "stage": "embedding",
+                                                        "status": "failed", "http_status": response.status_code,
+                                                        "code": "rate_limit" if response.status_code == 429 else "provider_unavailable",
+                                                        "retry_after_seconds": sleep_time, "duration_ms": int((time.perf_counter() - started) * 1000)})
+                        if sleep_time >= runtime.remaining():
+                            raise RuntimeError(f"Gemini embedding HTTP {response.status_code}; retry-after exceeds the turn budget.")
                     time.sleep(sleep_time)
                     continue
 

@@ -18,11 +18,14 @@ langgraph>=1.0.0
 langgraph-checkpoint-postgres>=2.0.0
 psycopg[binary,pool]>=3.2.0
 langchain-google-genai>=2.0.0
-langchain-groq>=0.3.0
+langchain-groq==1.1.3
+langchain-openai==1.7.3
+openai==2.45.0
 SQLAlchemy>=2.0.0
 psycopg2-binary>=2.9.0
 supabase>=2.0.0
 python-multipart>=0.0.9
 faster-whisper>=1.0.0
+mcp>=1.13.0,<2
 # Local Zipformer RNNT ASR dependencies.
 -r src/asr/requirements.txt

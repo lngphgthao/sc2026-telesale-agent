@@ -30,6 +30,7 @@ import os
 import re
 import time
 from functools import wraps
+from contextvars import ContextVar
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
 logger = logging.getLogger("src.graph.tool_observer")
@@ -191,8 +192,8 @@ class _ToolContext:
         self.turn_id = turn_id
 
 
-# Module-level active context (set by graph runner before each invocation).
-_active_ctx: _ToolContext = _ToolContext()
+# Context follows graph executor threads without leaking between API requests.
+_active_ctx: ContextVar[_ToolContext] = ContextVar("tool_context", default=_ToolContext())
 
 
 def set_run_context(
@@ -205,8 +206,11 @@ def set_run_context(
     Call this before each graph invocation so tool logs carry the same
     run_id/session_id/turn_id as the node-level trace.
     """
-    global _active_ctx
-    _active_ctx = _ToolContext(run_id=run_id, session_id=session_id, turn_id=turn_id)
+    _active_ctx.set(_ToolContext(run_id=run_id, session_id=session_id, turn_id=turn_id))
+
+
+def current_session_id() -> Optional[str]:
+    return _active_ctx.get().session_id
 
 
 # ---------------------------------------------------------------------------
@@ -223,7 +227,7 @@ def _log_tool_start(
         return
     if _min_level() > logging.DEBUG:
         return
-    ctx = _active_ctx
+    ctx = _active_ctx.get()
     sanitized = _sanitize_args(args)
     logger.debug(
         "[TOOL][run=%s][tool=%s] START call_id=%s args=%s",
@@ -247,7 +251,7 @@ def _log_tool_end(
     if min_level >= 99:
         return
 
-    ctx = _active_ctx
+    ctx = _active_ctx.get()
     prefix = f"[TOOL][run={ctx.run_id}][tool={tool_name}]"
 
     if error is not None or status == _STATUS_ERROR:
@@ -283,6 +287,32 @@ def _log_tool_end(
 # Decorator / wrapper
 # ---------------------------------------------------------------------------
 
+def _persist_tool_call(
+    tool_name: str,
+    arguments: Dict[str, Any],
+    result: Any,
+    status: str,
+    duration_ms: int,
+) -> None:
+    turn_id = _active_ctx.get().turn_id or ""
+    if not re.fullmatch(r"S\d{6}-T\d{3}", turn_id):
+        return
+    try:
+        from src.memory.working.postgres_store import get_postgres_memory_store
+        from src.eval.trace_export import mask
+
+        get_postgres_memory_store().record_tool_call(
+            turn_id=turn_id,
+            tool_name=tool_name,
+            arguments=mask(arguments),
+            result=mask(result),
+            status=status,
+            duration_ms=duration_ms,
+        )
+    except Exception:
+        logger.debug("Tool call %s was not written to tool_calls.", tool_name, exc_info=True)
+
+
 def observe_tool(tool_fn: Any) -> Any:
     """Wrap a LangChain @tool so every invocation emits structured logs.
 
@@ -290,6 +320,9 @@ def observe_tool(tool_fn: Any) -> Any:
     plain function calls.  The wrapped function returns the original result
     unchanged so graph behavior is not affected.
     """
+    if getattr(tool_fn, "_sc2026_observed", False) is True:
+        return tool_fn
+    object.__setattr__(tool_fn, "_sc2026_observed", True)
     original_invoke = getattr(tool_fn, "invoke", None)
     tool_name: str = getattr(tool_fn, "name", None) or getattr(tool_fn, "__name__", "unknown")
 
@@ -297,10 +330,26 @@ def observe_tool(tool_fn: Any) -> Any:
         # LangChain StructuredTool: patch the invoke method.
         @wraps(original_invoke)
         def _patched_invoke(input_args: Any, *args_rest: Any, **kwargs: Any) -> Any:
+            from src.eval.context import scope
+            from src.graph.runtime import current_turn
+            evaluation = scope.get()
+            runtime = current_turn.get()
+            tool_envelope = isinstance(input_args, dict) and input_args.get("type") == "tool_call"
+            raw_args = dict(input_args.get("args") or {}) if tool_envelope else dict(input_args) if isinstance(input_args, dict) else {}
+            if evaluation or runtime:
+                fields = getattr(getattr(tool_fn, "args_schema", None), "model_fields", {})
+                if "on" in fields:
+                    raw_args["on"] = evaluation.call_date if evaluation else runtime.call_date
+                input_args = {**input_args, "args": raw_args} if tool_envelope else raw_args
+            captured = {"name": tool_name, "args": raw_args}
+            if evaluation:
+                evaluation.executed_tools.append(captured)
+            if runtime:
+                runtime.executed_tools.append(captured)
             call_id: Optional[str] = None
             if isinstance(input_args, dict):
                 call_id = input_args.get("tool_call_id")
-                log_args = _sanitize_args(input_args)
+                log_args = _sanitize_args(raw_args)
             else:
                 log_args = {"_input": _sanitize(str(input_args), _QUERY_MAX_CHARS)}
 
@@ -312,6 +361,9 @@ def observe_tool(tool_fn: Any) -> Any:
             exc: Optional[Exception] = None
             result: Any = None
             try:
+                if evaluation:
+                    from src.eval.tool_scope import validate_tool_scope
+                    validate_tool_scope(tool_name, raw_args, evaluation)
                 result = original_invoke(input_args, *args_rest, **kwargs)
                 return result
             except Exception as error:
@@ -319,11 +371,38 @@ def observe_tool(tool_fn: Any) -> Any:
                 raise
             finally:
                 duration_ms = int((time.perf_counter() - t0) * 1000)
+                captured_result = getattr(result, "content", result)
+                if isinstance(captured_result, str):
+                    try:
+                        captured_result = json.loads(captured_result)
+                    except json.JSONDecodeError:
+                        pass
+                if runtime:
+                    runtime.vault.learn(captured_result)
+                if evaluation or runtime:
+                    captured.update(result=captured_result, duration_ms=duration_ms,
+                                    status="error" if exc else _classify_result(tool_name, captured_result)[0])
+                    if exc:
+                        captured["error"] = type(exc).__name__
                 if exc is not None:
                     _log_tool_end(tool_name, call_id, _STATUS_ERROR, "", 0, duration_ms, exc)
+                    _persist_tool_call(
+                        tool_name,
+                        raw_args,
+                        None,
+                        _STATUS_ERROR,
+                        duration_ms,
+                    )
                 else:
                     status, summary, count = _classify_result(tool_name, result)
                     _log_tool_end(tool_name, call_id, status, summary, count, duration_ms)
+                    _persist_tool_call(
+                        tool_name,
+                        raw_args,
+                        captured_result,
+                        status,
+                        duration_ms,
+                    )
 
         try:
             tool_fn.invoke = _patched_invoke  # type: ignore[attr-defined]
@@ -371,7 +450,7 @@ def log_catalog_search_detail(
     """
     if _min_level() > logging.DEBUG:
         return
-    ctx = _active_ctx
+    ctx = _active_ctx.get()
     run = run_id or ctx.run_id
     top_skus: List[str] = []
     if top_results:

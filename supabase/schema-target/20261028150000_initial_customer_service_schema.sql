@@ -38,9 +38,11 @@ CREATE TABLE public.conversation_sessions (
 );
 
 CREATE TABLE public.turns (
-    turn_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    turn_id text PRIMARY KEY,
     session_id text NOT NULL REFERENCES public.conversation_sessions(session_id) ON DELETE CASCADE,
     turn_number integer NOT NULL CHECK (turn_number > 0),
+    customer_id text REFERENCES public.customers(customer_id) ON DELETE SET NULL,
+    client_retry_key text,
     input_masked text,
     normalized_input_masked text,
     assistant_output_masked text,
@@ -51,9 +53,13 @@ CREATE TABLE public.turns (
     CONSTRAINT turns_session_turn_number_unique UNIQUE (session_id, turn_number)
 );
 
+CREATE UNIQUE INDEX turns_client_retry_key_unique
+    ON public.turns(session_id, client_retry_key)
+    WHERE client_retry_key IS NOT NULL;
+
 CREATE TABLE public.tool_calls (
-    tool_call_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    turn_id uuid NOT NULL REFERENCES public.turns(turn_id) ON DELETE CASCADE,
+    tool_call_id text PRIMARY KEY,
+    turn_id text NOT NULL REFERENCES public.turns(turn_id) ON DELETE CASCADE,
     tool_name text NOT NULL,
     arguments_masked jsonb,
     result_masked jsonb,
@@ -67,7 +73,7 @@ CREATE TABLE public.tool_calls (
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE public.profile_facts (
-    fact_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    fact_id text PRIMARY KEY,
     customer_id text NOT NULL REFERENCES public.customers(customer_id) ON DELETE CASCADE,
     profile_key text NOT NULL,
     current_value jsonb,
@@ -79,9 +85,9 @@ CREATE TABLE public.profile_facts (
 );
 
 CREATE TABLE public.profile_fact_versions (
-    version_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    fact_id uuid NOT NULL REFERENCES public.profile_facts(fact_id) ON DELETE CASCADE,
-    source_turn_id uuid REFERENCES public.turns(turn_id) ON DELETE SET NULL,
+    version_id text PRIMARY KEY,
+    fact_id text NOT NULL REFERENCES public.profile_facts(fact_id) ON DELETE CASCADE,
+    source_turn_id text REFERENCES public.turns(turn_id) ON DELETE SET NULL,
     value jsonb,
     source_kind text,
     accepted boolean NOT NULL DEFAULT false,
@@ -89,7 +95,7 @@ CREATE TABLE public.profile_fact_versions (
 );
 
 CREATE TABLE public.episodes (
-    episode_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    episode_id text PRIMARY KEY,
     session_id text NOT NULL UNIQUE REFERENCES public.conversation_sessions(session_id) ON DELETE CASCADE,
     customer_id text REFERENCES public.customers(customer_id) ON DELETE SET NULL,
     summary_masked text,
@@ -98,9 +104,9 @@ CREATE TABLE public.episodes (
 );
 
 CREATE TABLE public.memory_outbox (
-    outbox_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    episode_id uuid REFERENCES public.episodes(episode_id) ON DELETE CASCADE,
-    fact_version_id uuid REFERENCES public.profile_fact_versions(version_id) ON DELETE CASCADE,
+    outbox_id text PRIMARY KEY,
+    episode_id text REFERENCES public.episodes(episode_id) ON DELETE CASCADE,
+    fact_version_id text REFERENCES public.profile_fact_versions(version_id) ON DELETE CASCADE,
     operation text NOT NULL,
     mem0_memory_id text,
     status text NOT NULL DEFAULT 'pending',
@@ -122,6 +128,9 @@ CREATE TABLE public.orders (
     customer_id text NOT NULL REFERENCES public.customers(customer_id) ON DELETE RESTRICT,
     source_session_id text REFERENCES public.conversation_sessions(session_id) ON DELETE SET NULL,
     status text,
+    payment text,
+    delivery_address text,
+    idempotency_key text,
     total_vnd bigint NOT NULL DEFAULT 0 CHECK (total_vnd >= 0),
     order_date date NOT NULL DEFAULT CURRENT_DATE,
     created_at timestamptz NOT NULL DEFAULT now()
@@ -131,8 +140,12 @@ CREATE UNIQUE INDEX orders_tracking_unique
     ON public.orders(tracking)
     WHERE tracking IS NOT NULL;
 
+CREATE UNIQUE INDEX orders_idempotency_key_unique
+    ON public.orders(idempotency_key)
+    WHERE idempotency_key IS NOT NULL;
+
 CREATE TABLE public.order_items (
-    order_item_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_item_id text PRIMARY KEY,
     order_id text NOT NULL REFERENCES public.orders(order_id) ON DELETE CASCADE,
     sku text NOT NULL,
     variant_sku text,
@@ -145,12 +158,34 @@ CREATE TABLE public.order_items (
 );
 
 CREATE TABLE public.callbacks (
-    callback_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    callback_id text PRIMARY KEY,
     customer_id text NOT NULL REFERENCES public.customers(customer_id) ON DELETE CASCADE,
     source_session_id text REFERENCES public.conversation_sessions(session_id) ON DELETE SET NULL,
     requested_at timestamptz NOT NULL DEFAULT now(),
     scheduled_at timestamptz,
-    status text
+    status text,
+    note text
+);
+
+CREATE TABLE public.handoff_requests (
+    ticket_id text PRIMARY KEY,
+    customer_id text REFERENCES public.customers(customer_id) ON DELETE SET NULL,
+    source_session_id text REFERENCES public.conversation_sessions(session_id) ON DELETE SET NULL,
+    brief jsonb NOT NULL,
+    status text NOT NULL DEFAULT 'queued',
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE public.order_requests (
+    request_id text PRIMARY KEY,
+    order_id text NOT NULL REFERENCES public.orders(order_id) ON DELETE CASCADE,
+    action text NOT NULL,
+    status text NOT NULL,
+    new_variant_sku text,
+    new_address text,
+    reason text,
+    fee_vnd bigint NOT NULL DEFAULT 0 CHECK (fee_vnd >= 0),
+    created_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE public.products (
@@ -176,7 +211,7 @@ CREATE TABLE public.product_variants (
 );
 
 CREATE TABLE public.inventory_snapshots (
-    snapshot_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    snapshot_id text PRIMARY KEY,
     sku text REFERENCES public.products(sku) ON DELETE CASCADE,
     variant_sku text REFERENCES public.product_variants(variant_sku) ON DELETE CASCADE,
     observed_on date NOT NULL DEFAULT CURRENT_DATE,
@@ -234,7 +269,7 @@ CREATE TABLE public.policies (
 );
 
 CREATE TABLE public.policy_versions (
-    policy_version_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    policy_version_id text PRIMARY KEY,
     policy_id text NOT NULL REFERENCES public.policies(policy_id) ON DELETE CASCADE,
     effective_from date NOT NULL,
     effective_to date,
@@ -319,6 +354,8 @@ ALTER TABLE public.memory_outbox ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.callbacks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.handoff_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.order_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.product_variants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.inventory_snapshots ENABLE ROW LEVEL SECURITY;

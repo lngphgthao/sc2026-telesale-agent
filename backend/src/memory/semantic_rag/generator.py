@@ -1,4 +1,4 @@
-"""Generate grounded answers with Gemini and Groq fallback."""
+"""Generate grounded answers with DeepSeek, Gemini and Groq fallback."""
 
 import logging
 import os
@@ -25,6 +25,8 @@ SUPPORT_MESSAGE = (
 class RAGGenerator:
     def __init__(self, llm_client=None, model_name: Optional[str] = None):
         self.llm_client = llm_client
+        from src.config import deepseek_llm
+        self.deepseek_client = deepseek_llm
         self.model_name = model_name or os.getenv(
             "GEMINI_MODEL", "gemini-3.6-flash"
         )
@@ -89,6 +91,24 @@ class RAGGenerator:
                 return
 
         failures: list[str] = []
+        if self.deepseek_client is not None:
+            emitted = False
+            try:
+                from langchain_core.messages import HumanMessage
+                for chunk in self.deepseek_client.bind(max_tokens=self.max_tokens).stream([HumanMessage(content=prompt)]):
+                    if (getattr(chunk, "response_metadata", {}) or {}).get("finish_reason") == "length":
+                        raise RuntimeError("DeepSeek output truncated (finish_reason=length)")
+                    content = getattr(chunk, "content", None)
+                    if isinstance(content, str) and content:
+                        emitted = True
+                        yield content
+                if emitted:
+                    return
+                failures.append("DeepSeek returned empty content")
+            except Exception as exc:
+                if emitted:
+                    raise
+                failures.append(f"DeepSeek: {type(exc).__name__}")
         if self.client:
             emitted = False
             try:

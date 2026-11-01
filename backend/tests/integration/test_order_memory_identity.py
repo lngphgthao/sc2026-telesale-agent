@@ -54,7 +54,7 @@ def test_order_delivery_never_in_past_and_skips_sunday_and_holiday(monkeypatch):
         connection.execute(text("INSERT INTO public.customers (customer_id, name, phone, status) VALUES ('C051', 'Lan', '0912345678', 'active')"))
         connection.execute(text("INSERT INTO public.products (sku, name, list_price_vnd) VALUES ('SKU-AP-Y', 'AirPure Y', 5200000)"))
     monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
-    monkeypatch.setattr(tool_repository, "next_order_id", lambda *_args: "OD301178")
+    monkeypatch.setattr(tool_repository, "new_order_id", lambda: "OD301178")
     result = order_create.invoke(
         {
             "customer_phone": "0912345678",

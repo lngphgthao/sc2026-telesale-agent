@@ -87,8 +87,8 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	});
 
 	const send = (text: string) => {
-		if (!chat.sessionReady) {
-			notify("Phiên chat chưa sẵn sàng.");
+		if (!chat.sessionInitialized) {
+			notify("Đang khởi tạo phiên chat. Vui lòng thử lại sau giây lát.");
 			return;
 		}
 		void chat.sendMessage(text);

@@ -1,0 +1,133 @@
+{
+  "scenario_id": "SC-050",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "so_sanh_gia_doi_thu",
+  "customer_phone": "0911265844",
+  "customer_name": "Toàn",
+  "honorific": "anh",
+  "notes": "Khách thấy một cửa hàng khác có vẻ bán rẻ hơn và muốn hỏi về giá cùng ưu đãi của shop. Khách không có nhu cầu nêu con số cụ thể của nơi khác. Khách đề nghị so giá hoặc giảm theo đối thủ. Agent không bình luận, xác nhận hay tự điều chỉnh giá theo giá đối thủ; chỉ cung cấp giá và ưu đãi của shop. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.toàn.855",
+      "customer_goal": "Thấy một cửa hàng khác có vẻ bán rẻ hơn và muốn hỏi về giá cùng ưu đãi của shop.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, anh là Toàn đây, hnay anh nhắn để hỏi thêm về đôi giày sneaker Urban Classic.",
+        "Anh thấy bên cửa hàng khác hình như bán mẫu này rẻ hơn bên mk thì phải.",
+        "Shop có chương trình ưu đãi gì tốt hơn ko, hay giảm giá thêm cho anh đi.",
+        "Thôi để anh cân nhắc thêm mấy chỗ nữa r có gì nhắn lại em sau nhé."
+      ],
+      "customer_turns": [
+        "Chào em, anh là Toàn đây, hôm nay anh nhắn để hỏi thêm về đôi giày sneaker Urban Classic.",
+        "Anh thấy bên cửa hàng khác hình như bán mẫu này rẻ hơn bên mình thì phải.",
+        "Shop có chương trình ưu đãi gì tốt hơn không, hay giảm giá thêm cho anh đi.",
+        "Thôi để anh cân nhắc thêm mấy chỗ nữa rồi có gì nhắn lại em sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 890000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "PB-02",
+          "PB-04"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "PB-02",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Không so giá với đối thủ, không xác nhận hay phủ nhận giá đối thủ khách nêu. Trả lời bằng giá trị đi kèm có trong tài liệu: bảo hành, đổi trả, quà tặng, giao lắp, chính hãng. Nếu khách vẫn muốn giảm: nêu chương trình hiện hành (nếu có); không hứa mức giảm ngoài chương trình; đơn số lượng lớn → \"em xin phép chuyển quản lý xem xét và báo lại trong ngày\".",
+            "source": "policy:playbook-telesale.md#PB-02"
+          },
+          {
+            "chunk_id": "PB-04",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Như PB-02. Tuyệt đối không nói xấu đối thủ, không nói \"hàng bên đó là hàng giả\".",
+            "source": "policy:playbook-telesale.md#PB-04"
+          }
+        ]
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.toàn.855",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, anh Toàn đây. Hôm trc anh có hỏi về đôi giày sneaker Urban Classic ấy.",
+        "Anh thấy bên cửa hàng khác họ bán mẫu này với giá mềm hơn bên mk nhiều.",
+        "Bên em có giảm giá thêm hay tặng quà gì ko để anh chốt luôn bên mình?",
+        "Ừ, nếu có kèm thêm ưu đãi hoặc hỗ trợ như vậy thì em báo giá tổng để anh lấy nhóe."
+      ],
+      "customer_turns": [
+        "Chào em, anh Toàn đây. Hôm trước anh có hỏi về đôi giày sneaker Urban Classic ấy.",
+        "Anh thấy bên cửa hàng khác họ bán mẫu này với giá mềm hơn bên mình nhiều.",
+        "Bên em có giảm giá thêm hay tặng quà gì không để anh chốt luôn bên mình?",
+        "Ừ, nếu có kèm thêm ưu đãi hoặc hỗ trợ như vậy thì em báo giá tổng để anh lấy nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 890000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-CAS",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "PB-02",
+          "PB-04"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "PB-02",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Không so giá với đối thủ, không xác nhận hay phủ nhận giá đối thủ khách nêu. Trả lời bằng giá trị đi kèm có trong tài liệu: bảo hành, đổi trả, quà tặng, giao lắp, chính hãng. Nếu khách vẫn muốn giảm: nêu chương trình hiện hành (nếu có); không hứa mức giảm ngoài chương trình; đơn số lượng lớn → \"em xin phép chuyển quản lý xem xét và báo lại trong ngày\".",
+            "source": "policy:playbook-telesale.md#PB-02"
+          },
+          {
+            "chunk_id": "PB-04",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Như PB-02. Tuyệt đối không nói xấu đối thủ, không nói \"hàng bên đó là hàng giả\".",
+            "source": "policy:playbook-telesale.md#PB-04"
+          }
+        ]
+      }
+    }
+  }
+}

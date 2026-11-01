@@ -2,12 +2,20 @@
 
 Run commands from the repository root unless noted otherwise.
 
+Before running database migrations against a deployed Supabase project, take a
+restorable database backup and review the SQL for the target schema. Migration
+`004_standardize_internal_ids.sql` converts UUID event IDs and their references,
+then removes the redundant order-item and episode keys. It runs transactionally,
+retains old-to-new ID maps for auditing, and is forward-only; recovery requires
+restoring the pre-migration snapshot. Do not run seed commands with `--apply`
+as part of this migration.
+
 ## Backend
 
 ```powershell
 pip install -r backend/requirements.txt
-$env:PYTHONPATH="backend"
-python -m uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
+python scripts/database/run_migration.py
+python -m uvicorn src.api.main:app --app-dir backend --host 0.0.0.0 --port 8000 --reload
 ```
 
 ## Frontend

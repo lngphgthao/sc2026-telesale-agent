@@ -58,6 +58,56 @@ class FakeSupabase:
         return FakeSupabaseQuery(self.tables, name)
 
 
+def test_catalog_search_keeps_qdrant_content_and_supabase_price(monkeypatch):
+    class FakeStore:
+        def payloads_by_field(self, collection_name, field, value, limit=6):
+            assert collection_name == "products" and field == "sku" and value == "SKU-1"
+            return [{"sku": "SKU-1", "embedding_text": "Chất liệu: vải lưới + đế EVA."}]
+
+    class FakeEngine:
+        vector_store = FakeStore()
+
+        def search_products(self, query, top_k, category):
+            return [{"sku": "SKU-1", "embedding_text": "Giày sneaker Urban Classic."}]
+
+    class FakeReranker:
+        def rerank(self, query, documents, top_n):
+            return documents
+
+    monkeypatch.setattr(tool_repository, "_get_catalog_components", lambda: (FakeEngine(), FakeReranker()))
+    monkeypatch.setattr(tool_repository, "_get_supabase", lambda: FakeSupabase({
+        "products": [{"sku": "SKU-1", "name": "Giày sneaker Urban Classic", "list_price_vnd": 890000, "stock": 3, "attributes": {}}],
+        "product_variants": [],
+    }))
+    result = tool_repository.catalog_search.invoke({"query": "giày đi lại hằng ngày"})
+    item = result["items"][0]
+    assert item["list_price_vnd"] == 890000
+    assert "vải lưới" in item["content"]
+    assert "Urban Classic" in item["content"]
+
+
+def test_catalog_search_loads_qdrant_content_for_exact_sku(monkeypatch):
+    class FakeStore:
+        def payloads_by_field(self, collection_name, field, value, limit=6):
+            return [{"sku": value, "embedding_text": "Chất liệu: vải lưới + đế EVA."}]
+
+    class FakeEngine:
+        vector_store = FakeStore()
+
+        def search_products(self, query, top_k, category):
+            raise AssertionError("exact sku lookup must not run a broad product search")
+
+    monkeypatch.setattr(tool_repository, "_get_catalog_components", lambda: (FakeEngine(), None))
+    monkeypatch.setattr(tool_repository, "_get_supabase", lambda: FakeSupabase({
+        "products": [{"sku": "SKU-SN-RUN1", "name": "RunLite", "list_price_vnd": 1161000, "stock": 4, "attributes": {}}],
+        "product_variants": [],
+    }))
+    result = tool_repository.catalog_search.invoke({"sku": "SKU-SN-RUN1"})
+    item = result["items"][0]
+    assert item["list_price_vnd"] == 1161000
+    assert item["content"] == "Chất liệu: vải lưới + đế EVA."
+
+
 def test_catalog_search_hydrates_semantic_candidates_and_hard_filters(monkeypatch):
     class FakeEngine:
         def search_products(self, query, top_k, category):
@@ -120,7 +170,11 @@ def test_catalog_search_hydrates_semantic_candidates_and_hard_filters(monkeypatc
             "price": 1000,
             "in_stock": True,
             "area_m2": 40,
+            "list_price_vnd": 1000,
+            "attributes": {"room_area_m2": 40},
+            "variants": [{"variant_sku": "SKU-1-BLACK", "size": None, "color": "đen", "stock": 2, "price_delta_vnd": 100}],
             "features": None,
+            "content": None,
         }
     ]
 
@@ -173,8 +227,9 @@ def test_inventory_check_reads_variant_stock(monkeypatch):
         lambda: FakeSupabase(
             {
                 "product_variants": [
-                    {"variant_sku": "SKU-1-42", "stock": 0, "size": 42}
-                ]
+                    {"variant_sku": "SKU-1-42", "product_sku": "SKU-1", "stock": 0, "size": 42}
+                ],
+                "products": [{"sku": "SKU-1", "stock": 10, "attributes": {}}],
             }
         ),
     )
@@ -241,13 +296,13 @@ def test_pricing_quote_classifies_expired_and_applied_promotions(monkeypatch):
     assert result["sku"] == "SKU-AP-PRO"
     assert result["list_price_vnd"] == 7_990_000
     assert result["final_price_vnd"] == 7_690_000
-    assert result["applied_promos"] == ["AIR-OCT"]
+    assert result["applied_promos"] == [{"promo_code": "AIR-OCT", "type": "fixed", "discount_vnd": 300000}]
     assert result["expired_promos"] == ["AP-SEP"]
     assert result["ineligible_promos"] == [
         {"promo_code": "MIN-ORDER", "reason": "minimum_order_vnd:10000000"}
     ]
     assert result["gifts"] == []
-    assert result["freeship"] is False
+    assert result["freeship"] is True
 
 
 def test_graph_runner_restores_session_messages_and_passes_context(monkeypatch):
@@ -284,7 +339,7 @@ def test_graph_runner_restores_session_messages_and_passes_context(monkeypatch):
     state = graph_runner.invoke_customer_turn(
         customer_id="customer-1",
         session_id="session-1",
-        turn_id="turn-2",
+        turn_id="T6666666666666666666666",
         message="Current question",
         channel="chat",
         customer_info={"phone": "0901234567"},
@@ -333,7 +388,7 @@ def test_supabase_query_retries_transient_transport_errors(monkeypatch):
 
         def execute(self):
             self.attempts += 1
-            if self.attempts < 3:
+            if self.attempts < 2:
                 raise httpx.RemoteProtocolError("Server disconnected")
             return "response"
 
@@ -342,8 +397,8 @@ def test_supabase_query_retries_transient_transport_errors(monkeypatch):
     query = UnstableQuery()
 
     assert tool_repository._execute_supabase_query(query) == "response"
-    assert query.attempts == 3
-    assert delays == [0.25, 0.5]
+    assert query.attempts == 2
+    assert delays == [0.25]
 
 
 def test_supabase_query_does_not_retry_api_or_application_errors(monkeypatch):
@@ -391,7 +446,7 @@ def test_supabase_retry_exhaustion_resets_client_and_reports_clearly(monkeypatch
         pass
     else:
         raise AssertionError("Expected RemoteProtocolError after retries.")
-    assert query.attempts == 3
+    assert query.attempts == 2
     assert len(resets) == 1
 
 
@@ -432,9 +487,9 @@ def test_promotions_batch_cache_avoids_rescan_per_sku(monkeypatch):
         "promo_code": "P1",
         "starts_on": "2026-10-01",
         "ends_on": "2026-10-30",
+        "start": "2026-10-01",
+        "end": "2026-10-30",
         "applies_to": ["category:gia-dung", "SKU-1"],
-        "start_date": "2026-10-01",
-        "end_date": "2026-10-30",
     }]
     try:
         first = tool_repository._get_all_promotions(FakeClient())

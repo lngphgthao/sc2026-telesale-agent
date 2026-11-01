@@ -333,15 +333,18 @@ def test_session_events_are_bounded_and_customer_scoped(tmp_path):
                     text(
                         """
                         INSERT INTO turns
-                            (turn_id, session_id, turn_number, created_at, trace_json)
+                            (turn_id, session_id, turn_number, customer_id,
+                             created_at, trace_json)
                         VALUES
-                            (:turn_id, :session_id, :turn_number, :created_at, :trace)
+                            (:turn_id, :session_id, :turn_number, :customer_id,
+                             :created_at, :trace)
                         """
                     ),
                     {
                         "turn_id": f"EV-{number}",
                         "session_id": session_id,
                         "turn_number": number,
+                        "customer_id": customer_id,
                         "created_at": "2026-10-18T00:00:00",
                         "trace": json.dumps({"number": number, "customer_id": customer_id}),
                     },

@@ -1,4 +1,5 @@
 import json
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -34,9 +35,8 @@ def test_new_session_exists_before_working_event_insert(tmp_path):
     store = _create_store(tmp_path)
     try:
         turn_number = store.append_turn(
-            event_id="EVENT-1",
             session_id="SESSION-NEW",
-            turn_id="TURN-1",
+            turn_id="T0123456789abcdefghijkl",
             customer_id=None,
             created_at="2026-10-18T00:00:00+00:00",
             payload={"identity": {}},
@@ -44,7 +44,7 @@ def test_new_session_exists_before_working_event_insert(tmp_path):
 
         assert turn_number == 1
         assert _session_row(store, "SESSION-NEW")["customer_id"] is None
-        assert store.get_session_events("SESSION-NEW")[0]["turn_id"] == "TURN-1"
+        assert store.get_session_events("SESSION-NEW")[0]["turn_id"] == "T0123456789abcdefghijkl"
     finally:
         store.close()
 
@@ -95,9 +95,8 @@ def test_unknown_customer_session_still_persists_null_customer_event(tmp_path):
             channel="web_chat",
         )
         turn_number = store.append_turn(
-            event_id="EVENT-GUEST",
             session_id="SESSION-GUEST",
-            turn_id="TURN-GUEST",
+            turn_id="T1111111111111111111111",
             customer_id=None,
             created_at="2026-10-18T00:00:00+00:00",
             payload={"identity": {}, "status": {"needs_identity": True}},
@@ -159,7 +158,7 @@ def test_api_creates_new_session_before_graph_starts(tmp_path, monkeypatch):
         result = graph_runner.invoke_customer_turn(
             customer_id=None,
             session_id="SESSION-API-NEW",
-            turn_id="TURN-API-NEW",
+            turn_id="T2222222222222222222222",
             message="Hello",
             channel="chat",
         )
@@ -181,9 +180,8 @@ def test_continue_session_preserves_session_id_and_customer_id(tmp_path, monkeyp
         channel="hotline",
     )
     store.append_turn(
-        event_id="EVENT-OLD",
         session_id="SESSION-CONTINUE",
-        turn_id="TURN-OLD",
+        turn_id="T3333333333333333333333",
         customer_id="CUST-1",
         created_at="2026-10-17T00:00:00+00:00",
         payload={"messages": []},
@@ -211,7 +209,7 @@ def test_continue_session_preserves_session_id_and_customer_id(tmp_path, monkeyp
         result = graph_runner.invoke_customer_turn(
             customer_id=None,
             session_id="SESSION-CONTINUE",
-            turn_id="TURN-NEW",
+            turn_id="T4444444444444444444444",
             message="Continue",
             channel="chat",
         )
@@ -253,7 +251,7 @@ def test_session_creation_failure_stops_before_events_or_graph(monkeypatch):
         graph_runner.invoke_customer_turn(
             customer_id=None,
             session_id="SESSION-FAIL",
-            turn_id="TURN-FAIL",
+            turn_id="T5555555555555555555555",
             message="Hello",
             channel="chat",
         )
@@ -271,7 +269,7 @@ def test_identity_then_request_then_persist_creates_unknown_session(tmp_path, mo
             {
                 "messages": [HumanMessage(content="I need help with a product")],
                 "session_id": "SESSION-IDENTITY",
-                "turn_id": "TURN-IDENTITY",
+                "turn_id": "T7777777777777777777777",
             }
         )
 
@@ -281,7 +279,7 @@ def test_identity_then_request_then_persist_creates_unknown_session(tmp_path, mo
         assert session["session_id"] == result["session_id"] == "SESSION-IDENTITY"
         assert session["customer_id"] is None
         assert len(events) == 1
-        assert events[0]["turn_id"] == "TURN-IDENTITY"
+        assert events[0]["turn_id"] == "T7777777777777777777777"
         assert events[0]["customer_id"] is None
         assert json.loads(json.dumps(events[0]["payload"]))["identity"][
             "needs_identity"

@@ -7,6 +7,7 @@ Hybrid search logic for the semantic RAG layer:
 
 import os
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from typing import List, Dict, Any, Optional
 
 from src.config import get_shared_connections
@@ -54,8 +55,8 @@ class HybridSearchEngine:
     ) -> tuple[List[float], Dict[str, Any]]:
         """Encode the query concurrently into dense and sparse vectors."""
         with ThreadPoolExecutor(max_workers=2) as executor:
-            future_dense = executor.submit(self.dense_embedder.embed_text, query)
-            future_sparse = executor.submit(sparse_embedder.encode_query, query)
+            future_dense = executor.submit(copy_context().run, self.dense_embedder.embed_text, query)
+            future_sparse = executor.submit(copy_context().run, sparse_embedder.encode_query, query)
 
             query_dense = future_dense.result()
             query_sparse = future_sparse.result()

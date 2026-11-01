@@ -1,0 +1,89 @@
+"""Request-local execution state; never serialized into model prompts/checkpoints."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import time
+from contextvars import ContextVar
+from dataclasses import dataclass, field
+from threading import Lock
+from typing import Any, Callable
+
+
+@dataclass
+class TurnRuntime:
+    session_id: str
+    turn_id: str
+    call_date: str
+    customer_text: str
+    started_ns: int
+    identity: dict = field(default_factory=dict)
+    read_results: dict = field(default_factory=dict)
+    write_results: dict = field(default_factory=dict)
+    executed_tools: list = field(default_factory=list)
+    planner_steps: int = 0
+    planning_started_ns: int | None = None
+    cache_hits: int = 0
+    on_segment: Callable[[str], None] | None = None
+    emitted_segments: list[str] = field(default_factory=list)
+    first_answer_ns: int | None = None
+    last_answer_ns: int | None = None
+    lock: Any = field(default_factory=Lock)
+    vault: Any = None
+    state: dict = field(default_factory=dict)
+    phases: dict = field(default_factory=dict)
+    _key_locks: dict = field(default_factory=dict)
+    request_fingerprint: str = ""
+    execution_claimed: bool = False
+    infrastructure_errors: list[str] = field(default_factory=list)
+    node_started: dict = field(default_factory=dict)
+    fallback_provider: str | None = None
+    provider_events: list = field(default_factory=list)
+    database_metrics: dict = field(default_factory=dict)
+    session_events: list | None = None
+    incomplete_reason: str | None = None
+    eval_metadata: dict = field(default_factory=dict)
+
+    def __post_init__(self):
+        from src.graph.privacy import PrivacyVault
+        self.vault = PrivacyVault()
+        self.vault.learn(self.identity)
+
+    def remaining(self) -> float:
+        budget = float(os.getenv("GRAPH_TURN_TIMEOUT_SECONDS", "60"))
+        if self.planning_started_ns is None:
+            return budget
+        return max(0., budget - (time.perf_counter_ns() - self.planning_started_ns) / 1e9)
+
+    def key_lock(self, key: str):
+        with self.lock:
+            return self._key_locks.setdefault(key, Lock())
+
+    def emit(self, text: str):
+        if not text:
+            return
+        now = time.perf_counter_ns()
+        with self.lock:
+            self.first_answer_ns = self.first_answer_ns or now
+            self.last_answer_ns = now
+            self.emitted_segments.append(text)
+        if self.on_segment:
+            self.on_segment(text)
+
+
+current_turn: ContextVar[TurnRuntime | None] = ContextVar("graph_turn", default=None)
+
+
+def invocation_key(name: str, args: dict) -> str:
+    return hashlib.sha256(json.dumps([name, args], sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
+
+
+def json_result(value):
+    value = getattr(value, "content", value)
+    if isinstance(value, str):
+        try:
+            return json.loads(value)
+        except ValueError:
+            pass
+    return value

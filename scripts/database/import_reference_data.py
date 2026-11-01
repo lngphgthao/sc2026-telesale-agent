@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -153,6 +154,19 @@ def describe_target(database_url: str) -> str:
     return f"{url.host}:{url.port}/{url.database}"
 
 
+def episode_id_for_session(session_id: str) -> str:
+    """`S000001` becomes `EP000001`. One episode per session, stable across regenerations."""
+    match = re.fullmatch(r"S(\d{6})", session_id)
+    if not match:
+        raise ValueError(f"session_id {session_id!r} is not S######")
+    return f"EP{match.group(1)}"
+
+
+def policy_version_id_for(policy_id: str, effective_from: str) -> str:
+    """One version id per policy and effective date, for example `return-policy@2026-10-01`."""
+    return f"{policy_id}@{effective_from}"
+
+
 def _blank_to_none(value: object) -> str | None:
     if value is None:
         return None
@@ -248,10 +262,12 @@ def build_plan(data_dir: Path) -> ImportPlan:
         else:
             plan.skipped_inventory.append(raw_sku)
             continue
+        row["snapshot_id"] = f"SNAP{len(plan.inventory) + 1:08d}"
         plan.inventory.append(row)
 
     seen_zalo: dict[str, str] = {}
     seen_fb: dict[str, str] = {}
+    item_position: dict[str, int] = {}
     for customer in crm_doc["customers"]:
         customer_id = customer["customer_id"]
         zalo_id = _blank_to_none(customer.get("zalo_id"))
@@ -300,6 +316,7 @@ def build_plan(data_dir: Path) -> ImportPlan:
             )
             plan.episodes.append(
                 {
+                    "episode_id": episode_id_for_session(session_id),
                     "session_id": session_id,
                     "customer_id": customer_id,
                     "summary_masked": session.get("summary"),
@@ -325,8 +342,10 @@ def build_plan(data_dir: Path) -> ImportPlan:
                     "order_date": order["date"],
                 }
             )
+            item_position[order_id] = item_position.get(order_id, 0) + 1
             plan.order_items.append(
                 {
+                    "order_item_id": f"{order_id}-I{item_position[order_id]:02d}",
                     "order_id": order_id,
                     "sku": order["sku"],
                     "quantity": 1,
@@ -356,6 +375,9 @@ def build_plan(data_dir: Path) -> ImportPlan:
         )
         plan.policy_versions.append(
             {
+                "policy_version_id": policy_version_id_for(
+                    policy_id, str(meta["effective_from"])
+                ),
                 "policy_id": policy_id,
                 "effective_from": meta["effective_from"],
                 "effective_to": meta["effective_to"],
@@ -402,8 +424,19 @@ def _engine_url(database_url: str):
     return url
 
 
-def apply_plan(connection: Connection, plan: ImportPlan) -> None:
+def apply_plan(connection: Connection, plan: ImportPlan, *, schema: str = "public") -> None:
     """Ghi plan trong transaction của caller."""
+    if schema != "public":
+        if not re.fullmatch(r"sc2026_eval_[a-z0-9_]+", schema):
+            raise ValueError("Reference import target must be a private evaluation schema")
+        original_connection = connection
+
+        class ScopedConnection:
+            def execute(self, statement, *args, **kwargs):
+                statement = text(str(statement).replace("public.", f"{schema}."))
+                return original_connection.execute(statement, *args, **kwargs)
+
+        connection = ScopedConnection()
     connection.execute(
         text(
             """
@@ -513,8 +546,12 @@ def apply_plan(connection: Connection, plan: ImportPlan) -> None:
         connection.execute(
             text(
                 """
-                INSERT INTO public.inventory_snapshots (sku, variant_sku, observed_on, quantity)
-                VALUES (:sku, :variant_sku, :observed_on, :quantity)
+                INSERT INTO public.inventory_snapshots (
+                    snapshot_id, sku, variant_sku, observed_on, quantity
+                )
+                VALUES (
+                    :snapshot_id, :sku, :variant_sku, :observed_on, :quantity
+                )
                 """
             ),
             plan.inventory,
@@ -570,12 +607,13 @@ def apply_plan(connection: Connection, plan: ImportPlan) -> None:
             text(
                 """
                 INSERT INTO public.episodes (
-                    session_id, customer_id, summary_masked, generated_at
+                    episode_id, session_id, customer_id, summary_masked, generated_at
                 )
                 VALUES (
-                    :session_id, :customer_id, :summary_masked, :generated_at
+                    :episode_id, :session_id, :customer_id, :summary_masked, :generated_at
                 )
                 ON CONFLICT (session_id) DO UPDATE SET
+                    episode_id = EXCLUDED.episode_id,
                     customer_id = EXCLUDED.customer_id,
                     summary_masked = EXCLUDED.summary_masked,
                     generated_at = EXCLUDED.generated_at
@@ -615,11 +653,12 @@ def apply_plan(connection: Connection, plan: ImportPlan) -> None:
             text(
                 """
                 INSERT INTO public.order_items (
-                    order_id, sku, quantity, unit_price_vnd, line_total_vnd, product_snapshot
+                    order_item_id, order_id, sku, quantity, unit_price_vnd,
+                    line_total_vnd, product_snapshot
                 )
                 VALUES (
-                    :order_id, :sku, :quantity, :unit_price_vnd, :line_total_vnd,
-                    CAST(:product_snapshot AS jsonb)
+                    :order_item_id, :order_id, :sku, :quantity, :unit_price_vnd,
+                    :line_total_vnd, CAST(:product_snapshot AS jsonb)
                 )
                 """
             ),
@@ -640,9 +679,14 @@ def apply_plan(connection: Connection, plan: ImportPlan) -> None:
     connection.execute(
         text(
             """
-            INSERT INTO public.policy_versions (policy_id, effective_from, effective_to)
-            VALUES (:policy_id, :effective_from, :effective_to)
+            INSERT INTO public.policy_versions (
+                policy_version_id, policy_id, effective_from, effective_to
+            )
+            VALUES (
+                :policy_version_id, :policy_id, :effective_from, :effective_to
+            )
             ON CONFLICT (policy_id, effective_from) DO UPDATE SET
+                policy_version_id = EXCLUDED.policy_version_id,
                 effective_to = EXCLUDED.effective_to
             """
         ),
@@ -725,7 +769,7 @@ def render_seed_sql(plan: ImportPlan) -> str:
         ),
         insert_sql(
             "inventory_snapshots",
-            ["sku", "variant_sku", "observed_on", "quantity"],
+            ["snapshot_id", "sku", "variant_sku", "observed_on", "quantity"],
             plan.inventory,
         ),
         insert_sql(
@@ -738,7 +782,7 @@ def render_seed_sql(plan: ImportPlan) -> str:
         ),
         insert_sql(
             "episodes",
-            ["session_id", "customer_id", "summary_masked", "generated_at"],
+            ["episode_id", "session_id", "customer_id", "summary_masked", "generated_at"],
             plan.episodes,
         ),
         insert_sql(
@@ -752,8 +796,8 @@ def render_seed_sql(plan: ImportPlan) -> str:
         insert_sql(
             "order_items",
             [
-                "order_id", "sku", "quantity", "unit_price_vnd",
-                "line_total_vnd", "product_snapshot",
+                "order_item_id", "order_id", "sku", "quantity",
+                "unit_price_vnd", "line_total_vnd", "product_snapshot",
             ],
             plan.order_items,
             {"product_snapshot": "jsonb"},
@@ -765,7 +809,7 @@ def render_seed_sql(plan: ImportPlan) -> str:
         ),
         insert_sql(
             "policy_versions",
-            ["policy_id", "effective_from", "effective_to"],
+            ["policy_version_id", "policy_id", "effective_from", "effective_to"],
             plan.policy_versions,
         ),
     ]

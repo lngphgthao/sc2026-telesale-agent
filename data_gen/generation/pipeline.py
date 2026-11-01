@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from ..config import BRIEFS_DIR, BTC_DIR, COVERAGE_MATRIX_PATH, DATASET_CONFIG, FACT_PACKS_DIR, RAW_DIR, REPORTS_DIR, SCENARIOS_DIR
+from ..config import BRIEFS_DIR, BTC_DIR, COVERAGE_MATRIX_PATH, DATASET_CONFIG, EVAL_DIR, FACT_PACKS_DIR, RAW_DIR, REPORTS_DIR, SCENARIOS_DIR
 from ..validation.lint_briefs import btc_data, lint_one
 from .scenario_metadata import hard_case_label
 
@@ -76,7 +76,7 @@ def validate_scenario_contract(directory: Path, briefs_dir: Path) -> None:
 
 def validate_btc_contracts() -> None:
     """Fail early when the reference evaluator/simulator/public samples are unavailable."""
-    evaluator = BTC_DIR / "eval" / "reference_eval.py"
+    evaluator = EVAL_DIR / "reference_eval.py"
     simulator_spec = BTC_DIR / "simulator" / "customer_simulator_spec.md"
     personas_path = BTC_DIR / "simulator" / "personas.json"
     public_dir = BTC_DIR / "test_set" / "public_sample"

@@ -108,7 +108,6 @@ Seed hiện có một SKU mỗi đơn và không cung cấp số lượng; impor
 
 ```json
 {
-	"order_item_id": "b7e17c5c-5ad2-41c5-8a40-e37a6e0c5b21",
 	"order_id": "OD188213",
 	"line_number": 1,
 	"sku": "SKU-AP-X-2024",
@@ -122,7 +121,6 @@ Seed hiện có một SKU mỗi đơn và không cung cấp số lượng; impor
 
 | Trường                  | Ví dụ                                  | Ghi chú                                                                                 |
 | ----------------------- | -------------------------------------- | --------------------------------------------------------------------------------------- |
-| `order_item_id`         | `b7e17c5c-5ad2-41c5-8a40-e37a6e0c5b21` | UUID minh họa; nên để DB tự sinh `gen_random_uuid()`.                                   |
 | `order_id`              | `OD188213`                             | FK đến `orders.order_id`.                                                               |
 | `line_number`           | `1`                                    | Dòng đầu trong đơn; kết hợp với `order_id` phải unique.                                 |
 | `sku`                   | `SKU-AP-X-2024`                        | SKU tại thời điểm mua; giữ snapshot lịch sử ngay cả khi SKU không còn trong catalog.    |
@@ -222,9 +220,9 @@ Dòng minh họa dùng session mới `S000004` của khách `C031`. `S000001` tr
 
 ```json
 {
-	"event_id": "b2d5d3ef-0c3d-4c29-8f0e-68fb2c630b2d",
+	"event_id": "EVT000001",
 	"session_id": "S000004",
-	"turn_id": "9fa19642-35c8-4cd3-9b6b-3c2906e0c12b",
+	"turn_id": "T0123456789abcdefghijkl",
 	"turn_number": 1,
 	"customer_id": "C031",
 	"event_type": "turn_saved",
@@ -263,9 +261,9 @@ Dòng minh họa dùng session mới `S000004` của khách `C031`. `S000001` tr
 
 | Trường         | Ví dụ                                  | Ghi chú                                                                          |
 | -------------- | -------------------------------------- | -------------------------------------------------------------------------------- |
-| `event_id`     | `b2d5d3ef-0c3d-4c29-8f0e-68fb2c630b2d` | UUID; có thể để DB tự sinh nếu cơ chế insert hỗ trợ.                             |
+| `event_id`     | `EVT000001`                            | TEXT; cấp phát atomic từ PostgreSQL sequence.                                    |
 | `session_id`   | `S000004`                              | FK đến session chứa turn.                                                        |
-| `turn_id`      | `9fa19642-35c8-4cd3-9b6b-3c2906e0c12b` | TEXT dùng định danh/idempotency cho turn; không nhất thiết cùng format session.  |
+| `turn_id`      | `T0123456789abcdefghijkl`              | `T` + 22 ký tự Base64URL; giữ nguyên giá trị khi retry.                          |
 | `turn_number`  | `1`                                    | Số thứ tự turn trong session, bắt đầu từ 1.                                      |
 | `customer_id`  | `C031`                                 | Có thể `null` trước khi nhận diện.                                               |
 | `event_type`   | `turn_saved`                           | Giá trị mặc định theo schema mục tiêu.                                           |
@@ -283,7 +281,7 @@ Mỗi cặp `(customer_id, profile_key)` chỉ giữ một giá trị hiện hà
 	"profile_key": "room_area_m2",
 	"profile_value": 20,
 	"source_session_id": "S000004",
-	"source_event_id": "b2d5d3ef-0c3d-4c29-8f0e-68fb2c630b2d",
+	"source_event_id": "EVT000001",
 	"source_kind": "customer_stated",
 	"confidence": 0.99,
 	"updated_at": "2026-10-26T08:05:00+07:00"
@@ -296,7 +294,7 @@ Mỗi cặp `(customer_id, profile_key)` chỉ giữ một giá trị hiện hà
 | `profile_key`       | `room_area_m2`                         | Tên slot ổn định; ví dụ khác `budget_vnd`, `has_young_children`, `preferred_size`. |
 | `profile_value`     | `20`                                   | JSONB; có thể là number, string, boolean, array hoặc object tùy loại fact.         |
 | `source_session_id` | `S000004`                              | Session nguồn gần nhất.                                                            |
-| `source_event_id`   | `b2d5d3ef-0c3d-4c29-8f0e-68fb2c630b2d` | UUID event nguồn; có thể null nếu chưa có event phù hợp.                           |
+| `source_event_id`   | `EVT000001`                            | Event nguồn dạng `EVT...`; có thể null nếu chưa có event phù hợp.                  |
 | `source_kind`       | `customer_stated`                      | Loại nguồn; ví dụ giá trị này minh họa fact do khách trực tiếp nói.                |
 | `confidence`        | `0.99`                                 | NUMERIC từ 0 đến 1; chỉ đặt khi hệ thống có căn cứ đánh giá độ tin cậy.            |
 | `updated_at`        | `2026-10-26T08:05:00+07:00`            | Lần cập nhật gần nhất.                                                             |
@@ -307,7 +305,6 @@ Ví dụ dùng session lịch sử `S000001`, đại diện cho seed ID `S-OLD-1
 
 ```json
 {
-	"episode_id": "76db6358-b8d6-4f8c-9911-a7ae5aafe0c0",
 	"session_id": "S000001",
 	"customer_id": "C031",
 	"summary": "Mua AirPure X bản 2024 giá 4.290.000đ, phòng 20m², địa chỉ giao: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
@@ -340,8 +337,7 @@ Ví dụ dùng session lịch sử `S000001`, đại diện cho seed ID `S-OLD-1
 
 | Trường             | Ví dụ                                                  | Ghi chú                                                                                                        |
 | ------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `episode_id`       | `76db6358-b8d6-4f8c-9911-a7ae5aafe0c0`                 | UUID minh họa; DB tự sinh.                                                                                     |
-| `session_id`       | `S000001`                                              | Một episode cho một session.                                                                                   |
+| `session_id`       | `S000001`                                              | PK và FK; một session xác định tối đa một episode.                                                             |
 | `customer_id`      | `C031`                                                 | Nullable với session guest chưa được nhận diện.                                                                |
 | `summary`          | `Mua AirPure X bản 2024 giá 4.290.000đ, phòng 20m²...` | Tóm tắt nguồn seed; tránh coi summary là nguồn dữ liệu order chính thức.                                       |
 | `current_need`     | `Mua máy lọc không khí cho phòng 20m²`                 | Tóm tắt nhu cầu chính; ví dụ diễn giải từ summary.                                                             |
@@ -352,7 +348,7 @@ Ví dụ dùng session lịch sử `S000001`, đại diện cho seed ID `S-OLD-1
 | `open_questions`   | `[]`                                                   | Câu hỏi chưa xử lý khi session kết thúc.                                                                       |
 | `open_blockers`    | `[]`                                                   | Trở ngại còn tồn đọng.                                                                                         |
 | `next_actions`     | `["Xác minh nhu cầu..."]`                              | Hành động dự kiến sau phiên.                                                                                   |
-| `source_event_ids` | `[]`                                                   | Mảng UUID; seed lịch sử không cung cấp working event IDs.                                                      |
+| `source_event_ids` | `[]`                                                   | Mảng TEXT chứa ID `EVT...`; seed lịch sử không cung cấp working event IDs.                                     |
 | `turn_count`       | `4`                                                    | Số lượt minh họa, không phải con số có sẵn trong seed.                                                         |
 | `started_at`       | `2026-02-17T09:00:00+07:00`                            | Timestamp minh họa vì seed chỉ lưu ngày.                                                                       |
 | `ended_at`         | `2026-02-17T09:10:00+07:00`                            | Timestamp minh họa; bắt buộc theo schema mục tiêu.                                                             |

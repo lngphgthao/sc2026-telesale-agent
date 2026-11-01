@@ -294,7 +294,8 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
     turn_id = request.turn_id
 
     stored = store.get_turn(session_id, turn_id)
-    if stored is not None:
+    # Lượt được giữ chỗ trước khi chạy graph: chưa có message nghĩa là chưa hoàn tất.
+    if stored is not None and stored_human_text(stored) is not None:
         if (stored_human_text(stored) or "").strip() != request.message.strip():
             raise ApiError(
                 422,
@@ -322,6 +323,7 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
             customer_id=request.customer_id or session.get("customer_id"),
             session_id=session_id,
             turn_id=turn_id,
+            retry_key=turn_id,
             message=request.message,
             channel=session.get("channel") or "web_chat",
             customer_info=request.metadata,
@@ -336,10 +338,9 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
         response["latency"] = {"ttft_ms": min(ttft_ms, total_ms), "total_ms": total_ms}
         try:
             store.update_turn_latency(
-                session_id,
-                turn_id,
+                str(response.get("turn_id") or turn_id),
                 ttft_ms=response["latency"]["ttft_ms"],
-                total_ms=total_ms,
+                total_latency_ms=total_ms,
                 input_mode=request.input_mode,
             )
         except Exception:  # noqa: BLE001 - latency is best-effort, reply already produced

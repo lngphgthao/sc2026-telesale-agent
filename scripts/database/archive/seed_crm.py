@@ -662,7 +662,7 @@ def _write_seed(conn, customers, orders, sessions):
                     CAST(:ts AS TIMESTAMPTZ), CAST(:ts AS TIMESTAMPTZ), NULL,
                     '[]'::jsonb, CAST(:orders_summary AS JSONB),
                     '[]'::jsonb, '[]'::jsonb,
-                    '[]'::jsonb, '{}'::uuid[], 0,
+                    '[]'::jsonb, '{}'::text[], 0,
                     jsonb_build_object('source', 'crm_seed', 'time_precision', 'day'),
                     CAST(:ts AS TIMESTAMPTZ)
                 )

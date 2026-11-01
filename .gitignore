@@ -3,6 +3,7 @@
 .env.*
 .env*.local
 !.env.example
+!.env.eval.example
 
 # Python environments, bytecode, test caches, and coverage output.
 .venv/

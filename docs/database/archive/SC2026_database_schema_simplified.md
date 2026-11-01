@@ -88,7 +88,6 @@ Index: `(customer_id, order_date DESC)` và `tracking_number` nếu có nhu cầ
 
 | Cột | Kiểu | NULL? | Ràng buộc / mặc định | Ý nghĩa |
 |---|---|---:|---|---|
-| `order_item_id` | `UUID` | Không | PK, `DEFAULT gen_random_uuid()` | ID dòng hàng |
 | `order_id` | `TEXT` | Không | FK → `orders.order_id`, `ON DELETE RESTRICT` | Đơn chứa dòng hàng |
 | `line_number` | `INTEGER` | Không | CHECK `> 0` | Thứ tự dòng trong đơn |
 | `sku` | `TEXT` | Không | Không bắt buộc FK vào catalog để giữ lịch sử khi SKU biến mất | SKU tại thời điểm đặt hàng |
@@ -98,7 +97,7 @@ Index: `(customer_id, order_date DESC)` và `tracking_number` nếu có nhu cầ
 | `line_total_vnd` | `BIGINT` | Không | CHECK `>= 0` | Tổng tiền dòng |
 | `created_at` | `TIMESTAMPTZ` | Không | `DEFAULT now()` | Thời điểm tạo dòng |
 
-Constraint: `UNIQUE(order_id, line_number)`. Seed hiện có một SKU cho mỗi đơn mẫu. Nếu `price_vnd` là giá cho một món và quantity mặc định bằng 1, `unit_price_vnd` và `line_total_vnd` bằng nhau. Xác nhận ý nghĩa giá trước import.
+PK: `(order_id, line_number)`. Cặp này xác định duy nhất dòng hàng. Seed hiện có một SKU cho mỗi đơn mẫu. Nếu `price_vnd` là giá cho một món và quantity mặc định bằng 1, `unit_price_vnd` và `line_total_vnd` bằng nhau. Xác nhận ý nghĩa giá trước import.
 
 ## 5. Phiên hội thoại — `public.conversation_sessions`
 
@@ -126,9 +125,9 @@ Index: `(customer_id, started_at DESC)` và `(status, last_activity_at DESC)`.
 
 | Cột | Kiểu | NULL? | Ràng buộc / mặc định | Ý nghĩa |
 |---|---|---:|---|---|
-| `event_id` | `UUID` | Không | PK, `DEFAULT gen_random_uuid()` | ID event |
+| `event_id` | `TEXT` | Không | PK, cấp phát atomic từ `event_id_seq`, dạng `EVT000001` | ID event |
 | `session_id` | `TEXT` | Không | FK → `conversation_sessions.session_id`, `ON DELETE RESTRICT` | Phiên chứa event |
-| `turn_id` | `TEXT` | Không | — | ID lượt, dùng idempotency |
+| `turn_id` | `TEXT` | Không | `T` + 22 ký tự Base64URL ngẫu nhiên an toàn | ID lượt, dùng idempotency |
 | `turn_number` | `INTEGER` | Không | CHECK `>= 1` | Thứ tự lượt |
 | `customer_id` | `TEXT` | Có | FK → `customers.customer_id`, `ON DELETE RESTRICT` | Khách đã gắn với lượt; có thể NULL trước khi nhận diện |
 | `event_type` | `TEXT` | Không | `DEFAULT 'turn_saved'` | Loại event |
@@ -150,7 +149,7 @@ Mỗi cặp `(customer_id, profile_key)` lưu một giá trị hiện hành. Ví
 | `profile_key` | `TEXT` | Không | PK một phần | Tên fact ổn định |
 | `profile_value` | `JSONB` | Không | — | Giá trị linh hoạt |
 | `source_session_id` | `TEXT` | Có | FK → `conversation_sessions.session_id`, `ON DELETE RESTRICT` | Phiên nguồn gần nhất |
-| `source_event_id` | `UUID` | Có | FK → `working_events.event_id`, `ON DELETE RESTRICT` | Event nguồn gần nhất nếu có |
+| `source_event_id` | `TEXT` | Có | FK → `working_events.event_id`, `ON DELETE RESTRICT` | Event nguồn gần nhất nếu có |
 | `source_kind` | `TEXT` | Không | `DEFAULT 'customer_stated'` | Nguồn/loại bằng chứng |
 | `confidence` | `NUMERIC(4,3)` | Có | CHECK từ 0 đến 1 | Độ tin cậy nếu có đánh giá |
 | `updated_at` | `TIMESTAMPTZ` | Không | `DEFAULT now()` | Lần cập nhật gần nhất |
@@ -171,8 +170,7 @@ Một episode cho mỗi phiên đã hoàn thành.
 
 | Cột | Kiểu | NULL? | Ràng buộc / mặc định | Ý nghĩa |
 |---|---|---:|---|---|
-| `episode_id` | `UUID` | Không | PK, `DEFAULT gen_random_uuid()` | ID episode |
-| `session_id` | `TEXT` | Không | UNIQUE; FK → `conversation_sessions.session_id`, `ON DELETE RESTRICT` | Mỗi session tối đa một episode hiện hành |
+| `session_id` | `TEXT` | Không | PK; FK → `conversation_sessions.session_id`, `ON DELETE RESTRICT` | Mỗi session tối đa một episode hiện hành |
 | `customer_id` | `TEXT` | Có | FK → `customers.customer_id`, `ON DELETE RESTRICT` | Khách liên quan |
 | `summary` | `TEXT` | Không | — | Tóm tắt phiên |
 | `current_need` | `TEXT` | Có | — | Nhu cầu chính |
@@ -183,7 +181,7 @@ Một episode cho mỗi phiên đã hoàn thành.
 | `open_questions` | `JSONB` | Không | `DEFAULT '[]'::jsonb` | Câu hỏi còn mở |
 | `open_blockers` | `JSONB` | Không | `DEFAULT '[]'::jsonb` | Trở ngại chưa xử lý |
 | `next_actions` | `JSONB` | Không | `DEFAULT '[]'::jsonb` | Hành động tiếp theo |
-| `source_event_ids` | `UUID[]` | Không | `DEFAULT '{}'` | Các event tạo episode |
+| `source_event_ids` | `TEXT[]` | Không | `DEFAULT '{}'` | Các event tạo episode |
 | `turn_count` | `INTEGER` | Không | `DEFAULT 0`, CHECK `>= 0` | Số lượt |
 | `started_at` | `TIMESTAMPTZ` | Có | — | Thời điểm bắt đầu nếu biết |
 | `ended_at` | `TIMESTAMPTZ` | Không | — | Thời điểm kết thúc |

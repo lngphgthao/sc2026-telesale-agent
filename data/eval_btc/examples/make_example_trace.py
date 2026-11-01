@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Sinh trace VÍ DỤ (giả lập agent lý tưởng và baseline hỏi lại) để nhóm thấy định dạng và chạy thử reference_eval.py.
-   python make_example_trace.py ../test_set/public_sample  → runs/full.jsonl, runs/baseline.jsonl"""
+   python data/eval_btc/examples/make_example_trace.py
+   Output: examples/runs/*.synthetic.jsonl. Never submit these files as benchmark results."""
 import json, glob, os, random, sys
+from pathlib import Path
+print("SYNTHETIC EXAMPLE ONLY: no real graph, tools or latency measurements")
 random.seed(1)
-src = sys.argv[1] if len(sys.argv) > 1 else "../test_set/public_sample"
-os.makedirs("runs", exist_ok=True)
-full, base = open("runs/full.jsonl", "w", encoding="utf-8"), open("runs/baseline.jsonl", "w", encoding="utf-8")
+src = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[2] / "test_set/public_sample")
+output_dir = Path(__file__).resolve().parent / "runs"
+os.makedirs(output_dir, exist_ok=True)
+full, base = open(output_dir / "full.synthetic.jsonl", "w", encoding="utf-8"), open(output_dir / "baseline.synthetic.jsonl", "w", encoding="utf-8")
 for f in sorted(glob.glob(os.path.join(src, "*.json"))):
     if os.path.basename(f).startswith("_"): continue
     s = json.load(open(f, encoding="utf-8"))

@@ -10,6 +10,7 @@ import zlib
 from datetime import date, datetime, timedelta
 from threading import Lock
 from typing import Any, Dict, List, Literal, Optional
+from contextvars import ContextVar
 from urllib.parse import urlsplit
 
 import httpx
@@ -17,7 +18,13 @@ from dotenv import load_dotenv
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, text
-from src.memory.ids import next_customer_id, next_order_id
+from src.memory.ids import (
+    new_order_id,
+    next_callback_id,
+    next_customer_id,
+    next_request_id,
+    next_ticket_id,
+)
 try:
     from supabase import Client, ClientOptions, create_client
 except ImportError:
@@ -30,11 +37,12 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 supabase: Optional[Any] = None
 _supabase_lock = Lock()
-SUPABASE_QUERY_RETRIES = 2
+SUPABASE_QUERY_RETRIES = 1
 SUPABASE_RETRY_DELAY_SECONDS = 0.25
-SUPABASE_POSTGREST_TIMEOUT_SECONDS = 10.0
+SUPABASE_POSTGREST_TIMEOUT_SECONDS = 5.0
 _PROMOTIONS_CACHE_TTL_SECONDS = 60.0
 _promotions_cache: Dict[str, Any] = {"rows": None, "expires_at": 0.0}
+_validated_order_quote = ContextVar("validated_order_quote", default=None)
 
 # ---------------------------------------------------------------------------
 # CRM database (direct PostgreSQL via SUPABASE_DATABASE_URL)
@@ -71,25 +79,11 @@ def _is_valid_phone(value: Optional[str]) -> bool:
 
 
 def _get_crm_engine():
-    """Lazily create a SQLAlchemy engine bound to SUPABASE_DATABASE_URL."""
+    """Reuse the working-memory pool; explicit overrides support local adapters."""
     global _CRM_ENGINE
     if _CRM_ENGINE is None:
-        with _CRM_ENGINE_LOCK:
-            if _CRM_ENGINE is None:
-                database_url = (
-                    os.getenv("SUPABASE_DATABASE_URL", "")
-                    or os.getenv("DATABASE_URL", "")
-                ).strip()
-                if not database_url:
-                    raise RuntimeError(
-                        "SUPABASE_DATABASE_URL must be configured for CRM lookups."
-                    )
-                _CRM_ENGINE = create_engine(
-                    database_url,
-                    pool_pre_ping=True,
-                    pool_recycle=300,
-                    connect_args={"connect_timeout": 10, "sslmode": "require"},
-                )
+        from src.memory.working.postgres_store import get_postgres_memory_store
+        return get_postgres_memory_store().engine
     return _CRM_ENGINE
 
 
@@ -217,6 +211,17 @@ def _get_catalog_components():
     return _catalog_engine, _catalog_reranker
 
 
+def _columns(connection: Any, table: str) -> set[str]:
+    """Column names for a public table, including SQLite schemas attached as """
+    if connection.dialect.name == "sqlite":
+        rows = connection.execute(text(f"PRAGMA public.table_info({table})")).fetchall()
+        if not rows:
+            rows = connection.execute(text(f"PRAGMA table_info({table})")).fetchall()
+        return {row[1] for row in rows}
+    from src.memory.working.postgres_store import _table_columns
+    return _table_columns(connection.engine, table)
+
+
 def _rows(response: Any) -> List[Dict[str, Any]]:
     data = getattr(response, "data", None)
     if not isinstance(data, list):
@@ -230,20 +235,15 @@ def _get_all_promotions(client: Any) -> List[Dict[str, Any]]:
     cached_rows = _promotions_cache.get("rows")
     if cached_rows is not None and now < float(_promotions_cache.get("expires_at", 0.0)):
         return [dict(row) for row in cached_rows]
-    rows = _rows(_execute_supabase_query(client.table("promotions").select("*")))
-    targets = _rows(
-        _execute_supabase_query(client.table("promotion_products").select("*"))
-    )
-    # Target schema lưu đối tượng áp dụng ở promotion_products; dựng lại dạng applies_to.
-    applies_to: Dict[str, List[str]] = {}
-    for target in targets:
-        kind, value = target.get("target_type"), str(target.get("target_value") or "")
-        item = "*" if kind == "all" else (f"category:{value}" if kind == "category" else value)
-        applies_to.setdefault(str(target.get("promo_code")), []).append(item)
-    for row in rows:
-        row.setdefault("applies_to", applies_to.get(str(row.get("promo_code")), []))
-        row.setdefault("start_date", row.get("starts_on"))
-        row.setdefault("end_date", row.get("ends_on"))
+    query = client.table("promotions").select("*")
+    rows = _rows(_execute_supabase_query(query))
+    if rows and "starts_on" in rows[0]:
+        targets = _rows(_execute_supabase_query(client.table("promotion_products").select("*")))
+        by_code = {}
+        for target in targets:
+            value = "*" if target["target_type"] == "all" else "category:" + target["target_value"] if target["target_type"] == "category" else target["target_value"]
+            by_code.setdefault(target["promo_code"], []).append(value)
+        rows = [{**row, "start": row.get("starts_on"), "end": row.get("ends_on"), "applies_to": by_code.get(row["promo_code"], [])} for row in rows]
     _promotions_cache["rows"] = [dict(row) for row in rows]
     _promotions_cache["expires_at"] = now + _PROMOTIONS_CACHE_TTL_SECONDS
     return rows
@@ -416,17 +416,31 @@ def _evaluate_promotion_conditions(
             return "region_not_eligible"
 
     excluded_sizes = conditions.get("exclude_variant_size") or []
-    if variant_size is not None and variant_size in excluded_sizes:
+    if variant_size is not None and str(variant_size) in {str(value) for value in excluded_sizes}:
         return f"variant_size_excluded:{variant_size}"
-    if excluded_sizes and variant_size is None:
-        return "variant_size_required_to_verify"
 
     if conditions.get("requires_owned_sku"):
-        return "ownership_not_verifiable"
+        if not customer_phone:
+            return "customer_phone_required"
+        try:
+            engine = _get_crm_engine()
+            with engine.connect() as connection:
+                customers = _resolve_crm_customers(connection, phone=_normalize_phone(customer_phone))
+                owned = False
+                for customer in customers:
+                    owned = owned or bool(connection.execute(text("SELECT 1 FROM orders o JOIN order_items i USING (order_id) WHERE o.customer_id=:id AND (i.sku=:sku OR i.variant_sku=:sku) LIMIT 1"), {"id": customer["customer_id"], "sku": conditions["requires_owned_sku"]}).first())
+            if not owned:
+                return "requires_owned_sku"
+        except Exception:
+            return "ownership_not_verifiable"
     if conditions.get("once_per_customer"):
         if not customer_phone:
             return "customer_phone_required"
-        return "usage_limit_not_verifiable"
+        used = _promo_codes_used_by_phone(customer_phone)
+        if used is None:
+            return "usage_limit_not_verifiable"
+        if str(promo.get("promo_code") or "") in used:
+            return "once_per_customer"
     return None
 
 
@@ -522,35 +536,77 @@ def _resolve_crm_customers(
     fb_id: Optional[str] = None,
     email: Optional[str] = None,
 ) -> List[Any]:
-    """Query customers by any supplied identity, live rows only.
-
-    Target schema has no email column, so an email-only lookup matches nothing.
-    """
-    clauses = ["(c.status IS NULL OR c.status = 'active')"]
+    """Query flattened customers by any supplied identity, live rows only."""
+    columns = _columns(connection, "customers")
+    clauses = []
+    if "deleted_at" in columns:
+        clauses.append("c.deleted_at IS NULL")
+    if "status" in columns:
+        clauses.append("c.status IN ('active', 'inactive', 'provisional')")
     params: Dict[str, Any] = {}
-    if phone:
+    from src.eval.context import scope
+    evaluation = scope.get()
+    from src.graph.runtime import current_turn
+    runtime = current_turn.get()
+    if runtime and runtime.state.get("customer_id"):
+        clauses.append("c.customer_id = :resolved_customer_id")
+        params["resolved_customer_id"] = runtime.state["customer_id"]
+    if evaluation:
+        keys = []
+        for index, customer_id in enumerate(evaluation.customer_ids):
+            key = f"scope_customer_{index}"
+            keys.append(f":{key}")
+            params[key] = customer_id
+        clauses.append("c.customer_id IN (" + ", ".join(keys) + ")" if keys else "FALSE")
+    if phone and "phone" in columns:
         clauses.append("c.phone = :phone")
         params["phone"] = phone
-    if zalo_id:
+    if zalo_id and "zalo_id" in columns:
         clauses.append("c.zalo_id = :zalo_id")
         params["zalo_id"] = zalo_id
-    if fb_id:
+    if fb_id and "fb_id" in columns:
         clauses.append("c.fb_id = :fb_id")
         params["fb_id"] = fb_id
-    if len(clauses) == 1:
+    if email and "email" in columns:
+        clauses.append("lower(c.email) = lower(:email)")
+        params["email"] = email
+    requested = {"phone": phone, "zalo_id": zalo_id, "fb_id": fb_id, "email": email}
+    if any(requested.values()) and not any(
+        value and name in columns for name, value in requested.items()
+    ):
+        # Định danh được hỏi nhưng schema không có cột tương ứng (vd. email): không khớp ai.
         return []
-    query = """
-        SELECT
-            c.customer_id,
-            c.name,
-            c.honorific,
-            c.phone,
-            c.zalo_id,
-            c.fb_id,
-            c.status
-        FROM public.customers c
-        WHERE """ + " AND ".join(clauses)
-    return connection.execute(text(query), params).mappings().all()
+    selected = [
+        name for name in (
+            "customer_id", "name", "full_name", "preferred_name", "honorific",
+            "phone", "phone_verified", "zalo_id", "fb_id", "email", "status",
+        )
+        if name in columns
+    ]
+    if "customer_id" not in selected:
+        raise RuntimeError("customers.customer_id is required")
+    if not clauses:
+        clauses.append("1 = 1")
+    query = (
+        "SELECT " + ", ".join(f"c.{name}" for name in selected)
+        + " FROM customers c WHERE " + " AND ".join(clauses)
+    )
+    rows = connection.execute(text(query), params).mappings().all()
+    normalized = []
+    for row in rows:
+        item = dict(row)
+        if item.get("name") and not item.get("full_name"):
+            item["full_name"] = item["name"]
+            item["preferred_name"] = item.get("preferred_name") or item["name"]
+        item.setdefault("full_name", None)
+        item.setdefault("preferred_name", None)
+        item.setdefault("phone_verified", False)
+        item.setdefault("honorific", None)
+        item.setdefault("phone", None)
+        item.setdefault("zalo_id", None)
+        item.setdefault("fb_id", None)
+        normalized.append(item)
+    return normalized
 
 
 def _name_matches(requested: str, stored: Optional[str]) -> bool:
@@ -629,9 +685,13 @@ def crm_get_customer(
             )
 
             # A name is a secondary discriminator for a supplied phone.
+            # Match it against full_name OR preferred_name, case-insensitively.
             if normalized_phone and clean_name and rows:
                 matching_rows = [
-                    row for row in rows if _name_matches(clean_name, row["name"])
+                    row
+                    for row in rows
+                    if _name_matches(clean_name, row["full_name"])
+                    or _name_matches(clean_name, row["preferred_name"])
                 ]
 
                 if not matching_rows:
@@ -663,28 +723,128 @@ def crm_get_customer(
 
     if len(distinct_customers) > 1:
         result["ambiguous"] = True
+        result["candidates"] = [
+            {
+                "customer_id": row["customer_id"],
+                "name": _real_crm_name(row["full_name"], row["preferred_name"]),
+                "phone": row["phone"],
+            }
+            for row in distinct_customers.values()
+        ]
         return result
 
     row = next(iter(distinct_customers.values()))
 
     result["found"] = True
     result["customer_id"] = row["customer_id"]
-    result["name"] = _real_crm_name(row["name"])
+    result["name"] = _real_crm_name(
+        row["full_name"],
+        row["preferred_name"],
+    )
     result["honorific"] = row["honorific"]
     result["phone"] = row["phone"] or normalized_phone
-    # Target schema không lưu trạng thái xác minh SĐT.
-    result["is_verified"] = False
+    result["is_verified"] = (
+        bool(row["phone_verified"])
+        if normalized_phone
+        else False
+    )
+    result["identities"] = {
+        "phone": row["phone"],
+        "zalo_id": row.get("zalo_id"),
+        "fb_id": row.get("fb_id"),
+    }
+    result["orders"] = []
+    result["sessions"] = []
+    try:
+        with _get_crm_engine().connect() as connection:
+            from src.eval.context import scope
+            evaluation = scope.get()
+            history_params = {"customer_id": row["customer_id"]}
+            order_date_filter = ""
+            session_date_filter = ""
+            if evaluation:
+                history_params["call_date"] = evaluation.call_date
+                history_params["current_session"] = evaluation.session_id
+                order_date_filter = " AND order_date <= :call_date"
+                session_date_filter = " AND call_date <= :call_date AND session_id <> :current_session"
+            order_columns = _columns(connection, "orders")
+            amount = "total_vnd" if "total_vnd" in order_columns else "total_amount_vnd"
+            if amount in order_columns:
+                result["orders"] = [
+                    dict(item)
+                    for item in connection.execute(
+                        text(
+                            f"SELECT order_id, order_date, status, {amount} AS total_vnd "
+                            "FROM orders WHERE customer_id = :customer_id" + order_date_filter + " "
+                            "ORDER BY order_date DESC"
+                        ),
+                        history_params,
+                    ).mappings().all()
+                ]
+            from src.eval.context import cross_session_memory_enabled
+            if cross_session_memory_enabled() and _columns(connection, "conversation_sessions"):
+                result["sessions"] = [
+                    dict(item)
+                    for item in connection.execute(
+                        text(
+                            "SELECT session_id, status, call_date, started_at "
+                            "FROM conversation_sessions "
+                            "WHERE customer_id = :customer_id" + session_date_filter + " "
+                            "ORDER BY started_at DESC NULLS LAST"
+                        ),
+                        history_params,
+                    ).mappings().all()
+                ]
+    except Exception:
+        logger.debug("CRM history lookup skipped", exc_info=True)
 
     return result
 
 
 
-def _real_crm_name(name: Optional[str]) -> Optional[str]:
-    """Return a non-generic CRM name."""
-    if name and isinstance(name, str):
-        cleaned = name.strip()
-        if cleaned and cleaned.lower() not in {"khach hang", "khách hàng"}:
-            return cleaned
+def _promo_codes_used_by_phone(customer_phone: str) -> Optional[set]:
+    """Promo codes already attached to this phone's orders.
+
+    None means the order history could not be read, so a once-per-customer
+    promotion must stay ineligible rather than be applied from memory.
+    """
+    try:
+        normalized = _normalize_phone(customer_phone)
+        if not normalized:
+            return set()
+        engine = _get_crm_engine()
+        with engine.connect() as connection:
+            if "promo_code" not in _columns(connection, "order_promotions"):
+                return None
+            customers = _resolve_crm_customers(connection, phone=normalized)
+            customer_ids = {row["customer_id"] for row in customers if row.get("customer_id")}
+            if not customer_ids:
+                return set()
+            used: set[str] = set()
+            for customer_id in customer_ids:
+                rows = connection.execute(
+                    text(
+                        "SELECT DISTINCT op.promo_code "
+                        "FROM order_promotions op "
+                        "JOIN orders o ON o.order_id = op.order_id "
+                        "WHERE o.customer_id = :customer_id"
+                    ),
+                    {"customer_id": customer_id},
+                ).all()
+                used.update(str(row[0]) for row in rows if row[0])
+            return used
+    except Exception:
+        logger.debug("Could not read promo history for a quote.", exc_info=True)
+        return None
+
+
+def _real_crm_name(full_name: Optional[str], preferred_name: Optional[str]) -> Optional[str]:
+    """Return a non-generic CRM name, preferring preferred_name."""
+    for candidate in (preferred_name, full_name):
+        if candidate and isinstance(candidate, str):
+            cleaned = candidate.strip()
+            if cleaned and cleaned.lower() not in {"khach hang", "khách hàng"}:
+                return cleaned
     return None
 
 
@@ -703,7 +863,7 @@ def crm_create_customer_if_absent(
     honorific: Optional[str] = None,
     source: str = "application_chat",
 ) -> Dict[str, Any]:
-    """Deterministically create a new customer in public.customers if absent.
+    """Deterministically create a new customer in customers if absent.
 
     Rules:
     1. Normalize and validate phone at persistence boundary.
@@ -750,6 +910,10 @@ def crm_create_customer_if_absent(
 
     clean_honorific = honorific.strip() if isinstance(honorific, str) and honorific.strip() else None
 
+    # Derive preferred_name (typically the given name / last token if multiple words)
+    name_tokens = clean_name.split()
+    preferred_name = name_tokens[-1] if len(name_tokens) > 1 else clean_name
+
     engine = _get_crm_engine()
     now_fn = "now()" if engine.dialect.name != "sqlite" else "datetime('now')"
 
@@ -789,7 +953,10 @@ def crm_create_customer_if_absent(
                     # Exactly one existing customer -> reuse
                     existing_row = next(iter(distinct_customers.values()))
                     existing_id = existing_row["customer_id"]
-                    existing_name = _real_crm_name(existing_row.get("name")) or clean_name
+                    existing_name = _real_crm_name(
+                        existing_row.get("full_name"),
+                        existing_row.get("preferred_name"),
+                    ) or clean_name
                     existing_honorific = existing_row.get("honorific") or clean_honorific
                     return {
                         "outcome": "reused",
@@ -805,10 +972,26 @@ def crm_create_customer_if_absent(
 
                 # No match found -> create new customer with collision retry
                 customer_id = None
+                customer_id_sequence_exists = connection.execute(text(
+                    "SELECT to_regclass('customer_id_seq')"
+                )).scalar_one_or_none() if engine.dialect.name == "postgresql" else True
+                if engine.dialect.name == "postgresql" and not customer_id_sequence_exists:
+                    # The current target schema uses text business IDs and does
+                    # not install a customer sequence. Serialize max+1 allocation.
+                    connection.execute(text(
+                        "SELECT pg_advisory_xact_lock(hashtext(current_schema() || ':sc2026-customer-id'))"
+                    ))
                 for _ in range(5):
-                    candidate_id = _generate_customer_id(connection)
+                    if engine.dialect.name == "postgresql" and not customer_id_sequence_exists:
+                        max_id = connection.execute(text(
+                            "SELECT MAX(CAST(substring(customer_id from 2) AS INTEGER)) "
+                            "FROM customers WHERE customer_id ~ '^C[0-9]+$'"
+                        )).scalar_one_or_none()
+                        candidate_id = f"C{int(max_id or 0) + 1:03d}"
+                    else:
+                        candidate_id = _generate_customer_id(connection)
                     id_check = connection.execute(
-                        text("SELECT 1 FROM public.customers WHERE customer_id = :cid"),
+                        text("SELECT 1 FROM customers WHERE customer_id = :cid"),
                         {"cid": candidate_id},
                     ).first()
                     if not id_check:
@@ -818,33 +1001,42 @@ def crm_create_customer_if_absent(
                 if not customer_id:
                     raise RuntimeError("Failed to generate unique customer_id after 5 attempts.")
 
-                insert_query = f"""
-                    INSERT INTO public.customers (
-                        customer_id,
-                        name,
-                        honorific,
-                        phone,
-                        status,
-                        created_at,
-                        updated_at
-                    ) VALUES (
-                        :customer_id,
-                        :name,
-                        :honorific,
-                        :phone,
-                        'active',
-                        {now_fn},
-                        {now_fn}
-                    )
-                """
+                customer_columns = _columns(connection, "customers")
+                insert_columns = ["customer_id", "phone"]
+                insert_values = [":customer_id", ":phone"]
+                insert_params: Dict[str, Any] = {
+                    "customer_id": customer_id,
+                    "phone": normalized_phone,
+                }
+
+                def add_customer_value(column: str, value: Any) -> None:
+                    if column in customer_columns:
+                        insert_columns.append(column)
+                        insert_values.append(f":{column}")
+                        insert_params[column] = value
+
+                add_customer_value("name", clean_name)
+                add_customer_value("full_name", clean_name)
+                add_customer_value("preferred_name", preferred_name)
+                add_customer_value("honorific", clean_honorific)
+                add_customer_value("phone_verified", False)
+                add_customer_value("status", "active")
+                add_customer_value("source", source)
+                if "created_at" in customer_columns:
+                    insert_columns.append("created_at")
+                    insert_values.append(now_fn)
+                if "updated_at" in customer_columns:
+                    insert_columns.append("updated_at")
+                    insert_values.append(now_fn)
                 connection.execute(
-                    text(insert_query),
-                    {
-                        "customer_id": customer_id,
-                        "name": clean_name,
-                        "honorific": clean_honorific,
-                        "phone": normalized_phone,
-                    },
+                    text(
+                        "INSERT INTO customers ("
+                        + ", ".join(insert_columns)
+                        + ") VALUES ("
+                        + ", ".join(insert_values)
+                        + ")"
+                    ),
+                    insert_params,
                 )
 
                 return {
@@ -915,30 +1107,42 @@ def catalog_search(
 ) -> Dict[str, Any]:
     """Find products semantically, then hydrate and filter with live Supabase data."""
     try:
-        engine, reranker = _get_catalog_components()
         search_query = query or sku or category
         if not search_query:
             return {"items": [], "error": "query, sku, or category is required."}
 
-        candidates = engine.search_products(
-            str(search_query),
-            top_k=30,
-            category=category,
-        )
+        direct_name_match = False
+        named_candidates = []
+        engine = reranker = None
+        qdrant_hits: List[Dict[str, Any]] = []
+        if query and not sku and 4 <= len(query.strip()) <= 100:
+            # Name lookup supplies SKUs. Qdrant still supplies the product text.
+            name_query = _get_supabase().table("products").select("sku")
+            if callable(getattr(name_query, "ilike", None)):
+                literal = query.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+                named_candidates = _rows(_execute_supabase_query(name_query.ilike("name", f"%{literal}%").limit(6)))
+        if not sku:
+            try:
+                engine, reranker = _get_catalog_components()
+                qdrant_hits = engine.search_products(str(search_query), top_k=30, category=category) or []
+            except Exception as error:
+                logger.warning("catalog.search Qdrant retrieval failed: %s", error)
+                qdrant_hits = []
         if sku:
-            exact = engine.get_by_sku(sku)
-            if exact and all(item.get("sku") != sku for item in candidates):
-                candidates.insert(0, exact)
-            candidates = [
-                item for item in candidates
-                if item.get("sku") == sku
-                or any(
-                    variant.get("variant_sku") == sku
-                    for variant in item.get("variants", [])
-                    if isinstance(variant, dict)
-                )
-            ]
-        ranked = reranker.rerank(str(search_query), candidates, top_n=len(candidates))
+            client = _get_supabase()
+            matches = _rows(_execute_supabase_query(client.table("product_variants").select("product_sku").eq("variant_sku", sku).limit(1)))
+            candidates = [{"sku": matches[0]["product_sku"] if matches else sku}]
+        elif named_candidates:
+            # Exact name hits stay the shortlist. Qdrant hits only supply description text.
+            candidates = named_candidates
+            direct_name_match = True
+        else:
+            candidates = [item for item in qdrant_hits if item.get("sku")]
+        unique_candidates = {}
+        for candidate in candidates:
+            if candidate.get("sku"):
+                unique_candidates.setdefault(str(candidate["sku"]), candidate)
+        ranked = list(unique_candidates.values())
         candidate_skus = list(
             dict.fromkeys(
                 str(item["sku"]) for item in ranked if item.get("sku")
@@ -946,6 +1150,11 @@ def catalog_search(
         )
         if not candidate_skus:
             return {"items": []}
+        if engine is None:
+            try:
+                engine, reranker = _get_catalog_components()
+            except Exception as error:
+                logger.warning("catalog.search Qdrant content unavailable: %s", error)
 
         client = _get_supabase()
         products = _rows(
@@ -979,7 +1188,9 @@ def catalog_search(
             product_attributes = product.get("attributes") or candidate.get("attributes") or {}
             if not isinstance(product_attributes, dict):
                 product_attributes = {}
-            if category and product.get("category") != category:
+            if category and not str(product.get("category") or "").startswith(category):
+                continue
+            if not sku and product_attributes.get("discontinued"):
                 continue
             if min_room_area_m2 is not None:
                 area = product_attributes.get(
@@ -1021,8 +1232,12 @@ def catalog_search(
                     "in_stock": total_stock > 0,
                     "attributes": product_attributes,
                     "variants": live_variants,
+                    "content": _qdrant_product_content(engine, product_sku, qdrant_hits),
                 }
             )
+        if not sku and hydrated and not direct_name_match:
+            hydrated = reranker.rerank(str(search_query), hydrated[:10], top_n=min(5, len(hydrated)))[:5]
+        hydrated = hydrated[:5]
         formatted_items = format_catalog_results(hydrated)
         from src.graph.tool_observer import log_catalog_search_detail
         log_catalog_search_detail(
@@ -1101,10 +1316,41 @@ def format_catalog_results(raw_items: List[Dict[str, Any]]) -> List[Dict[str, An
                 "price": item.get("list_price_vnd"),
                 "in_stock": item.get("in_stock"),
                 "area_m2": attributes.get("room_area_m2"),
+                "list_price_vnd": item.get("list_price_vnd"),
+                "attributes": attributes,
+                "variants": item.get("variants") or [],
                 "features": attributes.get("features"),
+                "content": item.get("content") or None,
             }
         )
     return compact_items
+
+
+def _qdrant_product_content(engine: Any, sku: str, hits: List[Dict[str, Any]]) -> Optional[str]:
+    """Product description from Qdrant. Price and stock stay on the Supabase row."""
+    texts: List[str] = []
+
+    def add(value: Any) -> None:
+        text = " ".join(str(value or "").split())
+        if text and text not in texts:
+            texts.append(text)
+
+    for hit in hits:
+        if str(hit.get("sku") or "") == sku:
+            add(hit.get("embedding_text"))
+    store = getattr(engine, "vector_store", None)
+    if store is not None and hasattr(store, "payloads_by_field"):
+        try:
+            payloads = store.payloads_by_field("products", "sku", sku, limit=4)
+            if isinstance(payloads, list):
+                for payload in payloads:
+                    if isinstance(payload, dict):
+                        add(payload.get("embedding_text"))
+        except Exception as error:
+            logger.warning("catalog.search Qdrant content lookup failed for %s: %s", sku, error)
+    if not texts:
+        return None
+    return "\n".join(texts)[:1500]
 
 
 # ---------------------------------------------------------------------------
@@ -1129,38 +1375,25 @@ def inventory_check(
     """Read current product or variant stock from Supabase."""
     try:
         client = _get_supabase()
-        variant_rows = _rows(
-            _execute_supabase_query(
-                client.table("product_variants")
-                .select("*")
-                .eq("variant_sku", sku)
-                .limit(1)
-            )
-        )
-        if variant_rows:
-            item = variant_rows[0]
-        else:
-            product_rows = _rows(
-                _execute_supabase_query(
-                    client.table("products")
-                    .select("*")
-                    .eq("sku", sku)
-                    .limit(1)
-                )
-            )
-            if not product_rows:
-                return {"sku": sku, "status": "not_found", "error": "SKU not found."}
-            item = product_rows[0]
-
-        qty = int(item.get("stock", item.get("total_stock", 0)) or 0)
-        return {
-            "sku": sku,
-            "in_stock": qty > 0,
-            "qty": qty,
-            "restock_expected": item.get("restock_expected"),
-            "discontinued": bool(item.get("discontinued", False)),
-            "successor_sku": item.get("successor_sku"),
-        }
+        variant_rows = _rows(_execute_supabase_query(client.table("product_variants").select("*").eq("variant_sku", sku).limit(1)))
+        variant = variant_rows[0] if variant_rows else None
+        parent_sku = variant.get("product_sku") if variant else sku
+        products = _rows(_execute_supabase_query(client.table("products").select("*").eq("sku", parent_sku).limit(1)))
+        if not products:
+            return {"sku": sku, "error": "unknown_sku"}
+        product = products[0]
+        attributes = product.get("attributes") or {}
+        if attributes.get("discontinued"):
+            return {"sku": sku, "in_stock": False, "qty": 0, "discontinued": True, "successor_sku": attributes.get("successor_sku")}
+        snapshots = _rows(_execute_supabase_query(client.table("inventory_snapshots").select("*").eq("variant_sku" if variant else "sku", sku)))
+        logical_date = on or date.today().isoformat()
+        past = sorted((row for row in snapshots if str(row.get("observed_on") or "")[:10] <= logical_date), key=lambda row: str(row["observed_on"]))
+        future = sorted((row for row in snapshots if str(row.get("observed_on") or "")[:10] > logical_date and int(row.get("quantity") or 0) > 0), key=lambda row: str(row["observed_on"]))
+        fallback = variant if variant else product
+        qty = int(past[-1]["quantity"] if past else fallback.get("stock", fallback.get("total_stock", 0)) or 0)
+        return {"sku": sku, "in_stock": qty > 0, "qty": qty,
+                "restock_expected": str(future[0]["observed_on"])[:10] if qty == 0 and future else None,
+                "discontinued": False, "successor_sku": None}
     except (httpx.TransportError, httpx.HTTPStatusError) as exc:
         logger.warning("inventory.check Supabase connectivity failure for %s: %s", sku, exc)
         return {
@@ -1262,6 +1495,7 @@ def pricing_get_quote(
         basket_prices = [
             int(item.get("list_price_vnd") or 0)
             for item in basket_products
+            if str(item.get("category") or "").startswith("gia-dung/may-loc-khong-khi")
         ]
         basket_qty = quantity + len(basket_skus or [])
 
@@ -1280,20 +1514,21 @@ def pricing_get_quote(
 
         for promo in matching_promotions:
             code = str(promo.get("promo_code") or "")
-            start_value = promo.get("start_date") or promo.get("start")
-            end_value = promo.get("end_date") or promo.get("end")
+            start_value = promo.get("starts_on") or promo.get("start_date") or promo.get("start")
+            end_value = promo.get("ends_on") or promo.get("end_date") or promo.get("end")
             try:
                 start_date = date.fromisoformat(str(start_value)[:10])
                 end_date = date.fromisoformat(str(end_value)[:10])
             except (TypeError, ValueError):
                 raise RuntimeError(f"Promotion {code or '<unknown>'} has invalid dates.")
             if quote_date < start_date or quote_date > end_date:
-                expired_promos.append(code)
+                if quote_date > end_date:
+                    expired_promos.append(code)
                 continue
 
             reason = _evaluate_promotion_conditions(
                 promo,
-                order_total=order_total,
+                order_total=list_price,
                 qty=basket_qty,
                 address=address,
                 variant_size=variant.get("size") if variant else None,
@@ -1305,11 +1540,7 @@ def pricing_get_quote(
             if (
                 promo.get("type") == "percent_second_item"
                 and (
-                    basket_qty < 2
-                    or (
-                        basket_prices
-                        and list_price > min(basket_prices)
-                    )
+                    basket_qty < 2 or not basket_prices or list_price > min(basket_prices)
                 )
             ):
                 ineligible_promos.append(
@@ -1365,7 +1596,8 @@ def pricing_get_quote(
             "final_price_vnd": max(0, list_price - total_discount),
             "discount_vnd": total_discount,
             "applied_promos": [
-                str(promo.get("promo_code"))
+                {"promo_code": str(promo.get("promo_code")), "type": promo.get("type"), "discount_vnd": discount_amount(promo),
+                 **({"gift_sku": promo["gift_sku"]} if promo.get("gift_sku") else {})}
                 for promo in applied
                 if promo.get("promo_code")
             ],
@@ -1373,7 +1605,7 @@ def pricing_get_quote(
             "ineligible_promos": ineligible_promos,
             "not_applied_exclusive": not_applied_exclusive,
             "gifts": gifts,
-            "freeship": any(promo.get("type") == "freeship" for promo in applied),
+            "freeship": any(promo.get("type") == "freeship" for promo in applied) or list_price >= 2_000_000,
         }
     except (httpx.TransportError, httpx.HTTPStatusError) as exc:
         logger.warning("pricing.get_quote Supabase connectivity failure for %s: %s", sku, exc)
@@ -1436,13 +1668,13 @@ def compute_estimated_delivery(on: Optional[str]) -> str:
 
 def _current_session_id(connection) -> Optional[str]:
     """Phiên đang chạy (từ context của tool observer), chỉ khi đã có trong DB."""
-    from src.graph import tool_observer
+    from src.graph.tool_observer import current_session_id
 
-    session_id = getattr(tool_observer._active_ctx, "session_id", None)
+    session_id = current_session_id()
     if not session_id:
         return None
     exists = connection.execute(
-        text("SELECT 1 FROM public.conversation_sessions WHERE session_id = :sid"),
+        text("SELECT 1 FROM conversation_sessions WHERE session_id = :sid"),
         {"sid": session_id},
     ).first()
     return session_id if exists else None
@@ -1476,10 +1708,64 @@ class OrderCreateInput(BaseModel):
         default=None,
         description="Delivery address",
     )
+    idempotency_key: Optional[str] = Field(
+        default=None,
+        description="Internal retry key. A repeat does not create a second order.",
+    )
     on: Optional[str] = Field(
         default=None,
         description="Order date (YYYY-MM-DD)",
     )
+
+
+def _reject_order_if_catalog_disagrees(
+    *,
+    sku: str,
+    qty: int,
+    price_vnd: int,
+    customer_phone: str,
+    address: Optional[str],
+    on: Optional[str],
+) -> Optional[Dict[str, Any]]:
+    """Reject a priced order when live catalog stock or the quote disagrees.
+
+    A missing catalog client, an unknown SKU, or a lookup failure leaves the
+    caller's price in place so local fixtures can still record an order.
+    """
+    if create_client is None and supabase is None:
+        return {"order_id": None, "status": "unavailable", "error": "catalog_verification_unavailable"}
+    stock = inventory_check.invoke({"sku": sku, "on": on})
+    if stock.get("status") == "error" or stock.get("error") == "unknown_sku":
+        return {"order_id": None, "status": "unavailable", "error": "stock_verification_failed"}
+    if not stock.get("in_stock"):
+        return {
+            "order_id": None,
+            "status": "rejected",
+            "error": "out_of_stock",
+            "estimated_delivery": compute_estimated_delivery(on),
+        }
+    quote = pricing_get_quote.invoke(
+        {
+            "sku": sku,
+            "on": on,
+            "qty": qty,
+            "customer_phone": customer_phone,
+            "address": address,
+        }
+    )
+    if quote.get("status") == "error" or "final_price_vnd" not in quote:
+        return {"order_id": None, "status": "unavailable", "error": "price_verification_failed"}
+    expected = int(quote["final_price_vnd"])
+    if price_vnd != expected:
+        return {
+            "order_id": None,
+            "status": "rejected",
+            "error": "price_mismatch",
+            "expected_price_vnd": expected,
+            "estimated_delivery": compute_estimated_delivery(on),
+        }
+    _validated_order_quote.set(quote)
+    return None
 
 
 @tool("order.create", args_schema=OrderCreateInput)
@@ -1492,6 +1778,7 @@ def order_create(
     customer_id: Optional[str] = None,
     promo_code: Optional[str] = None,
     address: Optional[str] = None,
+    idempotency_key: Optional[str] = None,
     on: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Create an order row + one item row in a single transaction."""
@@ -1513,14 +1800,40 @@ def order_create(
             "error": "invalid customer phone, sku, quantity, or price",
             "estimated_delivery": compute_estimated_delivery(on),
         }
+    if payment == "COD" and quantity * unit_price > 10_000_000:
+        return {
+            "order_id": None,
+            "status": "rejected",
+            "error": "cod_limit_exceeded",
+            "estimated_delivery": compute_estimated_delivery(on),
+        }
     try:
         engine = _get_crm_engine()
+        _validated_order_quote.set(None)
+        if engine.dialect.name == "postgresql":
+            catalog_rejection = _reject_order_if_catalog_disagrees(
+                sku=clean_sku,
+                qty=quantity,
+                price_vnd=unit_price,
+                customer_phone=normalized_phone,
+                address=address,
+                on=on,
+            )
+            if catalog_rejection is not None:
+                return catalog_rejection
         with engine.begin() as connection:
             if customer_id:
+                customer_columns = _columns(connection, "customers")
+                customer_filter = "customer_id = :customer_id"
+                if "deleted_at" in customer_columns:
+                    customer_filter += " AND deleted_at IS NULL"
+                if "status" in customer_columns:
+                    customer_filter += " AND status NOT IN ('merged', 'deleted')"
                 selected = connection.execute(
-                    text("SELECT customer_id, phone FROM public.customers "
-                         "WHERE customer_id = :customer_id "
-                         "AND (status IS NULL OR status = 'active')"),
+                    text(
+                        "SELECT customer_id, phone FROM customers "
+                        f"WHERE {customer_filter}"
+                    ),
                     {"customer_id": customer_id},
                 ).mappings().first()
                 customers = [selected] if selected else []
@@ -1546,63 +1859,115 @@ def order_create(
                 }
             customer_id = next(iter(distinct))
             order_date = _parse_iso_date(on) or date.today()
-            order_id = next_order_id(engine, connection)
+            order_columns = _columns(connection, "orders")
+            if "idempotency_key" in order_columns and idempotency_key:
+                existing_order = connection.execute(
+                    text(
+                        "SELECT order_id FROM orders "
+                        "WHERE idempotency_key = :idempotency_key"
+                    ),
+                    {"idempotency_key": idempotency_key},
+                ).mappings().first()
+                if existing_order:
+                    return {
+                        "order_id": existing_order["order_id"],
+                        "status": "created",
+                        "error": None,
+                        "estimated_delivery": compute_estimated_delivery(on),
+                    }
+            order_id = new_order_id()
             line_total = quantity * unit_price
-            # Mã biến thể (size/màu) lưu ở variant_sku, sku giữ mã sản phẩm gốc.
-            product = connection.execute(
-                text(
-                    "SELECT p.sku, p.name, v.variant_sku FROM public.products p "
-                    "LEFT JOIN public.product_variants v "
-                    "ON v.product_sku = p.sku AND v.variant_sku = :sku "
-                    "WHERE p.sku = :sku OR v.variant_sku = :sku LIMIT 1"
-                ),
-                {"sku": clean_sku},
-            ).mappings().first()
-            product_sku = product["sku"] if product else clean_sku
-            variant_sku = product["variant_sku"] if product else None
-            connection.execute(
-                text(
-                    "INSERT INTO public.orders (order_id, customer_id, "
-                    "source_session_id, order_date, status, total_vnd) VALUES "
-                    "(:order_id, :customer_id, :source_session_id, :order_date, "
-                    "'created', :total_vnd)"
-                ),
-                {
-                    "order_id": order_id,
-                    "customer_id": customer_id,
-                    "source_session_id": _current_session_id(connection),
-                    "order_date": order_date.isoformat(),
-                    "total_vnd": line_total,
-                },
+            amount_column = (
+                "total_vnd" if "total_vnd" in order_columns else "total_amount_vnd"
             )
+            order_values: Dict[str, Any] = {
+                "order_id": order_id,
+                "customer_id": customer_id,
+                "order_date": order_date.isoformat(),
+                "status": "created",
+                amount_column: line_total,
+            }
+            if "currency" in order_columns:
+                order_values["currency"] = "VND"
+            if "source_system" in order_columns:
+                order_values["source_system"] = "order_create_tool"
+            if "payment" in order_columns:
+                order_values["payment"] = payment
+            if "delivery_address" in order_columns and address:
+                order_values["delivery_address"] = address
+            if "idempotency_key" in order_columns and idempotency_key:
+                order_values["idempotency_key"] = idempotency_key
+            if "source_session_id" in order_columns:
+                order_values["source_session_id"] = _current_session_id(connection)
             connection.execute(
                 text(
-                    "INSERT INTO public.order_items (order_item_id, order_id, sku, "
-                    "variant_sku, quantity, unit_price_vnd, line_total_vnd, "
-                    "product_snapshot) VALUES (:order_item_id, :order_id, :sku, "
-                    ":variant_sku, :quantity, :unit_price_vnd, :line_total_vnd, "
-                    ":product_snapshot)"
+                    "INSERT INTO orders ("
+                    + ", ".join(order_values)
+                    + ") VALUES ("
+                    + ", ".join(f":{name}" for name in order_values)
+                    + ")"
                 ),
-                {
-                    "order_item_id": str(uuid.uuid4()),
-                    "order_id": order_id,
-                    "sku": product_sku,
-                    "variant_sku": variant_sku,
-                    "quantity": quantity,
-                    "unit_price_vnd": unit_price,
-                    "line_total_vnd": line_total,
-                    "product_snapshot": json.dumps(
+                order_values,
+            )
+            item_columns = _columns(connection, "order_items")
+            item_values: Dict[str, Any] = {
+                "order_id": order_id,
+                "sku": clean_sku,
+                "quantity": quantity,
+                "unit_price_vnd": unit_price,
+                "line_total_vnd": line_total,
+            }
+            if "order_item_id" in item_columns:
+                item_values["order_item_id"] = f"{order_id}-I01"
+            if "line_number" in item_columns:
+                item_values["line_number"] = 1
+            if "product_name_snapshot" in item_columns:
+                item_values["product_name_snapshot"] = None
+            if "variant_sku" in item_columns:
+                # Mã biến thể (size/màu) lưu ở variant_sku, sku giữ mã sản phẩm gốc.
+                product = connection.execute(
+                    text(
+                        "SELECT p.sku, p.name, v.variant_sku FROM products p "
+                        "LEFT JOIN product_variants v "
+                        "ON v.product_sku = p.sku AND v.variant_sku = :sku "
+                        "WHERE p.sku = :sku OR v.variant_sku = :sku LIMIT 1"
+                    ),
+                    {"sku": clean_sku},
+                ).mappings().first()
+                if product:
+                    item_values["sku"] = product["sku"]
+                    item_values["variant_sku"] = product["variant_sku"]
+                if "product_snapshot" in item_columns:
+                    item_values["product_snapshot"] = json.dumps(
                         {
-                            "sku": product_sku,
-                            "variant_sku": variant_sku,
+                            "sku": item_values["sku"],
+                            "variant_sku": item_values.get("variant_sku"),
                             "name": product["name"] if product else None,
                             "price_vnd": unit_price,
                             "promo_code": promo_code,
                         },
                         ensure_ascii=False,
-                    ),
-                },
+                    )
+            connection.execute(
+                text(
+                    "INSERT INTO order_items ("
+                    + ", ".join(item_values)
+                    + ") VALUES ("
+                    + ", ".join(f":{name}" for name in item_values)
+                    + ")"
+                ),
+                item_values,
             )
+            verified_quote = _validated_order_quote.get() or {}
+            applied = verified_quote.get("applied_promos") or []
+            if connection.dialect.name == "sqlite" and not verified_quote and promo_code:
+                applied = [{"promo_code": promo_code, "discount_vnd": 0}]
+            if applied and _columns(connection, "order_promotions"):
+                for promotion in applied:
+                    code = promotion.get("promo_code") if isinstance(promotion, dict) else promotion
+                    discount = int(promotion.get("discount_vnd") or 0) if isinstance(promotion, dict) else 0
+                    connection.execute(text("INSERT INTO order_promotions (order_id, promo_code, discount_vnd) VALUES (:order_id, :code, :discount)"),
+                                       {"order_id": order_id, "code": code, "discount": discount * quantity})
         return {
             "order_id": order_id,
             "status": "created",
@@ -1638,6 +2003,10 @@ class OrderUpdateInput(BaseModel):
         default=None,
         description="Reason for the update",
     )
+    address: Optional[str] = Field(
+        default=None,
+        description="New delivery address for update_address",
+    )
     on: Optional[str] = Field(
         default=None,
         description="Update date (YYYY-MM-DD)",
@@ -1650,58 +2019,111 @@ def order_update(
     action: OrderUpdateAction,
     new_variant_sku: Optional[str] = None,
     reason: Optional[str] = None,
+    address: Optional[str] = None,
     on: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Update an existing order status only after a real row update."""
+    """Record an exchange, return, or address change without closing it early."""
 
     clean_order_id = order_id.strip() if isinstance(order_id, str) else ""
     if not clean_order_id:
         return {"order_id": order_id, "status": "invalid_input", "fee_vnd": 0}
-    status_map = {
-        "exchange_size": "exchange_requested",
-        "exchange_product": "exchange_requested",
-        "return": "return_requested",
-        "update_address": "address_update_requested",
-    }
-    target_status = status_map.get(str(action))
-    if target_status is None:
-        return {"order_id": clean_order_id, "status": "invalid_input", "fee_vnd": 0}
+    if action in {"exchange_size", "exchange_product"} and not (
+        isinstance(new_variant_sku, str) and new_variant_sku.strip()
+    ):
+        return {"order_id": clean_order_id, "status": "missing_new_variant_sku", "fee_vnd": 0}
+    if action == "update_address" and not (isinstance(address, str) and address.strip()):
+        return {"order_id": clean_order_id, "status": "missing_address", "fee_vnd": 0}
+    request_status = "updated" if action == "update_address" else "pickup_scheduled"
     try:
         engine = _get_crm_engine()
+        from src.graph.runtime import current_turn
+        runtime = current_turn.get()
+        price_adjustment = {}
+        with engine.connect() as connection:
+            previous_order = connection.execute(text("SELECT * FROM orders WHERE order_id=:id"), {"id": clean_order_id}).mappings().first()
+            if previous_order is None:
+                return {"order_id": clean_order_id, "status": "not_found", "fee_vnd": 0}
+            if runtime and previous_order.get("customer_id") != runtime.state.get("customer_id"):
+                return {"order_id": clean_order_id, "status": "identity_conflict", "error": "order_identity_mismatch", "fee_vnd": 0}
+            old_policy = str(previous_order.get("order_date") or on or date.today().isoformat())[:10] < "2026-10-01"
+            if (engine.dialect.name == "postgresql" or runtime) and action in {"exchange_size", "exchange_product", "return"}:
+                old_price = connection.execute(text("SELECT unit_price_vnd FROM order_items WHERE order_id=:id ORDER BY order_item_id LIMIT 1"), {"id": clean_order_id}).scalar_one_or_none()
+                phone = connection.execute(text("SELECT phone FROM customers WHERE customer_id=:id"), {"id": previous_order["customer_id"]}).scalar_one_or_none()
+            else:
+                old_price, phone = None, None
+        if (engine.dialect.name == "postgresql" or runtime) and action in {"exchange_size", "exchange_product"}:
+            from concurrent.futures import ThreadPoolExecutor
+            from contextvars import copy_context
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                stock_future = pool.submit(copy_context().run, inventory_check.invoke, {"sku": new_variant_sku, "on": on})
+                quote_future = pool.submit(copy_context().run, pricing_get_quote.invoke, {"sku": new_variant_sku, "on": on, "customer_phone": phone})
+                stock, quote = stock_future.result(), quote_future.result()
+            if stock.get("error") or quote.get("error") or old_price is None:
+                return {"order_id": clean_order_id, "status": "unavailable", "error": "exchange_verification_failed", "fee_vnd": 0}
+            if not stock.get("in_stock"):
+                return {"order_id": clean_order_id, "status": "rejected", "error": "new_variant_out_of_stock", "fee_vnd": 0}
+            difference = int(quote["final_price_vnd"]) - int(old_price)
+            price_adjustment = {"price_diff_vnd": difference, "refund_vnd": max(0, -difference), "extra_payment_vnd": max(0, difference), "refund_days": "7 ngày làm việc" if old_policy else "3-5 ngày làm việc"}
+        elif action == "return" and old_price is not None:
+            price_adjustment = {"refund_vnd": int(old_price), "refund_days": "7 ngày làm việc" if old_policy else "3-5 ngày làm việc"}
         with engine.begin() as connection:
-            updated = connection.execute(
-                text(
-                    "UPDATE public.orders SET status = :status "
-                    "WHERE order_id = :order_id"
-                ),
-                {"status": target_status, "order_id": clean_order_id},
-            ).rowcount
-            if not updated:
-                return {
-                    "order_id": clean_order_id,
-                    "status": "not_found",
-                    "fee_vnd": 0,
-                }
-            if action == "exchange_size" and new_variant_sku:
+            if engine.dialect.name == "postgresql":
+                connection.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(current_schema() || ':' || :id, 0))"), {"id": clean_order_id})
+            order_row = connection.execute(
+                text("SELECT order_id FROM orders WHERE order_id = :order_id"),
+                {"order_id": clean_order_id},
+            ).first()
+            if order_row is None:
+                return {"order_id": clean_order_id, "status": "not_found", "fee_vnd": 0}
+            fee_vnd = 0
+            if str(action).startswith("exchange") and _columns(connection, "order_requests"):
+                previous = connection.execute(
+                    text(
+                        "SELECT COUNT(*) FROM order_requests "
+                        "WHERE order_id = :order_id AND action LIKE 'exchange%'"
+                    ),
+                    {"order_id": clean_order_id},
+                ).scalar_one()
+                fee_vnd = 20_000 if old_policy else 0 if int(previous or 0) == 0 else 60_000
+            if _columns(connection, "order_requests"):
                 connection.execute(
                     text(
-                        "UPDATE public.order_items SET variant_sku = :sku "
-                        "WHERE order_id = :order_id"
+                        "INSERT INTO order_requests ("
+                        "request_id, order_id, action, status, new_variant_sku, "
+                        "new_address, reason, fee_vnd"
+                        ") VALUES ("
+                        ":request_id, :order_id, :action, :status, :new_variant_sku, "
+                        ":new_address, :reason, :fee_vnd)"
                     ),
-                    {"sku": new_variant_sku.strip(), "order_id": clean_order_id},
+                    {
+                        "request_id": next_request_id(engine, connection),
+                        "order_id": clean_order_id,
+                        "action": action,
+                        "status": request_status,
+                        "new_variant_sku": new_variant_sku,
+                        "new_address": address,
+                        "reason": reason,
+                        "fee_vnd": fee_vnd,
+                    },
                 )
-        return {
-            "order_id": clean_order_id,
-            "status": target_status,
-            "fee_vnd": 0,
-        }
+                if action == "update_address" and "delivery_address" in _columns(connection, "orders"):
+                    connection.execute(
+                        text(
+                            "UPDATE orders SET delivery_address = :address "
+                            "WHERE order_id = :order_id"
+                        ),
+                        {"address": address, "order_id": clean_order_id},
+                    )
+            else:
+                return {
+                    "order_id": clean_order_id,
+                    "status": "unavailable",
+                    "fee_vnd": 0,
+                }
+        return {"order_id": clean_order_id, "status": request_status, "fee_vnd": fee_vnd, **price_adjustment}
     except Exception as error:  # noqa: BLE001
         logger.error("order.update failed: %s", error, exc_info=True)
-        return {
-            "order_id": clean_order_id,
-            "status": "system_error",
-            "fee_vnd": 0,
-        }
+        return {"order_id": clean_order_id, "status": "system_error", "fee_vnd": 0}
 
 
 # ---------------------------------------------------------------------------
@@ -1737,12 +2159,18 @@ def order_status(
     try:
         engine = _get_crm_engine()
         with engine.connect() as connection:
+            order_columns = _columns(connection, "orders")
+            amount_column = "total_vnd" if "total_vnd" in order_columns else "total_amount_vnd"
+            tracking_column = "tracking" if "tracking" in order_columns else "tracking_number"
+            selected = "order_id, customer_id, order_date, status"
+            if tracking_column in order_columns:
+                selected += f", {tracking_column}"
+            if amount_column in order_columns:
+                selected += f", {amount_column}"
             if order_id:
                 order_rows = connection.execute(
                     text(
-                        "SELECT order_id, customer_id, order_date, status, "
-                        "tracking, total_vnd "
-                        "FROM public.orders WHERE order_id = :order_id"
+                        f"SELECT {selected} FROM orders WHERE order_id = :order_id"
                     ),
                     {"order_id": order_id.strip()},
                 ).mappings().all()
@@ -1760,10 +2188,8 @@ def order_status(
                     }
                 order_rows = connection.execute(
                     text(
-                        "SELECT order_id, customer_id, order_date, status, "
-                        "tracking, total_vnd "
-                        "FROM public.orders WHERE customer_id = :customer_id "
-                        "ORDER BY order_date DESC"
+                        f"SELECT {selected} FROM orders "
+                        "WHERE customer_id = :customer_id ORDER BY order_date DESC"
                     ),
                     {"customer_id": next(iter(distinct))},
                 ).mappings().all()
@@ -1771,23 +2197,36 @@ def order_status(
                 return {"orders": [], "ambiguous": False, "error": None}
             orders = []
             for row in order_rows:
+                item_columns = _columns(connection, "order_items")
+                item_order = "line_number" if "line_number" in item_columns else "order_item_id"
+                item_fields = [
+                    name for name in (
+                        "order_item_id", "line_number", "sku", "variant_sku",
+                        "product_name_snapshot", "quantity", "unit_price_vnd",
+                        "line_total_vnd",
+                    )
+                    if name in item_columns
+                ]
                 items = connection.execute(
                     text(
-                        "SELECT sku, variant_sku, quantity, unit_price_vnd, "
-                        "line_total_vnd FROM public.order_items "
-                        "WHERE order_id = :order_id ORDER BY sku"
+                        f"SELECT {', '.join(item_fields)} FROM order_items "
+                        f"WHERE order_id = :order_id ORDER BY {item_order}"
                     ),
                     {"order_id": row["order_id"]},
                 ).mappings().all()
+                amount = row.get(amount_column)
+                tracking = row.get(tracking_column)
                 orders.append(
                     {
                         "order_id": row["order_id"],
                         "customer_id": row["customer_id"],
                         "order_date": str(row["order_date"]),
                         "status": row["status"],
-                        "tracking_number": row["tracking"],
-                        "total_amount_vnd": row["total_vnd"],
-                        "currency": "VND",
+                        "tracking": tracking,
+                        "total_vnd": amount,
+                        "tracking_number": tracking,
+                        "total_amount_vnd": amount,
+                        "currency": row.get("currency"),
                         "items": [dict(item) for item in items],
                     }
                 )
@@ -1805,6 +2244,18 @@ def order_status(
 # Callback
 # ---------------------------------------------------------------------------
 
+def choose_customer_id(customer_ids, customer_id: Optional[str] = None):
+    """Pick the resolved person when one phone belongs to more than one profile."""
+    distinct = set(customer_ids)
+    if customer_id:
+        if customer_id not in distinct:
+            return None, "customer_not_found"
+        return customer_id, None
+    if len(distinct) != 1:
+        return None, "ambiguous" if distinct else "customer_not_found"
+    return next(iter(distinct)), None
+
+
 class ScheduleCallbackInput(BaseModel):
     customer_phone: str = Field(
         description="Customer phone number",
@@ -1815,6 +2266,10 @@ class ScheduleCallbackInput(BaseModel):
     note: Optional[str] = Field(
         default=None,
         description="Callback note",
+    )
+    customer_id: Optional[str] = Field(
+        default=None,
+        description="Resolved CRM customer when the phone is shared",
     )
     on: Optional[str] = Field(
         default=None,
@@ -1827,65 +2282,60 @@ def schedule_callback(
     customer_phone: str,
     callback_at: str,
     note: Optional[str] = None,
+    customer_id: Optional[str] = None,
     on: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Schedule a callback for an unambiguously resolved customer."""
-
-    normalized_phone = _normalize_phone(customer_phone)
+    """Schedule a callback and confirm it only after the row commits."""
     try:
-        scheduled_at = datetime.fromisoformat(str(callback_at).strip())
+        scheduled = datetime.fromisoformat(callback_at)
     except ValueError:
-        scheduled_at = None
-    if not normalized_phone or not _is_valid_phone(normalized_phone) or scheduled_at is None:
-        return {
-            "callback_id": None,
-            "moved_from": None,
-            "status": "invalid_input",
-            "error": "invalid customer phone or callback_at",
-        }
+        return {"callback_id": None, "moved_from": None, "error": "invalid_datetime"}
+    holidays = {"2026-10-26", "2027-01-01"}
+    moved_stamp = None
+    while scheduled.date().isoformat() in holidays or scheduled.weekday() == 6 and not (
+        9 <= scheduled.hour < 18
+    ):
+        scheduled += timedelta(days=1)
+        scheduled = scheduled.replace(hour=max(scheduled.hour, 8))
+        moved_stamp = scheduled.isoformat(timespec="minutes")
+    if not (8 <= scheduled.hour < 21):
+        scheduled = scheduled.replace(hour=8, minute=0)
+        moved_stamp = scheduled.isoformat(timespec="minutes")
+    moved_from = callback_at if moved_stamp else None
     try:
         engine = _get_crm_engine()
         with engine.begin() as connection:
-            customers = _resolve_crm_customers(connection, phone=normalized_phone)
-            distinct = {row["customer_id"] for row in customers}
-            if len(distinct) != 1:
-                return {
-                    "callback_id": None,
-                    "moved_from": None,
-                    "status": "ambiguous_customer" if distinct else "customer_not_found",
-                    "error": None,
-                }
-            callback_id = str(uuid.uuid4())
+            if not _columns(connection, "callbacks"):
+                return {"callback_id": None, "moved_from": moved_from, "error": "unavailable"}
+            customers = _resolve_crm_customers(connection, phone=_normalize_phone(customer_phone))
+            chosen, error = choose_customer_id({row["customer_id"] for row in customers}, customer_id)
+            if error:
+                return {"callback_id": None, "moved_from": moved_from, "error": error}
+            callback_id = next_callback_id(engine, connection)
+            session_column, session_value = (
+                (", source_session_id", ", :source_session_id")
+                if "source_session_id" in _columns(connection, "callbacks")
+                else ("", "")
+            )
             connection.execute(
                 text(
-                    "INSERT INTO public.callbacks (callback_id, customer_id, "
-                    "source_session_id, requested_at, scheduled_at, status) VALUES "
-                    "(:callback_id, :customer_id, :source_session_id, :requested_at, "
-                    ":scheduled_at, 'scheduled')"
+                    "INSERT INTO callbacks ("
+                    f"callback_id, customer_id, scheduled_at, status, note{session_column}"
+                    ") VALUES ("
+                    f":callback_id, :customer_id, :scheduled_at, 'pending', :note{session_value})"
                 ),
                 {
                     "callback_id": callback_id,
-                    "customer_id": next(iter(distinct)),
+                    "customer_id": chosen,
+                    "scheduled_at": scheduled.isoformat(),
+                    "note": note,
                     "source_session_id": _current_session_id(connection),
-                    "requested_at": datetime.now().astimezone().isoformat(),
-                    "scheduled_at": scheduled_at.isoformat(),
                 },
             )
-        # shortcut: chưa dời lịch theo giờ làm việc/ngày nghỉ, moved_from luôn None.
-        return {
-            "callback_id": callback_id,
-            "moved_from": None,
-            "scheduled_at": scheduled_at.isoformat(),
-            "status": "scheduled",
-        }
+        return {"callback_id": callback_id, "callback_at": scheduled.isoformat(timespec="minutes"), "moved_from": moved_from}
     except Exception as error:  # noqa: BLE001
         logger.error("schedule.callback failed: %s", error, exc_info=True)
-        return {
-            "callback_id": None,
-            "moved_from": None,
-            "status": "system_error",
-            "error": f"database_write_failed: {type(error).__name__}",
-        }
+        return {"callback_id": None, "moved_from": moved_from, "error": "database_write_failed"}
 
 
 # ---------------------------------------------------------------------------
@@ -1949,11 +2399,31 @@ def handoff_transfer(
     on: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Transfer to a human agent; brief.facts_confirmed must be a JSON object."""
-
-    return {
-        "ticket_id": "TICKET-8888",
-        "status": "queued",
-    }
+    payload = brief.model_dump(mode="json") if hasattr(brief, "model_dump") else dict(brief)
+    try:
+        engine = _get_crm_engine()
+        with engine.begin() as connection:
+            if not _columns(connection, "handoff_requests"):
+                return {"ticket_id": None, "status": "unavailable", "error": "handoff store is not migrated"}
+            ticket_id = next_ticket_id(engine, connection)
+            brief_sql = ":brief" if connection.dialect.name == "sqlite" else "CAST(:brief AS jsonb)"
+            connection.execute(
+                text(
+                    "INSERT INTO handoff_requests ("
+                    "ticket_id, customer_id, brief, status"
+                    ") VALUES ("
+                    f":ticket_id, :customer_id, {brief_sql}, 'queued')"
+                ),
+                {
+                    "ticket_id": ticket_id,
+                    "customer_id": payload.get("customer_id"),
+                    "brief": json.dumps(payload, ensure_ascii=False),
+                },
+            )
+        return {"ticket_id": ticket_id, "status": "queued"}
+    except Exception as error:  # noqa: BLE001
+        logger.error("handoff.transfer failed: %s", error, exc_info=True)
+        return {"ticket_id": None, "status": "unavailable", "error": "database_write_failed"}
 
 
 # ---------------------------------------------------------------------------
@@ -1977,10 +2447,20 @@ def memory_read(
 ) -> Dict[str, Any]:
     """Read data from customer memory."""
 
-    return {
-        "key": key,
-        "value": None,
-    }
+    from src.graph.tool_observer import current_session_id
+    session_id = current_session_id()
+    if session_id:
+        from src.graph.nodes.persistence_nodes import _successful_profile_updates
+        from src.memory.working.postgres_store import get_postgres_memory_store
+        store = get_postgres_memory_store()
+        events = store.get_session_events(session_id, limit=1000)
+        for fact in reversed(_successful_profile_updates(events)):
+            if fact["key"] == key:
+                return {"key": key, "value": fact["value"], "source": "current_session"}
+        customer_id = store.get_session_customer_id(session_id)
+        facts = store.get_profile_facts(customer_id) if customer_id else {}
+        return {"key": key, "value": facts.get(key), "source": "profile" if key in facts else None}
+    return {"key": key, "value": None}
 
 
 class MemoryWriteInput(BaseModel):
@@ -1998,6 +2478,7 @@ class MemoryWriteInput(BaseModel):
         default=None,
         description="Write date (YYYY-MM-DD)",
     )
+    op: Literal["set", "supersede", "delete"] = "set"
 
 
 @tool("memory.write", args_schema=MemoryWriteInput)
@@ -2006,6 +2487,7 @@ def memory_write(
     value: Any,
     provenance_session_id: Optional[str] = None,
     on: Optional[str] = None,
+    op: Literal["set", "supersede", "delete"] = "set",
 ) -> Dict[str, Any]:
     """Queue an explicit profile fact for commit when the session ends."""
 
@@ -2013,6 +2495,7 @@ def memory_write(
         "status": "queued_for_session_commit",
         "key": key,
         "provenance_session_id": provenance_session_id,
+        "op": op,
     }
 
 
@@ -2021,6 +2504,7 @@ def memory_write(
 # ---------------------------------------------------------------------------
 
 from src.graph.tool_observer import observe_tools
+from src.tools.policy_tools import policy_lookup, privacy_request_deletion
 
 M1_TOOLS = observe_tools([
     crm_get_customer,
@@ -2033,6 +2517,9 @@ M1_TOOLS = observe_tools([
     handoff_transfer,
     memory_read,
     memory_write,
+    policy_lookup,
+    privacy_request_deletion,
+    order_status,
 ])
 
 M2_TOOLS = observe_tools([

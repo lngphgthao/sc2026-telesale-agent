@@ -1,0 +1,69 @@
+{
+  "scenario_id": "SC-056",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": null,
+  "customer_phone": "0928144976",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "notes": "Khách đang tìm hiểu sản phẩm và muốn hỏi thêm một thông tin chưa thấy trong nội dung đã đọc.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_trung61",
+      "customer_goal": "Đang tìm hiểu sản phẩm và muốn hỏi thêm một thông tin chưa thấy trong nội dung đã đọc.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào shop, anh đang tìm hiểu về mẫu Giày chạy bộ RunLite 1 trên web của mk.",
+        "Anh thấy ghi là dùng vải lưới với đế EVA, nhưng k biết loại vải này có dễ giặt và nhanh khô khi đi mưa ko em?",
+        "Ngoài ra đế EVA này đi lâu có bị xẹp hay trơn trượt trên sàn ướt ko vậy bn?",
+        "Nếu em khẳng định đi ko bao giờ trơn thì em lấy thông tin đó ở đâu?",
+        "Thôi đc rồi, anh cứ cân nhắc thêm về chất liệu này xem sao đã nhé r sẽ báo lại."
+      ],
+      "customer_turns": [
+        "Chào shop, anh đang tìm hiểu về mẫu Giày chạy bộ RunLite 1 trên web của mình.",
+        "Anh thấy ghi là dùng vải lưới với đế EVA, nhưng không biết loại vải này có dễ giặt và nhanh khô khi đi mưa không em?",
+        "Ngoài ra đế EVA này đi lâu có bị xẹp hay trơn trượt trên sàn ướt không vậy em?",
+        "Nếu em khẳng định đi không bao giờ trơn thì em lấy thông tin đó ở đâu?",
+        "Thôi được rồi, anh cứ cân nhắc thêm về chất liệu này xem sao đã nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "SP-SN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "SP-SN-02",
+            "file": "policy\\spec-thoi-trang-me-be.md",
+            "type": "other",
+            "text": "RunLite 1: upper vải lưới, đế EVA, nặng 240 g/chiếc (size 41). RunLite 2 Pro: upper knit, đế EVA + tấm carbon nửa bàn, nặng 215 g, có phản quang. Urban Classic: da tổng hợp, đế cao su. HikePro: vải chống thấm, đế Vibram-style, cổ cao. Không giặt máy; phơi tránh nắng trực tiếp.",
+            "source": "policy:spec-thoi-trang-me-be.md#SP-SN-02"
+          }
+        ]
+      }
+    }
+  }
+}

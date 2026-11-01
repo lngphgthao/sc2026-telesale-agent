@@ -216,5 +216,5 @@ todo → briefed → generated_dry_run | generated_llm → validated
 
 - Matrix chỉ kiểm tra độ phủ theo kế hoạch, không kiểm tra factual correctness.
 - Matrix chỉ xác nhận quota theo kế hoạch. Các hard-case được hỗ trợ có kiểm tra cấu trúc trong brief; reviewer vẫn phải xác nhận hội thoại sinh ra thể hiện đúng tình huống.
-- BTC checkout hiện thiếu `data/eval/validate_scenarios.py`; matrix/report không thể thay thế validator chính thức.
+- Repo hiện thiếu `eval/validate_scenarios.py`; matrix/report không thể thay thế validator chính thức.
 - Script không sửa `data/`; mọi thay đổi chỉ nằm trong `generated/scenario-dataset/briefs/`, `generated/scenario-dataset/reports/` và các output pipeline.

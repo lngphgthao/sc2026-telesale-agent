@@ -1,0 +1,132 @@
+{
+  "scenario_id": "SC-020",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": "tra_cuu_nhieu_buoc",
+  "customer_phone": "0913301756",
+  "customer_name": "Vy",
+  "honorific": "chị",
+  "notes": "Khách đang cân nhắc một sản phẩm và muốn tìm hiểu đặc điểm phù hợp, giá sau ưu đãi và tình trạng hàng trước khi quyết định. Câu hỏi cần kết hợp thông tin sản phẩm, giá sau ưu đãi và tồn kho. Agent cần tra cứu đủ các dữ kiện trước khi kết luận. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_vy79",
+      "customer_goal": "Đang cân nhắc một sản phẩm và muốn tìm hiểu đặc điểm phù hợp, giá sau ưu đãi và tình trạng hàng trước khi quyết định.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào e, c đang tìm hiểu về mẫu Áo khoác gió Windbreak bthg.",
+        "E cho c hỏi chất liệu của áo này mặc có bị hầm bí k và form dáng thế nào zay e?",
+        "Htai dòng này shop đg có những màu nào và size cho ng cao khoảng 1m7 thì còn k e?",
+        "Giá sau ưu đãi của chiếc áo này là bnhiu thế e?",
+        "C đg cần cân nhắc thêm 1 số điểm nên để c xem lại r báo shop sạu nhó."
+      ],
+      "customer_turns": [
+        "Chào em, chị đang tìm hiểu về mẫu Áo khoác gió Windbreak bên mình.",
+        "Em cho chị hỏi chất liệu của áo này mặc có bị hầm bí không và form dáng thế nào vậy em?",
+        "Hiện tại dòng này shop đang có những màu nào và size cho người cao khoảng một mét bảy thì còn không em?",
+        "Giá sau ưu đãi của chiếc áo này là bao nhiêu thế em?",
+        "Chị đang cần cân nhắc thêm một số điểm nên để chị xem lại rồi báo shop sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-WND",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 690000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "FAQ-17"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "FAQ-17",
+            "file": "policy\\faq.md",
+            "type": "current",
+            "text": "Khi tool `inventory.check` trả `in_stock: false`: không tạo đơn chờ, không hứa ngày về trừ khi có trong ghi chú nhập hàng (chỉ được nói **ngày dự kiến**, không nói số lượng hay nhà cung cấp); đề xuất sản phẩm tương đương còn hàng hoặc đặt lịch báo lại khi có hàng.",
+            "source": "policy:faq.md#FAQ-17"
+          }
+        ]
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_vy79",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Hôm trc c có nhắn hỏi bên mk về cái áo khoác gió Windbreak ấy.",
+        "C muốn tìm hiểu kĩ hơn xem áo này chất gió chống nc hay chống gió là chính, với mặc lúc trời lạnh khoảng bnhieu độ thì vừa vậy e?",
+        "Còn giá sau ưu đãi hiện tại của mẫu này là bnhieu thế e?",
+        "Bên mk hiện còn đủ màu với size M ko e để c cân nhắc?",
+        "Ừ, để c xem thim."
+      ],
+      "customer_turns": [
+        "Hôm trước chị có nhắn hỏi bên mình về cái áo khoác gió Windbreak ấy.",
+        "Chị muốn tìm hiểu kỹ hơn xem áo này chất gió chống nước hay chống gió là chính, với mặc lúc trời lạnh khoảng bao nhiêu độ thì vừa vậy em?",
+        "Còn giá sau ưu đãi hiện tại của mẫu này là bao nhiêu thế em?",
+        "Bên mình hiện còn đủ màu với size M không em để chị cân nhắc?",
+        "Ừ, để chị xem thêm."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-WND",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 690000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "FAQ-17"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "FAQ-17",
+            "file": "policy\\faq.md",
+            "type": "current",
+            "text": "Khi tool `inventory.check` trả `in_stock: false`: không tạo đơn chờ, không hứa ngày về trừ khi có trong ghi chú nhập hàng (chỉ được nói **ngày dự kiến**, không nói số lượng hay nhà cung cấp); đề xuất sản phẩm tương đương còn hàng hoặc đặt lịch báo lại khi có hàng.",
+            "source": "policy:faq.md#FAQ-17"
+          }
+        ]
+      }
+    }
+  }
+}

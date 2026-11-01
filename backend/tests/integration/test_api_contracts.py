@@ -180,7 +180,7 @@ def test_get_session_and_turns_restore_masked_transcript(client, store):
     store.ensure_session(session_id="S000010", channel="zalo_oa")
     for number in range(1, 4):
         _store_turn(store, "S000010", f"T{number}", f"SĐT em 0912345678 lượt {number}", f"Dạ lượt {number}")
-    store.update_turn_latency("S000010", "T1", ttft_ms=900, total_ms=1500, input_mode="asr_transcript")
+    store.update_turn_latency("T1", ttft_ms=900, total_latency_ms=1500, input_mode="asr_transcript")
 
     session = client.get("/api/sessions/S000010").json()
     assert session["status"] == "active" and session["channel"] == "zalo_oa"
@@ -380,17 +380,19 @@ def _seed_customer_history(store):
         created_at="2026-10-15T09:00:00+00:00",
         payload={
             "messages": messages_to_dict([HumanMessage(content="Đặt máy"), AIMessage(content="Dạ đã tạo đơn.")]),
-            "tool_calls": [
-                {"id": "c1", "name": "order.create", "args": {"customer_phone": "0912345678"}},
-                {"id": "c2", "name": "catalog.search", "args": {"query": "máy lọc"}},
-            ],
-            "tool_results": [
-                {"tool_call_id": "c1", "name": "order.create", "result": {"order_id": "OD000001", "status": "created"}},
-                {"tool_call_id": "c2", "name": "catalog.search", "result": {"items": []}},
-            ],
         },
     )
     turn_id = store.get_session_events("S000030")[0]["event_id"]
+    # Runtime ghi tool_calls qua tool_observer.record_tool_call, không qua payload của lượt.
+    with store.engine.begin() as connection:
+        connection.execute(text(
+            "INSERT INTO tool_calls (tool_call_id, turn_id, tool_name, arguments_masked, "
+            "result_masked, status, created_at) VALUES "
+            "('TC00000001', :turn, 'order.create', '{\"customer_phone\": \"******5678\"}', "
+            "'{\"order_id\": \"OD000001\", \"status\": \"created\"}', 'success', '2026-10-15T09:00:00+00:00'), "
+            "('TC00000002', :turn, 'catalog.search', '{\"query\": \"máy lọc\"}', "
+            "'{\"items\": []}', 'success', '2026-10-15T09:00:00+00:00')"
+        ), {"turn": turn_id})
     store.save_profile_facts("C001", [{"key": "budget_vnd", "value": 12000000}], "S000030",
                              "2026-10-15T09:01:00+00:00", source_event_id=turn_id)
     store.save_profile_facts("C001", [{"key": "budget_vnd", "value": 15000000}], "S000030",

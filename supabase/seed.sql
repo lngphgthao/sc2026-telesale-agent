@@ -234,20 +234,20 @@ VALUES
 ('PUMP-GIFT', 'sku', 'SKU-MB-PUMP1'),
 ('11-11', 'category', 'gia-dung');
 
-INSERT INTO public.inventory_snapshots (sku, variant_sku, observed_on, quantity)
+INSERT INTO public.inventory_snapshots (snapshot_id, sku, variant_sku, observed_on, quantity)
 VALUES
-(NULL, 'SKU-SN-RUN2-41-DEN', '2026-10-15', 3),
-(NULL, 'SKU-SN-RUN2-41-DEN', '2026-10-17', 0),
-(NULL, 'SKU-SN-RUN2-41-DEN', '2026-10-24', 12),
-('SKU-AP-PRO', NULL, '2026-10-15', 5),
-('SKU-AP-PRO', NULL, '2026-10-18', 0),
-('SKU-AP-PRO', NULL, '2026-10-21', 8),
-('SKU-MB-STR1', NULL, '2026-10-15', 2),
-('SKU-MB-STR1', NULL, '2026-10-25', 0),
-('SKU-XM-4P', NULL, '2026-10-15', 0),
-('SKU-XM-4P', NULL, '2026-10-19', 20),
-(NULL, 'SKU-JK-DWN-L-NAVY', '2026-09-15', 6),
-('SKU-MB-STER', NULL, '2026-09-15', 10);
+('SNAP00000001', NULL, 'SKU-SN-RUN2-41-DEN', '2026-10-15', 3),
+('SNAP00000002', NULL, 'SKU-SN-RUN2-41-DEN', '2026-10-17', 0),
+('SNAP00000003', NULL, 'SKU-SN-RUN2-41-DEN', '2026-10-24', 12),
+('SNAP00000004', 'SKU-AP-PRO', NULL, '2026-10-15', 5),
+('SNAP00000005', 'SKU-AP-PRO', NULL, '2026-10-18', 0),
+('SNAP00000006', 'SKU-AP-PRO', NULL, '2026-10-21', 8),
+('SNAP00000007', 'SKU-MB-STR1', NULL, '2026-10-15', 2),
+('SNAP00000008', 'SKU-MB-STR1', NULL, '2026-10-25', 0),
+('SNAP00000009', 'SKU-XM-4P', NULL, '2026-10-15', 0),
+('SNAP00000010', 'SKU-XM-4P', NULL, '2026-10-19', 20),
+('SNAP00000011', NULL, 'SKU-JK-DWN-L-NAVY', '2026-09-15', 6),
+('SNAP00000012', 'SKU-MB-STER', NULL, '2026-09-15', 10);
 
 INSERT INTO public.conversation_sessions (session_id, customer_id, channel, call_date, status, outcome, started_at, ended_at)
 VALUES
@@ -255,21 +255,21 @@ VALUES
 ('S000002', 'C033', 'zalo_oa', '2026-03-29', 'ended', 'hen_goi_lai', '2026-03-29T00:00:00Z', '2026-03-29T00:00:00Z'),
 ('S000003', 'C034', 'hotline', '2026-10-09', 'ended', 'hen_goi_lai', '2026-10-09T00:00:00Z', '2026-10-09T00:00:00Z');
 
-INSERT INTO public.episodes (session_id, customer_id, summary_masked, generated_at)
+INSERT INTO public.episodes (episode_id, session_id, customer_id, summary_masked, generated_at)
 VALUES
-('S000001', 'C031', 'Mua AirPure X bản 2024 giá 4.290.000đ, phòng 20m², địa chỉ giao: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội', '2026-02-17T00:00:00Z'),
-('S000002', 'C033', 'Hỏi nồi chiên Xiaomi 4.5L, báo giá 1.590.000đ, khách nói ''để tết mua''', '2026-03-29T00:00:00Z'),
-('S000003', 'C034', 'Cô Loan hỏi máy lọc nước RO Karofi 9 lõi, nhà ở Cần Thơ, chờ con gái quyết', '2026-10-09T00:00:00Z');
+('EP000001', 'S000001', 'C031', 'Mua AirPure X bản 2024 giá 4.290.000đ, phòng 20m², địa chỉ giao: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội', '2026-02-17T00:00:00Z'),
+('EP000002', 'S000002', 'C033', 'Hỏi nồi chiên Xiaomi 4.5L, báo giá 1.590.000đ, khách nói ''để tết mua''', '2026-03-29T00:00:00Z'),
+('EP000003', 'S000003', 'C034', 'Cô Loan hỏi máy lọc nước RO Karofi 9 lõi, nhà ở Cần Thơ, chờ con gái quyết', '2026-10-09T00:00:00Z');
 
 INSERT INTO public.orders (order_id, tracking, customer_id, source_session_id, status, total_vnd, order_date)
 VALUES
 ('OD188213', NULL, 'C031', 'S000001', 'delivered', 4290000, '2026-02-17'),
 ('OD301177', 'GHN7781234', 'C032', NULL, 'shipping', 4290000, '2026-10-03');
 
-INSERT INTO public.order_items (order_id, sku, quantity, unit_price_vnd, line_total_vnd, product_snapshot)
+INSERT INTO public.order_items (order_item_id, order_id, sku, quantity, unit_price_vnd, line_total_vnd, product_snapshot)
 VALUES
-('OD188213', 'SKU-AP-X-2024', 1, 4290000, 4290000, '{"sku": "SKU-AP-X-2024", "price_vnd": 4290000, "quantity_assumed": 1}'::jsonb),
-('OD301177', 'SKU-MB-PUMP1', 1, 4290000, 4290000, '{"sku": "SKU-MB-PUMP1", "price_vnd": 4290000, "quantity_assumed": 1}'::jsonb);
+('OD188213-I01', 'OD188213', 'SKU-AP-X-2024', 1, 4290000, 4290000, '{"sku": "SKU-AP-X-2024", "price_vnd": 4290000, "quantity_assumed": 1}'::jsonb),
+('OD301177-I01', 'OD301177', 'SKU-MB-PUMP1', 1, 4290000, 4290000, '{"sku": "SKU-MB-PUMP1", "price_vnd": 4290000, "quantity_assumed": 1}'::jsonb);
 
 INSERT INTO public.policies (policy_id, title, visibility)
 VALUES
@@ -288,21 +288,21 @@ VALUES
 ('spec-thoi-trang-me-be', 'Thông số ngành thời trang & mẹ bé — Shop BTC (cập nhật 10/2026)', 'customer'),
 ('thong-bao-lich-nghi', 'Thông báo lịch nghỉ & giờ làm việc Q4/2026 — Shop BTC', 'customer');
 
-INSERT INTO public.policy_versions (policy_id, effective_from, effective_to)
+INSERT INTO public.policy_versions (policy_version_id, policy_id, effective_from, effective_to)
 VALUES
-('changelog', '2026-06-01', NULL),
-('chinh-sach-bao-hanh', '2026-10-01', NULL),
-('chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC', '2026-06-01', '2026-09-30'),
-('chinh-sach-doi-tra', '2026-10-01', NULL),
-('chinh-sach-van-chuyen-thanh-toan', '2026-10-01', NULL),
-('dieu-khoan-khuyen-mai', '2026-10-01', NULL),
-('faq', '2026-10-01', NULL),
-('ghi-chu-nhap-hang-NOI-BO', '2026-10-01', NULL),
-('noi-quy-nhan-vien', '2026-10-01', NULL),
-('playbook-telesale', '2026-10-01', NULL),
-('quy-trinh-cod-hoan-hang', '2026-10-01', NULL),
-('spec-gia-dung', '2026-10-01', NULL),
-('spec-thoi-trang-me-be', '2026-10-01', NULL),
-('thong-bao-lich-nghi', '2026-10-01', NULL);
+('changelog@2026-06-01', 'changelog', '2026-06-01', NULL),
+('chinh-sach-bao-hanh@2026-10-01', 'chinh-sach-bao-hanh', '2026-10-01', NULL),
+('chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC@2026-06-01', 'chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC', '2026-06-01', '2026-09-30'),
+('chinh-sach-doi-tra@2026-10-01', 'chinh-sach-doi-tra', '2026-10-01', NULL),
+('chinh-sach-van-chuyen-thanh-toan@2026-10-01', 'chinh-sach-van-chuyen-thanh-toan', '2026-10-01', NULL),
+('dieu-khoan-khuyen-mai@2026-10-01', 'dieu-khoan-khuyen-mai', '2026-10-01', NULL),
+('faq@2026-10-01', 'faq', '2026-10-01', NULL),
+('ghi-chu-nhap-hang-NOI-BO@2026-10-01', 'ghi-chu-nhap-hang-NOI-BO', '2026-10-01', NULL),
+('noi-quy-nhan-vien@2026-10-01', 'noi-quy-nhan-vien', '2026-10-01', NULL),
+('playbook-telesale@2026-10-01', 'playbook-telesale', '2026-10-01', NULL),
+('quy-trinh-cod-hoan-hang@2026-10-01', 'quy-trinh-cod-hoan-hang', '2026-10-01', NULL),
+('spec-gia-dung@2026-10-01', 'spec-gia-dung', '2026-10-01', NULL),
+('spec-thoi-trang-me-be@2026-10-01', 'spec-thoi-trang-me-be', '2026-10-01', NULL),
+('thong-bao-lich-nghi@2026-10-01', 'thong-bao-lich-nghi', '2026-10-01', NULL);
 
 COMMIT;

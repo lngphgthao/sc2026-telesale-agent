@@ -173,12 +173,13 @@ absent inventory constraint.
 
 
 def _get_structured_router():
-    from src.config import groq_llm, llm, with_groq_fallback
+    from src.config import deepseek_llm, groq_llm, llm, with_provider_fallbacks
 
+    deepseek = deepseek_llm.with_structured_output(QueryRouteExtraction, method="function_calling") if deepseek_llm else None
     primary = llm.with_structured_output(
         QueryRouteExtraction,
         method="json_schema",
-    )
+    ) if llm else None
     fallback = (
         groq_llm.with_structured_output(
             QueryRouteExtraction,
@@ -187,7 +188,7 @@ def _get_structured_router():
         if groq_llm is not None
         else None
     )
-    return with_groq_fallback(primary, fallback)
+    return with_provider_fallbacks(deepseek, primary, fallback)
 
 
 def _normalized_metadata(metadata: QueryMetadata) -> Dict[str, Any]:

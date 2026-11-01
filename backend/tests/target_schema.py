@@ -25,7 +25,10 @@ TARGET_SCHEMA_DDL = [
         input_masked TEXT, normalized_input_masked TEXT, assistant_output_masked TEXT,
         trace_json TEXT, ttft_ms INTEGER, total_latency_ms INTEGER,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-        UNIQUE (session_id, turn_number))""",
+        customer_id TEXT REFERENCES customers(customer_id) ON DELETE SET NULL,
+        client_retry_key TEXT,
+        UNIQUE (session_id, turn_number),
+        UNIQUE (session_id, client_retry_key))""",
     """CREATE TABLE tool_calls (
         tool_call_id TEXT PRIMARY KEY,
         turn_id TEXT NOT NULL REFERENCES turns(turn_id) ON DELETE CASCADE,
@@ -53,6 +56,7 @@ TARGET_SCHEMA_DDL = [
         customer_id TEXT NOT NULL REFERENCES customers(customer_id),
         source_session_id TEXT REFERENCES conversation_sessions(session_id) ON DELETE SET NULL,
         status TEXT, total_vnd INTEGER NOT NULL DEFAULT 0, order_date TEXT,
+        payment TEXT, delivery_address TEXT, idempotency_key TEXT,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP)""",
     """CREATE TABLE order_items (
         order_item_id TEXT PRIMARY KEY,
@@ -64,7 +68,20 @@ TARGET_SCHEMA_DDL = [
         callback_id TEXT PRIMARY KEY,
         customer_id TEXT NOT NULL REFERENCES customers(customer_id) ON DELETE CASCADE,
         source_session_id TEXT REFERENCES conversation_sessions(session_id) ON DELETE SET NULL,
-        requested_at TEXT DEFAULT CURRENT_TIMESTAMP, scheduled_at TEXT, status TEXT)""",
+        requested_at TEXT DEFAULT CURRENT_TIMESTAMP, scheduled_at TEXT, status TEXT,
+        note TEXT)""",
+    """CREATE TABLE handoff_requests (
+        ticket_id TEXT PRIMARY KEY,
+        customer_id TEXT REFERENCES customers(customer_id) ON DELETE SET NULL,
+        source_session_id TEXT REFERENCES conversation_sessions(session_id) ON DELETE SET NULL,
+        brief TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'queued',
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP)""",
+    """CREATE TABLE order_requests (
+        request_id TEXT PRIMARY KEY,
+        order_id TEXT NOT NULL REFERENCES orders(order_id) ON DELETE CASCADE,
+        action TEXT NOT NULL, status TEXT NOT NULL, new_variant_sku TEXT,
+        new_address TEXT, reason TEXT, fee_vnd INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP)""",
     """CREATE TABLE products (
         sku TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT, brand TEXT,
         list_price_vnd INTEGER, attributes TEXT NOT NULL DEFAULT '{}',

@@ -71,6 +71,30 @@ def test_plan_keeps_business_order_and_session_ids():
     assert "INSERT INTO public.orders" in seed_sql
     assert "'OD188213'" in seed_sql
     assert "'S000003'" in seed_sql
+    assert "INSERT INTO public.inventory_snapshots (snapshot_id," in seed_sql
+    assert "INSERT INTO public.episodes (episode_id," in seed_sql
+    assert "INSERT INTO public.order_items (order_item_id," in seed_sql
+    assert "INSERT INTO public.policy_versions (policy_version_id," in seed_sql
+
+    snapshot_ids = [row["snapshot_id"] for row in plan.inventory]
+    assert snapshot_ids == [f"SNAP{index:08d}" for index in range(1, len(snapshot_ids) + 1)]
+    variant_snapshot = next(
+        row for row in plan.inventory if row["variant_sku"] == "SKU-SN-RUN2-41-DEN"
+    )
+    assert variant_snapshot["snapshot_id"] == "SNAP00000001"
+    assert variant_snapshot["observed_on"] == "2026-10-15"
+    assert variant_snapshot["quantity"] == 3
+    assert "('SNAP00000001', NULL, 'SKU-SN-RUN2-41-DEN', '2026-10-15', 3)" in seed_sql
+    assert episodes["S000001"]["episode_id"] == "EP000001"
+    assert episodes["S000002"]["episode_id"] == "EP000002"
+    item_ids = {row["order_id"]: row["order_item_id"] for row in plan.order_items}
+    assert item_ids["OD188213"] == "OD188213-I01"
+    assert item_ids["OD301177"] == "OD301177-I01"
+    version_ids = {row["policy_version_id"] for row in plan.policy_versions}
+    assert "chinh-sach-bao-hanh@2026-10-01" in version_ids
+    assert "'EP000001'" in seed_sql
+    assert "'OD188213-I01'" in seed_sql
+    assert "'chinh-sach-bao-hanh@2026-10-01'" in seed_sql
 
 
 def test_local_database_guard_accepts_localhost_only():

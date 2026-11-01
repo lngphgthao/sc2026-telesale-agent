@@ -73,7 +73,7 @@ class ProfileStore:
                 raise ValueError("Each profile fact must include a value.")
             clean = {"key": key.strip(), "value": fact["value"]}
             # Preserve provenance extras when callers supply them.
-            for extra in ("source_kind", "confidence", "source_event_id"):
+            for extra in ("source_kind", "confidence", "source_event_id", "op", "valid_until"):
                 if fact.get(extra) is not None:
                     clean[extra] = fact[extra]
             facts_by_key[key.strip()] = clean
