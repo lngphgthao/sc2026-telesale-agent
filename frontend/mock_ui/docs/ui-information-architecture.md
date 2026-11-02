@@ -1,67 +1,17 @@
-# SC2026 Mock UI — Information Architecture
+# Nối — Information architecture
 
-```mermaid
-flowchart TD
-  A[SC2026 account portal] --> ADM[Administrator account]
-  A --> CUS[Customer account]
-  ADM --> W[Agent workspace]
-  CUS --> LOGIN[Choose channel + enter name and ID / phone]
-  LOGIN --> FB[Facebook Messenger-style conversation]
-  LOGIN --> ZALO[Zalo OA-style conversation]
-  LOGIN --> PHONE[Phone conversation + audio upload]
-  PHONE --> ASR[Local audio player + illustrative ASR]
-  FB --> CONV[Demo conversation + end session]
-  ZALO --> CONV
-  PHONE --> CONV
-  CONV --> ITEM[Advised product + illustrative promotion]
-  A --> C[Customers]
-  A --> P[Products]
-  A --> O[Promotions]
-  A --> POL[Store policies]
-  A --> E[Evaluation]
-  A --> I[Improvement]
+The interface opens directly into the agent workspace. Authentication and channel integrations belong to the production application and are not simulated as real login screens.
 
-  W --> W1[Interaction inbox]
-  W --> W2[Conversation transcript]
-  W --> W3[Customer context / Call Brief]
-  W3 --> W31[Overview]
-  W3 --> W32[Customer journey]
-  W3 --> W33[Case details]
+| Surface | Purpose | M1 link |
+| --- | --- | --- |
+| Conversation inbox | Search, channel filters, selected/empty/ended states | Hotline, Zalo OA, Facebook |
+| Conversation | Customer messages, AI replies, sourced fixture answers, audio playback | Multi-turn agent and ASR input path |
+| Call Brief | Confirmed needs, budget, preferences, freshness warning | Context before the greeting; no historical price |
+| Memory timeline | Per-turn events, profile facts, episodic summaries | Working/profile/episodic memory |
+| Identity dialog | Name confirmation, mismatch state, restricted context | Shared phone without cross-profile leakage |
+| Task dialogs | Callback, handoff brief, order review, session outcome | Explicit confirmation and valid outcome enum |
+| Customer directory | Verified profiles linked to their conversation | Return visits and channel continuity |
+| Knowledge | Fixed product fixture and version-aware policy presentation | Tool-sourced facts and historical policy UX |
+| Evaluation | Empty metric slots, acceptance thresholds | RQR/CCR/TSR/HR, p95 and local ASR requirements |
 
-  C --> C1[Search customer directory]
-  C --> C2[Customer profile card]
-  C2 --> C3[Linked interactions]
-
-  P --> P1[Search and filters]
-  P --> P2[Product cards]
-  P2 --> P3[Product details]
-  P3 --> P4[Price / stock / warranty / features]
-  P3 --> P5[Related promotions]
-
-  O --> O1[Search and filters]
-  O --> O2[Promotion cards]
-  O2 --> O3[Promotion details]
-  O3 --> O4[Validity / code / eligibility / terms]
-  O3 --> O5[Eligible products]
-
-  POL --> POL1[Search / category / sort]
-  POL --> POL2[Current policies]
-  POL --> POL3[Archived versions · read-only]
-  POL2 --> POL4[Policy details / effective date / owner / approval]
-  POL3 --> POL5[Historical policy text / supersession note]
-  POL5 --> POL6[Version history by policy topic]
-  W2 -. policy question .-> POL4
-  W2 -. historical dispute .-> POL5
-
-  E --> E1[Illustrative metrics]
-  E --> E2[Scenario runs and evidence modal]
-  I --> I1[Recurring issues]
-  I --> I2[Memory proposals]
-  I --> I3[Iteration comparison]
-
-  W2 -. product question .-> P3
-  W2 -. discount question .-> O3
-  P5 --> O5
-```
-
-> Products, Promotions, and Store policies are reference screens for agents and supervisors. In this prototype they are navigable pages and detail modals; there is no live API or catalog integration. The catalog and policy fixtures are illustrative until approved source data is supplied. Current policy versions and archived versions are shown separately; archive entries are intended for historical lookup, not current customer answers.
+The desktop navigation rail becomes bottom navigation on mobile. Context is beside the chat on wide desktops and below it on smaller screens. The mobile inbox becomes a horizontal picker. Every task is local, reversible demo state; reload resets fixtures.
