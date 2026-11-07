@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-009",
+  "case_number": 9,
+  "customer_id": "C001",
+  "call_customer_ids": {
+    "call_1": "C001",
+    "call_2": "C001"
+  },
+  "call_customer_names": {
+    "call_1": "Hoa",
+    "call_2": "Hoa"
+  },
+  "teencode_levels": {
+    "call_1": "light",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Hỏi quyền đổi trả cho giao dịch ngày 15/06/2026; cần áp dụng chính sách có hiệu lực tại ngày mua, không dùng bản chính sách cũ đã hết hiệu lực. Khách chưa quyết định và đề nghị gọi lại ngày 23/11/2026 lúc 16:00.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi quyền đổi trả cho giao dịch ngày 15/06/2026; cần xác định chính sách có hiệu lực tại ngày mua."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 16,
+    "dry_run": true,
+    "input_digest": "594d6c0a73c670e0d80b86a44eae84b33b0859e5497efabe93994791a4872946",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

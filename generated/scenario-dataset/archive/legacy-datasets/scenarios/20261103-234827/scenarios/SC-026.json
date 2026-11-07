@@ -1,0 +1,105 @@
+{
+  "scenario_id": "SC-026",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "doi_khuyen_mai_het_han",
+  "customer_phone": "0957990659",
+  "customer_name": "Bảo",
+  "honorific": "anh",
+  "notes": "Hỏi có thể dùng mã khuyến mãi đã hết hạn cho SKU-SN-RUN2 hay không; cần xác nhận thời hạn theo dữ liệu chương trình. Khách chưa quyết định và đề nghị gọi lại ngày 22/10/2026 lúc 11:00. Khách nhắc khuyến mãi đã hết hạn và hỏi có thể áp dụng lại không. Agent cần nêu đúng trạng thái hiện tại, không giữ giá ưu đãi cũ. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "channel_identity": "0957990659",
+      "customer_goal": "Cần xác nhận thời hạn theo dữ liệu chương trình.",
+      "customer_turns": [
+        "Alo, em muốn trao đổi về nhu cầu này: Hỏi có thể dùng mã khuyến mãi đã hết hạn cho Giày chạy bộ RunLite 2 Pro hay không; cần xác nhận thời hạn theo dữ liệu chương trình. Khách chưa quyết định và đề nghị gọi lại ngày 22/10/2026 lúc 11:00.",
+        "Thông tin phía em là callback_requested_at: 2026-10-22T11:00, product_advised: Giày chạy bộ RunLite 2 Pro.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "callback_requested_at": "2026-10-22T11:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-22T11:00"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 1521000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.bảo.320",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em muốn mua Giày chạy bộ RunLite 2 Pro. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn đặt Giày chạy bộ RunLite 2 Pro nhưng chỉ tiếp tục nếu mã khuyến mãi cũ vẫn hợp lệ; cần kiểm tra trạng thái thực tế của mã trước khi báo ưu đãi.",
+        "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 126, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1, requested_variant_color: navy, requested_variant_size: S.",
+        "Dạ, em lấy 1 sp, thanh toán bằng chuyển khoản ngân hàng, size S, màu navy, giao tới địa chỉ Số 126, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "customer_turns": [
+        "Em muốn mua Giày chạy bộ RunLite 2 Pro. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn đặt Giày chạy bộ RunLite 2 Pro nhưng chỉ tiếp tục nếu mã khuyến mãi cũ vẫn hợp lệ; cần kiểm tra trạng thái thực tế của mã trước khi báo ưu đãi.",
+        "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 126, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1, requested_variant_color: navy, requested_variant_size: S.",
+        "Dạ, em lấy 1 sản phẩm, thanh toán bằng chuyển khoản ngân hàng, size S, màu navy, giao tới địa chỉ Số 126, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "quantity": 1,
+        "payment": "bank",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 126, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+        "requested_variant_size": "S",
+        "requested_variant_color": "navy"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0957990659",
+          "sku": "SKU-SN-RUN2-43-XAM",
+          "price_vnd": 1740000,
+          "qty": 1,
+          "payment": "bank",
+          "address": "Số 126, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+          "on": "2026-10-17"
+        },
+        "total_match_vnd": 1740000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1740000,
+        "list_price_vnd": 1740000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 1740000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

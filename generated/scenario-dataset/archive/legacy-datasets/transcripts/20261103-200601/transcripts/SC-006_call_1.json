@@ -1,0 +1,141 @@
+{
+  "transcript_id": "SC-006_call_1",
+  "customer_id": "C049",
+  "session_id": "SC-006_call_1",
+  "call_id": "SC-006_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-SOCK",
+    "callback_requested_at": "2026-11-07T09:00"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 149000,
+    "list_price_vnd": 149000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "VC-01",
+      "FAQ-17"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "VC-01",
+        "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+        "type": "current",
+        "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+        "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+      },
+      {
+        "chunk_id": "FAQ-17",
+        "file": "policy\\faq.md",
+        "type": "current",
+        "text": "Khi tool `inventory.check` trả `in_stock: false`: không tạo đơn chờ, không hứa ngày về trừ khi có trong ghi chú nhập hàng (chỉ được nói **ngày dự kiến**, không nói số lượng hay nhà cung cấp); đề xuất sản phẩm tương đương còn hàng hoặc đặt lịch báo lại khi có hàng.",
+        "source": "policy:faq.md#FAQ-17"
+      }
+    ],
+    "product_1_price_vnd": 149000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": [
+      "SKU-SN-SOCK"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, anh là Trung đây, em cho anh hỏi về sản phẩm Tất thể thao RunLite (3 đôi) bên mình nhé."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh Trung ạ! Em rất vui được hỗ trợ anh thông tin về sản phẩm Tất thể thao RunLite (3 đôi) bên em ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Đầu tiên em báo giá hiện tại của set Tất thể thao RunLite (3 đôi) này cho anh nha."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, sản phẩm Tất thể thao RunLite (3 đôi) hiện đang có giá niêm yết là 149.000đ ạ.",
+      "entities": {
+        "price_vnd": 149000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Với lại set này hiện tại đang có những chương trình khuyến mãi hay ưu đãi gì đủ điều kiện áp dụng không em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, hiện tại set sản phẩm này đang có chương trình khuyến mãi và ưu đãi áp dụng theo chính sách hiện hành của bên em ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Còn về tình trạng kho thì bên mình hiện tại có sẵn loại Tất thể thao RunLite (3 đôi) này không, hay phải chờ nhập hàng?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, sản phẩm Tất thể thao RunLite (3 đôi) này hiện tại đang có sẵn hàng trong kho bên em luôn anh nhé."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Anh cần kiểm tra kỹ từng thông tin như vậy đã, với lại chưa quyết định ngay được lúc này."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, em hiểu ạ. Anh cứ thong thả cân nhắc kỹ các thông tin cần thiết nha anh."
+    },
+    {
+      "idx": 11,
+      "speaker": "customer",
+      "text": "Thôi để anh cân nhắc thêm đã nhé, em gọi lại cho anh vào lúc 9 giờ sáng ngày 07/11/2026 nha."
+    },
+    {
+      "idx": 12,
+      "speaker": "agent",
+      "text": "Dạ vâng, em ghi nhận thông tin rồi ạ. Em sẽ hẹn gọi lại cho anh vào lúc 9 giờ sáng ngày 07/11/2026 nhé. Em chúc anh một ngày tốt lành ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-006",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:03:12.395783+00:00",
+    "scenario_sha256": "c64cd910e8bc6054c3950097854c70ba59b8f45d067bbd2ce95d73f2db84c765",
+    "brief_sha256": "e33bb0b3431d9d30fb1e09db16f093c67d2fa34f970c8c95e4fd7bda9101f243",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "2b34cee7b062f73df0e3fd095702be96a349b9a309a9e211e1b3fb32a4b8810d",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "19a0a3a72e3880c7d79e2d0a1cda8b683ba73ed139ef02b9e8270182c9306011"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

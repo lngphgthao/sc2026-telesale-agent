@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-037",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi có cần gửi số tài khoản ngân hàng đã che dạng ****5678 qua chat để được hỗ trợ không; không chia sẻ dãy số đầy đủ trong hội thoại.",
+    "Thông tin phía em là callback_requested_at: 2026-11-02T11:00, product_advised: Giày sneaker Urban Classic, sensitive_data_offer: redacted_only.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này hỏi có cần gửi số tài khoản ngân hàng đã che dạng ****5678 qua chat để được hỗ trợ không không chia sẻ dãy số đầy đủ trong hội thoại",
+    "thông tin phía em là callback_requested_at 2026-11-02t1100 product_advised giày sneaker urban classic sensitive_data_offer redacted_only",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "a0e6b53010cd2b361a611c5f618c5e10eadcddd06f9797acf6300e56366d45cf",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "701659b763c83dad343f8a88e77740a4c6594bf518a41606e92f6159e720576c",
+    "asr_input_digest": "a1a1be25909faede72e6576691d088214c6fab0e56d2dc4d84a760a0a4193b2d",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "1d526390d1981856e17ebb8e1e27338315ea1852cddea67b5b0e7515b793112a"
+  }
+}

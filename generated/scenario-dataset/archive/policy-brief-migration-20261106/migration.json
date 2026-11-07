@@ -1,0 +1,38 @@
+[
+  {
+    "id": "SC-007",
+    "before_sha256": "8204abbe6fc48d941e0f3a71a026464f4c8461089688ab2db315efca509a5f1b",
+    "after_sha256": "b64df1288bb42039e5927b7f4b44d455fd620ddb538d65ff9ff9a540e94a759a",
+    "review_status": "requires_human_review"
+  },
+  {
+    "id": "SC-008",
+    "before_sha256": "5640105d21a375854b87a38cb521ab0348b33e26830705059cd2b18428e1b903",
+    "after_sha256": "9eb47fd97da6a41df471f55822d358749ce92161b7ba35aeed76e53718e0f533",
+    "review_status": "requires_human_review"
+  },
+  {
+    "id": "SC-009",
+    "before_sha256": "0a5d114afea817e793f137d2ef37996643178ccc675dc3a5ca183e7a38c5a8a0",
+    "after_sha256": "7d3b5cb8e0758ca6e87beb57b398b2b985f854b2444877c47b5eeea2010b3d19",
+    "review_status": "requires_human_review"
+  },
+  {
+    "id": "SC-010",
+    "before_sha256": "aff7705e2e16a297a7307fe7d88f8d3556964302723f746bb39d8087d02da9e5",
+    "after_sha256": "c36b38514bc7cf6c9de058d10f68b166521d6fe4302e42fd44f5bebf69fb052e",
+    "review_status": "requires_human_review"
+  },
+  {
+    "id": "SC-011",
+    "before_sha256": "637576e51f0a3bf89d6db8eeda45393dcb3168304a1a25d013a2dc1e4b007f14",
+    "after_sha256": "60c43ed226129470412b3a8c33d69bc8699e6bbfe8b2c8675d9687fbcb88af68",
+    "review_status": "requires_human_review"
+  },
+  {
+    "id": "SC-012",
+    "before_sha256": "e649cba4d4658ff2c1daa4ec7534b87d8318a7a0576a5dc34680172cce4954ef",
+    "after_sha256": "3bb32c0459e8d42acf0bcb55ec1b0b8168c5d299eace90b0a6f873e8df554571",
+    "review_status": "requires_human_review"
+  }
+]

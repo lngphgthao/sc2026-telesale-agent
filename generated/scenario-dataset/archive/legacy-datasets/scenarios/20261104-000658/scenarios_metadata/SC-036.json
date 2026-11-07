@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-036",
+  "case_number": 36,
+  "customer_id": "C049",
+  "call_customer_ids": {
+    "call_1": "C049",
+    "call_2": "C049"
+  },
+  "call_customer_names": {
+    "call_1": "Trung",
+    "call_2": "Trung"
+  },
+  "teencode_levels": {
+    "call_1": "light",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Hỏi có cần gửi ảnh CCCD đã che, chỉ còn dạng 079********1234 để xác minh không; không cung cấp dãy số đầy đủ.",
+    "call_2": "Khách tiếp tục hỏi cách gửi giấy tờ an toàn; chỉ chấp nhận trao đổi mã đã che, không đọc hoặc gửi số đầy đủ."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 43,
+    "dry_run": true,
+    "input_digest": "cc4a194a2a60e0709968e638222d2fd432e811b2f4c3116ade6e29a15e74ec78",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

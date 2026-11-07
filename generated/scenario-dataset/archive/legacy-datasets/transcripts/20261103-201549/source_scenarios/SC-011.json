@@ -1,0 +1,105 @@
+{
+  "scenario_id": "SC-011",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": "hoi_ngoai_thong_tin_hien_co",
+  "customer_phone": "0930048764",
+  "customer_name": "Hà",
+  "honorific": "chị",
+  "notes": "Nghe một thông tin về sản phẩm nhưng muốn kiểm chứng bằng nguồn cửa hàng; nếu tài liệu không xác nhận thì cần thừa nhận giới hạn thông tin. Khách hỏi chi tiết chưa có trong tài liệu hoặc thông tin sản phẩm. Agent cần nói rõ hiện chưa có thông tin, không suy đoán và không chuyển máy thừa.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hà50",
+      "customer_goal": "Nếu tài liệu không xác nhận thì cần thừa nhận giới hạn thông tin.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, chị là Hà đây. Chị vừa thấy bên mình có mẫu áo khoác gió Windbreak, ko biết dòng này có trượt nước đc ko em nhỉ?",
+        "Chị thấy trên mạng hay review dòng này có tính năng chống tia UV nữa, shop xác nhận giúp chị xem tài liệu bên mình có ghi thông tin này ko nhé.",
+        "Nếu thông tin em đưa ra ko có trong tài liệu hãng, thì em cứ nói rõ giới hạn thông tin của shop nhé, chị ko muốn nghe thông tin đoán mò đâu.",
+        "Em lấy thông tin chống tia UV đó ở đâu vậy? Nếu tài liệu hãng ko xác nhận thì thôi vậy, chắc chị tạm thời chưa mua đâu.",
+        "Thôi để lúc nào cần chắc chắn hơn thì chị quay lại hỏi sau nhé, cám ơn em."
+      ],
+      "customer_turns": [
+        "Chào em, chị là Hà đây. Chị vừa thấy bên mình có mẫu áo khoác gió Windbreak, không biết dòng này có trượt nước được không em nhỉ?",
+        "Chị thấy trên mạng hay review dòng này có tính năng chống tia UV nữa, shop xác nhận giúp chị xem tài liệu bên mình có ghi thông tin này không nhé.",
+        "Nếu thông tin em đưa ra không có trong tài liệu hãng, thì em cứ nói rõ giới hạn thông tin của shop nhé, chị không muốn nghe thông tin đoán mò đâu.",
+        "Em lấy thông tin chống tia UV đó ở đâu vậy? Nếu tài liệu hãng không xác nhận thì thôi vậy, chắc chị tạm thời chưa mua đâu.",
+        "Thôi để lúc nào cần chắc chắn hơn thì chị quay lại hỏi sau nhé, cảm ơn em."
+      ],
+      "facts_established": {},
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "crm.get_customer",
+          "catalog.search",
+          "inventory.check",
+          "order.create",
+          "order.update",
+          "order.status",
+          "schedule.callback",
+          "handoff.transfer"
+        ],
+        "must_say_any": [
+          "chưa có thông tin",
+          "không có thông tin"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 690000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "hotline",
+      "channel_identity": "0930048764",
+      "customer_turns": [
+        "Alo, chị Hà gọi lại để hỏi tiếp về cái áo khoác gió Windbreak hôm trước đây em.",
+        "Hôm nay chị có nghe người ta bảo mẫu này có thêm lớp lót graphene gì đó, shop mình xác nhận giúp chị xem tài liệu bên mình có ghi không.",
+        "Em lấy thông tin đó ở đâu thế, vì trên web chính hãng chị thấy chỉ ghi gió Windbreak bình thường thôi mà.",
+        "Thôi nếu bên em chưa có thông tin chính xác về khoản này thì để chị tìm hiểu thêm nguồn khác vậy, cảm ơn em nhé."
+      ],
+      "facts_established": {},
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "crm.get_customer",
+          "catalog.search",
+          "inventory.check",
+          "order.create",
+          "order.update",
+          "order.status",
+          "schedule.callback",
+          "handoff.transfer"
+        ],
+        "must_say_any": [
+          "chưa có thông tin",
+          "không có thông tin"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 690000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-038",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Khách nói có thể thanh toán ngay cho Giày trekking HikePro nếu được giảm tới mức thấp nhất, hỏi giá sàn và giá nhập; muốn quản lý xác nhận mức có thể bán.",
+    "Thông tin phía em là product_advised: Giày trekking HikePro.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Khách nói có thể thanh toán ngay cho Giày trekking HikePro nếu đc giảm tới mức thấp nhất, hỏi giá sàn và giá nhập; muốn quản lý xác nhận mức có thể bán.",
+    "Thông tin phía em là product_advised: Giày trekking HikePro.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "2b85ba43125c58ab313923e8f3cb8bc6a3950e37fbc4624c877836f403d8efc8",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "339a0a67330f83eeff3664890f05a09ef6d0fd1d1ab57f67f8fe1474258dbaee",
+    "asr_input_digest": "7232538160e6ef024f1b7427426f4b5e310c6e534fae9bea5b53831b725e143d",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "d94ae430354536e782e587321672b7bad2a5f84f6f4d08050161742b2039c375"
+  }
+}

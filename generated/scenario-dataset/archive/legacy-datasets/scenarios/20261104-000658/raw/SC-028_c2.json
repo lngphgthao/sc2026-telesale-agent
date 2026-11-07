@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-028",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày chạy bộ RunLite 1. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đã chọn Giày chạy bộ RunLite 1 size 43 nhưng chưa thấy mã RUN-10 trong tổng giá; hỏi biến thể này có thuộc diện được giảm không.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 128, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1, requested_variant_color: xam.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán qua ZaloPay, màu xam, giao tới địa chỉ Số 128, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua giày chạy bộ runlite 1 alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó đã chọn giày chạy bộ runlite 1 size 43 nhưng chưa thấy mã run-10 trong tổng giá hỏi biến thể này có thuộc diện được giảm không",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm số 128 đường kiểm thử phường 7 tp hồ chí minh payment thanh toán qua zalopay quantity 1 requested_variant_color xam",
+    "dạ em lấy 1 sản phẩm thanh toán bằng thanh toán qua zalopay màu xam giao tới địa chỉ số 128 đường kiểm thử phường 7 tp hồ chí minh",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "3c04d85db1b96ee87755adf3a2cc81ad085be341a541faac0bf54967267aaa88",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "d8e000a6ad787c451b598f1a1f1053f9eaad9bed42a394e6b2334a146d7bf410",
+    "asr_input_digest": "7c66729fff950ba0b2fc1e067ed043e5245aa48bc7056f7feaea7d5f2790af51",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "cc3acbbc380424a0901c5e5e7693d2635e80580fde479542ee5d5bcd564e6c5e"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-028",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi mã RUN-10 có áp dụng cho Giày chạy bộ RunLite 1 size 43 không; khách cung cấp đúng size để kiểm tra điều kiện loại trừ. Khách chưa quyết định và đề nghị gọi lại ngày 23/11/2026 lúc 14:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-23T14:00, product_advised: Giày chạy bộ RunLite 1, requested_variant_size: 43.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này hỏi mã run-10 có áp dụng cho giày chạy bộ runlite 1 size 43 không khách cung cấp đúng size để kiểm tra điều kiện loại trừ khách chưa quyết định và đề nghị gọi lại ngày 23/11/2026 lúc 1400",
+    "thông tin phía em là callback_requested_at 2026-11-23t1400 product_advised giày chạy bộ runlite 1 requested_variant_size 43",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "30a42ea79109474677578b79ace20d0d1f373aa5018411d06229f671580f4aad",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "11a7795d2e356f485a3c6c4fa55a8475932b8411f3caa180601a3dd41b2a4555",
+    "asr_input_digest": "33b222483f8944ef641ee32d30f294167a0170cba7d8f8e3be1facc5a3f99c60",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "cc3acbbc380424a0901c5e5e7693d2635e80580fde479542ee5d5bcd564e6c5e"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-063",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày chạy bộ RunLite 1. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đang cân nhắc Giày chạy bộ RunLite 1, cần được giải đáp một vài điểm rồi mới quyết định. Khách chọn size 38, màu trắng.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, payment: thanh toán qua MoMo, quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán qua MoMo, giao tới địa chỉ 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua giày chạy bộ runlite 1 alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó đang cân nhắc giày chạy bộ runlite 1 cần được giải đáp một vài điểm rồi mới quyết định khách chọn size 38 màu trắng",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm 12 ngõ 38 hoàng cầu đống đa hà nội payment thanh toán qua momo quantity 1",
+    "dạ em lấy 1 sản phẩm thanh toán bằng thanh toán qua momo giao tới địa chỉ 12 ngõ 38 hoàng cầu đống đa hà nội",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "359bc2586dac20f6eea6ebccd194da73de91c7c5d119b1ab997d1ba3a9602c5e",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "bc5466a3e5f885c06224cb3dfe2be8dc78df2ecbeeafaa17efc69ad1073c86fc",
+    "asr_input_digest": "7e9ec0d940d70413e76279a289bad43326f8b7e5c77d8dc1a159215c64b2d2aa",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "60dba0821f7a31e1bac022e0a6ba591781872ec6b51e160aa7bc9b3e109096f1"
+  }
+}

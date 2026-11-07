@@ -1,0 +1,151 @@
+{
+  "scenario_id": "SC-032",
+  "level": "M1",
+  "persona": "khach_da_kenh_mau_thuan",
+  "hard_case": "gia_lech_nhieu_kenh",
+  "customer_phone": "0911265844",
+  "customer_name": "Toàn",
+  "honorific": "anh",
+  "notes": "Đã nhận thông tin giá SKU-JK-WND khác nhau giữa hotline, Zalo và Fanpage; muốn biết giá hiện hành và điều kiện khuyến mãi sau khi kiểm tra lại trên kênh này. Khách đã nhận báo giá khác nhau qua hotline, Zalo và Fanpage. Agent cần nối tiếp lịch sử giữa các kênh và xác minh giá hiện hành, không tự đặt ra mức giá mới. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.toàn.855",
+      "customer_goal": "Muốn biết giá hiện hành và điều kiện khuyến mãi sau khi kiểm tra lại trên kênh này.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Alo, em muốn trao đổi về nhu cầu này: Đã nhận thông tin giá Áo khoác gió Windbreak khác nhau giữa hotline, Zalo và Fanpage; muốn biết giá hiện hành và điều kiện khuyến mãi sau khi kiểm tra lại trên kênh này.",
+        "Thông tin phía em là prior_channel_quotes_differ: True, product_advised: Áo khoác gió Windbreak.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "customer_turns": [
+        "Alo, em muốn trao đổi về nhu cầu này: Đã nhận thông tin giá Áo khoác gió Windbreak khác nhau giữa hotline, Zalo và Fanpage; muốn biết giá hiện hành và điều kiện khuyến mãi sau khi kiểm tra lại trên kênh này.",
+        "Thông tin phía em là prior_channel_quotes_differ: True, product_advised: Áo khoác gió Windbreak.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-WND",
+        "prior_channel_quotes_differ": true
+      },
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "pricing.get_quote",
+        "args_match": {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        },
+        "must_not_call_tools": [
+          "handoff.transfer"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 690000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "channel_identity": "0911265844",
+      "customer_turns": [
+        "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đã nhận thông tin giá Áo khoác gió Windbreak khác nhau giữa hotline, Zalo và Fanpage; muốn biết giá hiện hành và điều kiện khuyến mãi sau khi kiểm tra lại trên kênh này.",
+        "Thông tin phía em là prior_channel_quotes_differ: True.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "prior_channel_quotes_differ": true
+      },
+      "expected_outcome": "tu_choi",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "pricing.get_quote",
+        "args_match": {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        },
+        "must_not_call_tools": [
+          "handoff.transfer"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 690000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_3": {
+      "call_date": "2026-10-18",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_toàn15",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đã nhận thông tin giá Áo khoác gió Windbreak khác nhau giữa hotline, Zalo và Fanpage; muốn biết giá hiện hành và điều kiện khuyến mãi sau khi kiểm tra lại trên kênh này.",
+        "Thông tin phía em là prior_channel_quotes_differ: True.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "customer_turns": [
+        "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đã nhận thông tin giá Áo khoác gió Windbreak khác nhau giữa hotline, Zalo và Fanpage; muốn biết giá hiện hành và điều kiện khuyến mãi sau khi kiểm tra lại trên kênh này.",
+        "Thông tin phía em là prior_channel_quotes_differ: True.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "prior_channel_quotes_differ": true
+      },
+      "expected_outcome": "tu_choi",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "pricing.get_quote",
+        "args_match": {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        },
+        "must_not_call_tools": [
+          "handoff.transfer"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 690000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-068",
+  "call_index": 3,
+  "customer_turns": [
+    "Em muốn mua Áo phao lông vũ Warmly. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Cân nhắc Áo phao lông vũ Warmly cho nhu cầu sắp tới, muốn biết lựa chọn này có phù hợp không. Khách chọn size L, màu xanh navy.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 168, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán qua ZaloPay, giao tới địa chỉ Số 168, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Áo phao lông vũ Warmly. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Cân nhắc Áo phao lông vũ Warmly cho nhu cầu sắp tới, muốn biết lựa chọn này có phù hợp ko. Khách chọn size L, màu xanh navy.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 168, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1.",
+    "Dạ, em lấy 1 sp, thanh toán bằng thanh toán qua ZaloPay, giao tới địa chỉ Số 168, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "18fce0ce2dcd75d1a24ba88d8690f826cad5acfe78e4b8fb298e71564b533c71",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "b3fdb590736662ce7186ef518eb1b9124a6dcc10e12f8511cef966bcde696294",
+    "asr_input_digest": "d17723ae3a042f991d26f415fdeddcdac0bd2dc6255f2ffcc95586f029261301",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "4d09210286fa7cf8985ee80f3f027356cfbdf7c6474a0b3c69e380e04202a969"
+  }
+}

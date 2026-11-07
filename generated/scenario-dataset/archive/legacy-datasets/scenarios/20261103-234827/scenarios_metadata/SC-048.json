@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-048",
+  "case_number": 48,
+  "customer_id": "C046",
+  "call_customer_ids": {
+    "call_1": "C046",
+    "call_2": "C046"
+  },
+  "call_customer_names": {
+    "call_1": "Xuân",
+    "call_2": "Xuân"
+  },
+  "teencode_levels": {
+    "call_1": "light",
+    "call_2": "none"
+  },
+  "story_hints": {
+    "call_1": "Đang cân nhắc và đề nghị gọi lại ngày 26/10/2026 lúc 09:00; nếu thời điểm đó không khả dụng, muốn được báo lịch gần nhất để xác nhận.",
+    "call_2": "Khách gọi lại để đổi giờ hẹn sang ngày 26/10/2026 lúc 14:00; nếu ngày này không làm việc, muốn được báo lịch khả thi trước khi xác nhận."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 55,
+    "dry_run": true,
+    "input_digest": "ffd39f3c543ff534f2a130e1d869c281ddbe2d8a6ec866cd158be0f480e8b437",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-061",
+  "case_number": 61,
+  "customer_id": "C001",
+  "call_customer_ids": {
+    "call_1": "C001",
+    "call_2": "C001"
+  },
+  "call_customer_names": {
+    "call_1": "Hoa",
+    "call_2": "Hoa"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "none"
+  },
+  "story_hints": {
+    "call_1": "Hỏi tư vấn về SKU-JK-DWN, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 21/11/2026 lúc 09:00. Khách chọn size L, màu đen.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Quan tâm SKU-JK-DWN, muốn kiểm tra thông tin đang áp dụng trước khi chốt lựa chọn. Khách chọn size L, màu đen."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 68,
+    "dry_run": true,
+    "input_digest": "5a843ef52f5c3e5d078866012cede013dfcaf2f1b43d8e6a45106dcabae77471",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-020",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Tất thể thao RunLite (3 đôi). Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn xác nhận Tất thể thao RunLite (3 đôi) có thể đặt ngay: cần giá, khuyến mãi hợp lệ và tồn kho từ nguồn hiện hành, không suy từ lần tư vấn trước.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 120, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 2.",
+    "Dạ, em lấy 2 sản phẩm, thanh toán bằng thanh toán qua ZaloPay, giao tới địa chỉ Số 120, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua tất thể thao runlite (3 đôi) alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó muốn xác nhận tất thể thao runlite (3 đôi) có thể đặt ngay cần giá khuyến mãi hợp lệ và tồn kho từ nguồn hiện hành không suy từ lần tư vấn trước",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm số 120 đường kiểm thử phường 7 tp hồ chí minh payment thanh toán qua zalopay quantity 2",
+    "dạ em lấy 2 sản phẩm thanh toán bằng thanh toán qua zalopay giao tới địa chỉ số 120 đường kiểm thử phường 7 tp hồ chí minh",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "14111feac9cf5c4bae228aa7d6a092c2fa54a9fb95f1280ff338f0e33132e782",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "00aad94a1a768bfd97b294e4a1530d2e3a1c6d5569166a786e85d3e8d743b6f8",
+    "asr_input_digest": "a7abbf800df79ff99d5871ad3f2eb7eb0aaa1ec7e99ccd3fcfc405c75418e353",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "3923df39240da299829f17b20e98d6e6958a64d5ed1c939da39dad8615990850"
+  }
+}

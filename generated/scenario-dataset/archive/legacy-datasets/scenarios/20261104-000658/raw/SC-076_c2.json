@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-076",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Tất thể thao RunLite (3 đôi). Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn biết giá hiện tại và cách đặt Tất thể thao RunLite (3 đôi); chưa quyết định nếu chưa rõ tổng chi phí.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 176, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán qua ZaloPay, giao tới địa chỉ Số 176, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Tất thể thao RunLite (3 đôi). Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn biết giá hiện tại và cách đặt Tất thể thao RunLite (3 đôi); chưa quyết định nếu chưa rõ tổng chi phí.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 176, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1.",
+    "Dạ, em lấy 1 sp, thanh toán bằng thanh toán qua ZaloPay, giao tới địa chỉ Số 176, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "d03b1af3acb1d0f4248598169c39a0d531092fef088247bbd2da163ddab9f85d",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "eac03befdd6c04926c7e10d60063dd2ef5cf9e6015426a8d26b8462336999bb0",
+    "asr_input_digest": "ae8ac48a263d62f2c608adb8f200591f9bbd6da0c940dea47ff29bf91dd02a80",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "0d72529423e35ed2e6b1ecc8ae190b759c04a05a31e0f53a4141e03f3b62baf3"
+  }
+}

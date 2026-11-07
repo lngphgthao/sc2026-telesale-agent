@@ -1,0 +1,80 @@
+{
+	"brief_id": "SC-005",
+	"level": "M1",
+	"case_number": 5,
+	"case_ids": ["B02", "B03", "B04", "B07"],
+	"persona_id": "khach_hoi_nhieu_khong_mua",
+	"customer_id": "C025",
+	"customer_name": "Nhung",
+	"honorific": "chị",
+	"channel": "chat_fanpage",
+	"hard_case_tags": ["multi_hop"],
+	"calls": [
+		{
+			"call_index": 1,
+			"days_later": 0,
+			"call_date": "2026-10-15",
+			"channel": "chat_fanpage",
+			"channel_identity": "fb.nhung.733",
+			"products": [{ "sku": "SKU-JK-DWN", "qty": 1 }],
+			"promo_codes_in_play": [],
+			"policy_chunk_ids": ["FAQ-17", "VC-01"],
+			"facts_to_establish": {
+				"product_advised": "SKU-JK-DWN",
+				"callback_requested_at": "2026-11-09T14:00"
+			},
+			"expected_outcome": "hen_goi_lai",
+			"success_if": {
+				"tool_called": "schedule.callback",
+				"args_match": { "callback_at": "2026-11-09T14:00" }
+			},
+			"story_hint": "Muốn biết giá hiện tại, khuyến mãi đủ điều kiện và tình trạng còn hàng của SKU-JK-DWN; chỉ chốt sau khi đã kiểm tra đủ từng thông tin. Khách chưa quyết định và đề nghị gọi lại ngày 09/11/2026 lúc 14:00.",
+			"input_mode": "chat_teencode",
+			"teencode_level": "light",
+			"callback_at": "2026-11-09T14:00",
+			"customer_id": "C025"
+		},
+		{
+			"call_index": 2,
+			"days_later": 7,
+			"call_date": "2026-10-22",
+			"channel": "zalo_oa",
+			"channel_identity": "zalo_nhung30",
+			"products": [
+				{ "sku": "SKU-JK-DWN", "qty": 2, "variant_id": "SKU-JK-DWN-L-NAVY" }
+			],
+			"promo_codes_in_play": [],
+			"policy_chunk_ids": ["FAQ-17", "VC-01"],
+			"facts_to_establish": {
+				"quantity": 2,
+				"payment": "COD",
+				"address_confirmed": true,
+				"customer_address_to_confirm": "Số 105, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+				"requested_variant_size": "L",
+				"requested_variant_color": "navy"
+			},
+			"expected_outcome": "chot_don",
+			"success_if": {
+				"tool_called": "order.create",
+				"args_match": {
+					"customer_phone": "0990853801",
+					"sku": "SKU-JK-DWN-L-NAVY",
+					"price_vnd": 1490000,
+					"qty": 2,
+					"payment": "COD",
+					"address": "Số 105, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+					"on": "2026-10-22"
+				},
+				"total_match_vnd": 2980000
+			},
+			"story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn xác nhận SKU-JK-DWN có thể đặt ngay: cần giá, khuyến mãi hợp lệ và tồn kho từ nguồn hiện hành, không suy từ lần tư vấn trước.",
+			"input_mode": "chat_teencode",
+			"teencode_level": "light",
+			"payment": "COD",
+			"address": "Số 105, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+			"must_carry_over": ["product_advised"],
+			"must_not_ask": ["product_advised"],
+			"customer_id": "C025"
+		}
+	]
+}

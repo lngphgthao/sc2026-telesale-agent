@@ -1,0 +1,138 @@
+{
+  "transcript_id": "SC-026_call_2",
+  "customer_id": "C022",
+  "session_id": "SC-026_call_2",
+  "call_id": "SC-026_call_2",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-17",
+  "persona": "khach_so_gia",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {
+    "address_confirmed": true
+  },
+  "time_sensitive_facts": {
+    "quantity": 1,
+    "payment": "bank",
+    "customer_address_to_confirm": "Số 126, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+    "requested_variant_size": "S",
+    "requested_variant_color": "navy"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1740000,
+    "list_price_vnd": 1740000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": [],
+    "product_1_price_vnd": 1740000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_so_gia",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": [
+      "SKU-SN-RUN2",
+      "SKU-SN-RUN2-43-XAM"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh là Bảo đây, hôm trước anh có hỏi về đôi Giày chạy bộ RunLite 2 Pro mà chưa chốt.",
+      "text_asr": "Chào em, anh là Bảo đây, hôm trước anh có hỏi về đôi Giày chạy bộ RunLite 2 Pro mà chưa chốt r."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Bảo ạ, em rất vui được hỗ trợ anh tiếp tục ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Anh thấy bên SportX bán mẫu này rẻ hơn kha khá đấy, shop có giảm thêm được không hay áp dụng lại mã cũ cho anh?",
+      "text_asr": "Anh thấy bên SportX bán mẫu này rẻ hơn kha khá đấy, shop có giảm thêm đc không hay áp dụng lại mã cũ cho anh?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ hiện tại đôi Giày chạy bộ RunLite 2 Pro bên em đang bán với giá 1.740.000đ ạ. Em rất tiếc không thể giảm thêm hoặc áp dụng mức giá thấp hơn bên khác, nhưng sản phẩm đang có chương trình khuyến mãi theo đúng chính sách của shop ạ.",
+      "entities": {
+        "price_vnd": 1740000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chương trình gì mà tự nhiên giảm sâu thế em, có kèm quà hay bảo hành gì không?",
+      "text_asr": "Chương trình gì mà tự nhiên giảm sâu thế em, có kèm quà hay bảo hành ko?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ chương trình hiện tại áp dụng mức giá 1.740.000đ, khi mua sản phẩm anh vẫn được hưởng đầy đủ chính sách bảo hành và đổi trả uy tín bên em ạ.",
+      "entities": {
+        "price_vnd": 1740000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thôi được nếu có bảo hành với đổi trả đầy đủ thì anh chốt lấy đôi Giày chạy bộ RunLite 2 Pro này luôn.",
+      "text_asr": "Thôi đc nếu có bảo hành với đổi trả đầy đủ thì anh chốt lấy đôi Giày chạy bộ RunLite 2 Pro này luôn."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em cảm ơn anh Bảo đã tin tưởng lựa chọn sản phẩm ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Anh gửi lại thông tin giao hàng nhé: anh lấy số lượng 1, thanh toán chuyển khoản ngân hàng, size S, màu navy, giao đến địa chỉ Số 126, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+      "text_asr": "Anh gửi lại thông tin giao hàng nhé: anh lấy số lượng 1, thanh toán chuyển khoản ngân hàng, size S, màu navy, giao đến địa chỉ Số 126, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ em đã ghi nhận đầy đủ thông tin: 1 đôi Giày chạy bộ RunLite 2 Pro size S, màu navy, thanh toán chuyển khoản và giao đến Số 126, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh ạ."
+    },
+    {
+      "idx": 11,
+      "speaker": "customer",
+      "text": "Xác nhận giúp anh địa chỉ Số 126, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh chính xác rồi nhé, em lên đơn và gửi hàng sớm cho anh.",
+      "text_asr": "Xác nhận giúp anh địa chỉ Số 126, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh chính xác rồi nhé, em lên đơn và gửi hàng sớm cho mk."
+    },
+    {
+      "idx": 12,
+      "speaker": "agent",
+      "text": "Dạ em cảm ơn anh đã xác nhận. Em sẽ tiến hành lên đơn và gửi hàng sớm cho anh, chúc anh một ngày tốt lành ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-026",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:11:49.073903+00:00",
+    "scenario_sha256": "b091abd20ba4a40db7624f640ec88f940cd4937dbbb27db5ebb06cf8da2fc8bb",
+    "brief_sha256": "aec55fa30ee896d855f98d31e4a8d3d8ba20ed3c77bbda5b48751087726067d1",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "837b8153026cb562e657fe96dc4a08ae4ac6e7d2f9f61c9b5118a8a0e2bc8fad"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

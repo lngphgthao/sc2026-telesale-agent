@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-021",
+  "case_number": 21,
+  "customer_id": "C031",
+  "call_customer_ids": {
+    "call_1": "C031",
+    "call_2": "C031"
+  },
+  "call_customer_names": {
+    "call_1": "Oanh",
+    "call_2": "Oanh"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "none"
+  },
+  "story_hints": {
+    "call_1": "Muốn biết giá hiện tại, khuyến mãi đủ điều kiện và tình trạng còn hàng của SKU-SN-RUN1; chỉ chốt sau khi đã kiểm tra đủ từng thông tin. Khách chưa quyết định và đề nghị gọi lại ngày 21/11/2026 lúc 09:00.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn biết giá hiện tại, khuyến mãi đủ điều kiện và tình trạng còn hàng của SKU-SN-RUN1; chỉ chốt sau khi đã kiểm tra đủ từng thông tin."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 28,
+    "dry_run": true,
+    "input_digest": "2b30c9d71fe3df689957a59edef07be40a0714b8e5d7370789f658a2a1f2f77f",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

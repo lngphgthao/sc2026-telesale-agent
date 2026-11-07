@@ -1,0 +1,114 @@
+{
+  "transcript_id": "SC-028_call_1",
+  "customer_id": "C018",
+  "session_id": "SC-028_call_1",
+  "call_id": "SC-028_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_so_gia",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-RUN1",
+    "requested_variant_size": 43,
+    "callback_requested_at": "2026-11-23T14:00"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1340000,
+    "list_price_vnd": 1340000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": [],
+    "product_1_price_vnd": 1340000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_so_gia",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": [
+      "SKU-SN-RUN1"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Em ơi, anh muốn hỏi mã giảm giá RUN-10 có áp dụng được cho đôi Giày chạy bộ RunLite 1 không?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh ạ. Mã giảm giá RUN-10 hoàn toàn áp dụng được cho đôi Giày chạy bộ RunLite 1 anh nhé."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Đôi anh đang hỏi là size 43 nhé, em kiểm tra giúp anh xem có bị loại trừ điều kiện gì không."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, đôi Giày chạy bộ RunLite 1 size 43 hiện đang có sẵn hàng và không bị loại trừ điều kiện gì, anh có thể yên tâm sử dụng mã giảm giá ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Bên SportMart đối thủ của em đang bán rẻ hơn kha khá đấy, em xem có giảm thêm được chút nào cho anh không chứ giá này anh thấy chưa hời lắm."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, hiện tại sản phẩm có giá niêm yết là 1.340.000đ và đây là mức giá tốt nhất bên em đang áp dụng cho sản phẩm này rồi anh ạ.",
+      "entities": {
+        "price_vnd": 1340000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Ừ, nếu vậy thì để anh cân nhắc thêm đã, chưa quyết định ngay được đâu."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, anh cứ cân nhắc thêm. Nếu anh cần thêm thông tin gì về sản phẩm, anh cứ nhắn cho em nhé."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thôi thế đi, em gọi lại cho anh vào lúc 14 giờ ngày 23/11/2026 nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, em đã ghi nhận lịch hẹn. Em sẽ gọi lại cho anh vào lúc 14 giờ ngày 23/11/2026 ạ. Em cảm ơn anh."
+    }
+  ],
+  "source_scenario_id": "SC-028",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:12:04.103641+00:00",
+    "scenario_sha256": "bd6ef0f8d1678c467ddc85a93c01029561a6a84dc1b1cf8d9a103f06258dd28b",
+    "brief_sha256": "6f4abdb27cb0f034affad1189a2ef69a789b747b9efae46bd3b058bb0de0e1e9",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "8b431b37bc25a4c9b6a3ca680122d11ae9407c088f48808a28daf9539a18f14a"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

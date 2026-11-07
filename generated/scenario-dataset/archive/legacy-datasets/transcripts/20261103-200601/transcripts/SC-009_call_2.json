@@ -1,0 +1,168 @@
+{
+  "transcript_id": "SC-009_call_2",
+  "customer_id": "C001",
+  "session_id": "SC-009_call_2",
+  "call_id": "SC-009_call_2",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-17",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "address_confirmed": true
+  },
+  "time_sensitive_facts": {
+    "quantity": 1,
+    "payment": "COD",
+    "customer_address_to_confirm": "Số 109, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+    "requested_variant_size": 41,
+    "requested_variant_color": "trang"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 890000,
+    "list_price_vnd": 890000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "DT-OLD-01",
+      "DT-OLD-02",
+      "DT-OLD-03",
+      "DT-OLD-04",
+      "DT-OLD-05"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "DT-OLD-01",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01"
+      },
+      {
+        "chunk_id": "DT-OLD-02",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02"
+      },
+      {
+        "chunk_id": "DT-OLD-03",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03"
+      },
+      {
+        "chunk_id": "DT-OLD-04",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04"
+      },
+      {
+        "chunk_id": "DT-OLD-05",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Đổi mới trong 15 ngày.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05"
+      }
+    ],
+    "product_1_price_vnd": 890000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": [
+      "SKU-SN-CAS-41-TRANG"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, chị lại liên hệ đây. Hôm trước mình đang trao đổi dở về đôi Giày sneaker Urban Classic đúng không em?",
+      "text_asr": "Chào em, chị lại liên hệ đây. Hôm trước mk đang trao đổi dở về đôi Giày sneaker Urban Classic đúng ko em?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi ạ, hôm trước mình đang trao đổi dở về đôi Giày sneaker Urban Classic ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị muốn hỏi rõ về quyền đổi trả cho giao dịch mua vào ngày 15/06/2026 thì sẽ áp dụng chính sách có hiệu lực tại ngày mua đó đúng không em?",
+      "text_asr": "Chị muốn hỏi rõ về quyền đổi trả cho giao dịch mua vào ngày 15/06/2026 thì sẽ áp dụng chính sách có hiệu lực tại ngày mua đó đúng ko em?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, đúng rồi ạ. Giao dịch mua vào ngày 15/06/2026 sẽ áp dụng chính sách đổi trả có hiệu lực tại ngày mua đó ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Em chắc không? Liệu chính sách đổi trả có thay đổi gì so với thời điểm đó không?",
+      "text_asr": "Em chắc ko? Liệu chính sách đổi trả có thay đổi gì so với thời điểm đó ko?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ chính sách đổi trả cho đơn hàng ngày 15/06/2026 áp dụng theo quy định tại thời điểm đó ạ: Khách hàng được đổi hoặc trả sản phẩm trong vòng 14 ngày kể từ ngày nhận hàng; sản phẩm còn nguyên tem, nhãn, hộp và có hóa đơn; phí đổi size là 20.000đ/lần, khách chịu phí vận chuyển chiều gửi trả; hoàn tiền trong 7 ngày làm việc sau khi nhận lại hàng và đổi mới trong 15 ngày ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị muốn chốt luôn đơn hàng này nhé: chị lấy số lượng 1 đôi Giày sneaker Urban Classic, size 41, màu trắng, thanh toán thanh toán khi nhận hàng (COD).",
+      "text_asr": "Chị muốn chốt luôn đơn hàng này nhé: chị lấy số lượng 1 đôi Giày sneaker Urban Classic, size 41, màu trắng, thanh toán thanh toán khi nhận hàng (COD)."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em đã ghi nhận thông tin đặt hàng của chị: 1 đôi Giày sneaker Urban Classic, size 41, màu trắng, giá là 890.000đ, hình thức thanh toán là COD ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Địa chỉ nhận hàng của chị vẫn là Số 109, đường Kiểm Thử, phường Cầu Giấy, Hà Nội nha em, để xem thêm.",
+      "text_asr": "Địa chỉ nhận hàng của chị vẫn là Số 109, đường Kiểm Thử, phường Cầu Giấy, Hà Nội nha em, để xem thêm."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, em đã lưu lại địa chỉ nhận hàng của chị là Số 109, đường Kiểm Thử, phường Cầu Giấy, Hà Nội ạ. Em sẽ tiến hành lên đơn hàng cho chị nhé."
+    }
+  ],
+  "source_scenario_id": "SC-009",
+  "review_status": "rejected",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:04:25.153558+00:00",
+    "scenario_sha256": "5999b607ccb7216ec6e0405695dc439e1599a9aa7d3b989c60127a106779f3cf",
+    "brief_sha256": "0774f1fe96558895884c8a2e81b0e0a4e01c8d5cc94d7a061aa03d7e906e9576",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "2b34cee7b062f73df0e3fd095702be96a349b9a309a9e211e1b3fb32a4b8810d",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "00737a65166a0e8c5901e796a04fc5b3507716733f713f5c1149534fa109868f"
+  },
+  "validation": {
+    "status": "failed",
+    "errors": [
+      "ungrounded_money:20000",
+      "ungrounded_number:20.000"
+    ],
+    "btc_validator": "unavailable_unverified"
+  }
+}

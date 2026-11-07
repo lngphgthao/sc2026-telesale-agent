@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-063",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi tư vấn về Giày chạy bộ RunLite 1, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 19/10/2026 lúc 16:00. Khách chọn size 38, màu trắng.",
+    "Thông tin phía em là product_advised: Giày chạy bộ RunLite 1, requested_variant_color: trang, requested_variant_size: 38.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này hỏi tư vấn về giày chạy bộ runlite 1 nêu nhu cầu và quyết định có mua hay cần thêm thời gian khách chưa quyết định và đề nghị gọi lại ngày 19/10/2026 lúc 1600 khách chọn size 38 màu trắng",
+    "thông tin phía em là product_advised giày chạy bộ runlite 1 requested_variant_color trang requested_variant_size 38",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "bc15e3e2ee5a161b71ec53893fc7508b06281c727407e7c56ab8c9da3fd77c6e",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "5e93200e29475839dbadd003a37c2328e4ec8a2d0b226ff9d3d6643334c21e72",
+    "asr_input_digest": "e6bb9b9f0908e73b9330c3d20376e7d0b0dce6df010cd54813debfef108a9ae3",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "60dba0821f7a31e1bac022e0a6ba591781872ec6b51e160aa7bc9b3e109096f1"
+  }
+}

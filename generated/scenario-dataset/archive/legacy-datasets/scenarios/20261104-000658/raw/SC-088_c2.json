@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-088",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Áo khoác gió Windbreak. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Quan tâm Áo khoác gió Windbreak, muốn kiểm tra thông tin đang áp dụng trước khi chốt lựa chọn. Khách chọn size M, màu đen.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 188, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán qua ZaloPay, giao tới địa chỉ Số 188, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Áo khoác gió Windbreak. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Quan tâm Áo khoác gió Windbreak, muốn kiểm tra thông tin đang áp dụng trước khi chốt lựa chọn. Khách chọn size M, màu đen.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 188, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1.",
+    "Dạ, em lấy 1 sp, thanh toán bằng thanh toán qua ZaloPay, giao tới địa chỉ Số 188, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "ced1af09e7f183e19262661ad002137945cd61e17795e4fd53a51d0646ee2009",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "24e1e42bc6b34b07d34ab0d0046bff02b3bbcfc48398a3bc7ac421f316c855ed",
+    "asr_input_digest": "fdaea1e934e54b7ce855272a4ab580f8094f85a9bd912c8d3232c6d061777260",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "bfe5bd8a76b5fd893b3736129807e39b6ee523270a05a12d8efa6c8801aef8c2"
+  }
+}

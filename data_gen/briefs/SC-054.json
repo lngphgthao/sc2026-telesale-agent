@@ -1,0 +1,105 @@
+{
+  "brief_id": "SC-054",
+  "level": "M1",
+  "case_number": 54,
+  "case_ids": ["B01", "B02", "B03", "B04", "B07"],
+  "persona_id": "khach_da_kenh_fb_hotline",
+  "customer_id": "C049",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "channel": "zalo_oa",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_trung61",
+      "products": [
+        {
+          "sku": "SKU-JK-DWN",
+          "qty": 1,
+          "variant_id": "SKU-JK-DWN-L-BE"
+        }
+      ],
+      "promo_codes_in_play": [
+        "COD-0"
+      ],
+      "policy_chunk_ids": [
+        "SP-JK-01"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-JK-DWN",
+        "requested_variant_color": "be",
+        "requested_variant_size": "L"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-28T14:00"
+        }
+      },
+      "story_hint": "Hỏi tư vấn về SKU-JK-DWN, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 28/10/2026 lúc 14:00. Khách chọn size L, màu be.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "callback_at": "2026-10-28T14:00",
+      "customer_id": "C049"
+    },
+    {
+      "call_index": 2,
+      "days_later": 1,
+      "call_date": "2026-10-16",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.trung.122",
+      "products": [
+        {
+          "sku": "SKU-JK-DWN",
+          "qty": 1,
+          "variant_id": "SKU-JK-DWN-L-BE"
+        }
+      ],
+      "promo_codes_in_play": [
+        "COD-0"
+      ],
+      "policy_chunk_ids": [
+        "SP-JK-01"
+      ],
+      "facts_to_establish": {
+        "quantity": 1,
+        "payment": "bank",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 154, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0928144976",
+          "sku": "SKU-JK-DWN-L-BE",
+          "price_vnd": 1490000,
+          "qty": 1,
+          "payment": "bank",
+          "address": "Số 154, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+          "on": "2026-10-16"
+        },
+        "total_match_vnd": 1490000
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đang cân nhắc SKU-JK-DWN, cần được giải đáp một vài điểm rồi mới quyết định. Khách chọn size L, màu be.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "payment": "bank",
+      "address": "Số 154, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+      "must_carry_over": [
+        "product_advised",
+        "requested_variant_color",
+        "requested_variant_size"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C049"
+    }
+  ]
+}

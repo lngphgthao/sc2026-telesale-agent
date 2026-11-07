@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-022",
+  "case_number": 22,
+  "customer_id": "C041",
+  "call_customer_ids": {
+    "call_1": "C041",
+    "call_2": "C041"
+  },
+  "call_customer_names": {
+    "call_1": "Thắng",
+    "call_2": "Thắng"
+  },
+  "teencode_levels": {
+    "call_1": "heavy",
+    "call_2": "heavy"
+  },
+  "story_hints": {
+    "call_1": "Nhắn ngắn, có teencode về nhu cầu mua SKU-SN-RUN2; vẫn giữ nguyên ý định và dữ kiện của khách qua các lượt trao đổi. Khách chưa quyết định và đề nghị gọi lại ngày 22/10/2026 lúc 16:00.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Nhắn ngắn, có teencode về nhu cầu mua SKU-SN-RUN2; vẫn giữ nguyên ý định và dữ kiện của khách qua các lượt trao đổi."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 29,
+    "dry_run": false,
+    "input_digest": "69c4079a44910f287b0ecd0918fd8f95e1eb0e72538e332a41a7ac373c73b040",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

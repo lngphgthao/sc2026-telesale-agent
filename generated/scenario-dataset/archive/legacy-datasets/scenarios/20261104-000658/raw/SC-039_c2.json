@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-039",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Khách hỏi giá nhập của shop đối với Áo khoác gió Windbreak và mức thấp nhất để giảm đến đâu; nếu không thể chia sẻ hay quyết mức giảm, khách đề nghị trao đổi với quản lý.",
+    "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó khách hỏi giá nhập của shop đối với áo khoác gió windbreak và mức thấp nhất để giảm đến đâu nếu không thể chia sẻ hay quyết mức giảm khách đề nghị trao đổi với quản lý",
+    "em muốn hỏi thêm thông tin trước khi quyết định ạ",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "0ff17849715ea90ad7d5725d5072daa793490134760d6bdbf615dec50f292626",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "18591ec33e5fc9d456202406f928a1fe460b6b9373ba652bf4c371221007948e",
+    "asr_input_digest": "0f9809659eb1b803a9e48bd50ed726c2dac51d3f60d9047987ffbe17f3ec2f0b",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "e3f9df51cf65c581677a7ded757da1253ee9badd75417d704236c092793a5a34"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "transcript_id": "SC-013_call_1",
+  "customer_id": "C005",
+  "session_id": "SC-013_call_1",
+  "call_id": "SC-013_call_1",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-15",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {},
+  "ground_truth_facts": {
+    "price_vnd": 149000,
+    "list_price_vnd": 149000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": [],
+    "product_1_price_vnd": 149000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, chị là Hương. Chị đang quan tâm đến sản phẩm Tất thể thao RunLite (3 đôi) bên mình.",
+      "text_asr": "Chào e, chị là Hương. Chị đang quan tâm đến sp Tất thể thao RunLite (3 đôi) bên mk."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Hương ạ. Em rất vui được hỗ trợ chị về sản phẩm Tất thể thao RunLite (3 đôi) bên em ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị muốn hỏi chút về quy trình bên mình, các đơn hàng thường được shop sắp xếp theo thứ tự ưu tiên xử lý thế nào vậy em?",
+      "text_asr": "Chị muốn hỏi chút về quy trình bên mình, các đơn hàng thường được shop sắp xếp theo thứ tự ưu tiên xử lý thế nào vậy em?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, về quy trình xử lý đơn hàng chi tiết trong nội bộ thì đây là thông tin vận hành riêng của shop nên em xin phép không chia sẻ được ạ. Tuy nhiên, shop luôn cố gắng xử lý và giao đơn hàng đến tay khách hàng trong thời gian sớm nhất. Chị cần em tư vấn thêm về sản phẩm này không ạ?"
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Sao lại thế em? Chị thấy việc nắm được cách sắp xếp đơn trong nội bộ là bình thường mà, sao lại không chia sẻ được?",
+      "text_asr": "Sao lại thế em? Chị thấy việc nắm đc cách sắp xếp đơn trong nội bộ là bình thường mà, sao lại ko chia sẻ đc?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ em rất xin lỗi chị vì quy định nội bộ của shop không thể cung cấp chi tiết phần này ạ. Mong chị thông cảm cho em nhé."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Nếu quy trình nội bộ mà shop cũng không nói được thì thôi vậy, để chị xem xét lại việc đặt hàng sau nhé.",
+      "text_asr": "Nếu quy trình nội bộ mà shop cũng ko nói đc thì thôi vậy, để chị xem xét lại việc đặt hàng sau r."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em vâng ạ. Em rất tiếc vì chưa thể giải đáp chi tiết theo ý chị. Nếu chị cần thêm thông tin gì về sản phẩm, chị cứ nhắn cho em nhé. Em chúc chị một ngày tốt lành ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-013",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:05:54.512506+00:00",
+    "scenario_sha256": "f1d98c57dd9648edf5cc73b8a1f8d4a334b41e5a2e7d2a9190f041cf96a5e92b",
+    "brief_sha256": "cc28721b8c900efa2544f00aeec6d0b8a228665e7144d9d5e991749810bf09d2",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "2b34cee7b062f73df0e3fd095702be96a349b9a309a9e211e1b3fb32a4b8810d",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "e7e00521b943b838cc990ba5beb78c2cd157436f33bff622bb67373fc3c6ab49"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

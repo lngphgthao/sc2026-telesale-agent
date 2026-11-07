@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-010",
+  "case_number": 10,
+  "customer_id": "C037",
+  "call_customer_ids": {
+    "call_1": "C037",
+    "call_2": "C037"
+  },
+  "call_customer_names": {
+    "call_1": "Toàn",
+    "call_2": "Toàn"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "none"
+  },
+  "story_hints": {
+    "call_1": "Đang cân nhắc giữa các lựa chọn và hỏi một chi tiết định lượng không được nêu trong nguồn; không đoán hoặc biến suy luận thành thông tin chắc chắn.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đang cân nhắc giữa các lựa chọn và hỏi một chi tiết định lượng không được nêu trong nguồn; không đoán hoặc biến suy luận thành thông tin chắc chắn."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 17,
+    "dry_run": true,
+    "input_digest": "74f1713a8129007884a974b94c7dd79243d0a5fa972c4dc44eb51e69ec2f4e8a",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

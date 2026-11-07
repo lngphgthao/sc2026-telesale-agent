@@ -1,0 +1,217 @@
+{
+  "brief_id": "SC-081",
+  "call_index": 1,
+  "call_date": "2026-10-15",
+  "reference_date": "2026-10-15",
+  "persona_id": "khach_da_kenh_mau_thuan",
+  "channel": "zalo_oa",
+  "customer": {
+    "customer_id": "C031",
+    "name": "Oanh",
+    "honorific": "chị",
+    "region": "bac",
+    "crm": {
+      "found": true,
+      "ambiguous": false,
+      "customer_id": "C031",
+      "name": "Oanh",
+      "honorific": "chị",
+      "region": "bac",
+      "orders": [
+        {
+          "order_id": "OD188213",
+          "sku": "SKU-AP-X-2024",
+          "price_vnd": 4290000,
+          "date": "2026-02-17",
+          "status": "delivered"
+        }
+      ],
+      "sessions": [
+        {
+          "session_id": "S-OLD-1",
+          "date": "2026-02-17",
+          "channel": "hotline",
+          "outcome": "chot_don"
+        }
+      ]
+    }
+  },
+  "customer_facts": {
+    "product_advised": "SKU-JK-WND",
+    "requested_variant_color": "be",
+    "requested_variant_size": "M"
+  },
+  "products": [
+    {
+      "requested_sku": "SKU-JK-WND",
+      "sku": "SKU-JK-WND-M-BE",
+      "variant_id": "SKU-JK-WND-M-BE",
+      "qty": 1,
+      "catalog": {
+        "items": [
+          {
+            "sku": "SKU-JK-WND",
+            "name": "Áo khoác gió Windbreak",
+            "category": "thoi-trang/ao-khoac",
+            "list_price_vnd": 690000,
+            "attributes": {
+              "return_days": 7
+            },
+            "variants": [
+              {
+                "variant_sku": "SKU-JK-WND-S-DEN",
+                "size": "S",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-S-NAVY",
+                "size": "S",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-S-BE",
+                "size": "S",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-M-DEN",
+                "size": "M",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-M-NAVY",
+                "size": "M",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-M-BE",
+                "size": "M",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-L-DEN",
+                "size": "L",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-L-NAVY",
+                "size": "L",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-L-BE",
+                "size": "L",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-XL-DEN",
+                "size": "XL",
+                "color": "den",
+                "price_delta_vnd": 40000
+              },
+              {
+                "variant_sku": "SKU-JK-WND-XL-NAVY",
+                "size": "XL",
+                "color": "navy",
+                "price_delta_vnd": 40000
+              },
+              {
+                "variant_sku": "SKU-JK-WND-XL-BE",
+                "size": "XL",
+                "color": "be",
+                "price_delta_vnd": 40000
+              }
+            ]
+          }
+        ],
+        "total": 1
+      },
+      "quote": {
+        "sku": "SKU-JK-WND-M-BE",
+        "list_price_vnd": 690000,
+        "final_price_vnd": 690000,
+        "applied_promos": [
+          {
+            "promo_code": "COD-0",
+            "type": "freecod",
+            "discount_vnd": 0
+          }
+        ],
+        "expired_promos": [],
+        "ineligible_promos": [],
+        "not_applied_exclusive": [],
+        "freeship": false
+      },
+      "inventory": {
+        "sku": "SKU-JK-WND-M-BE",
+        "in_stock": true,
+        "qty": 12
+      },
+      "promotion_evidence": [
+        {
+          "promo_code": "COD-0",
+          "status": "applied",
+          "active": true,
+          "eligible": true,
+          "reason": null
+        }
+      ],
+      "source": {
+        "catalog": "eval.mock_tools.catalog_search + catalog/products.json",
+        "quote": "eval.mock_tools.pricing_get_quote",
+        "inventory": "eval.mock_tools.inventory_check"
+      }
+    }
+  ],
+  "policy": [
+    {
+      "chunk_id": "SP-JK-01",
+      "file": "policy/spec-thoi-trang-me-be.md",
+      "type": "current",
+      "text": "| Size | Ngực (cm) | Cao (cm) | Nặng (kg) |\n|---|---|---|---|\n| S | 84–90 | 155–162 | 45–55 |\n| M | 90–96 | 160–168 | 55–65 |\n| L | 96–102 | 166–174 | 65–75 |\n| XL | 102–110 | 172–180 | 75–85 (phụ thu 40.000đ) |\nWindbreak: vải polyester chống gió, chống nước nhẹ, không lót. Warmly: lông vũ 80/20, chỉ số 600 fill power, giặt máy chế độ nhẹ.",
+      "source": "policy:spec-thoi-trang-me-be.md#SP-JK-01",
+      "types": [
+        "S",
+        "D",
+        "E"
+      ],
+      "audience": "public",
+      "version": "2026-10",
+      "applies_by": "call_date",
+      "basis_date": "2026-10-15",
+      "context_source": "call_date"
+    }
+  ],
+  "internal_policy_ids": [],
+  "policy_context": {
+    "call_date": "2026-10-15",
+    "source": "call_date",
+    "verified": true
+  },
+  "policy_facts": {},
+  "policy_fact_sources": {
+    "warranty_by_sku": {}
+  },
+  "discrepancies": [],
+  "requested_policy_chunk_ids": [
+    "SP-JK-01"
+  ],
+  "callback": null,
+  "promo_codes_in_play": [
+    "COD-0"
+  ],
+  "sources": {
+    "crm": "eval.mock_tools.crm_get_customer + catalog/crm_seed.json",
+    "policy": "data/policy/*.md"
+  },
+  "reference_actions": []
+}

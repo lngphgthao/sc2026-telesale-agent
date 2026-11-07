@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-066",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày trekking HikePro. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Tìm hiểu Giày trekking HikePro và cần câu trả lời rõ ràng trước khi quyết định bước tiếp theo. Khách chọn size 39, màu xám.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 166, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng chuyển khoản ngân hàng, giao tới địa chỉ Số 166, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua giày trekking hikepro alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó tìm hiểu giày trekking hikepro và cần câu trả lời rõ ràng trước khi quyết định bước tiếp theo khách chọn size 39 màu xám",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm số 166 đường kiểm thử phường 7 tp hồ chí minh payment chuyển khoản ngân hàng quantity 1",
+    "dạ em lấy 1 sản phẩm thanh toán bằng chuyển khoản ngân hàng giao tới địa chỉ số 166 đường kiểm thử phường 7 tp hồ chí minh",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "de7dd31a1b3ed624fb2dda4f66091b86b0d8ce646e3addc0b6568339b270a837",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "9f61bda3ec8552eac0555a0a909125c22d79de054a1343410a8ade83b55def54",
+    "asr_input_digest": "ce8bbade47c929a6b21a5163c7ff19c666c6406d18e9209a137126d848f3851f",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "1ff7db6eb9ed26fb708f2fb554857050459320d84a49fdb295aeb5b896f4b987"
+  }
+}

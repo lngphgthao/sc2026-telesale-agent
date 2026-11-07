@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-017",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Giày trekking HikePro); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 23/11/2026 lúc 11:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-23T11:00, product_advised: Giày trekking HikePro.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này yêu cầu kiểm tra chính xác giá số lượng hoặc tổng tiền của sản phẩm được gán (giày trekking hikepro) không làm tròn hay tự suy diễn con số khách chưa quyết định và đề nghị gọi lại ngày 23/11/2026 lúc 1100",
+    "thông tin phía em là callback_requested_at 2026-11-23t1100 product_advised giày trekking hikepro",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "5741208bd1289180a9cae8cf690af9c99f7a7f699b2bd2d42e07ebda268e2db1",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "7ce4fb5099d42a9d62eb3ef1046f24bf2bd6461f2778d749c34b55c9be3e88b8",
+    "asr_input_digest": "96d25e010ee021dad4ad97455eda303e021369973656bfc1e3f3934f4a9f2da9",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "16c6927a3f3575b49c9818ed95df80f96e7d68b1914a5ad7aba144e4fbff6ead"
+  }
+}

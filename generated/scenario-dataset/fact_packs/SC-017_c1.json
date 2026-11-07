@@ -1,0 +1,257 @@
+{
+  "brief_id": "SC-017",
+  "call_index": 1,
+  "call_date": "2026-10-15",
+  "reference_date": "2026-10-15",
+  "persona_id": "khach_mua_nhieu_mon",
+  "channel": "hotline",
+  "customer": {
+    "customer_id": "C004",
+    "name": "Minh",
+    "honorific": "anh",
+    "region": "bac",
+    "crm": {
+      "found": true,
+      "ambiguous": false,
+      "customer_id": "C004",
+      "name": "Minh",
+      "honorific": "anh",
+      "region": "bac"
+    }
+  },
+  "customer_facts": {
+    "product_advised": "SKU-SN-TRK",
+    "callback_requested_at": "2026-11-23T11:00"
+  },
+  "products": [
+    {
+      "requested_sku": "SKU-SN-TRK",
+      "sku": "SKU-SN-TRK",
+      "variant_id": null,
+      "qty": 1,
+      "catalog": {
+        "items": [
+          {
+            "sku": "SKU-SN-TRK",
+            "name": "Giày trekking HikePro",
+            "category": "thoi-trang/giay",
+            "list_price_vnd": 1990000,
+            "attributes": {
+              "material": "vải lưới + đế EVA",
+              "return_days": 7
+            },
+            "variants": [
+              {
+                "variant_sku": "SKU-SN-TRK-38-DEN",
+                "size": 38,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-38-TRANG",
+                "size": 38,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-38-XAM",
+                "size": 38,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-39-DEN",
+                "size": 39,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-39-TRANG",
+                "size": 39,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-39-XAM",
+                "size": 39,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-40-DEN",
+                "size": 40,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-40-TRANG",
+                "size": 40,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-40-XAM",
+                "size": 40,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-41-DEN",
+                "size": 41,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-41-TRANG",
+                "size": 41,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-41-XAM",
+                "size": 41,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-42-DEN",
+                "size": 42,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-42-TRANG",
+                "size": 42,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-42-XAM",
+                "size": 42,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-43-DEN",
+                "size": 43,
+                "color": "den",
+                "price_delta_vnd": 50000
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-43-TRANG",
+                "size": 43,
+                "color": "trang",
+                "price_delta_vnd": 50000
+              },
+              {
+                "variant_sku": "SKU-SN-TRK-43-XAM",
+                "size": 43,
+                "color": "xam",
+                "price_delta_vnd": 50000
+              }
+            ]
+          }
+        ],
+        "total": 1
+      },
+      "quote": {
+        "sku": "SKU-SN-TRK",
+        "list_price_vnd": 1990000,
+        "final_price_vnd": 1990000,
+        "applied_promos": [
+          {
+            "promo_code": "COD-0",
+            "type": "freecod",
+            "discount_vnd": 0
+          }
+        ],
+        "expired_promos": [],
+        "ineligible_promos": [],
+        "not_applied_exclusive": [],
+        "freeship": false
+      },
+      "inventory": {
+        "sku": "SKU-SN-TRK",
+        "in_stock": true,
+        "qty": 63
+      },
+      "promotion_evidence": [
+        {
+          "promo_code": "COD-0",
+          "status": "applied",
+          "active": true,
+          "eligible": true,
+          "reason": null
+        }
+      ],
+      "source": {
+        "catalog": "eval.mock_tools.catalog_search + catalog/products.json",
+        "quote": "eval.mock_tools.pricing_get_quote",
+        "inventory": "eval.mock_tools.inventory_check"
+      }
+    }
+  ],
+  "policy": [
+    {
+      "chunk_id": "VC-01",
+      "file": "policy/chinh-sach-van-chuyen-thanh-toan.md",
+      "type": "current",
+      "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+      "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01",
+      "types": [
+        "D",
+        "W"
+      ],
+      "audience": "public",
+      "version": "2026-10",
+      "applies_by": "call_date",
+      "basis_date": "2026-10-15",
+      "context_source": "call_date"
+    },
+    {
+      "chunk_id": "KM-01",
+      "file": "policy/dieu-khoan-khuyen-mai.md",
+      "type": "current",
+      "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+      "source": "policy:dieu-khoan-khuyen-mai.md#KM-01",
+      "types": [
+        "D",
+        "V",
+        "W"
+      ],
+      "audience": "public",
+      "version": "2026-10",
+      "applies_by": "call_date",
+      "valid_from": "2026-10-01",
+      "basis_date": "2026-10-15",
+      "context_source": "call_date"
+    }
+  ],
+  "internal_policy_ids": [],
+  "policy_context": {
+    "call_date": "2026-10-15",
+    "source": "call_date",
+    "verified": true
+  },
+  "policy_facts": {},
+  "policy_fact_sources": {
+    "warranty_by_sku": {}
+  },
+  "discrepancies": [],
+  "requested_policy_chunk_ids": [
+    "VC-01",
+    "KM-01"
+  ],
+  "callback": {
+    "callback_id": "CB0001",
+    "callback_at": "2026-11-23T11:00",
+    "moved_from": null,
+    "note": null
+  },
+  "promo_codes_in_play": [],
+  "sources": {
+    "crm": "eval.mock_tools.crm_get_customer + catalog/crm_seed.json",
+    "policy": "data/policy/*.md"
+  },
+  "reference_actions": []
+}

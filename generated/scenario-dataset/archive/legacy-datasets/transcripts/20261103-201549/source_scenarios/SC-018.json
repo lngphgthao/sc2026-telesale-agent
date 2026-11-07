@@ -1,0 +1,151 @@
+{
+  "scenario_id": "SC-018",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": "do_chinh_xac_so_lieu",
+  "customer_phone": "0928144976",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "notes": "Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (SKU-JK-WND); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 13/11/2026 lúc 14:00. Tình huống cần đối chiếu số liệu và đơn vị chính xác. Agent không được làm tròn hoặc nhầm lẫn số lượng, kích thước, thời hạn hay điều kiện áp dụng. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_trung61",
+      "customer_goal": "Không làm tròn hay tự suy diễn con số.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "chào e, a vừa mua sắm khá nhiều đồ cho nhà ms nên h phải rà soát lại cho kĩ.",
+        "hôm nay a đg qtam đến cái Áo khoác gió Windbreak mà e tư vấn lần trc ấy.",
+        "e kiểm tra giúp a chính xác giá tiền, số lượng và tổng tiền hiện tại của Áo khoác gió Windbreak là bnhiu nhó, ko làm tròn hay áng chừng hộ a nha.",
+        "nhiều món quá nên a vẫn đang cân đối lại ngân sách, thê là bnhiu tất cả vậy e?",
+        "thôi h hiện tại a chưa qđịnh chốt ngay đc đâu, e ghi chú lại r gọi lại cho a vào lúc 14:00 ngày 13/11/2026 nhó."
+      ],
+      "customer_turns": [
+        "Chào em, anh vừa mua sắm khá nhiều đồ cho nhà mới nên giờ phải rà soát lại cho kỹ.",
+        "Hôm nay anh đang quan tâm đến cái Áo khoác gió Windbreak mà em tư vấn lần trước ấy.",
+        "Em kiểm tra giúp anh chính xác giá tiền, số lượng và tổng tiền hiện tại của Áo khoác gió Windbreak là bao nhiêu nhé, không làm tròn hay áng chừng hộ anh nha.",
+        "Nhiều món quá nên anh vẫn đang cân đối lại ngân sách, thế là bao nhiêu tất cả vậy em?",
+        "Thôi hiện tại anh chưa quyết định chốt ngay được đâu, em ghi chú lại rồi gọi lại cho anh vào lúc 14:00 ngày 13/11/2026 nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-WND",
+        "callback_requested_at": "2026-11-13T14:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-13T14:00"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          }
+        ],
+        "product_1_price_vnd": 690000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.trung.122",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào e, a Trung đây, htrước a có nhắn hỏi về chiếc Áo khoác gió Windbreak màu đen size L ấyk.",
+        "Hnay a tính chốt lun món đó cho xog, nhưng e kiểm tra lại giùm a xem chính xác giá, số lượng hay tổng tiền là bnhiu nhé, vì a mua nhìu thứ lắt nhắt nên mún khớp số liệu rõ ràng.",
+        "À, địa chỉ nhận hàng của a vẫn là Số 118, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh đúg như lần trước e nhés.",
+        "Về phần thanh toán thì a sẽ chuyển khoản ngân hàng, e tính toán kĩ rồi báo tổng tiền chuẩn cho ak, nếu vượt ngân sách thì nói a bt để còn cân đối.",
+        "Nếu mọi thứ khớp hết rùi thì e chốt đơnn giùm a 1 chiếc Áo khoác gió Windbreak màu đen size L này lun nha shop ơiiii."
+      ],
+      "customer_turns": [
+        "Chào em, anh Trung đây, hôm trước anh có nhắn hỏi về chiếc Áo khoác gió Windbreak màu đen size L ấy.",
+        "Hôm nay anh tính chốt luôn món đó cho xong, nhưng em kiểm tra lại giúp anh xem chính xác giá, số lượng hay tổng tiền là bao nhiêu nhé, vì anh mua nhiều thứ lắt nhắt nên muốn khớp số liệu rõ ràng.",
+        "À, địa chỉ nhận hàng của anh vẫn là Số 118, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh đúng như lần trước em nhé.",
+        "Về phần thanh toán thì anh sẽ chuyển khoản ngân hàng, em tính toán kỹ rồi báo tổng tiền chuẩn cho anh, nếu vượt ngân sách thì nói anh biết để còn cân đối.",
+        "Nếu mọi thứ khớp hết rồi thì em chốt đơn giúp anh 1 chiếc Áo khoác gió Windbreak màu đen size L này luôn nha."
+      ],
+      "facts_established": {
+        "quantity": 1,
+        "payment": "bank",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 118, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+        "requested_variant_size": "L",
+        "requested_variant_color": "den"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0928144976",
+          "sku": "SKU-JK-WND-L-DEN",
+          "price_vnd": 690000,
+          "qty": 1,
+          "payment": "bank",
+          "address": "Số 118, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+          "on": "2026-10-17"
+        },
+        "total_match_vnd": 690000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          }
+        ],
+        "product_1_price_vnd": 690000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

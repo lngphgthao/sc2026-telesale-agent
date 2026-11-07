@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-019",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Muốn biết giá hiện tại, khuyến mãi đủ điều kiện và tình trạng còn hàng của Áo phao lông vũ Warmly; chỉ chốt sau khi đã kiểm tra đủ từng thông tin. Khách chưa quyết định và đề nghị gọi lại ngày 16/11/2026 lúc 16:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-16T16:00, product_advised: Áo phao lông vũ Warmly.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này muốn biết giá hiện tại khuyến mãi đủ điều kiện và tình trạng còn hàng của áo phao lông vũ warmly chỉ chốt sau khi đã kiểm tra đủ từng thông tin khách chưa quyết định và đề nghị gọi lại ngày 16/11/2026 lúc 1600",
+    "thông tin phía em là callback_requested_at 2026-11-16t1600 product_advised áo phao lông vũ warmly",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "167a779a55c390ebc73e2de1b3eac3f608550ca5bf75653b79511150a43ad5cf",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "6d01aa6e1b15034e559d49a8f287859365bc3cb7870efe35ac8abdbf5ddd0265",
+    "asr_input_digest": "54fee930a78f57addc08ad36c87e96832314c73c1ba1eb84f0c3f1565e765045",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "467f9962a9d31823f37a34b6b1a2203aa53e79478195bb0e1855fb24ab3afa52"
+  }
+}

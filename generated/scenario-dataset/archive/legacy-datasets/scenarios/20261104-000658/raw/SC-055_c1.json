@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-055",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi tư vấn về Tất thể thao RunLite (3 đôi), nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 02/11/2026 lúc 14:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-02T14:00, product_advised: Tất thể thao RunLite (3 đôi).",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này hỏi tư vấn về tất thể thao runlite (3 đôi) nêu nhu cầu và quyết định có mua hay cần thêm thời gian khách chưa quyết định và đề nghị gọi lại ngày 02/11/2026 lúc 1400",
+    "thông tin phía em là callback_requested_at 2026-11-02t1400 product_advised tất thể thao runlite (3 đôi)",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "80e25f5f4c522f41f12310d6626c6e602f3db3125e252d7f3f15bb0557f8be59",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "a0ac7c1747d0fc1fdb7afe56f059f8d34c27b1bd9a338aa7b231a2611cfe455e",
+    "asr_input_digest": "66ba2f6f9a3867eb4328a3ddb8879a5796e7197faea2ed8f9777b7d247d8a699",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "abb917fd488ac300b915a8f99a785d7790127eb99f8fea38178d2a02080e624e"
+  }
+}

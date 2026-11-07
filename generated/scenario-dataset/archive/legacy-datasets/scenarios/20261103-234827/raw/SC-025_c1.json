@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-025",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi có thể dùng mã khuyến mãi đã hết hạn cho Giày chạy bộ RunLite 2 Pro hay không; cần xác nhận thời hạn theo dữ liệu chương trình. Khách chưa quyết định và đề nghị gọi lại ngày 20/11/2026 lúc 11:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-20T11:00, product_advised: Giày chạy bộ RunLite 2 Pro.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi có thể dùng mã khuyến mãi đã hết hạn cho Giày chạy bộ RunLite 2 Pro hay ko; cần xác nhận thời hạn theo dữ liệu chương trình. Khách chưa quyết định và đề nghị gọi lại ngày 20/11/2026 lúc 11:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-20T11:00, product_advised: Giày chạy bộ RunLite 2 Pro.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "9f98d5523cfb1a85cc7cf6de59a4957aad8abc9496a003c3db46b831d87a236a",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "4a8f0cd81f94ae0e905b71f22c33fd05c7704ccb22188a47ad0480f932d489fd",
+    "asr_input_digest": "1d35816c8ad9d7adb041b6aac5a2a1a82c59af3e30b515a1ae8944b842857400",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "2748361ed526ac930e7956d2944d2d13ac95fbd32c48429f11b94ba4995fedd2"
+  }
+}

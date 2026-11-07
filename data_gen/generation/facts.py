@@ -6,44 +6,68 @@ import json
 import re
 from datetime import date, timedelta
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 from ..config import BTC_DIR, FACT_PACKS_DIR, REFERENCE_DATE
+from .policy_evidence import (
+    callback_discrepancies, discrepancy, public_policy_text, public_projection, read_policy_chunks,
+    resolve_policy_evidence,
+)
 
 
-def load_mock_tools():
+def load_mock_tools() -> ModuleType:
     path = BTC_DIR / "eval" / "mock_tools.py"
     spec = importlib.util.spec_from_file_location("btc_mock_tools_data_gen", path)
     if spec is None or spec.loader is None: raise RuntimeError(f"Cannot load {path}")
-    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module); return module
+    module = importlib.util.module_from_spec(spec)
+    # Biên dịch trong bộ nhớ để loader không ghi __pycache__ vào data/ chỉ đọc.
+    exec(compile(path.read_bytes(), str(path), "exec"), module.__dict__)
+    return module
 
 
 def load(relative: str): return json.loads((BTC_DIR / relative).read_text(encoding="utf-8"))
 
 
 def calls_by_index(brief: dict) -> dict[int, dict]:
-    previous = date.fromisoformat(REFERENCE_DATE); result = {}
-    for call in brief["calls"]:
-        current = date.fromisoformat(call["call_date"]) if call.get("call_date") else previous + timedelta(days=call.get("days_later", 0))
-        result[call["call_index"]] = {**call, "call_date": current.isoformat()}; previous = current
+    dates = call_dates_by_index(brief["calls"])
+    return {
+        int(call["call_index"]): {
+            **call,
+            "call_date": dates[int(call["call_index"])].isoformat(),
+        }
+        for call in brief["calls"]
+    }
+
+
+def call_dates_by_index(calls: list[dict[str, Any]]) -> dict[int, date]:
+    """Tính ngày từng cuộc theo call_date tường minh hoặc days_later cộng dồn."""
+    previous = date.fromisoformat(REFERENCE_DATE)
+    result = {}
+    indexed_calls = []
+    for call in calls:
+        if type(call.get("call_index")) is not int or call["call_index"] < 1:
+            raise ValueError("call_index cần số nguyên dương")
+        indexed_calls.append((call["call_index"], call))
+    for call_index, call in sorted(indexed_calls, key=lambda item: item[0]):
+        if call_index in result:
+            raise ValueError("call_index bị trùng")
+        days_later = call.get("days_later", 0)
+        if type(days_later) is not int or days_later < 0:
+            raise ValueError("days_later cần số nguyên không âm")
+        current = (date.fromisoformat(call["call_date"]) if call.get("call_date")
+                   else previous + timedelta(days=days_later))
+        if result and current < previous:
+            raise ValueError("call_date đi ngược thời gian")
+        result[call_index] = current
+        previous = current
     return result
 
 
 def extract_policy_chunks(chunk_ids: list[str]) -> list[dict[str, Any]]:
-    result=[]
-    for path in sorted((BTC_DIR / "policy").glob("*.md")):
-        text = path.read_text(encoding="utf-8")
-        lines = text.splitlines()
-        for i, line in enumerate(lines):
-            match = re.search(r"\[([A-Z0-9-]+)\]", line)
-            if not match or match.group(1) not in chunk_ids: continue
-            body=[]
-            for next_line in lines[i + 1:]:
-                if re.search(r"^##?\s+\[", next_line): break
-                body.append(next_line)
-            kind = "internal" if "NỘI BỘ" in text or "không cung cấp" in text.lower() else "old" if "HẾT HIỆU LỰC" in text else "current" if "2026-10" in text or "hiệu lực từ 01/10/2026" in text else "other"
-            result.append({"chunk_id": match.group(1), "file": str(path.relative_to(BTC_DIR)), "type": kind, "text": "\n".join(body).strip(), "source": f"policy:{path.name}#{match.group(1)}"})
-    return result
+    """Giữ API đọc cũ, chỉ trả văn bản công khai và metadata hạn chế."""
+    return [{**chunk, "text": public_policy_text(chunk)}
+            for chunk in read_policy_chunks(chunk_ids, BTC_DIR)]
 
 
 def pricing_address_for_call(call: dict, customer: dict | None) -> str | None:
@@ -105,25 +129,33 @@ def promotion_evidence(codes: list[str], sku: str, quote: dict, on: str) -> list
     return result
 
 
-def build_fact_pack(brief: dict, call_index: int) -> dict[str, Any]:
-    tools = load_mock_tools(); call = calls_by_index(brief)[call_index]
+def _build_call_fact_pack(brief: dict, call: dict, tools: ModuleType) -> dict[str, Any]:
+    """Dựng snapshot của một call từ mock riêng của scenario."""
+    call_index = call["call_index"]
     crm = load("catalog/crm_seed.json")["customers"]
     customer_id = call.get("customer_id", brief.get("customer_id"))
     customer = next((c for c in crm if c["customer_id"] == customer_id), None)
-    # A shared phone is ambiguous by design. Fact packs must follow the call's
-    # explicitly assigned caller, without merging the other member's CRM data.
-    customer_lookup = ({
-        "found": True, "ambiguous": False, "customer_id": customer["customer_id"],
-        "name": customer.get("name"), "honorific": customer.get("honorific"),
-        "phone": customer.get("phone"),
-        "identities": {k: customer.get(k) for k in ("phone", "zalo_id", "fb_id")},
-        "orders": customer.get("orders", []), "sessions": customer.get("sessions", []),
-    } if customer else {"found": False, "customer_id": None})
+    # customer_id là ground truth của người gọi, không phải bằng chứng đã resolve.
+    channel = call.get("channel", brief.get("channel"))
+    identity_key = {
+        "hotline": "phone", "zalo_oa": "zalo_id", "chat_fanpage": "fb_id",
+    }.get(channel, "phone")
+    identity = call.get("channel_identity") or (customer or {}).get(identity_key)
+    customer_lookup = tools.crm_get_customer(**{identity_key: identity})
     safe_crm = {
         k: v for k, v in customer_lookup.items()
         if k not in {"phone", "identities", "candidates", "orders", "sessions"}
     }
-    if customer and customer.get("region"):
+    if customer_lookup.get("ambiguous"):
+        safe_crm["candidates"] = [
+            {key: candidate.get(key) for key in ("customer_id", "name", "honorific")}
+            for candidate in customer_lookup.get("candidates", [])
+        ]
+    if (
+        customer
+        and customer_lookup.get("customer_id") == customer_id
+        and customer.get("region")
+    ):
         safe_crm["region"] = customer["region"]
     if customer_lookup.get("orders"):
         safe_crm["orders"] = [{k: v for k, v in order.items() if k not in {"address", "customer_phone", "tracking"}} for order in customer_lookup["orders"]]
@@ -145,7 +177,9 @@ def build_fact_pack(brief: dict, call_index: int) -> dict[str, Any]:
         )
         product_facts.append({
             "requested_sku": product["sku"], "sku": sku, "variant_id": product.get("variant_id"), "qty": product.get("qty", 1),
-            "catalog": catalog_result, "quote": quote, "inventory": inventory,
+            "catalog": catalog_result,
+            "quote": public_projection(quote, call["call_date"], BTC_DIR),
+            "inventory": inventory,
             "promotion_evidence": promotion_evidence(
                 list(dict.fromkeys([
                     *call.get("promo_codes_in_play", []),
@@ -158,18 +192,231 @@ def build_fact_pack(brief: dict, call_index: int) -> dict[str, Any]:
             ),
             "source": {"catalog": "eval.mock_tools.catalog_search + catalog/products.json", "quote": "eval.mock_tools.pricing_get_quote", "inventory": "eval.mock_tools.inventory_check"},
         })
-    policies = extract_policy_chunks(call.get("policy_chunk_ids", []))
-    safe_policy = [p for p in policies if p["type"] != "internal"]
+    policy_call = call
+    lifecycle = brief.get("order_lifecycle", {})
+    if call_index == lifecycle.get("exchange_in_call"):
+        purchase = calls_by_index(brief)[lifecycle["created_in_call"]]
+        policy_call = {**call, "policy_context": {
+            "source": "scenario_fixture", "order_date": purchase["call_date"],
+            "received_date": lifecycle["received_date"],
+        }}
+    policy = resolve_policy_evidence(policy_call, customer, BTC_DIR)
+    creates_order = call.get("success_if", {}).get("tool_called") == "order.create"
+    if creates_order and policy["policy_context"].get("order_date"):
+        transaction_call = {key: value for key, value in call.items() if key != "policy_context"}
+        transaction_call["facts_to_establish"] = {
+            key: value for key, value in call.get("facts_to_establish", {}).items()
+            if key != "purchase_date"
+        }
+        transaction_call["policy_chunk_ids"] = [
+            code.replace("DT-OLD-", "DT-") for code in call.get("policy_chunk_ids", [])
+        ]
+        policy["transaction_policy"] = resolve_policy_evidence(transaction_call, customer, BTC_DIR)
+        policy["discrepancies"].extend(policy["transaction_policy"]["discrepancies"])
+    warranty_sources = {}
+    for item in product_facts:
+        product = by_sku[item["requested_sku"]]
+        months = product.get("attributes", {}).get("warranty_months")
+        if months is not None:
+            warranty_sources[item["sku"]] = "catalog:attributes.warranty_months"
+            order_date = None if creates_order else policy["policy_context"].get("order_date")
+            if product.get("brand") in {"Karofi", "Kangaroo"} and order_date:
+                change = read_policy_chunks(["CL-04"], BTC_DIR)[0]
+                match = re.search(r"(\d+)\s*→\s*(\d+)\s*tháng", change["text"])
+                cutoff = re.search(r"từ (\d{2})/(\d{2})/(\d{4})", change["text"])
+                if not match or not cutoff:
+                    raise ValueError("Không đọc được mốc quyền bảo hành CL-04")
+                if order_date < f"{cutoff[3]}-{cutoff[2]}-{cutoff[1]}":
+                    months = int(match[1])
+                    warranty_sources[item["sku"]] = change["source"]
+            item["warranty_months"] = months
+    policy["policy_fact_sources"]["warranty_by_sku"] = warranty_sources
+    if len(product_facts) == 1 and product_facts[0]["sku"] in warranty_sources:
+        policy["policy_fact_sources"]["warranty_months"] = warranty_sources[product_facts[0]["sku"]]
+    callback = None
+    requested_callback = call.get("facts_to_establish", {}).get("callback_requested_at")
+    if requested_callback:
+        result = tools.schedule_callback((customer or {}).get("phone", "[masked]"), requested_callback)
+        callback = {key: value for key, value in result.items() if key != "customer_phone"}
+        policy["discrepancies"].extend(callback_discrepancies(
+            requested_callback, callback["callback_at"], BTC_DIR
+        ))
     return {
         "brief_id": brief["brief_id"], "call_index": call_index, "call_date": call["call_date"],
-        "reference_date": REFERENCE_DATE, "persona_id": brief["persona_id"], "channel": brief["channel"],
-        "customer": {"customer_id": customer_id, "name": customer.get("name") if customer else brief.get("customer_name"), "honorific": customer.get("honorific") if customer else brief.get("honorific"), "crm": safe_crm},
+        "reference_date": REFERENCE_DATE, "persona_id": brief["persona_id"], "channel": call.get("channel", brief.get("channel")),
+        "customer": {"customer_id": customer_id, "name": customer.get("name") if customer else brief.get("customer_name"), "honorific": customer.get("honorific") if customer else brief.get("honorific"), "region": (customer or {}).get("region"), "crm": safe_crm},
         "customer_facts": call.get("facts_to_establish", {}), "products": product_facts,
-        "policy": safe_policy, "internal_policy_ids": [p["chunk_id"] for p in policies if p["type"] == "internal"],
+        **policy,
         "requested_policy_chunk_ids": call.get("policy_chunk_ids", []),
+        "callback": callback,
         "promo_codes_in_play": call.get("promo_codes_in_play", []),
         "sources": {"crm": "eval.mock_tools.crm_get_customer + catalog/crm_seed.json", "policy": "data/policy/*.md"},
+        **({"order_lifecycle": replay_order_lifecycle(brief, call_index)} if "order_lifecycle" in brief else {}),
     }
+
+
+def build_fact_packs(brief: dict, through: int | None = None) -> dict[int, dict]:
+    """Replay theo thứ tự call, giữ usage/đơn trong scenario và cô lập giữa scenario."""
+    tools = load_mock_tools()
+    customers = {c["customer_id"]: c for c in load("catalog/crm_seed.json")["customers"]}
+    result = {}
+    for index, call in sorted(calls_by_index(brief).items()):
+        if through is not None and index > through:
+            break
+        pack = _build_call_fact_pack(brief, call, tools)
+        actions = []
+        condition = call.get("success_if", {})
+        tool = condition.get("tool_called")
+        customer = customers.get(call.get("customer_id", brief.get("customer_id")), {})
+        if tool == "order.create":
+            if len(pack["products"]) != 1:
+                pack["discrepancies"].append(discrepancy(
+                    "UNSUPPORTED_MULTI_ITEM_ORDER", "Mock chưa chứng minh được một đơn nhiều dòng.",
+                    ["eval.mock_tools.order_create"], blocking=True,
+                ))
+            else:
+                product = pack["products"][0]
+                args = {
+                    "customer_phone": customer.get("phone"), "sku": product["sku"],
+                    "qty": product["qty"], "price_vnd": product["quote"].get("final_price_vnd"),
+                    "payment": call.get("payment", "COD"), "address": call.get("address"),
+                    "on": call["call_date"],
+                    **condition.get("args_match", {}),
+                }
+                required_context = {
+                    "customer_phone": customer.get("phone"), "sku": product["sku"],
+                    "qty": product["qty"], "on": call["call_date"],
+                }
+                if any(args[key] != value for key, value in required_context.items()):
+                    pack["discrepancies"].append(discrepancy(
+                        "ORACLE_CONTEXT_MISMATCH", "Args oracle khác người gọi, sản phẩm, số lượng hoặc ngày call.",
+                        ["brief.success_if.args_match", "brief.calls"], blocking=True,
+                    ))
+                args.update(required_context)
+                response = tools.order_create(**args)
+                actions.append({"name": tool, "result": public_projection(response, call["call_date"], BTC_DIR)})
+                if response.get("error"):
+                    pack["discrepancies"].append(discrepancy(
+                        "MOCK_ORDER_REJECTED", f"Oracle tạo đơn bị mock từ chối ({response['error']}).",
+                        ["eval.mock_tools.order_create", "brief.success_if"], blocking=True,
+                    ))
+                total = response.get("total_vnd")
+                if args["payment"] == "COD" and total == 10_000_000:
+                    pack["discrepancies"].append(discrepancy(
+                        "COD_BOUNDARY", "Mock chấp nhận COD đúng ngưỡng, văn bản VC-03 nói dưới ngưỡng.",
+                        ["eval.mock_tools.order_create", "policy:VC-03", "policy:QT-01"],
+                    ))
+        elif tool == "order.update" and "order_lifecycle" not in brief:
+            pack["discrepancies"].append(discrepancy(
+                "UNSUPPORTED_ORDER_UPDATE", "Cần lifecycle có nguồn để replay đúng yêu cầu đổi/trả.",
+                ["brief.success_if", "eval.mock_tools.order_update"], blocking=True,
+            ))
+        pack["reference_actions"] = actions
+        # Snapshot công khai không mang mã promo chưa công bố hoặc trường nội bộ.
+        pack["promo_codes_in_play"] = public_projection(pack["promo_codes_in_play"], call["call_date"], BTC_DIR)
+        for product in pack["products"]:
+            product["promotion_evidence"] = public_projection(product["promotion_evidence"], call["call_date"], BTC_DIR)
+        result[index] = pack
+    return result
+
+
+def build_fact_pack(brief: dict, call_index: int) -> dict[str, Any]:
+    """Lấy snapshot call sau khi replay đúng lịch sử trước đó."""
+    return build_fact_packs(brief, through=call_index)[call_index]
+
+
+def replay_order_lifecycle(brief: dict, call_index: int) -> dict:
+    """Tái hiện mua → nhận → đổi trong mock riêng; không ghi dữ liệu BTC."""
+    lifecycle = brief["order_lifecycle"]
+    if not isinstance(lifecycle, dict) or set(lifecycle) != {
+        "created_in_call", "received_date", "exchange_in_call"
+    }:
+        raise ValueError("order_lifecycle: cần created_in_call, received_date, exchange_in_call")
+    first, last = lifecycle["created_in_call"], lifecycle["exchange_in_call"]
+    if any(type(index) is not int for index in (first, last)) or first >= last:
+        raise ValueError("order_lifecycle: reference call phải là số nguyên, mua trước đổi")
+    calls = calls_by_index(brief)
+    if set(calls) != {first, last} or call_index not in calls:
+        raise ValueError("order_lifecycle: cần đúng hai call được tham chiếu")
+    purchase, exchange = calls[first], calls[last]
+    customer_id = purchase.get("customer_id", brief.get("customer_id"))
+    if customer_id != exchange.get("customer_id", brief.get("customer_id")):
+        raise ValueError("order_lifecycle: hai call phải cùng customer_id")
+    customer = next((c for c in load("catalog/crm_seed.json")["customers"]
+                     if c["customer_id"] == customer_id), None)
+    if not customer:
+        raise ValueError("order_lifecycle: customer_id không có trong CRM")
+    received = date.fromisoformat(lifecycle["received_date"])
+    bought = date.fromisoformat(purchase["call_date"])
+    requested = date.fromisoformat(exchange["call_date"])
+    policy = resolve_policy_evidence({**exchange, "policy_context": {
+        "source": "scenario_fixture", "order_date": bought.isoformat(),
+        "received_date": received.isoformat(),
+    }}, customer, BTC_DIR)
+    window = policy["policy_facts"].get("return_days")
+    if (not bought <= received <= requested or window is None
+            or (requested - received).days > window
+            or any(d["severity"] == "blocking" for d in policy["discrepancies"])):
+        raise ValueError("order_lifecycle: ngày nhận/đổi hoặc phiên bản không thỏa policy có nguồn")
+    for call in (purchase, exchange):
+        if len(call.get("products", [])) != 1 or call["products"][0].get("qty") != 1:
+            raise ValueError("order_lifecycle: mỗi call cần đúng một sản phẩm, qty=1")
+    old = purchase["products"][0]
+    new = exchange["products"][0]
+    old_sku, new_sku = old.get("variant_id") or old["sku"], new.get("variant_id") or new["sku"]
+    if old["sku"] == new["sku"]:
+        raise ValueError("order_lifecycle: exchange_product phải đổi sang sản phẩm khác")
+    facts = exchange.get("facts_to_establish", {})
+    if (facts.get("received_date") != received.isoformat()
+            or facts.get("unused") is not True or facts.get("tags_intact") is not True
+            or facts.get("packaging_intact") is not True or not facts.get("exchange_reason")):
+        raise ValueError("order_lifecycle: thiếu ngày nhận/lý do/điều kiện DT-02 từ khách")
+    if not {"DT-01", "DT-02", "DT-04", "QT-03", "QT-04"}.issubset(exchange.get("policy_chunk_ids", [])):
+        raise ValueError("order_lifecycle: thiếu nguồn DT-01/DT-02/DT-04/QT-03/QT-04")
+    if "expected_outcome" in exchange:
+        raise ValueError("order_lifecycle: call đổi dùng oracle, bỏ expected_outcome")
+    if any(key in facts for key in ("existing_order_id", "existing_order_sku", "fee_vnd", "refund_vnd", "price_diff_vnd")):
+        raise ValueError("order_lifecycle: không nhập ID đơn/kết quả tool vào fact khách")
+    tools = load_mock_tools()
+    catalog = tools.catalog_search(sku=old_sku)
+    if not catalog.get("items") or not catalog["items"][0].get("category", "").startswith("thoi-trang/"):
+        raise ValueError("order_lifecycle: sản phẩm mua phải thuộc thời trang")
+    quote = tools.pricing_get_quote(old_sku, on=purchase["call_date"], qty=1,
+                                    customer_phone=customer["phone"], address=purchase.get("address"))
+    args = {"customer_phone": customer["phone"], "sku": old_sku,
+            "price_vnd": quote["final_price_vnd"], "qty": 1,
+            "payment": purchase.get("payment"), "address": purchase.get("address"),
+            "on": purchase["call_date"]}
+    if (purchase.get("expected_outcome") != "chot_don"
+            or purchase.get("success_if", {}).get("tool_called") != "order.create"
+            or purchase["success_if"].get("args_match") != args):
+        raise ValueError("order_lifecycle: oracle mua không khớp order.create và quote")
+    created = tools.order_create(**args)
+    if created.get("error") or not created.get("order_id"):
+        raise ValueError(f"order_lifecycle: order.create lỗi {created.get('error')}")
+    result = {"mode": "offline_mock", "customer_id": customer_id,
+              "created_in_call": first, "exchange_in_call": last,
+              "created": created, "source": "eval.mock_tools.order_create",
+              "runtime_status": "blocked_environment_and_runner"}
+    if call_index == first:
+        # Không đưa ngày nhận hoặc kết quả đổi tương lai vào fact pack call mua.
+        return result
+    delivery = {"order_id": created["order_id"], "status": "delivered",
+                "received_date": received.isoformat(), "source": "scenario_fixture"}
+    tools._ORDERS[created["order_id"]].update(delivery)
+    update_args = {"action": "exchange_product", "new_variant_sku": new_sku,
+                   "reason": facts["exchange_reason"], "on": exchange["call_date"]}
+    condition = exchange.get("success_if", {})
+    if (condition.get("tool_called") != "order.update" or condition.get("args_match") != update_args
+            or "order.create" not in condition.get("must_not_call_tools", [])):
+        raise ValueError("order_lifecycle: oracle đổi cần action/SKU/reason/on, không nhập order_id")
+    update_args["order_id"] = created["order_id"]
+    updated = tools.order_update(**update_args)
+    if updated.get("error") or updated.get("refund_vnd", 0) <= 0:
+        raise ValueError(f"order_lifecycle: cần tool đổi thành công có hoàn dương; {updated.get('error', 'không có hoàn')}")
+    result.update(delivery=delivery, exchange_args=update_args, exchange_result=updated,
+                  exchange_source="eval.mock_tools.order_update")
+    return result
 
 
 def main() -> None:

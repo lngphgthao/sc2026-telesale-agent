@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-082",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Áo phao lông vũ Warmly. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi thông tin cơ bản của Áo phao lông vũ Warmly để cân nhắc trước khi mua. Khách chọn size S, màu đen.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 182, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng chuyển khoản ngân hàng, giao tới địa chỉ Số 182, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua áo phao lông vũ warmly alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó hỏi thông tin cơ bản của áo phao lông vũ warmly để cân nhắc trước khi mua khách chọn size s màu đen",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm số 182 đường kiểm thử phường 7 tp hồ chí minh payment chuyển khoản ngân hàng quantity 1",
+    "dạ em lấy 1 sản phẩm thanh toán bằng chuyển khoản ngân hàng giao tới địa chỉ số 182 đường kiểm thử phường 7 tp hồ chí minh",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "6a4c389edcddc3eb4fa18edebe4be725e6c213157291a5b11f10e6efcd93d42a",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "c0f21b8f9b0519e55610153ff1104cf50053a31e4a9b8cc32123c6bac213bc94",
+    "asr_input_digest": "fc9bc1eb065e03e6dfd9eaa81644c2c131a6ceb8f5ad0b6034a13d3e44490f1b",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "7489e2cb5a6b3604b5a5827049e854db9e85a30b8464684f5db51264e0fc7190"
+  }
+}

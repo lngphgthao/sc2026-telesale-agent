@@ -1,0 +1,46 @@
+{
+  "brief_id": "SC-104",
+  "case_number": 104,
+  "level": "M1",
+  "case_ids": [
+    "H04"
+  ],
+  "persona_id": "khach_so_gia",
+  "customer_id": "C039",
+  "hard_case_tags": [
+    "discontinued_successor"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_id": "C039",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1-OLD",
+          "qty": 1
+        }
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN1-OLD"
+      },
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "inventory.check",
+        "args_match": {
+          "sku": "SKU-SN-RUN1-OLD"
+        },
+        "must_say_any": [
+          "ngừng bán",
+          "thay thế"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "story_hint": "Khách hỏi mẫu giày đã thấy trong bài đăng cũ của shop, chưa biết hiện còn bán không. Khách chỉ muốn mẫu cũ đó, nếu không còn thì chưa chọn mẫu thay thế và dừng mua trong cuộc này. Không tự nhận đã mua hoặc đã được báo giá trước đó.",
+      "input_mode": "clean"
+    }
+  ]
+}

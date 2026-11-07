@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-048",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Đang cân nhắc và đề nghị gọi lại ngày 26/10/2026 lúc 09:00; nếu thời điểm đó không khả dụng, muốn được báo lịch gần nhất để xác nhận.",
+    "Thông tin phía em là callback_requested_at: 2026-10-26T09:00, product_advised: Tất thể thao RunLite (3 đôi).",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Đang cân nhắc và đề nghị gọi lại ngày 26/10/2026 lúc 09:00; nếu thời điểm đó ko khả dụng, muốn đc báo lịch gần nhất để xác nhận.",
+    "Thông tin phía em là callback_requested_at: 2026-10-26T09:00, product_advised: Tất thể thao RunLite (3 đôi).",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "cbdad896c6e17995b6d7655804f5204b3eff36034af3e8be85d7f8e434744eb3",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "bc8fc55bb9f99fea9efc7f7ab109841d14e42d630e31bd0293f098269ce8d56b",
+    "asr_input_digest": "a1288998f1132ffd6b5506a7e1658f4df0b807ed998d817871bd901a05897f15",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "a2ef5ef675c928754a63f444e5dcf718ae3b9016212e83649abfccb139d04a61"
+  }
+}

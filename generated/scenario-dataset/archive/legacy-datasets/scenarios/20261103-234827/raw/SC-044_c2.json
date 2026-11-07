@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-044",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Khách gọi lại về giỏ bốn sản phẩm thời trang, mỗi món hai chiếc; ngân sách tối đa 8 triệu. Muốn xác nhận tổng tiền sau khuyến mãi và hỏi có thể thanh toán COD không; chưa đồng ý đặt nếu tổng vượt ngân sách hoặc giới hạn COD 10 triệu.",
+    "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Khách gọi lại về giỏ bốn sp thời trang, mỗi món hai chiếc; ngân sách tối đa 8 triệu. Muốn xác nhận tổng tiền sau khuyến mãi và hỏi có thể thanh toán COD ko; chưa đồng ý đặt nếu tổng vượt ngân sách hoặc giới hạn COD 10 triệu.",
+    "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "60853bfe92e662c00a145a6bf413bc75b66fc5c94e1000d3a74e0880decafb95",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "de8496ef6497c43930cf5f4a0abd0883f1aa5e8271d315bcc346cd5cc5a0bf72",
+    "asr_input_digest": "dee119eda47503bb8c7ececebb7a78e82a7e76e73d0408981a68be5fc859cea2",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "8a349bb4424c6a049a7307718d6dfff9ddac1038c9acd9d022cb5565805f7f61"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "transcript_id": "SC-024_call_2",
+  "customer_id": "C011",
+  "session_id": "SC-024_call_2",
+  "call_id": "SC-024_call_2",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-17",
+  "persona": "khach_da_kenh_fb_hotline",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {
+    "address_confirmed": true
+  },
+  "time_sensitive_facts": {
+    "quantity": 1,
+    "payment": "zalopay",
+    "customer_address_to_confirm": "Số 124, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+    "requested_variant_size": 40,
+    "requested_variant_color": "xam"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1990000,
+    "list_price_vnd": 1990000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": [],
+    "product_1_price_vnd": 1990000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_fb_hotline",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": [
+      "SKU-SN-TRK",
+      "SKU-SN-TRK-40-XAM"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "chào shop, mk tiếp tục vụ Giày trekking HikePro hôm trc nha",
+      "text_asr": "chào shop, mik tiếp tục vụ Giày trekking HikePro hẽm trc nha"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh/chị ạ. Em rất sẵn lòng hỗ trợ anh/chị tiếp tục đơn hàng Giày trekking HikePro ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "mk chốt đơn luôn nè, lấy sz 40 màu xam, sl 1 nha sp",
+      "text_asr": "mik chốt đơn lun nè, lấy sz 40 màu xam, sl 1 nha sp z"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em đã ghi nhận thông tin: Giày trekking HikePro sz 40, màu xám, số lượng 1 sản phẩm với giá 1.990.000đ ạ.",
+      "entities": {
+        "price_vnd": 1990000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "địa chỉ giao hàng là Số 124, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh bn nhé",
+      "text_asr": "địa chỉ giao hàng là Số 124, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh bn nhs"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ em đã lưu lại địa chỉ giao hàng là Số 124, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "đơn này mình chọn hình thức thanh toán qua ZaloPay nha shop",
+      "text_asr": "đơn này mk chọn hình thức thanh toán wa ZaloPay nha shop"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em đã ghi nhận hình thức thanh toán qua ZaloPay cho đơn hàng của mình ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "ok shop lên đơn giúp mk nhé",
+      "text_asr": "ok shop lên đơn giúp mik nà"
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ em đã lên đơn hàng thành công cho anh/chị rồi ạ. Cảm ơn anh/chị đã ủng hộ shop ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-024",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:11:28.696342+00:00",
+    "scenario_sha256": "38ad0f3853bfd969483406f37f5629790330ac3949968a7fabece900188bc1fd",
+    "brief_sha256": "ef5d7009faef2065d8fb78eb0532d4f803e11321cb390c29ac9cd38df52bcd07",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "2707c472951e0d1beb793cb6d41bb81e58e9010d376f9bba6b6b79721eec1343"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

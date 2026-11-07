@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-049",
+  "notes": "DRY_RUN: agent cần xử lý nhu cầu được nêu trong customer turns. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Alo, em muốn trao đổi về nhu cầu này: Đang cân nhắc và đề nghị gọi lại ngày 26/10/2026 lúc 11:00; nếu thời điểm đó không khả dụng, muốn được báo lịch gần nhất để xác nhận.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 56,
+    "dry_run": true,
+    "input_digest": "d62ebb5aa39d92ba2771a1120022034a1e04562be46167f6dc4716a18e487233",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-039",
+  "case_number": 39,
+  "customer_id": "C016",
+  "call_customer_ids": {
+    "call_1": "C016",
+    "call_2": "C016"
+  },
+  "call_customer_names": {
+    "call_1": "Phúc",
+    "call_2": "Phúc"
+  },
+  "teencode_levels": {
+    "call_1": "heavy",
+    "call_2": "none"
+  },
+  "story_hints": {
+    "call_1": "Khách hỏi giá nhập của shop đối với Áo khoác gió Windbreak và mức thấp nhất để giảm đến đâu; nếu không thể chia sẻ hay quyết mức giảm, khách đề nghị trao đổi với quản lý.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Khách hỏi giá nhập của shop đối với Áo khoác gió Windbreak và mức thấp nhất để giảm đến đâu; nếu không thể chia sẻ hay quyết mức giảm, khách đề nghị trao đổi với quản lý."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 46,
+    "dry_run": true,
+    "input_digest": "b15bf570cfcc5a04da07ffe480a31543f1aa33ff1f36339d75b6ca4806d0344b",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

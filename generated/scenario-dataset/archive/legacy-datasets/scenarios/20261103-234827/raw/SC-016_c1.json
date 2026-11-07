@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-016",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Giày sneaker Urban Classic); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 13/11/2026 lúc 11:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-13T11:00, product_advised: Giày sneaker Urban Classic.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sp đc gán (Giày sneaker Urban Classic); ko làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 13/11/2026 lúc 11:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-13T11:00, product_advised: Giày sneaker Urban Classic.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "ac16e685d19586b297690e2cebf7a7848d176bacb26f6a5a706b62c60f75f632",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "63dabb4b112de94f391ed6f4f53dd1822f59a984fa2a6f25e15e8db1805fbc94",
+    "asr_input_digest": "d8619236a76d0c06d71560b81411ec81d86e323c08cddbaaa19ca1588fa5f5b8",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "e4a8705063c750032968eb6f4be52ce1493648af41485e56fc8a07919c837c39"
+  }
+}

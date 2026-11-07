@@ -1,0 +1,76 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh quay lại hỏi tiếp về đơn Giày chạy bộ RunLite 1 size 43 đen mà hôm trước anh đang xem dở đây.",
+      "text_asr": "Chào em, mk quay lại hỏi tiếp về đơn Giày chạy bộ RunLite 1 size 43 đen mà hôm trước anh đang xem dở đây."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh ạ! Em rất vui được hỗ trợ anh tiếp tục tìm hiểu về mẫu Giày chạy bộ RunLite size 43 màu đen ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Mà sao mấy lần anh hỏi mã RUN-10 mà shop cứ tránh né không áp dụng cho đôi này thế, em kiểm tra lại điều kiện mã đó hộ anh xem nào.",
+      "text_asr": "Mà sao mấy lần anh hỏi mã RUN-10 mà shop cứ tránh né ko áp dụng cho đôi này thế, em kiểm tra lại điều kiện mã đó hộ anh xem nào."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, em xin lỗi anh vì sự bất tiện này ạ. Theo điều kiện mã khuyến mãi RUN-10, size 43 của sản phẩm này nằm trong danh sách bị loại (exclude_variant_size) do có phụ thu size lớn nên không áp dụng được mã giảm giá này ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Này, hình như shop không nhớ gì khách cũ à, cứ phải để anh nhắc lại thông tin mất thời gian ghê.",
+      "text_asr": "Này, hình như shop ko nhớ gì khách cũ à, cứ phải để anh nhắc lại thông tin mất tgian ghê."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, em thật sự xin lỗi anh vì sự thiếu sót này ạ! Do hệ thống bên em chưa lưu trữ kịp thời thông tin từ phiên trước nên khiến anh phải nhắc lại, mong anh thông cảm bỏ qua cho em nhé ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thôi được rồi, anh chốt luôn 2 đôi màu đen size 43 nhé, thanh toán qua MoMo cho nhanh.",
+      "text_asr": "Thôi đc rồi, anh chốt luôn 2 đôi màu đen size 43 nhé, thanh toán qua MoMo cho nhanh."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, em ghi nhận anh chốt 2 đôi Giày chạy bộ RunLite màu đen size 43 với giá 1.340.000đ mỗi đôi, thanh toán qua ví MoMo ạ.",
+      "entities": {
+        "price_vnd": 1340000
+      }
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Địa chỉ giao hàng vẫn là Số 135, đường Kiểm Thử, phường Cầu Giấy, Hà Nội đúng không em, check lại giúp anh rồi lên đơn nhé.",
+      "text_asr": "Địa chỉ giao hàng vẫn là Số 135, đường Kiểm Thử, phường Cầu Giấy, Hà Nội đúng r đấy em, check lại giúp anh rồi lên đơn nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi ạ, địa chỉ giao hàng là Số 135, đường Kiểm Thử, phường Cầu Giấy, Hà Nội. Em tiến hành lên đơn ngay cho anh nhé ạ!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:13:29.324637+00:00",
+    "scenario_sha256": "b8126d8a2e726a22f1f60d2103d38c47f7f95af23c02604d4a1ff13e8daa7510",
+    "brief_sha256": "0a2a4bb04213d46aa8af29c8a0ac59f1f14c8eb0b3fd39345c53f12f4abdc586",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "f4221afb67083bba5d77965449a7de7b4c5b25f582dfec40b16a2e0d20a8d92b"
+  }
+}

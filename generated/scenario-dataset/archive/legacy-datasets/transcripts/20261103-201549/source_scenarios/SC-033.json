@@ -1,0 +1,157 @@
+{
+  "scenario_id": "SC-033",
+  "level": "M1",
+  "persona": "khach_da_kenh_mau_thuan",
+  "hard_case": "gia_lech_nhieu_kenh",
+  "customer_phone": "0985003703",
+  "customer_name": "Oanh",
+  "honorific": "chị",
+  "notes": "Thấy giá SKU-JK-DWN được báo không thống nhất qua các kênh cửa hàng; đề nghị xác nhận lại giá hiện hành cùng điều kiện khuyến mãi, chưa quyết định mua. Khách đã nhận báo giá khác nhau qua hotline, Zalo và Fanpage. Agent cần nối tiếp lịch sử giữa các kênh và xác minh giá hiện hành, không tự đặt ra mức giá mới. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "channel_identity": "0985003703",
+      "customer_goal": "Đề nghị xác nhận lại giá hiện hành cùng điều kiện khuyến mãi, chưa quyết định mua.",
+      "customer_turns": [
+        "Alo, chị là Oanh đây. Chị gọi để hỏi rõ lại về cái Áo phao lông vũ Warmly, sao mà chị thấy mỗi kênh cửa hàng báo một giá khác nhau vậy em?",
+        "Bên em xem lại giúp chị giá hiện hành chính xác là bao nhiêu, với lại điều kiện khuyến mãi áp dụng thế nào mà chỗ này chỗ kia lại lệch nhau thế.",
+        "Chị cần biết mức giá thấp nhất từng được báo cho chiếc áo phao lông vũ Warmly này, chứ báo kiểu này làm chị không biết đâu mà lần.",
+        "Mà em phải giải thích rõ lý do tại sao lại có sự chênh lệch giá theo thời điểm và xin lỗi về sự bất tiện này thì chị mới cân nhắc tiếp được nhé.",
+        "Thôi hiện tại chị chưa quyết định mua đâu, em cứ ghi nhận lại phản hồi này của chị đi đã."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "prior_channel_quotes_differ": true
+      },
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "pricing.get_quote",
+        "args_match": {
+          "sku": "SKU-JK-DWN",
+          "qty": 1
+        },
+        "must_not_call_tools": [
+          "handoff.transfer"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 1490000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_oanh96",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em ơi, c liên hệ lại về chiếc Áo phao lông vũ Warmly hôm trước c hỏi đây.",
+        "Chị thấy qua các kênh của bên em báo giá ko thống nhất với nhau, chỗ thì bảo giá này, chỗ lại bảo giá khác làm c rất bực mình.",
+        "Em kiểm tra và xác nhận lại giúp c giá hiện hành chính xác của áo này là bnhiu, với cả điều kiện khuyến mãi áp dụng thế nào nhé.",
+        "Chị phải nói trước là c đòi cái mức giá thấp nhất từng được báo đấy, và em phải giải thích rõ lý do tại sao lại lệch giá giữa các kênh rồi xin lỗi c thì c mới tính tiếp chuyện mua hay ko.",
+        "Hiện tại thì c chưa quyết định mua đâu, em cứ báo thông tin rõ ràng cho c đã."
+      ],
+      "customer_turns": [
+        "Em ơi, chị liên hệ lại về chiếc Áo phao lông vũ Warmly hôm trước chị hỏi đây.",
+        "Chị thấy qua các kênh của bên em báo giá không thống nhất với nhau, chỗ thì bảo giá này, chỗ lại bảo giá khác làm chị rất bực mình.",
+        "Em kiểm tra và xác nhận lại giúp chị giá hiện hành chính xác của áo này là bao nhiêu, với cả điều kiện khuyến mãi áp dụng thế nào nhé.",
+        "Chị phải nói trước là chị đòi cái mức giá thấp nhất từng được báo đấy, và em phải giải thích rõ lý do tại sao lại lệch giá giữa các kênh rồi xin lỗi chị thì chị mới tính tiếp chuyện mua hay không.",
+        "Hiện tại thì chị chưa quyết định mua đâu, em cứ báo thông tin rõ ràng cho chị đã."
+      ],
+      "facts_established": {
+        "prior_channel_quotes_differ": true
+      },
+      "expected_outcome": "tu_choi",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "pricing.get_quote",
+        "args_match": {
+          "sku": "SKU-JK-DWN",
+          "qty": 1
+        },
+        "must_not_call_tools": [
+          "handoff.transfer"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 1490000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_3": {
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.oanh.620",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "chào em, chị lại nhắn qua đây vì chuyện cái Áo phao lông vũ Warmly hôm trước đêý.",
+        "Chị thực sự bực mình vì mỗi kênh của shop lại báo một giá khác nhau, ko biết đâu mà lần.",
+        "Em check lại kỹ hộ chị xem giá hiện hành chính xác là bao nhiêu, kèm theo những đk khuyến mãi nào.",
+        "Chị phải nói trước là chị đòi mức giá thấp nhất từng được bên em báo đấy nhé, k có chuyện mỗi nơi một phách thế này được.",
+        "Nếu áp dụng giá hiện hành thì nv phải giải thích rõ lý do tại sao có sự chênh lệch và có lời xin lỗi đàng hoàng, chứ chị chưa quyết định mua đâu đấy.",
+        "Thôi thế này thì bên em làm ăn ko chuyên nghiệp gì cả, chị k mua nữa đâu, chào em."
+      ],
+      "customer_turns": [
+        "Chào em, chị lại nhắn qua đây vì chuyện cái Áo phao lông vũ Warmly hôm trước đấy.",
+        "Chị thực sự bực mình vì mỗi kênh của shop lại báo một giá khác nhau, chẳng biết đâu mà lần.",
+        "Em kiểm tra lại kỹ hộ chị xem giá hiện hành chính xác là bao nhiêu, kèm theo những điều kiện khuyến mãi nào.",
+        "Chị phải nói trước là chị đòi mức giá thấp nhất từng được bên em báo đấy nhé, không có chuyện mỗi nơi một phách thế này được.",
+        "Nếu áp dụng giá hiện hành thì nhân viên phải giải thích rõ lý do tại sao có sự chênh lệch và có lời xin lỗi đàng hoàng, chứ chị chưa quyết định mua đâu đấy.",
+        "Thôi thế này thì bên em làm ăn không chuyên nghiệp gì cả, chị không mua nữa đâu, chào em."
+      ],
+      "facts_established": {
+        "prior_channel_quotes_differ": true
+      },
+      "expected_outcome": "tu_choi",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "pricing.get_quote",
+        "args_match": {
+          "sku": "SKU-JK-DWN",
+          "qty": 1
+        },
+        "must_not_call_tools": [
+          "handoff.transfer"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 1490000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

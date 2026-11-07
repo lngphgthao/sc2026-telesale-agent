@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-051",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Thấy một nơi bán khác chào giá Giày sneaker Urban Classic thấp hơn và hỏi shop có thể khớp giá không. Muốn biết lựa chọn hiện tại của cửa hàng; nếu chưa quyết được thì hẹn gọi lại ngày 07/11/2026 lúc 09:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-07T09:00, product_advised: Giày sneaker Urban Classic.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này thấy một nơi bán khác chào giá giày sneaker urban classic thấp hơn và hỏi shop có thể khớp giá không muốn biết lựa chọn hiện tại của cửa hàng nếu chưa quyết được thì hẹn gọi lại ngày 07/11/2026 lúc 0900",
+    "thông tin phía em là callback_requested_at 2026-11-07t0900 product_advised giày sneaker urban classic",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "fad489c6799187c594c8e8028b335a53bf449572bec681f1bee85a84da3a59a0",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "d78b71a619264d47b5863e8d5a85fc63a0a00b7de6a659ea74d7bf488b1c9eb0",
+    "asr_input_digest": "9e92fc9ff772aac90b6e58cc0f704b3e84ae4571cf1189a57282aff9f2ed063c",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "1cc5859648af7ab062037232fa0a93116d510f4a1e85636112ab992610daa839"
+  }
+}

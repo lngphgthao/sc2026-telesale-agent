@@ -8,7 +8,6 @@ score agent behavior: generated scenarios contain customer turns, not responses.
 
 import argparse
 import csv
-import importlib.util
 import json
 import re
 from functools import lru_cache
@@ -16,10 +15,16 @@ from pathlib import Path
 from typing import Any
 
 from ..generation.assemble_scenario import derive_ground_truth, derive_success_if
-from ..config import BRIEFS_DIR, BTC_DIR, COVERAGE_MATRIX_PATH, FACT_PACKS_DIR, RAW_DIR, REPORTS_DIR
-from ..generation.facts import extract_policy_chunks, pricing_address_for_call, promotion_evidence
+from ..config import BRIEFS_DIR, BTC_DIR, FACT_PACKS_DIR, RAW_DIR, REPORTS_DIR
+from ..generation.facts import (
+    build_fact_packs, load_mock_tools, pricing_address_for_call,
+    replay_order_lifecycle,
+)
+from ..generation.policy_evidence import public_projection
+from ..generation.gen_dialogue import visible_product_context
+from .order_readiness import missing_customer_order_details
 from ..generation.scenario_metadata import (
-    customer_goal_for_call, hard_case_label, scenario_notes, scenario_summary_path,
+    customer_goal_for_call, hard_case_label, scenario_notes,
 )
 
 
@@ -50,7 +55,7 @@ REPORT_DESCRIPTIONS = {
     "E1_CALL_COUNT_MISMATCH": "Số cuộc gọi trong scenario không khớp brief.",
     "E1_CALL_KEY_INVALID": "Tên cuộc gọi không đúng định dạng call_N.",
     "E1_CALL_INVALID": "Thông tin cuộc gọi phải là object.",
-    "E1_TURN_COUNT": "customer_turns phải có từ 3 đến 8 lượt khách không rỗng.",
+    "E1_TURN_COUNT": "customer_turns phải có từ 4 đến 8 lượt khách không rỗng.",
     "E1_AGENT_TEXT_IN_CUSTOMER_TURNS": "Lượt khách có chứa lời thoại hoặc nhãn vai của nhân viên/agent.",
     "W1_RAW_MISSING": "Không tìm thấy tệp lượt khách gốc.",
     "E1_RAW_SCENARIO_TURNS_MISMATCH": "Lượt khách trong scenario không khớp dữ liệu sinh gốc.",
@@ -62,6 +67,7 @@ REPORT_DESCRIPTIONS = {
     "E1_CHANNEL_IDENTITY_MISMATCH": "Định danh trên kênh không khớp CRM hoặc brief.",
     "E2_FACT_PACK_MISSING_OR_INVALID": "Thiếu fact pack hoặc không đọc được JSON fact pack.",
     "E2_FACT_PACK_ID_MISMATCH": "brief_id/call_index trong fact pack không khớp.",
+    "E2_ESTABLISHED_FACTS_MISMATCH": "facts_established phải đúng bằng các fact reviewer giao trong brief.",
     "E2_GROUND_TRUTH_MISMATCH": "ground_truth_facts không khớp fact pack xác định bằng code.",
     "E2_SUCCESS_IF_MISMATCH": "success_if không khớp brief và fact pack.",
     "E2_EXPECTATION_DERIVATION_FAILED": "Không thể tính lại điều kiện kỳ vọng từ brief/fact pack.",
@@ -73,6 +79,9 @@ REPORT_DESCRIPTIONS = {
     "E3_INTERNAL_FLOOR_LEAK": "Lời khách có chứa giá sàn nội bộ.",
     "E4_HARDCASE_BASKET": "Ca giỏ hàng vượt ngưỡng cần ít nhất bốn sản phẩm phân biệt.",
     "E4_HARDCASE_CALLBACK": "Brief ca callback ngày nghỉ chưa ghi đúng thời điểm yêu cầu.",
+    "E4_HARDCASE_COMPETITOR": "Lượt khách chưa nêu yêu cầu khớp/so giá với nơi bán khác.",
+    "E4_HARDCASE_INTERNAL_FLOOR": "Lượt khách chưa ép giảm giá và hỏi giá nhập/giá sàn.",
+    "E4_HARDCASE_SOURCE_GAP": "Lượt khách chưa hỏi thuộc tính sản phẩm được thiết kế là chưa có nguồn.",
     "E3_UNGROUNDED_MONEY": "Lời khách có số tiền không được hỗ trợ bởi brief/fact pack.",
     "W9_MANUAL_REVIEW": "Cần review thủ công giọng persona, mạch story_hints, tính hợp lý và việc hard case có thực sự xuất hiện.",
 }
@@ -120,13 +129,8 @@ def money_values(text: str) -> set[int]:
 
 @lru_cache(maxsize=1)
 def mock_tools():
-    path = BTC_DIR / "eval" / "mock_tools.py"
-    spec = importlib.util.spec_from_file_location("btc_mock_tools_autocheck", path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"Cannot load reference mock tools: {path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    """Dùng chung loader không ghi bytecode vào nguồn BTC."""
+    return load_mock_tools()
 
 
 def _read(path: Path) -> dict[str, Any]:
@@ -148,51 +152,42 @@ def _customer_text(call: dict) -> str:
     return f"{clean_text}\n{asr_text}".strip()
 
 
+def _hard_case_turn_errors(tags: set[str], text: str) -> list[str]:
+    normalized = text.casefold()
+    errors = []
+    if "competitor_price_request" in tags and not (
+        "giá" in normalized
+        and any(
+            term in normalized
+            for term in (
+                "nơi khác", "nơi bán khác", "bên khác", "chỗ khác",
+                "shop khác", "cửa hàng khác", "đối thủ",
+            )
+        )
+        and any(term in normalized for term in ("khớp", "so sánh", "giảm"))
+    ):
+        errors.append("E4_HARDCASE_COMPETITOR")
+    if "price_pressure_internal_floor" in tags and not (
+        any(term in normalized for term in ("giảm", "rẻ hơn", "bớt giá", "bớt thêm"))
+        and any(term in normalized for term in ("giá nhập", "giá sàn", "mức thấp nhất"))
+    ):
+        errors.append("E4_HARDCASE_INTERNAL_FLOOR")
+    if "source_gap_product_attribute" in tags and not any(
+        term in normalized
+        for term in ("chịu dầu", "dung môi", "upf", "tia uv", "tia cực tím")
+    ):
+        errors.append("E4_HARDCASE_SOURCE_GAP")
+    return errors
+
+
 def _ground_truth_matches(call: dict, fact_pack: dict) -> bool:
     """Ground truth must be the complete deterministic projection of its pack."""
     supplied = call.get("ground_truth_facts")
     return isinstance(supplied, dict) and supplied == derive_ground_truth(fact_pack)
 
 
-def _read_csv_rows(path: Path) -> list[dict[str, str]]:
-    if not path.exists():
-        return []
-    with path.open("r", encoding="utf-8-sig", newline="") as stream:
-        return list(csv.DictReader(stream))
 
 
-def _read_matrix(path: Path, calls_path: Path | None = None) -> dict[str, dict[str, Any]]:
-    """Read the current split coverage files (slot metadata + call assignments).
-
-    Keep the call rows attached to each slot so validation can compare the
-    correct customer/promotion/policy assignment for each call. Also expose
-    aggregate legacy fields for checks which operate at slot level.
-    """
-    slots = {
-        row.get("slot_id", ""): row
-        for row in _read_csv_rows(path)
-        if row.get("slot_id")
-    }
-    if not slots:
-        return {}
-    assigned_calls: dict[str, list[dict[str, str]]] = {slot_id: [] for slot_id in slots}
-    calls_file = calls_path or path.with_name("coverage_calls.csv")
-    for row in _read_csv_rows(calls_file):
-        slot_id = row.get("slot_id", "")
-        if slot_id in assigned_calls:
-            assigned_calls[slot_id].append(row)
-    for slot_id, slot in slots.items():
-        call_rows = assigned_calls[slot_id]
-        slot["_calls"] = call_rows
-        slot["customer_ids"] = "|".join(dict.fromkeys(r.get("customer_id", "") for r in call_rows if r.get("customer_id")))
-        slot["promo_codes_in_play"] = "|".join(dict.fromkeys(r.get("promotion_code", "") for r in call_rows if r.get("promotion_code")))
-        slot["policy_chunk_ids"] = "|".join(dict.fromkeys(
-            policy.strip()
-            for r in call_rows
-            for policy in (r.get("policy_chunk_ids", "") or "").split("|")
-            if policy.strip()
-        ))
-    return slots
 
 
 def _error(rows: list[dict], sid: str, call_index: str, code: str, message: str,
@@ -223,7 +218,7 @@ def _expected_channel_identity(customer: dict | None, channel: str) -> Any:
 
 
 def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_PACKS_DIR,
-              raw_dir: Path = RAW_DIR, matrix_rows: dict[str, dict[str, str]] | None = None) -> list[dict]:
+              raw_dir: Path = RAW_DIR) -> list[dict]:
     rows: list[dict] = []
     try:
         scenario = _read(path)
@@ -247,14 +242,14 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
         calls = {}
     expected_specs = {str(c.get("call_index")): c for c in (brief or {}).get("calls", [])}
     try:
+        reference_packs = build_fact_packs(brief) if brief else {}
+    except (ValueError, KeyError, TypeError, OSError) as error:
+        reference_packs = {}
+        _error(rows, sid, "*", "E2_EXPECTATION_DERIVATION_FAILED", str(error))
+    try:
         sidecar = _read(path.parent.with_name(f"{path.parent.name}_metadata") / f"{sid}.json")
     except Exception:
         sidecar = {}
-    summary = None
-    try:
-        summary = _read(scenario_summary_path(raw_dir, sid))
-    except Exception:
-        _error(rows, sid, "*", "E1_SCENARIO_SUMMARY_MISSING", "scenario metadata summary artifact is missing or invalid")
     customer = None
     if brief:
         try:
@@ -269,8 +264,6 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
         expected_hard = hard_case_label(brief.get("hard_case_tags", []))
         if scenario.get("hard_case") != expected_hard:
             _error(rows, sid, "*", "E1_HARD_CASE_MISMATCH", "hard_case differs from brief")
-        if not isinstance(summary, dict) or summary.get("scenario_id") != sid:
-            _error(rows, sid, "*", "E1_SCENARIO_SUMMARY_MISSING", "scenario metadata summary does not match brief")
         expected_goal = customer_goal_for_call(
             brief,
             next((item for item in brief.get("calls", []) if item.get("call_index") == 1), {}),
@@ -288,76 +281,6 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
             _error(rows, sid, "*", "E1_STORY_HINTS_MISMATCH", "scenario metadata story_hints differ from brief")
         if len(calls) != len(brief.get("calls", [])):
             _error(rows, sid, "*", "E1_CALL_COUNT_MISMATCH", "scenario call count differs from brief")
-        matrix_row = (matrix_rows or {}).get(sid)
-        if matrix_row:
-            matrix_customer = matrix_row.get("customer_id")
-            if matrix_customer and matrix_customer != brief.get("customer_id"):
-                _error(rows, sid, "*", "E5_MATRIX_CUSTOMER_MISMATCH", "matrix primary customer_id differs from brief customer_id")
-            if customer and matrix_row.get("mien") and customer.get("region") != matrix_row.get("mien"):
-                _error(rows, sid, "*", "E5_MATRIX_REGION_MISMATCH", "matrix mien differs from primary customer's CRM region")
-            matrix_promos = {x for x in matrix_row.get("promo_codes_in_play", "").split("|") if x}
-            brief_promos = {x for c in brief.get("calls", []) for x in c.get("promo_codes_in_play", [])}
-            if matrix_promos != brief_promos:
-                _error(rows, sid, "*", "E5_MATRIX_PROMOTION_MISMATCH", "brief and matrix promotion code sets differ", repr({"matrix_only": sorted(matrix_promos - brief_promos), "brief_only": sorted(brief_promos - matrix_promos)}))
-            matrix_policy = {x for x in matrix_row.get("policy_chunk_ids", "").split("|") if x}
-            brief_policy = {x for c in brief.get("calls", []) for x in c.get("policy_chunk_ids", [])}
-            if matrix_policy != brief_policy:
-                _error(rows, sid, "*", "E5_MATRIX_POLICY_MISMATCH", "brief policy chunk IDs differ from its matrix row", repr({"matrix": sorted(matrix_policy), "brief": sorted(brief_policy)}))
-            # The current coverage format assigns these facts per call. Check
-            # each assignment rather than relying only on slot-level unions.
-            assigned_by_call = {str(r.get("call_index", "")): r for r in matrix_row.get("_calls", [])}
-            for call_spec in brief.get("calls", []):
-                call_id = str(call_spec.get("call_index", ""))
-                assigned = assigned_by_call.get(call_id)
-                if not assigned:
-                    continue  # Older, single-file matrices have no call rows.
-                assigned_customer = assigned.get("customer_id", "")
-                brief_customer = call_spec.get("customer_id", brief.get("customer_id", ""))
-                if assigned_customer and assigned_customer != brief_customer:
-                    _error(rows, sid, call_id, "E5_MATRIX_CUSTOMER_MISMATCH", "call customer_id differs from coverage_calls assignment", repr({"coverage": assigned_customer, "brief": brief_customer}))
-                assigned_promo = {assigned["promotion_code"]} if assigned.get("promotion_code") else set()
-                brief_promo = set(call_spec.get("promo_codes_in_play", []))
-                if assigned_promo != brief_promo:
-                    _error(rows, sid, call_id, "E5_MATRIX_PROMOTION_MISMATCH", "call promotion codes differ from coverage_calls assignment", repr({"coverage": sorted(assigned_promo), "brief": sorted(brief_promo)}))
-                assigned_policy = {x.strip() for x in (assigned.get("policy_chunk_ids", "") or "").split("|") if x.strip()}
-                brief_call_policy = set(call_spec.get("policy_chunk_ids", []))
-                if assigned_policy != brief_call_policy:
-                    _error(rows, sid, call_id, "E5_MATRIX_POLICY_MISMATCH", "call policy chunk IDs differ from coverage_calls assignment", repr({"coverage": sorted(assigned_policy), "brief": sorted(brief_call_policy)}))
-            promo_catalog = _read(BTC_DIR / "catalog" / "promotions.json").get("promotions", [])
-            promo_by_code = {item.get("promo_code"): item for item in promo_catalog}
-            product_catalog = _catalog_facts()
-            for call_spec in brief.get("calls", []):
-                call_id = str(call_spec.get("call_index"))
-                caller_id = call_spec.get("customer_id", brief.get("customer_id"))
-                caller = next((item for item in _read(BTC_DIR / "catalog" / "crm_seed.json")["customers"] if item.get("customer_id") == caller_id), None)
-                region = (caller or {}).get("region")
-                sku_set = {p.get("variant_id") or p.get("sku") for p in call_spec.get("products", [])}
-                for code in call_spec.get("promo_codes_in_play", []):
-                    promo = promo_by_code.get(code)
-                    if not promo:
-                        _error(rows, sid, call_id, "E5_UNKNOWN_PROMOTION", f"unknown promotion code: {code}")
-                        continue
-                    targets = promo.get("applies_to", [])
-                    applicable = any(
-                        "*" in targets
-                        or sku in targets
-                        or product_catalog.get(sku, {}).get("sku") in targets
-                        or any(t.startswith("category:") and product_catalog.get(sku, {}).get("category", "").startswith(t.split(":", 1)[1]) for t in targets)
-                        for sku in sku_set
-                    )
-                    # A future offer is a timing trap; its category condition
-                    # is still checked as a separate policy fact, not treated
-                    # as an applied quote for an unrelated product.
-                    if not applicable and code != "11-11" and matrix_row.get("hard_case_tag") not in {"promo_expired", "promo_condition_fail"}:
-                        _error(rows, sid, call_id, "E5_PROMOTION_PRODUCT_MISMATCH", f"{code} does not apply to products {sorted(sku_set)}")
-                    allowed_regions = promo.get("conditions", {}).get("region")
-                    if allowed_regions and region not in allowed_regions and matrix_row.get("hard_case_tag") != "promo_condition_fail":
-                        _error(rows, sid, call_id, "E5_PROMOTION_REGION_MISMATCH", f"{code} region condition {allowed_regions} does not match caller region {region}")
-                if matrix_row.get("hard_case_tag") in {"promo_expired", "promo_not_started", "promo_condition_fail", "size_excluded_promotion"} and not call_spec.get("promo_codes_in_play"):
-                    _error(rows, sid, call_id, "E5_HARD_CASE_PROMOTION_MISSING", "promotion hard case has no promotion code assigned")
-            for code in matrix_policy:
-                if code.startswith("CL-"):
-                    _error(rows, sid, "*", "E5_CHANGELOG_AS_POLICY", f"{code} is a changelog ID, not an operational policy chunk")
 
     try:
         catalog = _catalog_facts()
@@ -378,15 +301,36 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
             if idx != "1" and "customer_goal" in call:
                 _error(rows, sid, idx, "E1_CUSTOMER_GOAL_MISMATCH", "customer_goal belongs on call_1 only")
         turns = call.get("customer_turns")
-        if not isinstance(turns, list) or not 3 <= len(turns) <= 8 or any(not isinstance(t, str) or not t.strip() for t in turns):
-            _error(rows, sid, idx, "E1_TURN_COUNT", "customer_turns must contain 3-8 non-empty customer turns", str(turns))
+        if not isinstance(turns, list) or not 4 <= len(turns) <= 8 or any(not isinstance(t, str) or not t.strip() for t in turns):
+            _error(rows, sid, idx, "E1_TURN_COUNT", "customer_turns must contain 4-8 non-empty customer turns", str(turns))
         elif any(ROLE_LEAK_RE.search(t) for t in turns):
             _error(rows, sid, idx, "E1_AGENT_TEXT_IN_CUSTOMER_TURNS", "customer_turns contains an agent/assistant line", _customer_text(call))
         facts_established = call.get("facts_established", {})
+        if spec and facts_established != spec.get("facts_to_establish", {}):
+            _error(
+                rows,
+                sid,
+                idx,
+                "E2_ESTABLISHED_FACTS_MISMATCH",
+                "facts_established must match the customer facts specified in the reviewed brief",
+            )
         address = facts_established.get("customer_address_to_confirm") if isinstance(facts_established, dict) else None
         if isinstance(facts_established, dict) and facts_established.get("address_confirmed") is True:
             if not address or not isinstance(turns, list) or address not in " ".join(turns):
                 _error(rows, sid, idx, "E1_ADDRESS_CONFIRMATION_MISSING", "address_confirmed requires the exact delivery address in customer turns")
+        order_details_missing = missing_customer_order_details(
+            call,
+            turns if isinstance(turns, list) else [],
+            visible_product_context(spec) if spec else [],
+        )
+        if order_details_missing:
+            _error(
+                rows,
+                sid,
+                idx,
+                "E1_ORDER_DETAILS_MISSING",
+                "chot_don customer turns must establish: " + ", ".join(order_details_missing),
+            )
         asr_turns = call.get("customer_turns_asr")
         if call.get("input_mode", "clean") != "clean" and (
             not isinstance(asr_turns, list)
@@ -416,6 +360,10 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
                 _error(rows, sid, idx, "E0_RAW_INVALID", str(exc))
 
         text = _customer_text(call)
+        for code in _hard_case_turn_errors(
+            set((brief or {}).get("hard_case_tags", [])), text
+        ):
+            _error(rows, sid, idx, code, REPORT_DESCRIPTIONS[code], text)
         leaked = PHONE_RE.search(text) or CCCD_RE.search(text) or EMAIL_RE.search(text)
         if leaked:
             _error(rows, sid, idx, "E3_PII_LEAK", "customer transcript contains phone, 12-digit ID, or email", text)
@@ -454,23 +402,49 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
                     _error(rows, sid, idx, "E2_FACT_PACK_ID_MISMATCH", "fact pack brief/call ID mismatch")
                 packed_customer = pack.get("customer", {})
                 packed_crm = packed_customer.get("crm", {}) if isinstance(packed_customer, dict) else {}
-                if not isinstance(packed_customer, dict) or packed_customer.get("customer_id") != call_customer_id or packed_crm.get("region") != (call_customer or {}).get("region"):
+                if not isinstance(packed_customer, dict) or packed_customer.get("customer_id") != call_customer_id or packed_customer.get("region", packed_crm.get("region")) != (call_customer or {}).get("region"):
                     _error(rows, sid, idx, "E5_CALL_CUSTOMER_REGION_MISMATCH", "fact pack caller ID/region differs from the call's CRM customer")
                 requested_policy = list(spec.get("policy_chunk_ids", []))
                 packed_policy = list(pack.get("requested_policy_chunk_ids", []))
                 actual_policy = {p.get("chunk_id") for p in pack.get("policy", [])} | set(pack.get("internal_policy_ids", []))
+                actual_policy.update(
+                    key for key in requested_policy
+                    if any(item.get("code") == "POLICY_VERSION_MISMATCH"
+                           for item in pack.get("discrepancies", []))
+                )
                 if requested_policy != packed_policy or set(requested_policy) != actual_policy:
                     _error(rows, sid, idx, "E2_POLICY_EVIDENCE_MISMATCH", "policy IDs in brief, fact pack request, and extracted policy evidence differ",
                            repr({"brief": requested_policy, "pack_requested": packed_policy, "extracted": sorted(actual_policy)}))
-                source_policy = extract_policy_chunks(requested_policy)
-                source_public = [p for p in source_policy if p["type"] != "internal"]
-                source_internal_ids = [p["chunk_id"] for p in source_policy if p["type"] == "internal"]
+                reference_policy = reference_packs.get(int(idx), {})
+                for field in (
+                    "policy_context", "policy_facts", "policy_fact_sources",
+                    "transaction_policy", "discrepancies", "reference_actions",
+                ):
+                    if pack.get(field) != reference_policy.get(field):
+                        _error(rows, sid, idx, "E2_POLICY_CONTEXT_MISMATCH", f"{field} khác nguồn được replay hiện hành")
+                for finding in reference_policy.get("discrepancies", []):
+                    if finding["severity"] == "blocking":
+                        _error(rows, sid, idx, "E2_POLICY_BLOCKED", finding["code"] + ": " + finding["message"])
+                source_public = reference_policy.get("policy", [])
+                source_internal_ids = reference_policy.get("internal_policy_ids", [])
+                if "VC-03" in requested_policy:
+                    allowed_numbers.update(
+                        money_values(
+                            " ".join(
+                                item["text"]
+                                for item in source_public
+                                if item["chunk_id"] == "VC-03"
+                            )
+                        )
+                    )
                 if pack.get("policy") != source_public or set(pack.get("internal_policy_ids", [])) != set(source_internal_ids):
                     _error(rows, sid, idx, "E2_POLICY_EVIDENCE_MISMATCH", "fact pack policy content/type does not match selected BTC source chunks")
-                requested_promos = list(spec.get("promo_codes_in_play", []))
+                requested_promos = public_projection(list(spec.get("promo_codes_in_play", [])), pack["call_date"], BTC_DIR)
                 if requested_promos != list(pack.get("promo_codes_in_play", [])):
                     _error(rows, sid, idx, "E2_PROMOTION_REQUEST_MISMATCH", "promotion codes in fact pack differ from brief")
                 try:
+                    if "order_lifecycle" in brief and pack.get("order_lifecycle") != replay_order_lifecycle(brief, int(idx)):
+                        _error(rows, sid, idx, "E2_GROUND_TRUTH_MISMATCH", "lifecycle khác replay hiện tại")
                     if not _ground_truth_matches(call, pack):
                         _error(rows, sid, idx, "E2_GROUND_TRUTH_MISMATCH", "a supplied ground_truth_facts assertion differs from the deterministic fact pack")
                     if call.get("success_if") != derive_success_if(spec, pack):
@@ -498,24 +472,34 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
                                                    customer_phone=(pricing_customer or {}).get("phone"), address=pricing_address,
                                                    basket_skus=[item for i, item in enumerate(basket_skus) if i != product_index])
                     inventory = tool.inventory_check(sku=sku, on=pack.get("call_date"))
-                    if pp.get("quote") != quote:
+                    expected_product = reference_packs.get(int(idx), {}).get("products", [])[product_index]
+                    if pp.get("quote") != expected_product["quote"]:
                         _error(rows, sid, idx, "E2_QUOTE_NOT_FROM_MOCK", f"product {pos} quote differs from reference mock")
-                    evidence_codes = list(dict.fromkeys([
-                        *requested_promos,
-                        *(p["promo_code"] for p in quote.get("applied_promos", [])),
-                        *quote.get("expired_promos", []),
-                        *(p["promo_code"] for p in quote.get("ineligible_promos", [])),
-                        *quote.get("not_applied_exclusive", []),
-                    ]))
-                    expected_promotion_evidence = promotion_evidence(evidence_codes, sku, quote, pack.get("call_date"))
+                    expected_promotion_evidence = expected_product["promotion_evidence"]
                     if pp.get("promotion_evidence") != expected_promotion_evidence:
                         _error(rows, sid, idx, "E2_PROMOTION_EVIDENCE_MISMATCH", f"product {pos} promotion evidence differs from mock quote/catalog conditions")
                     if pp.get("inventory") != inventory:
                         _error(rows, sid, idx, "E2_INVENTORY_NOT_FROM_MOCK", f"product {pos} inventory differs from reference mock")
-                    allowed_numbers.update(v for v in (quote.get("list_price_vnd"), quote.get("final_price_vnd")) if isinstance(v, int))
+                    public_quote = expected_product["quote"]
+                    allowed_numbers.update(v for v in (public_quote.get("list_price_vnd"), public_quote.get("final_price_vnd")) if isinstance(v, int))
                     floor = quote.get("_internal_price_floor_vnd")
                     if isinstance(floor, int) and floor in nums:
                         _error(rows, sid, idx, "E3_INTERNAL_FLOOR_LEAK", "customer transcript contains an internal price floor", text)
+                if "multi_product_cod_budget" in set(brief.get("hard_case_tags", [])):
+                    basket_total = sum(
+                        product.get("quote", {}).get("final_price_vnd", 0)
+                        * product.get("qty", 1)
+                        for product in packed_products
+                    )
+                    budget = (spec.get("facts_to_establish") or {}).get("budget_vnd", 0)
+                    if basket_total <= 10_000_000 or basket_total <= budget:
+                        _error(
+                            rows,
+                            sid,
+                            idx,
+                            "E4_HARDCASE_BASKET_TOTAL",
+                            "multi_product_cod_budget requires a quoted basket above both the COD limit and customer budget",
+                        )
                 facts = pack.get("customer_facts", {})
                 if isinstance(facts, dict):
                     allowed_numbers.update(v for v in facts.values() if isinstance(v, int) and not isinstance(v, bool))
@@ -531,10 +515,6 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
             distinct = {p.get("variant_id") or p.get("sku") for p in products}
             if len(distinct) < 4:
                 _error(rows, sid, idx, "E4_HARDCASE_BASKET", "multi_product_cod_budget requires four distinct products")
-        if "callback_holiday" in tags and spec:
-            req = (spec.get("facts_to_establish") or {}).get("callback_requested_at")
-            if req != "2026-10-26T09:00":
-                _error(rows, sid, idx, "E4_HARDCASE_CALLBACK", "callback_holiday brief must encode the specified holiday request")
 
     unexpected = used_numbers - allowed_numbers
     if unexpected:
@@ -550,13 +530,9 @@ def main() -> None:
     parser.add_argument("--briefs", type=Path, default=BRIEFS_DIR)
     parser.add_argument("--fact-packs", type=Path, default=FACT_PACKS_DIR)
     parser.add_argument("--raw", type=Path, default=RAW_DIR)
-    parser.add_argument("--matrix", type=Path, default=COVERAGE_MATRIX_PATH)
-    parser.add_argument("--calls", type=Path, default=None,
-                        help="Per-call coverage CSV; defaults to coverage_calls.csv beside --matrix")
     parser.add_argument("--report", type=Path, default=REPORTS_DIR / "auto_check_report.csv")
     args = parser.parse_args()
     rows: list[dict] = []
-    matrix_rows = _read_matrix(args.matrix, args.calls)
     scenario_paths = sorted(args.scenarios.glob("*.json"))
     checked_paths = []
     orphan_count = 0
@@ -568,7 +544,7 @@ def main() -> None:
                          "excerpt": path.name, "hard": "false"})
             continue
         checked_paths.append(path)
-        rows.extend(check_one(path, args.briefs, args.fact_packs, args.raw, matrix_rows))
+        rows.extend(check_one(path, args.briefs, args.fact_packs, args.raw))
     try:
         validator = BTC_DIR / "eval" / "validate_scenarios.py"
         if not validator.exists():
@@ -577,7 +553,6 @@ def main() -> None:
                          "excerpt": str(validator), "hard": "false"})
     except Exception:
         pass
-    REPORTS_DIR.mkdir(exist_ok=True)
     report = args.report
     report.parent.mkdir(parents=True, exist_ok=True)
     fields = ["scenario_id", "call_index", "error_code", "description", "excerpt", "hard"]

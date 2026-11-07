@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-076",
+  "case_number": 76,
+  "customer_id": "C017",
+  "call_customer_ids": {
+    "call_1": "C017",
+    "call_2": "C017"
+  },
+  "call_customer_names": {
+    "call_1": "Hạnh",
+    "call_2": "Hạnh"
+  },
+  "teencode_levels": {
+    "call_1": "light",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Hỏi tư vấn về SKU-SN-SOCK, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 19/10/2026 lúc 11:00.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn biết giá hiện tại và cách đặt SKU-SN-SOCK; chưa quyết định nếu chưa rõ tổng chi phí."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 83,
+    "dry_run": true,
+    "input_digest": "023184716c3dc981ff0f175e2ccb2a390fedbde2c322d20e9b5d93d308fad771",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

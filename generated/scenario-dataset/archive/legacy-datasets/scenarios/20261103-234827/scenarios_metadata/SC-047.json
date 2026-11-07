@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-047",
+  "case_number": 47,
+  "customer_id": "C005",
+  "call_customer_ids": {
+    "call_1": "C005",
+    "call_2": "C005"
+  },
+  "call_customer_names": {
+    "call_1": "Hương",
+    "call_2": "Hương"
+  },
+  "teencode_levels": {
+    "call_1": "light",
+    "call_2": "none"
+  },
+  "story_hints": {
+    "call_1": "Khách hỏi Giày chạy bộ RunLite 1 có chịu dầu hoặc dung môi khi làm việc trong xưởng không; đây là điều khách muốn xác nhận trước khi chọn mua.",
+    "call_2": "Khách muốn biết Giày chạy bộ RunLite 1 có chịu được dung môi khi vệ sinh ở xưởng không trước khi quyết định mua."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 54,
+    "dry_run": true,
+    "input_digest": "5f1e14a941968887a2baa5db131278c1a96f19f748c8f6257141782edf5f9f02",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

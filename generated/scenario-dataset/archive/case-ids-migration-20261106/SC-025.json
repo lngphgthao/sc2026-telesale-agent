@@ -1,0 +1,100 @@
+{
+  "brief_id": "SC-025",
+  "level": "M1",
+  "case_number": 25,
+  "persona_id": "khach_so_gia",
+  "customer_id": "C001",
+  "customer_name": "Hoa",
+  "honorific": "chị",
+  "channel": "chat_fanpage",
+  "hard_case_tags": [
+    "promo_expired"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.hoa.479",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [
+        "RUN2-SALE"
+      ],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN2",
+        "callback_requested_at": "2026-11-20T11:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-20T11:00"
+        }
+      },
+      "story_hint": "Hỏi có thể dùng mã khuyến mãi đã hết hạn cho SKU-SN-RUN2 hay không; cần xác nhận thời hạn theo dữ liệu chương trình. Khách chưa quyết định và đề nghị gọi lại ngày 20/11/2026 lúc 11:00.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "callback_at": "2026-11-20T11:00",
+      "customer_id": "C001"
+    },
+    {
+      "call_index": 2,
+      "days_later": 1,
+      "call_date": "2026-10-16",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.hoa.479",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 2,
+          "variant_id": "SKU-SN-RUN2-42-XAM"
+        }
+      ],
+      "promo_codes_in_play": [
+        "RUN2-SALE"
+      ],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {
+        "quantity": 2,
+        "payment": "COD",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 125, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+        "requested_variant_size": "S",
+        "requested_variant_color": "be"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0984726714",
+          "sku": "SKU-SN-RUN2-42-XAM",
+          "price_vnd": 1521000,
+          "qty": 2,
+          "payment": "COD",
+          "address": "Số 125, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+          "on": "2026-10-16"
+        },
+        "total_match_vnd": 3042000
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Nhắc đã thấy mã cũ dành cho SKU-SN-RUN2, muốn kiểm tra mã còn hiệu lực tại ngày gọi hay không; không áp dụng chương trình đã kết thúc.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "payment": "COD",
+      "address": "Số 125, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C001"
+    }
+  ]
+}

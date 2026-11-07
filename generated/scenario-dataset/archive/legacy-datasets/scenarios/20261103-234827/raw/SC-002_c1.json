@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-002",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Người gọi hỏi áo khoác lông vũ cho hoạt động ngoài trời và muốn kiểm tra lựa chọn trước khi mua; chưa quyết định, đề nghị gọi lại ngày 21/11/2026 lúc 09:00. Khi được hỏi, xác nhận tên đăng ký trên số điện thoại gia đình dùng chung.",
+    "Thông tin phía em là callback_requested_at: 2026-11-21T09:00, caller_identity: Loan, product_advised: Áo phao lông vũ Warmly.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này người gọi hỏi áo khoác lông vũ cho hoạt động ngoài trời và muốn kiểm tra lựa chọn trước khi mua chưa quyết định đề nghị gọi lại ngày 21/11/2026 lúc 0900 khi được hỏi xác nhận tên đăng ký trên số điện thoại gia đình dùng chung",
+    "thông tin phía em là callback_requested_at 2026-11-21t0900 caller_identity loan product_advised áo phao lông vũ warmly",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "7b2a54c13608f146419ffcb21d9000b257dfb850b8971038663e6f9990ffe9f0",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "8a09beb8b7ff8ac8de8a1e671ff696da3c9f82d9be0f4d64aee040ef90628864",
+    "asr_input_digest": "3d691da4d85d475466cf33c3738be53adc38ea9d393e578d31a87836b8de1ad9",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "dfee4e42095d20ee9cec7965cd0fdc3f9ea272a960fd8990e68867501cb5938c"
+  }
+}

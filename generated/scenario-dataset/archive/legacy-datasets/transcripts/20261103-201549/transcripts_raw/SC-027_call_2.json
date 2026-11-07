@@ -1,0 +1,79 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, chị Oanh đây, hôm trước chị có hỏi về đôi Giày chạy bộ RunLite 2 Pro màu đen size 38 ấy.",
+      "text_asr": "Chào em, chị Oanh đây, hôm trước chị có hỏi về đôi Giày chạy bộ RunLite 2 Pro màu đen size 38 ấy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Oanh ạ. Em rất vui được hỗ trợ chị, đôi Giày chạy bộ RunLite 2 Pro màu đen size 38 hiện bên em vẫn còn hàng ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị đang thắc mắc mã khuyến mãi hôm trước hết hạn rồi nhưng không biết bên mình có châm chước cho dùng lại được không em nhỉ?",
+      "text_asr": "Chị đang thắc mắc mã khuyến mãi hôm trước hết hạn r nhưng ko biết bên mình có châm chước cho dùng lại đc ko em nhỉ?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ chương trình khuyến mãi hiện tại vẫn đang áp dụng với giá sản phẩm là 1.521.000đ nên chị cứ yên tâm mua sắm ạ.",
+      "entities": {
+        "price_vnd": 1521000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Bên shop khác họ đang bán mẫu giày này mềm hơn mà lại có quà tặng kèm nữa, bên em có giảm thêm chút nào được không?",
+      "text_asr": "Bên shop khác họ đang bán mẫu giày này mềm hơn mà lại có quà tặng kèm nữa, bên em có giảm thêm chút nào ko?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ mức giá 1.521.000đ là giá ưu đãi tốt nhất bên em rồi ạ, sản phẩm còn được hỗ trợ bảo hành và chính sách đổi trả đầy đủ nên chị cứ yên tâm ạ.",
+      "entities": {
+        "price_vnd": 1521000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thôi được rồi, nếu có thêm bảo hành với đổi trả như vậy thì chị chốt lấy một đôi nhé.",
+      "text_asr": "Thôi đc rồi, nếu có thêm bảo hành với đổi trả như vậy thì chị chốt lấy mk một đôi nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em cảm ơn chị Oanh đã tin tưởng ủng hộ shop ạ. Chị vui lòng xác nhận hình thức thanh toán và địa chỉ nhận hàng để em lên đơn luôn cho chị nhé."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Chị xác nhận thanh toán qua MoMo, giao đến địa chỉ 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội giúp chị nha.",
+      "text_asr": "Chị xác nhận thanh toán qua MoMo, giao đến địa chỉ 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội giúp chị nha."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ em đã ghi nhận thanh toán qua MoMo và địa chỉ 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội của chị rồi ạ. Đơn hàng sẽ được giao đến chị trong thời gian sớm nhất ạ."
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:11:59.193376+00:00",
+    "scenario_sha256": "93f315304c6b0c59366ef634268188ec4da01dc7bb3f148b03ec0f3850d52ba4",
+    "brief_sha256": "c78faa57f91ac4ee63a741899fcf2fe2037fe3b6037cd36dd763f005e753aa8b",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "ae1f08ee2c732a775cb5c48681f0079e648c5d6fb5345e61943a888e87504b38"
+  }
+}

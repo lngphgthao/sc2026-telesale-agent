@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-001",
+  "case_number": 1,
+  "customer_id": "C035",
+  "call_customer_ids": {
+    "call_1": "C035",
+    "call_2": "C034"
+  },
+  "call_customer_names": {
+    "call_1": "Dung",
+    "call_2": "Loan"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "none"
+  },
+  "story_hints": {
+    "call_1": "Người gọi hỏi áo khoác lông vũ để chuẩn bị chuyến đi cuối tháng; chưa quyết định và muốn được gọi lại ngày 27/10/2026 lúc 09:00. Khi được hỏi, xác nhận đúng tên đăng ký trên số điện thoại gia đình dùng chung.",
+    "call_2": "Một thành viên khác trong gia đình gọi bằng cùng số để hỏi giày sneaker đi hằng ngày. Khách xác nhận danh tính của mình khi được hỏi; không nhận hoặc nhắc nhu cầu áo khoác của người đã gọi trước."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 8,
+    "dry_run": false,
+    "input_digest": "0485bf538cbfb443febd5dbf0f6db17bc3cc2dd179541f295d6df905b0cefc49",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

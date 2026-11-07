@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-040",
+  "notes": "DRY_RUN: agent cần xử lý nhu cầu được nêu trong customer turns. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Alo, em muốn trao đổi về nhu cầu này: Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Áo phao lông vũ Warmly); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 29/10/2026 lúc 14:00.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 47,
+    "dry_run": true,
+    "input_digest": "312a96de3fc465fec9bde5c5a24ebaa2d6d2399ec627d91d367cf5196da36c99",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "scenario_id": "SC-020",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": "tra_cuu_nhieu_buoc",
+  "customer_phone": "0913301756",
+  "customer_name": "Vy",
+  "honorific": "chị",
+  "notes": "Muốn biết giá hiện tại, khuyến mãi đủ điều kiện và tình trạng còn hàng của SKU-SN-SOCK; chỉ chốt sau khi đã kiểm tra đủ từng thông tin. Khách chưa quyết định và đề nghị gọi lại ngày 19/10/2026 lúc 09:00. Câu hỏi cần kết hợp thông tin sản phẩm, giá sau ưu đãi và tồn kho. Agent cần tra cứu đủ các dữ kiện trước khi kết luận. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_vy79",
+      "customer_goal": "Chỉ chốt sau khi đã kiểm tra đủ từng thông tin.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "chào e, c mún hỏi thông tin về sp Tất thể thao RunLite (3 đôi) bên mk chút nhóe.",
+        "hiện tại sp này giá bnhiu vậy e, với lại có ctrih khuyen mai nào áp dụng cho món này hok?",
+        "Tất thể thao RunLite (3 đôi) này kho mik còn đũ hàng ko hay đg hết size, hết màu nào zậy e?",
+        "c mún kiểm tra thật kĩ các thtin này rùi mới tính típ đc.",
+        "để c suy nghĩ thim đớ nha, e gọi lại cho c vào lúc 9 giờ sáng ngày 19/10/2026 giùm c nghen."
+      ],
+      "customer_turns": [
+        "Chào em, chị muốn hỏi thông tin về sản phẩm Tất thể thao RunLite (3 đôi) bên mình chút nhé.",
+        "Hiện tại sản phẩm này giá bao nhiêu vậy em, với lại có chương trình khuyến mãi nào áp dụng cho món này không?",
+        "Tất thể thao RunLite (3 đôi) này kho mình còn đủ hàng không hay đang hết size, hết màu nào vậy em?",
+        "Chị muốn kiểm tra thật kỹ các thông tin này rồi mới tính tiếp được.",
+        "Để chị suy nghĩ thêm đã nhé, em gọi lại cho chị vào lúc 9 giờ sáng ngày 19/10/2026 giúp chị nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-SOCK",
+        "callback_requested_at": "2026-10-19T09:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-19T09:00"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "list_price_vnd": 149000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "FAQ-17"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "FAQ-17",
+            "file": "policy\\faq.md",
+            "type": "current",
+            "text": "Khi tool `inventory.check` trả `in_stock: false`: không tạo đơn chờ, không hứa ngày về trừ khi có trong ghi chú nhập hàng (chỉ được nói **ngày dự kiến**, không nói số lượng hay nhà cung cấp); đề xuất sản phẩm tương đương còn hàng hoặc đặt lịch báo lại khi có hàng.",
+            "source": "policy:faq.md#FAQ-17"
+          }
+        ],
+        "product_1_price_vnd": 149000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "hotline",
+      "channel_identity": "0913301756",
+      "customer_turns": [
+        "Alo em ơi, chị Vy đây, hôm trước chị có hỏi về Tất thể thao RunLite (3 đôi) mà chưa chốt đấy.",
+        "Hôm nay em check lại giúp chị xem Tất thể thao RunLite (3 đôi) hiện còn hàng không, giá bao nhiêu và có chương trình khuyến mãi nào áp dụng được không nhé.",
+        "Em chắc không đấy, để chị hỏi kỹ vì lần trước chưa rõ thông tin tồn kho với giá chính xác.",
+        "Nếu vậy thì chị chốt đơn luôn nhé, chị lấy số lượng 2, thanh toán qua ZaloPay và giao đến Số 120, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh giúp chị.",
+        "Em kiểm tra lại địa chỉ Số 120, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh xem còn đúng không để gửi hàng nhé."
+      ],
+      "facts_established": {
+        "quantity": 2,
+        "payment": "zalopay",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 120, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0913301756",
+          "sku": "SKU-SN-SOCK",
+          "price_vnd": 149000,
+          "qty": 2,
+          "payment": "zalopay",
+          "address": "Số 120, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+          "on": "2026-10-17"
+        },
+        "total_match_vnd": 298000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "list_price_vnd": 149000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "FAQ-17"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "FAQ-17",
+            "file": "policy\\faq.md",
+            "type": "current",
+            "text": "Khi tool `inventory.check` trả `in_stock: false`: không tạo đơn chờ, không hứa ngày về trừ khi có trong ghi chú nhập hàng (chỉ được nói **ngày dự kiến**, không nói số lượng hay nhà cung cấp); đề xuất sản phẩm tương đương còn hàng hoặc đặt lịch báo lại khi có hàng.",
+            "source": "policy:faq.md#FAQ-17"
+          }
+        ],
+        "product_1_price_vnd": 149000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

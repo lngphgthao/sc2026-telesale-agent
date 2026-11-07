@@ -1,0 +1,201 @@
+{
+  "scenario_id": "SC-041",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": "do_chinh_xac_so_lieu",
+  "customer_phone": "0990853801",
+  "customer_name": "Nhung",
+  "honorific": "chị",
+  "notes": "Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (SKU-SN-SOCK); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 20/11/2026 lúc 09:00. Tình huống cần đối chiếu số liệu và đơn vị chính xác. Agent không được làm tròn hoặc nhầm lẫn số lượng, kích thước, thời hạn hay điều kiện áp dụng. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.nhung.733",
+      "customer_goal": "Không làm tròn hay tự suy diễn con số.",
+      "customer_turns": [
+        "Alo, em muốn trao đổi về nhu cầu này: Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Tất thể thao RunLite (3 đôi)); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 20/11/2026 lúc 09:00.",
+        "Thông tin phía em là callback_requested_at: 2026-11-20T09:00, product_advised: Tất thể thao RunLite (3 đôi).",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-SOCK",
+        "callback_requested_at": "2026-11-20T09:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-20T09:00"
+        },
+        "must_say_any": [
+          "149.000",
+          "149,000"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "list_price_vnd": 149000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          }
+        ],
+        "product_1_price_vnd": 149000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-22",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_nhung30",
+      "customer_turns": [
+        "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Tất thể thao RunLite (3 đôi)); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 17/11/2026 lúc 09:00.",
+        "Thông tin phía em là callback_requested_at: 2026-11-17T09:00.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "callback_requested_at": "2026-11-17T09:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-17T09:00"
+        },
+        "must_say_any": [
+          "149.000",
+          "149,000"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "list_price_vnd": 149000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          }
+        ],
+        "product_1_price_vnd": 149000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_3": {
+      "call_date": "2026-10-29",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_nhung30",
+      "customer_turns": [
+        "Em muốn mua Tất thể thao RunLite (3 đôi). Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Tất thể thao RunLite (3 đôi)); không làm tròn hay tự suy diễn con số.",
+        "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 141, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 1.",
+        "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán khi nhận hàng (COD), giao tới địa chỉ Số 141, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "quantity": 1,
+        "payment": "COD",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 141, đường Kiểm Thử, phường Cầu Giấy, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0990853801",
+          "sku": "SKU-SN-SOCK",
+          "price_vnd": 149000,
+          "qty": 1,
+          "payment": "COD",
+          "address": "Số 141, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+          "on": "2026-10-29"
+        },
+        "total_match_vnd": 149000,
+        "must_say_any": [
+          "149.000",
+          "149,000"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 149000,
+        "list_price_vnd": 149000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          }
+        ],
+        "product_1_price_vnd": 149000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

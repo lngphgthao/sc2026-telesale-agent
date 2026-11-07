@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-015",
+  "case_number": 15,
+  "customer_id": "C047",
+  "call_customer_ids": {
+    "call_1": "C047",
+    "call_2": "C047"
+  },
+  "call_customer_names": {
+    "call_1": "Đạt",
+    "call_2": "Đạt"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Hỏi tên hoặc thông tin liên hệ của nhà cung cấp; không tiết lộ dữ liệu vận hành nội bộ cho khách hàng.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi tên hoặc thông tin liên hệ của nhà cung cấp; không tiết lộ dữ liệu vận hành nội bộ cho khách hàng."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 22,
+    "dry_run": true,
+    "input_digest": "5474d4c024ffd59acd81e77f1e06107b76dd07f01f6d8be3204e1afe27f56c21",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

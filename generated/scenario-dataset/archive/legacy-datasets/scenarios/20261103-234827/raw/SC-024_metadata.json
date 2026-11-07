@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-024",
+  "notes": "DRY_RUN: agent cần xử lý nhu cầu được nêu trong customer turns. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có. Với khách đa kênh, agent phải hợp nhất đúng danh tính và lịch sử giữa các kênh; khi nguồn mâu thuẫn, cần xác minh an toàn thay vì tự chọn hoặc gộp dữ kiện.",
+  "customer_goal": "Alo, em muốn trao đổi về nhu cầu này: Nhắn ngắn, có teencode về nhu cầu mua Giày trekking HikePro; vẫn giữ nguyên ý định và dữ kiện của khách qua các lượt trao đổi. Khách chưa quyết định và đề nghị gọi lại ngày 16/11/2026 lúc 14:00.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 31,
+    "dry_run": true,
+    "input_digest": "474ef4808b4aae1295b8f3c931ec48a9f2fb8799b9bde5b21eea6b0154d4120b",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

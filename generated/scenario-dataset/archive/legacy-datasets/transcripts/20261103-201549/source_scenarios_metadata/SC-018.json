@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-018",
+  "case_number": 18,
+  "customer_id": "C049",
+  "call_customer_ids": {
+    "call_1": "C049",
+    "call_2": "C049"
+  },
+  "call_customer_names": {
+    "call_1": "Trung",
+    "call_2": "Trung"
+  },
+  "teencode_levels": {
+    "call_1": "heavy",
+    "call_2": "heavy"
+  },
+  "story_hints": {
+    "call_1": "Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (SKU-JK-WND); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 13/11/2026 lúc 14:00.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (SKU-JK-WND); không làm tròn hay tự suy diễn con số."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 25,
+    "dry_run": false,
+    "input_digest": "61c8e11361112b70dabdfd62751b13ac62577ef19e1ea3f39b1a5aad3f39c3f3",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

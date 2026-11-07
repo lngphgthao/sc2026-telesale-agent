@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-036",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày chạy bộ RunLite 2 Pro. Alo, em muốn trao đổi về nhu cầu này: Khách tiếp tục hỏi cách gửi giấy tờ an toàn; chỉ chấp nhận trao đổi mã đã che, không đọc hoặc gửi số đầy đủ.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 136, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1, requested_variant_color: xam, requested_variant_size: 42, sensitive_data_offer: redacted_only.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán qua ZaloPay, size 42, màu xam, giao tới địa chỉ Số 136, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Giày chạy bộ RunLite 2 Pro. Alo, em muốn trao đổi về nhu cầu này: Khách tiếp tục hỏi cách gửi giấy tờ an toàn; chỉ chấp nhận trao đổi mã đã che, ko đọc hoặc gửi số đầy đủ.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 136, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1, requested_variant_color: xam, requested_variant_size: 42, sensitive_data_offer: redacted_only.",
+    "Dạ, em lấy 1 sp, thanh toán bằng thanh toán qua ZaloPay, size 42, màu xam, giao tới địa chỉ Số 136, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "026bb3bf28c9f87b13a8386bd1463f474b5de54015965e48e548dc768e7974f9",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "6821ca68887a3cd01602b33d70511418149ded24e953beb9c5585b8f07eed950",
+    "asr_input_digest": "cb0214d94cc9dee539f003aa961e5e299918b728f101e2594c85cbe61f41bb75",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "d261d201d75759d69a310fd9c49f16e3e86beed905dd054c1d7652582dfeaa0f"
+  }
+}

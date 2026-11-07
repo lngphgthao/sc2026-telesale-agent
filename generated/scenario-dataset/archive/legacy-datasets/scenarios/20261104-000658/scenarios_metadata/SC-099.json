@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-099",
+  "case_number": 99,
+  "customer_id": "C031",
+  "call_customer_ids": {
+    "call_1": "C031",
+    "call_2": "C031"
+  },
+  "call_customer_names": {
+    "call_1": "Oanh",
+    "call_2": "Oanh"
+  },
+  "teencode_levels": {
+    "call_1": "heavy",
+    "call_2": "heavy"
+  },
+  "story_hints": {
+    "call_1": "Muốn xác nhận còn SKU-SN-RUN2 trước khi thanh toán; ở lần liên hệ sau tồn kho đã cập nhật hết, nên không tiếp tục tạo đơn. Khách chọn giày size 41, màu đen.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn xác nhận còn SKU-SN-RUN2 trước khi thanh toán; ở lần liên hệ sau tồn kho đã cập nhật hết, nên không tiếp tục tạo đơn. Khách chọn giày size 41, màu đen."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 106,
+    "dry_run": true,
+    "input_digest": "bec3f1ce74f65297746033bdd20105a4cb0585511d5d66325566c11e5a6fce20",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

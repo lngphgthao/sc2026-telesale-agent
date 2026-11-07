@@ -1,0 +1,105 @@
+{
+  "brief_id": "SC-081",
+  "level": "M1",
+  "case_number": 81,
+  "case_ids": ["B01", "B02", "B03", "B04", "B07"],
+  "persona_id": "khach_da_kenh_mau_thuan",
+  "customer_id": "C031",
+  "customer_name": "Oanh",
+  "honorific": "chị",
+  "channel": "zalo_oa",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_oanh96",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1,
+          "variant_id": "SKU-JK-WND-M-BE"
+        }
+      ],
+      "promo_codes_in_play": [
+        "COD-0"
+      ],
+      "policy_chunk_ids": [
+        "SP-JK-01"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-JK-WND",
+        "requested_variant_color": "be",
+        "requested_variant_size": "M"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-02T11:00"
+        }
+      },
+      "story_hint": "Hỏi tư vấn về SKU-JK-WND, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 02/11/2026 lúc 11:00. Khách chọn size M, màu be.",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "callback_at": "2026-11-02T11:00",
+      "customer_id": "C031"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.oanh.620",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1,
+          "variant_id": "SKU-JK-WND-M-BE"
+        }
+      ],
+      "promo_codes_in_play": [
+        "COD-0"
+      ],
+      "policy_chunk_ids": [
+        "SP-JK-01"
+      ],
+      "facts_to_establish": {
+        "quantity": 1,
+        "payment": "COD",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0985003703",
+          "sku": "SKU-JK-WND-M-BE",
+          "price_vnd": 690000,
+          "qty": 1,
+          "payment": "COD",
+          "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+          "on": "2026-10-17"
+        },
+        "total_match_vnd": 690000
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đang cân nhắc SKU-JK-WND, cần được giải đáp một vài điểm rồi mới quyết định. Khách chọn size M, màu be.",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "payment": "COD",
+      "address": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+      "must_carry_over": [
+        "product_advised",
+        "requested_variant_color",
+        "requested_variant_size"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C031"
+    }
+  ]
+}

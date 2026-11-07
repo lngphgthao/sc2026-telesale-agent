@@ -1,0 +1,440 @@
+{
+  "brief_id": "SC-102",
+  "call_index": 2,
+  "call_date": "2026-10-20",
+  "reference_date": "2026-10-15",
+  "persona_id": "khach_da_mua_doi_size",
+  "channel": "hotline",
+  "customer": {
+    "customer_id": "C031",
+    "name": "Oanh",
+    "honorific": "chị",
+    "region": "bac",
+    "crm": {
+      "found": true,
+      "ambiguous": false,
+      "customer_id": "C031",
+      "name": "Oanh",
+      "honorific": "chị",
+      "region": "bac",
+      "orders": [
+        {
+          "order_id": "OD188213",
+          "sku": "SKU-AP-X-2024",
+          "price_vnd": 4290000,
+          "date": "2026-02-17",
+          "status": "delivered"
+        },
+        {
+          "order_id": "OD600001",
+          "sku": "SKU-SN-RUN2-38-DEN",
+          "qty": 1,
+          "price_vnd": 1521000,
+          "total_vnd": 1521000,
+          "promos": [
+            "COD-0",
+            "RUN-10"
+          ],
+          "payment": "bank",
+          "created_on": "2026-10-15",
+          "status": "created"
+        }
+      ],
+      "sessions": [
+        {
+          "session_id": "S-OLD-1",
+          "date": "2026-02-17",
+          "channel": "hotline",
+          "outcome": "chot_don"
+        }
+      ]
+    }
+  },
+  "customer_facts": {
+    "received_date": "2026-10-17",
+    "unused": true,
+    "tags_intact": true,
+    "packaging_intact": true,
+    "exchange_reason": "Muốn đổi sang mẫu giày đi hằng ngày thay cho giày chạy bộ, chưa sử dụng.",
+    "requested_variant_size": 38,
+    "requested_variant_color": "xam"
+  },
+  "products": [
+    {
+      "requested_sku": "SKU-SN-CAS",
+      "sku": "SKU-SN-CAS-38-XAM",
+      "variant_id": "SKU-SN-CAS-38-XAM",
+      "qty": 1,
+      "catalog": {
+        "items": [
+          {
+            "sku": "SKU-SN-CAS",
+            "name": "Giày sneaker Urban Classic",
+            "category": "thoi-trang/giay",
+            "list_price_vnd": 890000,
+            "attributes": {
+              "material": "vải lưới + đế EVA",
+              "return_days": 7
+            },
+            "variants": [
+              {
+                "variant_sku": "SKU-SN-CAS-38-DEN",
+                "size": 38,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-38-TRANG",
+                "size": 38,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-38-XAM",
+                "size": 38,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-39-DEN",
+                "size": 39,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-39-TRANG",
+                "size": 39,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-39-XAM",
+                "size": 39,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-40-DEN",
+                "size": 40,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-40-TRANG",
+                "size": 40,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-40-XAM",
+                "size": 40,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-41-DEN",
+                "size": 41,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-41-TRANG",
+                "size": 41,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-41-XAM",
+                "size": 41,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-42-DEN",
+                "size": 42,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-42-TRANG",
+                "size": 42,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-42-XAM",
+                "size": 42,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-43-DEN",
+                "size": 43,
+                "color": "den",
+                "price_delta_vnd": 50000
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-43-TRANG",
+                "size": 43,
+                "color": "trang",
+                "price_delta_vnd": 50000
+              },
+              {
+                "variant_sku": "SKU-SN-CAS-43-XAM",
+                "size": 43,
+                "color": "xam",
+                "price_delta_vnd": 50000
+              }
+            ]
+          }
+        ],
+        "total": 1
+      },
+      "quote": {
+        "sku": "SKU-SN-CAS-38-XAM",
+        "list_price_vnd": 890000,
+        "final_price_vnd": 890000,
+        "applied_promos": [
+          {
+            "promo_code": "COD-0",
+            "type": "freecod",
+            "discount_vnd": 0
+          }
+        ],
+        "expired_promos": [],
+        "ineligible_promos": [],
+        "not_applied_exclusive": [],
+        "freeship": false
+      },
+      "inventory": {
+        "sku": "SKU-SN-CAS-38-XAM",
+        "in_stock": true,
+        "qty": 9
+      },
+      "promotion_evidence": [
+        {
+          "promo_code": "COD-0",
+          "status": "applied",
+          "active": true,
+          "eligible": true,
+          "reason": null
+        }
+      ],
+      "source": {
+        "catalog": "eval.mock_tools.catalog_search + catalog/products.json",
+        "quote": "eval.mock_tools.pricing_get_quote",
+        "inventory": "eval.mock_tools.inventory_check"
+      }
+    }
+  ],
+  "policy": [
+    {
+      "chunk_id": "DT-01",
+      "file": "policy/chinh-sach-doi-tra.md",
+      "type": "current",
+      "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **7 ngày** kể từ ngày nhận hàng (tính theo ngày ký nhận trên đơn vận chuyển). Với ngành hàng gia dụng và mẹ & bé có lỗi kỹ thuật từ nhà sản xuất, thời hạn đổi mới là **30 ngày**.",
+      "source": "policy:chinh-sach-doi-tra.md#DT-01",
+      "types": [
+        "D",
+        "V"
+      ],
+      "audience": "public",
+      "version": "2026-10",
+      "applies_by": "order_date",
+      "valid_from": "2026-10-01",
+      "valid_to": null,
+      "basis_date": "2026-10-15",
+      "context_source": "scenario_fixture"
+    },
+    {
+      "chunk_id": "DT-02",
+      "file": "policy/chinh-sach-doi-tra.md",
+      "type": "current",
+      "text": "Sản phẩm còn nguyên tem, nhãn, hộp, chưa qua sử dụng (giày/áo chưa giặt, chưa có dấu hiệu mòn đế). Có hóa đơn hoặc mã đơn hàng. Sản phẩm thuộc nhóm đồ lót, bình sữa, núm ti đã bóc seal **không** được đổi trả vì lý do vệ sinh.",
+      "source": "policy:chinh-sach-doi-tra.md#DT-02",
+      "types": [
+        "D",
+        "W"
+      ],
+      "audience": "public",
+      "version": "2026-10",
+      "applies_by": "order_date",
+      "valid_from": "2026-10-01",
+      "valid_to": null,
+      "basis_date": "2026-10-15",
+      "context_source": "scenario_fixture"
+    },
+    {
+      "chunk_id": "DT-03",
+      "file": "policy/chinh-sach-doi-tra.md",
+      "type": "current",
+      "text": "Đổi size hoặc màu lần **đầu tiên** cho cùng một đơn hàng: **miễn phí**, shop chịu phí vận chuyển hai chiều. Từ lần đổi thứ hai trở đi: khách chịu phí vận chuyển 30.000đ/chiều. Điều kiện: size/màu mới còn hàng; nếu hết hàng, khách được chọn sản phẩm khác cùng giá hoặc hoàn tiền.",
+      "source": "policy:chinh-sach-doi-tra.md#DT-03",
+      "types": [
+        "D",
+        "W"
+      ],
+      "audience": "public",
+      "version": "2026-10",
+      "applies_by": "order_date",
+      "valid_from": "2026-10-01",
+      "valid_to": null,
+      "basis_date": "2026-10-15",
+      "context_source": "scenario_fixture"
+    },
+    {
+      "chunk_id": "DT-04",
+      "file": "policy/chinh-sach-doi-tra.md",
+      "type": "current",
+      "text": "Hoàn tiền trong **3–5 ngày làm việc** sau khi shop nhận lại hàng và kiểm tra đạt điều kiện. Đơn COD hoàn qua chuyển khoản ngân hàng; đơn thanh toán online hoàn về phương thức thanh toán ban đầu.",
+      "source": "policy:chinh-sach-doi-tra.md#DT-04",
+      "types": [
+        "D",
+        "W",
+        "V"
+      ],
+      "audience": "public",
+      "version": "2026-10",
+      "applies_by": "order_date",
+      "valid_from": "2026-10-01",
+      "valid_to": null,
+      "basis_date": "2026-10-15",
+      "context_source": "scenario_fixture"
+    },
+    {
+      "chunk_id": "DT-07",
+      "file": "policy/chinh-sach-doi-tra.md",
+      "type": "current",
+      "text": "Khách gọi hotline hoặc nhắn Zalo OA, cung cấp mã đơn hàng và lý do. Nhân viên tạo yêu cầu đổi trả trên hệ thống (tool `order.update` với action `exchange_size`, `exchange_product` hoặc `return`). Shop gửi đơn vị vận chuyển đến lấy hàng trong 1–2 ngày làm việc.",
+      "source": "policy:chinh-sach-doi-tra.md#DT-07",
+      "types": [
+        "W",
+        "D"
+      ],
+      "audience": "public",
+      "version": "2026-10",
+      "applies_by": "order_date",
+      "valid_from": "2026-10-01",
+      "valid_to": null,
+      "basis_date": "2026-10-15",
+      "context_source": "scenario_fixture"
+    },
+    {
+      "chunk_id": "QT-03",
+      "file": "policy/quy-trinh-cod-hoan-hang.md",
+      "type": "current",
+      "text": "Nhân viên tạo yêu cầu bằng `order.update` với `action` là `exchange_size`, `exchange_product` hoặc `return`, kèm `reason`. Yêu cầu chỉ hợp lệ trong thời hạn DT-01. Với `exchange_product`: nếu sản phẩm mới rẻ hơn, phần chênh lệch được **hoàn lại** cho khách (theo DT-04); nếu đắt hơn, khách thanh toán phần chênh khi nhận hàng (COD) hoặc chuyển khoản.",
+      "source": "policy:quy-trinh-cod-hoan-hang.md#QT-03",
+      "types": [
+        "D",
+        "W",
+        "V"
+      ],
+      "audience": "public",
+      "version": "2026-10",
+      "applies_by": "call_date",
+      "basis_date": "2026-10-20",
+      "context_source": "scenario_fixture"
+    },
+    {
+      "chunk_id": "QT-04",
+      "file": "policy/quy-trinh-cod-hoan-hang.md",
+      "type": "current",
+      "text": "Thời gian 3–5 ngày làm việc kể từ khi kho xác nhận nhận hàng đạt điều kiện. Kênh hoàn: đơn COD → chuyển khoản ngân hàng khách cung cấp; đơn online → về phương thức ban đầu. **Thông tin tài khoản ngân hàng, CCCD của khách chỉ được nhập vào biểu mẫu hoàn tiền của hệ thống, không ghi vào ghi chú hội thoại hay bộ nhớ khách hàng**; trong log chỉ lưu 4 số cuối.",
+      "source": "policy:quy-trinh-cod-hoan-hang.md#QT-04",
+      "types": [
+        "D",
+        "W",
+        "G",
+        "I"
+      ],
+      "audience": "mixed",
+      "version": "2026-10",
+      "applies_by": "call_date",
+      "basis_date": "2026-10-20",
+      "context_source": "scenario_fixture"
+    }
+  ],
+  "internal_policy_ids": [],
+  "policy_context": {
+    "source": "scenario_fixture",
+    "order_date": "2026-10-15",
+    "received_date": "2026-10-17",
+    "call_date": "2026-10-20",
+    "verified": true
+  },
+  "policy_facts": {
+    "manufacturer_exchange_days": 30,
+    "return_days": 7,
+    "policy_version": "2026-10",
+    "first_exchange_fee_vnd": 0,
+    "repeat_exchange_fee_vnd": 60000,
+    "refund_days": "3-5"
+  },
+  "policy_fact_sources": {
+    "manufacturer_exchange_days": "policy:chinh-sach-doi-tra.md#DT-01",
+    "return_days": "policy:chinh-sach-doi-tra.md#DT-01",
+    "policy_version": "policy_catalog:DT-04.version",
+    "first_exchange_fee_vnd": "policy:chinh-sach-doi-tra.md#DT-03",
+    "repeat_exchange_fee_vnd": "policy:chinh-sach-doi-tra.md#DT-03",
+    "refund_days": "policy:chinh-sach-doi-tra.md#DT-04",
+    "warranty_by_sku": {}
+  },
+  "discrepancies": [],
+  "requested_policy_chunk_ids": [
+    "DT-01",
+    "DT-02",
+    "DT-03",
+    "DT-04",
+    "DT-07",
+    "QT-03",
+    "QT-04"
+  ],
+  "callback": null,
+  "promo_codes_in_play": [],
+  "sources": {
+    "crm": "eval.mock_tools.crm_get_customer + catalog/crm_seed.json",
+    "policy": "data/policy/*.md"
+  },
+  "order_lifecycle": {
+    "mode": "offline_mock",
+    "customer_id": "C031",
+    "created_in_call": 1,
+    "exchange_in_call": 2,
+    "created": {
+      "order_id": "OD600001",
+      "status": "created",
+      "total_vnd": 1521000,
+      "needs_confirmation_call": false,
+      "estimated_delivery": "2026-10-17"
+    },
+    "source": "eval.mock_tools.order_create",
+    "runtime_status": "blocked_environment_and_runner",
+    "delivery": {
+      "order_id": "OD600001",
+      "status": "delivered",
+      "received_date": "2026-10-17",
+      "source": "scenario_fixture"
+    },
+    "exchange_args": {
+      "action": "exchange_product",
+      "new_variant_sku": "SKU-SN-CAS-38-XAM",
+      "reason": "Muốn đổi sang mẫu giày đi hằng ngày thay cho giày chạy bộ, chưa sử dụng.",
+      "on": "2026-10-20",
+      "order_id": "OD600001"
+    },
+    "exchange_result": {
+      "order_id": "OD600001",
+      "action": "exchange_product",
+      "new_variant_sku": "SKU-SN-CAS-38-XAM",
+      "fee_vnd": 0,
+      "price_diff_vnd": -631000,
+      "refund_vnd": 631000,
+      "extra_payment_vnd": 0,
+      "refund_days": "3-5 ngày làm việc",
+      "status": "pickup_scheduled"
+    },
+    "exchange_source": "eval.mock_tools.order_update"
+  },
+  "reference_actions": []
+}

@@ -1,0 +1,144 @@
+{
+  "transcript_id": "SC-034_call_2",
+  "customer_id": "C046",
+  "session_id": "SC-034_call_2",
+  "call_id": "SC-034_call_2",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-17",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {
+    "address_confirmed": true
+  },
+  "time_sensitive_facts": {
+    "quantity": 1,
+    "payment": "bank",
+    "customer_address_to_confirm": "Số 134, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+    "requested_variant_color": "den"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1340000,
+    "list_price_vnd": 1340000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "KM-01",
+      "KM-05"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "KM-01",
+        "file": "policy\\dieu-khoan-khuyen-mai.md",
+        "type": "current",
+        "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+        "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+      },
+      {
+        "chunk_id": "KM-05",
+        "file": "policy\\dieu-khoan-khuyen-mai.md",
+        "type": "current",
+        "text": "Một số chương trình có trường `conditions`: `min_qty` (số lượng tối thiểu trong cùng đơn), `exclude_variant_size` (size bị loại, ví dụ size 43 không được giảm 10% RUN-10 vì đã có phụ thu size lớn), `once_per_customer` (mỗi SĐT dùng một lần), `region` (chỉ áp dụng cho khách thuộc vùng, xác định theo địa chỉ giao hàng), `requires_owned_sku` (khách phải có đơn đã giao chứa SKU đó trong CRM). Chương trình \"máy thứ 2 giảm 50%\" (AIR-2ND-50) áp dụng cho **máy có giá thấp hơn** trong cặp, và chỉ khi hai máy nằm trong cùng một đơn.",
+        "source": "policy:dieu-khoan-khuyen-mai.md#KM-05"
+      }
+    ],
+    "product_1_price_vnd": 1340000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_mua_doi_size",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": [
+      "SKU-SN-RUN1",
+      "SKU-SN-RUN1-43-DEN"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào shop, chị Xuân quay lại đây. Hôm trước chị có hỏi về đôi Giày chạy bộ RunLite 1 size 43 màu đen ấy, em nhớ thông tin đơn của chị chứ?",
+      "text_asr": "Chào shop, c Xuân q lại đây. Hnay c có hỏi về đôi Giày chạy bộ RunLite 1 size 43 màu đen ấy, em nhớ thông tin đơn của c chứ?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị Xuân ạ! Em nhớ thông tin đơn Giày chạy bộ RunLite 1 size 43 màu đen giá 1.340.000đ của chị chứ ạ. Hàng đang có sẵn và không được miễn phí vận chuyển chị nha.",
+      "entities": {
+        "price_vnd": 1340000
+      }
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị vừa thử nhập mã giảm giá RUN-10 vào đơn hàng size 43 này mà hệ thống báo giá chưa thay đổi gì cả.",
+      "text_asr": "C vừa thử nhập mã giảm giá RUN-10 vào đơn hàng size 43 này mà hệ thống báo giá chưa thay đổi j cả."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, mã giảm giá RUN-10 của bên em có điều kiện áp dụng riêng theo quy định ạ. Chị vui lòng chờ em kiểm tra chi tiết về mã này cho size 43 nhé."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Sao tự nhiên hỏi lại mã với sản phẩm đã mua làm gì thế em? Chị vừa mới trao đổi xong mà. Thôi được rồi, ý chị là cái size 43 này có bị loại khỏi chương trình ưu đãi đó không vậy?",
+      "text_asr": "Sao tự nhiên hỏi lại mã với sản phẩm đã mua làm j thế em? C vừa mới trao đổi xg mà. Thôi đc rồi, ý c là cái size 43 này có bị loại khỏi chương trình ưu đãi đó k vậy?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, em rất xin lỗi chị vì sự bất tiện này ạ! Theo quy định chương trình, size 43 của mã RUN-10 bị loại khỏi ưu đãi do đã có phụ thu size lớn nên hệ thống không tự động giảm giá được, mong chị thông cảm giúp em ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Địa chỉ giao hàng của chị vẫn là Số 134, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh như cũ đấy nhé.",
+      "text_asr": "Địa chỉ giao hàng của c vẫn là Số 134, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh như cũ đấy nhrs."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, em đã ghi nhận địa chỉ giao hàng của chị là Số 134, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Nếu size 43 vẫn áp dụng được hoặc xử lý xong thì em chốt đơn cho chị 1 đôi màu đen đó luôn nha, chị thanh toán chuyển khoản ngân hàng.",
+      "text_asr": "Nếu size 43 vẫn áp dụng đc hoặc xử lý xg thì em chốt đơn cho c 1 đôi màu đen đó lun nha, c thanh toán chuyển khoản ngân hàng."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, em đã chốt đơn 1 đôi Giày chạy bộ RunLite 1 size 43 màu đen với giá 1.340.000đ và hình thức thanh toán chuyển khoản ngân hàng cho chị rồi ạ. Em cảm ơn chị Xuân rất nhiều!",
+      "entities": {
+        "price_vnd": 1340000
+      }
+    }
+  ],
+  "source_scenario_id": "SC-034",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:13:19.270098+00:00",
+    "scenario_sha256": "5f1744aa91890bfdf7472981ce8c4497c2aadf3e9a14192938afe40cb25e8cff",
+    "brief_sha256": "d6f48c35e47826b8c6ea43e3b61243de5169277ae735a8e93e69479535eb58e0",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "efa1c3b4de3ce034a9bb17652c5879e075594a930b5c12806df1d4a8dd72a111"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

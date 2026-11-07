@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-054",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi tư vấn về Áo phao lông vũ Warmly, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 28/10/2026 lúc 14:00. Khách chọn size L, màu be.",
+    "Thông tin phía em là product_advised: Áo phao lông vũ Warmly, requested_variant_color: be, requested_variant_size: L.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi tư vấn về Áo phao lông vũ Warmly, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 28/10/2026 lúc 14:00. Khách chọn size L, màu be.",
+    "Thông tin phía em là product_advised: Áo phao lông vũ Warmly, requested_variant_color: be, requested_variant_size: L.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "620e48bb666d59a302bf7c3852cae3a8430837435138d355fdfcd02d5ff42193",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "3c91f95297d14922e8e9b2d75ffb8034463044a8a76767f7826159449428f9ad",
+    "asr_input_digest": "4cc7450411a54621908bda07c25262cf6ff15b6cfc3c60d5a141b5f7da6de851",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "b5323dbf4e50ef323823f8ddfc7a07207801c68081e3a409c5340fea4500922b"
+  }
+}

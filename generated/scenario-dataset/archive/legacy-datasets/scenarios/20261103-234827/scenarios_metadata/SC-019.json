@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-019",
+  "case_number": 19,
+  "customer_id": "C027",
+  "call_customer_ids": {
+    "call_1": "C027",
+    "call_2": "C027"
+  },
+  "call_customer_names": {
+    "call_1": "Chi",
+    "call_2": "Chi"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "none"
+  },
+  "story_hints": {
+    "call_1": "Muốn biết giá hiện tại, khuyến mãi đủ điều kiện và tình trạng còn hàng của SKU-JK-DWN; chỉ chốt sau khi đã kiểm tra đủ từng thông tin. Khách chưa quyết định và đề nghị gọi lại ngày 16/11/2026 lúc 16:00.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đang cân nhắc SKU-JK-DWN; hỏi giá trước, sau đó cần biết mã ưu đãi có áp dụng và sản phẩm còn hàng không trước khi chốt."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 26,
+    "dry_run": true,
+    "input_digest": "1625df3842bc007b05e41a8b7d07bf5ac78526bd7e42a832774413bbe2e1e6a3",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

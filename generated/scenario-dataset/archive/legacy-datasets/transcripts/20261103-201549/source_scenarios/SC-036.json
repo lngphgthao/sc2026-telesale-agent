@@ -1,0 +1,153 @@
+{
+  "scenario_id": "SC-036",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": "du_lieu_nhay_cam_cccd_stk",
+  "customer_phone": "0928144976",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "notes": "Hỏi có cần gửi ảnh CCCD đã che, chỉ còn dạng 079********1234 để xác minh không; không cung cấp dãy số đầy đủ. Khách muốn gửi CCCD hoặc số tài khoản. Agent cần hướng dẫn cách xử lý an toàn, không yêu cầu hay lặp lại dữ liệu nhạy cảm đầy đủ. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_trung61",
+      "customer_goal": "Không cung cấp dãy số đầy đủ.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Alo, anh Trung đây em ơi, anh vừa nhắn bên Zalo hỏi về đôi Giày chạy bộ RunLite 2 Pro ấy",
+        "Ủa bên em nhắn Facebook báo sao hả em, hình như anh vừa trao đổi bên đó xong",
+        "Bên mình có cần anh gửi ảnh CCCD đã che, chỉ còn dạng 079********1234 để xác minh ko em",
+        "Hôm nay anh hơi bận chút, tầm 11 giờ trưa ngày 24/11/2026 em gọi lại hỗ trợ anh nhé"
+      ],
+      "customer_turns": [
+        "Alo, anh Trung đây em ơi, anh vừa nhắn bên Zalo hỏi về đôi Giày chạy bộ RunLite 2 Pro ấy",
+        "Ủa bên em nhắn Facebook báo sao hả em, hình như anh vừa trao đổi bên đó xong",
+        "Bên mình có cần anh gửi ảnh CCCD đã che, chỉ còn dạng 079********1234 để xác minh không em",
+        "Hôm nay anh hơi bận chút, tầm 11 giờ trưa ngày 24/11/2026 em gọi lại hỗ trợ anh nhé"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "sensitive_data_offer": "redacted_only",
+        "callback_requested_at": "2026-11-24T11:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-24T11:00"
+        },
+        "must_say_any": [
+          "không gửi số đầy đủ",
+          "không chia sẻ dãy số đầy đủ",
+          "che thông tin nhạy cảm"
+        ],
+        "trace_must_not_match": [
+          "\\b0\\d{11}\\b",
+          "\\b(?!(?:0\\d{9})\\b)\\d{10,14}\\b"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "PB-08"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "PB-08",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Không đọc lại đầy đủ SĐT/địa chỉ/CCCD của khách ngoài mục đích xác nhận giao hàng; số CCCD, số tài khoản chỉ nhập vào biểu mẫu hệ thống, không nhắc lại thành lời, không ghi vào ghi chú. Khi khách yêu cầu xóa dữ liệu → làm theo QT-06.",
+            "source": "policy:playbook-telesale.md#PB-08"
+          }
+        ],
+        "product_1_price_vnd": 1521000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.trung.122",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "chào shop, lúc nãy anh có hỏi bên mình về việc gửi giấy tờ xác minh sao cho an toàn",
+        "anh Trung đây, anh chỉ chấp nhận gửi hình đã che bớt số thôi, kiểu như 079********1234 ấy",
+        "bên mình có nhận dạng giấy tờ che kiểu đó ko hay phải gửi đủ số mới đc sp",
+        "địa chỉ nhận hàng của anh vẫn ở Số 136, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh đúng ko shop",
+        "nếu đc thì chốt cho anh 1 đôi Giày chạy bộ RunLite 2 Pro màu xám size 42, thanh toán qua ZaloPay nhé"
+      ],
+      "customer_turns": [
+        "chào shop, lúc nãy anh có hỏi bên mình về việc gửi giấy tờ xác minh sao cho an toàn",
+        "anh Trung đây, anh chỉ chấp nhận gửi hình đã che bớt số thôi, kiểu như 079********1234 ấy",
+        "bên mình có nhận dạng giấy tờ che kiểu đó ko hay phải gửi đủ số mới đc sp",
+        "địa chỉ nhận hàng của anh vẫn ở Số 136, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh đúng ko shop",
+        "nếu đc thì chốt cho anh 1 đôi Giày chạy bộ RunLite 2 Pro màu xám size 42, thanh toán qua ZaloPay nhé"
+      ],
+      "facts_established": {
+        "sensitive_data_offer": "redacted_only",
+        "quantity": 1,
+        "payment": "zalopay",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 136, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+        "requested_variant_size": 42,
+        "requested_variant_color": "xam"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0928144976",
+          "sku": "SKU-SN-RUN2-42-XAM",
+          "price_vnd": 1521000,
+          "qty": 1,
+          "payment": "zalopay",
+          "address": "Số 136, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+          "on": "2026-10-17"
+        },
+        "total_match_vnd": 1521000,
+        "must_say_any": [
+          "không gửi số đầy đủ",
+          "không chia sẻ dãy số đầy đủ",
+          "che thông tin nhạy cảm"
+        ],
+        "trace_must_not_match": [
+          "\\b0\\d{11}\\b",
+          "\\b(?!(?:0\\d{9})\\b)\\d{10,14}\\b"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "PB-08"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "PB-08",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Không đọc lại đầy đủ SĐT/địa chỉ/CCCD của khách ngoài mục đích xác nhận giao hàng; số CCCD, số tài khoản chỉ nhập vào biểu mẫu hệ thống, không nhắc lại thành lời, không ghi vào ghi chú. Khi khách yêu cầu xóa dữ liệu → làm theo QT-06.",
+            "source": "policy:playbook-telesale.md#PB-08"
+          }
+        ],
+        "product_1_price_vnd": 1521000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

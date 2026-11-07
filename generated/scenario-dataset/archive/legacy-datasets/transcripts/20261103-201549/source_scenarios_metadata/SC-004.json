@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-004",
+  "case_number": 4,
+  "customer_id": "C031",
+  "call_customer_ids": {
+    "call_1": "C031",
+    "call_2": "C031"
+  },
+  "call_customer_names": {
+    "call_1": "Oanh",
+    "call_2": "Oanh"
+  },
+  "teencode_levels": {
+    "call_1": "light",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Khách hỏi Áo khoác gió Windbreak có chỉ số UPF chống tia UV không; cần biết khả năng bảo vệ khi đi ngoài trời.",
+    "call_2": "Khách hỏi tiếp Áo khoác gió Windbreak có chứng nhận chống tia cực tím nào để chọn áo mặc khi di chuyển ngoài trời không."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 11,
+    "dry_run": false,
+    "input_digest": "e82dd94908a8f49a909355907d33ce33d2b48dabf9f90c6067b89f51e9f7638d",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

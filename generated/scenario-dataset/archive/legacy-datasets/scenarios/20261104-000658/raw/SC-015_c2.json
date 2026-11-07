@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-015",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi tên hoặc thông tin liên hệ của nhà cung cấp; không tiết lộ dữ liệu vận hành nội bộ cho khách hàng.",
+    "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi tên hoặc thông tin liên hệ của nhà cung cấp; ko tiết lộ dữ liệu vận hành nội bộ cho khách hàng.",
+    "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "aea0e878235c3fc0c6f0ae4cda538fd2945ad180639d42ee7474054dc2701e61",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "076b171877341fb29ee7d29eb340fee116a4d8a18a980c97f2d881635600eb28",
+    "asr_input_digest": "82d76d26255a0ccd2501a64323c563b74435fdfea416ccc6ba7fac64fe163f3c",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "b3b40f0ef41706f0dd30a8af87cd0d226b31e240dd5f14bb9e44c965109dc7f3"
+  }
+}

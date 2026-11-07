@@ -1,0 +1,111 @@
+{
+  "scenario_id": "SC-023",
+  "level": "M1",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": "asr_loi_va_teencode",
+  "customer_phone": "0990853801",
+  "customer_name": "Nhung",
+  "honorific": "chị",
+  "notes": "Nhắn ngắn, có teencode về nhu cầu mua SKU-SN-CAS; vẫn giữ nguyên ý định và dữ kiện của khách qua các lượt trao đổi. Khách chưa quyết định và đề nghị gọi lại ngày 23/10/2026 lúc 16:00. Khách nhắn bằng teencode và có thể có biến dạng nhận dạng. Agent cần chuẩn hóa nội dung nhưng giữ đúng tên sản phẩm, số liệu và ý định. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.nhung.733",
+      "customer_goal": "Vẫn giữ nguyên ý định và dữ kiện của khách qua các lượt trao đổi.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "chào shop, c cần tư vấn mẫu Giày sneaker Urban Classic nhóe",
+        "mẫu này chất vải lưới + đế EVA đúng hok shop, đi có êm chân k",
+        "c xem thêm vài chỗ nữa, h c chưa chốt đc đâu",
+        "vậy đi, tầm 16:00 ngày 23/10/2026 shop đth lại cho c nha, lúc đó c rảnh c đoi ý kĩ hơn"
+      ],
+      "customer_turns": [
+        "chào shop, c cần tư vấn mẫu Giày sneaker Urban Classic nha",
+        "mẫu này chất vải lưới + đế EVA đúng ko shop, đi có êm chân ko",
+        "c xem thêm vài chỗ nữa, h c chưa chốt đc",
+        "vậy đi, tầm 16:00 ngày 23/10/2026 shop đth lại cho c nha, lúc đó c rảnh c đổi ý kĩ hơn"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "callback_requested_at": "2026-10-23T16:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-23T16:00"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 890000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_nhung30",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "chào shop, c way lại hỏi tiếp đôi Giày sneaker Urban Classic hôm nọ đây k bít còn hok e",
+        "c chốt lấy 1 đôi sz 40 màu xám nhaa",
+        "địa chỉ nhận hàng của c vẫn ở Số 123, đường Kiểm Thử, phường Cầu Giấy, Hà Nội đắy, shop check giùm c xem đúng chưaa",
+        "đơn này c ck thanh toán qua MoMo nha, ship lun giúp c"
+      ],
+      "customer_turns": [
+        "chào shop, c quay lại hỏi tiếp đôi Giày sneaker Urban Classic hôm nọ đây k biết còn ko e",
+        "c chốt lấy 1 đôi sz 40 màu xám nha",
+        "địa chỉ nhận hàng của c vẫn ở Số 123, đường Kiểm Thử, phường Cầu Giấy, Hà Nội đó, shop check giùm c xem đúng chưa",
+        "đơn này c ck thanh toán qua MoMo nha, ship luôn giúp c"
+      ],
+      "facts_established": {
+        "quantity": 1,
+        "payment": "momo",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 123, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+        "requested_variant_size": 40,
+        "requested_variant_color": "xam"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0990853801",
+          "sku": "SKU-SN-CAS-40-XAM",
+          "price_vnd": 890000,
+          "qty": 1,
+          "payment": "momo",
+          "address": "Số 123, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+          "on": "2026-10-17"
+        },
+        "total_match_vnd": 890000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 890000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

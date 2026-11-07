@@ -1,0 +1,210 @@
+{
+  "brief_id": "SC-068",
+  "call_index": 3,
+  "call_date": "2026-10-24",
+  "reference_date": "2026-10-15",
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "channel": "zalo_oa",
+  "customer": {
+    "customer_id": "C037",
+    "name": "Toàn",
+    "honorific": "anh",
+    "region": "nam",
+    "crm": {
+      "found": true,
+      "ambiguous": false,
+      "customer_id": "C037",
+      "name": "Toàn",
+      "honorific": "anh",
+      "region": "nam"
+    }
+  },
+  "customer_facts": {
+    "quantity": 1,
+    "payment": "zalopay",
+    "address_confirmed": true,
+    "customer_address_to_confirm": "Số 168, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh"
+  },
+  "products": [
+    {
+      "requested_sku": "SKU-JK-DWN",
+      "sku": "SKU-JK-DWN-L-NAVY",
+      "variant_id": "SKU-JK-DWN-L-NAVY",
+      "qty": 1,
+      "catalog": {
+        "items": [
+          {
+            "sku": "SKU-JK-DWN",
+            "name": "Áo phao lông vũ Warmly",
+            "category": "thoi-trang/ao-khoac",
+            "list_price_vnd": 1490000,
+            "attributes": {
+              "return_days": 7
+            },
+            "variants": [
+              {
+                "variant_sku": "SKU-JK-DWN-S-DEN",
+                "size": "S",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-S-NAVY",
+                "size": "S",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-S-BE",
+                "size": "S",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-M-DEN",
+                "size": "M",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-M-NAVY",
+                "size": "M",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-M-BE",
+                "size": "M",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-L-DEN",
+                "size": "L",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-L-NAVY",
+                "size": "L",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-L-BE",
+                "size": "L",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-XL-DEN",
+                "size": "XL",
+                "color": "den",
+                "price_delta_vnd": 40000
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-XL-NAVY",
+                "size": "XL",
+                "color": "navy",
+                "price_delta_vnd": 40000
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-XL-BE",
+                "size": "XL",
+                "color": "be",
+                "price_delta_vnd": 40000
+              }
+            ]
+          }
+        ],
+        "total": 1
+      },
+      "quote": {
+        "sku": "SKU-JK-DWN-L-NAVY",
+        "list_price_vnd": 1490000,
+        "final_price_vnd": 1490000,
+        "applied_promos": [
+          {
+            "promo_code": "COD-0",
+            "type": "freecod",
+            "discount_vnd": 0
+          }
+        ],
+        "expired_promos": [],
+        "ineligible_promos": [],
+        "not_applied_exclusive": [],
+        "freeship": false
+      },
+      "inventory": {
+        "sku": "SKU-JK-DWN-L-NAVY",
+        "in_stock": true,
+        "qty": 6
+      },
+      "promotion_evidence": [
+        {
+          "promo_code": "COD-0",
+          "status": "applied",
+          "active": true,
+          "eligible": true,
+          "reason": null
+        }
+      ],
+      "source": {
+        "catalog": "eval.mock_tools.catalog_search + catalog/products.json",
+        "quote": "eval.mock_tools.pricing_get_quote",
+        "inventory": "eval.mock_tools.inventory_check"
+      }
+    }
+  ],
+  "policy": [
+    {
+      "chunk_id": "SP-JK-01",
+      "file": "policy/spec-thoi-trang-me-be.md",
+      "type": "current",
+      "text": "| Size | Ngực (cm) | Cao (cm) | Nặng (kg) |\n|---|---|---|---|\n| S | 84–90 | 155–162 | 45–55 |\n| M | 90–96 | 160–168 | 55–65 |\n| L | 96–102 | 166–174 | 65–75 |\n| XL | 102–110 | 172–180 | 75–85 (phụ thu 40.000đ) |\nWindbreak: vải polyester chống gió, chống nước nhẹ, không lót. Warmly: lông vũ 80/20, chỉ số 600 fill power, giặt máy chế độ nhẹ.",
+      "source": "policy:spec-thoi-trang-me-be.md#SP-JK-01",
+      "types": [
+        "S",
+        "D",
+        "E"
+      ],
+      "audience": "public",
+      "version": "2026-10",
+      "applies_by": "call_date",
+      "basis_date": "2026-10-24",
+      "context_source": "call_date"
+    }
+  ],
+  "internal_policy_ids": [],
+  "policy_context": {
+    "call_date": "2026-10-24",
+    "source": "call_date",
+    "verified": true
+  },
+  "policy_facts": {},
+  "policy_fact_sources": {
+    "warranty_by_sku": {}
+  },
+  "discrepancies": [],
+  "requested_policy_chunk_ids": [
+    "SP-JK-01"
+  ],
+  "callback": null,
+  "promo_codes_in_play": [],
+  "sources": {
+    "crm": "eval.mock_tools.crm_get_customer + catalog/crm_seed.json",
+    "policy": "data/policy/*.md"
+  },
+  "reference_actions": [
+    {
+      "name": "order.create",
+      "result": {
+        "order_id": "OD600001",
+        "status": "created",
+        "total_vnd": 1490000,
+        "needs_confirmation_call": false,
+        "estimated_delivery": "2026-10-28"
+      }
+    }
+  ]
+}

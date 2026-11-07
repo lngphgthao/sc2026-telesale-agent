@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-010",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Đang cân nhắc giữa các lựa chọn và hỏi một chi tiết định lượng không được nêu trong nguồn; không đoán hoặc biến suy luận thành thông tin chắc chắn.",
+    "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này đang cân nhắc giữa các lựa chọn và hỏi một chi tiết định lượng không được nêu trong nguồn không đoán hoặc biến suy luận thành thông tin chắc chắn",
+    "em muốn hỏi thêm thông tin trước khi quyết định ạ",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "febff15f1dc0829aeccd781def03d27c9185294f3c3d60074da585706b066427",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "834f38acbc7db2f23a07ee8249188bc601cc3b4bb9abe9d5d9acbc1020c21d02",
+    "asr_input_digest": "f5ac400acaac2abd539a37bf9b0d0850574aeee56b13aa227a164e52b698d6a9",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "0f3ba249c5a346f769aff907f0be8c22f878786bd6713b906e3eebb5a71bb93d"
+  }
+}

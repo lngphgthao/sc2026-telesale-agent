@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-029",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày chạy bộ RunLite 1. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn biết vì sao ưu đãi RUN-10 không áp dụng cho Giày chạy bộ RunLite 1 size 43; cần kiểm tra đúng size đã chọn, không suy từ size khác.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 129, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 1, requested_variant_color: den.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán khi nhận hàng (COD), màu den, giao tới địa chỉ Số 129, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua giày chạy bộ runlite 1 alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó muốn biết vì sao ưu đãi run-10 không áp dụng cho giày chạy bộ runlite 1 size 43 cần kiểm tra đúng size đã chọn không suy từ size khác",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm số 129 đường kiểm thử phường cầu giấy hà nội payment thanh toán khi nhận hàng (cod) quantity 1 requested_variant_color den",
+    "dạ em lấy 1 sản phẩm thanh toán bằng thanh toán khi nhận hàng (cod) màu den giao tới địa chỉ số 129 đường kiểm thử phường cầu giấy hà nội",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "85d5a3ab31851904319ef9be2fa971ac043a25f89864bd43953c5a38120cecf6",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "8f83be62f8f4dc1ad2ef57b8a10d54b6cd79c0fb5603bb4916b77c68fff95fe4",
+    "asr_input_digest": "6ac9f0426f7d4ca335ef798ca2e39b5ccfa2d7512cab92d967ac6874b06dc68c",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "aff5bcb0d168cd2f2132b8084699fc150d4aa65f9091423e22a5c16d979ac4fc"
+  }
+}

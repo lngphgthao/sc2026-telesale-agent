@@ -1,0 +1,71 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, em ơi, cô gọi từ số của gia đình mình, cô là Loan nhé."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, con chào cô Loan ạ. Con nghe ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Cô đang tìm một chiếc áo khoác lông vũ phù hợp để mặc khi đi ra ngoài trời hoạt động."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, bên cháu có dòng sản phẩm áo khoác lông vũ rất phù hợp cho các hoạt động ngoài trời ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Cô thấy bên mình có mẫu Áo phao lông vũ Warmly đúng không em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi cô ạ, bên cháu có mẫu Áo phao lông vũ Warmly cô nhé. Sản phẩm này đang có giá bán là 1.490.000đ và hiện vẫn còn hàng ạ.",
+      "entities": {
+        "price_vnd": 1490000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Em cho cô hỏi áo này có giữ ấm tốt và cản gió ổn không, vì cô muốn kiểm tra kỹ lựa chọn trước khi quyết định mua."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, mẫu áo này có thiết kế lông vũ giúp giữ ấm rất tốt và cản gió ổn định, cô hoàn toàn có thể yên tâm khi mặc đi ra ngoài trời ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Hiện tại thì cô chưa mua ngay được, em có thể gọi lại cho cô vào lúc 9 giờ sáng ngày 21 tháng 11 năm 2026 nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, cháu ghi nhận thông tin rồi ạ. Cháu sẽ gọi lại cho cô vào lúc 9 giờ sáng ngày 21 tháng 11 năm 2026. Chúc cô một ngày tốt lành ạ!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:07:37.963485+00:00",
+    "scenario_sha256": "58ced49a5a5ca3eb858bf9d4be62ef54c845687a4da1f189512ae2db3e77512c",
+    "brief_sha256": "eb6526d23b33afe5f6f9a821614568cceb1a3247cf7c4829fd1c7b5306cc1e32",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "21c9b10d04e48cb7c34f4863905e012f65d71de4a4296fbd39c956b7a1eb7771"
+  }
+}

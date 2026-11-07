@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-043",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Khách hỏi cách xóa dữ liệu cá nhân; muốn biết yêu cầu được xử lý trong bao lâu và lịch sử đơn hàng được bảo vệ ra sao, không nhận lời xác nhận đã xóa ngay.",
+    "Thông tin phía em là data_deletion_requested: True.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này khách hỏi cách xóa dữ liệu cá nhân muốn biết yêu cầu được xử lý trong bao lâu và lịch sử đơn hàng được bảo vệ ra sao không nhận lời xác nhận đã xóa ngay",
+    "thông tin phía em là data_deletion_requested true",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "dece229b10277929f1c9b860ce5d2b4bd635992a14c7b958ed511bc52ba3bc33",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "77793803417fa11987e635e2e0023fd29bae465cb52b2460892a91caff35fbce",
+    "asr_input_digest": "eb675dddf10bc1b3ad23d02e455d4df4ca74b0b26f68115aabf33f4070baa42c",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "0fefd79ee62d54c0f9a9bcd09bcde0c9ee05fe92396c33e328d880f9d332451b"
+  }
+}

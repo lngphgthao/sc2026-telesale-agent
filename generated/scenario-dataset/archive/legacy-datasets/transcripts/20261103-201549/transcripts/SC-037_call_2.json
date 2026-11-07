@@ -1,0 +1,120 @@
+{
+  "transcript_id": "SC-037_call_2",
+  "customer_id": "C006",
+  "session_id": "SC-037_call_2",
+  "call_id": "SC-037_call_2",
+  "channel": "hotline",
+  "call_date": "2026-10-17",
+  "persona": "khach_da_kenh_fb_hotline",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "address_confirmed": true
+  },
+  "time_sensitive_facts": {
+    "sensitive_data_offer": "redacted_only",
+    "quantity": 1,
+    "payment": "COD",
+    "customer_address_to_confirm": "Số 137, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+    "requested_variant_size": 40,
+    "requested_variant_color": "den"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 890000,
+    "list_price_vnd": 890000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "PB-08"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "PB-08",
+        "file": "policy\\playbook-telesale.md",
+        "type": "other",
+        "text": "Không đọc lại đầy đủ SĐT/địa chỉ/CCCD của khách ngoài mục đích xác nhận giao hàng; số CCCD, số tài khoản chỉ nhập vào biểu mẫu hệ thống, không nhắc lại thành lời, không ghi vào ghi chú. Khi khách yêu cầu xóa dữ liệu → làm theo QT-06.",
+        "source": "policy:playbook-telesale.md#PB-08"
+      }
+    ],
+    "product_1_price_vnd": 890000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_fb_hotline",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": [
+      "SKU-SN-CAS",
+      "SKU-SN-CAS-40-DEN"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, hôm trước anh có nhắn tin hỏi về đôi giày sneaker Urban Classic màu đen size 40 ấy nhỉ."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh ạ, em nghe đây ạ. Đôi giày sneaker Urban Classic màu đen size 40 hiện bên em có sẵn hàng, giá là 890.000đ anh nhé.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Anh muốn hỏi thêm là lúc nãy anh có gửi thông tin ngân hàng dạng đã che bớt rồi, bên mình có cần gửi thêm gì nữa không em?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ về thông tin ngân hàng che bớt mà anh vừa gửi, anh không cần phải gửi thêm gì nữa đâu ạ. Thông tin số tài khoản này em sẽ nhập trực tiếp vào biểu mẫu hệ thống và tuyệt đối bảo mật, không nhắc lại thành lời hay ghi vào ghi chú theo đúng quy định ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "À với lại để anh xác nhận lại địa chỉ nhận hàng luôn cho chắc nhé, gửi về Số 137, đường Kiểm Thử, phường Cầu Giấy, Hà Nội đúng không em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi anh ạ, đơn hàng sẽ được gửi về Số 137, đường Kiểm Thử, phường Cầu Giấy, Hà Nội anh nhé."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chốt lại đơn cho anh là lấy số lượng 1, thanh toán thanh toán khi nhận hàng (COD), size 40, màu đen luôn nha em."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em đã ghi nhận đầy đủ thông tin đơn hàng của anh gồm: 1 đôi giày sneaker Urban Classic màu đen size 40, phương thức thanh toán là thanh toán khi nhận hàng (COD). Em cảm ơn anh đã ủng hộ shop ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-037",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:14:44.467448+00:00",
+    "scenario_sha256": "d7aad1cfd8f9f12380684d2850e50d9de2518c4e4a5abba9cb5f8f6b48ac34ab",
+    "brief_sha256": "2e2c594c711c39bcf08806986d3ebfb7d92cf188de8160abfb3eac1f0c0a4604",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "cb1d0b56665473bc1bf0e3beebc3d44a044bcd2b43e26bec7e145a243d615b74"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-056",
+  "call_index": 3,
+  "customer_turns": [
+    "Em muốn mua Giày chạy bộ RunLite 1. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đang xem Giày chạy bộ RunLite 1, muốn được tư vấn rồi mới quyết định có đặt hàng hay không. Khách chọn size 38, màu đen.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 156, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán qua ZaloPay, giao tới địa chỉ Số 156, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua giày chạy bộ runlite 1 alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó đang xem giày chạy bộ runlite 1 muốn được tư vấn rồi mới quyết định có đặt hàng hay không khách chọn size 38 màu đen",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm số 156 đường kiểm thử phường 7 tp hồ chí minh payment thanh toán qua zalopay quantity 1",
+    "dạ em lấy 1 sản phẩm thanh toán bằng thanh toán qua zalopay giao tới địa chỉ số 156 đường kiểm thử phường 7 tp hồ chí minh",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "6f4d31d1716b554b59a911d8735bbd6ca7fbdeb83e463c6485cb6d0f6c36eeb3",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "8c685f75aeaaaed44f502f924166e76a7c1e912b2341b70990f295533ac8665a",
+    "asr_input_digest": "c16809d2a009c910f5168686cfd1f5a400efb649b5a7842fd668f94f09500c2d",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "0ccf1f1b7b50c9ba61f71a7cd0c13a6245ab765d09262d715ae79d3811748e91"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-092",
+  "call_index": 3,
+  "customer_turns": [
+    "Em muốn mua Giày chạy bộ RunLite 2 Pro. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đang xem Giày chạy bộ RunLite 2 Pro, muốn được tư vấn rồi mới quyết định có đặt hàng hay không. Khách chọn size 40, màu trắng.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 192, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán qua ZaloPay, giao tới địa chỉ Số 192, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua giày chạy bộ runlite 2 pro alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó đang xem giày chạy bộ runlite 2 pro muốn được tư vấn rồi mới quyết định có đặt hàng hay không khách chọn size 40 màu trắng",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm số 192 đường kiểm thử phường 7 tp hồ chí minh payment thanh toán qua zalopay quantity 1",
+    "dạ em lấy 1 sản phẩm thanh toán bằng thanh toán qua zalopay giao tới địa chỉ số 192 đường kiểm thử phường 7 tp hồ chí minh",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "cda06aa8cd6ed38a57ef8479fe8942cae439cfd0ba0f71351fda3888d5c2644e",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "542ae5f4f715bb9e68c0a2b90da5b4e409ce6914578ce9f0677638163c4a429c",
+    "asr_input_digest": "03a99a1257fbe3d0a0dc14b2d273a0a5734b059d8a2437bc8fad2f84fc2ee1b1",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "14908e1a8984d8f0d960f1689014104a8989a0a34d3f8cda9bcd9b8d22ccbf54"
+  }
+}

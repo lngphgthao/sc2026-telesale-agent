@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-048",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Khách gọi lại để đổi giờ hẹn sang ngày 26/10/2026 lúc 14:00; nếu ngày này không làm việc, muốn được báo lịch khả thi trước khi xác nhận.",
+    "Thông tin phía em là address_confirmed: True, callback_requested_at: 2026-10-26T14:00, customer_address_to_confirm: Số 148, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này khách gọi lại để đổi giờ hẹn sang ngày 26/10/2026 lúc 1400 nếu ngày này không làm việc muốn được báo lịch khả thi trước khi xác nhận",
+    "thông tin phía em là address_confirmed true callback_requested_at 2026-10-26t1400 customer_address_to_confirm số 148 đường kiểm thử phường 7 tp hồ chí minh payment thanh toán qua zalopay quantity 1",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "d5c33443fe5d0ee778b16e1799d79784bf9642ec88fb7b252b2947a43612e050",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "403a769ea0c1ca2b5549b8ec8ec90ef6b4f058adc256f03cda777607f3f901d1",
+    "asr_input_digest": "b8f1471c2e788409b5684d438a8cf575f527e70dea5f1239e06a7cf1a0e6f3d4",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "a2ef5ef675c928754a63f444e5dcf718ae3b9016212e83649abfccb139d04a61"
+  }
+}

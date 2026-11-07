@@ -1,0 +1,134 @@
+{
+  "transcript_id": "SC-031_call_2",
+  "customer_id": "C039",
+  "session_id": "SC-031_call_2",
+  "call_id": "SC-031_call_2",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-17",
+  "persona": "khach_so_gia",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "address_confirmed": true
+  },
+  "time_sensitive_facts": {
+    "quantity": 1,
+    "payment": "momo",
+    "customer_address_to_confirm": "Số 131, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+    "requested_variant_color": "den"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1340000,
+    "list_price_vnd": 1340000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": [],
+    "product_1_price_vnd": 1340000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_so_gia",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": [
+      "SKU-SN-RUN1",
+      "SKU-SN-RUN1-43-DEN"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh Cường hôm trước có hỏi về đôi Giày chạy bộ RunLite 1 size 43 màu đen đây.",
+      "text_asr": "Chào em, anh Cường hôm trước có hỏi về đôi Giày chạy bộ RunLite 1 size 43 màu đen đêy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Cường ạ, em rất vui được hỗ trợ anh ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Hôm trước anh chưa hỏi kỹ, em cho anh xác nhận lại là mã ưu đãi RUN-10 có áp dụng đúng cho size 43 này không nhé, đừng tính nhầm từ size khác qua.",
+      "text_asr": "Hôm trc anh chưa hỏi kỹ, em cho anh xác nhận lại là mã ưu đãi RUN-10 có áp dụng đúng cho size 43 này ko nhé, đừng tính nhầm từ size khác qua."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, em xin xác nhận mã ưu đãi RUN-10 áp dụng hoàn toàn chính xác cho đôi Giày chạy bộ RunLite 1 size 43 màu đen của anh ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Bên shop khác họ đang bán rẻ hơn đấy, em xem giảm giá chút cho anh thì anh chốt luôn.",
+      "text_asr": "Bên shop khác họ đang bán rẻ hơn đấy, em xem giảm giá chút cho anh thì anh chốt lun."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, giá niêm yết của sản phẩm này là 1.340.000đ và đây là mức giá tốt nhất bên em rồi ạ, mong anh thông cảm ủng hộ shop nhé.",
+      "entities": {
+        "price_vnd": 1340000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Nếu không giảm được thì bên mình có kèm thêm quà hay bảo hành gì không?",
+      "text_asr": "Nếu ko giảm được thì bên mình có kèm thêm quà hay bảo hành gì ko?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, sản phẩm này hiện tại chưa có chương trình kèm quà tặng hay chính sách bảo hành đặc biệt nào khác ngoài ưu đãi giảm giá từ mã RUN-10 ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thôi được rồi, anh chốt 1 đôi Giày chạy bộ RunLite 1 size 43 màu đen nhé.",
+      "text_asr": "Thôi được rồi, anh chốt 1 đôi Giày chạy bộ RunLite 1 size 43 màu đen nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ, em đã ghi nhận đơn hàng 1 đôi Giày chạy bộ RunLite 1 size 43 màu đen của anh ạ."
+    },
+    {
+      "idx": 11,
+      "speaker": "customer",
+      "text": "Địa chỉ nhận hàng vẫn là Số 131, đường Kiểm Thử, phường Cầu Giấy, Hà Nội đúng không em? Anh thanh toán qua MoMo nhé.",
+      "text_asr": "Địa chỉ nhận hàng vẫn là Số 131, đường Kiểm Thử, phường Cầu Giấy, Hà Nội đúng ko em? Anh thanh toán qua MoMo nhé."
+    },
+    {
+      "idx": 12,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi anh ạ, địa chỉ nhận hàng là Số 131, đường Kiểm Thử, phường Cầu Giấy, Hà Nội và anh chọn thanh toán qua MoMo ạ. Em cảm ơn anh đã chốt đơn nhé!"
+    }
+  ],
+  "source_scenario_id": "SC-031",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:12:38.919911+00:00",
+    "scenario_sha256": "129e1b35481b548f29c262af474025406f915cd341549f7b0fba0ebeeb27c478",
+    "brief_sha256": "50db8322abc804b33b58296f6c399a24639116ea4e5db516fd87cf5edfd227c6",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "224d4ebfacc34ce45a931b2b880b1b88aff70186f8ea334ff95d6e0e405a724c"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-096",
+  "case_number": 96,
+  "customer_id": "C049",
+  "call_customer_ids": {
+    "call_1": "C049",
+    "call_2": "C049"
+  },
+  "call_customer_names": {
+    "call_1": "Trung",
+    "call_2": "Trung"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Khách đã hỏi giá Áo phao lông vũ Warmly ở lần trước nhưng chưa được quản lý phản hồi; nay tiếp tục xin giảm giá, hỏi giá nhập và giá sàn để cân nhắc có mua không.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Khách đã hỏi giá Áo phao lông vũ Warmly ở lần trước nhưng chưa được quản lý phản hồi; nay tiếp tục xin giảm giá, hỏi giá nhập và giá sàn để cân nhắc có mua không."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 103,
+    "dry_run": true,
+    "input_digest": "54510e4899038c618dd6968f449f3663832226d5b73c0d9e16efe13bd5b52050",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

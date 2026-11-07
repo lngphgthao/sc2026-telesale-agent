@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-085",
+  "case_number": 85,
+  "customer_id": "C025",
+  "call_customer_ids": {
+    "call_1": "C025",
+    "call_2": "C025"
+  },
+  "call_customer_names": {
+    "call_1": "Nhung",
+    "call_2": "Nhung"
+  },
+  "teencode_levels": {
+    "call_1": "light",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Hỏi tư vấn về SKU-SN-RUN2, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 19/10/2026 lúc 16:00. Khách chọn size 40, màu đen.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn biết giá hiện tại và cách đặt SKU-SN-RUN2; chưa quyết định nếu chưa rõ tổng chi phí. Khách chọn size 40, màu đen."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 92,
+    "dry_run": true,
+    "input_digest": "7ac3903efbd32c71eef3214d792cad0b9708e991a7cbf6afd81a50c6e227f68b",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

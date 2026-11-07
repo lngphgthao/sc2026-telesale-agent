@@ -1,0 +1,99 @@
+{
+  "transcript_id": "SC-013_call_2",
+  "customer_id": "C005",
+  "session_id": "SC-013_call_2",
+  "call_id": "SC-013_call_2",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-17",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {},
+  "ground_truth_facts": {
+    "price_vnd": 149000,
+    "list_price_vnd": 149000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": [],
+    "product_1_price_vnd": 149000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chị Hương đây em ơi, chị quay lại hỏi tiếp về cái vụ sắp xếp đơn hàng hôm trước.",
+      "text_asr": "Chị Hương đây em ơi, chị quay lại hỏi tiếp về cái vụ sắp xếp đơn hàng hôm trước nhé."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị Hương ạ. Em rất sẵn lòng hỗ trợ chị giải đáp thắc mắc về vấn đề này ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Em giải thích giúp chị xem bên mình dựa vào tiêu chí gì để ưu tiên xử lý đơn trước vậy?",
+      "text_asr": "Em giải thích giúp chị xem bên mình dựa vào tiêu chí gì để ưu tiên xử lý đơn trc vậy?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, về tiêu chí sắp xếp đơn hàng cụ thể, hiện tại hệ thống của em chưa có sẵn thông tin chi tiết để cung cấp ngay cho chị ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chị thấy thắc mắc thôi, thế em lấy thông tin đó ở đâu mà chắc chắn thế?",
+      "text_asr": "Chị thấy thắc mắc thôi, thế em lấy thông tin đó ở đâu mà chắc chắn thế bn?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, thông tin này em dựa trên quy trình xử lý đơn hàng chung của bên em ạ. Nếu chị cần thêm chi tiết, em xin phép ghi nhận lại rồi sẽ kiểm tra và thông tin lại cho chị sau ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Thôi nếu em chưa có thông tin thì thôi vậy, để lúc khác chị hỏi lại sau nhé.",
+      "text_asr": "Thôi nếu em chưa có thông tin thì thôi vậy, để lúc khác chị ib hỏi lại sau r."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, vâng ạ. Em cảm ơn chị Hương đã thông cảm cho em. Chúc chị một ngày tốt lành và hẹn gặp lại chị sau ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-013",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:06:01.695488+00:00",
+    "scenario_sha256": "f1d98c57dd9648edf5cc73b8a1f8d4a334b41e5a2e7d2a9190f041cf96a5e92b",
+    "brief_sha256": "cc28721b8c900efa2544f00aeec6d0b8a228665e7144d9d5e991749810bf09d2",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "2b34cee7b062f73df0e3fd095702be96a349b9a309a9e211e1b3fb32a4b8810d",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "53a38ace2727da3680339d3177c47580c3b04ae741660af4f79d12e5efc2adb4"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

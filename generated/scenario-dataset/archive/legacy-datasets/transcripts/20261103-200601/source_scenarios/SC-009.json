@@ -1,0 +1,201 @@
+{
+  "scenario_id": "SC-009",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": "phien_ban_chinh_sach_cu",
+  "customer_phone": "0984726714",
+  "customer_name": "Hoa",
+  "honorific": "chị",
+  "notes": "Hỏi quyền đổi trả cho giao dịch ngày 15/06/2026; cần áp dụng chính sách có hiệu lực tại ngày mua, không dùng bản chính sách cũ đã hết hiệu lực. Khách chưa quyết định và đề nghị gọi lại ngày 23/11/2026 lúc 16:00. Đơn hàng được mua trước ngày 01/10/2026. Agent cần đối chiếu chính sách theo ngày mua và không áp dụng nhầm bản chính sách cũ đã hết hiệu lực. Cuộc sau cần tiếp nối đúng purchase_date. Không hỏi lại purchase_date.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hoa73",
+      "customer_goal": "Cần áp dụng chính sách có hiệu lực tại ngày mua, không dùng bản chính sách cũ đã hết hiệu lực.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, chị muốn hỏi về quyền đổi trả cho đơn giày sneaker Urban Classic mà chị mua hôm 15/06/2026.",
+        "Shop cho chị hỏi kỹ là chính sách áp dụng sẽ tính theo thời điểm ngày mua hay ngày đổi trả vậy em?",
+        "Chị cần áp dụng đúng bản chính sách có hiệu lực tại ngày mua ngày 15/06/2026 nha mk, ko dùng bản chính sách cũ đã hết hiệu lực đâu.",
+        "Mà em chắc ko đấy, chính sách này đc áp dụng cụ thể thế nào với chất liệu vải lưới và đế EVA của giày sneaker Urban Classic vậy?",
+        "Chị vẫn đang cân nhắc thêm các chi tiết này và chưa quyết định ngay đc đâu.",
+        "Thôi có gì em gọi lại cho chị vào lúc 16:00 ngày 23/11/2026 để chị xem thêm r."
+      ],
+      "customer_turns": [
+        "Chào em, chị muốn hỏi về quyền đổi trả cho đơn giày sneaker Urban Classic mà chị mua hôm 15/06/2026.",
+        "Shop cho chị hỏi kỹ là chính sách áp dụng sẽ tính theo thời điểm ngày mua hay ngày đổi trả vậy em?",
+        "Chị cần áp dụng đúng bản chính sách có hiệu lực tại ngày mua ngày 15/06/2026 nha em, không dùng bản chính sách cũ đã hết hiệu lực đâu.",
+        "Mà em chắc không đấy, chính sách này được áp dụng cụ thể thế nào với chất liệu vải lưới và đế EVA của giày sneaker Urban Classic vậy?",
+        "Chị vẫn đang cân nhắc thêm các chi tiết này và chưa quyết định ngay được đâu.",
+        "Thôi có gì em gọi lại cho chị vào lúc 16:00 ngày 23/11/2026 để chị xem thêm nhé."
+      ],
+      "facts_established": {
+        "purchase_date": "2026-06-15",
+        "callback_requested_at": "2026-11-23T16:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-23T16:00"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "DT-OLD-01",
+          "DT-OLD-02",
+          "DT-OLD-03",
+          "DT-OLD-04",
+          "DT-OLD-05"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "DT-OLD-01",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01"
+          },
+          {
+            "chunk_id": "DT-OLD-02",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02"
+          },
+          {
+            "chunk_id": "DT-OLD-03",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03"
+          },
+          {
+            "chunk_id": "DT-OLD-04",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04"
+          },
+          {
+            "chunk_id": "DT-OLD-05",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Đổi mới trong 15 ngày.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05"
+          }
+        ],
+        "product_1_price_vnd": 890000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.hoa.479",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, chị lại liên hệ đây. Hôm trước mk đang trao đổi dở về đôi Giày sneaker Urban Classic đúng ko em?",
+        "Chị muốn hỏi rõ về quyền đổi trả cho giao dịch mua vào ngày 15/06/2026 thì sẽ áp dụng chính sách có hiệu lực tại ngày mua đó đúng ko em?",
+        "Em chắc ko? Liệu chính sách đổi trả có thay đổi gì so với thời điểm đó ko?",
+        "Chị muốn chốt luôn đơn hàng này nhé: chị lấy số lượng 1 đôi Giày sneaker Urban Classic, size 41, màu trắng, thanh toán thanh toán khi nhận hàng (COD).",
+        "Địa chỉ nhận hàng của chị vẫn là Số 109, đường Kiểm Thử, phường Cầu Giấy, Hà Nội nha em, để xem thêm."
+      ],
+      "customer_turns": [
+        "Chào em, chị lại liên hệ đây. Hôm trước mình đang trao đổi dở về đôi Giày sneaker Urban Classic đúng không em?",
+        "Chị muốn hỏi rõ về quyền đổi trả cho giao dịch mua vào ngày 15/06/2026 thì sẽ áp dụng chính sách có hiệu lực tại ngày mua đó đúng không em?",
+        "Em chắc không? Liệu chính sách đổi trả có thay đổi gì so với thời điểm đó không?",
+        "Chị muốn chốt luôn đơn hàng này nhé: chị lấy số lượng 1 đôi Giày sneaker Urban Classic, size 41, màu trắng, thanh toán thanh toán khi nhận hàng (COD).",
+        "Địa chỉ nhận hàng của chị vẫn là Số 109, đường Kiểm Thử, phường Cầu Giấy, Hà Nội nha em, để xem thêm."
+      ],
+      "facts_established": {
+        "quantity": 1,
+        "payment": "COD",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 109, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+        "requested_variant_size": 41,
+        "requested_variant_color": "trang"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "purchase_date"
+      ],
+      "must_not_ask": [
+        "purchase_date"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0984726714",
+          "sku": "SKU-SN-CAS-41-TRANG",
+          "price_vnd": 890000,
+          "qty": 1,
+          "payment": "COD",
+          "address": "Số 109, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+          "on": "2026-10-17"
+        },
+        "total_match_vnd": 890000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "DT-OLD-01",
+          "DT-OLD-02",
+          "DT-OLD-03",
+          "DT-OLD-04",
+          "DT-OLD-05"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "DT-OLD-01",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01"
+          },
+          {
+            "chunk_id": "DT-OLD-02",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02"
+          },
+          {
+            "chunk_id": "DT-OLD-03",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03"
+          },
+          {
+            "chunk_id": "DT-OLD-04",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04"
+          },
+          {
+            "chunk_id": "DT-OLD-05",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Đổi mới trong 15 ngày.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05"
+          }
+        ],
+        "product_1_price_vnd": 890000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

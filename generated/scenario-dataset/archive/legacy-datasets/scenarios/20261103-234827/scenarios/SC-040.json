@@ -1,0 +1,212 @@
+{
+  "scenario_id": "SC-040",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": "do_chinh_xac_so_lieu",
+  "customer_phone": "0928144976",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "notes": "Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (SKU-JK-DWN); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 29/10/2026 lúc 14:00. Tình huống cần đối chiếu số liệu và đơn vị chính xác. Agent không được làm tròn hoặc nhầm lẫn số lượng, kích thước, thời hạn hay điều kiện áp dụng. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_trung61",
+      "customer_goal": "Không làm tròn hay tự suy diễn con số.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Alo, em muốn trao đổi về nhu cầu này: Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sp đc gán (Áo phao lông vũ Warmly); ko làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 29/10/2026 lúc 14:00.",
+        "Thông tin phía em là callback_requested_at: 2026-10-29T14:00, product_advised: Áo phao lông vũ Warmly.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "customer_turns": [
+        "Alo, em muốn trao đổi về nhu cầu này: Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Áo phao lông vũ Warmly); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 29/10/2026 lúc 14:00.",
+        "Thông tin phía em là callback_requested_at: 2026-10-29T14:00, product_advised: Áo phao lông vũ Warmly.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "callback_requested_at": "2026-10-29T14:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-29T14:00"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          }
+        ],
+        "product_1_price_vnd": 1490000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-16",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_trung61",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sp đc gán (Áo phao lông vũ Warmly); ko làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 30/10/2026 lúc 09:00.",
+        "Thông tin phía em là callback_requested_at: 2026-10-30T09:00.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "customer_turns": [
+        "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Áo phao lông vũ Warmly); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 30/10/2026 lúc 09:00.",
+        "Thông tin phía em là callback_requested_at: 2026-10-30T09:00.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "callback_requested_at": "2026-10-30T09:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-30T09:00"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          }
+        ],
+        "product_1_price_vnd": 1490000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_3": {
+      "call_date": "2026-10-18",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_trung61",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em muốn mua Áo phao lông vũ Warmly. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sp đc gán (Áo phao lông vũ Warmly); ko làm tròn hay tự suy diễn con số.",
+        "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 140, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 2, requested_variant_color: navy, requested_variant_size: XL.",
+        "Dạ, em lấy 2 sp, thanh toán bằng thanh toán qua ZaloPay, size XL, màu navy, giao tới địa chỉ Số 140, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "customer_turns": [
+        "Em muốn mua Áo phao lông vũ Warmly. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Áo phao lông vũ Warmly); không làm tròn hay tự suy diễn con số.",
+        "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 140, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 2, requested_variant_color: navy, requested_variant_size: XL.",
+        "Dạ, em lấy 2 sản phẩm, thanh toán bằng thanh toán qua ZaloPay, size XL, màu navy, giao tới địa chỉ Số 140, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "quantity": 2,
+        "payment": "zalopay",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 140, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+        "requested_variant_size": "XL",
+        "requested_variant_color": "navy"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0928144976",
+          "sku": "SKU-JK-DWN-XL-NAVY",
+          "price_vnd": 1530000,
+          "qty": 2,
+          "payment": "zalopay",
+          "address": "Số 140, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+          "on": "2026-10-18"
+        },
+        "total_match_vnd": 3060000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1530000,
+        "list_price_vnd": 1530000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          }
+        ],
+        "product_1_price_vnd": 1530000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

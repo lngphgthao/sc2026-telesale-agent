@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-094",
+  "case_number": 94,
+  "customer_id": "C037",
+  "call_customer_ids": {
+    "call_1": "C037",
+    "call_2": "C037"
+  },
+  "call_customer_names": {
+    "call_1": "Toàn",
+    "call_2": "Toàn"
+  },
+  "teencode_levels": {
+    "call_1": "light",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Hỏi tư vấn về SKU-SN-TRK, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 27/10/2026 lúc 16:00. Khách chọn size 41, màu xám.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn biết giá hiện tại và cách đặt SKU-SN-TRK; chưa quyết định nếu chưa rõ tổng chi phí. Khách chọn size 41, màu xám."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 101,
+    "dry_run": true,
+    "input_digest": "6c841aa5245d45512957dfbe8589c41342cb74b1093e399d7371961ed3f05222",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

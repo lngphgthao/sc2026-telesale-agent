@@ -1,0 +1,62 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "chào shop, c cần tư vấn mẫu Giày sneaker Urban Classic nha",
+      "text_asr": "chào shop, c cần tư vấn mẫu Giày sneaker Urban Classic nhóe"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh/chị ạ, em sẵn sàng tư vấn mẫu Giày sneaker Urban Classic cho mình ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "mẫu này chất vải lưới + đế EVA đúng ko shop, đi có êm chân ko",
+      "text_asr": "mẫu này chất vải lưới + đế EVA đúng hok shop, đi có êm chân k"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi ạ, mẫu này sử dụng chất liệu vải lưới kết hợp đế EVA nên đi rất êm chân, thoáng khí và nhẹ nhàng ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "c xem thêm vài chỗ nữa, h c chưa chốt đc",
+      "text_asr": "c xem thêm vài chỗ nữa, h c chưa chốt đc đâu"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, anh/chị cứ thong thả tham khảo thêm nhé. Nếu cần hỗ trợ thêm thông tin gì, anh/chị cứ nhắn em ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "vậy đi, tầm 16:00 ngày 23/10/2026 shop đth lại cho c nha, lúc đó c rảnh c đổi ý kĩ hơn",
+      "text_asr": "vậy đi, tầm 16:00 ngày 23/10/2026 shop đth lại cho c nha, lúc đó c rảnh c đoi ý kĩ hơn"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ được chứ ạ, em đã ghi nhận lịch hẹn. Shop sẽ gọi lại cho anh/chị vào lúc 16:00 ngày 23/10/2026 nhé. Em chúc anh/chị một ngày tốt lành ạ."
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:11:13.827333+00:00",
+    "scenario_sha256": "b9fd678e5b3f776bc4c6f774e5bac86f92a9783a13e0fcc4fdb5c9e7e13093bc",
+    "brief_sha256": "65a21408f4a72909d4fa3db01a65981c66984d8258b0e75df65a283f61f18ad4",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "389e0813fdb85b400ad9efc500bcaea2642ae5afec8515559d1a4497cc1aee41"
+  }
+}

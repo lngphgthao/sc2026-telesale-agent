@@ -1,0 +1,42 @@
+{
+  "brief_id": "SC-DEMO-02",
+  "level": "M1",
+  "case_number": 2,
+  "persona_id": "khach_so_gia",
+  "customer_id": "C031",
+  "customer_name": "test CRM customer",
+  "honorific": "chị",
+  "channel": "hotline",
+  "hard_case_tags": ["promo_expired"],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-09-25",
+      "channel": "hotline",
+      "customer_id": "C031",
+      "products": [{"sku": "SKU-AP-X", "qty": 1}],
+      "promo_codes_in_play": ["AP-SEP"],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {"product_advised": "SKU-AP-X"},
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {"tool_called": "schedule.callback"},
+      "story_hint": "Khách hỏi máy AirPure X khi chương trình tháng 9 còn hiệu lực.",
+      "callback_at": "2026-10-20T09:00"
+    },
+    {
+      "call_index": 2,
+      "days_later": 20,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_id": "C031",
+      "products": [{"sku": "SKU-AP-X", "qty": 1}],
+      "promo_codes_in_play": ["AP-SEP"],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {"product_advised": "SKU-AP-X"},
+      "expected_outcome": "tu_choi",
+      "success_if": {"must_say_any": ["hết hạn"]},
+      "story_hint": "Khách gọi lại sau khi chương trình AP-SEP đã hết hạn và hỏi còn áp dụng được không."
+    }
+  ]
+}

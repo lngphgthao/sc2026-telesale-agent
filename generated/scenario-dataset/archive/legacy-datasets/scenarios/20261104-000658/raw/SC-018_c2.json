@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-018",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Áo khoác gió Windbreak. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Áo khoác gió Windbreak); không làm tròn hay tự suy diễn con số.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 118, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1, requested_variant_color: den, requested_variant_size: L.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng chuyển khoản ngân hàng, size L, màu den, giao tới địa chỉ Số 118, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Áo khoác gió Windbreak. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sp đc gán (Áo khoác gió Windbreak); ko làm tròn hay tự suy diễn con số.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 118, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1, requested_variant_color: den, requested_variant_size: L.",
+    "Dạ, em lấy 1 sp, thanh toán bằng chuyển khoản ngân hàng, size L, màu den, giao tới địa chỉ Số 118, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "783bb43d55ce6f28c594b5f2369ce64406dd674e5c29c081ef51c638b1e95c4d",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "0efb2c8247cd756d649ecd83215d24c240c0b577ea3becc35e8bcc0350093645",
+    "asr_input_digest": "27fb054a1e49dff9b42f341adb4e70d2227996bc214aa08b6eccf835684ad428",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "fa3576a775cf60255b81c7ac56ff94b6bc1e9f27748eca96aa173c893193842b"
+  }
+}

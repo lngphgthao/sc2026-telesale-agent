@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-021",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày chạy bộ RunLite 1. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn biết giá hiện tại, khuyến mãi đủ điều kiện và tình trạng còn hàng của Giày chạy bộ RunLite 1; chỉ chốt sau khi đã kiểm tra đủ từng thông tin.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 1, requested_variant_color: trang, requested_variant_size: 43.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán khi nhận hàng (COD), size 43, màu trang, giao tới địa chỉ 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua giày chạy bộ runlite 1 alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó muốn biết giá hiện tại khuyến mãi đủ điều kiện và tình trạng còn hàng của giày chạy bộ runlite 1 chỉ chốt sau khi đã kiểm tra đủ từng thông tin",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm 12 ngõ 38 hoàng cầu đống đa hà nội payment thanh toán khi nhận hàng (cod) quantity 1 requested_variant_color trang requested_variant_size 43",
+    "dạ em lấy 1 sản phẩm thanh toán bằng thanh toán khi nhận hàng (cod) size 43 màu trang giao tới địa chỉ 12 ngõ 38 hoàng cầu đống đa hà nội",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "731f87fb48ae37f6269e1e8d26e76833fe4f911a813b9f9970d50855c87a6476",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "e7a8fe9664311167beece7f9559210f9d17af9fb2f6cee677614ed44942bee26",
+    "asr_input_digest": "8b4441f46efed872232b03e8a01533809160731798337bac955f40ebd31a578a",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "4d2e2177e45cbb858dfad9d7f284ce1c4ff3ce0ad2310662212e9b2e3a98c837"
+  }
+}

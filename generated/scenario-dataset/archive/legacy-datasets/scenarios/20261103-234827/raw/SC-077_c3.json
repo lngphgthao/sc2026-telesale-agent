@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-077",
+  "call_index": 3,
+  "customer_turns": [
+    "Em muốn mua Giày chạy bộ RunLite 1. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Cân nhắc Giày chạy bộ RunLite 1 cho nhu cầu sắp tới, muốn biết lựa chọn này có phù hợp không. Khách chọn size 40, màu trắng.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 177, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán khi nhận hàng (COD), giao tới địa chỉ Số 177, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Giày chạy bộ RunLite 1. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Cân nhắc Giày chạy bộ RunLite 1 cho nhu cầu sắp tới, muốn biết lựa chọn này có phù hợp ko. Khách chọn size 40, màu trắng.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 177, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 1.",
+    "Dạ, em lấy 1 sp, thanh toán bằng thanh toán khi nhận hàng (COD), giao tới địa chỉ Số 177, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "b03f1f162d86f90f1f6876fa45a386bfbdacd34f69587e69c0aa5d1bb95f8c2f",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "a090ceea552b5c09652879f265a357ebf032b9b62743dc7bafda3973ae077866",
+    "asr_input_digest": "2ebe50096568c48ad05a34b76ed984f4bc8af3d4f34a0fbb0924872870d13ce7",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "3275906895f6ac4f2ed2d4883d01114888102702e742baaae524321764a63a2b"
+  }
+}

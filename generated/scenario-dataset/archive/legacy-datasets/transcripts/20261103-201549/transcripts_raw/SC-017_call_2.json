@@ -1,0 +1,79 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh Minh đây, hôm trước anh có trao đổi với bên mình về đôi Giày trekking HikePro ấy nhỉ.",
+      "text_asr": "Chào e, a Minh đây, h trc a có trao đổi vs bên mình về đôi Giày trekking HikePro ấy nhỉ."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh Minh ạ. Em rất vui được hỗ trợ anh thông tin về đôi Giày trekking HikePro mà anh đã trao đổi trước đó ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Em nhắc lại giúp anh chính xác giá và điều kiện áp dụng của Giày trekking HikePro nhé, vì anh muốn xem lại cho chắc trước khi quyết định.",
+      "text_asr": "E nhắc lại giùm a chính xác giá và đkiện áp dụng của Giày trekking HikePro nhé, vì a mún xem lại cho chắc trc khi qđ."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, sản phẩm Giày trekking HikePro hiện có giá niêm yết là 1.990.000đ. Về điều kiện áp dụng khuyến mãi, chương trình chỉ áp dụng khi ngày tạo đơn nằm trong khoảng thời gian quy định của chương trình ạ.",
+      "entities": {
+        "price_vnd": 1990000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Thế tổng tiền tất cả là bao nhiêu vậy em, em tính kỹ giúp anh xem có vượt ngân sách không nhé.",
+      "text_asr": "Thế tổng tiền tất cả là b nhiu vậy e, e tính kĩ giúp a xem có vượt ngân sách ko nhé."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, tổng tiền đơn hàng của anh gồm 1 đôi giày giá 1.990.000đ. Đơn hàng này chưa được miễn phí vận chuyển nên tổng thanh toán sẽ là 1.990.000đ cộng thêm phí ship theo khu vực giao hàng anh nhé.",
+      "entities": {
+        "price_vnd": 1990000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Nếu chuẩn rồi thì anh lấy luôn quantity 1, size 42, màu xam, thanh toán khi nhận hàng (COD).",
+      "text_asr": "Nếu chuẩn rùi thì a lấy lun quantity 1, size 42, màu xam, thanh toán khi nhận hàng (COD)."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, em đã ghi nhận thông tin đặt hàng của anh: 1 đôi Giày trekking HikePro size 42, màu xám, hình thức thanh toán khi nhận hàng (COD) ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Địa chỉ giao hàng của anh là Số 117, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, em kiểm tra xem địa chỉ này còn chính xác không nhé.",
+      "text_asr": "Địa chỉ giao hàng của a là Số 117, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, e kiểm tra xem đl chỉ này còn chính xác ko nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ, địa chỉ \"Số 117, đường Kiểm Thử, phường Cầu Giấy, Hà Nội\" của anh hoàn toàn chính xác ạ. Em sẽ tiến hành tạo đơn hàng cho anh ngay đây ạ."
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:10:17.518629+00:00",
+    "scenario_sha256": "84594a749ebd828ebd4e7c21bc1d103cc60779d60fd3f60b09be78cb71db9367",
+    "brief_sha256": "d21fa24ab0b704baac86d49242c9a69728d291ba7dae1578d485df501ad60d77",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "6d422c47ca7826233e2510141ec94ee9f0ce63678ef19c649788b659d52d4cf0"
+  }
+}

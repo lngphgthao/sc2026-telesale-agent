@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-093",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày sneaker Urban Classic. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Tìm hiểu Giày sneaker Urban Classic và cần câu trả lời rõ ràng trước khi quyết định bước tiếp theo. Khách chọn size 40, màu trắng.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 193, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán khi nhận hàng (COD), giao tới địa chỉ Số 193, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua giày sneaker urban classic alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó tìm hiểu giày sneaker urban classic và cần câu trả lời rõ ràng trước khi quyết định bước tiếp theo khách chọn size 40 màu trắng",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm số 193 đường kiểm thử phường cầu giấy hà nội payment thanh toán khi nhận hàng (cod) quantity 1",
+    "dạ em lấy 1 sản phẩm thanh toán bằng thanh toán khi nhận hàng (cod) giao tới địa chỉ số 193 đường kiểm thử phường cầu giấy hà nội",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "04b3bf680ad868a7aaaa7cc204165af3b5aac2eb8f00e03966f022669481563b",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "39809c08a2ba51cdaf6e93c6ea77176dc67b9e56440f744aef3357f9a47bd8f9",
+    "asr_input_digest": "85568c77aff75689611a78817025294eaf7d6916ef6638b54f20b4dd84a15797",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "800191c41514c350a8522a3a1c16ef622ae882932f3522330d3eb5cff6d1bde8"
+  }
+}

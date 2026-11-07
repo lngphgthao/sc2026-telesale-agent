@@ -1,0 +1,71 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, anh Toàn đây em ơi, anh gọi lại để hỏi thêm vụ đôi giày trekking HikePro hôm trước."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh Toàn ạ! Em rất vui được hỗ trợ anh giải đáp thắc mắc về đôi giày trekking HikePro ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Hôm trước em có bảo chất liệu là vải lưới với đế EVA, nhưng anh tò mò không biết phần lưới này chịu được lực kéo hay va quẹt cỡ bao nhiêu Newton nhỉ?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, về thông số chi tiết về lực kéo hay va quẹt của phần vải lưới thì hiện tại hệ thống của em chưa ghi nhận thông tin cụ thể này ạ. Để em kiểm tra lại bộ phận kỹ thuật rồi thông tin lại cho anh sau nhé ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Hôm nay anh đang so với mấy mẫu hãng khác nên muốn hỏi kỹ cái thông số lực chịu đựng chính xác của đôi này ấy mà."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, em rất xin lỗi anh vì thông tin chi tiết này hiện tại em chưa có sẵn ạ. Anh đợi em một chút để em liên hệ bộ phận kho kiểm tra lại tài liệu kỹ thuật của sản phẩm giúp anh ngay ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Sao em, thông số cụ thể thế mà em chưa có à? Thôi nếu em chưa rõ thì anh đành chọn mẫu khác vậy, cảm ơn em nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, em rất tiếc vì chưa thể cung cấp thông tin kỹ thuật ngay lập tức cho anh. Mong anh thông cảm, nếu anh cần thêm thông tin về giá bán 1.990.000đ hay tình trạng còn hàng của đôi giày này thì cứ cho em biết nhé ạ.",
+      "entities": {
+        "price_vnd": 1990000
+      }
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thôi anh không cần kiểm tra nữa đâu, anh xem hãng khác luôn cho nhanh, chào em."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ, em hiểu rồi ạ. Em rất tiếc vì chưa hỗ trợ kịp thời thông tin anh cần. Cảm ơn anh đã quan tâm đến sản phẩm, chúc anh tìm được mẫu giày ưng ý và hẹn gặp lại anh trong những lần mua sắm sau ạ!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:09:05.929568+00:00",
+    "scenario_sha256": "7eed09c074d0c789518b664212f81dd6d5f160672ae9f7d37314dfde14bb77dc",
+    "brief_sha256": "b615f45639b6ceccd6a5fca8c80ce6b07a8699b7d1b66644efe81d01f8b91492",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "e463be476ec634055f8494d312bcdc77db687c2730ff5ab9c29c6104cb5527b0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-002",
+  "notes": "DRY_RUN: agent cần xử lý nhu cầu được nêu trong customer turns.",
+  "customer_goal": "Alo, em muốn trao đổi về nhu cầu này: Người gọi hỏi áo khoác lông vũ cho hoạt động ngoài trời và muốn kiểm tra lựa chọn trước khi mua; chưa quyết định, đề nghị gọi lại ngày 21/11/2026 lúc 09:00. Khi được hỏi, xác nhận tên đăng ký trên số điện thoại gia đình dùng chung.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 9,
+    "dry_run": true,
+    "input_digest": "7955c481647587f7fe09a2c8da4d4cca31597ec0751333cfec646b5151a5c7c9",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

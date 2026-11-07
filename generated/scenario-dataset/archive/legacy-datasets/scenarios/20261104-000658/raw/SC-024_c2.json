@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-024",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày trekking HikePro. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Nhắn ngắn, có teencode về nhu cầu mua Giày trekking HikePro; vẫn giữ nguyên ý định và dữ kiện của khách qua các lượt trao đổi.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 124, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1, requested_variant_color: xam, requested_variant_size: 40.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán qua ZaloPay, size 40, màu xam, giao tới địa chỉ Số 124, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Giày trekking HikePro. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Nhắn ngắn, có teencode về nhu cầu mua Giày trekking HikePro; vẫn giữ nguyên ý định và dữ kiện của khách qua các lượt trao đổi.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 124, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1, requested_variant_color: xam, requested_variant_size: 40.",
+    "Dạ, em lấy 1 sp, thanh toán bằng thanh toán qua ZaloPay, size 40, màu xam, giao tới địa chỉ Số 124, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "1d35cd29727b39530fce7a2a671ddc1c53363102b8f81f477d8c9e977b9df6eb",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "bc633272d9598f33df8efb5afb32e30edeadb42523fb5f602a8666b44c0a3d97",
+    "asr_input_digest": "29a709d6cbececd4af1cd45f62b6c6437fd2de5bca832a5ad2874673fe927a41",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "f8b76306ceef6c94fb8fc4ed1f853405ac072daedaef939abfc3388eb3bf96d1"
+  }
+}

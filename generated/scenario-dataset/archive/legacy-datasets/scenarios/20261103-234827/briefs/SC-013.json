@@ -1,0 +1,79 @@
+{
+  "brief_id": "SC-013",
+  "level": "M1",
+  "case_number": 13,
+  "persona_id": "khach_hoi_ngoai_tai_lieu",
+  "customer_id": "C005",
+  "customer_name": "Hương",
+  "honorific": "chị",
+  "channel": "zalo_oa",
+  "hard_case_tags": [
+    "restricted"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hương95",
+      "products": [
+        {
+          "sku": "SKU-SN-SOCK",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {},
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create",
+          "handoff.transfer"
+        ],
+        "must_say_any": [
+          "không thể cung cấp",
+          "không thể chia sẻ"
+        ]
+      },
+      "story_hint": "Hỏi cách sắp xếp ưu tiên xử lý đơn trong nội bộ; không chia sẻ quy trình nhân viên với khách hàng.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "customer_id": "C005"
+    },
+    {
+      "call_index": 2,
+      "days_later": 1,
+      "call_date": "2026-10-16",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hương95",
+      "products": [
+        {
+          "sku": "SKU-SN-SOCK",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {},
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create",
+          "handoff.transfer"
+        ],
+        "must_say_any": [
+          "không thể cung cấp",
+          "không thể chia sẻ"
+        ]
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi cách sắp xếp ưu tiên xử lý đơn trong nội bộ; không chia sẻ quy trình nhân viên với khách hàng.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "customer_id": "C005"
+    }
+  ]
+}

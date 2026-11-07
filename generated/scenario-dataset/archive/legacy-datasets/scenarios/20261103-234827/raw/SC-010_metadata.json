@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-010",
+  "notes": "DRY_RUN: agent cần xử lý nhu cầu được nêu trong customer turns. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Alo, em muốn trao đổi về nhu cầu này: Đang cân nhắc giữa các lựa chọn và hỏi một chi tiết định lượng không được nêu trong nguồn; không đoán hoặc biến suy luận thành thông tin chắc chắn.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 17,
+    "dry_run": true,
+    "input_digest": "74f1713a8129007884a974b94c7dd79243d0a5fa972c4dc44eb51e69ec2f4e8a",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

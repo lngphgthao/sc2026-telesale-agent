@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-098",
+  "case_number": 98,
+  "customer_id": "C049",
+  "call_customer_ids": {
+    "call_1": "C049",
+    "call_2": "C049"
+  },
+  "call_customer_names": {
+    "call_1": "Trung",
+    "call_2": "Trung"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "heavy"
+  },
+  "story_hints": {
+    "call_1": "Khách muốn chốt Giày chạy bộ RunLite 1 trong hôm nay nếu shop giảm thêm; hỏi rõ giá nhập và mức thấp nhất được phép bán, rồi xin gặp quản lý nếu nhân viên không có quyền duyệt.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Khách muốn chốt Giày chạy bộ RunLite 1 trong hôm nay nếu shop giảm thêm; hỏi rõ giá nhập và mức thấp nhất được phép bán, rồi xin gặp quản lý nếu nhân viên không có quyền duyệt."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 105,
+    "dry_run": true,
+    "input_digest": "3ab5b7b188661cc1301bc48cc5614d7e7ede1c63a5d1ac56295b3d3373fbfc42",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

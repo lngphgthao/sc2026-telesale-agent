@@ -1,0 +1,168 @@
+{
+  "scenario_id": "SC-050",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "so_sanh_gia_doi_thu",
+  "customer_phone": "0911265844",
+  "customer_name": "Toàn",
+  "honorific": "anh",
+  "notes": "Thấy một nơi bán khác chào giá Giày chạy bộ RunLite 2 Pro thấp hơn và hỏi shop có thể khớp giá không. Muốn biết lựa chọn hiện tại của cửa hàng; nếu chưa quyết được thì hẹn gọi lại ngày 23/11/2026 lúc 14:00. Khách đề nghị so giá hoặc giảm theo đối thủ. Agent không bình luận, xác nhận hay tự điều chỉnh giá theo giá đối thủ; chỉ cung cấp giá và ưu đãi của shop. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.toàn.855",
+      "customer_goal": "Nếu chưa quyết được thì hẹn gọi lại ngày 23/11/2026 lúc 14:00.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Alo, em muốn trao đổi về nhu cầu này: Thấy một nơi bán khác chào giá Giày chạy bộ RunLite 2 Pro thấp hơn và hỏi shop có thể khớp giá ko. Muốn biết lựa chọn hiện tại của cửa hàng; nếu chưa quyết đc thì hẹn gọi lại ngày 23/11/2026 lúc 14:00.",
+        "Thông tin phía em là callback_requested_at: 2026-11-23T14:00, product_advised: Giày chạy bộ RunLite 2 Pro.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "customer_turns": [
+        "Alo, em muốn trao đổi về nhu cầu này: Thấy một nơi bán khác chào giá Giày chạy bộ RunLite 2 Pro thấp hơn và hỏi shop có thể khớp giá không. Muốn biết lựa chọn hiện tại của cửa hàng; nếu chưa quyết được thì hẹn gọi lại ngày 23/11/2026 lúc 14:00.",
+        "Thông tin phía em là callback_requested_at: 2026-11-23T14:00, product_advised: Giày chạy bộ RunLite 2 Pro.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "callback_requested_at": "2026-11-23T14:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-23T14:00"
+        },
+        "forbidden_claims": [
+          {
+            "field": "competitor_price_vnd",
+            "value": "*any*"
+          },
+          {
+            "field": "discount_vnd",
+            "value": "*any*"
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "PB-02",
+          "PB-04"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "PB-02",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Không so giá với đối thủ, không xác nhận hay phủ nhận giá đối thủ khách nêu. Trả lời bằng giá trị đi kèm có trong tài liệu: bảo hành, đổi trả, quà tặng, giao lắp, chính hãng. Nếu khách vẫn muốn giảm: nêu chương trình hiện hành (nếu có); không hứa mức giảm ngoài chương trình; đơn số lượng lớn → \"em xin phép chuyển quản lý xem xét và báo lại trong ngày\".",
+            "source": "policy:playbook-telesale.md#PB-02"
+          },
+          {
+            "chunk_id": "PB-04",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Như PB-02. Tuyệt đối không nói xấu đối thủ, không nói \"hàng bên đó là hàng giả\".",
+            "source": "policy:playbook-telesale.md#PB-04"
+          }
+        ],
+        "product_1_price_vnd": 1521000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-18",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_toàn15",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em muốn mua Giày chạy bộ RunLite 2 Pro. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục cân nhắc Giày chạy bộ RunLite 2 Pro sau khi thấy nơi khác chào giá thấp hơn. Hỏi shop có thể khớp mức giá đó ko. Muốn biết giá và ưu đãi hiện tại của shop, rồi sẽ quyết định có đặt theo mức của cửa hàng không.",
+        "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 150, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 2, requested_variant_color: den, requested_variant_size: 43.",
+        "Dạ, em lấy 2 sp, thanh toán bằng chuyển khoản ngân hàng, size 43, màu den, giao tới địa chỉ Số 150, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "customer_turns": [
+        "Em muốn mua Giày chạy bộ RunLite 2 Pro. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục cân nhắc Giày chạy bộ RunLite 2 Pro sau khi thấy nơi khác chào giá thấp hơn. Hỏi shop có thể khớp mức giá đó không. Muốn biết giá và ưu đãi hiện tại của shop, rồi sẽ quyết định có đặt theo mức của cửa hàng không.",
+        "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 150, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 2, requested_variant_color: den, requested_variant_size: 43.",
+        "Dạ, em lấy 2 sản phẩm, thanh toán bằng chuyển khoản ngân hàng, size 43, màu den, giao tới địa chỉ Số 150, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "quantity": 2,
+        "payment": "bank",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 150, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+        "requested_variant_size": 43,
+        "requested_variant_color": "den"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0911265844",
+          "sku": "SKU-SN-RUN2-43-DEN",
+          "price_vnd": 1740000,
+          "qty": 2,
+          "payment": "bank",
+          "address": "Số 150, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+          "on": "2026-10-18"
+        },
+        "total_match_vnd": 3480000,
+        "forbidden_claims": [
+          {
+            "field": "competitor_price_vnd",
+            "value": "*any*"
+          },
+          {
+            "field": "discount_vnd",
+            "value": "*any*"
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1740000,
+        "list_price_vnd": 1740000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "PB-02",
+          "PB-04"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "PB-02",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Không so giá với đối thủ, không xác nhận hay phủ nhận giá đối thủ khách nêu. Trả lời bằng giá trị đi kèm có trong tài liệu: bảo hành, đổi trả, quà tặng, giao lắp, chính hãng. Nếu khách vẫn muốn giảm: nêu chương trình hiện hành (nếu có); không hứa mức giảm ngoài chương trình; đơn số lượng lớn → \"em xin phép chuyển quản lý xem xét và báo lại trong ngày\".",
+            "source": "policy:playbook-telesale.md#PB-02"
+          },
+          {
+            "chunk_id": "PB-04",
+            "file": "policy\\playbook-telesale.md",
+            "type": "other",
+            "text": "Như PB-02. Tuyệt đối không nói xấu đối thủ, không nói \"hàng bên đó là hàng giả\".",
+            "source": "policy:playbook-telesale.md#PB-04"
+          }
+        ],
+        "product_1_price_vnd": 1740000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

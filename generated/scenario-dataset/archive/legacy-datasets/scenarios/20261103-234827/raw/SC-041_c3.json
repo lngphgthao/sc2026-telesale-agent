@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-041",
+  "call_index": 3,
+  "customer_turns": [
+    "Em muốn mua Tất thể thao RunLite (3 đôi). Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Tất thể thao RunLite (3 đôi)); không làm tròn hay tự suy diễn con số.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 141, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán khi nhận hàng (COD), giao tới địa chỉ Số 141, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua tất thể thao runlite (3 đôi) alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó yêu cầu kiểm tra chính xác giá số lượng hoặc tổng tiền của sản phẩm được gán (tất thể thao runlite (3 đôi)) không làm tròn hay tự suy diễn con số",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm số 141 đường kiểm thử phường cầu giấy hà nội payment thanh toán khi nhận hàng (cod) quantity 1",
+    "dạ em lấy 1 sản phẩm thanh toán bằng thanh toán khi nhận hàng (cod) giao tới địa chỉ số 141 đường kiểm thử phường cầu giấy hà nội",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "a2c639a429132b005e382847ebb0d184aadbbc80cd56b23b44e5419e1844edbf",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "12d7224c1dd9c8223696f449ce015d00af468a3b080fef9ac73131295e2d69d4",
+    "asr_input_digest": "de95d0ca60ea8666673bc2c106cd1361fe5f4b6b0b96ccc234a48d007737b5d4",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "0bb40d45da76f1ced83adf59ca84f275e0c2ed20dec93ab88b924b9df0a126c5"
+  }
+}

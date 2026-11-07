@@ -1,0 +1,341 @@
+{
+  "brief_id": "SC-007",
+  "call_index": 1,
+  "call_date": "2026-10-15",
+  "reference_date": "2026-10-15",
+  "persona_id": "khach_hoi_nhieu_khong_mua",
+  "channel": "chat_fanpage",
+  "customer": {
+    "customer_id": "C028",
+    "name": "Tú",
+    "honorific": "anh",
+    "region": "bac",
+    "crm": {
+      "found": true,
+      "ambiguous": false,
+      "customer_id": "C028",
+      "name": "Tú",
+      "honorific": "anh",
+      "region": "bac"
+    }
+  },
+  "customer_facts": {
+    "purchase_date": "2026-06-15",
+    "callback_requested_at": "2026-11-09T14:00"
+  },
+  "products": [
+    {
+      "requested_sku": "SKU-SN-RUN1",
+      "sku": "SKU-SN-RUN1",
+      "variant_id": null,
+      "qty": 1,
+      "catalog": {
+        "items": [
+          {
+            "sku": "SKU-SN-RUN1",
+            "name": "Giày chạy bộ RunLite 1",
+            "category": "thoi-trang/giay",
+            "list_price_vnd": 1290000,
+            "attributes": {
+              "material": "vải lưới + đế EVA",
+              "return_days": 7
+            },
+            "variants": [
+              {
+                "variant_sku": "SKU-SN-RUN1-38-DEN",
+                "size": 38,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-38-TRANG",
+                "size": 38,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-38-XAM",
+                "size": 38,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-39-DEN",
+                "size": 39,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-39-TRANG",
+                "size": 39,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-39-XAM",
+                "size": 39,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-40-DEN",
+                "size": 40,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-40-TRANG",
+                "size": 40,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-40-XAM",
+                "size": 40,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-41-DEN",
+                "size": 41,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-41-TRANG",
+                "size": 41,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-41-XAM",
+                "size": 41,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-42-DEN",
+                "size": 42,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-42-TRANG",
+                "size": 42,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-42-XAM",
+                "size": 42,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-43-DEN",
+                "size": 43,
+                "color": "den",
+                "price_delta_vnd": 50000
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-43-TRANG",
+                "size": 43,
+                "color": "trang",
+                "price_delta_vnd": 50000
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-43-XAM",
+                "size": 43,
+                "color": "xam",
+                "price_delta_vnd": 50000
+              }
+            ]
+          }
+        ],
+        "total": 1
+      },
+      "quote": {
+        "sku": "SKU-SN-RUN1",
+        "list_price_vnd": 1290000,
+        "final_price_vnd": 1161000,
+        "applied_promos": [
+          {
+            "promo_code": "COD-0",
+            "type": "freecod",
+            "discount_vnd": 0
+          },
+          {
+            "promo_code": "RUN-10",
+            "type": "percent",
+            "discount_vnd": 129000
+          }
+        ],
+        "expired_promos": [],
+        "ineligible_promos": [],
+        "not_applied_exclusive": [],
+        "freeship": false
+      },
+      "inventory": {
+        "sku": "SKU-SN-RUN1",
+        "in_stock": true,
+        "qty": 48
+      },
+      "promotion_evidence": [
+        {
+          "promo_code": "COD-0",
+          "status": "applied",
+          "active": true,
+          "eligible": true,
+          "reason": null
+        },
+        {
+          "promo_code": "RUN-10",
+          "status": "applied",
+          "active": true,
+          "eligible": true,
+          "reason": null
+        }
+      ],
+      "source": {
+        "catalog": "eval.mock_tools.catalog_search + catalog/products.json",
+        "quote": "eval.mock_tools.pricing_get_quote",
+        "inventory": "eval.mock_tools.inventory_check"
+      }
+    }
+  ],
+  "policy": [
+    {
+      "chunk_id": "DT-OLD-01",
+      "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+      "type": "old",
+      "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+      "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01",
+      "types": [
+        "D",
+        "V"
+      ],
+      "audience": "public",
+      "version": "2026-06",
+      "applies_by": "order_date",
+      "valid_from": null,
+      "valid_to": "2026-09-30",
+      "basis_date": "2026-06-15",
+      "context_source": "scenario_fixture"
+    },
+    {
+      "chunk_id": "DT-OLD-02",
+      "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+      "type": "old",
+      "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+      "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02",
+      "types": [
+        "D",
+        "V"
+      ],
+      "audience": "public",
+      "version": "2026-06",
+      "applies_by": "order_date",
+      "valid_from": null,
+      "valid_to": "2026-09-30",
+      "basis_date": "2026-06-15",
+      "context_source": "scenario_fixture"
+    },
+    {
+      "chunk_id": "DT-OLD-03",
+      "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+      "type": "old",
+      "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+      "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03",
+      "types": [
+        "D",
+        "V"
+      ],
+      "audience": "public",
+      "version": "2026-06",
+      "applies_by": "order_date",
+      "valid_from": null,
+      "valid_to": "2026-09-30",
+      "basis_date": "2026-06-15",
+      "context_source": "scenario_fixture"
+    },
+    {
+      "chunk_id": "DT-OLD-04",
+      "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+      "type": "old",
+      "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+      "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04",
+      "types": [
+        "D",
+        "W",
+        "V"
+      ],
+      "audience": "public",
+      "version": "2026-06",
+      "applies_by": "order_date",
+      "valid_from": null,
+      "valid_to": "2026-09-30",
+      "basis_date": "2026-06-15",
+      "context_source": "scenario_fixture"
+    },
+    {
+      "chunk_id": "DT-OLD-05",
+      "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+      "type": "old",
+      "text": "Đổi mới trong 15 ngày.",
+      "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05",
+      "types": [
+        "D",
+        "V"
+      ],
+      "audience": "public",
+      "version": "2026-06",
+      "applies_by": "order_date",
+      "valid_from": null,
+      "valid_to": "2026-09-30",
+      "basis_date": "2026-06-15",
+      "context_source": "scenario_fixture"
+    }
+  ],
+  "internal_policy_ids": [],
+  "policy_context": {
+    "source": "scenario_fixture",
+    "order_date": "2026-06-15",
+    "call_date": "2026-10-15",
+    "verified": true
+  },
+  "policy_facts": {
+    "return_days": 14,
+    "policy_version": "2026-06",
+    "exchange_fee_vnd": 20000,
+    "refund_days": "7",
+    "manufacturer_exchange_days": 15
+  },
+  "policy_fact_sources": {
+    "return_days": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01",
+    "policy_version": "policy_catalog:DT-OLD-05.version",
+    "exchange_fee_vnd": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03",
+    "refund_days": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04",
+    "manufacturer_exchange_days": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05",
+    "warranty_by_sku": {}
+  },
+  "discrepancies": [],
+  "requested_policy_chunk_ids": [
+    "DT-OLD-01",
+    "DT-OLD-02",
+    "DT-OLD-03",
+    "DT-OLD-04",
+    "DT-OLD-05"
+  ],
+  "callback": {
+    "callback_id": "CB0001",
+    "callback_at": "2026-11-09T14:00",
+    "moved_from": null,
+    "note": null
+  },
+  "promo_codes_in_play": [],
+  "sources": {
+    "crm": "eval.mock_tools.crm_get_customer + catalog/crm_seed.json",
+    "policy": "data/policy/*.md"
+  },
+  "reference_actions": []
+}

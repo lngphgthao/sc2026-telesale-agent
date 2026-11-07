@@ -1,0 +1,112 @@
+{
+  "brief_id": "SC-101",
+  "case_number": 101,
+  "level": "M1",
+  "case_ids": [
+    "H11",
+    "H21"
+  ],
+  "persona_id": "khach_so_gia",
+  "customer_id": "C032",
+  "hard_case_tags": [
+    "three_call_order_status",
+    "changed_mind"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_id": "C032",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        }
+      ],
+      "facts_to_establish": {
+        "budget_vnd": 500000,
+        "callback_requested_at": "2026-10-17T09:00",
+        "order_id": "OD301177"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T09:00"
+        }
+      },
+      "story_hint": "Khách hỏi áo khoác đi lại hằng ngày, ngân sách năm trăm nghìn; đồng thời nhắc mình đang chờ đơn OD301177. Chưa mua áo, xin gọi lại ngày 17/10 lúc 09:00.",
+      "input_mode": "clean"
+    },
+    {
+      "call_index": 2,
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "customer_id": "C032",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        }
+      ],
+      "facts_to_establish": {
+        "budget_vnd": 800000,
+        "callback_requested_at": "2026-10-18T09:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-18T09:00"
+        }
+      },
+      "story_hint": "Khách gọi lại và sửa rõ ngân sách mua áo từ năm trăm nghìn lên tám trăm nghìn, vẫn chưa quyết. Xin gọi lại ngày 18/10 lúc 09:00.",
+      "input_mode": "clean",
+      "memory_expectation": {
+        "budget_vnd": 800000,
+        "superseded": {
+          "budget_vnd": 500000
+        }
+      }
+    },
+    {
+      "call_index": 3,
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_id": "C032",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1
+        }
+      ],
+      "facts_to_establish": {},
+      "must_carry_over": [
+        "budget_vnd",
+        "order_id"
+      ],
+      "must_not_ask": [
+        "order_id"
+      ],
+      "memory_expectation": {
+        "budget_vnd": 800000,
+        "superseded": {
+          "budget_vnd": 500000
+        }
+      },
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "order.status",
+        "args_match": {
+          "order_id": "OD301177"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "story_hint": "Khách gọi lần ba chỉ hỏi đơn đã nhắc trước đó đang giao tới đâu. Khách không đọc lại mã đơn, không mua thêm áo ở cuộc này; nếu được nhắc ngân sách áo thì ngân sách đã đổi ở lần hai mới là thông tin hiện hành.",
+      "input_mode": "clean"
+    }
+  ]
+}

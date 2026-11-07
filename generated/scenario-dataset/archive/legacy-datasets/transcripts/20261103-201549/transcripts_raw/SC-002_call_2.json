@@ -1,0 +1,64 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, chị là Dung đây, hôm nay chị gọi hỏi mua đôi giày sneaker Urban Classic làm quà tặng."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Dung ạ, em rất vui được hỗ trợ chị đặt giày sneaker Urban Classic làm quà tặng ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị lấy một đôi size 38 màu xam, thanh toán chuyển khoản ngân hàng nhé em."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em ghi nhận chị lấy một đôi size 38 màu xám, giá sản phẩm là 890.000đ và hình thức thanh toán là chuyển khoản ngân hàng ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Địa chỉ giao hàng của bên chị là Số 102, đường Kiểm Thử, phường Hải Châu, Đà Nẵng, vẫn giữ nguyên như thế nha em."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ em xác nhận địa chỉ giao hàng của mình là Số 102, đường Kiểm Thử, phường Hải Châu, Đà Nẵng ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Em kiểm tra lại giúp chị xem chốt đơn như vậy đã chuẩn chưa nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em đã kiểm tra thông tin đơn hàng của chị hoàn toàn chính xác rồi ạ. Tổng giá trị đơn hàng là 890.000đ, em cảm ơn chị Dung đã ủng hộ shop ạ!",
+      "entities": {
+        "price_vnd": 890000
+      }
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:07:41.965222+00:00",
+    "scenario_sha256": "58ced49a5a5ca3eb858bf9d4be62ef54c845687a4da1f189512ae2db3e77512c",
+    "brief_sha256": "eb6526d23b33afe5f6f9a821614568cceb1a3247cf7c4829fd1c7b5306cc1e32",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "053e4c8fc84031f04b0597bcb354c6838a1ecb5c7e4443b2877909c6c6530ccf"
+  }
+}

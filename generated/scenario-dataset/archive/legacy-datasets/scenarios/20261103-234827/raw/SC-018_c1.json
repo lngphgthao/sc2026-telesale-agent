@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-018",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Áo khoác gió Windbreak); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 13/11/2026 lúc 14:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-13T14:00, product_advised: Áo khoác gió Windbreak.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sp đc gán (Áo khoác gió Windbreak); ko làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 13/11/2026 lúc 14:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-13T14:00, product_advised: Áo khoác gió Windbreak.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "0820d6bbb1531b1ba6e8a7bfe61f5045588cbcf8ec93e1879b56c6d68aedc0dc",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "1c8ca269f7694fc17b8a790c4c882db2b8b44698e79cc55e58748f24d5246e5b",
+    "asr_input_digest": "268423d0abb322e36080ba578db239d5c6ae18bc60dfe63db433081321c09f94",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "b3dc0f75f9e2b2e3ed4adb0e81e4276e6f981fcf22b29f88414b9c4b0d402701"
+  }
+}

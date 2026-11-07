@@ -1,0 +1,17 @@
+{
+  "scenario_id": "SC-103",
+  "case_number": 103,
+  "customer_id": "C049",
+  "call_customer_ids": {
+    "call_1": "C049"
+  },
+  "call_customer_names": {
+    "call_1": "Trung"
+  },
+  "teencode_levels": {
+    "call_1": "none"
+  },
+  "story_hints": {
+    "call_1": "Khách muốn mua sản phẩm đã chọn, hỏi rõ size/màu, số lượng, thanh toán và giao đến địa chỉ đã nêu trong facts; khi đủ thông tin thì bày tỏ ý định đặt hàng. Khách chưa biết kết quả giá, tồn kho hoặc khuyến mãi cho tới khi shop tra."
+  }
+}

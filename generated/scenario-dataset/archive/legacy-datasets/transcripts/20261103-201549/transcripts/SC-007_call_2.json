@@ -1,0 +1,179 @@
+{
+  "transcript_id": "SC-007_call_2",
+  "customer_id": "C028",
+  "session_id": "SC-007_call_2",
+  "call_id": "SC-007_call_2",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-17",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "address_confirmed": true
+  },
+  "time_sensitive_facts": {
+    "quantity": 1,
+    "payment": "momo",
+    "customer_address_to_confirm": "Số 107, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+    "requested_variant_size": 42,
+    "requested_variant_color": "den"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1161000,
+    "list_price_vnd": 1290000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "DT-OLD-01",
+      "DT-OLD-02",
+      "DT-OLD-03",
+      "DT-OLD-04",
+      "DT-OLD-05"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "DT-OLD-01",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01"
+      },
+      {
+        "chunk_id": "DT-OLD-02",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02"
+      },
+      {
+        "chunk_id": "DT-OLD-03",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03"
+      },
+      {
+        "chunk_id": "DT-OLD-04",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04"
+      },
+      {
+        "chunk_id": "DT-OLD-05",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Đổi mới trong 15 ngày.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05"
+      }
+    ],
+    "product_1_price_vnd": 1161000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": [
+      "SKU-SN-RUN1-42-DEN"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào shop, anh là Tú đây, hôm trước anh có hỏi về mẫu Giày chạy bộ RunLite 1 màu đen size 42 rồi đấy.",
+      "text_asr": "Chào shop, anh là Tú đây, hôm trc anh có hỏi về mẫu Giày chạy bộ RunLite 1 màu đen size 42 rùi đấy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Tú ạ, em nhớ anh rồi ạ. Mẫu Giày chạy bộ RunLite 1 màu đen size 42 hiện bên em vẫn đang có hàng, giá là 1.161.000đ và đang có chương trình ưu đãi nhưng không được miễn phí vận chuyển anh nhé.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Anh thấy shop vừa cập nhật chính sách mới, em cho anh hỏi là thay đổi đó có áp dụng ngược lại cho giao dịch ngày 15/06/2026 của anh không?",
+      "text_asr": "Anh thấy shop vừa cập nhật chính sách mới, em cho anh hỏi là thay đổi đó có áp dụng ngược lại cho giao dịch ngày 15/06/2026 của anh ko?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, các thay đổi về chính sách mới sẽ áp dụng cho các giao dịch từ ngày chính sách có hiệu lực trở đi, còn đối với đơn hàng ngày 15/06/2026 của anh thì sẽ được áp dụng theo chính sách cũ tại thời điểm mua hàng anh nhé."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Shop căn cứ theo ngày giao dịch mua hàng để tính phải không, em chắc không?",
+      "text_asr": "Shop căn cứ theo ngày giao dịch mua hàng để tính phải ko, em chắc đc ko?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi anh ạ, shop căn cứ theo ngày giao dịch mua hàng để áp dụng chính sách ạ, em chắc chắn về quy định này ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chính sách bảo hành và đổi trả cụ thể đối với đơn hàng mua ngày đó tính thế nào, em giải thích kỹ từng điểm giúp anh với nhé.",
+      "text_asr": "Chính sách bảo hành và đổi trả cụ thể đối với đơn hàng mua ngày đó tính thế nào, em giải thích kỹ từng điểm giúp anh với nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, chính sách đổi trả áp dụng cho đơn hàng ngày 15/06/2026 của anh cụ thể như sau ạ: thứ nhất, khách hàng được đổi hoặc trả sản phẩm trong vòng 14 ngày kể từ ngày nhận hàng; thứ hai, sản phẩm phải còn nguyên tem, nhãn, hộp và có hóa đơn; thứ ba, phí đổi size là 20.000đ mỗi lần và khách chịu phí vận chuyển chiều gửi trả; thứ tư, hoàn tiền trong 7 ngày làm việc sau khi nhận lại hàng; và cuối cùng là chính sách đổi mới trong 15 ngày ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Để xem thêm.",
+      "text_asr": "Để xem thêm."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, anh cứ thong thả xem thêm thông tin nhé, nếu cần em hỗ trợ thêm chi tiết nào anh cứ nhắn em ạ."
+    },
+    {
+      "idx": 11,
+      "speaker": "customer",
+      "text": "Chốt lại anh lấy 1 đôi màu đen size 42, địa chỉ nhận hàng vẫn ở Số 107, đường Kiểm Thử, phường Cầu Giấy, Hà Nội đúng không em? Anh thanh toán qua MoMo nhé.",
+      "text_asr": "Chốt lại anh lấy 1 đôi màu đen size 42, địa chỉ nhận hàng vẫn ở Số 107, đường Kiểm Thử, phường Cầu Giấy, Hà Nội đúng ko em? Anh thanh toán qua MoMo nhóe."
+    },
+    {
+      "idx": 12,
+      "speaker": "agent",
+      "text": "Dạ chính xác rồi ạ, địa chỉ nhận hàng của anh là Số 107, đường Kiểm Thử, phường Cầu Giấy, Hà Nội và thanh toán qua MoMo ạ. Tổng tiền đơn hàng của anh là 1.161.000đ. Em tiến hành lên đơn cho anh nhé!",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    }
+  ],
+  "source_scenario_id": "SC-007",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:08:35.897014+00:00",
+    "scenario_sha256": "0329443e9d1101dd57eca899fb3c9d6e29f963702c2dd8053e6379f8eecff276",
+    "brief_sha256": "4d2c8d2e9d842a5ad40aaadb1f0ac077e83a25df279394d716fc8b279433dc72",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "22127a31df1e2b36d93543ccca0545f52fe43d6e7381c5c9eb78bffea0a07ab2"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

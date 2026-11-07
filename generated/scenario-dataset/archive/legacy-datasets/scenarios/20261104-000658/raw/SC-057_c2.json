@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-057",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày chạy bộ RunLite 2 Pro. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Tìm hiểu Giày chạy bộ RunLite 2 Pro và cần câu trả lời rõ ràng trước khi quyết định bước tiếp theo. Khách chọn size 38, màu đen.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 157, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán khi nhận hàng (COD), giao tới địa chỉ Số 157, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua giày chạy bộ runlite 2 pro alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó tìm hiểu giày chạy bộ runlite 2 pro và cần câu trả lời rõ ràng trước khi quyết định bước tiếp theo khách chọn size 38 màu đen",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm số 157 đường kiểm thử phường cầu giấy hà nội payment thanh toán khi nhận hàng (cod) quantity 1",
+    "dạ em lấy 1 sản phẩm thanh toán bằng thanh toán khi nhận hàng (cod) giao tới địa chỉ số 157 đường kiểm thử phường cầu giấy hà nội",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "4d3ee7c1c725fb834996d549ed189c6d1ea6620a3d88b49b590ae1644ffa28af",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "3d0fd1c0cf4eed73c4ff1ec440ad0cc9c499aeba8f009c40711ce193c21ed81b",
+    "asr_input_digest": "cc273292fbb41a3124886cf71a94c3e705cc4354388a28b7d346784d01f62aa7",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "438c750a20f01396129dd5b7c4a5c906c37c74e3fbdb73401c1ee86fed027cd3"
+  }
+}

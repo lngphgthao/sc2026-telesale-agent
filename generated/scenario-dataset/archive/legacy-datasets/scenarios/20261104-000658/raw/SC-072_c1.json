@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-072",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi tư vấn về Giày sneaker Urban Classic, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 13/11/2026 lúc 14:00. Khách chọn size 39, màu đen.",
+    "Thông tin phía em là product_advised: Giày sneaker Urban Classic, requested_variant_color: den, requested_variant_size: 39.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi tư vấn về Giày sneaker Urban Classic, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 13/11/2026 lúc 14:00. Khách chọn size 39, màu đen.",
+    "Thông tin phía em là product_advised: Giày sneaker Urban Classic, requested_variant_color: den, requested_variant_size: 39.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "3539c7e704324bb37c2a980888edc2f37c367d88485725f74deb29afbca5632d",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "2d9460caf666edeafe5ecd7515a2d916c482d449f5e3555edd36143444a6a664",
+    "asr_input_digest": "075e18a6f78daffc8d25824a666501e7a640d7d6d1b5bfb968be9ba1fb7cdc72",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "24ed7483627cf391391fd95a656c4a25c44ec3f10319d161c688ecd36a8248a4"
+  }
+}

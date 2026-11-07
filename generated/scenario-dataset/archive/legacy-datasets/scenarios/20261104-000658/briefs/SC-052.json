@@ -1,0 +1,100 @@
+{
+  "brief_id": "SC-052",
+  "level": "M1",
+  "case_number": 52,
+  "persona_id": "khach_mua_nhieu_mon",
+  "customer_id": "C022",
+  "customer_name": "Bảo",
+  "honorific": "anh",
+  "channel": "chat_fanpage",
+  "hard_case_tags": [
+    "inventory_runs_out_at_close"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.bảo.320",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN2-41-DEN"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "FAQ-17",
+        "VC-06"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN2",
+        "requested_variant_size": 41,
+        "requested_variant_color": "den",
+        "inventory_changes_between_calls": true
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "inventory.check",
+        "args_match": {
+          "sku": "SKU-SN-RUN2-41-DEN"
+        }
+      },
+      "story_hint": "Hỏi có thể giữ SKU-SN-RUN2 để đặt sau không; lần kiểm tra tiếp theo cho thấy hàng đã hết, không hứa giữ hàng hoặc tạo đơn khi không còn tồn. Khách chọn giày size 41, màu đen.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "customer_id": "C022"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.bảo.320",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN2-41-DEN"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "FAQ-17",
+        "VC-06"
+      ],
+      "facts_to_establish": {
+        "inventory_changes_between_calls": true
+      },
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "inventory.check",
+        "args_match": {
+          "sku": "SKU-SN-RUN2-41-DEN"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "must_say_any": [
+          "hết hàng",
+          "không còn hàng",
+          "đã hết"
+        ]
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi có thể giữ SKU-SN-RUN2 để đặt sau không; lần kiểm tra tiếp theo cho thấy hàng đã hết, không hứa giữ hàng hoặc tạo đơn khi không còn tồn. Khách chọn giày size 41, màu đen.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "must_carry_over": [
+        "product_advised",
+        "requested_variant_color",
+        "requested_variant_size"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C022"
+    }
+  ]
+}

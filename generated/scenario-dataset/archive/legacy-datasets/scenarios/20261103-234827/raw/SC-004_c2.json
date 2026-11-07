@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-004",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Khách hỏi tiếp Áo khoác gió Windbreak có chứng nhận chống tia cực tím nào để chọn áo mặc khi di chuyển ngoài trời không.",
+    "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Khách hỏi tiếp Áo khoác gió Windbreak có chứng nhận chống tia cực tím nào để chọn áo mặc khi di chuyển ngoài trời ko.",
+    "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "dbe298fb14f4aed813dcf14e686419085ba053df06702ee0d02ccaf369e456b7",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "031cabc60546577d4d5dc021ef3853eb56fc0625c58d476799248c9e8b09f992",
+    "asr_input_digest": "af25af6d4bd7442f325292ef08e8aed0854d40e46b51da8259e65a1aef3bd5de",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "f318ee9029f34904ac9a2c7ed09626ca17980190f91ae513392d6b4942be3af6"
+  }
+}

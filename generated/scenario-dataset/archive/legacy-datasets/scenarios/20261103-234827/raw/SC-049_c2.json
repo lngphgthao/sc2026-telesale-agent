@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-049",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Khách gọi lại để đổi giờ hẹn sang ngày 26/10/2026 lúc 16:00; nếu ngày này không làm việc, muốn được báo lịch khả thi trước khi xác nhận.",
+    "Thông tin phía em là address_confirmed: True, callback_requested_at: 2026-10-26T16:00, customer_address_to_confirm: Số 149, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 1, requested_variant_color: den, requested_variant_size: 41.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Khách gọi lại để đổi giờ hẹn sang ngày 26/10/2026 lúc 16:00; nếu ngày này ko làm việc, muốn đc báo lịch khả thi trước khi xác nhận.",
+    "Thông tin phía em là address_confirmed: True, callback_requested_at: 2026-10-26T16:00, customer_address_to_confirm: Số 149, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 1, requested_variant_color: den, requested_variant_size: 41.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "24bfd32c9be866413598519a5a2bca3001100d8cdbe03de482100983b5db1550",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "eb7f375fa0daff5927f1314d2860b942c0dd5a0d7a1207e4c9cf9b00d0637f88",
+    "asr_input_digest": "3eea8a7d9449897de3a55e8eb6ac862afd7f7b552fca929ac6683887d4c48c12",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "ef8a54cde94e5bf3e91aad0b45aad9e5a77c84038828ab651fcb4a0c26ffafe4"
+  }
+}

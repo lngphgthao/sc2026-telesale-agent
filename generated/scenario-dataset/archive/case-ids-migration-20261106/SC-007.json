@@ -1,0 +1,116 @@
+{
+  "brief_id": "SC-007",
+  "level": "M1",
+  "case_number": 7,
+  "persona_id": "khach_hoi_nhieu_khong_mua",
+  "customer_id": "C028",
+  "customer_name": "Tú",
+  "honorific": "anh",
+  "channel": "chat_fanpage",
+  "hard_case_tags": [
+    "version_conflict"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.tú.905",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "DT-OLD-01",
+        "DT-OLD-02",
+        "DT-OLD-03",
+        "DT-OLD-04",
+        "DT-OLD-05"
+      ],
+      "facts_to_establish": {
+        "purchase_date": "2026-06-15",
+        "callback_requested_at": "2026-11-09T14:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-09T14:00"
+        }
+      },
+      "story_hint": "Hỏi quyền đổi trả cho giao dịch ngày 15/06/2026; khách muốn biết quyền của giao dịch cũ có bị thay đổi khi cửa hàng cập nhật chính sách hay không. Khách chưa quyết định và đề nghị gọi lại ngày 09/11/2026 lúc 14:00.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "callback_at": "2026-11-09T14:00",
+      "customer_id": "C028",
+      "policy_context": {
+        "source": "scenario_fixture",
+        "order_date": "2026-06-15"
+      }
+    },
+    {
+      "call_index": 2,
+      "days_later": 1,
+      "call_date": "2026-10-16",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.tú.905",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN1-42-DEN"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "DT-OLD-01",
+        "DT-OLD-02",
+        "DT-OLD-03",
+        "DT-OLD-04",
+        "DT-OLD-05"
+      ],
+      "facts_to_establish": {
+        "quantity": 1,
+        "payment": "momo",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 107, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+        "requested_variant_size": 42,
+        "requested_variant_color": "den"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0922808864",
+          "sku": "SKU-SN-RUN1-42-DEN",
+          "price_vnd": 1161000,
+          "qty": 1,
+          "payment": "momo",
+          "address": "Số 107, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+          "on": "2026-10-16"
+        },
+        "total_match_vnd": 1161000
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đã thấy cửa hàng cập nhật chính sách và muốn biết thay đổi đó có áp dụng ngược cho giao dịch ngày 15/06/2026 không; cần căn cứ ngày giao dịch. Sau khi hỏi về giao dịch cũ, khách muốn đặt một đơn mua mới theo biến thể, số lượng, thanh toán và địa chỉ đã khai báo cho cuộc này.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "payment": "momo",
+      "address": "Số 107, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+      "must_carry_over": [
+        "purchase_date"
+      ],
+      "must_not_ask": [
+        "purchase_date"
+      ],
+      "customer_id": "C028",
+      "policy_context": {
+        "source": "scenario_fixture",
+        "order_date": "2026-06-15"
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-086",
+  "call_index": 3,
+  "customer_turns": [
+    "Em muốn mua Giày sneaker Urban Classic. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Cân nhắc Giày sneaker Urban Classic cho nhu cầu sắp tới, muốn biết lựa chọn này có phù hợp không. Khách chọn size 40, màu đen.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 186, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng chuyển khoản ngân hàng, giao tới địa chỉ Số 186, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Giày sneaker Urban Classic. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Cân nhắc Giày sneaker Urban Classic cho nhu cầu sắp tới, muốn biết lựa chọn này có phù hợp ko. Khách chọn size 40, màu đen.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 186, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1.",
+    "Dạ, em lấy 1 sp, thanh toán bằng chuyển khoản ngân hàng, giao tới địa chỉ Số 186, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "87edd65712fe574c2dfdb5c1849cfea4278503fbde89d4692b20ff684180361d",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "620fce1ad2021e0b118392eb660f1d96b54590da8b5762fd42f493ef5750809a",
+    "asr_input_digest": "adad78595dfc58f72944de819c4fe807fd282824e3afbb2e32bab893992ccd6f",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "43933995f2c0776be5f35cc01b4cca37eccdcf86bb4fd130e7e9b6ffe17e0739"
+  }
+}

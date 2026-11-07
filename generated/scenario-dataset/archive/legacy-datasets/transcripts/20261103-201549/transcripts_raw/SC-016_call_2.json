@@ -1,0 +1,68 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, chị Quỳnh đây, hôm trước chị có hỏi về đôi Giày sneaker Urban Classic màu xám size 43 ấy, nay chị quay lại để trao đổi thêm cho xong việc nhà mới luôn.",
+      "text_asr": "Chào em, chị Quỳnh đây, hôm trước chị có hỏi về đôi Giày sneaker Urban Classic màu xám size 43 ấy, nay chị quay lại để ib thêm cho xong việc nhà mới ko."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Quỳnh ạ! Rất vui được hỗ trợ chị tiếp tục hoàn thiện các món đồ cho nhà mới nha chị."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Em check lại chính xác giúp chị giá của đôi Giày sneaker Urban Classic này là bao nhiêu nhé, nếu có chương trình ưu đãi hay giảm giá gì thì tách rõ ra giúp chị đâu là giá gốc và đâu là mức sau ưu đãi nha.",
+      "text_asr": "Em check lại chính xác giúp chị giá của đôi Giày sneaker Urban Classic này là bao nhiêu nhé, nếu có chương trình ưu đãi hay giảm giá gì thì tách rõ ra giúp chị đâu là giá gốc và đâu là mức sau ưu đãi nha bn."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ em kiểm tra giúp chị rồi ạ, đôi Giày sneaker Urban Classic màu xám size 43 có giá gốc là 940.000đ và hiện tại sản phẩm đang có chương trình khuyến mãi áp dụng nên giá bán là 940.000đ ạ.",
+      "entities": {
+        "price_vnd": 940000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chị vừa muốn sắm đôi này mà còn đang phân vân không biết tổng thiệt hại thế là bao nhiêu tất cả để chị cân đối với mấy món đồ dọn nhà khác nữa.",
+      "text_asr": "Chị vừa muốn sắm đôi này mà còn đang phân vân ko biết tổng thiệt hại thế là bao nhiêu tất cả để chị cân đối với mấy món đồ dọn nhà khác nữa."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, vì đơn hàng này không được áp dụng miễn phí vận chuyển nên tổng thiệt hại của chị sẽ là 940.000đ cộng thêm phí vận chuyển tùy theo khu vực nhận hàng ạ. Chị cân đối thêm để chốt đơn nha chị!",
+      "entities": {
+        "price_vnd": 940000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Nếu mọi thứ ổn thì em chốt đơn giúp chị 1 đôi Giày sneaker Urban Classic màu xám size 43 nhé, giao đến Số 116, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh và chị sẽ thanh toán qua ZaloPay nha.",
+      "text_asr": "Nếu mọi thứ ổn thì em chốt đơn giúp chị 1 đôi Giày sneaker Urban Classic màu xám size 43 nhé, giao đến Số 116, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh và chị sẽ thanh toán qua ZaloPay r."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em đã chốt thành công 1 đôi Giày sneaker Urban Classic màu xám size 43 cho chị rồi ạ. Đơn hàng sẽ được giao đến Số 116, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh và thanh toán qua ZaloPay, em cảm ơn chị Quỳnh rất nhiều ạ!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:10:05.898195+00:00",
+    "scenario_sha256": "fcaf8aa69b223f22aac9d1034f4bc3790d616b7a163d50644ca9efe2326e07ae",
+    "brief_sha256": "d2368f54226cdcea97d24babcfbcdd5f52ec6f48a662aeef0f254075ec6f5ae2",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "4d52ca4b669c8c44d53c8ee32f0024e3aaf66114b6b48a57456041a750a117d9"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-032",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Đã nhận thông tin giá Áo khoác gió Windbreak khác nhau giữa hotline, Zalo và Fanpage; muốn biết giá hiện hành và điều kiện khuyến mãi sau khi kiểm tra lại trên kênh này.",
+    "Thông tin phía em là prior_channel_quotes_differ: True, product_advised: Áo khoác gió Windbreak.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Đã nhận thông tin giá Áo khoác gió Windbreak khác nhau giữa hotline, Zalo và Fanpage; muốn biết giá hiện hành và điều kiện khuyến mãi sau khi kiểm tra lại trên kênh này.",
+    "Thông tin phía em là prior_channel_quotes_differ: True, product_advised: Áo khoác gió Windbreak.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "ed365f7161990be6bb11c213ff4cb75d1df2fdefb409a327c801f5d1cef2f6f6",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "1807798b6958372c7c40853f6d0510e5ce44e527b024e2d0d5e3f1f4575c4a9d",
+    "asr_input_digest": "06a5338a25271647c078aab317849e0f297a904f0f1de2373766ac42f94b461b",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "7a37fa6a13dcec7729c1f44f19dd101fa2653a547ed99535bb06df276839a11b"
+  }
+}

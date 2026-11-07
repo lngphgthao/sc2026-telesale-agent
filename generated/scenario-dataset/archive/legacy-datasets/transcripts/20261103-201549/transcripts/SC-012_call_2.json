@@ -1,0 +1,115 @@
+{
+  "transcript_id": "SC-012_call_2",
+  "customer_id": "C046",
+  "session_id": "SC-012_call_2",
+  "call_id": "SC-012_call_2",
+  "channel": "hotline",
+  "call_date": "2026-10-17",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {},
+  "ground_truth_facts": {
+    "price_vnd": 1490000,
+    "list_price_vnd": 1490000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": [],
+    "product_1_price_vnd": 1490000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, chị Xuân đây em ơi, chị tiếp tục gọi để hỏi lại về cái áo phao lông vũ Warmly hôm trước."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Xuân ạ, em sẵn sàng hỗ trợ chị giải đáp các thắc mắc về áo phao lông vũ Warmly ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị muốn hỏi kỹ hơn một chút về thông số kỹ thuật của áo này, hôm trước mình chưa rõ lắm."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ vâng, chị cứ đặt câu hỏi cụ thể, em sẽ hỗ trợ mình kiểm tra thông số kỹ thuật ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Cụ thể là áo này chịu được nhiệt độ thấp nhất là bao nhiêu độ C vậy em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ về mức nhiệt độ thấp nhất mà áo có thể chịu được thì hiện tại hệ thống của em chưa có thông tin chi tiết chính xác ạ. Để em kiểm tra lại rồi thông tin cho chị sau nhé ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Em lấy thông tin đó ở đâu ra đấy, để chị xem lại catalog hay hãng có công bố không."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ thông tin này em dựa trên tài liệu kỹ thuật chung của sản phẩm, tuy nhiên để đảm bảo tính chính xác nhất theo công bố chính thức của hãng thì hiện tại em chưa có dữ liệu cụ thể ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thế thì nếu catalog và chính sách của hãng chưa có dữ kiện này thì bên em cũng chưa thể xác nhận được rồi."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, em rất xin lỗi vì chưa thể cung cấp thông tin chính xác ngay lúc này cho chị ạ."
+    },
+    {
+      "idx": 11,
+      "speaker": "customer",
+      "text": "Thôi nếu chưa chắc chắn thì để chị cân nhắc kỹ thêm đã nhé, cảm ơn em."
+    },
+    {
+      "idx": 12,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, chị cứ cân nhắc thêm nhé ạ. Nếu cần hỗ trợ thêm thông tin gì, chị cứ liên hệ lại với bên em, em cảm ơn chị ạ."
+    }
+  ],
+  "source_scenario_id": "SC-012",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:09:25.613210+00:00",
+    "scenario_sha256": "cc5752a0c7f16c6f38a31bb1ff1f6853e5ba46048bb4600223c162cd246430ea",
+    "brief_sha256": "b8b3f38c764f6ecf36a7f3369e59e5c5225ded8be0cc3805f842ae6e421c651f",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "01151d5e4d00ce3c4e24ea901f308ae0565d58043b1c33fa09ed9b728374eb3f"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-041",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Tất thể thao RunLite (3 đôi)); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 17/11/2026 lúc 09:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-17T09:00.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó yêu cầu kiểm tra chính xác giá số lượng hoặc tổng tiền của sản phẩm được gán (tất thể thao runlite (3 đôi)) không làm tròn hay tự suy diễn con số khách chưa quyết định và đề nghị gọi lại ngày 17/11/2026 lúc 0900",
+    "thông tin phía em là callback_requested_at 2026-11-17t0900",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "b676e04ad56dd22e2e3d2c5c7cb6825413ed5899957fb99dd259562c4e47133d",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "d83f37526a75d34347585b5519e450a1699b2a74477f4ad782967791c669db06",
+    "asr_input_digest": "2a489c48523c890be9f0571d2a9c04345ef40a5b9ff04e54849d16fe1b0bf01a",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "0bb40d45da76f1ced83adf59ca84f275e0c2ed20dec93ab88b924b9df0a126c5"
+  }
+}

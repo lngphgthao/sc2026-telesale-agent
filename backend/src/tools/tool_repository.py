@@ -608,6 +608,16 @@ def crm_get_customer(
                 fb_id=clean_fb,
                 email=clean_email,
             )
+            candidates = [
+                {
+                    "customer_id": candidate["customer_id"],
+                    "name": _real_crm_name(
+                        candidate["full_name"], candidate["preferred_name"]
+                    ),
+                    "honorific": candidate["honorific"],
+                }
+                for candidate in {row["customer_id"]: row for row in rows}.values()
+            ]
 
             # A name is a secondary discriminator for a supplied phone.
             # Match it against full_name OR preferred_name, case-insensitively.
@@ -637,6 +647,8 @@ def crm_get_customer(
                     }
                     result["identity_conflict"] = True
                     result["ambiguous"] = len(distinct_ids) > 1
+                    if result["ambiguous"]:
+                        result["candidates"] = candidates
                     return result
 
                 rows = matching_rows
@@ -657,7 +669,9 @@ def crm_get_customer(
     }
 
     if len(distinct_customers) > 1:
+        result["found"] = True
         result["ambiguous"] = True
+        result["candidates"] = candidates
         return result
 
     row = next(iter(distinct_customers.values()))

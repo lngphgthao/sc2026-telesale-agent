@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-067",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Áo khoác gió Windbreak. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn biết giá hiện tại và cách đặt Áo khoác gió Windbreak; chưa quyết định nếu chưa rõ tổng chi phí. Khách chọn size L, màu đen.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 167, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán qua MoMo, quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán qua MoMo, giao tới địa chỉ Số 167, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Áo khoác gió Windbreak. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn biết giá hiện tại và cách đặt Áo khoác gió Windbreak; chưa quyết định nếu chưa rõ tổng chi phí. Khách chọn size L, màu đen.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 167, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán qua MoMo, quantity: 1.",
+    "Dạ, em lấy 1 sp, thanh toán bằng thanh toán qua MoMo, giao tới địa chỉ Số 167, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "6f8a6473af66eec7058ccb3ddfc84d642eecff8ef808eadd5f16243f1cd74edc",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "d76376427f15dd574765c4db2e84ce06a97d58cb6cce48804eadf83138f327c4",
+    "asr_input_digest": "2ea039d64b3e5f5bbbe4cfb5cf6e5bb7cce3291ded9b3b40c6c374a437e82e8e",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "139c0f7bf32ae01e4c91be061f71574234a92cb2721c420fd1cbbc2110cabaf8"
+  }
+}

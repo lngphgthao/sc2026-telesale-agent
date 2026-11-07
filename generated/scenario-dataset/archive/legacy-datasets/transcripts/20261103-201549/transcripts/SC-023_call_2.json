@@ -1,0 +1,113 @@
+{
+  "transcript_id": "SC-023_call_2",
+  "customer_id": "C025",
+  "session_id": "SC-023_call_2",
+  "call_id": "SC-023_call_2",
+  "channel": "zalo_oa",
+  "call_date": "2026-10-17",
+  "persona": "khach_da_kenh_fb_hotline",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {
+    "address_confirmed": true
+  },
+  "time_sensitive_facts": {
+    "quantity": 1,
+    "payment": "momo",
+    "customer_address_to_confirm": "Số 123, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+    "requested_variant_size": 40,
+    "requested_variant_color": "xam"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 890000,
+    "list_price_vnd": 890000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": [],
+    "product_1_price_vnd": 890000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_fb_hotline",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": [
+      "SKU-SN-CAS",
+      "SKU-SN-CAS-40-XAM"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "chào shop, c quay lại hỏi tiếp đôi Giày sneaker Urban Classic hôm nọ đây k biết còn ko e",
+      "text_asr": "chào shop, c way lại hỏi tiếp đôi Giày sneaker Urban Classic hôm nọ đây k bít còn hok e"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị ạ! Đôi Giày sneaker Urban Classic vẫn còn hàng chị nhé, giá là 890.000đ ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "c chốt lấy 1 đôi sz 40 màu xám nha",
+      "text_asr": "c chốt lấy 1 đôi sz 40 màu xám nhaa"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, em đã ghi nhận chị lấy 1 đôi sz 40 màu xám ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "địa chỉ nhận hàng của c vẫn ở Số 123, đường Kiểm Thử, phường Cầu Giấy, Hà Nội đó, shop check giùm c xem đúng chưa",
+      "text_asr": "địa chỉ nhận hàng của c vẫn ở Số 123, đường Kiểm Thử, phường Cầu Giấy, Hà Nội đắy, shop check giùm c xem đúng chưaa"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi chị nha, địa chỉ nhận hàng của chị là Số 123, đường Kiểm Thử, phường Cầu Giấy, Hà Nội ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "đơn này c ck thanh toán qua MoMo nha, ship luôn giúp c",
+      "text_asr": "đơn này c ck thanh toán qua MoMo nha, ship lun giúp c"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em đã nhận thanh toán qua MoMo và sẽ chuẩn bị hàng để ship luôn cho chị ạ. Em cảm ơn chị nhiều!"
+    }
+  ],
+  "source_scenario_id": "SC-023",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:11:19.457389+00:00",
+    "scenario_sha256": "b9fd678e5b3f776bc4c6f774e5bac86f92a9783a13e0fcc4fdb5c9e7e13093bc",
+    "brief_sha256": "65a21408f4a72909d4fa3db01a65981c66984d8258b0e75df65a283f61f18ad4",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "d051e6049463305436ac3379df95faee7772ab2caa1a0ff2809fd2bc521403b0"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-034",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày chạy bộ RunLite 1. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Sau khi chọn Giày chạy bộ RunLite 1 size 43, giá chưa thay đổi khi nhập RUN-10; hỏi size này có bị loại khỏi chương trình không.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 134, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1, requested_variant_color: den.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng chuyển khoản ngân hàng, màu den, giao tới địa chỉ Số 134, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Giày chạy bộ RunLite 1. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Sau khi chọn Giày chạy bộ RunLite 1 size 43, giá chưa thay đổi khi nhập RUN-10; hỏi size này có bị loại khỏi chương trình ko.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 134, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1, requested_variant_color: den.",
+    "Dạ, em lấy 1 sp, thanh toán bằng chuyển khoản ngân hàng, màu den, giao tới địa chỉ Số 134, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "9523880f222f1153337c72adc965e276d76e6d817b475b00fd56fdeeba954a23",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "6c2c10ec5a334baedc1f399593d1be7696aab38eefc6003e22802acf3605078e",
+    "asr_input_digest": "6fafe7d7244bfc4606459dbc8f669be38f33671917ffe54039e3b316ea2dffbb",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "dd438863510b037f5f9d2df99a8881994cd1aa9a4635a19f257d66cb47665983"
+  }
+}

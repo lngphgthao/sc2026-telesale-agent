@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-031",
+  "case_number": 31,
+  "customer_id": "C039",
+  "call_customer_ids": {
+    "call_1": "C039",
+    "call_2": "C039"
+  },
+  "call_customer_names": {
+    "call_1": "Cường",
+    "call_2": "Cường"
+  },
+  "teencode_levels": {
+    "call_1": "light",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Muốn mua SKU-SN-RUN1 size 43 và hỏi mã RUN-10 có được áp dụng không; không mặc định mọi size đều đủ điều kiện. Khách chưa quyết định và đề nghị gọi lại ngày 28/10/2026 lúc 14:00.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Trước khi đặt SKU-SN-RUN1 size 43, muốn xác nhận mã RUN-10 có áp dụng cho size này không; không suy rộng ưu đãi từ size khác."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 38,
+    "dry_run": false,
+    "input_digest": "43662ebfdae025c2bf7329feb3f22f06948bb5364713de371214525cdad9699e",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

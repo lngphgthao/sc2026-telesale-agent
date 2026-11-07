@@ -48,7 +48,7 @@ reports/
 *.dump.md
 
 *.pdf
-generated/scenario-dataset/
+# generated/scenario-dataset/
 AGENTS.md
 graphify-out/
 supabase/.branches

@@ -40,6 +40,36 @@ def _retry_delay(exc: Exception, attempt: int) -> float:
     return delay if delay is not None else min(60.0, (2.0 ** attempt) * 2.0 + random.uniform(0.0, 1.5))
 
 
+def _is_retryable(exc: Exception) -> bool:
+    """Retry only transient HTTP and transport failures, not invalid requests."""
+    message = str(exc).casefold()
+    if "per day limit exceeded" in message or "generaterequestsperday" in message:
+        return False
+
+    response = getattr(exc, "response", None)
+    candidates = (
+        getattr(exc, "code", None),
+        getattr(response, "status_code", None),
+    )
+    for candidate in candidates:
+        try:
+            status = int(candidate)
+        except (TypeError, ValueError):
+            continue
+        if 100 <= status <= 599:
+            return status in {408, 429} or status >= 500
+
+    status_match = re.search(r"\b([1-5]\d\d)\b", str(exc))
+    if status_match:
+        status = int(status_match.group(1))
+        return status in {408, 429} or status >= 500
+
+    error_type = type(exc).__name__.casefold()
+    return isinstance(exc, (TimeoutError, ConnectionError, OSError)) or any(
+        marker in error_type for marker in ("timeout", "network", "connect")
+    )
+
+
 def _offline_customer_turns(user: str) -> str:
     data = json.loads(user)
     facts = data.get("facts_established", {})
@@ -50,6 +80,33 @@ def _offline_customer_turns(user: str) -> str:
         "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
         "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ.",
     ]
+    if data.get("expected_outcome") == "chot_don":
+        order_details = []
+        if facts.get("quantity") is not None:
+            order_details.append(f"em lấy {facts['quantity']} sản phẩm")
+        if facts.get("payment"):
+            order_details.append(f"thanh toán bằng {facts['payment']}")
+        if facts.get("requested_variant_size") is not None:
+            order_details.append(f"size {facts['requested_variant_size']}")
+        if facts.get("requested_variant_color"):
+            order_details.append(f"màu {facts['requested_variant_color']}")
+        if facts.get("customer_address_to_confirm"):
+            order_details.append(
+                f"giao tới địa chỉ {facts['customer_address_to_confirm']}"
+            )
+        if order_details:
+            turns[2] = "Dạ, " + ", ".join(order_details) + "."
+    expected_count = data.get("expected_customer_turns", len(turns))
+    if data.get("expected_outcome") == "chot_don":
+        product_names = [
+            product.get("name")
+            for product in data.get("visible_products", [])
+            if isinstance(product, dict) and product.get("name")
+        ]
+        if product_names:
+            turns[0] = f"Em muốn mua {product_names[0]}. " + turns[0]
+    while len(turns) < expected_count:
+        turns.insert(-1, "Mình muốn kiểm tra thêm lựa chọn này trước khi quyết định ạ.")
     return json.dumps(turns, ensure_ascii=False)
 
 
@@ -65,9 +122,14 @@ def complete(system: str, user: str, *, seed: int, temperature: float, dry_run: 
     except ImportError as exc:
         raise RuntimeError("Install the Gemini SDK with: pip install google-genai") from exc
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=120_000),
+    )
     last_error = None
+    attempts = 0
     for attempt in range(3):
+        attempts = attempt + 1
         try:
             _wait_between_requests()
             response = client.models.generate_content(
@@ -87,6 +149,8 @@ def complete(system: str, user: str, *, seed: int, temperature: float, dry_run: 
             return result.strip()
         except Exception as exc:
             last_error = exc
-            if attempt < 2:
+            if attempt < 2 and _is_retryable(exc):
                 time.sleep(_retry_delay(exc, attempt))
-    raise RuntimeError(f"Gemini request failed after 3 attempts: {last_error}")
+                continue
+            break
+    raise RuntimeError(f"Gemini request failed after {attempts} attempt(s): {last_error}")

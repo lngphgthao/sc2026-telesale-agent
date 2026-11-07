@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-081",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Áo khoác gió Windbreak. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đang cân nhắc Áo khoác gió Windbreak, cần được giải đáp một vài điểm rồi mới quyết định. Khách chọn size M, màu be.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán khi nhận hàng (COD), giao tới địa chỉ 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua áo khoác gió windbreak alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó đang cân nhắc áo khoác gió windbreak cần được giải đáp một vài điểm rồi mới quyết định khách chọn size m màu be",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm 12 ngõ 38 hoàng cầu đống đa hà nội payment thanh toán khi nhận hàng (cod) quantity 1",
+    "dạ em lấy 1 sản phẩm thanh toán bằng thanh toán khi nhận hàng (cod) giao tới địa chỉ 12 ngõ 38 hoàng cầu đống đa hà nội",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "8c098c62338af3a2961f8f4a23c477a66155f7819e97db3dcf47445942ed1d88",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "a4bbbeea055b8b5521516173790c2e5b4deaeecdad5916399de5de4e6660e488",
+    "asr_input_digest": "682d5412c75beca92c1dea6c734a7c4a71788e62ec1f265ad5065e2af9bd1193",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "6ea51da40bfc6b5563fd2dead8cc4a7e733eb6c972c9db9a336e3c86043156aa"
+  }
+}

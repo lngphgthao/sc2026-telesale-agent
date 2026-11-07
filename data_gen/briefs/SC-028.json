@@ -1,0 +1,112 @@
+{
+  "brief_id": "SC-028",
+  "level": "M1",
+  "case_number": 28,
+  "case_ids": ["B02", "B03", "B04", "B07", "H06"],
+  "persona_id": "khach_so_gia",
+  "customer_id": "C018",
+  "customer_name": "Quân",
+  "honorific": "anh",
+  "channel": "hotline",
+  "hard_case_tags": [
+    "promo_condition_fail"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "channel_identity": "0982141621",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN1-43-DEN"
+        }
+      ],
+      "promo_codes_in_play": [
+        "RUN-10"
+      ],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN1",
+        "requested_variant_size": 43,
+        "callback_requested_at": "2026-11-23T14:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-23T14:00"
+        },
+        "must_say_any": [
+          "không áp dụng",
+          "không được áp dụng"
+        ]
+      },
+      "story_hint": "Hỏi mã RUN-10 có áp dụng cho SKU-SN-RUN1 size 43 không; khách cung cấp đúng size để kiểm tra điều kiện loại trừ. Khách chưa quyết định và đề nghị gọi lại ngày 23/11/2026 lúc 14:00.",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "callback_at": "2026-11-23T14:00",
+      "customer_id": "C018"
+    },
+    {
+      "call_index": 2,
+      "days_later": 7,
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "channel_identity": "0982141621",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN1-43-DEN"
+        }
+      ],
+      "promo_codes_in_play": [
+        "RUN-10"
+      ],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {
+        "quantity": 1,
+        "payment": "zalopay",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 128, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+        "requested_variant_color": "xam"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0982141621",
+          "sku": "SKU-SN-RUN1-43-DEN",
+          "price_vnd": 1340000,
+          "qty": 1,
+          "payment": "zalopay",
+          "address": "Số 128, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+          "on": "2026-10-22"
+        },
+        "total_match_vnd": 1340000,
+        "must_say_any": [
+          "không áp dụng",
+          "không được áp dụng"
+        ]
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đã chọn SKU-SN-RUN1 size 43 nhưng chưa thấy mã RUN-10 trong tổng giá; hỏi biến thể này có thuộc diện được giảm không.",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "payment": "zalopay",
+      "address": "Số 128, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+      "must_carry_over": [
+        "product_advised",
+        "requested_variant_size"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "requested_variant_size"
+      ],
+      "customer_id": "C018"
+    }
+  ]
+}

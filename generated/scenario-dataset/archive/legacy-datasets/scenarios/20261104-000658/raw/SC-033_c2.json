@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-033",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Thấy giá Áo phao lông vũ Warmly được báo không thống nhất qua các kênh cửa hàng; đề nghị xác nhận lại giá hiện hành cùng điều kiện khuyến mãi, chưa quyết định mua.",
+    "Thông tin phía em là prior_channel_quotes_differ: True.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Thấy giá Áo phao lông vũ Warmly đc báo ko thống nhất qua các kênh cửa hàng; đề nghị xác nhận lại giá hiện hành cùng điều kiện khuyến mãi, chưa quyết định mua.",
+    "Thông tin phía em là prior_channel_quotes_differ: True.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "95fc15fdeff5340b8d0cace7e00238c0676847319bef2a9c0bcf17d5a6656a50",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "ed37b9756c46c8cfbd810201610f087e6eb895ffbf957754bb90744e28c7094a",
+    "asr_input_digest": "d4ba948a462e6c19051f4aa79e4fd0cb3b7e031d54f3782cac53b14d8446cf87",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "f935f42c1edb67ffe0d2821dfa8b1116a11683b274eabf4492ee9ecad20cc861"
+  }
+}

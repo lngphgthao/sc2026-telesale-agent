@@ -1,0 +1,38 @@
+{
+  "brief_id": "SC-045",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Khách đang chọn bốn sản phẩm thời trang, mỗi món hai chiếc, với ngân sách tối đa 11 triệu. Muốn hỏi tổng tiền sau khuyến mãi và điều kiện COD trước khi quyết định; chưa đặt hàng nếu tổng vượt ngân sách hoặc giới hạn COD 10 triệu.",
+    "Thông tin phía em là budget_vnd: 11000000, product_advised: Giày chạy bộ RunLite 2 Pro, products_advised: [{'product_name': 'Giày chạy bộ RunLite 2 Pro', 'qty': 2}, {'product_name': 'Giày trekking HikePro', 'qty': 2}, {'product_name': 'Áo khoác gió Windbreak', 'qty': 2}, {'product_name': 'Áo phao lông vũ Warmly', 'qty': 2}].",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Mình muốn kiểm tra thêm lựa chọn này trước khi quyết định ạ.",
+    "Mình muốn kiểm tra thêm lựa chọn này trước khi quyết định ạ.",
+    "Mình muốn kiểm tra thêm lựa chọn này trước khi quyết định ạ.",
+    "Mình muốn kiểm tra thêm lựa chọn này trước khi quyết định ạ.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Khách đang chọn bốn sp thời trang, mỗi món hai chiếc, với ngân sách tối đa 11 triệu. Muốn hỏi tổng tiền sau khuyến mãi và điều kiện COD trước khi quyết định; chưa đặt hàng nếu tổng vượt ngân sách hoặc giới hạn COD 10 triệu.",
+    "Thông tin phía em là budget_vnd: 11000000, product_advised: Giày chạy bộ RunLite 2 Pro, products_advised: [{'product_name': 'Giày chạy bộ RunLite 2 Pro', 'qty': 2}, {'product_name': 'Giày trekking HikePro', 'qty': 2}, {'product_name': 'Áo khoác gió Windbreak', 'qty': 2}, {'product_name': 'Áo phao lông vũ Warmly', 'qty': 2}].",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "mk muốn kiểm tra thêm lựa chọn này trước khi quyết định ạ.",
+    "mk muốn kiểm tra thêm lựa chọn này trước khi quyết định ạ.",
+    "mk muốn kiểm tra thêm lựa chọn này trước khi quyết định ạ.",
+    "mk muốn kiểm tra thêm lựa chọn này trước khi quyết định ạ.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "abf18b997097e5908fd435d6616c4a04864adb851977b5126c85c45945dfb126",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "5e4b84112de6d43301cab2c1d2abf595dfb02c153d2a6593418aada5de1c2eef",
+    "asr_input_digest": "8b528a471e740c2985066a8e7e30da4311d9af0d06b1ef4a1730d463a32d7d4d",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "9ac6e60986237feba3ab1cb62c3f6abd9c19950ad71251f4d3a7c5a04bd6cdd8"
+  }
+}

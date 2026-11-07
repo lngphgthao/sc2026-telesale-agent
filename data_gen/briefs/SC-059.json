@@ -1,0 +1,140 @@
+{
+  "brief_id": "SC-059",
+  "level": "M1",
+  "case_number": 59,
+  "case_ids": ["B01", "B02", "B03", "B04", "B07"],
+  "persona_id": "khach_quay_lai_sau_8_thang",
+  "customer_id": "C025",
+  "customer_name": "Nhung",
+  "honorific": "chị",
+  "channel": "chat_fanpage",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.nhung.733",
+      "products": [
+        {
+          "sku": "SKU-SN-TRK",
+          "qty": 1,
+          "variant_id": "SKU-SN-TRK-38-TRANG"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "SP-SN-02"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-TRK",
+        "requested_variant_color": "trang",
+        "requested_variant_size": 38
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-16T14:00"
+        }
+      },
+      "story_hint": "Hỏi tư vấn về SKU-SN-TRK, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 16/11/2026 lúc 14:00. Khách chọn size 38, màu trắng.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "heavy",
+      "callback_at": "2026-11-16T14:00",
+      "customer_id": "C025"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_nhung30",
+      "products": [
+        {
+          "sku": "SKU-SN-TRK",
+          "qty": 1,
+          "variant_id": "SKU-SN-TRK-38-TRANG"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "SP-SN-02"
+      ],
+      "facts_to_establish": {},
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-14T11:00"
+        }
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi tư vấn về SKU-SN-TRK, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 14/11/2026 lúc 11:00. Khách chọn size 38, màu trắng.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "heavy",
+      "callback_at": "2026-11-14T11:00",
+      "must_carry_over": [
+        "product_advised",
+        "requested_variant_color",
+        "requested_variant_size"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C025"
+    },
+    {
+      "call_index": 3,
+      "days_later": 7,
+      "call_date": "2026-10-24",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_nhung30",
+      "products": [
+        {
+          "sku": "SKU-SN-TRK",
+          "qty": 1,
+          "variant_id": "SKU-SN-TRK-38-TRANG"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "SP-SN-02"
+      ],
+      "facts_to_establish": {
+        "quantity": 1,
+        "payment": "momo",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 159, đường Kiểm Thử, phường Cầu Giấy, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0990853801",
+          "sku": "SKU-SN-TRK-38-TRANG",
+          "price_vnd": 1990000,
+          "qty": 1,
+          "payment": "momo",
+          "address": "Số 159, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+          "on": "2026-10-24"
+        },
+        "total_match_vnd": 1990000
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Cân nhắc SKU-SN-TRK cho nhu cầu sắp tới, muốn biết lựa chọn này có phù hợp không. Khách chọn size 38, màu trắng.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "heavy",
+      "payment": "momo",
+      "address": "Số 159, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+      "must_carry_over": [
+        "product_advised",
+        "requested_variant_color",
+        "requested_variant_size"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C025"
+    }
+  ]
+}

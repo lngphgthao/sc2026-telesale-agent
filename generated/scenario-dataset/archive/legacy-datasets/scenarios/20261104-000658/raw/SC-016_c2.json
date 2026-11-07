@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-016",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày sneaker Urban Classic. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn xác nhận con số giá của Giày sneaker Urban Classic trước khi quyết định; nếu có ưu đãi thì cần tách rõ giá gốc và mức sau ưu đãi theo dữ liệu công cụ.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 116, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1, requested_variant_color: xam, requested_variant_size: 43.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán qua ZaloPay, size 43, màu xam, giao tới địa chỉ Số 116, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Giày sneaker Urban Classic. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn xác nhận con số giá của Giày sneaker Urban Classic trước khi quyết định; nếu có ưu đãi thì cần tách rõ giá gốc và mức sau ưu đãi theo dữ liệu công cụ.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 116, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: thanh toán qua ZaloPay, quantity: 1, requested_variant_color: xam, requested_variant_size: 43.",
+    "Dạ, em lấy 1 sp, thanh toán bằng thanh toán qua ZaloPay, size 43, màu xam, giao tới địa chỉ Số 116, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "e6164b73b990b5e2987edf3ff575fa8b24ce1d435f0a697a4b8c54ea5c588a60",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "529a5600f8bcc1fff2050a4707994a3d846278f45df33b26fe327610cfd22166",
+    "asr_input_digest": "db9070175285e1546d7b8706793606ede5a518afc3efc4dfac1aea5dae55b3ed",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "fd697ad944a704d5f5856df81bfa00454a8c70445b237feac52a5eb13f160a66"
+  }
+}

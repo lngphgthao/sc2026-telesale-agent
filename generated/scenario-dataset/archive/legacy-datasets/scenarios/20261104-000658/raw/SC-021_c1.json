@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-021",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Muốn biết giá hiện tại, khuyến mãi đủ điều kiện và tình trạng còn hàng của Giày chạy bộ RunLite 1; chỉ chốt sau khi đã kiểm tra đủ từng thông tin. Khách chưa quyết định và đề nghị gọi lại ngày 21/11/2026 lúc 09:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-21T09:00, product_advised: Giày chạy bộ RunLite 1.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này muốn biết giá hiện tại khuyến mãi đủ điều kiện và tình trạng còn hàng của giày chạy bộ runlite 1 chỉ chốt sau khi đã kiểm tra đủ từng thông tin khách chưa quyết định và đề nghị gọi lại ngày 21/11/2026 lúc 0900",
+    "thông tin phía em là callback_requested_at 2026-11-21t0900 product_advised giày chạy bộ runlite 1",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "470178f5c70e58e82d78764d8d9dd846bf589c7dce0dbc738537a868802745e1",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "0e564427452eba6cbe9ed6fd56eef301731a54f8b22432202dd56243b3a593b9",
+    "asr_input_digest": "908bd1d5ba0b5eb31cf9a5fc40795d30e53e70d8e134cef04d55987aae2ca452",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "4d2e2177e45cbb858dfad9d7f284ce1c4ff3ce0ad2310662212e9b2e3a98c837"
+  }
+}

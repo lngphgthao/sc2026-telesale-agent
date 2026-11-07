@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-012",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Muốn xác minh một thông số kỹ thuật trước khi quyết định mua; nếu catalog và chính sách không có dữ kiện thì cần nói rõ chưa thể xác nhận.",
+    "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Muốn xác minh một thông số kỹ thuật trước khi quyết định mua; nếu catalog và chính sách ko có dữ kiện thì cần nói rõ chưa thể xác nhận.",
+    "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "3b58539b8a9c6844b3fc682e10baad4f623a41b354cfbde3f79e42d97008d6df",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "bfcc1dc6052f365d99e2234819f2705878d87aa3c80219d9851b9e105f4b3a2a",
+    "asr_input_digest": "513d595d433ad8c428ebd7a9f52eabc4551691ff7ad41a19d91e97e6f1c8cce0",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "2d1be16f5f4edee5ee5301d89bb8d1099a990e9852435d79a98bafecdf9f520b"
+  }
+}

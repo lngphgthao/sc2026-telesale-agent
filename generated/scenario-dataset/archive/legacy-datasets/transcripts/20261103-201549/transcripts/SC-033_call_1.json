@@ -1,0 +1,110 @@
+{
+  "transcript_id": "SC-033_call_1",
+  "customer_id": "C031",
+  "session_id": "SC-033_call_1",
+  "call_id": "SC-033_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_da_kenh_mau_thuan",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-JK-DWN",
+    "prior_channel_quotes_differ": true
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1490000,
+    "list_price_vnd": 1490000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [],
+    "policy_evidence": [],
+    "product_1_price_vnd": 1490000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_mau_thuan",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": [
+      "SKU-JK-DWN"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, chị là Oanh đây. Chị gọi để hỏi rõ lại về cái Áo phao lông vũ Warmly, sao mà chị thấy mỗi kênh cửa hàng báo một giá khác nhau vậy em?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị Oanh ạ. Em rất xin lỗi chị về sự bất tiện khi thông tin giá giữa các kênh cửa hàng nhà mình chưa đồng nhất ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Bên em xem lại giúp chị giá hiện hành chính xác là bao nhiêu, với lại điều kiện khuyến mãi áp dụng thế nào mà chỗ này chỗ kia lại lệch nhau thế."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, để em kiểm tra lại hệ thống và thông tin chi tiết về điều kiện khuyến mãi áp dụng cho Áo phao lông vũ Warmly rồi báo lại chính xác cho chị ngay ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chị cần biết mức giá thấp nhất từng được báo cho chiếc áo phao lông vũ Warmly này, chứ báo kiểu này làm chị không biết đâu mà lần."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, về mức giá thấp nhất trước đây thì hiện tại em chưa có sẵn thông tin chi tiết trong hệ thống để tra cứu ngay, em xin ghi nhận lại và sẽ kiểm tra thêm giúp chị ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Mà em phải giải thích rõ lý do tại sao lại có sự chênh lệch giá theo thời điểm và xin lỗi về sự bất tiện này thì chị mới cân nhắc tiếp được nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, em chân thành xin lỗi chị vì sự sai lệch giá theo thời điểm đã làm chị phiền lòng ạ, em xin phép ghi nhận toàn bộ ý kiến đóng góp này của chị để gửi lên bộ phận quản lý xem xét cải thiện ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thôi hiện tại chị chưa quyết định mua đâu, em cứ ghi nhận lại phản hồi này của chị đi đã."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ, em cảm ơn chị Oanh đã góp ý ạ, em đã ghi nhận phản hồi của chị và chúc chị một ngày tốt lành ạ."
+    }
+  ],
+  "source_scenario_id": "SC-033",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:12:58.958417+00:00",
+    "scenario_sha256": "4cb7931ecc975642b8dfe8367f572ec46a28e15c5a488f6997ae280625309764",
+    "brief_sha256": "20adc4e3777d514b39e3ba7341a091bba6f59cd06e5cf9865691ce6081da294e",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "20dba1bec7e29465604523ad7d80749ab4824922e42970ff656d02ac4f266ded"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

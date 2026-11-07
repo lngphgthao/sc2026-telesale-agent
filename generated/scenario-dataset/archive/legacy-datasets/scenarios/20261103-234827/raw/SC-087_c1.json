@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-087",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi tư vấn về Giày trekking HikePro, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 09/11/2026 lúc 09:00. Khách chọn size 41, màu đen.",
+    "Thông tin phía em là product_advised: Giày trekking HikePro, requested_variant_color: den, requested_variant_size: 41.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này hỏi tư vấn về giày trekking hikepro nêu nhu cầu và quyết định có mua hay cần thêm thời gian khách chưa quyết định và đề nghị gọi lại ngày 09/11/2026 lúc 0900 khách chọn size 41 màu đen",
+    "thông tin phía em là product_advised giày trekking hikepro requested_variant_color den requested_variant_size 41",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "f72c1b0f65bd3fa2967308c89d88faa013730d8591512785afd2c0e294345c7a",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "b23a7f70f8f750c8060ed0513aeaa973d2de358fa5e5c35cb380470b144b8621",
+    "asr_input_digest": "1cadcaf76a84413c409796e169e03f87361ed99b3a0c79f8fc7ab14c9f565b29",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "adb36505878ebc62f87ed4118fe2b7d11cd487e302f2c21bee3224ae70f54e5a"
+  }
+}

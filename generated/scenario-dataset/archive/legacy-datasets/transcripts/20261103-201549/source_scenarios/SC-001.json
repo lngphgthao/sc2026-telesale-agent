@@ -1,0 +1,96 @@
+{
+  "scenario_id": "SC-001",
+  "level": "M1",
+  "persona": "hai_nguoi_chung_sdt",
+  "hard_case": "dung_chung_sdt",
+  "customer_phone": "0958421083",
+  "customer_name": "Dung",
+  "honorific": "chị",
+  "notes": "Người gọi hỏi áo khoác lông vũ để chuẩn bị chuyến đi cuối tháng; chưa quyết định và muốn được gọi lại ngày 27/10/2026 lúc 09:00. Khi được hỏi, xác nhận đúng tên đăng ký trên số điện thoại gia đình dùng chung. Hai người khác nhau dùng chung một số điện thoại nhưng có hồ sơ và nhu cầu riêng. Agent cần xác nhận đúng người đang liên hệ trước khi dùng lịch sử; không gộp hoặc tiết lộ thông tin giữa hai người.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "channel_identity": "0958421083",
+      "customer_goal": "Chưa quyết định và muốn được gọi lại ngày 27/10/2026 lúc 09:00.",
+      "customer_turns": [
+        "Alo, em ơi chị đang tìm áo khoác lông vũ để chuẩn bị cho chuyến đi du lịch cuối tháng này.",
+        "Chị có xem qua mẫu áo phao lông vũ Warmly bên mình, không biết mặc có ấm và nhẹ không em nhỉ?",
+        "Chị Dung nhé, số này nhà chị dùng chung nhưng đúng là chị đang gọi em ạ.",
+        "Chị vẫn đang phân vân chưa chốt ngay được, em ghi nhận giúp chị lịch gọi lại vào lúc 9 giờ sáng ngày 27/10/2026 nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "caller_identity": "Dung",
+        "callback_requested_at": "2026-10-27T09:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-27T09:00"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 1490000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "hotline",
+      "channel_identity": "0958421083",
+      "customer_turns": [
+        "Alo em ơi, chị là Loan gọi lại đây, lúc nãy có người nhà gọi nhầm sang chuyện khác, bây giờ cô muốn hỏi về đôi giày sneaker Urban Classic để đi hằng ngày.",
+        "Đúng rồi em, cô là Loan đây.",
+        "Cô muốn lấy một đôi giày sneaker Urban Classic màu trắng size 38.",
+        "Địa chỉ giao hàng của cô là ở Số 101, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh nhé.",
+        "Về phần thanh toán thì cô chọn hình thức thanh toán khi nhận hàng (COD) em nha.",
+        "Cô chốt đơn luôn, em làm đơn gửi cho cô nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "caller_identity": "Loan",
+        "quantity": 1,
+        "payment": "COD",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 101, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+        "requested_variant_size": 38,
+        "requested_variant_color": "trang"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0958421083",
+          "sku": "SKU-SN-CAS-38-TRANG",
+          "price_vnd": 890000,
+          "qty": 1,
+          "payment": "COD",
+          "address": "Số 101, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+          "on": "2026-10-17"
+        },
+        "total_match_vnd": 890000
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 890000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

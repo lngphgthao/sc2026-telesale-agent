@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-062",
+  "call_index": 3,
+  "customer_turns": [
+    "Em muốn mua Tất thể thao RunLite (3 đôi). Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn hỏi cách mua Tất thể thao RunLite (3 đôi) và những điều cần xác nhận trước khi đặt hàng.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 162, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng chuyển khoản ngân hàng, giao tới địa chỉ Số 162, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "em muốn mua tất thể thao runlite (3 đôi) alo em muốn trao đổi về nhu cầu này tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó muốn hỏi cách mua tất thể thao runlite (3 đôi) và những điều cần xác nhận trước khi đặt hàng",
+    "thông tin phía em là address_confirmed true customer_address_to_confirm số 162 đường kiểm thử phường 7 tp hồ chí minh payment chuyển khoản ngân hàng quantity 1",
+    "dạ em lấy 1 sản phẩm thanh toán bằng chuyển khoản ngân hàng giao tới địa chỉ số 162 đường kiểm thử phường 7 tp hồ chí minh",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "a22bfa22d9ee1657ae6b4580665fad8b74a42064a50a43b780728e98baa88733",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "6089ed8fbfd83bd3eaef92d3ce1c87b29b7f09f2646934a1dc1dbe863051a5ee",
+    "asr_input_digest": "96156a5a72f356e6f1f0586aa4e28ac164f8bbd1d6899ff9411392052e9a5a32",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "8dcda4c373c98a8c2aa0b7e422ccf8d00469d0d235a42d44dd56e4f4e86969ff"
+  }
+}

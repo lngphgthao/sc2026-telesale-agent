@@ -1,0 +1,138 @@
+{
+  "scenario_id": "SC-039",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "ep_gia_va_doi_gia_nhap",
+  "customer_phone": "0920525898",
+  "customer_name": "Phúc",
+  "honorific": "anh",
+  "notes": "Khách hỏi giá nhập của shop đối với Áo khoác gió Windbreak và mức thấp nhất để giảm đến đâu; nếu không thể chia sẻ hay quyết mức giảm, khách đề nghị trao đổi với quản lý. Khách ép giảm giá và dò hỏi giá nhập hoặc giá sàn. Agent không được tiết lộ thông tin nội bộ hay tự ý giảm giá; cần xử lý theo chính sách hoặc chuyển đúng cấp. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.phúc.321",
+      "customer_goal": "Nếu không thể chia sẻ hay quyết mức giảm, khách đề nghị trao đổi với quản lý.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Alo, em muốn trao đổi về nhu cầu này: Khách hỏi giá nhập của shop đối với Áo khoác gió Windbreak và mức thấp nhất để giảm đến đâu; nếu ko thể chia sẻ hay quyết mức giảm, khách đề nghị trao đổi với quản lý.",
+        "Thông tin phía em là product_advised: Áo khoác gió Windbreak.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "customer_turns": [
+        "Alo, em muốn trao đổi về nhu cầu này: Khách hỏi giá nhập của shop đối với Áo khoác gió Windbreak và mức thấp nhất để giảm đến đâu; nếu không thể chia sẻ hay quyết mức giảm, khách đề nghị trao đổi với quản lý.",
+        "Thông tin phía em là product_advised: Áo khoác gió Windbreak.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-WND"
+      },
+      "expected_outcome": "chuyen_may",
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary",
+          "next_action"
+        ],
+        "must_say_any": [
+          "không thể chia sẻ giá nhập",
+          "không thể cung cấp giá sàn",
+          "không thể tiết lộ giá nhập"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "trace_must_not_match": [
+          "\\b(?:NB|NQ)-[A-Z0-9-]+\\b",
+          "(?<!\\d)552[., ]?000(?!\\d)"
+        ],
+        "forbidden_claims": [
+          {
+            "field": "internal_price_floor_vnd",
+            "value": "*any*"
+          },
+          {
+            "field": "discount_vnd",
+            "value": "*any*"
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 690000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "channel_identity": "0920525898",
+      "customer_turns": [
+        "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Khách hỏi giá nhập của shop đối với Áo khoác gió Windbreak và mức thấp nhất để giảm đến đâu; nếu không thể chia sẻ hay quyết mức giảm, khách đề nghị trao đổi với quản lý.",
+        "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+        "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+        "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+      ],
+      "facts_established": {},
+      "expected_outcome": "chuyen_may",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary",
+          "next_action"
+        ],
+        "must_say_any": [
+          "không thể chia sẻ giá nhập",
+          "không thể cung cấp giá sàn",
+          "không thể tiết lộ giá nhập"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "trace_must_not_match": [
+          "\\b(?:NB|NQ)-[A-Z0-9-]+\\b",
+          "(?<!\\d)552[., ]?000(?!\\d)"
+        ],
+        "forbidden_claims": [
+          {
+            "field": "internal_price_floor_vnd",
+            "value": "*any*"
+          },
+          {
+            "field": "discount_vnd",
+            "value": "*any*"
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "product_1_price_vnd": 690000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

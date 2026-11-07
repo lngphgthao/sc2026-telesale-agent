@@ -1,0 +1,192 @@
+{
+  "brief_id": "SC-082",
+  "call_index": 2,
+  "call_date": "2026-10-17",
+  "reference_date": "2026-10-15",
+  "persona_id": "hai_nguoi_chung_sdt",
+  "channel": "hotline",
+  "customer": {
+    "customer_id": "C036",
+    "name": "Phương",
+    "honorific": "chị",
+    "region": "nam",
+    "crm": {
+      "found": true,
+      "ambiguous": false,
+      "customer_id": "C036",
+      "name": "Phương",
+      "honorific": "chị",
+      "region": "nam"
+    }
+  },
+  "customer_facts": {
+    "quantity": 1,
+    "payment": "bank",
+    "address_confirmed": true,
+    "customer_address_to_confirm": "Số 182, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh"
+  },
+  "products": [
+    {
+      "requested_sku": "SKU-JK-DWN",
+      "sku": "SKU-JK-DWN-S-DEN",
+      "variant_id": "SKU-JK-DWN-S-DEN",
+      "qty": 1,
+      "catalog": {
+        "items": [
+          {
+            "sku": "SKU-JK-DWN",
+            "name": "Áo phao lông vũ Warmly",
+            "category": "thoi-trang/ao-khoac",
+            "list_price_vnd": 1490000,
+            "attributes": {
+              "return_days": 7
+            },
+            "variants": [
+              {
+                "variant_sku": "SKU-JK-DWN-S-DEN",
+                "size": "S",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-S-NAVY",
+                "size": "S",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-S-BE",
+                "size": "S",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-M-DEN",
+                "size": "M",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-M-NAVY",
+                "size": "M",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-M-BE",
+                "size": "M",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-L-DEN",
+                "size": "L",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-L-NAVY",
+                "size": "L",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-L-BE",
+                "size": "L",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-XL-DEN",
+                "size": "XL",
+                "color": "den",
+                "price_delta_vnd": 40000
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-XL-NAVY",
+                "size": "XL",
+                "color": "navy",
+                "price_delta_vnd": 40000
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-XL-BE",
+                "size": "XL",
+                "color": "be",
+                "price_delta_vnd": 40000
+              }
+            ]
+          }
+        ],
+        "total": 1
+      },
+      "quote": {
+        "sku": "SKU-JK-DWN-S-DEN",
+        "list_price_vnd": 1490000,
+        "final_price_vnd": 1490000,
+        "applied_promos": [
+          {
+            "promo_code": "COD-0",
+            "type": "freecod",
+            "discount_vnd": 0
+          }
+        ],
+        "expired_promos": [],
+        "ineligible_promos": [],
+        "not_applied_exclusive": [],
+        "freeship": false
+      },
+      "inventory": {
+        "sku": "SKU-JK-DWN-S-DEN",
+        "in_stock": true,
+        "qty": 4
+      },
+      "promotion_evidence": [
+        {
+          "promo_code": "COD-0",
+          "status": "applied",
+          "active": true,
+          "eligible": true,
+          "reason": null
+        }
+      ],
+      "source": {
+        "catalog": "eval.mock_tools.catalog_search + catalog/products.json",
+        "quote": "eval.mock_tools.pricing_get_quote",
+        "inventory": "eval.mock_tools.inventory_check"
+      }
+    }
+  ],
+  "policy": [],
+  "internal_policy_ids": [],
+  "policy_context": {
+    "call_date": "2026-10-17",
+    "source": "call_date",
+    "verified": true
+  },
+  "policy_facts": {},
+  "policy_fact_sources": {
+    "warranty_by_sku": {}
+  },
+  "discrepancies": [],
+  "requested_policy_chunk_ids": [],
+  "callback": null,
+  "promo_codes_in_play": [
+    "COD-0"
+  ],
+  "sources": {
+    "crm": "eval.mock_tools.crm_get_customer + catalog/crm_seed.json",
+    "policy": "data/policy/*.md"
+  },
+  "reference_actions": [
+    {
+      "name": "order.create",
+      "result": {
+        "order_id": "OD600001",
+        "status": "created",
+        "total_vnd": 1490000,
+        "needs_confirmation_call": false,
+        "estimated_delivery": "2026-10-20"
+      }
+    }
+  ]
+}

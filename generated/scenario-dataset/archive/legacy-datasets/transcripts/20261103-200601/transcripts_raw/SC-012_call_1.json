@@ -1,0 +1,73 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, chị đang xem mẫu áo phao lông vũ Warmly bên mình.",
+      "text_asr": "Chào em, chị đang xem mẫu áo phao lông vũ Warmly bên mk."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị ạ! Chị đang quan tâm đến mẫu áo phao lông vũ Warmly bên em phải không ạ?"
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị muốn hỏi rõ hơn về một thông số kỹ thuật đặc biệt của sản phẩm này, cụ thể là tỷ lệ lông tơ và lông ống bên trong là bao nhiêu phần trăm vậy em?",
+      "text_asr": "Chị muốn hỏi rõ hơn về một thông số kỹ thuật đặc biệt của sản phẩm này, cụ thể là tỷ lệ lông tơ và lông ống bên trong là bao nhiêu phần trăm vậy e?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, về tỷ lệ lông tơ và lông ống chi tiết của mẫu áo phao lông vũ Warmly này thì hiện tại thông tin trong hệ thống của em chưa có sẵn ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Em kiểm tra kỹ giúp chị thông tin này trong catalog sản phẩm nhé, vì chị cần chắc chắn trước khi quyết định.",
+      "text_asr": "Em kiểm tra kỹ giúp chị thông tin này trong catalog sản phẩm nhé, vì chị cần chắc chắn trc khi quyết định."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng, để em kiểm tra lại thật kỹ thông tin trong catalog sản phẩm cho chị nhé."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Nếu thông tin này hiện chưa có trong tài liệu chính thức của hãng thì em cứ nói rõ là chưa thể xác nhận giúp chị nhé, để chị cân nhắc lại.",
+      "text_asr": "Nếu thông tin này hiện chưa có trong tài liệu chính thức của hãng thì em cứ nói rõ là chưa thể xác nhận giúp chị nhé, để chị cân nhắc lại."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, hiện tại trong tài liệu chính thức của hãng chưa có thông tin chi tiết này nên em chưa thể xác nhận ngay với chị được ạ. Em rất xin lỗi chị vì sự bất tiện này nhé."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Ừ, nếu vậy thì để chị tìm hiểu thêm các thông tin khác đã rồi tính tiếp nha em.",
+      "text_asr": "Ừ, nếu vậy thì để chị tìm hiểu thêm các thông tin khác đã rồi tính tiếp nha r."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, chị cứ tham khảo thêm thông tin giúp em nha ạ. Nếu cần hỗ trợ gì thêm, chị cứ nhắn cho em nhé. Em chúc chị một ngày tốt lành ạ!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:05:37.138783+00:00",
+    "scenario_sha256": "cc5752a0c7f16c6f38a31bb1ff1f6853e5ba46048bb4600223c162cd246430ea",
+    "brief_sha256": "b8b3f38c764f6ecf36a7f3369e59e5c5225ded8be0cc3805f842ae6e421c651f",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "2b34cee7b062f73df0e3fd095702be96a349b9a309a9e211e1b3fb32a4b8810d",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "a74c6487cc8ea31f98f7241de4c2a899ac0f4b1538d5cc152c50bfae070a5880"
+  }
+}

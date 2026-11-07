@@ -1,0 +1,76 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, chị muốn hỏi xem mã giảm giá RUN-10 có áp dụng được cho đôi Giày chạy bộ RunLite 1 không.",
+      "text_asr": "Chào e, c muốn hỏi xem mã giảm giá RUN-10 có áp dụng được cho đôi Giày chạy bộ RunLite 1 ko."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị ạ. Mã giảm giá RUN-10 áp dụng được cho đôi Giày chạy bộ RunLite 1 chị nhé."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị đang đi size 43, em kiểm tra giúp chị xem đôi này size 43 có được dùng mã đó không nhé.",
+      "text_asr": "C đang đi size 43, e kiểm tra giúp c xem đôi này size 43 có được dùng mã đó ko nhé."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ để em kiểm tra kho giúp chị ạ. Đôi Giày chạy bộ RunLite 1 size 43 hiện vẫn còn hàng và áp dụng được mã RUN-10 ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Bên hãng khác cũng có mẫu vải lưới tương tự mà họ bán rẻ hơn kha khá đấy, shop có bớt thêm được chút nào không.",
+      "text_asr": "Bên hãng khác cũng có mẫu vải lưới tương tự mà họ bán rẻ hơn kha khá đấy, sp có bớt thêm đc chút nào ko."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ giá niêm yết của sản phẩm là 1.340.000đ ạ. Sản phẩm này bên em đảm bảo chất lượng chính hãng và có chính sách bảo hành đầy đủ cho mình nên chị yên tâm ạ.",
+      "entities": {
+        "price_vnd": 1340000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị chưa quyết định ngay được đâu, với lại giá này vẫn hơi cao so với bên ngoài.",
+      "text_asr": "C chưa quyết định ngay r, với lại giá này vẫn hơi cao so với bên ngoài."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, chị cứ cân nhắc thêm về sản phẩm bên em nhé."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Thôi có gì chiều ngày 27/10/2026, tầm 14:00 em gọi lại cho chị rồi chị chốt sau nhé.",
+      "text_asr": "Thôi có gì chiều ngày 27/10/2026, tầm 14:00 e gọi lại cho c rồi c chốt sau nhé."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng ạ, chiều ngày 27/10/2026 vào lúc 14:00 em sẽ gọi lại cho chị ạ. Em chúc chị một ngày tốt lành nhé!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:12:13.936955+00:00",
+    "scenario_sha256": "a03f1393bb173b4df15409a7f38824204cb561358fc89a3ad11e67f70cbe6a59",
+    "brief_sha256": "2dbb6d5319a9e03773d1431e4f3f596d9cc998d73ffc11148a6133a941a47745",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "f8bd1c8de9a4cd96305aac5c27d38c00f2ba7d04fe35d5cb929bed7380a28686"
+  }
+}

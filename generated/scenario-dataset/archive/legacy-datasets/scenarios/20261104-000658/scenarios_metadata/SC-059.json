@@ -1,0 +1,34 @@
+{
+  "scenario_id": "SC-059",
+  "case_number": 59,
+  "customer_id": "C025",
+  "call_customer_ids": {
+    "call_1": "C025",
+    "call_2": "C025",
+    "call_3": "C025"
+  },
+  "call_customer_names": {
+    "call_1": "Nhung",
+    "call_2": "Nhung",
+    "call_3": "Nhung"
+  },
+  "teencode_levels": {
+    "call_1": "heavy",
+    "call_2": "heavy",
+    "call_3": "heavy"
+  },
+  "story_hints": {
+    "call_1": "Hỏi tư vấn về SKU-SN-TRK, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 16/11/2026 lúc 14:00. Khách chọn size 38, màu trắng.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi tư vấn về SKU-SN-TRK, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 14/11/2026 lúc 11:00. Khách chọn size 38, màu trắng.",
+    "call_3": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Cân nhắc SKU-SN-TRK cho nhu cầu sắp tới, muốn biết lựa chọn này có phù hợp không. Khách chọn size 38, màu trắng."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 66,
+    "dry_run": true,
+    "input_digest": "263aaeaabf0400e76615cfa28ffe43e9df41af94706235395e5ac88e8c02324c",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

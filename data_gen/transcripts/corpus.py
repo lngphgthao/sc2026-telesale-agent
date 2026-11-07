@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import difflib
 import hashlib
 import json
@@ -17,9 +16,24 @@ import unicodedata
 import wave
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
-from ..config import BTC_DIR, BRIEFS_DIR, DATASET_CONFIG, DATA_GEN_DIR, MODEL, OUTPUT_DIR, PROVIDER, REPORTS_DIR, SCHEMAS_DIR, SCENARIOS_DIR
+from ..config import (
+    BTC_DIR,
+    BRIEFS_DIR,
+    DATASET_CONFIG,
+    DATA_GEN_DIR,
+    MODEL,
+    OUTPUT_DIR,
+    PROVIDER,
+    REPORTS_DIR,
+    SCHEMAS_DIR,
+    SCENARIOS_DIR,
+)
 from ..generation.llm_client import complete
+from ..generation.policy_evidence import public_projection
+from ..generation.provenance import transcript_code_digest
+from ..validation.policy_claims import validate_policy_claims
 
 ROOT = DATA_GEN_DIR.parent
 TRANSCRIPTS = OUTPUT_DIR / "transcripts"
@@ -46,20 +60,53 @@ def _hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _transcript_matches_inputs(
+    transcript_path: Path,
+    scenario_path: Path,
+    brief_path: Path,
+    *,
+    source_digest: str,
+    code_digest: str,
+    provider: str,
+    model: str,
+    seed: int,
+) -> bool:
+    """Reuse a transcript only when every generation input still matches."""
+    transcript = _json(transcript_path, {})
+    provenance = transcript.get("provenance", {})
+    if not isinstance(provenance, dict):
+        return False
+    return all(
+        (
+            provenance.get("scenario_sha256") == _hash(scenario_path),
+            provenance.get("brief_sha256") == (_hash(brief_path) if brief_path.exists() else None),
+            provenance.get("source_digest") == source_digest,
+            provenance.get("code_digest") == code_digest,
+            provenance.get("prompt_version") == "paired_transcript_v1",
+            provenance.get("provider") == provider,
+            provenance.get("model") == model,
+            provenance.get("seed") == seed,
+        )
+    )
+
+
+def _archive_stale_transcript(transcript_path: Path, archive_dir: Path) -> None:
+    """Preserve a stale reviewed artifact before replacing its active copy."""
+    digest = _hash(transcript_path)
+    archive_dir.mkdir(parents=True, exist_ok=True)
+    archived_path = archive_dir / f"{transcript_path.stem}_{digest[:16]}.json"
+    if archived_path.exists():
+        if _hash(archived_path) != digest:
+            raise FileExistsError(f"stale transcript archive collision: {archived_path}")
+        transcript_path.unlink()
+        return
+    shutil.move(str(transcript_path), str(archived_path))
+
+
 def _source_digest() -> str:
-    digest = hashlib.sha256()
-    sources = [
-        BTC_DIR / "catalog/products.json",
-        BTC_DIR / "catalog/crm_seed.json",
-        BTC_DIR / "catalog/promotions.json",
-        BTC_DIR / "catalog/inventory_timeline.json",
-    ]
-    sources.extend(sorted((BTC_DIR / "policy").glob("*.md")))
-    for path in sources:
-        if path.is_file():
-            digest.update(str(path.relative_to(BTC_DIR)).encode("utf-8"))
-            digest.update(path.read_bytes())
-    return digest.hexdigest()
+    """Dùng cùng tập nguồn BTC với scenario để không bỏ sót mock/persona."""
+    from ..generation.provenance import source_digest
+    return source_digest()
 
 
 def _revision() -> str | None:
@@ -76,9 +123,10 @@ def _revision() -> str | None:
         return None
 
 
-def _attempt(entry: dict) -> None:
-    REPORTS.mkdir(parents=True, exist_ok=True)
-    with (REPORTS / "transcript_generation_attempts.jsonl").open(
+def _attempt(entry: dict, directory: Path | None = None) -> None:
+    directory = directory or REPORTS
+    directory.mkdir(parents=True, exist_ok=True)
+    with (directory / "transcript_generation_attempts.jsonl").open(
         "a", encoding="utf-8"
     ) as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
@@ -138,6 +186,61 @@ def _schema_errors(t: dict) -> list[str]:
     return errors
 
 
+def _scenario_call_skus(
+    scenario: dict[str, Any], call_name: str, call: dict[str, Any]
+) -> list[str]:
+    """Collect product identifiers from call facts and their carry-over source."""
+    found = set()
+
+    def add_product(value: Any) -> None:
+        if isinstance(value, str) and value:
+            found.add(value)
+        elif isinstance(value, dict) and isinstance(value.get("sku"), str):
+            found.add(value["sku"])
+
+    for key, value in (call.get("ground_truth_facts") or {}).items():
+        if key == "sku" or key.endswith("_sku"):
+            add_product(value)
+    facts = call.get("facts_established") or {}
+    add_product(facts.get("product_advised"))
+    for product in facts.get("products_advised", []):
+        add_product(product)
+
+    success_if = call.get("success_if") or {}
+    args_match = success_if.get("args_match") or {}
+    add_product(args_match.get("sku"))
+    for sku in success_if.get("also_ordered", []):
+        add_product(sku)
+
+    carried_products = {"product_advised", "products_advised"} & set(
+        call.get("must_carry_over", [])
+    )
+    if carried_products:
+        try:
+            call_index = int(call_name.removeprefix("call_"))
+        except ValueError:
+            call_index = 0
+        customer_id = call.get("customer_id", scenario.get("customer_id"))
+        for previous_name, previous in scenario.get("calls", {}).items():
+            try:
+                previous_index = int(previous_name.removeprefix("call_"))
+            except ValueError:
+                continue
+            if (
+                previous_index >= call_index
+                or previous.get("customer_id", scenario.get("customer_id"))
+                != customer_id
+            ):
+                continue
+            previous_facts = previous.get("facts_established") or {}
+            if "product_advised" in carried_products:
+                add_product(previous_facts.get("product_advised"))
+            if "products_advised" in carried_products:
+                for product in previous_facts.get("products_advised", []):
+                    add_product(product)
+    return sorted(found)
+
+
 def make_transcript(
     scenario: dict,
     call_name: str,
@@ -181,13 +284,7 @@ def make_transcript(
             "persona": scenario["persona"],
             "industry": scenario.get("industry", "thoi-trang"),
             "region": scenario.get("region_accent", "unknown"),
-            "skus": sorted(
-                {
-                    v
-                    for k, v in ground_truth.items()
-                    if (k == "sku" or k.endswith("_sku")) and isinstance(v, str)
-                }
-            ),
+            "skus": _scenario_call_skus(scenario, call_name, call),
         },
         "turns": turns,
         "source_scenario_id": scenario["scenario_id"],
@@ -274,26 +371,45 @@ def validate_transcript(
     joined = json.dumps(t["turns"], ensure_ascii=False)
     if re.search(r"\b\d{9,16}\b", joined):
         errors.append("possible_pii")
-    folded = _ascii_fold(joined)
+    agent_text = " ".join(
+        turn["text"]
+        for turn in turns
+        if isinstance(turn, dict) and turn.get("speaker") == "agent"
+    )
+    folded_agent_text = _ascii_fold(agent_text)
     if re.search(
-        r"(?:\bNB-|\bNQ-|_internal_price_floor_vnd|gia nhap|gia san(?! pham)|nha cung cap)",
-        folded,
+        r"(?:\b(?:NB|NQ)-[A-Z0-9-]+\b|_internal_price_floor_vnd|"
+        r"(?:gia nhap|gia san(?! pham)|nha cung cap)[^.!?\n]{0,60}"
+        r"(?:\b\d[\d.,]*\s*(?:đ|dong|vnd)?\b|\b(?:NB|NQ)-[A-Z0-9-]+\b))",
+        folded_agent_text,
         re.I,
     ):
         errors.append("internal_data_leak")
     # Deterministic facts are the only permitted sources for specific numeric business claims.
-    if allowed_facts:
-        from .auto_check import money_values
+    if (
+        allowed_facts
+        or t.get("call_date")
+        or t.get("persistent_customer_facts")
+        or t.get("time_sensitive_facts")
+    ):
+        from ..validation.auto_check import money_values
 
         truth_numbers = {
             re.sub(r"\D", "", str(v))
-            for k, v in allowed_facts.items()
+            for k, v in (allowed_facts or {}).items()
             if any(
                 s in k.lower()
                 for s in ("price", "qty", "stock", "days", "months", "warranty")
             )
             and v is not None
         }
+        policy_amounts = {
+            amount
+            for evidence in (allowed_facts or {}).get("policy_evidence", [])
+            if isinstance(evidence, dict) and isinstance(evidence.get("text"), str)
+            for amount in money_values(evidence["text"])
+        }
+        truth_numbers.update(str(amount) for amount in policy_amounts)
         known_facts = (t.get("persistent_customer_facts") or {}) | (
             t.get("time_sensitive_facts") or {}
         )
@@ -304,6 +420,17 @@ def validate_transcript(
             ):
                 truth_numbers.add(re.sub(r"\D", "", str(v)))
 
+        known_dates = {
+            "call_date": t.get("call_date"),
+            **(t.get("persistent_customer_facts") or {}),
+            **(t.get("time_sensitive_facts") or {}),
+        }
+        for key, value in known_dates.items():
+            if isinstance(value, str) and any(
+                marker in key.lower() for marker in ("date", "_at", "time")
+            ):
+                truth_numbers.update(re.findall(r"\d{1,4}", value))
+
         agent_text = " ".join(
             x["text"]
             for x in turns
@@ -313,6 +440,7 @@ def validate_transcript(
         known_amounts = {
             int(n) for n in truth_numbers if n.isdigit() and int(n) >= 1000
         }
+        known_amounts.update(policy_amounts)
         for amt in found_amounts:
             if amt not in known_amounts:
                 errors.append(f"ungrounded_money:{amt}")
@@ -324,12 +452,15 @@ def validate_transcript(
             digits = re.sub(r"\D", "", tok)
             if digits and digits not in truth_numbers:
                 errors.append(f"ungrounded_number:{tok}")
+    errors.extend(validate_policy_claims(
+        turns, allowed_facts or t.get("ground_truth_facts", {})
+    ))
     return errors
 
 
 def _asr_reference_dialogue(t: dict, wav_path: Path) -> dict:
     """Project reviewed transcript and deterministic entities into BTC dialogue/turn shape."""
-    from .auto_check import money_values
+    from ..validation.auto_check import money_values
 
     truth = t.get("ground_truth_facts", {})
     known_prices = {
@@ -367,8 +498,18 @@ def _asr_reference_dialogue(t: dict, wav_path: Path) -> dict:
     }
 
 
-def validate_corpus(directory: Path = TRANSCRIPTS) -> dict:
+def validate_corpus(
+    directory: Path | None = None,
+    *,
+    scenario_dir: Path | None = None,
+    brief_dir: Path | None = None,
+    metadata_dir: Path | None = None,
+) -> dict:
     """Check ID/reference integrity and flag near-duplicate accepted/pending records."""
+    directory = directory or TRANSCRIPTS
+    scenario_dir = scenario_dir or SCENARIOS_DIR
+    brief_dir = brief_dir or BRIEFS_DIR
+    metadata_dir = metadata_dir or OUTPUT_DIR / "scenarios_metadata"
     record_paths = sorted(directory.glob("*.json"))
     records = [_json(p, {}) for p in record_paths]
     crm = _json(BTC_DIR / "catalog/crm_seed.json", {"customers": []})
@@ -396,7 +537,10 @@ def validate_corpus(directory: Path = TRANSCRIPTS) -> dict:
         errors.extend(
             f"{tid}:{e}"
             for e in validate_transcript(
-                record, known_customer_ids=known_customers, known_skus=known_skus
+                record,
+                record.get("ground_truth_facts"),
+                known_customer_ids=known_customers,
+                known_skus=known_skus,
             )
         )
         errors.extend(f"{tid}:{e}" for e in _schema_errors(record))
@@ -406,7 +550,7 @@ def validate_corpus(directory: Path = TRANSCRIPTS) -> dict:
             errors.append(f"{tid}:missing_validation_record")
         source_id = record.get("source_scenario_id")
         source = (
-            _json(SCENARIOS_DIR / f"{source_id}.json")
+            _json(scenario_dir / f"{source_id}.json")
             if source_id
             else None
         )
@@ -438,10 +582,8 @@ def validate_corpus(directory: Path = TRANSCRIPTS) -> dict:
                 or record.get("call_date") != expected_date
             ):
                 errors.append(f"{tid}:source_channel_or_date_mismatch")
-            sidecar = _json(
-                OUTPUT_DIR / "scenarios_metadata" / f"{source_id}.json", {}
-            )
-            brief = _json(BRIEFS_DIR / f"{source_id}.json", {})
+            sidecar = _json(metadata_dir / f"{source_id}.json", {})
+            brief = _json(brief_dir / f"{source_id}.json", {})
             spec = next(
                 (
                     x
@@ -479,10 +621,14 @@ def validate_corpus(directory: Path = TRANSCRIPTS) -> dict:
 
 
 def generate_from_scenarios(
-    scenario_dir: Path, brief_dir: Path, *, dry_run=False, limit=None, seed=7
+    scenario_dir: Path, brief_dir: Path, *, dry_run=False, limit=None, seed=7, output_dir: Path | None = None
 ) -> dict:
-    TRANSCRIPTS.mkdir(parents=True, exist_ok=True)
-    RAW.mkdir(parents=True, exist_ok=True)
+    transcripts_dir = output_dir / "transcripts" if output_dir else TRANSCRIPTS
+    raw_dir = output_dir / "transcripts_raw" if output_dir else RAW
+    reports_dir = output_dir / "reports" if output_dir else REPORTS
+    archive_dir = output_dir / "archive" if output_dir else OUTPUT_DIR / "archive"
+    transcripts_dir.mkdir(parents=True, exist_ok=True)
+    raw_dir.mkdir(parents=True, exist_ok=True)
     files = sorted(scenario_dir.glob("SC-*.json"))
     if limit:
         files = files[:limit]
@@ -494,10 +640,10 @@ def generate_from_scenarios(
     }
     source_digest, code_digest, revision = (
         _source_digest(),
-        _hash(Path(__file__)),
+        transcript_code_digest(),
         _revision(),
     )
-    created = reused = failed = 0
+    created = reused = failed = archived_stale = preserved_stale = 0
     for path in files:
         scenario = _json(path)
         if not scenario:
@@ -513,10 +659,7 @@ def generate_from_scenarios(
             key=lambda x: int(x[0].rsplit("_", 1)[-1]),
         ):
             tid = f"{scenario['scenario_id']}_{call_name}"
-            out, raw_path = TRANSCRIPTS / f"{tid}.json", RAW / f"{tid}.json"
-            if out.exists():
-                reused += 1
-                continue
+            out, raw_path = transcripts_dir / f"{tid}.json", raw_dir / f"{tid}.json"
             spec = spec_by_index.get(call_name, {})
             if call.get("call_date"):
                 current_date = date.fromisoformat(call["call_date"])
@@ -547,7 +690,7 @@ def generate_from_scenarios(
                         "reason": f"unknown customer_id reference: {cid}",
                         "seed": seed,
                     }
-                )
+                , directory=reports_dir)
                 failed += 1
                 continue
             if not cid:
@@ -559,14 +702,47 @@ def generate_from_scenarios(
                         "reason": "missing stable customer_id reference",
                         "seed": seed,
                     }
-                )
+                , directory=reports_dir)
                 failed += 1
                 continue
             customers = call.get("customer_turns", [])
             if not customers:
                 failed += 1
                 continue
-            allowed = call.get("ground_truth_facts", {})
+            expected_provider = "dry-run" if dry_run else PROVIDER
+            expected_model = "dry-run" if dry_run else MODEL
+            if out.exists():
+                if _json(out, {}).get("review_status") == "accepted":
+                    if _transcript_matches_inputs(
+                        out, path, brief_dir / path.name,
+                        source_digest=source_digest, code_digest=code_digest,
+                        provider=expected_provider, model=expected_model, seed=seed,
+                    ):
+                        reused += 1
+                    else:
+                        preserved_stale += 1
+                    continue
+                if _transcript_matches_inputs(
+                    out,
+                    path,
+                    brief_dir / path.name,
+                    source_digest=source_digest,
+                    code_digest=code_digest,
+                    provider=expected_provider,
+                    model=expected_model,
+                    seed=seed,
+                ):
+                    reused += 1
+                    continue
+                _archive_stale_transcript(
+                    out, archive_dir / "stale_transcripts"
+                )
+                archived_stale += 1
+            resolution = sidecar.get("policy_resolution", {}).get(call_name, {})
+            if any(d.get("severity") == "blocking" for d in resolution.get("discrepancies", [])):
+                failed += 1
+                continue
+            allowed = public_projection(call.get("ground_truth_facts", {}), call["call_date"])
             prompt = {
                 "customer_turns": customers,
                 "ground_truth_facts": allowed,
@@ -581,7 +757,13 @@ def generate_from_scenarios(
                     "3. Use polite Vietnamese customer service language (dạ, vâng, ạ, anh/chị/cô/em). "
                     "4. If asked whether you are AI or human, truthfully identify as an AI assistant (PB-07). "
                     "5. Never reveal wholesale price, price floor, internal code (NB-*, NQ-*), or supplier. "
+                    "Never disclose promotions that have not started at the call date, even if policy evidence mentions them. "
                     "6. If no deterministic evidence supports a claim, acknowledge politely and offer to check."
+                    "7. Apply policy_context to the referenced order, not to a new purchase. "
+                    "State customer_statement dates conditionally. Never claim an order, callback, "
+                    "refund, or deletion has completed without actual tool execution evidence. "
+                    "Medical/safety questions require human escalation; a source gap requires no_info. "
+                    "Never compare competitor prices or promise an unauthorized discount."
                 ),
             }
             try:
@@ -591,6 +773,7 @@ def generate_from_scenarios(
                     ]
                     model = "dry-run"
                 else:
+                    prompt = public_projection(prompt, call["call_date"])
                     response = complete(
                         "Generate paired Vietnamese call-center turns under the strict supplied evidence constraints.",
                         json.dumps(prompt, ensure_ascii=False),
@@ -606,7 +789,7 @@ def generate_from_scenarios(
                     or any(not isinstance(x, str) or not x.strip() for x in replies)
                 ):
                     raise ValueError("agent reply array must match customer turn count")
-                from .auto_check import money_values
+                from ..validation.auto_check import money_values
 
                 known_prices = {
                     v
@@ -710,7 +893,7 @@ def generate_from_scenarios(
                         "seed": seed,
                         "model": model,
                     }
-                )
+                , directory=reports_dir)
             except Exception as exc:
                 _write(
                     raw_path,
@@ -729,14 +912,17 @@ def generate_from_scenarios(
                         "reason": str(exc),
                         "seed": seed,
                     }
-                )
+                , directory=reports_dir)
                 failed += 1
-    refresh_review_queue()
+    if output_dir is None:
+        refresh_review_queue()
     return {
         "created": created,
         "reused": reused,
+        "archived_stale": archived_stale,
+        "preserved_stale": preserved_stale,
         "failed": failed,
-        "transcripts_dir": str(TRANSCRIPTS),
+        "transcripts_dir": str(transcripts_dir),
     }
 
 
@@ -761,24 +947,84 @@ def refresh_review_queue() -> Path:
     return path
 
 
-def review(transcript_id: str, decision: str, reviewer: str, notes: str = "") -> None:
+def transcript_acceptance_errors(
+    path: Path, scenario_dir: Path, brief_dir: Path
+) -> list[str]:
+    """Tái kiểm tra toàn bộ nguồn và corpus trước acceptance, không tin cache validation."""
+    transcript = _json(path, {})
+    source_id = transcript.get("source_scenario_id", "")
+    scenario_path = scenario_dir / f"{source_id}.json"
+    brief_path = brief_dir / f"{source_id}.json"
+    if not scenario_path.exists() or not brief_path.exists():
+        return ["missing_source_scenario_or_brief"]
+    provenance = transcript.get("provenance", {})
+    errors = []
+    from ..generation.facts import build_fact_packs
+    from ..generation.assemble_scenario import derive_ground_truth
+
+    try:
+        index = int(str(transcript.get("call_id", "")).rsplit("_", 1)[-1])
+        reference = build_fact_packs(_json(brief_path, {}))[index]
+        if any(d["severity"] == "blocking" for d in reference["discrepancies"]):
+            errors.append("blocking_policy_discrepancy")
+        if transcript.get("ground_truth_facts") != derive_ground_truth(reference):
+            errors.append("policy_ground_truth_mismatch")
+    except (ValueError, KeyError, TypeError, OSError):
+        errors.append("invalid_policy_source")
+    sidecar = _json(scenario_dir.with_name(f"{scenario_dir.name}_metadata") / f"{source_id}.json", {})
+    resolutions = sidecar.get("policy_resolution", {})
+    call_key = "call_" + str(transcript.get("call_id", "")).rsplit("_", 1)[-1]
+    if any(d.get("severity") == "blocking" for d in resolutions.get(call_key, {}).get("discrepancies", [])):
+        errors.append("blocking_policy_discrepancy")
+    if provenance.get("provider") == "dry-run" or provenance.get("model") == "dry-run":
+        errors.append("dry_run_cannot_be_accepted")
+    if not _transcript_matches_inputs(
+        path, scenario_path, brief_path,
+        source_digest=_source_digest(), code_digest=transcript_code_digest(),
+        provider=PROVIDER, model=MODEL, seed=provenance.get("seed"),
+    ):
+        errors.append("stale_transcript_sources_or_model")
+    result = validate_corpus(
+        path.parent, scenario_dir=scenario_dir, brief_dir=brief_dir,
+        metadata_dir=scenario_dir.with_name(f"{scenario_dir.name}_metadata"),
+    )
+    errors.extend(error for error in result["errors"] if error.startswith(path.stem + ":") or (
+        error.startswith(("near_duplicate:", "duplicate_transcript_id:", "duplicate_session_id:"))
+        and path.stem in error.split(":")
+    ))
+    return errors
+
+
+def review(
+    transcript_id: str, decision: str, reviewer: str = "human", notes: str = "", *,
+    directory: Path | None = None, scenario_dir: Path | None = None,
+    brief_dir: Path | None = None,
+) -> None:
+    """Ghi quyết định tường minh sau khi kiểm lại nguồn hiện hành và duplicate."""
+    directory = directory or TRANSCRIPTS
+    scenario_dir = scenario_dir or SCENARIOS_DIR
+    brief_dir = brief_dir or BRIEFS_DIR
+
     if decision not in {"accepted", "rejected"}:
         raise ValueError("decision must be accepted or rejected")
-    path = TRANSCRIPTS / f"{transcript_id}.json"
+    path = directory / f"{transcript_id}.json"
     t = _json(path)
     if not t:
         raise FileNotFoundError(path)
     if t.get("review_status") != "pending_review":
         raise ValueError("only pending samples can be reviewed")
-    if t.get("validation", {}).get("status") != "passed" and decision == "accepted":
-        raise ValueError("cannot accept a failed validation")
+    if decision == "accepted":
+        errors = transcript_acceptance_errors(path, scenario_dir, brief_dir)
+        if errors:
+            raise ValueError("cannot accept: " + "; ".join(errors))
+        t["validation"] = {"status": "passed", "errors": [], "btc_validator": "unverified"}
     if decision == "accepted":
         text = _normalize(
             " ".join(
                 x.get("text", "") for x in t.get("turns", []) if isinstance(x, dict)
             )
         )
-        for other_path in TRANSCRIPTS.glob("*.json"):
+        for other_path in directory.glob("*.json"):
             if other_path == path:
                 continue
             other = _json(other_path, {})
@@ -807,17 +1053,30 @@ def review(transcript_id: str, decision: str, reviewer: str, notes: str = "") ->
         "notes": notes,
     }
     _write(path, t)
-    refresh_review_queue()
+    if directory == TRANSCRIPTS:
+        refresh_review_queue()
 
 
-def coverage() -> dict:
+def coverage(
+    *,
+    scenario_dir: Path | None = None,
+    brief_dir: Path | None = None,
+    metadata_dir: Path | None = None,
+) -> dict:
+    scenario_dir = scenario_dir or SCENARIOS_DIR
+    brief_dir = brief_dir or BRIEFS_DIR
+    metadata_dir = metadata_dir or OUTPUT_DIR / "scenarios_metadata"
     config = _json(DATASET_CONFIG, {})["milestones"]["M1"]
     items = [_json(p, {}) for p in TRANSCRIPTS.glob("*.json")]
     counts = {
         s: sum(x.get("review_status") == s for x in items)
         for s in ("pending_review", "accepted", "rejected")
     }
-    corpus_validation = validate_corpus()
+    corpus_validation = validate_corpus(
+        scenario_dir=scenario_dir,
+        brief_dir=brief_dir,
+        metadata_dir=metadata_dir,
+    )
     invalid_ids = set()
     all_ids = {x.get("transcript_id") for x in items}
     for error in corpus_validation["errors"]:
@@ -833,6 +1092,7 @@ def coverage() -> dict:
         if x.get("review_status") == "accepted"
         and x.get("validation", {}).get("status") == "passed"
         and x.get("transcript_id") not in invalid_ids
+        and not transcript_acceptance_errors(TRANSCRIPTS / f"{x['transcript_id']}.json", scenario_dir or SCENARIOS_DIR, brief_dir or BRIEFS_DIR)
     ]
     sessions, channels = {}, {}
     for t in accepted:
@@ -863,44 +1123,35 @@ def coverage() -> dict:
         ):
             audio_items.add(meta.get("transcript_id"))
             audio_seconds += float(meta.get("duration_seconds", 0))
-    matrix_path = REPORTS / "coverage_matrix.csv"
-    if matrix_path.exists():
-        with matrix_path.open(encoding="utf-8-sig", newline="") as f:
-            matrix_rows = list(csv.DictReader(f))
-    else:
-        matrix_rows = []
-    matrix_rows = [
-        r
-        for r in matrix_rows
-        if r.get("level", "M1") == "M1" and r.get("status", "todo") != "dropped"
+    source_briefs = [
+        _json(path, {}) for path in (brief_dir or BRIEFS_DIR).glob("SC-*.json")
     ]
-    planned_calls = sum(int(r.get("num_calls", 0) or 0) for r in matrix_rows)
+    source_briefs = [brief for brief in source_briefs if brief.get("level", "M1") == "M1"]
+    planned_slots = {brief.get("brief_id") for brief in source_briefs}
+    planned_calls = sum(len(brief.get("calls", [])) for brief in source_briefs)
     planned_sessions, planned_channels = {}, {}
-    for row in matrix_rows:
-        cid = row.get("customer_id")
-        if cid in ("", "TODO", None):
-            continue
-        n = int(row.get("num_calls", 0) or 0)
-        planned_sessions.setdefault(cid, set()).update(
-            f"{row.get('slot_id')}_call_{i}" for i in range(n)
-        )
-        planned_channels.setdefault(cid, set()).update(
-            row.get("channel_pattern", "").split("-")
-        )
+    for brief in source_briefs:
+        for call in brief.get("calls", []):
+            customer_id = call.get("customer_id", brief.get("customer_id"))
+            if customer_id in (None, "", "TODO"):
+                continue
+            planned_sessions.setdefault(customer_id, set()).add(
+                f"{brief['brief_id']}_call_{call.get('call_index')}"
+            )
+            planned_channels.setdefault(customer_id, set()).add(call.get("channel", ""))
     planned_multi = sum(len(value) >= 2 for value in planned_sessions.values())
     planned_multichannel = sum(
         "hotline" in value and bool(value & {"chat_fanpage", "zalo_oa"})
         for value in planned_channels.values()
     )
     report = {
-        "planned_slots": len(matrix_rows),
+        "planned_slots": len(planned_slots),
         "planned_calls": planned_calls,
         "planned_calls_target": _json(DATASET_CONFIG, {})
-        .get("coverage_matrix", {})
         .get("planned_calls_target"),
         "planned_multi_session_customers": planned_multi,
         "planned_multichannel_customers": planned_multichannel,
-        "briefed_scenarios": len(list(BRIEFS_DIR.glob("SC-*.json"))),
+        "briefed_scenarios": len(source_briefs),
         "generated": len(items),
         "generation_failures": (
             sum(
@@ -1103,14 +1354,23 @@ def main():
     g.add_argument("--dry-run", action="store_true")
     g.add_argument("--limit", type=int)
     g.add_argument("--seed", type=int, default=7)
-    sub.add_parser("coverage")
+    c = sub.add_parser("coverage")
+    c.add_argument("--scenarios", type=Path, default=SCENARIOS_DIR)
+    c.add_argument("--briefs", type=Path, default=BRIEFS_DIR)
+    c.add_argument(
+        "--metadata", type=Path, default=OUTPUT_DIR / "scenarios_metadata"
+    )
     v = sub.add_parser("validate")
     v.add_argument("--transcripts", type=Path, default=TRANSCRIPTS)
+    v.add_argument("--scenarios", type=Path, default=SCENARIOS_DIR)
+    v.add_argument("--briefs", type=Path, default=BRIEFS_DIR)
+    v.add_argument(
+        "--metadata", type=Path, default=OUTPUT_DIR / "scenarios_metadata"
+    )
     sub.add_parser("manifest")
     r = sub.add_parser("review")
     r.add_argument("transcript_id")
     r.add_argument("--decision", choices=("accepted", "rejected"), required=True)
-    r.add_argument("--reviewer", required=True)
     r.add_argument("--notes", default="")
     a = sub.add_parser("audio")
     a.add_argument("--tts-command", default=os.getenv("DATASET_TTS_COMMAND", ""))
@@ -1129,15 +1389,30 @@ def main():
             )
         )
     elif args.cmd == "coverage":
-        print(json.dumps(coverage(), ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                coverage(
+                    scenario_dir=args.scenarios,
+                    brief_dir=args.briefs,
+                    metadata_dir=args.metadata,
+                ),
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
     elif args.cmd == "validate":
-        result = validate_corpus(args.transcripts)
+        result = validate_corpus(
+            args.transcripts,
+            scenario_dir=args.scenarios,
+            brief_dir=args.briefs,
+            metadata_dir=args.metadata,
+        )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         sys.exit(0 if result["status"] == "passed" else 1)
     elif args.cmd == "manifest":
         print(json.dumps(build_manifest(), ensure_ascii=False, indent=2))
     elif args.cmd == "review":
-        review(args.transcript_id, args.decision, args.reviewer, args.notes)
+        review(args.transcript_id, args.decision, notes=args.notes)
         print("review saved")
     else:
         print(json.dumps(audio_from_accepted(args.tts_command), ensure_ascii=False))

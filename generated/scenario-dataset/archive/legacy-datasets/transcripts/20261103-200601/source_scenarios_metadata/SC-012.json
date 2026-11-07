@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-012",
+  "case_number": 12,
+  "customer_id": "C046",
+  "call_customer_ids": {
+    "call_1": "C046",
+    "call_2": "C046"
+  },
+  "call_customer_names": {
+    "call_1": "Xuân",
+    "call_2": "Xuân"
+  },
+  "teencode_levels": {
+    "call_1": "light",
+    "call_2": "none"
+  },
+  "story_hints": {
+    "call_1": "Muốn xác minh một thông số kỹ thuật trước khi quyết định mua; nếu catalog và chính sách không có dữ kiện thì cần nói rõ chưa thể xác nhận.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn xác minh một thông số kỹ thuật trước khi quyết định mua; nếu catalog và chính sách không có dữ kiện thì cần nói rõ chưa thể xác nhận."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 19,
+    "dry_run": false,
+    "input_digest": "3fbdcaca82c4ce0c5a29e009a803b953f9f333a162b087c6fcb234458bfcc037",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

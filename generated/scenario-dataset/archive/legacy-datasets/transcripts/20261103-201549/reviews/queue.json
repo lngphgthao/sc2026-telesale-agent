@@ -1,0 +1,618 @@
+[
+  {
+    "transcript_id": "SC-001_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-001_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-001_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-001_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-002_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-002_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-002_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-002_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-003_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-003_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-003_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-003_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-004_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-004_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-004_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-004_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-005_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-005_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-005_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-005_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-006_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-006_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-006_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-006_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-007_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-007_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-007_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-007_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-008_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-008_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-008_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-008_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-009_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-009_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-009_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-009_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-010_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-010_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-010_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-010_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-011_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-011_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-011_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-011_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-012_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-012_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-012_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-012_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-013_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-013_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-013_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-013_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-014_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-014_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-014_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-014_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-015_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-015_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-015_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-015_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-016_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-016_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-016_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-016_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-017_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-017_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-017_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-017_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-018_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-018_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-018_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-018_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-019_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-019_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-019_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-019_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-020_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-020_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-020_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-020_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-021_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-021_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-021_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-021_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-022_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-022_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-022_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-022_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-023_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-023_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-023_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-023_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-024_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-024_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-024_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-024_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-025_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-025_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-025_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-025_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-026_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-026_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-026_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-026_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-027_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-027_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-027_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-027_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-028_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-028_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-028_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-028_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-029_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-029_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-029_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-029_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-030_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-030_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-030_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-030_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-031_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-031_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-031_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-031_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-032_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-032_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-032_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-032_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-032_call_3",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-032_call_3.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-033_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-033_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-033_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-033_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-033_call_3",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-033_call_3.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-034_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-034_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-034_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-034_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-035_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-035_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-035_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-035_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-036_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-036_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-036_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-036_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-037_call_1",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-037_call_1.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-037_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-037_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  },
+  {
+    "transcript_id": "SC-038_call_2",
+    "path": "generated\\scenario-dataset\\review_candidates_20261103\\paired_transcript_candidates_fixed_20261103\\transcripts\\SC-038_call_2.json",
+    "status": "pending_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "notes": ""
+  }
+]

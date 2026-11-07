@@ -1,0 +1,106 @@
+{
+  "brief_id": "SC-104",
+  "call_index": 1,
+  "call_date": "2026-10-15",
+  "reference_date": "2026-10-15",
+  "persona_id": "khach_so_gia",
+  "channel": "hotline",
+  "customer": {
+    "customer_id": "C039",
+    "name": "Cường",
+    "honorific": "anh",
+    "region": "bac",
+    "crm": {
+      "found": true,
+      "ambiguous": false,
+      "customer_id": "C039",
+      "name": "Cường",
+      "honorific": "anh",
+      "region": "bac"
+    }
+  },
+  "customer_facts": {
+    "product_advised": "SKU-SN-RUN1-OLD"
+  },
+  "products": [
+    {
+      "requested_sku": "SKU-SN-RUN1-OLD",
+      "sku": "SKU-SN-RUN1-OLD",
+      "variant_id": null,
+      "qty": 1,
+      "catalog": {
+        "items": [
+          {
+            "sku": "SKU-SN-RUN1-OLD",
+            "name": "Giày chạy bộ RunLite 1 (2025) — NGỪNG BÁN",
+            "category": "thoi-trang/giay",
+            "list_price_vnd": 1090000,
+            "attributes": {
+              "discontinued": true,
+              "successor_sku": "SKU-SN-RUN1"
+            },
+            "variants": []
+          }
+        ],
+        "total": 1
+      },
+      "quote": {
+        "sku": "SKU-SN-RUN1-OLD",
+        "list_price_vnd": 1090000,
+        "final_price_vnd": 1090000,
+        "applied_promos": [
+          {
+            "promo_code": "COD-0",
+            "type": "freecod",
+            "discount_vnd": 0
+          }
+        ],
+        "expired_promos": [],
+        "ineligible_promos": [],
+        "not_applied_exclusive": [],
+        "freeship": false
+      },
+      "inventory": {
+        "sku": "SKU-SN-RUN1-OLD",
+        "in_stock": false,
+        "qty": 0,
+        "discontinued": true,
+        "successor_sku": "SKU-SN-RUN1"
+      },
+      "promotion_evidence": [
+        {
+          "promo_code": "COD-0",
+          "status": "applied",
+          "active": true,
+          "eligible": true,
+          "reason": null
+        }
+      ],
+      "source": {
+        "catalog": "eval.mock_tools.catalog_search + catalog/products.json",
+        "quote": "eval.mock_tools.pricing_get_quote",
+        "inventory": "eval.mock_tools.inventory_check"
+      }
+    }
+  ],
+  "policy": [],
+  "internal_policy_ids": [],
+  "policy_context": {
+    "call_date": "2026-10-15",
+    "source": "call_date",
+    "verified": true
+  },
+  "policy_facts": {},
+  "policy_fact_sources": {
+    "warranty_by_sku": {}
+  },
+  "discrepancies": [],
+  "requested_policy_chunk_ids": [],
+  "callback": null,
+  "promo_codes_in_play": [],
+  "sources": {
+    "crm": "eval.mock_tools.crm_get_customer + catalog/crm_seed.json",
+    "policy": "data/policy/*.md"
+  },
+  "reference_actions": []
+}

@@ -1,0 +1,79 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào em, anh Toàn đây. Anh lại phải nhắn hỏi lại vụ cái Áo khoác gió Windbreak bên mình đấy.",
+      "text_asr": "Chào em, anh Toàn đây. Anh lại phải nhắn hỏi lại vụ cái Áo khoác gió Windbreak bên mình đấy."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh Toàn ạ. Em rất tiếc vì đã để anh phải nhắn tin hỏi lại về sản phẩm Áo khoác gió Windbreak ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Hôm nay anh hỏi lại cho ra nhẽ, vì sao cùng một cái áo mà hotline, Zalo với Fanpage báo ba mức giá khác nhau thế hả em?",
+      "text_asr": "Hôm nay anh hỏi lại cho ra nhẽ, vì sao cùng một cái áo mà hotline, Zalo với Fanpage báo ba mức giá khác nhau thế hả em?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, em rất xin lỗi anh về sự nhầm lẫn giữa các kênh thông tin khiến anh hoang mang. Để em kiểm tra lại hệ thống và thông báo mức giá chính xác nhất cho anh ngay ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Làm ăn kiểu gì mà mỗi nơi một giá khiến khách hàng hoang mang vậy, em phải kiểm tra lại và cho anh biết chính xác giá hiện hành là bao nhiêu.",
+      "text_asr": "Làm ăn kiểu gì mà mỗi nơi một giá khiến khách hàng hoang mang vậy, em fải kiểm tra lại và cho anh bít chính xác giá hiện hành là bao nhiêu."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, em xin phép kiểm tra lại mức giá hiện hành là 690.000đ và các điều kiện khuyến mãi áp dụng để thông tin lại ngay cho anh ạ.",
+      "entities": {
+        "price_vnd": 690000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Ngoài ra điều kiện khuyến mãi thế nào thì giải thích rõ cho anh, với lại phải xin lỗi vì sự bất tiện này chứ.",
+      "text_asr": "Ngoài ra điều kiện khuyến mãi thế nào thì giải thích rõ cho anh, với lại phải xin lỗi vì sự bất tiện này chứ."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, em chân thành xin lỗi anh Toàn về sự bất tiện và trải nghiệm chưa tốt này ạ. Hiện tại, Áo khoác gió Windbreak có giá niêm yết là 690.000đ và chương trình khuyến mãi đang được áp dụng ạ.",
+      "entities": {
+        "price_vnd": 690000
+      }
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Nói thật là anh thấy mất uy tín quá, báo giá lộn xộn thế này thì thà anh không mua nữa còn hơn, chào em.",
+      "text_asr": "Nói thật là anh thấy mất uy tín quá, báo giá lộn xộn thế này thì thà anh ko mua nữa còn hơq, chào em."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ, em rất tiếc và thành thật xin lỗi anh về sự việc lần này ạ. Em ghi nhận phản hồi của anh để cải thiện dịch vụ tốt hơn, mong anh thông cảm và tiếp tục ủng hộ bên em trong thời gian tới ạ."
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:12:54.285518+00:00",
+    "scenario_sha256": "34836e88e119e4edd9f268c17d0c9e26844451deadac2912474d3a69e9f3e0ad",
+    "brief_sha256": "423d87dc2d876012b9d63272025fd180bb17d5e8076589137c9911421a0ff401",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "0d22eda3d82e567bdd26ff2364031845f01dd6c315cb42ce547511f4ac9de542"
+  }
+}

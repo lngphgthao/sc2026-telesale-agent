@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-054",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Áo phao lông vũ Warmly. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đang cân nhắc Áo phao lông vũ Warmly, cần được giải đáp một vài điểm rồi mới quyết định. Khách chọn size L, màu be.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 154, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng chuyển khoản ngân hàng, giao tới địa chỉ Số 154, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Áo phao lông vũ Warmly. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Đang cân nhắc Áo phao lông vũ Warmly, cần đc giải đáp một vài điểm rồi mới quyết định. Khách chọn size L, màu be.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 154, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1.",
+    "Dạ, em lấy 1 sp, thanh toán bằng chuyển khoản ngân hàng, giao tới địa chỉ Số 154, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "47849d391cb41e41fde17bba53cd4246d6d2b1d1ec654d0af261e6db9b0af7c4",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "180402265768fc9faa317241eba1c1922194ca9ed60828342524f864b02f7bd0",
+    "asr_input_digest": "453807f79b77c0e70905032edca4f9b4d2466528fea3ff0153e0f16f9df693c6",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "b5323dbf4e50ef323823f8ddfc7a07207801c68081e3a409c5340fea4500922b"
+  }
+}

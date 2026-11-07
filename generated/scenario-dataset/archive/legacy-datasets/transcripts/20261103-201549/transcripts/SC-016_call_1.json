@@ -1,0 +1,128 @@
+{
+  "transcript_id": "SC-016_call_1",
+  "customer_id": "C040",
+  "session_id": "SC-016_call_1",
+  "call_id": "SC-016_call_1",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-15",
+  "persona": "khach_mua_nhieu_mon",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-CAS",
+    "callback_requested_at": "2026-11-13T11:00"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 890000,
+    "list_price_vnd": 890000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "VC-01",
+      "KM-01"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "VC-01",
+        "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+        "type": "current",
+        "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+        "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+      },
+      {
+        "chunk_id": "KM-01",
+        "file": "policy\\dieu-khoan-khuyen-mai.md",
+        "type": "current",
+        "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+        "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+      }
+    ],
+    "product_1_price_vnd": 890000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_mua_nhieu_mon",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": [
+      "SKU-SN-CAS"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Em ơi, chị đang xem lại mấy món đồ mua cho nhà mới mà thấy rối quá, để chị hỏi cho kỹ đã.",
+      "text_asr": "Em ơi, c đang xem lại mấy món đồ mua cho nhà mới mà thấy rối quá, để c hỏi cho kỹ đã."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị ạ! Chị cứ thong thả xem lại đồ cho nhà mới nhé, cần hỏi gì về sản phẩm chị cứ trao đổi với em ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị đang quan tâm đến đôi Giày sneaker Urban Classic bằng vải lưới với đế EVA này nè, em kiểm tra giúp chị giá chính xác của nó là bao nhiêu nhé.",
+      "text_asr": "Chị đang quan tâm đến đôi Giày sneaker Urban Classic bằng vải lưới với đế EVA này nè, em kiểm tra giúp c giá chính xác của nó là bn nhé."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, đôi Giày sneaker Urban Classic bằng vải lưới với đế EVA hiện có giá chính xác là 890.000đ ạ.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Rồi số lượng với tổng tiền thế nào em tính chuẩn giúp chị từng con số nha, đừng làm tròn hay áng chừng gì hết á.",
+      "text_asr": "Rồi số lượng với tổng tiền thế nào em tính chuẩn giúp c từng con số nha, đừng làm tròn hay áng chừng gì hết á."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng, giá của một đôi là 890.000đ và tổng tiền cho 1 đôi giày này sẽ là 890.000đ ạ. Chị kiểm tra lại giúp em nhé.",
+      "entities": {
+        "price_vnd": 890000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "À mà để chị bàn lại với nhà đã, chưa quyết định ngay được đâu, em gọi lại cho chị vào lúc 11 giờ trưa ngày 13/11/2026 nhé.",
+      "text_asr": "À mà để c bàn lại với nhà đã, chưa quyết định ngay được đâu, em gọi lại cho c vào lúc 11 giờ trưa ngày 13/11/2026 nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em ghi nhận thông tin rồi ạ. Em sẽ gọi lại cho chị vào lúc 11 giờ trưa ngày 13/11/2026 nhé. Chúc chị một ngày tốt lành ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-016",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:10:00.426187+00:00",
+    "scenario_sha256": "fcaf8aa69b223f22aac9d1034f4bc3790d616b7a163d50644ca9efe2326e07ae",
+    "brief_sha256": "d2368f54226cdcea97d24babcfbcdd5f52ec6f48a662aeef0f254075ec6f5ae2",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "b58e39f5bfa0b8be84b67b127f16508e2be95d8611850f0e425a95aedc88ea58"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

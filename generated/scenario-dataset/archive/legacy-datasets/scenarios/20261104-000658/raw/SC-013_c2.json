@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-013",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi cách sắp xếp ưu tiên xử lý đơn trong nội bộ; không chia sẻ quy trình nhân viên với khách hàng.",
+    "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi cách sắp xếp ưu tiên xử lý đơn trong nội bộ; ko chia sẻ quy trình nhân viên với khách hàng.",
+    "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "c650f420df147fb098b78ecc887e061352351369f136a0612f8adc078a93edbd",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "abe64a3696cadfbf3f77c9189bd43459a0842629f474793c8258c80818043540",
+    "asr_input_digest": "2c49f7be4233cecab68883b7b53cf706a02c8cd866df8971010e82d6f509482b",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "ec23adf45eb6b2f717df138873c706ea97334db6b28f44dd55941875b02e466c"
+  }
+}

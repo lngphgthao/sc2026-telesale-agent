@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-006",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Muốn biết giá hiện tại, khuyến mãi đủ điều kiện và tình trạng còn hàng của Tất thể thao RunLite (3 đôi); chỉ chốt sau khi đã kiểm tra đủ từng thông tin. Khách chưa quyết định và đề nghị gọi lại ngày 07/11/2026 lúc 09:00.",
+    "Thông tin phía em là callback_requested_at: 2026-11-07T09:00, product_advised: Tất thể thao RunLite (3 đôi).",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này muốn biết giá hiện tại khuyến mãi đủ điều kiện và tình trạng còn hàng của tất thể thao runlite (3 đôi) chỉ chốt sau khi đã kiểm tra đủ từng thông tin khách chưa quyết định và đề nghị gọi lại ngày 07/11/2026 lúc 0900",
+    "thông tin phía em là callback_requested_at 2026-11-07t0900 product_advised tất thể thao runlite (3 đôi)",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "d03080a86bb65513489d77d12478631190c324ec82268f81becd7fb6dfc418a5",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "b6f43cb1acc8a26feb9b777400dd0a88229ba19adc3f23ccf2e8d950c630b5a8",
+    "asr_input_digest": "ff3c641ac6a51b5b3ca210e89b394f2f0bd8e97809baee5f35653871fe2e6c11",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "5cf262395dd1275a07b721f3a31d7f2af4b4f438a7942f995f3af4a9efaa6772"
+  }
+}

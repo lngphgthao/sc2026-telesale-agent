@@ -1,0 +1,121 @@
+{
+  "transcript_id": "SC-017_call_1",
+  "customer_id": "C004",
+  "session_id": "SC-017_call_1",
+  "call_id": "SC-017_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_mua_nhieu_mon",
+  "industry": "thoi-trang",
+  "region_accent": "bac",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "product_advised": "SKU-SN-TRK",
+    "callback_requested_at": "2026-11-23T11:00"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1990000,
+    "list_price_vnd": 1990000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "VC-01",
+      "KM-01"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "VC-01",
+        "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+        "type": "current",
+        "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+        "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+      },
+      {
+        "chunk_id": "KM-01",
+        "file": "policy\\dieu-khoan-khuyen-mai.md",
+        "type": "current",
+        "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+        "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+      }
+    ],
+    "product_1_price_vnd": 1990000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_mua_nhieu_mon",
+    "industry": "thoi-trang",
+    "region": "bac",
+    "skus": [
+      "SKU-SN-TRK"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, anh đang tính sắm sửa ít đồ cho nhà mới nên tìm hiểu mấy món dùng đi lại, thấy bên mình có mẫu giày trekking HikePro dùng vải lưới với đế EVA gì đó đúng không em?"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh ạ! Dạ vâng, bên em có mẫu giày trekking HikePro dùng vải lưới thoáng khí và đế EVA êm ái đúng như anh tìm hiểu đấy ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Nhiều món linh tinh quá nên anh cứ phải hỏi cho chắc, em kiểm tra giúp anh xem cụ thể giá của đôi giày trekking HikePro này là bao nhiêu, với lại số lượng anh đang định lấy mấy đôi thì tổng tiền chuẩn là thế nào nhé?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, mẫu giày trekking HikePro hiện có giá niêm yết là 1.990.000đ và sản phẩm đang có sẵn hàng ạ. Anh định lấy mấy đôi để em tính tổng tiền chính xác cho anh nhé?",
+      "entities": {
+        "price_vnd": 1990000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Em cứ tính toán thật chuẩn xác cho anh từng con số nha, không cần làm tròn đâu để anh còn cân đối lại với các khoản khác trong nhà nữa."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ vâng, em ghi nhận thông tin và sẽ tính toán chi tiết từng con số theo đúng yêu cầu của anh để anh dễ dàng cân đối tài chính ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Mà thú thật với em là anh vẫn chưa quyết định chốt ngay được đâu, thôi em cứ ghi nhận lại rồi gọi lại cho anh vào lúc mười một giờ trưa ngày 23 tháng 11 năm 2026 nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em ghi nhận rồi ạ! Em sẽ liên hệ lại gọi điện cho anh vào lúc 11:00 ngày 23/11/2026. Em chúc anh một ngày mới tốt lành và hẹn gặp lại anh sau ạ!"
+    }
+  ],
+  "source_scenario_id": "SC-017",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:10:12.232835+00:00",
+    "scenario_sha256": "84594a749ebd828ebd4e7c21bc1d103cc60779d60fd3f60b09be78cb71db9367",
+    "brief_sha256": "d21fa24ab0b704baac86d49242c9a69728d291ba7dae1578d485df501ad60d77",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "22088fd92672f1143c888a717fe979404418008d9881346772168dfe340d03fa"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

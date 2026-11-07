@@ -6,12 +6,13 @@ import re
 from pathlib import Path
 
 from ..config import BTC_DIR, DRYRUN_DIR, FACT_PACKS_DIR, RAW_DIR, SCENARIOS_DIR
-from .facts import build_fact_pack
+from .facts import build_fact_packs
+from .provenance import ensure_unreviewed_output
 from .scenario_metadata import (
     customer_goal_for_call,
     hard_case_label,
     scenario_notes,
-    scenario_summary_path,
+    is_no_info_call,
 )
 
 
@@ -26,6 +27,9 @@ def crm_record(brief: dict, customer_id: str | None = None) -> dict:
 def derive_success_if(call: dict, pack: dict) -> dict:
     if call.get("success_if"):
         condition = dict(call["success_if"])
+        lifecycle = pack.get("order_lifecycle", {})
+        if lifecycle.get("exchange_in_call") == call.get("call_index"):
+            condition["args_match"] = dict(lifecycle["exchange_args"])
     else:
         outcome = call["expected_outcome"]
         product = (pack.get("products") or [{}])[0]
@@ -41,11 +45,10 @@ def derive_success_if(call: dict, pack: dict) -> dict:
             condition = {"tool_called": "handoff.transfer"}
         else:
             condition = {"tool_called": None, "must_not_call_tools": []}
-            if call.get("no_information") or call.get("hard_case") == "unanswerable":
+            if is_no_info_call(call):
                 condition["must_say_any"] = ["không có thông tin", "chưa có thông tin"]
                 condition["must_not_call_tools"] = [
-                    "crm.get_customer", "catalog.search", "inventory.check", "order.create",
-                    "order.update", "order.status", "schedule.callback", "handoff.transfer",
+                    "order.create", "order.update", "schedule.callback", "handoff.transfer",
                 ]
     for field in ("also_ordered", "total_match_vnd", "brief_must_contain", "must_say_any", "agent_must_say", "must_not_call_tools", "forbidden_claims", "trace_must_not_match", "max_agent_questions"):
         if field in call:
@@ -69,24 +72,48 @@ def derive_ground_truth(pack: dict) -> dict:
             for item in products
         ),
     }
+    if pack.get("callback"):
+        result["callback_at"] = pack["callback"]["callback_at"]
+    lifecycle = pack.get("order_lifecycle", {})
+    if lifecycle.get("exchange_result"):
+        result.update({key: lifecycle["exchange_result"][key] for key in (
+            "fee_vnd", "refund_vnd", "price_diff_vnd", "extra_payment_vnd", "refund_days"
+        )})
     if inventory.get("restock_expected") is not None:
         result["restock_date"] = inventory["restock_expected"]
     if "freeship" in quote:
         result["freeship"] = quote["freeship"]
     result["policy_chunk_ids"] = [item.get("chunk_id") for item in pack.get("policy", [])]
     result["policy_evidence"] = list(pack.get("policy", []))
+    for key, value in pack.get("policy_facts", {}).items():
+        result.setdefault(key, value)
+    result["policy_fact_sources"] = pack.get("policy_fact_sources", {})
+    result["policy_context"] = pack.get("policy_context", {})
+    if pack.get("transaction_policy"):
+        result["transaction_policy"] = pack["transaction_policy"]
+    result["products"] = [
+        {"sku": item["sku"],
+         "name": (item.get("catalog", {}).get("items") or [{}])[0].get("name"),
+         "stock_qty": item.get("inventory", {}).get("qty"),
+         "price_vnd": item.get("quote", {}).get("final_price_vnd"),
+         "list_price_vnd": item.get("quote", {}).get("list_price_vnd"),
+         "in_stock": item.get("inventory", {}).get("in_stock"),
+         "warranty_months": item.get("warranty_months"),
+         "applied_promos": item.get("quote", {}).get("applied_promos", [])}
+        for item in products if item.get("sku")
+    ]
+    if len(products) == 1 and products[0].get("warranty_months") is not None:
+        result["warranty_months"] = products[0]["warranty_months"]
+    for index, item in enumerate(products, start=1):
+        item_quote = item.get("quote", {})
+        item_inventory = item.get("inventory", {})
+        if item_quote.get("final_price_vnd") is not None:
+            result[f"product_{index}_price_vnd"] = item_quote["final_price_vnd"]
+        if item_inventory.get("in_stock") is not None:
+            result[f"product_{index}_in_stock"] = item_inventory["in_stock"]
+        if "freeship" in item_quote:
+            result[f"product_{index}_freeship"] = item_quote["freeship"]
     return result
-
-
-def applied_promo_codes(pack: dict) -> list[str]:
-    """Return only promotion codes actually applied by the deterministic quote."""
-    codes = []
-    for item in pack.get("products", []):
-        for promo in (item.get("quote") or {}).get("applied_promos", []):
-            code = promo.get("promo_code")
-            if code and code not in codes:
-                codes.append(code)
-    return codes
 
 
 def assemble_scenario(
@@ -97,33 +124,22 @@ def assemble_scenario(
 ) -> dict:
     """Convert reviewed brief + deterministic facts + customer-only turns into evaluator input."""
     customer = crm_record(brief)
-    previous_facts_by_customer: dict[str, dict] = {}
     calls = {}
     for call_index in sorted(c["call_index"] for c in brief["calls"]):
         spec = next(c for c in brief["calls"] if c["call_index"] == call_index)
         call_customer_id = spec.get("customer_id", brief.get("customer_id"))
         caller = crm_record(brief, call_customer_id)
-        previous_facts = previous_facts_by_customer.setdefault(call_customer_id or "", {})
         pack = packs_by_call[call_index]
         raw = raw_by_call[call_index]
         turns = raw.get("customer_turns")
-        if turns is None:  # accept legacy review data, but newly generated data is customer-only
-            turns = [item["text"] for item in raw.get("dialogue", []) if item.get("role") == "customer"]
+        if not isinstance(turns, list) or not turns:
+            raise ValueError("customer_turns bắt buộc; sinh lại bằng python -m data_gen generate")
         asr_turns = raw.get("customer_turns_asr")
-        if asr_turns is None and isinstance(turns, list):
-            # Compatibility for frozen legacy raw records; newly generated raw
-            # records always contain an ASR-style variant.
-            asr_turns = [re.sub(r"[.!?,;:…]+", "", turn).lower().strip() for turn in turns]
+        if spec.get("input_mode", "clean") != "clean" and (
+            not isinstance(asr_turns, list) or len(asr_turns) != len(turns)
+        ):
+            raise ValueError("customer_turns_asr phải khớp số lượt bản chuẩn")
 
-        known = set(previous_facts) | {"customer_id", "customer_name", "honorific"}
-        must_not_ask = sorted(known & {
-            "room_area_m2", "budget_vnd", "product_advised", "price_quoted_vnd",
-            "blocker", "address_confirmed", "order_id",
-        })
-        carry = sorted(set(previous_facts) & {
-            "product_advised", "price_quoted_vnd", "room_area_m2", "budget_vnd",
-            "blocker", "competitor_context", "old_promotion_mentioned",
-        })
         channel = spec.get("channel", brief.get("channel", "hotline"))
         identity_field = {"zalo_oa": "zalo_id", "chat_fanpage": "fb_id"}.get(channel)
         identity = spec.get("channel_identity") or (caller.get(identity_field) if identity_field else caller.get("phone"))
@@ -146,19 +162,13 @@ def assemble_scenario(
         if asr_turns is not None and input_mode != "clean":
             call_out["customer_turns_asr"] = asr_turns
         call_out["customer_turns"] = turns
-        previous_facts.update(spec.get("facts_to_establish", {}))
-        for item in pack.get("products", []):
-            previous_facts["product_advised"] = item.get("sku")
-            previous_facts["price_quoted_vnd"] = item.get("quote", {}).get("final_price_vnd")
-        applied_promos = applied_promo_codes(pack)
-        if applied_promos:
-            previous_facts["promo_code"] = applied_promos[0] if len(applied_promos) == 1 else applied_promos
-        call_out["facts_established"] = previous_facts.copy()
+        call_out["facts_established"] = dict(spec.get("facts_to_establish", {}))
         for field in (
             "expected_outcome", "must_carry_over", "must_not_ask", "success_if", "seed_history", "memory_expectation",
         ):
             if field in spec:
                 call_out[field] = spec[field]
+        call_out["success_if"] = derive_success_if(spec, pack)
         # Always rebuild evaluator facts from deterministic tool/policy outputs;
         # never trust hand-authored or generated assertions in the brief.
         call_out["ground_truth_facts"] = derive_ground_truth(pack)
@@ -195,8 +205,8 @@ def validate_scenario(scenario: dict) -> None:
             raise ValueError(f"{name}: invalid channel")
         if not call.get("channel_identity"):
             raise ValueError(f"{name}: channel_identity is required")
-        if not isinstance(call.get("customer_turns"), list) or not 3 <= len(call["customer_turns"]) <= 8:
-            raise ValueError(f"{name}: expected 3-8 customer turns")
+        if not isinstance(call.get("customer_turns"), list) or not 4 <= len(call["customer_turns"]) <= 8:
+            raise ValueError(f"{name}: expected 4-8 customer turns")
         if any(not isinstance(turn, str) or not turn.strip() for turn in call["customer_turns"]):
             raise ValueError(f"{name}: customer turns must be non-empty strings")
         asr_turns = call.get("customer_turns_asr")
@@ -206,7 +216,7 @@ def validate_scenario(scenario: dict) -> None:
             or any(not isinstance(turn, str) or not turn.strip() for turn in asr_turns)
         ):
             raise ValueError(f"{name}: customer_turns_asr must match clean turn count and contain non-empty strings")
-        if call.get("expected_outcome") not in {"hen_goi_lai", "chot_don", "chuyen_may", "tu_choi"}:
+        if "expected_outcome" in call and call["expected_outcome"] not in {"hen_goi_lai", "chot_don", "chuyen_may", "tu_choi"}:
             raise ValueError(f"{name}: invalid outcome")
         if not isinstance(call.get("success_if"), dict):
             raise ValueError(f"{name}: success_if is required")
@@ -214,33 +224,36 @@ def validate_scenario(scenario: dict) -> None:
             raise ValueError(f"{name}: ground_truth_facts is required")
 
 
-def run(brief_path: Path, dry_run: bool, out_dir: Path | None = None) -> Path:
+def run(
+    brief_path: Path,
+    dry_run: bool,
+    out_dir: Path | None = None,
+    raw_dir: Path | None = None,
+    fact_packs_dir: Path | None = None,
+) -> Path:
     brief = json.loads(brief_path.read_text(encoding="utf-8"))
+    if not re.fullmatch(r"SC-(?:\d{3}|DEMO-\d{2})", str(brief.get("brief_id", ""))):
+        raise ValueError("brief_id không đúng định dạng scenario hoặc chứa đường dẫn")
+    out_dir = out_dir or (DRYRUN_DIR if dry_run else SCENARIOS_DIR)
+    ensure_unreviewed_output(out_dir.parent, brief["brief_id"])
+    raw_dir = raw_dir or RAW_DIR
+    fact_packs_dir = fact_packs_dir or FACT_PACKS_DIR
+    fact_packs_dir.mkdir(parents=True, exist_ok=True)
     raw, packs = {}, {}
+    reference_packs = build_fact_packs(brief)
     for call in brief["calls"]:
         index = call["call_index"]
-        pack_path = FACT_PACKS_DIR / f"{brief['brief_id']}_c{index}.json"
-        raw_path = RAW_DIR / f"{brief['brief_id']}_c{index}.json"
+        pack_path = fact_packs_dir / f"{brief['brief_id']}_c{index}.json"
+        raw_path = raw_dir / f"{brief['brief_id']}_c{index}.json"
         # Fact packs are deterministic projections of the current brief and BTC
         # reference data. Rebuild them so stale generated packs cannot survive.
-        pack_path.write_text(json.dumps(build_fact_pack(brief, index), ensure_ascii=False, indent=2), encoding="utf-8")
+        pack_path.write_text(json.dumps(reference_packs[index], ensure_ascii=False, indent=2), encoding="utf-8")
         if not raw_path.exists():
             raise FileNotFoundError(f"Missing raw customer turns {raw_path}; run gen_dialogue first")
         packs[index] = json.loads(pack_path.read_text(encoding="utf-8"))
         raw[index] = json.loads(raw_path.read_text(encoding="utf-8"))
-    summary_path = scenario_summary_path(RAW_DIR, brief["brief_id"])
-    if not summary_path.exists():
-        raise FileNotFoundError(f"Missing scenario metadata artifact {summary_path}; run the generation batch first")
-    summary = json.loads(summary_path.read_text(encoding="utf-8"))
-    if summary.get("scenario_id") != brief["brief_id"]:
-        raise ValueError(f"Scenario metadata artifact does not match {brief['brief_id']}")
-    if not isinstance(summary.get("notes"), str) or not summary["notes"].strip():
-        raise ValueError(f"{brief['brief_id']}: summary notes are required")
-    if not isinstance(summary.get("customer_goal"), str) or not summary["customer_goal"].strip():
-        raise ValueError(f"{brief['brief_id']}: summary customer_goal is required")
-    scenario = assemble_scenario(brief, raw, packs, summary)
+    scenario = assemble_scenario(brief, raw, packs)
     validate_scenario(scenario)
-    out_dir = out_dir or (DRYRUN_DIR if dry_run else SCENARIOS_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{brief['brief_id']}.json"
     out.write_text(json.dumps(scenario, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -266,8 +279,19 @@ def run(brief_path: Path, dry_run: bool, out_dir: Path | None = None) -> Path:
             f"call_{call['call_index']}": call.get("story_hint", "")
             for call in brief["calls"]
         },
-        "scenario_metadata_generation": summary.get("generation_meta", {}),
+        "policy_resolution": {
+            f"call_{index}": {key: pack.get(key, {}) for key in (
+                "policy_context", "policy_facts", "policy_fact_sources", "transaction_policy", "discrepancies", "reference_actions"
+            )}
+            for index, pack in packs.items()
+        },
     }
+    if "order_lifecycle" in brief:
+        metadata["order_lifecycle"] = {
+            "design": brief["order_lifecycle"],
+            "resolved": packs[brief["order_lifecycle"]["exchange_in_call"]]["order_lifecycle"],
+            "limitation": "ID đơn chỉ thuộc replay offline; runner thật phải bind lại ID từ call 1 trước call 2.",
+        }
     (metadata_dir / f"{brief['brief_id']}.json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
     )
@@ -279,8 +303,13 @@ def main() -> None:
     parser.add_argument("--brief", required=True)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--out")
+    parser.add_argument("--raw-dir", type=Path)
+    parser.add_argument("--fact-packs-dir", type=Path)
     args = parser.parse_args()
-    print(run(Path(args.brief), args.dry_run, Path(args.out) if args.out else None))
+    print(run(
+        Path(args.brief), args.dry_run, Path(args.out) if args.out else None,
+        args.raw_dir, args.fact_packs_dir,
+    ))
 
 
 if __name__ == "__main__":

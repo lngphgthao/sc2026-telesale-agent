@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-085",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày chạy bộ RunLite 2 Pro. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn biết giá hiện tại và cách đặt Giày chạy bộ RunLite 2 Pro; chưa quyết định nếu chưa rõ tổng chi phí. Khách chọn size 40, màu đen.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 185, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 2.",
+    "Dạ, em lấy 2 sản phẩm, thanh toán bằng thanh toán khi nhận hàng (COD), giao tới địa chỉ Số 185, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Giày chạy bộ RunLite 2 Pro. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn biết giá hiện tại và cách đặt Giày chạy bộ RunLite 2 Pro; chưa quyết định nếu chưa rõ tổng chi phí. Khách chọn size 40, màu đen.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 185, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 2.",
+    "Dạ, em lấy 2 sp, thanh toán bằng thanh toán khi nhận hàng (COD), giao tới địa chỉ Số 185, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "53f99a689e5b5109f437a88f50943067e8074da28ce8e207449d6d203551fdbb",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "be82c477df0353dfc90ab9c317c7ec695a0effd0673afd7e39ee397ede3d8d66",
+    "asr_input_digest": "6d8499e33e4c55fa87a5b8b1a109e780f884ac0f4960d4551af4a5e949bae503",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "aea28e18af8c3755a1163f943e9c4d0e1d7399b9843adbb594979d5a01448118"
+  }
+}

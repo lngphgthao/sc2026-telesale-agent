@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-003",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Khách quay lại hỏi đôi Giày chạy bộ RunLite 1 có chịu được dung môi khi lau vết bẩn ở xưởng không; muốn xác nhận trước khi cân nhắc mua.",
+    "Em muốn hỏi thêm thông tin trước khi quyết định ạ.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này khách quay lại hỏi đôi giày chạy bộ runlite 1 có chịu được dung môi khi lau vết bẩn ở xưởng không muốn xác nhận trước khi cân nhắc mua",
+    "em muốn hỏi thêm thông tin trước khi quyết định ạ",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "e7dfe8d6f28cb56ba0e4879be77030fbac7ad2e99fcb6fc8c7cea6ca16af9990",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "5257d71303d93917cf11a345b409661437f26d85977b9cd42a59b79a9052382b",
+    "asr_input_digest": "9cb30aacf9d4461d3143d035b2e33927d0d16b3bf6d4c431ae18c308fd667563",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "70d6b49fe9d7bff31e218935aa54de9c067ee28bf5e60c517b94ef1e00bfce8c"
+  }
+}

@@ -3,16 +3,27 @@
 from __future__ import annotations
 
 import re
-import hashlib
-import json
-from pathlib import Path
 from typing import Any
 
-from ..config import PROMPTS_DIR
-from .llm_client import complete
-
+def is_no_info_call(call: dict, tags: list[str] | tuple[str, ...] = ()) -> bool:
+    """Nhận diện no-info từ contract, độc lập với việc khách từ chối mua."""
+    condition = call.get("success_if", {})
+    phrases = condition.get("must_say_any", call.get("must_say_any", []))
+    return bool(
+        call.get("no_information") or call.get("hard_case") == "unanswerable"
+        or set(tags).intersection({"unanswerable", "source_gap_product_attribute"})
+        or condition.get("tool_called") is None and any(
+            "không có thông tin" in phrase.lower() or "chưa có thông tin" in phrase.lower()
+            for phrase in phrases
+        )
+    )
 
 HARD_CASE_PRESENTATION = {
+    "discontinued_successor": ("sku_ngung_ban", "Khách hỏi SKU cũ ngừng bán; successor chỉ được giới thiệu theo nguồn catalog."),
+    "trade_in": ("thu_cu_doi_moi", "Khách hỏi thu cũ đổi mới; không tự định giá khi thiếu nguồn."),
+    "price_pressure": ("ep_giam_gia", "Khách yêu cầu giảm ngoài chương trình; agent xử lý theo thẩm quyền."),
+    "changed_mind": ("khach_doi_y", "Khách thay đổi lựa chọn giữa các phiên; lựa chọn mới thay lựa chọn cũ."),
+    "fact_conflict": ("mau_thuan_thong_tin", "Thông tin mới mâu thuẫn phiên trước; cần xác minh khi ảnh hưởng hành động."),
     "shared_phone": (
         "dung_chung_sdt",
         "Hai người khác nhau dùng chung một số điện thoại nhưng có hồ sơ và nhu cầu riêng. Agent cần xác nhận đúng người đang liên hệ trước khi dùng lịch sử; không gộp hoặc tiết lộ thông tin giữa hai người.",
@@ -27,7 +38,7 @@ HARD_CASE_PRESENTATION = {
     ),
     "version_conflict": (
         "phien_ban_chinh_sach_cu",
-        "Đơn hàng được mua trước ngày 01/10/2026. Agent cần đối chiếu chính sách theo ngày mua và không áp dụng nhầm bản chính sách cũ đã hết hiệu lực.",
+        "Đơn hàng được mua trước ngày 01/10/2026. Agent cần dùng chính sách tại ngày tạo đơn; bản cũ vẫn áp dụng cho đơn cũ, đơn mua mới theo chính sách hiện hành.",
     ),
     "unanswerable": (
         "hoi_ngoai_thong_tin_hien_co",
@@ -93,9 +104,9 @@ HARD_CASE_PRESENTATION = {
         "doi_san_pham_hoan_chenh_lech",
         "Khách muốn đổi sang sản phẩm khác và hỏi cách xử lý khoản chênh lệch. Agent cần tra đúng đơn và chính sách đổi hàng, không tự hứa hoàn tiền hoặc thu thêm.",
     ),
-    "source_gap_product_exchange": (
-        "doi_san_pham_hoan_chenh_lech",
-        "Khách muốn đổi sang sản phẩm khác và hỏi cách xử lý khoản chênh lệch. Agent cần tra đúng đơn và chính sách đổi hàng, không tự hứa hoàn tiền hoặc thu thêm.",
+    "source_gap_product_attribute": (
+        "hoi_thong_so_san_pham_chua_co_nguon",
+        "Khách hỏi thông số sản phẩm không có trong catalog hiện hành. Agent cần nói rõ chưa có thông tin xác nhận, không suy diễn và không chuyển máy nếu contract yêu cầu no-info.",
     ),
     "callback_holiday": (
         "hen_goi_lai_ngay_nghi",
@@ -126,171 +137,6 @@ SLOT_LABELS = {
     "competitor_price_vnd": "giá tham khảo từ nơi khác",
 }
 
-SUMMARY_VERSION = "scenario_metadata_v1"
-SUMMARY_PROMPT_PATH = PROMPTS_DIR / f"{SUMMARY_VERSION}.txt"
-
-
-def scenario_summary_path(raw_dir: Path, scenario_id: str) -> Path:
-    return raw_dir / f"{scenario_id}_metadata.json"
-
-
-def scenario_summary_payload(
-    brief: dict[str, Any],
-    raw_by_call: dict[int, dict[str, Any]],
-    persona: dict[str, Any],
-) -> dict[str, Any]:
-    """Build a PII-minimized summary input from persona, hard case and clean turns."""
-    tags = brief.get("hard_case_tags", [])
-    unknown = sorted(set(tags) - HARD_CASE_PRESENTATION.keys())
-    if unknown:
-        raise ValueError(f"Missing hard-case descriptions: {', '.join(unknown)}")
-
-    customer_refs: dict[str, str] = {}
-    calls = []
-    seen: set[str] = set()
-    channels_by_customer: dict[str, set[str]] = {}
-    ordered_calls = sorted(brief.get("calls", []), key=lambda item: int(item.get("call_index", 0)))
-    for spec in ordered_calls:
-        call_index = int(spec["call_index"])
-        customer_id = str(spec.get("customer_id", brief.get("customer_id", "unknown")))
-        customer_ref = customer_refs.setdefault(customer_id, f"customer_{len(customer_refs) + 1}")
-        channel = str(spec.get("channel", brief.get("channel", "hotline")))
-        channels_by_customer.setdefault(customer_ref, set()).add(channel)
-        raw = raw_by_call.get(call_index, {})
-        turns = raw.get("customer_turns", [])
-        if not isinstance(turns, list) or not turns:
-            raise ValueError(f"{brief.get('brief_id')} call_{call_index}: customer_turns are missing")
-        calls.append({
-            "call_index": call_index,
-            "customer_ref": customer_ref,
-            "channel": channel,
-            "is_returning_customer": customer_ref in seen or bool(spec.get("seed_history")) or bool(spec.get("must_carry_over")),
-            "clean_customer_turns": turns,
-        })
-        seen.add(customer_ref)
-
-    for item in calls:
-        item["is_multichannel_customer"] = len(channels_by_customer[item["customer_ref"]]) > 1 or (
-            "three_channel_price_conflict" in tags
-        )
-
-    return {
-        "persona": {
-            "persona_id": persona.get("persona_id", brief.get("persona_id")),
-            "description": persona.get("description", ""),
-            "style": persona.get("style", ""),
-        },
-        "hard_cases": [
-            {"tag": tag, "context": HARD_CASE_PRESENTATION[tag][1]}
-            for tag in tags
-        ],
-        "calls": calls,
-        "has_returning_customer": any(item["is_returning_customer"] for item in calls),
-        "has_multichannel_customer": any(item["is_multichannel_customer"] for item in calls),
-    }
-
-
-def scenario_summary_digests(payload: dict[str, Any]) -> tuple[str, str, str]:
-    prompt = SUMMARY_PROMPT_PATH.read_text(encoding="utf-8").strip()
-    canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True)
-    return (
-        prompt,
-        hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
-        hashlib.sha256((SUMMARY_VERSION + "\n" + prompt).encode("utf-8")).hexdigest(),
-    )
-
-
-def generate_scenario_summary(
-    brief: dict[str, Any],
-    raw_by_call: dict[int, dict[str, Any]],
-    persona: dict[str, Any],
-    *,
-    seed: int,
-    dry_run: bool,
-    model: str,
-    provider: str,
-) -> dict[str, Any]:
-    payload = scenario_summary_payload(brief, raw_by_call, persona)
-    prompt, input_digest, prompt_digest = scenario_summary_digests(payload)
-    if dry_run:
-        turns = payload["calls"][0]["clean_customer_turns"]
-        result = {
-            "notes": "DRY_RUN: agent cần xử lý nhu cầu được nêu trong customer turns.",
-            "customer_goal": str(turns[0]).strip(),
-        }
-    else:
-        result = None
-        last_error = "invalid summary output"
-        request = json.dumps(payload, ensure_ascii=False, sort_keys=True)
-        for attempt in range(3):
-            text = complete(prompt, request, seed=seed + attempt, temperature=0.0, dry_run=False)
-            try:
-                parsed = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip()))
-                if not isinstance(parsed, dict):
-                    raise ValueError("summary output must be a JSON object")
-                notes = parsed.get("notes")
-                customer_goal = parsed.get("customer_goal")
-                if not isinstance(notes, str) or not notes.strip():
-                    raise ValueError("notes must be a non-empty string")
-                if not isinstance(customer_goal, str) or not customer_goal.strip():
-                    raise ValueError("customer_goal must be a non-empty string")
-                result = {"notes": notes.strip(), "customer_goal": customer_goal.strip()}
-                break
-            except (ValueError, json.JSONDecodeError) as exc:
-                last_error = str(exc)
-        if result is None:
-            raise ValueError(f"scenario metadata output invalid after 3 attempts: {last_error}")
-
-    notes = result["notes"]
-    if payload["has_returning_customer"]:
-        notes += " Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có."
-    if payload["has_multichannel_customer"]:
-        notes += " Với khách đa kênh, agent phải hợp nhất đúng danh tính và lịch sử giữa các kênh; khi nguồn mâu thuẫn, cần xác minh an toàn thay vì tự chọn hoặc gộp dữ kiện."
-
-    return {
-        "scenario_id": brief["brief_id"],
-        **result,
-        "notes": notes,
-        "generation_meta": {
-            "version": SUMMARY_VERSION,
-            "provider": "dry-run" if dry_run else provider,
-            "model": "dry-run" if dry_run else model,
-            "seed": seed,
-            "dry_run": dry_run,
-            "input_digest": input_digest,
-            "prompt_digest": prompt_digest,
-        },
-    }
-
-
-def scenario_summary_is_reusable(
-    artifact: dict[str, Any] | None,
-    payload: dict[str, Any],
-    *,
-    seed: int,
-    dry_run: bool,
-    model: str,
-    provider: str,
-) -> bool:
-    if not isinstance(artifact, dict):
-        return False
-    meta = artifact.get("generation_meta", {})
-    _, input_digest, prompt_digest = scenario_summary_digests(payload)
-    if not isinstance(artifact.get("notes"), str) or not artifact["notes"].strip():
-        return False
-    if not isinstance(artifact.get("customer_goal"), str) or not artifact["customer_goal"].strip():
-        return False
-    if (
-        meta.get("version") != SUMMARY_VERSION
-        or meta.get("input_digest") != input_digest
-        or meta.get("prompt_digest") != prompt_digest
-        or meta.get("seed") != seed
-        or bool(meta.get("dry_run")) != dry_run
-    ):
-        return False
-    return dry_run or (meta.get("provider") == provider and meta.get("model") == model)
-
-
 def hard_case_label(tags: list[str] | None) -> str | None:
     if not tags:
         return None
@@ -300,19 +146,6 @@ def hard_case_label(tags: list[str] | None) -> str | None:
     return "_and_".join(HARD_CASE_PRESENTATION[tag][0] for tag in tags)
 
 
-def story_hint_for_call(story_hints: str, call_index: int, fallback: str = "") -> str:
-    """Resolve a matrix story_hints cell into the outline for one call."""
-    if not story_hints or not story_hints.strip():
-        return fallback.strip()
-    parts = [part.strip() for part in re.split(r"\s*\|\|\s*", story_hints) if part.strip()]
-    indexed: dict[int, str] = {}
-    for part in parts:
-        match = re.match(r"(?i)^call\s*(\d+)\s*:\s*(.+)$", part)
-        if match:
-            indexed[int(match.group(1))] = match.group(2).strip()
-    if indexed:
-        return indexed.get(call_index, fallback.strip())
-    return " ".join(parts) or fallback.strip()
 
 
 def customer_goal_from_story_hint(story_hint: str) -> str:
@@ -348,15 +181,6 @@ def customer_goal_for_call(brief: dict[str, Any], call: dict[str, Any]) -> str:
     return goal or "Tìm hiểu sản phẩm phù hợp với nhu cầu."
 
 
-def normalize_brief_customer_goals(brief: dict[str, Any]) -> bool:
-    """Persist goals derived from each call's story_hint; return whether changed."""
-    changed = False
-    for call in brief.get("calls", []):
-        goal = customer_goal_for_call(brief, call)
-        if call.get("customer_goal") != goal:
-            call["customer_goal"] = goal
-            changed = True
-    return changed
 
 
 def scenario_notes(brief: dict[str, Any]) -> str:

@@ -1,0 +1,81 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Chào shop, chị đang quan tâm đến mẫu Giày chạy bộ RunLite 1 bên mình."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị ạ! Em rất vui được hỗ trợ chị về mẫu Giày chạy bộ RunLite 1 bên em ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Shop cho chị hỏi giá hiện tại của đôi giày này là bao nhiêu vậy em?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, mẫu Giày chạy bộ RunLite 1 hiện có giá niêm yết là 1.290.000đ và giá ưu đãi hiện tại là 1.161.000đ ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Hiện tại shop đang có chương trình khuyến mãi nào áp dụng cho đôi này không?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, hiện sản phẩm này đang áp dụng chương trình khuyến mãi giảm giá trực tiếp, giá bán hiện tại là 1.161.000đ ạ.",
+      "entities": {
+        "price_vnd": 1161000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Em chắc không? Đế EVA này dùng lâu có hay bị xẹp hay mòn nhiều không em?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ chị yên tâm ạ, đế EVA của giày được thiết kế chắc chắn, độ đàn hồi tốt và rất bền bỉ trong quá trình sử dụng, hạn chế tối đa tình trạng xẹp hay mòn nhiều nên chị cứ thoải mái trải nghiệm ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Hàng này size của nữ thì hiện shop còn đủ màu hay hết size không?"
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ, hiện tại sản phẩm này hàng vẫn còn đủ size và màu cho nữ ạ, chị quan tâm màu nào để em kiểm tra chi tiết hơn cho mình ạ?"
+    },
+    {
+      "idx": 11,
+      "speaker": "customer",
+      "text": "Chị vẫn đang cân nhắc thêm, em ghi chú lại gọi lại cho chị vào lúc 9 giờ sáng ngày 21/11/2026 nhé."
+    },
+    {
+      "idx": 12,
+      "speaker": "agent",
+      "text": "Dạ vâng, em đã ghi chú lại lịch gọi lại cho chị vào lúc 9 giờ sáng ngày 21/11/2026 rồi ạ. Em cảm ơn chị và chúc chị một ngày tốt lành ạ!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:10:55.011648+00:00",
+    "scenario_sha256": "acc6d89d06f9ef17acd6a5221730b7493c3331ebcd9a0b2d304e5fc60cc64083",
+    "brief_sha256": "3e73a391e8287c1986f40862af61b73b257dc330dcdd8749371ff172436a4ca2",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "826bc6aefde6c629d2fe20eeba2f085031f2b1a50ff48d7679698c6b3e54ce1d"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-040",
+  "call_index": 2,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (Áo phao lông vũ Warmly); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 30/10/2026 lúc 09:00.",
+    "Thông tin phía em là callback_requested_at: 2026-10-30T09:00.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sp đc gán (Áo phao lông vũ Warmly); ko làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 30/10/2026 lúc 09:00.",
+    "Thông tin phía em là callback_requested_at: 2026-10-30T09:00.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "f29625e3ed7e7fd0683609f5af29d21653cf8bb84369c11a1a2d0632f13fb93f",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "5b600fe6f21deef5dc5cfc85f94a1cea2d88e70b4ac97b1da81564764ef3068e",
+    "asr_input_digest": "b302d88c3e59c696899db87db916ceae4a2f0a75650d98b026f41b88a21d8713",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "7bebce5bb437fc21e9e8fa550a83f697f4a106befed61d10ee99bb8e66203648"
+  }
+}

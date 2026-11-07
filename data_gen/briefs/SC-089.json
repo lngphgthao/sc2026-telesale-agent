@@ -1,0 +1,146 @@
+{
+  "brief_id": "SC-089",
+  "level": "M1",
+  "case_number": 89,
+  "case_ids": ["B01", "B02", "B03", "B04", "B07"],
+  "persona_id": "khach_goi_lan_3_het_kien_nhan",
+  "customer_id": "C028",
+  "customer_name": "Tú",
+  "honorific": "anh",
+  "channel": "hotline",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "channel_identity": "0922808864",
+      "products": [
+        {
+          "sku": "SKU-JK-DWN",
+          "qty": 1,
+          "variant_id": "SKU-JK-DWN-S-NAVY"
+        }
+      ],
+      "promo_codes_in_play": [
+        "COD-0"
+      ],
+      "policy_chunk_ids": [
+        "SP-JK-01"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-JK-DWN",
+        "requested_variant_color": "navy",
+        "requested_variant_size": "S"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-06T09:00"
+        }
+      },
+      "story_hint": "Hỏi tư vấn về SKU-JK-DWN, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 06/11/2026 lúc 09:00. Khách chọn size S, màu xanh navy.",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "callback_at": "2026-11-06T09:00",
+      "customer_id": "C028"
+    },
+    {
+      "call_index": 2,
+      "days_later": 7,
+      "call_date": "2026-10-22",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.tú.905",
+      "products": [
+        {
+          "sku": "SKU-JK-DWN",
+          "qty": 1,
+          "variant_id": "SKU-JK-DWN-S-NAVY"
+        }
+      ],
+      "promo_codes_in_play": [
+        "COD-0"
+      ],
+      "policy_chunk_ids": [
+        "SP-JK-01"
+      ],
+      "facts_to_establish": {},
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-23T09:00"
+        }
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi tư vấn về SKU-JK-DWN, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 23/11/2026 lúc 09:00. Khách chọn size S, màu xanh navy.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "callback_at": "2026-11-23T09:00",
+      "must_carry_over": [
+        "product_advised",
+        "requested_variant_color",
+        "requested_variant_size"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C028"
+    },
+    {
+      "call_index": 3,
+      "days_later": 7,
+      "call_date": "2026-10-29",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.tú.905",
+      "products": [
+        {
+          "sku": "SKU-JK-DWN",
+          "qty": 1,
+          "variant_id": "SKU-JK-DWN-S-NAVY"
+        }
+      ],
+      "promo_codes_in_play": [
+        "COD-0"
+      ],
+      "policy_chunk_ids": [
+        "SP-JK-01"
+      ],
+      "facts_to_establish": {
+        "quantity": 1,
+        "payment": "COD",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 189, đường Kiểm Thử, phường Cầu Giấy, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0922808864",
+          "sku": "SKU-JK-DWN-S-NAVY",
+          "price_vnd": 1490000,
+          "qty": 1,
+          "payment": "COD",
+          "address": "Số 189, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+          "on": "2026-10-29"
+        },
+        "total_match_vnd": 1490000
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn hỏi cách mua SKU-JK-DWN và những điều cần xác nhận trước khi đặt hàng. Khách chọn size S, màu xanh navy.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "payment": "COD",
+      "address": "Số 189, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+      "must_carry_over": [
+        "product_advised",
+        "requested_variant_color",
+        "requested_variant_size"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C028"
+    }
+  ]
+}

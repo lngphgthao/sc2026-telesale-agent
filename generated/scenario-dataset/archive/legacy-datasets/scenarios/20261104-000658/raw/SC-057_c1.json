@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-057",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi tư vấn về Giày chạy bộ RunLite 2 Pro, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 17/11/2026 lúc 14:00. Khách chọn size 38, màu đen.",
+    "Thông tin phía em là product_advised: Giày chạy bộ RunLite 2 Pro, requested_variant_color: den, requested_variant_size: 38.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi tư vấn về Giày chạy bộ RunLite 2 Pro, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 17/11/2026 lúc 14:00. Khách chọn size 38, màu đen.",
+    "Thông tin phía em là product_advised: Giày chạy bộ RunLite 2 Pro, requested_variant_color: den, requested_variant_size: 38.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "44c9442d95a2138ebfd804ca123478b174835d0fe2e506f6958ffabf69d2c885",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "97aa697ca1e20c32083cd58b3084dfc48f4c57fe891353312af0f61cc25b32d3",
+    "asr_input_digest": "5fb26cd041f905baa569e2a80fdbf3dbd9e7be42907f03e6233205e2f8005479",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "438c750a20f01396129dd5b7c4a5c906c37c74e3fbdb73401c1ee86fed027cd3"
+  }
+}

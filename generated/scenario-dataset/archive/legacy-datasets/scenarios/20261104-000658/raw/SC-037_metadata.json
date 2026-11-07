@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-037",
+  "notes": "DRY_RUN: agent cần xử lý nhu cầu được nêu trong customer turns. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có.",
+  "customer_goal": "Alo, em muốn trao đổi về nhu cầu này: Hỏi có cần gửi số tài khoản ngân hàng đã che dạng ****5678 qua chat để được hỗ trợ không; không chia sẻ dãy số đầy đủ trong hội thoại.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 44,
+    "dry_run": true,
+    "input_digest": "3f316b7e8ba5f430be122c3fd6412e768823e15fc764190b40afe5a84c88ec62",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

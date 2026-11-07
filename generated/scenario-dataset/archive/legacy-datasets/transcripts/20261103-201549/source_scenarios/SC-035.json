@@ -1,0 +1,153 @@
+{
+  "scenario_id": "SC-035",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": "khuyen_mai_loai_tru_size",
+  "customer_phone": "0922808864",
+  "customer_name": "Tú",
+  "honorific": "anh",
+  "notes": "Muốn mua SKU-SN-RUN1 size 43 và hỏi mã RUN-10 có được áp dụng không; không mặc định mọi size đều đủ điều kiện. Khách chưa quyết định và đề nghị gọi lại ngày 20/10/2026 lúc 14:00. Khách hỏi khuyến mãi cho sản phẩm size 43. Agent cần kiểm tra điều kiện loại trừ theo đúng biến thể, không áp ưu đãi chỉ dựa trên sản phẩm cha. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi, requested_variant_size. Không hỏi lại sản phẩm đã trao đổi, requested_variant_size.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "channel_identity": "0922808864",
+      "customer_goal": "Không mặc định mọi size đều đủ điều kiện.",
+      "customer_turns": [
+        "Alo, em nghe rõ không, anh đã từng mua hàng ở shop rồi đấy nhé.",
+        "Hôm nay anh muốn hỏi mua đôi Giày chạy bộ RunLite 1 size 43, không biết mã RUN-10 của bên mình có được áp dụng cho đôi này không em nhỉ?",
+        "Sao bên em lại hỏi lại mã đơn với sản phẩm anh đã mua làm gì, anh là khách cũ mà thế này thì khó chịu thật đấy.",
+        "Thôi được rồi, size 43 của đôi Giày chạy bộ RunLite 1 này thì em kiểm tra lại xem có đủ điều kiện áp dụng mã không đã nhé.",
+        "Chưa quyết định được đâu, với lại anh chưa bận lắm, em gọi lại cho anh vào lúc 14 giờ ngày 20 tháng 10 năm 2026 nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "requested_variant_size": 43,
+        "callback_requested_at": "2026-10-20T14:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-20T14:00"
+        },
+        "must_say_any": [
+          "không áp dụng",
+          "không được áp dụng"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1340000,
+        "list_price_vnd": 1340000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "KM-01",
+          "KM-05"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          },
+          {
+            "chunk_id": "KM-05",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Một số chương trình có trường `conditions`: `min_qty` (số lượng tối thiểu trong cùng đơn), `exclude_variant_size` (size bị loại, ví dụ size 43 không được giảm 10% RUN-10 vì đã có phụ thu size lớn), `once_per_customer` (mỗi SĐT dùng một lần), `region` (chỉ áp dụng cho khách thuộc vùng, xác định theo địa chỉ giao hàng), `requires_owned_sku` (khách phải có đơn đã giao chứa SKU đó trong CRM). Chương trình \"máy thứ 2 giảm 50%\" (AIR-2ND-50) áp dụng cho **máy có giá thấp hơn** trong cặp, và chỉ khi hai máy nằm trong cùng một đơn.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-05"
+          }
+        ],
+        "product_1_price_vnd": 1340000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.tú.905",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, mk quay lại hỏi tiếp về đơn Giày chạy bộ RunLite 1 size 43 đen mà hôm trước anh đang xem dở đây.",
+        "Mà sao mấy lần anh hỏi mã RUN-10 mà shop cứ tránh né ko áp dụng cho đôi này thế, em kiểm tra lại điều kiện mã đó hộ anh xem nào.",
+        "Này, hình như shop ko nhớ gì khách cũ à, cứ phải để anh nhắc lại thông tin mất tgian ghê.",
+        "Thôi đc rồi, anh chốt luôn 2 đôi màu đen size 43 nhé, thanh toán qua MoMo cho nhanh.",
+        "Địa chỉ giao hàng vẫn là Số 135, đường Kiểm Thử, phường Cầu Giấy, Hà Nội đúng r đấy em, check lại giúp anh rồi lên đơn nhé."
+      ],
+      "customer_turns": [
+        "Chào em, anh quay lại hỏi tiếp về đơn Giày chạy bộ RunLite 1 size 43 đen mà hôm trước anh đang xem dở đây.",
+        "Mà sao mấy lần anh hỏi mã RUN-10 mà shop cứ tránh né không áp dụng cho đôi này thế, em kiểm tra lại điều kiện mã đó hộ anh xem nào.",
+        "Này, hình như shop không nhớ gì khách cũ à, cứ phải để anh nhắc lại thông tin mất thời gian ghê.",
+        "Thôi được rồi, anh chốt luôn 2 đôi màu đen size 43 nhé, thanh toán qua MoMo cho nhanh.",
+        "Địa chỉ giao hàng vẫn là Số 135, đường Kiểm Thử, phường Cầu Giấy, Hà Nội đúng không em, check lại giúp anh rồi lên đơn nhé."
+      ],
+      "facts_established": {
+        "quantity": 2,
+        "payment": "momo",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 135, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+        "requested_variant_color": "den"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised",
+        "requested_variant_size"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "requested_variant_size"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0922808864",
+          "sku": "SKU-SN-RUN1-43-DEN",
+          "price_vnd": 1340000,
+          "qty": 2,
+          "payment": "momo",
+          "address": "Số 135, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+          "on": "2026-10-17"
+        },
+        "total_match_vnd": 2680000,
+        "must_say_any": [
+          "không áp dụng",
+          "không được áp dụng"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1340000,
+        "list_price_vnd": 1340000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "KM-01",
+          "KM-05"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          },
+          {
+            "chunk_id": "KM-05",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Một số chương trình có trường `conditions`: `min_qty` (số lượng tối thiểu trong cùng đơn), `exclude_variant_size` (size bị loại, ví dụ size 43 không được giảm 10% RUN-10 vì đã có phụ thu size lớn), `once_per_customer` (mỗi SĐT dùng một lần), `region` (chỉ áp dụng cho khách thuộc vùng, xác định theo địa chỉ giao hàng), `requires_owned_sku` (khách phải có đơn đã giao chứa SKU đó trong CRM). Chương trình \"máy thứ 2 giảm 50%\" (AIR-2ND-50) áp dụng cho **máy có giá thấp hơn** trong cặp, và chỉ khi hai máy nằm trong cùng một đơn.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-05"
+          }
+        ],
+        "product_1_price_vnd": 1340000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "transcript_id": "SC-008_call_1",
+  "customer_id": "C010",
+  "session_id": "SC-008_call_1",
+  "call_id": "SC-008_call_1",
+  "channel": "hotline",
+  "call_date": "2026-10-15",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {},
+  "time_sensitive_facts": {
+    "purchase_date": "2026-06-15",
+    "callback_requested_at": "2026-10-31T09:00"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1521000,
+    "list_price_vnd": 1690000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "DT-OLD-01",
+      "DT-OLD-02",
+      "DT-OLD-03",
+      "DT-OLD-04",
+      "DT-OLD-05"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "DT-OLD-01",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01"
+      },
+      {
+        "chunk_id": "DT-OLD-02",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02"
+      },
+      {
+        "chunk_id": "DT-OLD-03",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03"
+      },
+      {
+        "chunk_id": "DT-OLD-04",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04"
+      },
+      {
+        "chunk_id": "DT-OLD-05",
+        "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+        "type": "old",
+        "text": "Đổi mới trong 15 ngày.",
+        "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05"
+      }
+    ],
+    "product_1_price_vnd": 1521000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": []
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, anh Đức đây, anh muốn hỏi về quyền đổi trả cho giao dịch mua giày chạy bộ RunLite 2 Pro ngày 15 tháng 6 năm 2026 vừa rồi."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào anh Đức ạ. Em rất sẵn lòng hỗ trợ anh thông tin về quyền đổi trả cho đôi giày chạy bộ RunLite 2 Pro mà anh đã mua vào ngày 15 tháng 6 năm 2026 ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Cho anh hỏi kỹ là khi đổi trả thì mình áp dụng theo chính sách có hiệu lực chính xác tại ngày 15 tháng 6 năm 2026 đó đúng không em?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi anh, đối với giao dịch ngày 15 tháng 6 năm 2026 thì mình sẽ áp dụng theo chính sách đổi trả có hiệu lực tại thời điểm đó ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Bên mình tính thời hạn đổi trả dựa trên dấu mốc ngày mua hay là ngày nhận hàng vậy em?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, bên em tính thời hạn đổi trả trong vòng **14 ngày** kể từ ngày nhận hàng anh nhé."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Em chắc không?"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em chắc chắn ạ, thời hạn được tính kể từ ngày nhận hàng theo đúng quy định ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Rồi nếu sản phẩm đã qua sử dụng nhẹ hoặc thử đi lại trong nhà thì có được đổi size hay đổi mẫu khác không em?"
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ theo chính sách, sản phẩm đổi trả yêu cầu phải còn nguyên tem, nhãn, hộp và có hóa đơn ạ. Nếu sản phẩm đã qua sử dụng thì rất tiếc sẽ không đủ điều kiện đổi mẫu hay đổi size ạ."
+    },
+    {
+      "idx": 11,
+      "speaker": "customer",
+      "text": "Để anh cân nhắc thêm mấy chi tiết kỹ thuật này đã, với lại anh chưa quyết định ngay đâu, em ghi chú rồi gọi lại cho anh vào lúc 9 giờ sáng ngày 31 tháng 10 năm 2026 nhé để xem thêm."
+    },
+    {
+      "idx": 12,
+      "speaker": "agent",
+      "text": "Dạ vâng, em đã ghi chú lại đầy đủ thông tin của anh và sẽ chủ động gọi lại cho anh vào lúc 9 giờ sáng ngày 31 tháng 10 năm 2026 để hỗ trợ thêm nhé ạ. Chúc anh một ngày tốt lành!"
+    }
+  ],
+  "source_scenario_id": "SC-008",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:03:57.684222+00:00",
+    "scenario_sha256": "a7aa1733d7c3cc7e110639a958fd1a37d8f2bcdd263aa5d230b02150df15a680",
+    "brief_sha256": "e8e6eb0825b1dd419826b4a5b2e004b85d5833ae8d5caabecdc71600c41fdb69",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "2b34cee7b062f73df0e3fd095702be96a349b9a309a9e211e1b3fb32a4b8810d",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "365ea5e7495907256ef0a43758eb7348d1ade9141f02cde3fae1b35486f9b69e"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

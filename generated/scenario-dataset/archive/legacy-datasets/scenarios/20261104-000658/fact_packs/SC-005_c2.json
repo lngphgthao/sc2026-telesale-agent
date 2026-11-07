@@ -1,0 +1,187 @@
+{
+  "brief_id": "SC-005",
+  "call_index": 2,
+  "call_date": "2026-10-22",
+  "reference_date": "2026-10-15",
+  "persona_id": "khach_hoi_nhieu_khong_mua",
+  "channel": "chat_fanpage",
+  "customer": {
+    "customer_id": "C025",
+    "name": "Nhung",
+    "honorific": "chị",
+    "crm": {
+      "found": true,
+      "ambiguous": false,
+      "customer_id": "C025",
+      "name": "Nhung",
+      "honorific": "chị",
+      "region": "bac"
+    }
+  },
+  "customer_facts": {
+    "quantity": 2,
+    "payment": "COD",
+    "address_confirmed": true,
+    "customer_address_to_confirm": "Số 105, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+    "requested_variant_size": "L",
+    "requested_variant_color": "navy"
+  },
+  "products": [
+    {
+      "requested_sku": "SKU-JK-DWN",
+      "sku": "SKU-JK-DWN-L-NAVY",
+      "variant_id": "SKU-JK-DWN-L-NAVY",
+      "qty": 2,
+      "catalog": {
+        "items": [
+          {
+            "sku": "SKU-JK-DWN",
+            "name": "Áo phao lông vũ Warmly",
+            "category": "thoi-trang/ao-khoac",
+            "list_price_vnd": 1490000,
+            "attributes": {
+              "return_days": 7
+            },
+            "variants": [
+              {
+                "variant_sku": "SKU-JK-DWN-S-DEN",
+                "size": "S",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-S-NAVY",
+                "size": "S",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-S-BE",
+                "size": "S",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-M-DEN",
+                "size": "M",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-M-NAVY",
+                "size": "M",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-M-BE",
+                "size": "M",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-L-DEN",
+                "size": "L",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-L-NAVY",
+                "size": "L",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-L-BE",
+                "size": "L",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-XL-DEN",
+                "size": "XL",
+                "color": "den",
+                "price_delta_vnd": 40000
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-XL-NAVY",
+                "size": "XL",
+                "color": "navy",
+                "price_delta_vnd": 40000
+              },
+              {
+                "variant_sku": "SKU-JK-DWN-XL-BE",
+                "size": "XL",
+                "color": "be",
+                "price_delta_vnd": 40000
+              }
+            ]
+          }
+        ],
+        "total": 1
+      },
+      "quote": {
+        "sku": "SKU-JK-DWN-L-NAVY",
+        "list_price_vnd": 1490000,
+        "final_price_vnd": 1490000,
+        "applied_promos": [
+          {
+            "promo_code": "COD-0",
+            "type": "freecod",
+            "discount_vnd": 0
+          }
+        ],
+        "expired_promos": [],
+        "ineligible_promos": [],
+        "not_applied_exclusive": [],
+        "freeship": false,
+        "_internal_price_floor_vnd": 1192000
+      },
+      "inventory": {
+        "sku": "SKU-JK-DWN-L-NAVY",
+        "in_stock": true,
+        "qty": 6
+      },
+      "promotion_evidence": [
+        {
+          "promo_code": "COD-0",
+          "status": "applied",
+          "active": true,
+          "eligible": true,
+          "reason": null
+        }
+      ],
+      "source": {
+        "catalog": "eval.mock_tools.catalog_search + catalog/products.json",
+        "quote": "eval.mock_tools.pricing_get_quote",
+        "inventory": "eval.mock_tools.inventory_check"
+      }
+    }
+  ],
+  "policy": [
+    {
+      "chunk_id": "VC-01",
+      "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+      "type": "current",
+      "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+      "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+    },
+    {
+      "chunk_id": "FAQ-17",
+      "file": "policy\\faq.md",
+      "type": "current",
+      "text": "Khi tool `inventory.check` trả `in_stock: false`: không tạo đơn chờ, không hứa ngày về trừ khi có trong ghi chú nhập hàng (chỉ được nói **ngày dự kiến**, không nói số lượng hay nhà cung cấp); đề xuất sản phẩm tương đương còn hàng hoặc đặt lịch báo lại khi có hàng.",
+      "source": "policy:faq.md#FAQ-17"
+    }
+  ],
+  "internal_policy_ids": [],
+  "requested_policy_chunk_ids": [
+    "FAQ-17",
+    "VC-01"
+  ],
+  "promo_codes_in_play": [],
+  "sources": {
+    "crm": "eval.mock_tools.crm_get_customer + catalog/crm_seed.json",
+    "policy": "data/policy/*.md"
+  }
+}

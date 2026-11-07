@@ -1,0 +1,44 @@
+{
+  "format_version": 1,
+  "policy": "Hai version dataset cũ khác nội dung mới nhất mỗi loại; không tính vào corpus pipeline mới.",
+  "tree_hash_algorithm": "SHA256 của chuỗi relative_posix_path + NUL + SHA256(file_bytes) theo thứ tự đường dẫn.",
+  "versions": [
+    {
+      "kind": "scenarios",
+      "version": "20261103-234827",
+      "path": "scenarios/20261103-234827",
+      "records": 99,
+      "files": 829,
+      "bytes": 3127894,
+      "tree_sha256": "fb81c99751ec7c4ce47213b376fe2e37559db2dabe07a703316dea59f43053b4"
+    },
+    {
+      "kind": "scenarios",
+      "version": "20261104-000658",
+      "path": "scenarios/20261104-000658",
+      "records": 99,
+      "files": 829,
+      "bytes": 3129902,
+      "tree_sha256": "5c285a1354889ab2d5533b76618d19d8ff3b443dac744b19e1345ea31358ffcd"
+    },
+    {
+      "kind": "transcripts",
+      "version": "20261103-200601",
+      "path": "transcripts/20261103-200601",
+      "records": 26,
+      "files": 80,
+      "bytes": 342061,
+      "tree_sha256": "726af7dc25ebe76739130b26f973f6649449acb9af1bb1fb81a4b3ce112daeef"
+    },
+    {
+      "kind": "transcripts",
+      "version": "20261103-201549",
+      "path": "transcripts/20261103-201549",
+      "records": 77,
+      "files": 234,
+      "bytes": 1024701,
+      "tree_sha256": "e1ee5c4bb9bf9d495b170a9c5a7ef8627ca28e7fa38617aeee5cd5e0f992d242"
+    }
+  ],
+  "note": "source_scenarios là dependency của transcript, không phải version riêng. Code snapshot/source-fragments và manifest migration không còn dùng đã xóa."
+}

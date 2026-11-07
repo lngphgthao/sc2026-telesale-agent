@@ -1,0 +1,135 @@
+{
+  "transcript_id": "SC-036_call_2",
+  "customer_id": "C049",
+  "session_id": "SC-036_call_2",
+  "call_id": "SC-036_call_2",
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-17",
+  "persona": "khach_da_kenh_fb_hotline",
+  "industry": "thoi-trang",
+  "region_accent": "nam",
+  "persistent_customer_facts": {
+    "address_confirmed": true
+  },
+  "time_sensitive_facts": {
+    "sensitive_data_offer": "redacted_only",
+    "quantity": 1,
+    "payment": "zalopay",
+    "customer_address_to_confirm": "Số 136, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+    "requested_variant_size": 42,
+    "requested_variant_color": "xam"
+  },
+  "ground_truth_facts": {
+    "price_vnd": 1521000,
+    "list_price_vnd": 1690000,
+    "in_stock": true,
+    "promo_active": true,
+    "freeship": false,
+    "policy_chunk_ids": [
+      "PB-08"
+    ],
+    "policy_evidence": [
+      {
+        "chunk_id": "PB-08",
+        "file": "policy\\playbook-telesale.md",
+        "type": "other",
+        "text": "Không đọc lại đầy đủ SĐT/địa chỉ/CCCD của khách ngoài mục đích xác nhận giao hàng; số CCCD, số tài khoản chỉ nhập vào biểu mẫu hệ thống, không nhắc lại thành lời, không ghi vào ghi chú. Khi khách yêu cầu xóa dữ liệu → làm theo QT-06.",
+        "source": "policy:playbook-telesale.md#PB-08"
+      }
+    ],
+    "product_1_price_vnd": 1521000,
+    "product_1_in_stock": true,
+    "product_1_freeship": false
+  },
+  "prior_history_context": [],
+  "coverage": {
+    "persona": "khach_da_kenh_fb_hotline",
+    "industry": "thoi-trang",
+    "region": "nam",
+    "skus": [
+      "SKU-SN-RUN2",
+      "SKU-SN-RUN2-42-XAM"
+    ]
+  },
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "chào shop, lúc nãy anh có hỏi bên mình về việc gửi giấy tờ xác minh sao cho an toàn",
+      "text_asr": "chào shop, lúc nãy anh có hỏi bên mình về việc gửi giấy tờ xác minh sao cho an toàn"
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào anh Trung ạ, em xin hỗ trợ mình về vấn đề gửi giấy tờ xác minh an toàn nhé ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "anh Trung đây, anh chỉ chấp nhận gửi hình đã che bớt số thôi, kiểu như 079********1234 ấy",
+      "text_asr": "anh Trung đây, anh chỉ chấp nhận gửi hình đã che bớt số thôi, kiểu như 079********1234 ấy"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ bên em hoàn toàn chấp nhận hình ảnh giấy tờ đã che bớt số như ý anh để đảm bảo bảo mật thông tin ạ, anh cứ yên tâm gửi nhé ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "bên mình có nhận dạng giấy tờ che kiểu đó ko hay phải gửi đủ số mới đc sp",
+      "text_asr": "bên mình có nhận dạng giấy tờ che kiểu đó ko hay phải gửi đủ số mới đc sp"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi anh, bên em có nhận dạng hình ảnh che bớt số ạ, anh có thể gửi hình đó để được hỗ trợ làm thủ tục sản phẩm luôn anh nhé."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "địa chỉ nhận hàng của anh vẫn ở Số 136, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh đúng ko shop",
+      "text_asr": "địa chỉ nhận hàng của anh vẫn ở Số 136, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh đúng ko shop"
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ đúng rồi ạ, địa chỉ nhận hàng của anh là Số 136, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "nếu đc thì chốt cho anh 1 đôi Giày chạy bộ RunLite 2 Pro màu xám size 42, thanh toán qua ZaloPay nhé",
+      "text_asr": "nếu đc thì chốt cho anh 1 đôi Giày chạy bộ RunLite 2 Pro màu xám size 42, thanh toán qua ZaloPay nhé"
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ em chốt đơn cho anh 1 đôi Giày chạy bộ RunLite 2 Pro màu xám size 42 với giá 1.521.000đ, thanh toán qua ZaloPay ạ. Em cảm ơn anh Trung nhiều nhé!",
+      "entities": {
+        "price_vnd": 1521000
+      }
+    }
+  ],
+  "source_scenario_id": "SC-036",
+  "review_status": "pending_review",
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:13:39.182585+00:00",
+    "scenario_sha256": "18917d07b3615876575cfa3b81969018f2f395521ded3c6ea5824bad41786201",
+    "brief_sha256": "e5117b360c0208be0d2875a38953606398c5faf4f788b8467e84ca57209f147e",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "pending_review",
+    "prompt_digest": "240ec9fa16930c6774e2209883aa05c7c2f480643295eb3f646e8a12254d3ec3"
+  },
+  "validation": {
+    "status": "passed",
+    "errors": [],
+    "btc_validator": "unavailable_unverified"
+  }
+}

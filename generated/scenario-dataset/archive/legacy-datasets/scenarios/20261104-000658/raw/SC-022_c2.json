@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-022",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày chạy bộ RunLite 2 Pro. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Nhắn ngắn, có teencode về nhu cầu mua Giày chạy bộ RunLite 2 Pro; vẫn giữ nguyên ý định và dữ kiện của khách qua các lượt trao đổi.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 122, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1, requested_variant_color: den, requested_variant_size: 42.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng chuyển khoản ngân hàng, size 42, màu den, giao tới địa chỉ Số 122, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Giày chạy bộ RunLite 2 Pro. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Nhắn ngắn, có teencode về nhu cầu mua Giày chạy bộ RunLite 2 Pro; vẫn giữ nguyên ý định và dữ kiện của khách qua các lượt trao đổi.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 122, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, payment: chuyển khoản ngân hàng, quantity: 1, requested_variant_color: den, requested_variant_size: 42.",
+    "Dạ, em lấy 1 sp, thanh toán bằng chuyển khoản ngân hàng, size 42, màu den, giao tới địa chỉ Số 122, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "7db47ff4260fb95f9c806583a1a6b13dbd58821e0002037500af311ced3f6e51",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "e3639bfa1fe90b0a1c3ba7e12927ae49933b5090926f37a33eb547d8fe9b8fac",
+    "asr_input_digest": "b1a1a6fe6dd393a6a5b7f96b1983da9d39da69d67d94560a897c6cc0aa472204",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "cb860921a3f7a9dc358cc4776f63e8c9b9e715999ba2a9841ed0ce71c2068580"
+  }
+}

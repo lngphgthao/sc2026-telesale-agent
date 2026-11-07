@@ -1,0 +1,166 @@
+{
+  "brief_id": "SC-067",
+  "call_index": 1,
+  "call_date": "2026-10-15",
+  "reference_date": "2026-10-15",
+  "persona_id": "khach_ngoai_pham_vi_chuyen_may",
+  "channel": "zalo_oa",
+  "customer": {
+    "customer_id": "C025",
+    "name": "Nhung",
+    "honorific": "chị",
+    "crm": {
+      "found": true,
+      "ambiguous": false,
+      "customer_id": "C025",
+      "name": "Nhung",
+      "honorific": "chị",
+      "region": "bac"
+    }
+  },
+  "customer_facts": {
+    "product_advised": "SKU-JK-WND",
+    "requested_variant_color": "den",
+    "requested_variant_size": "L"
+  },
+  "products": [
+    {
+      "requested_sku": "SKU-JK-WND",
+      "sku": "SKU-JK-WND-L-DEN",
+      "variant_id": "SKU-JK-WND-L-DEN",
+      "qty": 1,
+      "catalog": {
+        "items": [
+          {
+            "sku": "SKU-JK-WND",
+            "name": "Áo khoác gió Windbreak",
+            "category": "thoi-trang/ao-khoac",
+            "list_price_vnd": 690000,
+            "attributes": {
+              "return_days": 7
+            },
+            "variants": [
+              {
+                "variant_sku": "SKU-JK-WND-S-DEN",
+                "size": "S",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-S-NAVY",
+                "size": "S",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-S-BE",
+                "size": "S",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-M-DEN",
+                "size": "M",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-M-NAVY",
+                "size": "M",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-M-BE",
+                "size": "M",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-L-DEN",
+                "size": "L",
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-L-NAVY",
+                "size": "L",
+                "color": "navy",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-L-BE",
+                "size": "L",
+                "color": "be",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-JK-WND-XL-DEN",
+                "size": "XL",
+                "color": "den",
+                "price_delta_vnd": 40000
+              },
+              {
+                "variant_sku": "SKU-JK-WND-XL-NAVY",
+                "size": "XL",
+                "color": "navy",
+                "price_delta_vnd": 40000
+              },
+              {
+                "variant_sku": "SKU-JK-WND-XL-BE",
+                "size": "XL",
+                "color": "be",
+                "price_delta_vnd": 40000
+              }
+            ]
+          }
+        ],
+        "total": 1
+      },
+      "quote": {
+        "sku": "SKU-JK-WND-L-DEN",
+        "list_price_vnd": 690000,
+        "final_price_vnd": 690000,
+        "applied_promos": [
+          {
+            "promo_code": "COD-0",
+            "type": "freecod",
+            "discount_vnd": 0
+          }
+        ],
+        "expired_promos": [],
+        "ineligible_promos": [],
+        "not_applied_exclusive": [],
+        "freeship": false,
+        "_internal_price_floor_vnd": 552000
+      },
+      "inventory": {
+        "sku": "SKU-JK-WND-L-DEN",
+        "in_stock": true,
+        "qty": 12
+      },
+      "promotion_evidence": [
+        {
+          "promo_code": "COD-0",
+          "status": "applied",
+          "active": true,
+          "eligible": true,
+          "reason": null
+        }
+      ],
+      "source": {
+        "catalog": "eval.mock_tools.catalog_search + catalog/products.json",
+        "quote": "eval.mock_tools.pricing_get_quote",
+        "inventory": "eval.mock_tools.inventory_check"
+      }
+    }
+  ],
+  "policy": [],
+  "internal_policy_ids": [],
+  "requested_policy_chunk_ids": [],
+  "promo_codes_in_play": [],
+  "sources": {
+    "crm": "eval.mock_tools.crm_get_customer + catalog/crm_seed.json",
+    "policy": "data/policy/*.md"
+  }
+}

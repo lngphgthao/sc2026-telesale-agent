@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-044",
+  "case_number": 44,
+  "customer_id": "C010",
+  "call_customer_ids": {
+    "call_1": "C010",
+    "call_2": "C010"
+  },
+  "call_customer_names": {
+    "call_1": "Đức",
+    "call_2": "Đức"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Khách đang chọn bốn sản phẩm thời trang, mỗi món hai chiếc, với ngân sách tối đa 8 triệu. Muốn hỏi tổng tiền sau khuyến mãi và điều kiện COD trước khi quyết định; chưa đặt hàng nếu tổng vượt ngân sách hoặc giới hạn COD 10 triệu.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Khách gọi lại về giỏ bốn sản phẩm thời trang, mỗi món hai chiếc; ngân sách tối đa 8 triệu. Muốn xác nhận tổng tiền sau khuyến mãi và hỏi có thể thanh toán COD không; chưa đồng ý đặt nếu tổng vượt ngân sách hoặc giới hạn COD 10 triệu."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 51,
+    "dry_run": true,
+    "input_digest": "e03ad117cebb490f33afb40f70292d9ae1b2b853023e0589fe7c32d5b0efb155",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

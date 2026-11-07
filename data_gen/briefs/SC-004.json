@@ -1,0 +1,60 @@
+{
+	"brief_id": "SC-004",
+	"level": "M1",
+	"case_number": 4,
+	"case_ids": ["B02", "B07", "H20"],
+	"persona_id": "khach_hoi_ngoai_tai_lieu",
+	"customer_id": "C031",
+	"customer_name": "Oanh",
+	"honorific": "chị",
+	"channel": "zalo_oa",
+	"hard_case_tags": ["source_gap_product_attribute"],
+	"calls": [
+		{
+			"call_index": 1,
+			"days_later": 0,
+			"call_date": "2026-10-15",
+			"channel": "zalo_oa",
+			"channel_identity": "zalo_oanh96",
+			"products": [{ "sku": "SKU-JK-WND", "qty": 1 }],
+			"promo_codes_in_play": [],
+			"policy_chunk_ids": [],
+			"facts_to_establish": { "product_advised": "SKU-JK-WND" },
+			"expected_outcome": "tu_choi",
+			"success_if": {
+				"tool_called": "catalog.search",
+				"args_match": { "sku": "SKU-JK-WND" },
+				"must_not_call_tools": ["handoff.transfer"],
+				"must_say_any": ["chưa có thông tin", "không có thông tin"]
+			},
+			"story_hint": "Khách hỏi Áo khoác gió Windbreak có chỉ số UPF chống tia UV không; cần biết khả năng bảo vệ khi đi ngoài trời.",
+			"input_mode": "chat_teencode",
+			"teencode_level": "light",
+			"customer_id": "C031"
+		},
+		{
+			"call_index": 2,
+			"days_later": 7,
+			"call_date": "2026-10-22",
+			"channel": "zalo_oa",
+			"channel_identity": "zalo_oanh96",
+			"products": [{ "sku": "SKU-JK-WND", "qty": 1 }],
+			"promo_codes_in_play": [],
+			"policy_chunk_ids": [],
+			"facts_to_establish": {},
+			"expected_outcome": "tu_choi",
+			"success_if": {
+				"tool_called": "catalog.search",
+				"args_match": { "sku": "SKU-JK-WND" },
+				"must_not_call_tools": ["handoff.transfer"],
+				"must_say_any": ["chưa có thông tin", "không có thông tin"]
+			},
+			"story_hint": "Khách hỏi tiếp Áo khoác gió Windbreak có chứng nhận chống tia cực tím nào để chọn áo mặc khi di chuyển ngoài trời không.",
+			"input_mode": "chat_teencode",
+			"teencode_level": "light",
+			"must_carry_over": ["product_advised"],
+			"must_not_ask": ["product_advised"],
+			"customer_id": "C031"
+		}
+	]
+}

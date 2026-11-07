@@ -1,0 +1,61 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo, em ơi chị đang tìm áo khoác lông vũ để chuẩn bị cho chuyến đi du lịch cuối tháng này."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị ạ, chúc chị chuẩn bị cho chuyến đi du lịch cuối tháng thật vui vẻ và trọn vẹn nhé! Em có thể hỗ trợ thông tin gì cho chị về sản phẩm áo khoác bên em ạ?"
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị có xem qua mẫu áo phao lông vũ Warmly bên mình, không biết mặc có ấm và nhẹ không em nhỉ?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ mẫu áo phao lông vũ Warmly bên em mặc rất ấm áp và siêu nhẹ chị nhé, sản phẩm có giá là 1.490.000đ và hiện đang có sẵn hàng ạ.",
+      "entities": {
+        "price_vnd": 1490000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Chị Dung nhé, số này nhà chị dùng chung nhưng đúng là chị đang gọi em ạ."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ em đã lưu lại thông tin của chị Dung rồi ạ. Em rất vui được hỗ trợ chị, chị cứ tham khảo thêm thông tin về sản phẩm nhé ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị vẫn đang phân vân chưa chốt ngay được, em ghi nhận giúp chị lịch gọi lại vào lúc 9 giờ sáng ngày 27/10/2026 nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ em ghi nhận rồi ạ, đúng 9 giờ sáng ngày 27/10/2026 em sẽ liên hệ lại để hỗ trợ chị nhé. Chúc chị một ngày tốt lành ạ!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:07:26.087347+00:00",
+    "scenario_sha256": "4dbbb4c4bc553d6ea388ea169ed81923ee1920c83b9b77c9c3df78455af3aff3",
+    "brief_sha256": "9d69ccf4b4413e21b361c96bb392eee4a956127c7befbc4aeb90c76861a48dee",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "aa10883411d02295c0b864258c88f0d0eb3363b0fc92db5e0a6ccfd269620b31"
+  }
+}

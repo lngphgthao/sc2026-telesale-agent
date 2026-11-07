@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-033",
+  "notes": "DRY_RUN: agent cần xử lý nhu cầu được nêu trong customer turns. Với khách quay lại, agent phải chuẩn bị Call Brief trước khi phản hồi và không hỏi lại dữ kiện đã có. Với khách đa kênh, agent phải hợp nhất đúng danh tính và lịch sử giữa các kênh; khi nguồn mâu thuẫn, cần xác minh an toàn thay vì tự chọn hoặc gộp dữ kiện.",
+  "customer_goal": "Alo, em muốn trao đổi về nhu cầu này: Thấy giá Áo phao lông vũ Warmly được báo không thống nhất qua các kênh cửa hàng; đề nghị xác nhận lại giá hiện hành cùng điều kiện khuyến mãi, chưa quyết định mua.",
+  "generation_meta": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 40,
+    "dry_run": true,
+    "input_digest": "e33bd4b13f4778452bd34288a4d73a54112cef076fe2b2a85eba0d5d06ce4f3e",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

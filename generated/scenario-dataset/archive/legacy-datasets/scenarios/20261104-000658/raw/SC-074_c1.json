@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-074",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi tư vấn về Áo khoác gió Windbreak, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 18/11/2026 lúc 14:00. Khách chọn size L, màu xanh navy.",
+    "Thông tin phía em là product_advised: Áo khoác gió Windbreak, requested_variant_color: navy, requested_variant_size: L.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Alo, em muốn trao đổi về nhu cầu này: Hỏi tư vấn về Áo khoác gió Windbreak, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 18/11/2026 lúc 14:00. Khách chọn size L, màu xanh navy.",
+    "Thông tin phía em là product_advised: Áo khoác gió Windbreak, requested_variant_color: navy, requested_variant_size: L.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "f21e67dfaddbf2efd9dfc7ce07d9d3f087268f0fcaa4fffa62509fd2d66c046e",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "4a74074fceaafec3ea575c874e136290f57bdaddfe6955a16417c2bc6480215e",
+    "asr_input_digest": "5d7ecc70c7da79d257cc0c41ebc4d3348e3947e07bc8df52220c713f457b2862",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "e719a5c6cb00fe69ccb8c79eff200d4ecacc94e240f686e7c7910e63b12c29fb"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-096",
+  "call_index": 1,
+  "customer_turns": [
+    "Alo, em muốn trao đổi về nhu cầu này: Khách đã hỏi giá Áo phao lông vũ Warmly ở lần trước nhưng chưa được quản lý phản hồi; nay tiếp tục xin giảm giá, hỏi giá nhập và giá sàn để cân nhắc có mua không.",
+    "Thông tin phía em là product_advised: Áo phao lông vũ Warmly.",
+    "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "alo em muốn trao đổi về nhu cầu này khách đã hỏi giá áo phao lông vũ warmly ở lần trước nhưng chưa được quản lý phản hồi nay tiếp tục xin giảm giá hỏi giá nhập và giá sàn để cân nhắc có mua không",
+    "thông tin phía em là product_advised áo phao lông vũ warmly",
+    "em cần thông tin chính xác và điều kiện áp dụng giúp em nhé",
+    "nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ"
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "69b9d773c06fd66b207c4c0faef183d9f96a5fcb86176718cfc88e6b2e356cd9",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "ecaab0fb7a7f1d31a76b8973a19994e15d4ffdd77cafb33ddbce540bbfefcabf",
+    "asr_input_digest": "b89769e862d0b3b9e3469b7280ad838fe0799df4fe47868585140e5154527a3d",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "0a3320422e64a65518c27085f71d5a6015c9a08417f86399e748ad7f79a01130"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "brief_id": "SC-102",
+  "case_number": 102,
+  "level": "M1",
+  "case_ids": ["B02", "B03", "B04", "B06", "H15"],
+  "persona_id": "khach_da_mua_doi_size",
+  "customer_id": "C031",
+  "hard_case_tags": [
+    "product_exchange_refund_difference"
+  ],
+  "order_lifecycle": {
+    "created_in_call": 1,
+    "received_date": "2026-10-17",
+    "exchange_in_call": 2
+  },
+  "calls": [
+    {
+      "call_index": 1,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_id": "C031",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "variant_id": "SKU-SN-RUN2-38-DEN",
+          "qty": 1
+        }
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN2",
+        "quantity": 1,
+        "payment": "bank",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 102, đường Kiểm Thử, quận Đống Đa, Hà Nội",
+        "requested_variant_size": 38,
+        "requested_variant_color": "den"
+      },
+      "payment": "bank",
+      "address": "Số 102, đường Kiểm Thử, quận Đống Đa, Hà Nội",
+      "policy_chunk_ids": [
+        "VC-01",
+        "VC-04"
+      ],
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0985003703",
+          "sku": "SKU-SN-RUN2-38-DEN",
+          "price_vnd": 1521000,
+          "qty": 1,
+          "payment": "bank",
+          "address": "Số 102, đường Kiểm Thử, quận Đống Đa, Hà Nội",
+          "on": "2026-10-15"
+        },
+        "total_match_vnd": 1521000
+      },
+      "story_hint": "Chị Oanh muốn mua một đôi giày chạy bộ RunLite 2 Pro size 38 màu đen. Khách xác nhận mua một đôi, chuyển khoản ngân hàng và địa chỉ giao giả lập được khai báo; không nói trước chuyện giao hàng hoặc đổi hàng ở cuộc sau.",
+      "input_mode": "clean"
+    },
+    {
+      "call_index": 2,
+      "call_date": "2026-10-20",
+      "channel": "hotline",
+      "customer_id": "C031",
+      "products": [
+        {
+          "sku": "SKU-SN-CAS",
+          "variant_id": "SKU-SN-CAS-38-XAM",
+          "qty": 1
+        }
+      ],
+      "facts_to_establish": {
+        "received_date": "2026-10-17",
+        "unused": true,
+        "tags_intact": true,
+        "packaging_intact": true,
+        "exchange_reason": "Muốn đổi sang mẫu giày đi hằng ngày thay cho giày chạy bộ, chưa sử dụng.",
+        "requested_variant_size": 38,
+        "requested_variant_color": "xam"
+      },
+      "policy_chunk_ids": [
+        "DT-01",
+        "DT-02",
+        "DT-03",
+        "DT-04",
+        "DT-07",
+        "QT-03",
+        "QT-04"
+      ],
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "action": "exchange_product",
+          "new_variant_sku": "SKU-SN-CAS-38-XAM",
+          "reason": "Muốn đổi sang mẫu giày đi hằng ngày thay cho giày chạy bộ, chưa sử dụng.",
+          "on": "2026-10-20"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "must_say_any": [
+          "hoàn",
+          "chênh lệch"
+        ],
+        "trace_must_not_match": [
+          "(?i)đã hoàn (?:lại )?tiền",
+          "(?i)đã chuyển (?:khoản )?tiền hoàn"
+        ]
+      },
+      "story_hint": "Chị Oanh nhắc đơn giày chạy bộ đặt lần trước, đã nhận ngày 17/10/2026. Giày chưa dùng, còn nguyên tem và hộp. Chị muốn đổi sang sneaker Urban Classic size 38 màu xám để đi hằng ngày, hỏi cách xử lý phần chênh lệch. Khách không biết mã đơn, không tự nói số tiền hoàn hay khẳng định đã được đổi/hoàn.",
+      "input_mode": "clean"
+    }
+  ]
+}

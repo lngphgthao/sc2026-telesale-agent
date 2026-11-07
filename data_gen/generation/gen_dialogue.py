@@ -7,7 +7,9 @@ import re
 from pathlib import Path
 
 from ..config import FACT_PACKS_DIR, MODEL, PROMPT_VERSION, PROMPTS_DIR, PROVIDER, RAW_DIR, BTC_DIR
+from ..validation.order_readiness import missing_customer_order_details
 from .llm_client import complete
+from .scenario_metadata import is_no_info_call
 
 
 PUBLIC_ATTRIBUTE_KEYS = {
@@ -71,6 +73,24 @@ def customer_facts_for_generation(call: dict, visible_products: list[dict]) -> d
     advised = facts.get("product_advised")
     if advised in sku_to_name:
         facts["product_advised"] = sku_to_name[advised]
+    advised_products = facts.get("products_advised")
+    if isinstance(advised_products, list):
+        facts["products_advised"] = [
+            {
+                **{key: value for key, value in product.items() if key != "sku"},
+                "product_name": sku_to_name.get(product.get("sku"), ""),
+            }
+            for product in advised_products
+            if isinstance(product, dict)
+        ]
+    payment_labels = {
+        "COD": "thanh toán khi nhận hàng (COD)",
+        "bank": "chuyển khoản ngân hàng",
+        "momo": "thanh toán qua MoMo",
+        "zalopay": "thanh toán qua ZaloPay",
+    }
+    if facts.get("payment") in payment_labels:
+        facts["payment"] = payment_labels[facts["payment"]]
     # Drop any additional identifier-shaped slots rather than teach them to the customer simulator.
     for key in list(facts):
         if key.lower() in {"sku", "variant_id", "variant_sku", "product_id"}:
@@ -78,6 +98,37 @@ def customer_facts_for_generation(call: dict, visible_products: list[dict]) -> d
         elif isinstance(facts[key], str) and facts[key] in sku_to_name:
             facts[key] = sku_to_name[facts[key]]
     return facts
+
+
+def customer_facing_story_hint(call: dict) -> str:
+    """Hide catalog identifiers from the customer-turn model, including in story text."""
+    story = str(call.get("story_hint", ""))
+    catalog = json.loads(
+        (BTC_DIR / "catalog/products.json").read_text(encoding="utf-8")
+    ).get("products", [])
+    replacements = []
+    for product in catalog:
+        name = re.sub(
+            r"\s*[—-]\s*NGỪNG BÁN\s*$",
+            "",
+            product.get("name", ""),
+            flags=re.IGNORECASE,
+        )
+        if not name:
+            continue
+        replacements.append((product.get("sku", ""), name))
+        for variant in product.get("variants", []):
+            details = [
+                f"size {variant['size']}" if variant.get("size") is not None else "",
+                f"màu {variant['color']}" if variant.get("color") else "",
+            ]
+            suffix = ", ".join(item for item in details if item)
+            label = f"{name} ({suffix})" if suffix else name
+            replacements.append((variant.get("variant_sku", ""), label))
+    for identifier, label in sorted(replacements, key=lambda item: len(item[0]), reverse=True):
+        if identifier:
+            story = story.replace(identifier, label)
+    return story
 
 
 def persona_record(persona_id: str) -> dict:
@@ -106,7 +157,7 @@ def generation_prompt(persona_id: str, call: dict, scenario_num_calls: int | Non
         ensure_ascii=False,
         sort_keys=True,
     )
-    outline = call.get("story_hint", "")
+    outline = customer_facing_story_hint(call)
     specific = persona.get("system_prompt", "")
     honorific = customer.get("honorific")
     self_pronoun = {"anh": "anh", "chị": "chị", "cô": "cô"}.get(honorific, "mình")
@@ -155,7 +206,7 @@ def structured_previous_summary(brief: dict, call_index: int) -> dict:
         visible = visible_product_context(call)
         previous.append({
             "facts_established_by_customer": customer_facts_for_generation(call, visible),
-            "customer_story": call.get("story_hint", ""),
+            "customer_story": customer_facing_story_hint(call),
             "visible_products": visible,
         })
     return {"calls": previous}
@@ -177,16 +228,24 @@ def generation_payload(brief: dict, call_index: int) -> dict:
         "caller_identity": {
             "name": customer.get("name"),
             "honorific": customer.get("honorific"),
-            "must_identify_as_this_person": bool(call.get("customer_id")),
+            "must_identify_as_this_person": call.get("introduce_on_first_turn", False),
         },
         "call_index": call_index,
         "scenario_num_calls": len(brief["calls"]),
-        "story_hint": call.get("story_hint", ""),
+        **(
+            {"expected_customer_turns": call["expected_customer_turns"]}
+            if call.get("expected_customer_turns") is not None
+            else {}
+        ),
+        "story_hint": customer_facing_story_hint(call),
         "expected_outcome": call.get("expected_outcome"),
+        "expected_agent_behavior": (
+            "no_info" if is_no_info_call(call, brief.get("hard_case_tags", [])) else "normal"
+        ),
         "facts_established": facts_established,
         "visible_products": visible_products,
         "previous_customer_facts": structured_previous_summary(brief, call_index),
-        "channel": call.get("channel", brief["channel"]),
+        "channel": call.get("channel", brief.get("channel")),
         "input_mode": call.get("input_mode", "clean"),
         "teencode_level": call.get("teencode_level", "light" if call.get("input_mode") == "chat_teencode" else "none"),
     }
@@ -204,7 +263,7 @@ def dialogue_constraints(brief: dict, call_index: int, pack: dict) -> tuple[list
             "call_index": call["call_index"],
             "facts_to_establish": call.get("facts_to_establish", {}),
             "products": call.get("products", []),
-            "story_hint": call.get("story_hint", ""),
+            "story_hint": customer_facing_story_hint(call),
             "expected_outcome": call.get("expected_outcome"),
         })
     crm = pack.get("customer", {}).get("crm", {}) or {}
@@ -225,8 +284,8 @@ def dialogue_constraints(brief: dict, call_index: int, pack: dict) -> tuple[list
 def parse_customer_turns(text: str) -> list[str]:
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip()).strip()
     turns = json.loads(text)
-    if not isinstance(turns, list) or not 3 <= len(turns) <= 8:
-        raise ValueError("customer_turns must contain 3-8 customer turns")
+    if not isinstance(turns, list) or not 4 <= len(turns) <= 8:
+        raise ValueError("customer_turns must contain 4-8 customer turns")
     if any(not isinstance(turn, str) or not turn.strip() for turn in turns):
         raise ValueError("customer_turns must be a JSON array of non-empty strings")
     return [turn.strip() for turn in turns]
@@ -234,18 +293,70 @@ def parse_customer_turns(text: str) -> list[str]:
 
 def generate_turn_array(system: str, payload: dict, *, seed: int, dry_run: bool, expected_count: int | None = None) -> list[str]:
     """Retry malformed model output with a deterministic validation repair prompt."""
+    if expected_count is not None and (
+        isinstance(expected_count, bool)
+        or not isinstance(expected_count, int)
+        or not 4 <= expected_count <= 8
+    ):
+        raise ValueError("expected_customer_turns must be an integer from 4 to 8")
     last_error = "unknown output error"
     facts = payload.get("facts_established", {})
     required_address = facts.get("customer_address_to_confirm") if facts.get("address_confirmed") is True else None
     for attempt in range(3):
         request = dict(payload)
         if attempt:
+            count_instruction = (
+                f"đúng {expected_count} lượt khách"
+                if expected_count is not None
+                else "từ 4 đến 8 lượt khách"
+            )
             request["format_correction"] = (
                 f"Lần trước không hợp lệ: {last_error}. Hãy tạo lại duy nhất một JSON array "
-                "đúng 3-8 chuỗi khách hàng, không thiếu hoặc thừa phần tử."
+                f"gồm {count_instruction}, không thiếu hoặc thừa phần tử."
             )
             if required_address:
-                request["format_correction"] += f" Include this exact address in one customer turn: {required_address}."
+                request["format_correction"] += (
+                    " Trong một lượt khách, phải xác nhận nguyên văn địa chỉ giao hàng sau, "
+                    f"không sửa, rút gọn hay bỏ dấu: “{required_address}”."
+                )
+            if payload.get("expected_outcome") == "chot_don":
+                order_values = []
+                if facts.get("quantity") is not None:
+                    order_values.append(f"số lượng {facts['quantity']}")
+                if facts.get("payment"):
+                    order_values.append(f"thanh toán {facts['payment']}")
+                if facts.get("requested_variant_size") is not None:
+                    order_values.append(f"size {facts['requested_variant_size']}")
+                if facts.get("requested_variant_color"):
+                    order_values.append(f"màu {facts['requested_variant_color']}")
+                if order_values:
+                    request["format_correction"] += (
+                        " In one natural customer turn, explicitly say: "
+                        + ", ".join(order_values)
+                        + ". Do not omit any listed value."
+                    )
+                if required_address:
+                    request["format_correction"] += (
+                        f" Nhắc lại nguyên văn địa chỉ này trong lời khách: “{required_address}”."
+                    )
+                if "product" in last_error:
+                    product_names = [
+                        product.get("name")
+                        for product in payload.get("visible_products", [])
+                        if product.get("name")
+                    ]
+                    if product_names:
+                        request["format_correction"] += (
+                            " Name the exact customer-facing product in a customer turn: "
+                            + ", ".join(product_names)
+                            + "."
+                        )
+                if "order_intent" in last_error:
+                    request["format_correction"] += (
+                        " Make the final customer turn clearly and positively say that the customer "
+                        "wants to place the order; for example: ‘Mình chốt đơn theo thông tin vừa xác nhận, "
+                        "lên đơn giúp mình nhé.’ Do not phrase it as hesitation or refusal."
+                    )
         text = complete(
             system,
             json.dumps(request, ensure_ascii=False, sort_keys=True),
@@ -259,6 +370,14 @@ def generate_turn_array(system: str, payload: dict, *, seed: int, dry_run: bool,
                 raise ValueError(f"expected {expected_count} turns, got {len(turns)}")
             if required_address and required_address not in " ".join(turns):
                 raise ValueError("customer turns must include the exact CRM delivery address to confirm")
+            missing_order_details = missing_customer_order_details(
+                payload, turns, payload.get("visible_products", [])
+            )
+            if missing_order_details:
+                raise ValueError(
+                    "customer turns must establish order details: "
+                    + ", ".join(missing_order_details)
+                )
             return turns
         except (ValueError, json.JSONDecodeError) as exc:
             last_error = str(exc)
@@ -302,8 +421,15 @@ def make_asr_turns(
     )
 
 
-def run(brief: dict, call_index: int, seed: int, dry_run: bool) -> Path:
+def run(
+    brief: dict,
+    call_index: int,
+    seed: int,
+    dry_run: bool,
+    raw_dir: Path | None = None,
+) -> Path:
     call=next(c for c in brief["calls"] if c["call_index"] == call_index)
+    call = {**call, "customer_id": call.get("customer_id", brief.get("customer_id"))}
     scenario_num_calls = len(brief["calls"])
     prompt, prompt_digest = generation_prompt(brief["persona_id"], call, scenario_num_calls)
     payload = generation_payload(brief, call_index)
@@ -313,27 +439,33 @@ def run(brief: dict, call_index: int, seed: int, dry_run: bool) -> Path:
     payload["teencode_level"] = "none"
     payload_json = json.dumps(payload, ensure_ascii=False, sort_keys=True)
     payload_digest = hashlib.sha256(payload_json.encode("utf-8")).hexdigest()
-    customer_turns = generate_turn_array(prompt, payload, seed=seed, dry_run=dry_run)
+    customer_turns = generate_turn_array(
+        prompt,
+        payload,
+        seed=seed,
+        dry_run=dry_run,
+        expected_count=call.get("expected_customer_turns"),
+    )
     requested_mode = call.get("input_mode", "clean")
-    variant_mode = requested_mode if requested_mode in {"chat_teencode", "asr_transcript"} else "asr_transcript"
-    customer_turns_asr=make_asr_turns(
+    customer_turns_asr = make_asr_turns(
         customer_turns,
         seed=seed,
         dry_run=dry_run,
-        input_mode=variant_mode,
+        input_mode=requested_mode,
         teencode_level=call.get("teencode_level", "light"),
-    )
+    ) if requested_mode in {"chat_teencode", "asr_transcript"} else None
     result={
         "brief_id": brief["brief_id"], 
         "call_index": call_index, 
         "customer_turns": customer_turns, 
-        "customer_turns_asr": customer_turns_asr, 
         "generation_meta":{
             "provider":"dry-run" if dry_run else PROVIDER,
             "prompt_version":PROMPT_VERSION,
             "prompt_digest":prompt_digest,
             "asr_prompt_digest":hashlib.sha256(ASR_SYSTEM_PROMPT.encode("utf-8")).hexdigest(),
             "payload_digest":payload_digest,
+            "input_mode":requested_mode,
+            "teencode_level": call.get("teencode_level", "light") if requested_mode != "clean" else "none",
             "asr_input_digest":hashlib.sha256(json.dumps(customer_turns,ensure_ascii=False).encode("utf-8")).hexdigest(),
             "format_repair_attempts_max":3,
             "model":"dry-run" if dry_run else MODEL,
@@ -342,7 +474,11 @@ def run(brief: dict, call_index: int, seed: int, dry_run: bool) -> Path:
             "dry_run":dry_run
         }
     }
-    out=RAW_DIR / f"{brief['brief_id']}_c{call_index}.json" 
+    if customer_turns_asr is not None:
+        result["customer_turns_asr"] = customer_turns_asr
+    output_dir = raw_dir or RAW_DIR
+    output_dir.mkdir(parents=True, exist_ok=True)
+    out=output_dir / f"{brief['brief_id']}_c{call_index}.json"
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return out
 
@@ -353,11 +489,12 @@ def main() -> None:
     ap.add_argument("--call", type=int, required=True)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--raw-dir", type=Path)
 
     args=ap.parse_args()
 
     brief=json.loads(Path(args.brief).read_text(encoding="utf-8"))
-    print(run(brief, args.call, args.seed, args.dry_run))
+    print(run(brief, args.call, args.seed, args.dry_run, args.raw_dir))
 
 
 if __name__ == "__main__": main()

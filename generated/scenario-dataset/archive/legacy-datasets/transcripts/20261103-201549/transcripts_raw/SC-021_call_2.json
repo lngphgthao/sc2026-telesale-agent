@@ -1,0 +1,71 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Alo em ơi, chị Oanh đây, hôm trước chị có hỏi về đôi Giày chạy bộ RunLite 1 ấy mà chưa kịp chốt."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ em chào chị Oanh ạ. Em rất sẵn lòng hỗ trợ chị thông tin về đôi Giày chạy bộ RunLite 1 ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Em cho chị hỏi lại giá hiện tại của đôi Giày chạy bộ RunLite 1 này là bao nhiêu, với lại có chương trình khuyến mãi nào đủ điều kiện không em?"
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, giá hiện tại của đôi Giày chạy bộ RunLite 1 là 1.340.000đ ạ. Hiện tại sản phẩm đang có chương trình khuyến mãi áp dụng, chị được hỗ trợ mua với giá ưu đãi này và tụi em đang có các chính sách ưu đãi kèm theo ạ.",
+      "entities": {
+        "price_vnd": 1340000
+      }
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Còn hàng không em, màu trắng size 43 ấy?"
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ để em kiểm tra hệ thống kho cho chị nhé. Dạ, hiện tại đôi Giày chạy bộ RunLite 1 màu trắng size 43 vẫn còn hàng ạ."
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Được rồi, nếu kiểm tra đủ rồi thì em chốt cho chị số lượng 1, màu trắng, size 43, thanh toán khi nhận hàng (COD) nhé."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ vâng, em đã ghi nhận thông tin chốt đơn của chị: 1 đôi Giày chạy bộ RunLite 1 màu trắng size 43, hình thức thanh toán khi nhận hàng (COD) ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Địa chỉ giao hàng vẫn ở 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội, em ghi lại giúp chị nha."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, em đã lưu lại địa chỉ giao hàng của chị là 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội rồi ạ. Đơn hàng sẽ được sớm đóng gói và gửi đi cho chị, cảm ơn chị Oanh đã ủng hộ shop ạ!"
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:10:58.964022+00:00",
+    "scenario_sha256": "acc6d89d06f9ef17acd6a5221730b7493c3331ebcd9a0b2d304e5fc60cc64083",
+    "brief_sha256": "3e73a391e8287c1986f40862af61b73b257dc330dcdd8749371ff172436a4ca2",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "60425889a888b6830f754b471d4c930e2b830876fff03f7f1e3acb855d9bda0e"
+  }
+}

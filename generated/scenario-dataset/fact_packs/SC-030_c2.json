@@ -1,0 +1,242 @@
+{
+  "brief_id": "SC-030",
+  "call_index": 2,
+  "call_date": "2026-10-18",
+  "reference_date": "2026-10-15",
+  "persona_id": "khach_so_gia",
+  "channel": "hotline",
+  "customer": {
+    "customer_id": "C010",
+    "name": "Đức",
+    "honorific": "anh",
+    "region": "nam",
+    "crm": {
+      "found": true,
+      "ambiguous": false,
+      "customer_id": "C010",
+      "name": "Đức",
+      "honorific": "anh",
+      "region": "nam"
+    }
+  },
+  "customer_facts": {
+    "quantity": 2,
+    "payment": "bank",
+    "address_confirmed": true,
+    "customer_address_to_confirm": "Số 130, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+    "requested_variant_color": "den"
+  },
+  "products": [
+    {
+      "requested_sku": "SKU-SN-RUN1",
+      "sku": "SKU-SN-RUN1-43-DEN",
+      "variant_id": "SKU-SN-RUN1-43-DEN",
+      "qty": 2,
+      "catalog": {
+        "items": [
+          {
+            "sku": "SKU-SN-RUN1",
+            "name": "Giày chạy bộ RunLite 1",
+            "category": "thoi-trang/giay",
+            "list_price_vnd": 1290000,
+            "attributes": {
+              "material": "vải lưới + đế EVA",
+              "return_days": 7
+            },
+            "variants": [
+              {
+                "variant_sku": "SKU-SN-RUN1-38-DEN",
+                "size": 38,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-38-TRANG",
+                "size": 38,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-38-XAM",
+                "size": 38,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-39-DEN",
+                "size": 39,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-39-TRANG",
+                "size": 39,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-39-XAM",
+                "size": 39,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-40-DEN",
+                "size": 40,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-40-TRANG",
+                "size": 40,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-40-XAM",
+                "size": 40,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-41-DEN",
+                "size": 41,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-41-TRANG",
+                "size": 41,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-41-XAM",
+                "size": 41,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-42-DEN",
+                "size": 42,
+                "color": "den",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-42-TRANG",
+                "size": 42,
+                "color": "trang",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-42-XAM",
+                "size": 42,
+                "color": "xam",
+                "price_delta_vnd": 0
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-43-DEN",
+                "size": 43,
+                "color": "den",
+                "price_delta_vnd": 50000
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-43-TRANG",
+                "size": 43,
+                "color": "trang",
+                "price_delta_vnd": 50000
+              },
+              {
+                "variant_sku": "SKU-SN-RUN1-43-XAM",
+                "size": 43,
+                "color": "xam",
+                "price_delta_vnd": 50000
+              }
+            ]
+          }
+        ],
+        "total": 1
+      },
+      "quote": {
+        "sku": "SKU-SN-RUN1-43-DEN",
+        "list_price_vnd": 1340000,
+        "final_price_vnd": 1340000,
+        "applied_promos": [
+          {
+            "promo_code": "COD-0",
+            "type": "freecod",
+            "discount_vnd": 0
+          }
+        ],
+        "expired_promos": [],
+        "ineligible_promos": [
+          {
+            "promo_code": "RUN-10",
+            "reason": "exclude_variant_size"
+          }
+        ],
+        "not_applied_exclusive": [],
+        "freeship": false
+      },
+      "inventory": {
+        "sku": "SKU-SN-RUN1-43-DEN",
+        "in_stock": true,
+        "qty": 2
+      },
+      "promotion_evidence": [
+        {
+          "promo_code": "RUN-10",
+          "status": "ineligible",
+          "active": true,
+          "eligible": false,
+          "reason": "exclude_variant_size"
+        },
+        {
+          "promo_code": "COD-0",
+          "status": "applied",
+          "active": true,
+          "eligible": true,
+          "reason": null
+        }
+      ],
+      "source": {
+        "catalog": "eval.mock_tools.catalog_search + catalog/products.json",
+        "quote": "eval.mock_tools.pricing_get_quote",
+        "inventory": "eval.mock_tools.inventory_check"
+      }
+    }
+  ],
+  "policy": [],
+  "internal_policy_ids": [],
+  "policy_context": {
+    "call_date": "2026-10-18",
+    "source": "call_date",
+    "verified": true
+  },
+  "policy_facts": {},
+  "policy_fact_sources": {
+    "warranty_by_sku": {}
+  },
+  "discrepancies": [],
+  "requested_policy_chunk_ids": [],
+  "callback": null,
+  "promo_codes_in_play": [
+    "RUN-10"
+  ],
+  "sources": {
+    "crm": "eval.mock_tools.crm_get_customer + catalog/crm_seed.json",
+    "policy": "data/policy/*.md"
+  },
+  "reference_actions": [
+    {
+      "name": "order.create",
+      "result": {
+        "order_id": "OD600001",
+        "status": "created",
+        "total_vnd": 2680000,
+        "needs_confirmation_call": false,
+        "estimated_delivery": "2026-10-20"
+      }
+    }
+  ]
+}

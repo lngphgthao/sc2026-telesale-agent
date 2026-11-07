@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-026",
+  "case_number": 26,
+  "customer_id": "C022",
+  "call_customer_ids": {
+    "call_1": "C022",
+    "call_2": "C022"
+  },
+  "call_customer_names": {
+    "call_1": "Bảo",
+    "call_2": "Bảo"
+  },
+  "teencode_levels": {
+    "call_1": "none",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Hỏi có thể dùng mã khuyến mãi đã hết hạn cho SKU-SN-RUN2 hay không; cần xác nhận thời hạn theo dữ liệu chương trình. Khách chưa quyết định và đề nghị gọi lại ngày 22/10/2026 lúc 11:00.",
+    "call_2": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn đặt SKU-SN-RUN2 nhưng chỉ tiếp tục nếu mã khuyến mãi cũ vẫn hợp lệ; cần kiểm tra trạng thái thực tế của mã trước khi báo ưu đãi."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 33,
+    "dry_run": true,
+    "input_digest": "fc4e7d3c20c88304a5d901d470a370b32617e5a5937bbe3425992af8bea7cf81",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

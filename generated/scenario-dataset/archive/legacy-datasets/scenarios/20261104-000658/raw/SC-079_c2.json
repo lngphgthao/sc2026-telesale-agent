@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-079",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày sneaker Urban Classic. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Quan tâm Giày sneaker Urban Classic, muốn kiểm tra thông tin đang áp dụng trước khi chốt lựa chọn. Khách chọn size 39, màu trắng.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 179, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán qua MoMo, quantity: 1.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán qua MoMo, giao tới địa chỉ Số 179, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Giày sneaker Urban Classic. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Quan tâm Giày sneaker Urban Classic, muốn kiểm tra thông tin đang áp dụng trước khi chốt lựa chọn. Khách chọn size 39, màu trắng.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 179, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán qua MoMo, quantity: 1.",
+    "Dạ, em lấy 1 sp, thanh toán bằng thanh toán qua MoMo, giao tới địa chỉ Số 179, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "fc1158219666ed3a11d143f35aff98febc095b5c2234b68011335110483c8633",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "5f65e385afb9444997209504553e6e03c44def97def1321534ba22383edb0645",
+    "asr_input_digest": "c8a97fc40328a7d9122bc751d8e039eeaf428f727ddd3057ef2694d14500c583",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "9b35ac141aa36ddc8038c8f6edb97d0060281ba9e8a0dce567bbf9a8bbec1a0d"
+  }
+}

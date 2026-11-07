@@ -1,0 +1,30 @@
+{
+  "brief_id": "SC-009",
+  "call_index": 2,
+  "customer_turns": [
+    "Em muốn mua Giày sneaker Urban Classic. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi quyền đổi trả cho giao dịch ngày 15/06/2026; cần xác định chính sách có hiệu lực tại ngày mua.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 109, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 1, requested_variant_color: trang, requested_variant_size: 41.",
+    "Dạ, em lấy 1 sản phẩm, thanh toán bằng thanh toán khi nhận hàng (COD), size 41, màu trang, giao tới địa chỉ Số 109, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "customer_turns_asr": [
+    "Em muốn mua Giày sneaker Urban Classic. Alo, em muốn trao đổi về nhu cầu này: Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Hỏi quyền đổi trả cho giao dịch ngày 15/06/2026; cần xác định chính sách có hiệu lực tại ngày mua.",
+    "Thông tin phía em là address_confirmed: True, customer_address_to_confirm: Số 109, đường Kiểm Thử, phường Cầu Giấy, Hà Nội, payment: thanh toán khi nhận hàng (COD), quantity: 1, requested_variant_color: trang, requested_variant_size: 41.",
+    "Dạ, em lấy 1 sp, thanh toán bằng thanh toán khi nhận hàng (COD), size 41, màu trang, giao tới địa chỉ Số 109, đường Kiểm Thử, phường Cầu Giấy, Hà Nội.",
+    "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ."
+  ],
+  "generation_meta": {
+    "provider": "dry-run",
+    "prompt_version": "customer_turns_v6",
+    "prompt_digest": "80e06c8fdfe56dd7a18eefe9b78332555a6ce53b90763e690f0ac8b0ff6f0d4d",
+    "asr_prompt_digest": "95be1744652ef0cd46332e6194c8f9e45821529315445b948115e68e5d9fd530",
+    "payload_digest": "66f394d5a7d2746f4a74fde062907ecd2a9f616d08babe0d3a6f5d7219dab300",
+    "asr_input_digest": "f8dc0e50d215debb619a02ce65401790e7a26b7072e3d3f7a07d269e78fb252f",
+    "format_repair_attempts_max": 3,
+    "model": "dry-run",
+    "seed": 7,
+    "asr_seed": 8,
+    "dry_run": true,
+    "brief_digest": "0e2b4a7f2fd87d56a8df7f82dcc4e07f6fdb5ac06c670c0a50d9960645aebf2b"
+  }
+}

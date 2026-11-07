@@ -1,0 +1,95 @@
+{
+  "brief_id": "SC-076",
+  "level": "M1",
+  "case_number": 76,
+  "persona_id": "khach_hoi_nhieu_khong_mua",
+  "customer_id": "C017",
+  "customer_name": "Hạnh",
+  "honorific": "chị",
+  "channel": "zalo_oa",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hạnh44",
+      "products": [
+        {
+          "sku": "SKU-SN-SOCK",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "SP-SN-02"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-SOCK",
+        "callback_requested_at": "2026-10-19T11:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-19T11:00"
+        }
+      },
+      "story_hint": "Hỏi tư vấn về SKU-SN-SOCK, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 19/10/2026 lúc 11:00.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "callback_at": "2026-10-19T11:00",
+      "customer_id": "C017"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hạnh44",
+      "products": [
+        {
+          "sku": "SKU-SN-SOCK",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "SP-SN-02"
+      ],
+      "facts_to_establish": {
+        "quantity": 1,
+        "payment": "zalopay",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 176, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0994893949",
+          "sku": "SKU-SN-SOCK",
+          "price_vnd": 149000,
+          "qty": 1,
+          "payment": "zalopay",
+          "address": "Số 176, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+          "on": "2026-10-17"
+        },
+        "total_match_vnd": 149000
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Muốn biết giá hiện tại và cách đặt SKU-SN-SOCK; chưa quyết định nếu chưa rõ tổng chi phí.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "payment": "zalopay",
+      "address": "Số 176, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C017"
+    }
+  ]
+}

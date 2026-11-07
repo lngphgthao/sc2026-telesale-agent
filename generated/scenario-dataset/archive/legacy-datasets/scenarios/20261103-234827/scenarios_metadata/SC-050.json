@@ -1,0 +1,30 @@
+{
+  "scenario_id": "SC-050",
+  "case_number": 50,
+  "customer_id": "C037",
+  "call_customer_ids": {
+    "call_1": "C037",
+    "call_2": "C037"
+  },
+  "call_customer_names": {
+    "call_1": "Toàn",
+    "call_2": "Toàn"
+  },
+  "teencode_levels": {
+    "call_1": "light",
+    "call_2": "light"
+  },
+  "story_hints": {
+    "call_1": "Thấy một nơi bán khác chào giá Giày chạy bộ RunLite 2 Pro thấp hơn và hỏi shop có thể khớp giá không. Muốn biết lựa chọn hiện tại của cửa hàng; nếu chưa quyết được thì hẹn gọi lại ngày 23/11/2026 lúc 14:00.",
+    "call_2": "Tiếp tục cân nhắc Giày chạy bộ RunLite 2 Pro sau khi thấy nơi khác chào giá thấp hơn. Hỏi shop có thể khớp mức giá đó không. Muốn biết giá và ưu đãi hiện tại của shop, rồi sẽ quyết định có đặt theo mức của cửa hàng không."
+  },
+  "scenario_metadata_generation": {
+    "version": "scenario_metadata_v1",
+    "provider": "dry-run",
+    "model": "dry-run",
+    "seed": 57,
+    "dry_run": true,
+    "input_digest": "732c21cbb738606371250c7c087215a0e5eadddf65b6b3036cf1aa57ff31e542",
+    "prompt_digest": "1370f5d07c22406a19bae02259dee65ba4e84c90f11c7d4be6ffb04faa6c7d3b"
+  }
+}

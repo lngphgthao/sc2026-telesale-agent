@@ -1,0 +1,76 @@
+{
+  "turns": [
+    {
+      "idx": 1,
+      "speaker": "customer",
+      "text": "Em ơi, chị liên hệ lại về chiếc Áo phao lông vũ Warmly hôm trước chị hỏi đây.",
+      "text_asr": "Em ơi, c liên hệ lại về chiếc Áo phao lông vũ Warmly hôm trước c hỏi đây."
+    },
+    {
+      "idx": 2,
+      "speaker": "agent",
+      "text": "Dạ, em chào chị ạ. Em rất sẵn lòng hỗ trợ chị thông tin về chiếc áo phao lông vũ Warmly ạ."
+    },
+    {
+      "idx": 3,
+      "speaker": "customer",
+      "text": "Chị thấy qua các kênh của bên em báo giá không thống nhất với nhau, chỗ thì bảo giá này, chỗ lại bảo giá khác làm chị rất bực mình.",
+      "text_asr": "Chị thấy qua các kênh của bên em báo giá ko thống nhất với nhau, chỗ thì bảo giá này, chỗ lại bảo giá khác làm c rất bực mình."
+    },
+    {
+      "idx": 4,
+      "speaker": "agent",
+      "text": "Dạ, em rất xin lỗi chị về sự bất tiện và thiếu đồng nhất về giá giữa các kênh khiến chị không hài lòng ạ."
+    },
+    {
+      "idx": 5,
+      "speaker": "customer",
+      "text": "Em kiểm tra và xác nhận lại giúp chị giá hiện hành chính xác của áo này là bao nhiêu, với cả điều kiện khuyến mãi áp dụng thế nào nhé.",
+      "text_asr": "Em kiểm tra và xác nhận lại giúp c giá hiện hành chính xác của áo này là bnhiu, với cả điều kiện khuyến mãi áp dụng thế nào nhé."
+    },
+    {
+      "idx": 6,
+      "speaker": "agent",
+      "text": "Dạ, em xin phép kiểm tra lại ngay ạ. Giá hiện hành chính xác của áo phao lông vũ Warmly là 1.490.000đ và hiện sản phẩm đang có chương trình khuyến mãi ạ.",
+      "entities": {
+        "price_vnd": 1490000
+      }
+    },
+    {
+      "idx": 7,
+      "speaker": "customer",
+      "text": "Chị phải nói trước là chị đòi cái mức giá thấp nhất từng được báo đấy, và em phải giải thích rõ lý do tại sao lại lệch giá giữa các kênh rồi xin lỗi chị thì chị mới tính tiếp chuyện mua hay không.",
+      "text_asr": "Chị phải nói trước là c đòi cái mức giá thấp nhất từng được báo đấy, và em phải giải thích rõ lý do tại sao lại lệch giá giữa các kênh rồi xin lỗi c thì c mới tính tiếp chuyện mua hay ko."
+    },
+    {
+      "idx": 8,
+      "speaker": "agent",
+      "text": "Dạ, em xin ghi nhận góp ý của chị, em rất xin lỗi vì sự chênh lệch giá làm chị phiền lòng và em xin phép gửi lại thông tin chính xác nhất cho mình ạ."
+    },
+    {
+      "idx": 9,
+      "speaker": "customer",
+      "text": "Hiện tại thì chị chưa quyết định mua đâu, em cứ báo thông tin rõ ràng cho chị đã.",
+      "text_asr": "Hiện tại thì c chưa quyết định mua đâu, em cứ báo thông tin rõ ràng cho c đã."
+    },
+    {
+      "idx": 10,
+      "speaker": "agent",
+      "text": "Dạ vâng, em đã ghi nhận thông tin và sẽ gửi báo giá cùng điều kiện khuyến mãi rõ ràng để chị tham khảo trước khi quyết định ạ."
+    }
+  ],
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": 7,
+    "generated_at": "2026-11-03T13:13:03.966017+00:00",
+    "scenario_sha256": "4cb7931ecc975642b8dfe8367f572ec46a28e15c5a488f6997ae280625309764",
+    "brief_sha256": "20adc4e3777d514b39e3ba7341a091bba6f59cd06e5cf9865691ce6081da294e",
+    "source_digest": "e0ca515c8dfa9b6f02638e9c3f72f130dd702c3cb4b9b41117e14ac57f97d267",
+    "code_digest": "f24e9e909d22afd0df17f9401a8cf9053c53828948518142c4bf4f2443e0ce0a",
+    "code_revision": "933476115a73aa55cba043ea3670b68b757264da",
+    "prompt_version": "paired_transcript_v1",
+    "artifact_status": "raw",
+    "prompt_digest": "68b27baf013b49eba09c42dfd1db6bf70840bf5cf4c803b0e617323f7a614c51"
+  }
+}
