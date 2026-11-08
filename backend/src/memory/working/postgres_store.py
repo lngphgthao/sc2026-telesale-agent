@@ -657,12 +657,20 @@ class PostgresMemoryStore:
                         return content
         return ""
 
-    def update_turn_latency(self, turn_id: str, ttft_ms: int, total_latency_ms: int) -> None:
+    def update_turn_latency(
+        self,
+        turn_id: str,
+        ttft_ms: int,
+        total_latency_ms: int,
+        input_mode: Optional[str] = None,
+    ) -> None:
         """Store measured request latency on the current turn when supported."""
         columns = self._optional_columns("turns")
         values = {key: max(0, int(value)) for key, value in {
             "ttft_ms": ttft_ms, "total_latency_ms": total_latency_ms
         }.items() if key in columns}
+        if input_mode and "input_mode" in columns:
+            values["input_mode"] = input_mode
         if not values:
             return
         values["turn_id"] = turn_id
@@ -860,8 +868,9 @@ class PostgresMemoryStore:
                 )
             return stored_customer_id
 
-    def create_session(self, channel: str = "web_chat") -> str:
+    def create_session(self, channel: str = "web_chat", call_date: Optional[str] = None) -> str:
         """Allocate and insert a fresh session, retrying any ID collision."""
+        session_columns = self._optional_columns("conversation_sessions")
         for _ in range(5):
             with self.engine.begin() as connection:
                 # The current Supabase schema intentionally has no session
@@ -886,17 +895,174 @@ class PostgresMemoryStore:
                                if (match := re.fullmatch(r"S(\d+)", str(value)))]
                     next_number = max(numbers, default=0) + 1
                 session_id = f"S{next_number:06d}"
+                columns = ["session_id", "customer_id", "channel"]
+                params: Dict[str, Any] = {
+                    "session_id": session_id,
+                    "channel": channel or "web_chat",
+                }
+                if call_date and "call_date" in session_columns:
+                    columns.append("call_date")
+                    params["call_date"] = call_date
+                values = ", ".join("NULL" if name == "customer_id" else f":{name}" for name in columns)
                 inserted = connection.execute(
                     text(
-                        "INSERT INTO conversation_sessions (session_id, customer_id, channel) "
-                        "VALUES (:session_id, NULL, :channel) "
+                        f"INSERT INTO conversation_sessions ({', '.join(columns)}) "
+                        f"VALUES ({values}) "
                         "ON CONFLICT(session_id) DO NOTHING"
                     ),
-                    {"session_id": session_id, "channel": channel or "web_chat"},
+                    params,
                 ).rowcount
             if inserted == 1:
                 return session_id
         raise RuntimeError("Could not allocate a unique conversation session ID.")
+
+    def get_session(self, session_id: str) -> Optional[Dict[str, Any]]:
+        columns = self._optional_columns("conversation_sessions")
+        selected = [
+            name for name in (
+                "session_id", "customer_id", "channel", "status", "outcome",
+                "call_date", "started_at", "ended_at", "call_brief_json",
+            )
+            if name in columns
+        ]
+        if "session_id" not in selected:
+            selected.insert(0, "session_id")
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                text(
+                    f"SELECT {', '.join(selected)} FROM conversation_sessions "
+                    "WHERE session_id = :session_id"
+                ),
+                {"session_id": session_id},
+            ).mappings().first()
+        if row is None:
+            return None
+        session = dict(row)
+        for name in ("customer_id", "channel", "status", "outcome", "call_date", "started_at", "ended_at", "call_brief_json"):
+            session.setdefault(name, None)
+        return session
+
+    def get_turn(self, session_id: str, turn_id: str) -> Optional[Dict[str, Any]]:
+        columns = self._optional_columns("turns")
+        if "turn_id" not in columns:
+            return None
+        selected = [
+            name for name in ("turn_id", "session_id", "turn_number", "trace_json", "ttft_ms", "total_latency_ms")
+            if name in columns
+        ]
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                text(
+                    f"SELECT {', '.join(selected)} FROM turns "
+                    "WHERE session_id = :session_id AND turn_id = :turn_id"
+                ),
+                {"session_id": session_id, "turn_id": turn_id},
+            ).mappings().first()
+        return dict(row) if row else None
+
+    def list_turns(
+        self,
+        session_id: str,
+        limit: int = 50,
+        after_turn_number: int = 0,
+    ) -> List[Dict[str, Any]]:
+        columns = self._optional_columns("turns")
+        if "turn_id" not in columns or "turn_number" not in columns:
+            return []
+        wanted = (
+            "turn_id", "session_id", "turn_number", "created_at", "input_masked",
+            "assistant_output_masked", "trace_json", "ttft_ms", "total_latency_ms",
+        )
+        selected = [name for name in wanted if name in columns]
+        with self.engine.connect() as connection:
+            rows = connection.execute(
+                text(
+                    f"SELECT {', '.join(selected)} FROM turns "
+                    "WHERE session_id = :session_id AND turn_number > :after "
+                    "ORDER BY turn_number LIMIT :limit"
+                ),
+                {
+                    "session_id": session_id,
+                    "after": int(after_turn_number or 0),
+                    "limit": _bounded_limit(limit, default=50),
+                },
+            ).mappings().all()
+        turns = []
+        for row in rows:
+            item = dict(row)
+            item["trace_json"] = _decode_json(item.get("trace_json")) or {}
+            for name in wanted:
+                item.setdefault(name, None)
+            turns.append(item)
+        return turns
+
+    def list_memory_events(
+        self,
+        customer_id: Optional[str] = None,
+        session_id: Optional[str] = None,
+        layer: Optional[str] = None,
+        before: Optional[tuple] = None,
+        turn_number: Optional[int] = None,
+        limit: int = 50,
+    ) -> List[Dict[str, Any]]:
+        """Timeline rows for the customer screen. Turns are working-layer events."""
+        if layer not in (None, "working"):
+            return []
+        columns = self._optional_columns("turns")
+        if "turn_id" not in columns:
+            return []
+        clauses = ["1 = 1"]
+        params: Dict[str, Any] = {"limit": _bounded_limit(limit, default=50)}
+        join = ""
+        if session_id:
+            clauses.append("t.session_id = :session_id")
+            params["session_id"] = session_id
+        if turn_number is not None and "turn_number" in columns:
+            clauses.append("t.turn_number = :turn_number")
+            params["turn_number"] = turn_number
+        if customer_id:
+            if "customer_id" in columns:
+                clauses.append("t.customer_id = :customer_id")
+            else:
+                join = "JOIN conversation_sessions s ON s.session_id = t.session_id"
+                clauses.append("s.customer_id = :customer_id")
+            params["customer_id"] = customer_id
+        selected = ["t.turn_id", "t.session_id"]
+        if "turn_number" in columns:
+            selected.append("t.turn_number")
+        if "created_at" in columns:
+            selected.append("t.created_at")
+        if "input_masked" in columns:
+            selected.append("t.input_masked")
+        with self.engine.connect() as connection:
+            rows = connection.execute(
+                text(
+                    f"SELECT {', '.join(selected)} FROM turns t {join} "
+                    f"WHERE {' AND '.join(clauses)} "
+                    "ORDER BY t.created_at DESC, t.turn_id DESC LIMIT :limit"
+                    if "created_at" in columns
+                    else f"SELECT {', '.join(selected)} FROM turns t {join} "
+                    f"WHERE {' AND '.join(clauses)} ORDER BY t.turn_id DESC LIMIT :limit"
+                ),
+                params,
+            ).mappings().all()
+        events = []
+        for row in rows:
+            occurred = iso(row.get("created_at")) if "created_at" in row else None
+            event_id = str(row["turn_id"])
+            if before and (occurred or "", event_id) >= (before[0], before[1]):
+                continue
+            summary = str(row.get("input_masked") or "")
+            events.append({
+                "event_id": event_id,
+                "occurred_at": occurred,
+                "layer": "working",
+                "kind": "turn_saved",
+                "session_id": row.get("session_id"),
+                "turn_number": row.get("turn_number"),
+                "summary": summary[:120],
+            })
+        return events[: params["limit"]]
 
     def get_session_events(
         self,

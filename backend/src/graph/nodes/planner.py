@@ -93,7 +93,10 @@ the shortlist. When the customer names a product, put that name in query or the
 known sku. "Mẫu số N" means the Nth product already presented in this
 conversation. When the customer states a phone or a name and the tool requires
 them, pass those exact values. When call_brief already has a verified phone and
-name, reuse those and do not replace them with a different person. For
+name, reuse those and do not replace them with a different person. A verified
+phone, including a [PRIVATE_n] token, is already stored. Never ask the customer
+to repeat it and do not apologize for a missing number. Omit customer_phone on
+order.create; the server attaches the stored number. For
 order.create, pass qty as the quantity the customer stated; pass 1 when they
 did not state a quantity. If the latest message is only a phone number or a name,
 the shopping request is pending_need in the customer packet. Keep that request.
@@ -208,8 +211,8 @@ def _format_call_brief(call_brief: Dict[str, Any]) -> str:
 Customer:
 {call_brief.get("customer_name") or "Unknown"} ({call_brief.get("customer_id") or "no-id"})
 
-Verified phone (reuse this for tool calls like pricing.get_quote /
-order.create / crm.get_customer instead of asking the customer again):
+Verified phone (already stored; never ask the customer to repeat it; a
+[PRIVATE_n] token is that stored number):
 {call_brief.get("customer_phone") or "None"}
 
 Session id (pass as provenance_session_id when calling memory.write):

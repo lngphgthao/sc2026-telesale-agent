@@ -202,9 +202,11 @@ def invoke_customer_turn(**kwargs) -> Dict[str, Any]:
     from src.graph.privacy import install_log_filter
     info = dict(kwargs.get("customer_info") or {})
     call_date = str(info.get("call_date") or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date().isoformat())
+    on_reply = kwargs.pop("on_reply_ready", None)
+    kwargs.pop("on_tool_result", None)
     runtime = TurnRuntime(session_id=kwargs.get("session_id") or "", turn_id=kwargs.get("turn_id") or "", call_date=call_date,
                           customer_text=kwargs["message"], started_ns=kwargs.get("request_started_ns") or time.perf_counter_ns(),
-                          identity=info, on_segment=kwargs.pop("on_answer_segment", None))
+                          identity=info, on_segment=kwargs.pop("on_answer_segment", None) or on_reply)
     runtime.eval_metadata = kwargs.get("eval_metadata") or {}
     from src.graph.runtime import invocation_key
     runtime.request_fingerprint = invocation_key("chat", {key: kwargs.get(key) for key in ("customer_id", "message", "channel", "customer_info", "session_ended")})
@@ -592,6 +594,7 @@ def finalize_session(
     trace.run_end(status="finalized")
     return {
         "session_id": active_session_id,
+        "status": finalize_status,
         "customer_id": restored_customer_id,
         "finalized": bool(result.get("finalized", False)),
         "already_finalized": bool(result.get("already_finalized", False)),
@@ -676,12 +679,34 @@ def _public_call_brief(call_brief: Any) -> Optional[Dict[str, Any]]:
         recent_sessions
         or call_brief.get("current_session_history")
         or profile_sources
+        or call_brief.get("products_advised")
     )
+    products = []
+    for item in call_brief.get("products_advised") or []:
+        if not isinstance(item, dict) or not item.get("sku"):
+            continue
+        products.append(
+            {
+                "sku": str(item["sku"])[:64],
+                "promo_code": item.get("promo_code"),
+                "promo_still_active": item.get("promo_still_active"),
+            }
+        )
     return {
         "status": call_brief.get("memory_status", "empty"),
         "has_history": has_history,
+        "is_returning": bool(recent_sessions or profile_sources),
+        "customer_name": call_brief.get("customer_name"),
+        "honorific": call_brief.get("honorific"),
         "current_need": str(call_brief.get("current_need") or "")[:500],
         "recent_sessions": recent_sessions[:3],
+        "products_advised": products[:8],
+        "stale_warnings": [
+            str(item)[:200]
+            for item in (call_brief.get("stale_warnings") or [])[:5]
+            if isinstance(item, str)
+        ],
+        "latency_ms": call_brief.get("latency_ms"),
         "open_blockers": [
             str(item)[:200]
             for item in (call_brief.get("open_blockers") or [])[:5]

@@ -473,6 +473,36 @@ def _copy_stored_channel_ids(customer_info: Dict[str, Any], result: Dict[str, An
             customer_info[key] = stored
 
 
+def _fill_known_customer(context: Dict[str, Any], customer_id: str) -> Dict[str, Any]:
+    """Keep the CRM phone, name, and honorific when the channel login did not repeat them."""
+    phone_ok = _is_valid_phone(_normalize_phone(str(context.get("phone") or "")))
+    if phone_ok and context.get("honorific") and _real_name(context.get("name")):
+        return context
+    from sqlalchemy import text
+
+    try:
+        with get_postgres_memory_store().engine.connect() as connection:
+            row = connection.execute(
+                text("SELECT phone, name, honorific FROM customers WHERE customer_id = :id"),
+                {"id": customer_id},
+            ).mappings().first()
+    except Exception:
+        logger.warning("known customer lookup failed for %s", customer_id, exc_info=True)
+        return context
+    if not row:
+        return context
+    filled = dict(context)
+    phone = _normalize_phone(str(row.get("phone") or ""))
+    if not phone_ok and _is_valid_phone(phone):
+        filled["phone"] = phone
+    name = _real_name(row.get("name"))
+    if not _real_name(filled.get("name")) and name:
+        filled["name"] = name
+    if not filled.get("honorific") and row.get("honorific"):
+        filled["honorific"] = row["honorific"]
+    return filled
+
+
 def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     """Resolve the current customer through the CRM tool.
 
@@ -520,6 +550,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     if existing_customer_id and not (
         "name" in missing_fields and not _real_name(context.get("name"))
     ):
+        context = _fill_known_customer(context, existing_customer_id)
         context["_input_text"] = context.get("_input_text", "") or ""
         context.setdefault("_call_brief_started_perf", time.perf_counter())
         return {
