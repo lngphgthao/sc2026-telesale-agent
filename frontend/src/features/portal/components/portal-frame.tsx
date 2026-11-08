@@ -1,44 +1,191 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { BrandMark, ThemeIcons } from "@/lib/icons";
+import { toggleTheme } from "@/lib/theme";
+
+// Ends at x=620 so the tail stays under the last card (its right edge is ~650 in viewBox units).
+const THREAD_PATH =
+	"M21 24 C 110 24, 120 142, 189 142 S 290 260, 350 260 S 520 320, 620 320";
+
+function PortalArt() {
+	return (
+		<div className="portal-art">
+			<div className="portal-brand">
+				<BrandMark />
+				<div>
+					SC2026<small>Customer service</small>
+				</div>
+			</div>
+			<div className="portal-hero">
+				<p className="portal-headline">
+					Khách gọi lại, <em>shop vẫn nhớ.</em>
+				</p>
+				<p className="portal-lede">
+					Một cuộc trò chuyện liền mạch qua điện thoại, Zalo và Facebook. Agent
+					biết khách đã hỏi gì, đã hẹn gì, và tiếp tục từ đó.
+				</p>
+			</div>
+			<div className="thread-scene" aria-hidden="true">
+				<svg viewBox="0 0 700 360" aria-hidden="true">
+					<defs>
+						<linearGradient id="threadGrad" x1="0" y1="0" x2="1" y2="0">
+							<stop offset="0" stopColor="#ff5fa2" />
+							<stop offset=".5" stopColor="#8a5bff" />
+							<stop offset="1" stopColor="#2db7ff" />
+						</linearGradient>
+						<mask
+							id="threadMask"
+							maskUnits="userSpaceOnUse"
+							x="-20"
+							y="-20"
+							width="740"
+							height="400"
+						>
+							<path className="thread-reveal" pathLength={1} d={THREAD_PATH} />
+						</mask>
+					</defs>
+					<path
+						className="thread-line"
+						mask="url(#threadMask)"
+						d={THREAD_PATH}
+					/>
+					<circle className="thread-node" cx="21" cy="24" r="9" />
+					<circle className="thread-node" cx="189" cy="142" r="9" />
+					<circle className="thread-node" cx="350" cy="260" r="9" />
+				</svg>
+				<div className="thread-card c1">
+					<b>
+						<i />
+						Điện thoại · 12/10
+					</b>
+					<span>Hỏi máy lọc không khí cho phòng 25 m²</span>
+				</div>
+				<div className="thread-card c2">
+					<b>
+						<i />
+						Zalo · 14/10
+					</b>
+					<span>Cần hỏi ý kiến người nhà</span>
+				</div>
+				<div className="thread-card c3">
+					<b>
+						<i />
+						Điện thoại · 19/10
+					</b>
+					<span>Khách quay lại, không phải kể lại từ đầu</span>
+					<em>Call Brief đã sẵn sàng</em>
+				</div>
+			</div>
+		</div>
+	);
+}
+
+function PortalShapes() {
+	return (
+		<div className="portal-shapes" aria-hidden="true">
+			<div
+				className="shape s-disc"
+				style={{ "--d": 16 } as React.CSSProperties}
+			>
+				<i />
+			</div>
+			<div className="shape s-rib" style={{ "--d": 30 } as React.CSSProperties}>
+				<i />
+			</div>
+			<div
+				className="shape s-arch"
+				style={{ "--d": 24 } as React.CSSProperties}
+			>
+				<i>
+					<svg viewBox="0 0 220 154">
+						<defs>
+							<linearGradient id="archG" x1="0" y1="0" x2="1" y2="1">
+								<stop offset="0" stopColor="#8fd0ff" />
+								<stop offset=".55" stopColor="#3f7bff" />
+								<stop offset="1" stopColor="#2447e8" />
+							</linearGradient>
+						</defs>
+						<path
+							d="M0 154V110C0 49 49 0 110 0s110 49 110 110v44h-62v-44c0-26-22-48-48-48s-48 22-48 48v44z"
+							fill="url(#archG)"
+						/>
+						<path
+							d="M14 112C14 56 56 14 110 14"
+							fill="none"
+							stroke="rgba(255,255,255,.7)"
+							strokeWidth="5"
+							strokeLinecap="round"
+						/>
+					</svg>
+				</i>
+			</div>
+			<div
+				className="shape s-sphere"
+				style={{ "--d": 46 } as React.CSSProperties}
+			>
+				<i />
+			</div>
+			<div
+				className="shape s-badge"
+				style={{ "--d": 38 } as React.CSSProperties}
+			>
+				<i />
+			</div>
+		</div>
+	);
+}
 
 export function PortalFrame({
-	eyebrow,
 	title,
 	subtitle,
 	children,
 	footnote,
 }: {
-	eyebrow: string;
 	title: string;
 	subtitle: string;
 	children: ReactNode;
-	footnote?: string;
+	footnote?: ReactNode;
 }) {
+	const portalRef = useRef<HTMLElement>(null);
+	useEffect(() => {
+		const el = portalRef.current;
+		if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const onMove = (e: PointerEvent) => {
+			el.style.setProperty("--px", String((e.clientX / innerWidth - 0.5) * 2));
+			el.style.setProperty("--py", String((e.clientY / innerHeight - 0.5) * 2));
+		};
+		el.addEventListener("pointermove", onMove);
+		return () => el.removeEventListener("pointermove", onMove);
+	}, []);
 	return (
 		<section
-			className="grid min-h-screen place-items-center bg-bg px-3 py-6 sm:px-6"
+			className="account-portal"
+			ref={portalRef}
 			aria-label="Cổng tài khoản SC2026"
 		>
-			<div className="w-full max-w-[880px] rounded-2xl border border-line bg-white p-5 shadow-[0_8px_24px_rgba(27,42,74,0.055)] sm:p-8">
-				<div className="flex items-center gap-2.5 font-bold">
-					<div className="grid h-8 w-8 place-items-center rounded-[10px] bg-gradient-to-br from-[#8195ff] to-[#5368e7] text-sm text-white">
-						S
-					</div>
-					<div>
-						SC2026
-						<small className="mt-0.5 block text-[10px] font-semibold tracking-[1px] text-muted">
-							CUSTOMER SERVICE
-						</small>
+			<PortalShapes />
+			<div className="portal-card">
+				<PortalArt />
+				<div className="portal-panel">
+					<button
+						className="iconbtn portal-theme"
+						id="portalTheme"
+						type="button"
+						aria-label="Switch theme"
+						onClick={toggleTheme}
+					>
+						<ThemeIcons />
+					</button>
+					<div className="login-step active">
+						<div className="portal-intro">
+							<h1>{title}</h1>
+							<p className="sub">{subtitle}</p>
+						</div>
+						{children}
+						{footnote}
 					</div>
 				</div>
-				<div className="mb-[22px] mt-7">
-					<div className="text-[11px] font-extrabold uppercase tracking-[1.2px] text-brand">
-						{eyebrow}
-					</div>
-					<h1 className="mb-2 mt-1 text-[25px] font-bold tracking-tight">{title}</h1>
-					<p className="text-[13px] text-muted">{subtitle}</p>
-				</div>
-				{children}
-				{footnote ? <p className="mt-4 text-[11px] text-muted">{footnote}</p> : null}
 			</div>
 		</section>
 	);

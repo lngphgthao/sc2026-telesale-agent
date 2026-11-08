@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Icon, type IconName } from "@/lib/icons";
 import { apiErrorMessage, type EndSessionResult, type Page } from "@/types/api";
 
 export async function fetchJson<T>(
@@ -40,6 +41,37 @@ function withCursor(url: string, cursor: string) {
 	return `${url}${url.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(cursor)}`;
 }
 
+// Shared GET cache: views show the last response instantly on remount, then revalidate.
+const CACHE_LIMIT = 200;
+const MOUNT_MAX_AGE_MS = 2000;
+const responseCache = new Map<string, { body: unknown; at: number }>();
+const inFlight = new Map<string, Promise<unknown>>();
+
+function peekCached<T>(url: string | null): T | undefined {
+	return url ? (responseCache.get(url)?.body as T | undefined) : undefined;
+}
+
+/** GET ``url``; reuses a response younger than ``maxAgeMs`` and joins an identical request in flight. */
+export function getCached<T>(url: string, maxAgeMs = 0): Promise<T> {
+	const hit = responseCache.get(url);
+	if (hit && Date.now() - hit.at < maxAgeMs) return Promise.resolve(hit.body as T);
+	const pending = inFlight.get(url);
+	if (pending) return pending as Promise<T>;
+	const request = fetchJson<T>(url)
+		.then((body) => {
+			responseCache.delete(url);
+			if (responseCache.size >= CACHE_LIMIT) {
+				const oldest = responseCache.keys().next().value;
+				if (oldest !== undefined) responseCache.delete(oldest);
+			}
+			responseCache.set(url, { body, at: Date.now() });
+			return body;
+		})
+		.finally(() => inFlight.delete(url));
+	inFlight.set(url, request);
+	return request;
+}
+
 /** Silently refetch ``url`` every ``pollMs`` while the tab is visible (no loading state). */
 function usePoll<T>(
 	url: string | null,
@@ -51,11 +83,12 @@ function usePoll<T>(
 	useEffect(() => {
 		if (!url || !pollMs) return;
 		let active = true;
-		let inFlight = false;
+		let busy = false;
 		const timer = window.setInterval(() => {
-			if (document.hidden || inFlight) return;
-			inFlight = true;
-			fetchJson<T>(url)
+			if (document.hidden || busy) return;
+			busy = true;
+			// Another hook polling the same URL may have just refreshed it.
+			getCached<T>(url, pollMs * 0.8)
 				.then((body) => {
 					if (active) applyRef.current(body);
 				})
@@ -63,7 +96,7 @@ function usePoll<T>(
 					// Keep the last good data; the next tick retries.
 				})
 				.finally(() => {
-					inFlight = false;
+					busy = false;
 				});
 		}, pollMs);
 		return () => {
@@ -73,44 +106,34 @@ function usePoll<T>(
 	}, [url, pollMs]);
 }
 
-/** One cursor-paged list endpoint; ``reload`` refetches from the first page. */
-export function useApiPage<T>(url: string | null, pollMs?: number) {
-	const [items, setItems] = useState<T[]>([]);
-	const [nextCursor, setNextCursor] = useState<string | null>(null);
-	const [loading, setLoading] = useState(Boolean(url));
+/** Loads ``url`` on mount/change from cache first; ``reload`` always goes to the network. */
+function useCachedGet<T>(url: string | null, apply: (body: T | null) => void) {
+	const applyRef = useRef(apply);
+	applyRef.current = apply;
+	const [loading, setLoading] = useState(() => Boolean(url) && peekCached(url) === undefined);
 	const [error, setError] = useState("");
 	const [version, setVersion] = useState(0);
-	const loadedMoreRef = useRef(false);
-
-	// shortcut: polling refreshes only the first page and pauses once "Load more" is used.
-	usePoll<Page<T>>(url, pollMs, (page) => {
-		if (loadedMoreRef.current) return;
-		setItems(page.data);
-		setNextCursor(page.next_cursor);
-	});
+	const forceRef = useRef(false);
 
 	useEffect(() => {
-		loadedMoreRef.current = false;
 		if (!url) {
-			setItems([]);
-			setNextCursor(null);
+			applyRef.current(null);
 			setLoading(false);
 			return;
 		}
-		let active = true;
-		setLoading(true);
+		const cached = peekCached<T>(url);
+		applyRef.current(cached ?? null);
+		setLoading(cached === undefined);
 		setError("");
-		fetchJson<Page<T>>(url)
-			.then((page) => {
-				if (!active) return;
-				setItems(page.data);
-				setNextCursor(page.next_cursor);
+		const maxAge = forceRef.current ? 0 : MOUNT_MAX_AGE_MS;
+		forceRef.current = false;
+		let active = true;
+		getCached<T>(url, maxAge)
+			.then((body) => {
+				if (active) applyRef.current(body);
 			})
 			.catch((e: unknown) => {
-				if (!active) return;
-				setItems([]);
-				setNextCursor(null);
-				setError(e instanceof Error ? e.message : "Request failed");
+				if (active) setError(e instanceof Error ? e.message : "Request failed");
 			})
 			.finally(() => {
 				if (active) setLoading(false);
@@ -120,10 +143,38 @@ export function useApiPage<T>(url: string | null, pollMs?: number) {
 		};
 	}, [url, version]);
 
+	const reload = useCallback(() => {
+		forceRef.current = true;
+		setVersion((v) => v + 1);
+	}, []);
+	return { loading, error, setError, reload };
+}
+
+/** One cursor-paged list endpoint; ``reload`` refetches from the first page. */
+export function useApiPage<T>(url: string | null, pollMs?: number) {
+	const initial = peekCached<Page<T>>(url);
+	const [items, setItems] = useState<T[]>(initial?.data ?? []);
+	const [nextCursor, setNextCursor] = useState<string | null>(initial?.next_cursor ?? null);
+	const [loadingMore, setLoadingMore] = useState(false);
+	const loadedMoreRef = useRef(false);
+	const applyFirstPage = (page: Page<T> | null) => {
+		loadedMoreRef.current = false;
+		setItems(page?.data ?? []);
+		setNextCursor(page?.next_cursor ?? null);
+	};
+	const { loading, error, setError, reload } = useCachedGet<Page<T>>(url, applyFirstPage);
+
+	// shortcut: polling refreshes only the first page and pauses once "Load more" is used.
+	usePoll<Page<T>>(url, pollMs, (page) => {
+		if (loadedMoreRef.current) return;
+		setItems(page.data);
+		setNextCursor(page.next_cursor);
+	});
+
 	const loadMore = useCallback(async () => {
 		if (!url || !nextCursor) return;
 		loadedMoreRef.current = true;
-		setLoading(true);
+		setLoadingMore(true);
 		try {
 			const page = await fetchJson<Page<T>>(withCursor(url, nextCursor));
 			setItems((prev) => [...prev, ...page.data]);
@@ -131,15 +182,13 @@ export function useApiPage<T>(url: string | null, pollMs?: number) {
 		} catch (e) {
 			setError(e instanceof Error ? e.message : "Request failed");
 		} finally {
-			setLoading(false);
+			setLoadingMore(false);
 		}
-	}, [url, nextCursor]);
-
-	const reload = useCallback(() => setVersion((v) => v + 1), []);
+	}, [url, nextCursor, setError]);
 
 	return {
 		items,
-		loading,
+		loading: loading || loadingMore,
 		error,
 		hasMore: nextCursor !== null,
 		loadMore,
@@ -149,39 +198,9 @@ export function useApiPage<T>(url: string | null, pollMs?: number) {
 
 /** Single-resource GET; ``null`` URL skips the request. */
 export function useApiResource<T>(url: string | null, pollMs?: number) {
-	const [data, setData] = useState<T | null>(null);
-	const [loading, setLoading] = useState(Boolean(url));
-	const [error, setError] = useState("");
-	const [version, setVersion] = useState(0);
+	const [data, setData] = useState<T | null>(() => peekCached<T>(url) ?? null);
+	const { loading, error, reload } = useCachedGet<T>(url, setData);
 	usePoll<T>(url, pollMs, setData);
-
-	useEffect(() => {
-		if (!url) {
-			setData(null);
-			setLoading(false);
-			return;
-		}
-		let active = true;
-		setLoading(true);
-		setError("");
-		fetchJson<T>(url)
-			.then((body) => {
-				if (active) setData(body);
-			})
-			.catch((e: unknown) => {
-				if (!active) return;
-				setData(null);
-				setError(e instanceof Error ? e.message : "Request failed");
-			})
-			.finally(() => {
-				if (active) setLoading(false);
-			});
-		return () => {
-			active = false;
-		};
-	}, [url, version]);
-
-	const reload = useCallback(() => setVersion((v) => v + 1), []);
 	return { data, loading, error, reload };
 }
 
@@ -196,19 +215,19 @@ export function DataStatus({
 }) {
 	if (loading)
 		return (
-			<p role="status" className="mb-3 text-xs text-[#6b7788]">
+			<p role="status" className="sub" style={{ padding: "10px 4px", fontSize: 12.5 }}>
 				Loading…
 			</p>
 		);
 	if (error)
 		return (
-			<p role="alert" className="mb-3 text-xs text-[#b42318]">
+			<p role="alert" className="sub" style={{ padding: "10px 4px", fontSize: 12.5, color: "var(--red)" }}>
 				Backend unavailable: {error}
 			</p>
 		);
 	if (empty)
 		return (
-			<p role="status" className="mb-3 text-xs text-[#6b7788]">
+			<p role="status" className="sub" style={{ padding: "10px 4px", fontSize: 12.5 }}>
 				No records match this view.
 			</p>
 		);
@@ -226,15 +245,33 @@ export function LoadMore({
 }) {
 	if (!hasMore) return null;
 	return (
-		<div className="mt-4 flex justify-center">
-			<button
-				type="button"
-				disabled={loading}
-				onClick={onClick}
-				className="rounded-lg border bg-white px-3 py-1.5 text-sm font-semibold disabled:opacity-40"
-			>
+		<div style={{ display: "flex", justifyContent: "center", margin: "16px 0", gridColumn: "1 / -1" }}>
+			<button type="button" disabled={loading} onClick={onClick} className="btn small">
 				Load more
 			</button>
+		</div>
+	);
+}
+
+export function Kpis({
+	items,
+}: {
+	items: { label: string; value: number | string; note: string; icon: IconName }[];
+}) {
+	return (
+		<div className="kpis">
+			{items.map((k) => (
+				<div className="kpi" key={k.label}>
+					<div className="kpi-top">
+						{k.label}
+						<span className="kpi-icon">
+							<Icon name={k.icon} />
+						</span>
+					</div>
+					<strong>{k.value}</strong>
+					<small>{k.note}</small>
+				</div>
+			))}
 		</div>
 	);
 }

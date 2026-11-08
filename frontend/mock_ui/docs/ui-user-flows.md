@@ -1,17 +1,70 @@
-# Nối — Repeatable UI checks
+# SC2026 Mock UI — User Flows
 
-Start each independent flow with a page reload. These are prototype behavior checks, not BTC acceptance results.
+## Separate account entry and customer login
 
-1. **Workspace:** three conversations appear. Select each and verify name, channel, brief, and memory change together. Search a nonexistent name: an empty state appears. Clear search; filter Hotline/Zalo/FB and verify results.
-2. **Shared contact:** select Số dùng chung. No candidate names or historical memory appear. Choose Xác nhận danh tính, enter a wrong name: an inline error appears. Enter Lan: the name and newly authorized context become visible.
-3. **Product and order:** choose Minh Anh, use the suggested action. A quote explicitly labeled as a fixture appears with date `2026-10-15`. Use the next suggestion: the modal reads back product, variant, quantity, total and COD. Confirm to add a mock `order.create` event; no real order is submitted.
-4. **Callback:** choose Quang Huy, open Hẹn gọi lại, choose a slot and confirm. The response repeats exactly that fixture slot. Memory gains the callback event.
-5. **Handoff:** choose a verified active conversation, open Chuyển chuyên viên, choose a reason, write a brief and submit. The composer stops accepting input. The brief is masked; no actual transfer occurs.
-6. **Lifecycle:** end an active session and select an available outcome. Text and audio input become disabled, and an episodic summary appears. Create a returning session: the channel changes, the new session is active, and memory survives without repeating the previous transcript.
-7. **Deletion:** open Dấu nhớ, choose Xóa bộ nhớ demo and confirm. Brief and memory are empty for that customer, including returning sessions. Reload restores fixtures; this is not a server deletion.
-8. **Audio:** upload a small test WAV/MP3; a local player and a “Chưa chạy ASR” label appear. Choose the sample transcript button: the fixed transcript enters the same chat flow. Wrong types and files over 25 MB are rejected. File contents are never uploaded or transcribed.
-9. **Privacy/content:** type a fake phone/account number and HTML such as `<img src=x onerror=alert(1)>`. Long identifiers are masked and markup is displayed as text. Never test with real PII.
-10. **Other screens:** open Customers and follow a conversation link. Open Knowledge and expand archived/current policy notes. Evaluation shows dashes, not manufactured scores or latency measurements.
-11. **Accessibility/responsiveness:** Tab through controls, open dialogs and close with Escape, check focus returns. Check 320/768/1024/1440 pixel widths for page overflow and reachable actions. With reduced motion enabled, message transitions stop.
+```mermaid
+flowchart TD
+  A[SC2026 account portal] -->|Admin account| ADM[Open employee workspace]
+  A -->|Customer account| B[Customer login page]
+  B --> C{Choose channel}
+  C -->|Facebook| D[Enter name + fb_id]
+  C -->|Zalo| E[Enter name + zalo_id]
+  C -->|Phone| F[Enter name + phone number]
+  D --> G[Open Facebook-style conversation]
+  E --> H[Open Zalo OA-style conversation]
+  F --> I[Open phone conversation]
+  G --> J[Send text]
+  H --> J
+  I -->|Optional| K[Upload audio + see player and illustrative ASR]
+  I --> J
+  J --> L[See fixed chatbot reply]
+  K --> L
+  L -->|Phone only| M[Play sample chatbot audio]
+  L --> N[End session or log out]
+```
 
-Automated local invariants: `node frontend/mock_ui/check.cjs`. Syntax: `node --check frontend/mock_ui/app.js`.
+The administrator workspace and customer portal are separate entries. Customer login is required before opening its conversation. IDs and phone numbers only simulate identity resolution. Replies and ASR are fixtures, chatbot audio is a short embedded demo sound, and uploaded audio remains local to the browser. Facebook uses a Messenger-inspired header and blue sent bubbles; Zalo uses a blue OA bar, verified-account cue, and card-like message layout.
+
+## Policy lookup and historical review
+
+```mermaid
+flowchart TD
+  A[Open Store policies] --> B[Search by topic, policy ID, keyword, or text]
+  B --> C{Which version is needed?}
+  C -->|Current answer| D[Open Current policies section]
+  D --> E[Review effective date, owner, approval metadata, and policy text]
+  E --> F[Verify against the approved source before answering]
+  C -->|Past interaction / dispute| G[Open Archived policy versions]
+  G --> H[Check effective date and supersession note]
+  H --> I[Open version history for the same policy topic]
+  I --> J[Compare historical text and version dates]
+```
+
+## Design rules
+
+- Current and archived versions appear in separate sections.
+- Archived versions are marked read-only and include a warning not to use them for new customer requests.
+- Search and category filters cover both sections; sorting supports effective date and title.
+- Each detail view shows version metadata and links to other versions of the same topic.
+- The mock data is illustrative. Production retrieval should select the approved policy version effective at the time of the interaction when investigating historical cases, and the current approved version for new answers.
+
+## Product question
+
+```mermaid
+flowchart TD
+  A[Customer asks about product] --> B[Open Products]
+  B --> C[Search / filter catalog]
+  C --> D[Inspect product facts]
+  D --> E[Check linked promotions if relevant]
+  E --> F[Verify live source before making a commitment]
+```
+
+## Promotion eligibility
+
+```mermaid
+flowchart TD
+  A[Customer asks about an offer] --> B[Open Promotions]
+  B --> C[Search code or offer name]
+  C --> D[Inspect status, dates, terms, eligible products]
+  D --> E[Verify live eligibility and checkout rules]
+```

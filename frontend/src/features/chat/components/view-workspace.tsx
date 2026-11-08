@@ -1,61 +1,172 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useWorkspace } from "@/features/chat/components/workspace-provider";
-import { Inbox } from "@/features/chat/components/inbox";
+import { INBOX_PAGE_SIZE, Inbox, sessionLabel, type SessionLabel } from "@/features/chat/components/inbox";
 import { Conversation } from "@/features/chat/components/conversation";
 import { ContextPanel } from "@/features/chat/components/context-panel";
-import { useApiResource } from "@/lib/api-data";
-import type { SessionStats } from "@/types/api";
+import { CHANNEL_LABELS, Kpis, useApiPage, useApiResource } from "@/lib/api-data";
+import type { SessionListItem, SessionStats } from "@/types/api";
+
+const CHART_POLL_MS = 30000;
+// Same URL as the unfiltered inbox, so both share one cached request.
+const CHART_SESSIONS_URL = `/api/sessions?limit=${INBOX_PAGE_SIZE}`;
+const CHANNEL_COLORS: Record<string, string> = {
+	hotline: "#18c5a0",
+	zalo_oa: "#2d7bff",
+	chat_fanpage: "#8a5bff",
+	web_chat: "#ff5fa2",
+};
+const STATUS_COLORS: Record<SessionLabel, string> = {
+	Open: "#4f6bff",
+	Pending: "#ffb020",
+	Handoff: "#a35bff",
+	Resolved: "#18c5a0",
+};
+
+function useGreeting() {
+	const [greeting, setGreeting] = useState("Hello");
+	useEffect(() => {
+		const hour = new Date().getHours();
+		setGreeting(hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening");
+	}, []);
+	return greeting;
+}
+
+function ChannelDonut({ sessions }: { sessions: SessionListItem[] }) {
+	const R = 56;
+	const C = 2 * Math.PI * R;
+	const GAP = 7;
+	const total = sessions.length;
+	let offset = 0;
+	const segments = Object.keys(CHANNEL_COLORS).map((channel) => {
+		const n = sessions.filter((s) => s.channel === channel).length;
+		const frac = total ? n / total : 0;
+		const segment = { channel, n, len: Math.max(0, frac * C - (n ? GAP : 0)), offset };
+		offset += frac * C;
+		return segment;
+	});
+	return (
+		<section className="card">
+			<div className="card-head">
+				<div>
+					<h2>Channel mix</h2>
+					<div className="mutedline">Latest {total} sessions by channel</div>
+				</div>
+			</div>
+			<div className="donut-wrap">
+				<svg className="donut" viewBox="0 0 136 136" aria-hidden="true">
+					<circle className="track" cx="68" cy="68" r={R} />
+					{segments
+						.filter((s) => s.n)
+						.map((s) => (
+							<circle
+								key={s.channel}
+								cx="68"
+								cy="68"
+								r={R}
+								stroke={CHANNEL_COLORS[s.channel]}
+								strokeDasharray={`${s.len} ${C}`}
+								strokeDashoffset={-s.offset}
+							/>
+						))}
+				</svg>
+				<div className="donut-center">
+					<strong>{total}</strong>
+					<span>sessions</span>
+				</div>
+				<ul className="legend">
+					{segments.map((s) => (
+						<li key={s.channel}>
+							<i style={{ "--c": CHANNEL_COLORS[s.channel] } as React.CSSProperties} />
+							{CHANNEL_LABELS[s.channel]}
+							<b>{s.n}</b>
+						</li>
+					))}
+				</ul>
+			</div>
+		</section>
+	);
+}
+
+function StatusBars({ sessions }: { sessions: SessionListItem[] }) {
+	const total = sessions.length;
+	return (
+		<section className="card">
+			<div className="card-head">
+				<div>
+					<h2>Where cases stand</h2>
+					<div className="mutedline">Share of the latest {total} sessions by status</div>
+				</div>
+			</div>
+			<div className="sbars">
+				{(Object.keys(STATUS_COLORS) as SessionLabel[]).map((label) => {
+					const n = sessions.filter((s) => sessionLabel(s) === label).length;
+					return (
+						<div className="sbar" key={label}>
+							<span>{label}</span>
+							<span className="trk">
+								<span
+									className="fill"
+									style={{ "--c": STATUS_COLORS[label], width: `${total ? Math.round((n / total) * 100) : 0}%` } as React.CSSProperties}
+								/>
+							</span>
+							<b>{n}</b>
+						</div>
+					);
+				})}
+			</div>
+		</section>
+	);
+}
 
 export function WorkspaceView() {
 	const w = useWorkspace();
+	const greeting = useGreeting();
 	const stats = useApiResource<SessionStats>("/api/sessions/stats");
+	const recent = useApiPage<SessionListItem>(CHART_SESSIONS_URL, CHART_POLL_MS);
 	const { reload } = stats;
+	const { reload: reloadRecent } = recent;
 	useEffect(() => {
-		if (w.refreshKey) reload();
-	}, [w.refreshKey, reload]);
+		if (w.refreshKey) {
+			reload();
+			reloadRecent();
+		}
+	}, [w.refreshKey, reload, reloadRecent]);
 	const s = stats.data;
 	const count = (value: number | undefined) => (value === undefined ? "—" : String(value).padStart(2, "0"));
-	const kpis = [
-		{ l: "Open sessions", v: count(s?.active), s: "Not yet ended, all channels" },
-		{ l: "Callbacks scheduled", v: count(s?.by_outcome.hen_goi_lai), s: "Ended with outcome hen_goi_lai" },
-		{ l: "Handoffs", v: count(s?.handoff), s: "Transferred to a human agent" },
-		{ l: "Ended sessions", v: count(s?.ended), s: "Finalized with memory saved" },
-	];
 	return (
-		<div>
-			<div className="mb-5 flex items-center justify-between gap-4">
+		<>
+			<div className="page-head">
 				<div>
-					<div className="text-[11px] font-extrabold uppercase tracking-wider text-[#3859d7] ">
-						Customer operations
-					</div>
-					<h1 className="mt-1 text-[25px] font-bold tracking-tight">Workspace</h1>
-					<p className="mt-1 text-[13px] text-[#6b7788]">
-						Keep every conversation connected. Pick up where your customer left off.
-					</p>
+					<h1>{greeting}</h1>
+					<p className="sub">Keep every conversation connected. Pick up where your customer left off.</p>
 				</div>
+				<button className="btn primary" type="button" disabled title="Not connected yet">
+					＋ New interaction
+				</button>
 			</div>
 			{stats.error && (
-				<p role="alert" className="mb-3 text-xs text-[#b42318]">
-					Backend unavailable: {stats.error}
-				</p>
+				<div className="banner" role="alert">
+					<strong>Backend unavailable:</strong> {stats.error}
+				</div>
 			)}
-			<div className="mb-5 grid grid-cols-4 gap-3 max-[850px]:grid-cols-2">
-				{kpis.map((k) => (
-					<div key={k.l} className="rounded-[14px] border bg-white px-4 py-4">
-						<div className="flex justify-between text-xs text-[#6b7788]">{k.l}</div>
-						<strong className="mt-2 block text-[25px]">{k.v}</strong>
-						<small className="text-[11px] text-[#6b7788]">{k.s}</small>
-					</div>
-				))}
+			<Kpis
+				items={[
+					{ label: "Open sessions", value: count(s?.active), note: "Not yet ended, all channels", icon: "inbox" },
+					{ label: "Callbacks scheduled", value: count(s?.by_outcome.hen_goi_lai), note: "Ended with outcome hen_goi_lai", icon: "clock" },
+					{ label: "Handoffs", value: count(s?.handoff), note: "Transferred to a human agent", icon: "handoff" },
+					{ label: "Ended sessions", value: count(s?.ended), note: "Finalized with memory saved", icon: "check" },
+				]}
+			/>
+			<div className="bento">
+				<ChannelDonut sessions={recent.items} />
+				<StatusBars sessions={recent.items} />
 			</div>
-			<div className="grid min-h-[650px] grid-cols-[0.82fr_1.48fr_0.9fr] items-stretch gap-3.5 max-[1250px]:grid-cols-2 max-[850px]:grid-cols-1">
+			<div className="workspace">
 				<Inbox />
 				<Conversation />
-				<div className="max-[1250px]:col-span-2 max-[850px]:col-span-1">
-					<ContextPanel />
-				</div>
+				<ContextPanel />
 			</div>
-		</div>
+		</>
 	);
 }

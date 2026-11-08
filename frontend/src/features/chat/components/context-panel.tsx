@@ -1,7 +1,9 @@
 "use client";
 import { DataStatus, CHANNEL_LABELS, fmtVND, formatDateTime, initials, useApiPage, useApiResource } from "@/lib/api-data";
+import { Icon } from "@/lib/icons";
 import type { Callback, CallBriefSummary, CustomerResponse, MemoryEvent, Order, SessionResponse } from "@/types/api";
-import { useWorkspace } from "./workspace-provider";
+import { IDENTITY_TAGS } from "./conversation";
+import { useWorkspace, type ContextTab } from "./workspace-provider";
 
 const LAYER_LABELS: Record<MemoryEvent["layer"], string> = {
 	working: "Lượt",
@@ -9,21 +11,23 @@ const LAYER_LABELS: Record<MemoryEvent["layer"], string> = {
 	episodic: "Tóm tắt phiên",
 	system: "Hệ thống",
 };
+const TABS: { key: ContextTab; label: string }[] = [
+	{ key: "overview", label: "Overview" },
+	{ key: "journey", label: "Memory timeline" },
+	{ key: "case", label: "Orders & callbacks" },
+];
+const NOT_CONNECTED = "Memory edits are not connected yet";
 
-export function Timeline({
-	items,
-}: {
-	items: { title: string; detail: string; time: string; id: string }[];
-}) {
+type TimelineItem = { title: string; detail: string; time: string; id: string };
+
+export function Timeline({ items }: { items: TimelineItem[] }) {
 	return (
-		<div className="relative pl-4">
-			<span className="absolute bottom-2 left-1 top-2 w-px bg-[#e2e7f0]" />
+		<div className="timeline">
 			{items.map((h) => (
-				<div key={h.id} className="relative pb-4 pl-2">
-					<span className="absolute -left-[13px] top-1 h-[7px] w-[7px] rounded-full bg-[#9caaf2]" />
-					<strong className="block text-[10px]">{h.title}</strong>
-					<p className="mt-1 text-[10px] text-[#6f7a8c]">{h.detail}</p>
-					<small className="mt-1 block text-[9px] text-[#a0a8b4]">{h.time}</small>
+				<div className="timeline-item" key={h.id}>
+					<strong>{h.title}</strong>
+					<p>{h.detail}</p>
+					<small>{h.time}</small>
 				</div>
 			))}
 		</div>
@@ -38,27 +42,38 @@ function memoryDetail(event: MemoryEvent) {
 	return event.summary;
 }
 
-function CallBrief({ brief }: { brief: CallBriefSummary | null | undefined }) {
-	if (!brief) return <p className="mt-1.5 text-[11px] text-[#6b7788]">Chưa có Call Brief cho phiên này.</p>;
+function factText(value: unknown) {
+	return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+function CallBrief({ brief, chips }: { brief: CallBriefSummary | null | undefined; chips: string[] }) {
+	if (!brief) return <p className="sub" style={{ fontSize: 12 }}>Chưa có Call Brief cho phiên này.</p>;
 	return (
-		<div className="mt-1.5 space-y-1.5 rounded-[11px] border bg-[#fbfcff] p-3 text-[11px] text-[#4b586b]">
-			<p>
+		<div className="brief call-brief">
+			<div className="brief-label">
 				{brief.has_history ? "Khách quay lại" : "Chưa có lịch sử"}
 				{typeof brief.latency_ms === "number" ? ` · ${brief.latency_ms} ms` : ""}
-			</p>
-			{brief.current_need && <p>Nhu cầu: {brief.current_need}</p>}
+			</div>
+			<p>{brief.current_need ? `Nhu cầu: ${brief.current_need}` : "Chưa có nhu cầu mới trong phiên này."}</p>
 			{brief.recent_sessions.map((item, index) => (
-				<p key={`${item.date}-${index}`}>
+				<p key={`${item.date}-${index}`} style={{ marginTop: 6 }}>
 					{item.date.slice(0, 10)}: {item.summary}
 					{item.outcome ? ` (${item.outcome})` : ""}
 				</p>
 			))}
 			{brief.stale_warnings?.map((warning) => (
-				<p key={warning} className="text-[#a56809]">Lưu ý: {warning}</p>
+				<p key={warning} style={{ marginTop: 6 }}>⚠ Lưu ý: {warning}</p>
 			))}
 			{brief.open_blockers.map((blocker) => (
-				<p key={blocker} className="text-[#a56809]">Cần xác nhận lại: {blocker}</p>
+				<p key={blocker} style={{ marginTop: 6 }}>⚠ Cần xác nhận lại: {blocker}</p>
 			))}
+			{chips.length > 0 && (
+				<div className="mem-chips">
+					{chips.map((chip) => (
+						<span key={chip}>{chip}</span>
+					))}
+				</div>
+			)}
 		</div>
 	);
 }
@@ -81,137 +96,186 @@ export function ContextPanel() {
 		detail: memoryDetail(event),
 		time: formatDateTime(event.occurred_at),
 	}));
+	const identity = session.data?.identity_status ? IDENTITY_TAGS[session.data.identity_status] : null;
+	const verified = session.data?.identity_status === "resolved";
+	const chips = (c?.profile_facts ?? []).slice(0, 4).map((fact) => `${fact.key} · ${factText(fact.value)}`);
 
 	return (
-		<aside className="flex flex-col overflow-hidden rounded-2xl bg-white">
-			<div className="flex items-center justify-between border-b px-4 py-4">
+		<aside className="card context-card">
+			<div className="card-head">
 				<div>
-					<h2 className="text-[15px] font-semibold">Customer context</h2>
+					<h2>Customer context</h2>
+					<div className="mutedline">The essentials, at a glance</div>
 				</div>
 				{customerId && (
 					<button
+						className="btn small"
 						type="button"
 						onClick={() => {
 							w.setCustomerSearch(customerId);
 							w.setView("customers");
 						}}
-						className="rounded-lg border px-2 py-1.5 text-[11px] font-semibold"
 					>
 						View profile ↗
 					</button>
 				)}
 			</div>
-			<div className="flex border-b px-3">
-				{(["overview", "journey", "case"] as const).map((t) => (
+			<div className="context-tabs">
+				{TABS.map((t) => (
 					<button
-						key={t}
+						key={t.key}
 						type="button"
-						onClick={() => w.setContextTab(t)}
-						className={`border-b-2 px-2.5 py-2.5 text-[11px] font-bold ${w.contextTab === t ? "border-[#3859d7] text-[#3859d7]" : "border-transparent text-[#7a8494]"}`}
+						className={w.contextTab === t.key ? "active" : undefined}
+						onClick={() => w.setContextTab(t.key)}
 					>
-						{t === "overview" ? "Overview" : t === "journey" ? "Memory timeline" : "Orders & callbacks"}
+						{t.label}
 					</button>
 				))}
 			</div>
-			<div className="max-h-[690px] overflow-auto p-4">
-				{!w.activeSessionId && <p className="text-[11px] text-[#6b7788]">No interaction selected.</p>}
+			<div className="context-body">
+				{!w.activeSessionId && <div className="empty">No interaction selected.</div>}
 				{w.activeSessionId && !session.loading && !customerId && (
-					<div>
-						<p className="mb-3 text-[11px] text-[#6b7788]">Khách chưa được nhận diện trong phiên này.</p>
-						<strong className="text-[11px]">Call Brief</strong>
-						<CallBrief brief={session.data?.call_brief} />
-					</div>
+					<>
+						<div className="identity-box unverified">
+							<div className="identity-title">
+								<span>! {identity?.text ?? "Customer not identified"}</span>
+								<span style={{ fontSize: 10 }}>Restricted</span>
+							</div>
+							<p>Khách chưa được nhận diện trong phiên này. Chỉ hiển thị Call Brief.</p>
+						</div>
+						<div className="section-title">
+							<strong>Call Brief</strong>
+						</div>
+						<CallBrief brief={session.data?.call_brief} chips={[]} />
+					</>
 				)}
 				{customerId && (
 					<>
 						<DataStatus loading={customer.loading} error={customer.error} />
-						{c && (
-							<div className="mb-4 flex items-center gap-2.5">
-								<div className="grid h-[42px] w-[42px] place-items-center rounded-full bg-[#e6eaff] font-bold text-[#334ab5]">
-									{initials(c.name)}
-								</div>
-								<div>
-									<strong className="block text-[13px]">
-										{[c.honorific, c.name].filter(Boolean).join(" ") || c.customer_id}
-									</strong>
-									<small className="text-[10px] text-[#6b7788]">
-										{c.customer_id}
-										{c.region ? ` · ${c.region}` : ""}
-									</small>
-								</div>
-							</div>
-						)}
 						{w.contextTab === "overview" && (
-							<div>
-								<strong className="text-[11px]">Call Brief</strong>
-								<CallBrief brief={session.data?.call_brief} />
-								<div className="mt-4 grid grid-cols-2 gap-3 text-[11px]">
-									<div>
-										<label className="text-[10px] text-[#8a94a4]">Phone</label>
-										<strong className="block">{c?.phone_masked ?? "—"}</strong>
-									</div>
-									<div>
-										<label className="text-[10px] text-[#8a94a4]">Linked channels</label>
-										<strong className="block">
-											{c?.linked_channels.map((ch) => CHANNEL_LABELS[ch] ?? ch).join(", ") || "—"}
-										</strong>
-									</div>
-								</div>
-								{c && c.profile_facts.length > 0 && (
-									<div className="mt-4">
-										<strong className="text-[11px]">Profile memory</strong>
-										<ul className="mt-1.5 space-y-1 text-[11px] text-[#4b586b]">
-											{c.profile_facts.map((fact) => (
-												<li key={fact.key}>
-													{fact.key}: {JSON.stringify(fact.value)}
-												</li>
-											))}
-										</ul>
+							<>
+								{c && (
+									<div className="profile-top">
+										<div className="avatar">{initials(c.name)}</div>
+										<div>
+											<strong>{[c.honorific, c.name].filter(Boolean).join(" ") || c.customer_id}</strong>
+											<small>
+												{c.customer_id}
+												{c.region ? ` · ${c.region}` : ""}
+											</small>
+										</div>
 									</div>
 								)}
-								<div className="mt-4">
-									<strong className="text-[11px]">Recent memory</strong>
+								<div className={verified ? "identity-box" : "identity-box unverified"}>
+									<div className="identity-title">
+										<span>{verified ? "✓" : "!"} {identity?.text ?? "Identity unknown"}</span>
+										<span style={{ fontSize: 10 }}>{verified ? "Confirmed" : "Restricted"}</span>
+									</div>
+									<p>
+										{verified
+											? "Danh tính đã khớp hồ sơ. Chỉ dùng ngữ cảnh liên quan tới yêu cầu."
+											: "Chưa xác nhận danh tính; trợ lý không nạp bộ nhớ của hồ sơ khác."}
+									</p>
 								</div>
-								<div className="mt-2">
-									<Timeline items={journey.slice(0, 3)} />
+								<div className="section-title">
+									<strong>Call Brief</strong>
+									<span className="tag blue">Live</span>
 								</div>
-							</div>
+								<CallBrief brief={session.data?.call_brief} chips={chips} />
+								<div className="section-title">
+									<strong>Customer details</strong>
+									<button type="button" disabled title={NOT_CONNECTED}>
+										Propose memory edit
+									</button>
+								</div>
+								<div className="kv">
+									<div>
+										<label>Phone</label>
+										<strong>{c?.phone_masked ?? "—"}</strong>
+									</div>
+									<div>
+										<label>Customer ID</label>
+										<strong>{customerId}</strong>
+									</div>
+									<div>
+										<label>Region</label>
+										<strong>{c?.region ?? "—"}</strong>
+									</div>
+									<div>
+										<label>Linked channels</label>
+										<strong>{c?.linked_channels.map((ch) => CHANNEL_LABELS[ch] ?? ch).join(", ") || "—"}</strong>
+									</div>
+								</div>
+								<div className="section-title">
+									<strong>Recent memory</strong>
+									<button type="button" onClick={() => w.setContextTab("journey")}>
+										View timeline ↗
+									</button>
+								</div>
+								<DataStatus loading={memory.loading} error={memory.error} empty={!journey.length} />
+								<Timeline items={journey.slice(0, 3)} />
+							</>
 						)}
 						{w.contextTab === "journey" && (
 							<>
+								<div className="section-title" style={{ marginTop: 0 }}>
+									<strong>Memory timeline</strong>
+									<span className="tag">{journey.length} events</span>
+								</div>
+								<p className="sub" style={{ fontSize: 10, marginBottom: 15 }}>
+									Mỗi sự kiện bộ nhớ ghi lại điều gì được lưu và lúc nào; transcript các phiên không bị gộp.
+								</p>
 								<DataStatus loading={memory.loading} error={memory.error} empty={!journey.length} />
 								<Timeline items={journey} />
 							</>
 						)}
 						{w.contextTab === "case" && (
-							<div className="space-y-4 text-[11px] text-[#4b586b]">
-								<div>
+							<>
+								<div className="section-title" style={{ marginTop: 0 }}>
 									<strong>Orders</strong>
-									<DataStatus loading={orders.loading} error={orders.error} empty={!orders.items.length} />
-									{orders.items.map((order) => (
-										<div key={order.order_id} className="mt-2 rounded-[10px] border p-2.5">
-											<strong>{order.order_id}</strong> · {order.status ?? "—"} · {order.order_date ?? "—"}
-											<p className="mt-1">{fmtVND(order.total_vnd)}</p>
-											<ul className="mt-1 list-disc pl-4">
-												{order.items.map((item) => (
-													<li key={`${item.sku}-${item.variant_sku ?? ""}`}>
-														{item.name ?? item.sku} × {item.quantity}
-													</li>
-												))}
-											</ul>
+									<span className="tag">{orders.items.length}</span>
+								</div>
+								<DataStatus loading={orders.loading} error={orders.error} empty={!orders.items.length} />
+								{orders.items.map((order) => (
+									<div className="case" key={order.order_id} style={{ marginBottom: 10 }}>
+										<div className="case-icon">
+											<Icon name="box" />
 										</div>
-									))}
-								</div>
-								<div>
+										<div>
+											<strong>
+												{order.order_id} · {fmtVND(order.total_vnd)}
+											</strong>
+											<small>
+												{order.status ?? "—"} · {order.order_date ?? "—"}
+											</small>
+											{order.items.map((item) => (
+												<small key={`${item.sku}-${item.variant_sku ?? ""}`} style={{ marginTop: 4 }}>
+													{item.name ?? item.sku} × {item.quantity}
+												</small>
+											))}
+										</div>
+									</div>
+								))}
+								<div className="section-title">
 									<strong>Callbacks</strong>
-									<DataStatus loading={callbacks.loading} error={callbacks.error} empty={!callbacks.items.length} />
-									{callbacks.items.map((cb) => (
-										<p key={cb.callback_id} className="mt-2">
-											{formatDateTime(cb.scheduled_at)} · {cb.status ?? "—"}
-										</p>
-									))}
+									<span className="tag">{callbacks.items.length}</span>
 								</div>
-							</div>
+								<DataStatus loading={callbacks.loading} error={callbacks.error} empty={!callbacks.items.length} />
+								{callbacks.items.map((cb) => (
+									<div className="case" key={cb.callback_id} style={{ marginBottom: 10 }}>
+										<div className="case-icon">
+											<Icon name="clock" />
+										</div>
+										<div>
+											<strong>{formatDateTime(cb.scheduled_at)}</strong>
+											<small>
+												{cb.status ?? "—"}
+												{cb.source_session_id ? ` · ${cb.source_session_id}` : ""}
+											</small>
+										</div>
+									</div>
+								))}
+							</>
 						)}
 					</>
 				)}

@@ -1,6 +1,9 @@
 "use client";
-import { usePathname } from "next/navigation";
-import Link from "next/link";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Icon, ThemeIcons } from "@/lib/icons";
+import { toggleTheme } from "@/lib/theme";
+import { useKbdLabel } from "./sidebar";
 import { useWorkspace } from "./workspace-provider";
 
 const TITLES = {
@@ -11,24 +14,77 @@ const TITLES = {
 	policies: "Store policies",
 } as const;
 
-export function Topbar() {
-	const pathname = usePathname();
-	const section = pathname.split("/")[1] || "workspace";
-	const view =
-		section in TITLES ? (section as keyof typeof TITLES) : "workspace";
+export function Topbar({ onOpenPalette }: { onOpenPalette: () => void }) {
+	const { view, openModal } = useWorkspace();
+	const router = useRouter();
+	const kbd = useKbdLabel();
 	return (
-		<header className="flex h-14 items-center justify-between gap-3 border-b border-line bg-white px-4 sm:h-18 sm:gap-5 sm:px-7">
-			<div className="text-xs text-muted">
-				SC2026{" "}
-				<strong className="ml-2 text-sm text-ink">/ {TITLES[view]}</strong>
+		<header className="topbar">
+			<div className="breadcrumb">
+				SC2026 <strong>/ {TITLES[view]}</strong>
 			</div>
-			<div className="flex items-center gap-3">
-				<Link
-					href="/"
-					className="rounded-[10px] border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-[#344054]"
+			<button
+				className="cmdk-trigger"
+				type="button"
+				aria-label="Search pages and customers"
+				onClick={onOpenPalette}
+			>
+				<Icon name="search" />
+				<span>Search or jump to…</span>
+				<kbd>{kbd}</kbd>
+			</button>
+			<div className="top-actions">
+				<span className="demo-pill">Live data · PII masked</span>
+				<button
+					className="iconbtn"
+					id="themeToggle"
+					type="button"
+					aria-label="Switch theme"
+					title="Switch theme"
+					onClick={toggleTheme}
 				>
-					Đăng xuất
-				</Link>
+					<ThemeIcons />
+				</button>
+				<button
+					className="iconbtn"
+					type="button"
+					title="About this workspace"
+					onClick={() =>
+						openModal({
+							title: "About this workspace",
+							confirmText: "Got it",
+							body: (
+								<p style={{ lineHeight: 1.7 }}>
+									Sessions, customers, products, promotions and policies come
+									from the SC2026 backend. Phone numbers are masked. Agent-side
+									actions such as replying or changing status are not connected
+									yet and are shown disabled.
+								</p>
+							),
+						})
+					}
+				>
+					?
+				</button>
+				<button
+					className="btn small"
+					type="button"
+					onClick={() => router.push("/")}
+				>
+					Log out
+				</button>
+				<div
+					className="avatar"
+					style={{
+						width: 34,
+						height: 34,
+						fontSize: 12,
+						background: "var(--cham-800)",
+						color: "#fff",
+					}}
+				>
+					<Icon name="user" />
+				</div>
 			</div>
 		</header>
 	);
@@ -36,43 +92,47 @@ export function Topbar() {
 
 export function Overlays() {
 	const { toast, modal, closeModal } = useWorkspace();
+	useEffect(() => {
+		if (!modal) return;
+		const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeModal();
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [modal, closeModal]);
 	return (
 		<>
 			{modal && (
 				<div
-					className="fixed inset-0 z-20 grid place-items-center bg-[rgba(18,27,46,0.38)] p-5"
+					className="modal-backdrop"
 					onClick={(e) => {
 						if (e.target === e.currentTarget) closeModal();
 					}}
 				>
 					<div
-						className="w-full max-w-120 overflow-hidden rounded-2xl bg-white shadow-2xl"
+						className="modal"
 						role="dialog"
 						aria-modal="true"
+						aria-label={modal.title}
 					>
-						<div className="flex items-center justify-between border-b border-line px-5 py-4">
-							<h2 className="text-[15px] font-semibold">{modal.title}</h2>
+						<div className="modal-head">
+							<h2>{modal.title}</h2>
 							<button
+								className="iconbtn"
 								type="button"
+								aria-label="Close"
 								onClick={closeModal}
-								className="grid h-9 w-9 place-items-center rounded-[10px] border border-line"
 							>
 								×
 							</button>
 						</div>
-						<div className="p-5">{modal.body}</div>
-						<div className="flex justify-end gap-2 border-t border-line px-5 py-3.5">
-							<button
-								type="button"
-								onClick={closeModal}
-								className="rounded-[10px] border px-3 py-2 font-semibold text-[#344054]"
-							>
+						<div className="modal-body">{modal.body}</div>
+						<div className="modal-foot">
+							<button className="btn" type="button" onClick={closeModal}>
 								Cancel
 							</button>
 							<button
+								className="btn primary"
 								type="button"
 								onClick={closeModal}
-								className="rounded-[10px] bg-brand px-3 py-2 font-semibold text-white"
 							>
 								{modal.confirmText ?? "Close"}
 							</button>
@@ -81,10 +141,7 @@ export function Overlays() {
 				</div>
 			)}
 			{toast && (
-				<div
-					role="status"
-					className="animate-toast-in fixed bottom-6 right-6 z-30 max-w-85 rounded-[11px] bg-[#17243a] px-4 py-3 text-xs text-white shadow-xl"
-				>
+				<div className="toast" role="status">
 					{toast}
 				</div>
 			)}
