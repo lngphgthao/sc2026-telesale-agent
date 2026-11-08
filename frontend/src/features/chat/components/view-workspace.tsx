@@ -11,6 +11,7 @@ const CHART_POLL_MS = 30000;
 // Same URL as the unfiltered inbox, so both share one cached request.
 const CHART_SESSIONS_URL = `/api/sessions?limit=${INBOX_PAGE_SIZE}`;
 const CHANNEL_COLORS: Record<string, string> = {
+	telegram: "#229ed9",
 	hotline: "#18c5a0",
 	zalo_oa: "#2d7bff",
 	chat_fanpage: "#8a5bff",

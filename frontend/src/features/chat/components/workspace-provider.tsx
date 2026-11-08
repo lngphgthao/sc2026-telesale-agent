@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 export type ViewKey = "workspace" | "customers" | "products" | "promotions" | "policies";
 export type ContextTab = "overview" | "journey" | "case";
 export type ModalState = { title: string; body: React.ReactNode; confirmText?: string } | null;
-export type ChannelFilter = "All" | "hotline" | "zalo_oa" | "chat_fanpage" | "web_chat";
+export type ChannelFilter = "All" | "hotline" | "zalo_oa" | "chat_fanpage" | "web_chat" | "telegram";
 export type StatusFilter = "All" | "active" | "ended";
 
 interface WorkspaceCtx {

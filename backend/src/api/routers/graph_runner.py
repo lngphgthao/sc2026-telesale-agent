@@ -35,7 +35,7 @@ CHANNEL_ALIASES = {
 
 def normalize_channel(channel: Optional[str]) -> str:
     normalized = CHANNEL_ALIASES.get(channel or "web_chat", channel or "web_chat")
-    if normalized not in {"hotline", "chat_fanpage", "zalo_oa", "web_chat", "other"}:
+    if normalized not in {"hotline", "chat_fanpage", "zalo_oa", "web_chat", "telegram", "other"}:
         return "other"
     return normalized
 

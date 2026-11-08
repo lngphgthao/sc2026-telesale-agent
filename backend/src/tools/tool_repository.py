@@ -444,6 +444,7 @@ Channel = Literal[
     "chat_fanpage",
     "zalo_oa",
     "web_chat",
+    "telegram",
     "other",
 ]
 

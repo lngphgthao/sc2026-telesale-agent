@@ -34,6 +34,7 @@ export function customerName(item: Pick<SessionListItem, "customer">) {
 
 /** ``channel-icon`` modifier and glyph from the mock, keyed by backend channel. */
 export function channelIcon(ch: string | null): { cls: string; mark: string } {
+	if (ch === "telegram") return { cls: "web", mark: "✈" };
 	if (ch === "hotline") return { cls: "phone", mark: "☎" };
 	if (ch === "zalo_oa") return { cls: "zalo", mark: "Z" };
 	if (ch === "chat_fanpage") return { cls: "facebook", mark: "f" };
@@ -49,6 +50,7 @@ export const INBOX_PAGE_SIZE = 50;
 
 const CHANNEL_FILTERS: ChannelFilter[] = [
 	"All",
+	"telegram",
 	"hotline",
 	"zalo_oa",
 	"chat_fanpage",

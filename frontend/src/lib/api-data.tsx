@@ -303,6 +303,7 @@ export function formatDateTime(value: string | null | undefined) {
 }
 
 export const CHANNEL_LABELS: Record<string, string> = {
+	telegram: "Telegram",
 	hotline: "Phone",
 	zalo_oa: "Zalo",
 	chat_fanpage: "Facebook",
