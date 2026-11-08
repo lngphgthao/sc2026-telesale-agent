@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from src.memory.working.postgres_store import DEFAULT_CALL_DATE
 
-Channel = Literal["hotline", "chat_fanpage", "zalo_oa", "web_chat"]
+Channel = Literal["hotline", "chat_fanpage", "zalo_oa", "web_chat", "telegram"]
 InputMode = Literal["clean", "asr_transcript", "chat_teencode"]
 IdentityStatus = Literal["resolved", "ambiguous", "not_found", "needs_input"]
 MemoryLayer = Literal["working", "profile", "episodic", "system"]

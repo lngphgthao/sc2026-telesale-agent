@@ -8,6 +8,8 @@ import { saveCustomerSession, validateCustomerLogin } from "../session";
 import type { CustomerChannel } from "../types";
 import { PortalFrame } from "./portal-frame";
 
+const REQUIRED = <span style={{ color: "var(--red)" }}>*</span>;
+
 export function CustomerLogin() {
 	const router = useRouter();
 	const nameRef = useRef<HTMLInputElement>(null);
@@ -46,17 +48,30 @@ export function CustomerLogin() {
 
 	return (
 		<PortalFrame
-			eyebrow="Tài khoản khách hàng"
 			title="Đăng nhập để được tư vấn"
 			subtitle="Chọn kênh bạn đang sử dụng và nhập đúng thông tin định danh."
-			footnote="Thông tin chỉ được dùng để minh họa đăng nhập trong phiên trình duyệt này."
+			footnote={
+				<>
+					<Link href="/" className="login-back">
+						← Quay lại chọn tài khoản
+					</Link>
+					<p className="sub portal-foot" style={{ marginTop: 8 }}>
+						Thông tin chỉ được dùng để nhận diện bạn với trợ lý trong phiên
+						trình duyệt này.
+					</p>
+				</>
+			}
 		>
-			<form className="max-w-[520px]" onSubmit={submit} noValidate>
-				<p className="mb-2 text-sm font-bold" id="login-channel-label">
-					Kênh liên hệ <span className="text-red">*</span>
+			<form className="login-form" onSubmit={submit} noValidate>
+				<p
+					className="field-label"
+					id="login-channel-label"
+					style={{ display: "block", marginBottom: 9 }}
+				>
+					Kênh liên hệ {REQUIRED}
 				</p>
 				<div
-					className="mb-[18px] grid grid-cols-3 gap-1.5 sm:gap-2.5"
+					className="login-channel-list"
 					role="group"
 					aria-labelledby="login-channel-label"
 				>
@@ -66,24 +81,19 @@ export function CustomerLogin() {
 							<button
 								key={item.id}
 								type="button"
+								className={pressed ? "login-channel selected" : "login-channel"}
+								data-login-channel={item.id}
 								aria-pressed={pressed}
 								onClick={() => chooseChannel(item.id)}
-								className={`flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-xl border bg-white px-1 text-xs font-bold text-ink sm:text-sm ${pressed ? "border-2 border-brand bg-brand-soft" : "border-line"}`}
 							>
-								<span
-									className={`grid h-[26px] w-[26px] place-items-center rounded-full bg-[#f1f3f7] text-sm font-extrabold ${item.markClass}`}
-								>
-									{item.mark}
-								</span>
+								<span className="platform-mark">{item.mark}</span>
 								{item.label}
 							</button>
 						);
 					})}
 				</div>
-				<label className="mb-3.5 block" htmlFor="customer-login-name">
-					<span className="mb-1.5 block text-sm font-bold">
-						Họ và tên <span className="text-red">*</span>
-					</span>
+				<div className="field">
+					<label htmlFor="customer-login-name">Họ và tên {REQUIRED}</label>
 					<input
 						ref={nameRef}
 						id="customer-login-name"
@@ -93,14 +103,12 @@ export function CustomerLogin() {
 						placeholder="Nhập tên của bạn"
 						value={name}
 						onChange={(event) => setName(event.target.value)}
-						className="w-full rounded-[10px] border border-[#e1e6ef] bg-[#fbfcfe] px-3 py-2.5 text-sm outline-none focus:border-brand"
 					/>
-				</label>
-				<label className="mb-2 block" htmlFor="customer-login-id">
-					<span className="mb-1.5 block text-sm font-bold">
-						{selected?.identityLabel ?? "Thông tin định danh"}{" "}
-						<span className="text-red">*</span>
-					</span>
+				</div>
+				<div className="field">
+					<label htmlFor="customer-login-id">
+						{selected?.identityLabel ?? "Thông tin định danh"} {REQUIRED}
+					</label>
 					<input
 						ref={identityRef}
 						id="customer-login-id"
@@ -108,28 +116,20 @@ export function CustomerLogin() {
 						autoComplete={selected?.autoComplete ?? "off"}
 						required
 						disabled={!selected}
-						placeholder={selected?.identityPlaceholder ?? "Chọn kênh ở trên trước"}
+						placeholder={
+							selected?.identityPlaceholder ?? "Chọn kênh ở trên trước"
+						}
 						value={identity}
 						onChange={(event) => setIdentity(event.target.value)}
-						className="w-full rounded-[10px] border border-[#e1e6ef] bg-[#fbfcfe] px-3 py-2.5 text-sm outline-none focus:border-brand disabled:cursor-not-allowed disabled:opacity-60"
 					/>
-				</label>
-				<p className="mb-2 min-h-5 text-[13px] text-red" role="alert">
+				</div>
+				<div className="login-error" role="alert">
 					{error}
-				</p>
-				<button
-					type="submit"
-					className="rounded-[10px] border border-brand bg-brand px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#2949c4]"
-				>
-					Đăng nhập & tiếp tục
+				</div>
+				<button className="btn primary" type="submit">
+					Đăng nhập &amp; tiếp tục
 				</button>
 			</form>
-			<Link
-				href="/"
-				className="mt-4 inline-flex py-2 text-sm font-bold text-brand"
-			>
-				← Quay lại chọn tài khoản
-			</Link>
 		</PortalFrame>
 	);
 }

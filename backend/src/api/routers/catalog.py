@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Query
 
 from src.api.errors import ApiError
 from src.api.pagination import decode_cursor, encode_cursor, limit_param
+from src.api.read_cache import cached
 from src.api.schemas import (
     PoliciesPage,
     PolicyDetail,
@@ -44,8 +45,10 @@ def list_promotions(
     limit: int = Depends(limit_param),
     cursor: Optional[str] = Query(None),
 ) -> Dict[str, Any]:
-    rows = read_repository.list_promotions(
-        get_postgres_memory_store().engine, on=on.isoformat(), status=status, sku=sku
+    engine = get_postgres_memory_store().engine
+    rows = cached(
+        (engine, "promotions", on.isoformat(), status, sku),
+        lambda: read_repository.list_promotions(engine, on=on.isoformat(), status=status, sku=sku),
     )
     return _page_by_key(rows, "promo_code", cursor, limit)
 
@@ -58,16 +61,20 @@ def list_policies(
     cursor: Optional[str] = Query(None),
 ) -> Dict[str, Any]:
     """Không bao giờ trả tài liệu ``internal`` (giá nhập, nội quy nhân viên)."""
-    rows = read_repository.list_policies(
-        get_postgres_memory_store().engine, on=on.isoformat(), status=status
+    engine = get_postgres_memory_store().engine
+    rows = cached(
+        (engine, "policies", on.isoformat(), status),
+        lambda: read_repository.list_policies(engine, on=on.isoformat(), status=status),
     )
     return _page_by_key(rows, "policy_id", cursor, limit)
 
 
 @router.get("/policies/{policy_id}", response_model=PolicyDetail)
 def get_policy(policy_id: str, on: date = Query(_DEFAULT_ON)) -> Dict[str, Any]:
-    policy = read_repository.get_policy(
-        get_postgres_memory_store().engine, policy_id, on=on.isoformat()
+    engine = get_postgres_memory_store().engine
+    policy = cached(
+        (engine, "policy", policy_id, on.isoformat()),
+        lambda: read_repository.get_policy(engine, policy_id, on=on.isoformat()),
     )
     if policy is None:
         raise ApiError(404, "POLICY_NOT_FOUND", "Policy not found.")

@@ -1,6 +1,6 @@
 // Mirrors backend/src/api/schemas.py. JSON stays snake_case.
 
-export type Channel = "hotline" | "chat_fanpage" | "zalo_oa" | "web_chat";
+export type Channel = "hotline" | "chat_fanpage" | "zalo_oa" | "web_chat" | "telegram";
 export type InputMode = "clean" | "asr_transcript" | "chat_teencode";
 export type IdentityStatus =
 	| "resolved"

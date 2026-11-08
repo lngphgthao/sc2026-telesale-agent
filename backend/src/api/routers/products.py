@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Query
 
 from src.api.errors import ApiError
 from src.api.pagination import decode_cursor, encode_cursor, limit_param
+from src.api.read_cache import cached
 from src.api.schemas import ProductsPage
 from src.memory.working.postgres_store import DEFAULT_CALL_DATE, get_postgres_memory_store
 from src.services import read_repository
@@ -24,11 +25,11 @@ def list_products(
     limit: int = Depends(limit_param),
     cursor: Optional[str] = Query(None),
 ) -> Dict[str, Any]:
-    products = read_repository.list_products(
-        get_postgres_memory_store().engine,
-        on=on.isoformat(),
-        query=query.strip() if query else None,
-        category=category.strip() if category else None,
+    engine = get_postgres_memory_store().engine
+    query, category = (query.strip() if query else None), (category.strip() if category else None)
+    products = cached(
+        (engine, "products", on.isoformat(), query, category),
+        lambda: read_repository.list_products(engine, on=on.isoformat(), query=query, category=category),
     )
     after = decode_cursor(cursor)
     if after is not None and not isinstance(after, str):

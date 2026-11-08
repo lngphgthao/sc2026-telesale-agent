@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useWorkspace } from "@/features/chat/components/workspace-provider";
-import { DataStatus, LoadMore, fmtVND, useApiPage } from "@/lib/api-data";
+import { DataStatus, Kpis, LoadMore, fmtVND, useApiPage } from "@/lib/api-data";
 import type { Product, Promotion, PromotionStatus } from "@/types/api";
 
 export function promoApplies(promo: Promotion, product: Pick<Product, "sku" | "category">) {
@@ -24,106 +24,178 @@ export function promoValue(p: Promotion) {
 	return p.type;
 }
 
-const STATUS_LABELS: Record<PromotionStatus, string> = { active: "Active", upcoming: "Upcoming", expired: "Expired" };
+export const STATUS_LABELS: Record<PromotionStatus, string> = { active: "Active", upcoming: "Upcoming", expired: "Expired" };
+const STATUS_TAG: Record<PromotionStatus, string> = { active: "tag green", upcoming: "tag blue", expired: "tag" };
+
+function targetsText(p: Promotion) {
+	return p.targets.map((t) => (t.target_type === "all" ? "all products" : t.target_value)).join(", ") || "—";
+}
+
+function PromotionDetail({ promo: p, products }: { promo: Promotion; products: Product[] }) {
+	const linked = products.filter((x) => promoApplies(p, x));
+	return (
+		<>
+			<div className="catalog-detail">
+				<div className="detail-block">
+					<label>Code</label>
+					<strong>{p.promo_code}</strong>
+				</div>
+				<div className="detail-block">
+					<label>Status</label>
+					<strong>
+						{STATUS_LABELS[p.status]} · {p.type}
+					</strong>
+				</div>
+				<div className="detail-block">
+					<label>Offer</label>
+					<strong>{promoValue(p)}</strong>
+				</div>
+				<div className="detail-block">
+					<label>Minimum order</label>
+					<strong>{p.min_order_vnd ? fmtVND(p.min_order_vnd) : "No minimum"}</strong>
+				</div>
+				<div className="detail-block">
+					<label>Start date</label>
+					<strong>{p.starts_on ?? "—"}</strong>
+				</div>
+				<div className="detail-block">
+					<label>End date</label>
+					<strong>{p.ends_on ?? "—"}</strong>
+				</div>
+				<div className="detail-block">
+					<label>Stackable</label>
+					<strong>{p.stackable ? "Yes" : "No"}</strong>
+				</div>
+				<div className="detail-block">
+					<label>Applies to</label>
+					<strong>{targetsText(p)}</strong>
+				</div>
+				<div className="detail-block full">
+					<label>Eligible products</label>
+					{linked.length ? (
+						linked.map((x) => (
+							<p key={x.sku} style={{ fontSize: 12, margin: "5px 0" }}>
+								<strong>{x.name}</strong> · {x.sku}
+								{x.list_price_vnd != null ? ` · ${fmtVND(x.list_price_vnd)}` : ""}
+							</p>
+						))
+					) : (
+						<strong>No matching products.</strong>
+					)}
+				</div>
+			</div>
+			<p className="source-note">Status as of the call date. Confirm eligibility with the pricing tool before quoting a discount.</p>
+		</>
+	);
+}
 
 export function PromotionsView() {
 	const w = useWorkspace();
 	const [q, setQ] = useState("");
 	const [st, setSt] = useState<PromotionStatus | "All">("All");
-	const data = useApiPage<Promotion>(`/api/promotions?limit=100${st === "All" ? "" : `&status=${st}`}`);
+	const [type, setType] = useState("All");
+	const data = useApiPage<Promotion>("/api/promotions?limit=100");
 	const products = useApiPage<Product>("/api/products?limit=100");
-	const list = data.items.filter((p) =>
-		[p.promo_code, p.name, p.type].join(" ").toLowerCase().includes(q.toLowerCase()),
+	const types = [...new Set(data.items.map((p) => p.type))];
+	const list = data.items.filter(
+		(p) =>
+			(st === "All" || p.status === st) &&
+			(type === "All" || p.type === type) &&
+			[p.promo_code, p.name, p.type, targetsText(p)].join(" ").toLowerCase().includes(q.toLowerCase()),
 	);
+	const countBy = (status: PromotionStatus) => data.items.filter((p) => p.status === status).length;
 	return (
-		<div>
-			<div className="mb-4 flex items-start justify-between">
+		<>
+			<div className="page-head">
 				<div>
-					<div className="text-[11px] font-extrabold uppercase text-[#3859d7]">
-						Offers & eligibility
-					</div>
-					<h1 className="text-[25px] font-bold">Promotions</h1>
-					<p className="text-[13px] text-[#6b7788]">
-						Status as of the call date. Check conditions with the pricing tool before quoting a discount.
-					</p>
+					<h1>Promotions</h1>
+					<p className="sub">Status as of the call date. Check conditions with the pricing tool before quoting a discount.</p>
 				</div>
+				<span className="demo-pill">Live promotions</span>
 			</div>
-			<div className="mb-4 grid grid-cols-1 gap-2.5 rounded-[13px] border bg-white p-3 sm:grid-cols-[minmax(0,1fr)_200px_200px]">
-				<input
-					value={q}
-					onChange={(e) => setQ(e.target.value)}
-					placeholder="Search name, code, type…"
-					className="rounded-[9px] border bg-[#fbfcfe] p-2.5 outline-none"
-				/>
+			<Kpis
+				items={[
+					{ label: "Total promotions", value: data.items.length, note: "Loaded from the catalog", icon: "tag" },
+					{ label: "Active", value: countBy("active"), note: "Still verify terms and eligibility", icon: "check" },
+					{ label: "Upcoming", value: countBy("upcoming"), note: "Not active yet · never announce", icon: "clock" },
+					{ label: "Expired", value: countBy("expired"), note: "Do not offer as current", icon: "alert" },
+				]}
+			/>
+			<div className="catalog-toolbar">
+				<div className="search-wrap">
+					<input
+						className="search"
+						value={q}
+						onChange={(e) => setQ(e.target.value)}
+						placeholder="Search promotion name, code, or product…"
+						aria-label="Search promotions"
+					/>
+				</div>
 				<select
+					className="catalog-select"
 					value={st}
 					onChange={(e) => setSt(e.target.value as PromotionStatus | "All")}
-					className="rounded-[9px] border bg-[#fbfcfe] p-2.5"
+					aria-label="Status"
 				>
 					<option value="All">All statuses</option>
 					<option value="active">Active</option>
 					<option value="upcoming">Upcoming</option>
 					<option value="expired">Expired</option>
 				</select>
-				<div className="rounded-[9px] border bg-[#fbfcfe] p-2.5 text-xs text-[#6b7788]">
-					{list.length} offers
-				</div>
+				<select className="catalog-select" value={type} onChange={(e) => setType(e.target.value)} aria-label="Offer type">
+					<option value="All">All offer types</option>
+					{types.map((t) => (
+						<option key={t}>{t}</option>
+					))}
+				</select>
 			</div>
-			<DataStatus loading={data.loading && !data.items.length} error={data.error} empty={!data.loading && !list.length} />
-			<div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+			<DataStatus loading={data.loading && !data.items.length} error={data.error} />
+			<div className="customer-grid">
+				{!data.loading && !data.error && !list.length && <div className="empty">No promotions match these filters.</div>}
 				{list.map((p) => (
-					<article
-						key={p.promo_code}
-						className="flex flex-col gap-3 rounded-[15px] border bg-white p-4"
-					>
-						<div className="flex gap-3">
-							<div className="grid h-[58px] w-[58px] place-items-center rounded-[14px] bg-[#fff8ee] text-[28px] text-[#a9660a]">
-								%
+					<article className="catalog-card" key={p.promo_code}>
+						<div className="catalog-card-top">
+							<div className="catalog-art promo-art">％</div>
+							<div style={{ minWidth: 0, flex: 1 }}>
+								<h2>{p.name}</h2>
+								<div className="sku">Code {p.promo_code}</div>
+								<div className="catalog-meta" style={{ marginTop: 8 }}>
+									<span className={STATUS_TAG[p.status]}>{STATUS_LABELS[p.status]}</span>
+									<span className="tag">{p.type}</span>
+								</div>
+							</div>
+						</div>
+						<div className="promo-value">{promoValue(p)}</div>
+						<div className="kv">
+							<div>
+								<label>Valid from</label>
+								<strong>{p.starts_on ?? "—"}</strong>
 							</div>
 							<div>
-								<h2 className="text-[15px] font-semibold">{p.name}</h2>
-								<div className="mt-1 text-[10px] text-[#8993a2]">
-									{p.promo_code} · {p.type}
-								</div>
-								<div className="mt-2">
-									<span
-										className={`rounded-md px-2 py-1 text-[10px] font-bold ${p.status === "active" ? "bg-[#e7f7ee] text-[#148052]" : p.status === "upcoming" ? "bg-[#edf1ff] text-[#455bca]" : "bg-[#f1f4f8]"}`}
-									>
-										{STATUS_LABELS[p.status]}
-									</span>
-								</div>
+								<label>Valid until</label>
+								<strong>{p.ends_on ?? "—"}</strong>
+							</div>
+							<div>
+								<label>Minimum order</label>
+								<strong>{p.min_order_vnd ? fmtVND(p.min_order_vnd) : "No minimum"}</strong>
+							</div>
+							<div>
+								<label>Applies to</label>
+								<strong>{targetsText(p)}</strong>
 							</div>
 						</div>
-						<div className="text-[23px] font-extrabold text-[#a9660a]">
-							{promoValue(p)}
-						</div>
-						<div className="mt-auto flex items-center justify-between border-t pt-2.5">
-							<small className="text-[#6b7788]">
-								{p.starts_on ?? "—"} → {p.ends_on ?? "—"}
-							</small>
+						<div className="card-foot">
+							<small style={{ color: "var(--muted)" }}>{p.stackable ? "Stackable" : "Not stackable"}</small>
 							<button
+								className="btn small"
 								type="button"
-								className="rounded-lg border px-2 py-1.5 text-xs font-semibold"
-								onClick={() => {
-									const linked = products.items.filter((x) => promoApplies(p, x));
+								onClick={() =>
 									w.openModal({
 										title: p.name,
-										confirmText: "Close",
-										body: (
-											<div className="text-xs">
-												<p>Min order: {p.min_order_vnd ? fmtVND(p.min_order_vnd) : "none"}</p>
-												<p className="mt-1">Stackable: {p.stackable ? "yes" : "no"}</p>
-												<p className="mt-1">
-													Applies to:{" "}
-													{p.targets.map((t) => (t.target_type === "all" ? "all products" : t.target_value)).join(", ") || "—"}
-												</p>
-												<p className="mt-2">
-													Products: {linked.map((x) => x.name).join(", ") || "—"}
-												</p>
-											</div>
-										),
-									});
-								}}
+										confirmText: "Close details",
+										body: <PromotionDetail promo={p} products={products.items} />,
+									})
+								}
 							>
 								View terms ↗
 							</button>
@@ -132,6 +204,6 @@ export function PromotionsView() {
 				))}
 			</div>
 			<LoadMore hasMore={data.hasMore} loading={data.loading} onClick={() => void data.loadMore()} />
-		</div>
+		</>
 	);
 }

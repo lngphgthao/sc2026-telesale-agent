@@ -32,33 +32,25 @@ export function customerName(item: Pick<SessionListItem, "customer">) {
 	return [c.honorific, c.name].filter(Boolean).join(" ") || c.customer_id;
 }
 
-function chClass(ch: string | null) {
-	return ch === "hotline"
-		? "bg-[#e7f7ef] text-[#17835c]"
-		: ch === "zalo_oa"
-			? "bg-[#e9f1ff] text-[#2563c8]"
-			: "bg-[#edf0ff] text-[#4b58bc]";
-}
-function chLetter(ch: string | null) {
-	return ch === "hotline"
-		? "☎"
-		: ch === "zalo_oa"
-			? "Z"
-			: ch === "chat_fanpage"
-				? "f"
-				: "⌨";
-}
-export function stClass(s: SessionLabel) {
-	if (s === "Pending") return "bg-[#fff3dc] text-[#a56809]";
-	if (s === "Resolved") return "bg-[#e7f7ee] text-[#148052]";
-	if (s === "Handoff") return "bg-[#f4eaff] text-[#8651b6]";
-	return "bg-[#edf1ff] text-[#435bc8]";
+/** ``channel-icon`` modifier and glyph from the mock, keyed by backend channel. */
+export function channelIcon(ch: string | null): { cls: string; mark: string } {
+	if (ch === "telegram") return { cls: "web", mark: "✈" };
+	if (ch === "hotline") return { cls: "phone", mark: "☎" };
+	if (ch === "zalo_oa") return { cls: "zalo", mark: "Z" };
+	if (ch === "chat_fanpage") return { cls: "facebook", mark: "f" };
+	return { cls: "web", mark: "⌨" };
 }
 
-const INBOX_POLL_MS = 3000;
+export function StatusTag({ label }: { label: SessionLabel }) {
+	return <span className={`status s-${label.toLowerCase()}`}>{label}</span>;
+}
+
+const INBOX_POLL_MS = 10000;
+export const INBOX_PAGE_SIZE = 50;
 
 const CHANNEL_FILTERS: ChannelFilter[] = [
 	"All",
+	"telegram",
 	"hotline",
 	"zalo_oa",
 	"chat_fanpage",
@@ -85,7 +77,7 @@ export function Inbox() {
 	} = useWorkspace();
 	const [q, setQ] = useState("");
 	const url = useMemo(() => {
-		const params = new URLSearchParams({ limit: "50" });
+		const params = new URLSearchParams({ limit: String(INBOX_PAGE_SIZE) });
 		if (statusFilter !== "All") params.set("status", statusFilter);
 		if (channelFilter !== "All") params.set("channel", channelFilter);
 		if (customerFilter) params.set("customer_id", customerFilter);
@@ -108,119 +100,107 @@ export function Inbox() {
 			.includes(q.toLowerCase()),
 	);
 	return (
-		<section className="overflow-hidden rounded-2xl border border-[#e7ebf1] bg-white max-h-[700px]">
-			<div className="flex items-center justify-between border-b px-4 py-4">
+		<section className="card">
+			<div className="card-head">
 				<div>
-					<h2 className="text-[15px] font-semibold">Interaction inbox</h2>
-					<div className="mt-1 text-[11px] text-[#6b7788]">
+					<h2>Interaction inbox</h2>
+					<div className="mutedline">
 						Sessions from every channel, newest first
 					</div>
 				</div>
-				<span className="rounded-[7px] bg-[#f1f3f7] px-2 py-1 text-[11px] font-bold text-[#667085]">
-					{filtered.length} items
-				</span>
+				<span className="counter">{filtered.length} items</span>
 			</div>
-			<div className="border-b px-3 pb-2 pt-3">
-				<div className="relative">
-					<span className="absolute left-3 top-1.5 text-xl text-[#8994a6]">
-						⌕
-					</span>
+			<div className="inbox-tools">
+				<div className="search-wrap">
 					<input
+						className="search"
 						value={q}
 						onChange={(e) => setQ(e.target.value)}
 						placeholder="Search customer or message…"
-						className="w-full rounded-[9px] border bg-[#fbfcfe] py-2.5 pl-9 pr-3 outline-none"
+						aria-label="Search customer or message"
 					/>
 				</div>
 				{customerFilter && (
-					<button
-						type="button"
-						onClick={() => setCustomerFilter(null)}
-						className="mt-2.5 rounded-[7px] border border-[#dce3ff] bg-[#edf1ff] px-2 py-1.5 text-[11px] font-bold text-[#3859d7]"
-					>
-						Customer {customerFilter} ×
-					</button>
+					<div className="chips">
+						<button
+							type="button"
+							className="chip active"
+							onClick={() => setCustomerFilter(null)}
+						>
+							Customer {customerFilter} ×
+						</button>
+					</div>
 				)}
-				<div className="mt-2.5 flex flex-wrap gap-1.5">
+				<div className="chips">
 					{CHANNEL_FILTERS.map((c) => (
 						<button
 							key={c}
 							type="button"
+							className={channelFilter === c ? "chip active" : "chip"}
+							aria-pressed={channelFilter === c}
 							onClick={() => setChannelFilter(c)}
-							className={`rounded-[7px] px-2 py-1.5 text-[11px] font-bold ${channelFilter === c ? "border border-[#dce3ff] bg-[#edf1ff] text-[#3859d7]" : "bg-[#f4f6fa] text-[#667085]"}`}
 						>
 							{c === "All" ? "All" : CHANNEL_LABELS[c]}
 						</button>
 					))}
 				</div>
-				<div className="mt-1.5 flex flex-wrap gap-1.5">
+				<div className="chips">
 					{STATUS_FILTERS.map((s) => (
 						<button
 							key={s.value}
 							type="button"
+							className={statusFilter === s.value ? "chip active" : "chip"}
+							aria-pressed={statusFilter === s.value}
 							onClick={() => setStatusFilter(s.value)}
-							className={`rounded-[7px] px-2 py-1.5 text-[11px] font-bold ${statusFilter === s.value ? "border border-[#dce3ff] bg-[#edf1ff] text-[#3859d7]" : "bg-[#f4f6fa] text-[#667085]"}`}
 						>
 							{s.label}
 						</button>
 					))}
 				</div>
 			</div>
-			<div className="max-h-[610px] overflow-auto">
-				<div className="px-4 pt-3">
-					<DataStatus loading={sessions.loading} error={sessions.error} />
-				</div>
+			<div className="interaction-list">
+				<DataStatus loading={sessions.loading} error={sessions.error} />
 				{!sessions.loading && !sessions.error && filtered.length === 0 && (
-					<div className="px-4 py-9 text-center text-xs text-[#6b7788]">
-						No interactions match.
-					</div>
+					<div className="empty">No interactions match these filters.</div>
 				)}
 				{filtered.map((x) => {
-					const label = sessionLabel(x);
+					const icon = channelIcon(x.channel);
 					return (
 						<button
 							type="button"
 							key={x.session_id}
+							className={
+								x.session_id === activeSessionId
+									? "interaction selected"
+									: "interaction"
+							}
+							aria-current={
+								x.session_id === activeSessionId ? "true" : undefined
+							}
 							onClick={() => {
 								setActiveSessionId(x.session_id);
 								setContextTab("overview");
 							}}
-							aria-current={
-								x.session_id === activeSessionId ? "true" : undefined
-							}
-							className={`block w-full cursor-pointer border-b border-l-[3px] px-3.5 py-3.5 text-left hover:bg-[#fafbff] ${x.session_id === activeSessionId ? "border-l-[#3859d7] bg-[#f0f3ff]" : "border-l-transparent"}`}
 						>
-							<div className="flex items-center gap-2.5">
-								<div
-									className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] font-extrabold ${chClass(x.channel)}`}
-								>
-									{chLetter(x.channel)}
-								</div>
-								<div className="min-w-0 flex-1">
-									<strong className="block truncate text-xs">
-										{customerName(x)}
-									</strong>
-									<small className="mt-0.5 block text-[10px] text-[#6b7788]">
+							<div className="interaction-top">
+								<div className={`channel-icon ${icon.cls}`}>{icon.mark}</div>
+								<div className="person">
+									<strong>{customerName(x)}</strong>
+									<small>
 										{CHANNEL_LABELS[x.channel ?? ""] ?? x.channel} ·{" "}
 										{x.session_id}
 									</small>
 								</div>
-								<span className="text-[10px] text-[#8a94a4]">
+								<span className="time">
 									{formatDateTime(x.last_turn_at ?? x.started_at)}
 								</span>
 							</div>
-							<div className="mb-2 ml-[41px] mt-2 truncate text-[11px] text-[#687487]">
+							<div className="preview">
 								{x.last_message_preview ?? "Chưa có tin nhắn"}
 							</div>
-							<div className="ml-[41px] flex items-center justify-between">
-								<span
-									className={`rounded-md px-2 py-1 text-[10px] font-bold ${stClass(label)}`}
-								>
-									{label}
-								</span>
-								<span className="text-[10px] text-[#8a94a4]">
-									{x.turn_count} turns
-								</span>
+							<div className="interaction-bottom">
+								<StatusTag label={sessionLabel(x)} />
+								<span className="priority">{x.turn_count} turns</span>
 							</div>
 						</button>
 					);
