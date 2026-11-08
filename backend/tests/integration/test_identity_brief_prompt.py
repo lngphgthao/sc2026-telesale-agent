@@ -177,8 +177,11 @@ def test_4_turn1_need_survives_identity_turn(monkeypatch):
     state["messages"].append(HumanMessage(content="mình tên Lan, sđt 0901234567"))
     state.update(normalize_input_node(state))
     resolved = resolve_identity_node(state)
-    brief = build_call_brief_node({**state, **resolved})
-    assert "máy lọc" in (brief["call_brief"]["current_need"] or "")
+    merged = {**state, **resolved}
+    brief = build_call_brief_node(merged)
+    assert "máy lọc" in (merged.get("pending_need") or "")
+    assert "máy lọc" in (planner_node._customer_packet({**merged, **brief}).get("pending_need") or "")
+    assert "Lan" in (brief["call_brief"]["current_need"] or "")
 
 
 def test_5_call_brief_has_expected_fields(monkeypatch):
@@ -344,7 +347,8 @@ def test_6b_multi_tool_chain_kept_intact_without_old_json(monkeypatch):
     assert planner_node._prompt_size_chars(captured["prompt"]) > 0
 
 
-def test_7_valid_price_inventory_pass_guardrail():
+def test_7_valid_price_inventory_pass_guardrail(monkeypatch):
+    monkeypatch.setattr("src.graph.nodes.safety_nodes.review_output", lambda case: {"pass": True, "reason": ""})
     from src.graph.nodes.safety_nodes import output_guardrail_node
 
     quote = ToolMessage(

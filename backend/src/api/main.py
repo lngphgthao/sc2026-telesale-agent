@@ -35,6 +35,25 @@ load_dotenv()
 
 logger = logging.getLogger(__name__)
 trace_logger = logging.getLogger("src.graph.trace")
+_PROBE_PATHS = {"/", "/json/version"}
+
+
+class ProbeAccessFilter(logging.Filter):
+    """Drop the local probes that are not part of this API."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if isinstance(args, tuple) and len(args) >= 3 and args[1] == "GET":
+            path = str(args[2]).split("?", 1)[0]
+            if path in _PROBE_PATHS:
+                return False
+        return True
+
+
+def silence_probe_access_log() -> None:
+    access = logging.getLogger("uvicorn.access")
+    if not any(isinstance(item, ProbeAccessFilter) for item in access.filters):
+        access.addFilter(ProbeAccessFilter())
 
 
 def _model_name(client: Any) -> str:
@@ -51,6 +70,7 @@ def _model_name(client: Any) -> str:
 async def lifespan(app: FastAPI):
     from src.graph.privacy import install_log_filter
     install_log_filter()
+    silence_probe_access_log()
     app.state.shared_connections = get_shared_connections()
     try:
         initialize_graph_checkpointer()
@@ -69,10 +89,6 @@ async def lifespan(app: FastAPI):
             _model_name(llm),
             _model_name(groq_llm),
         )
-        if not os.getenv("BACKEND_INTERNAL_TOKEN", "").strip():
-            logger.warning(
-                "BACKEND_INTERNAL_TOKEN is not set; /api routes accept unauthenticated calls."
-            )
         yield
     finally:
         clear_components()
@@ -92,17 +108,12 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        origin.strip()
-        for origin in os.getenv("FRONTEND_ORIGIN", "http://localhost:3000").split(",")
-        if origin.strip()
-    ],
-    allow_credentials=False,
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type", "X-Internal-Token", "X-Request-ID"],
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 install_error_handlers(app)
-
 
 
 @app.middleware("http")
@@ -117,7 +128,6 @@ app.include_router(customers.router, tags=["Customers"], **_api)
 app.include_router(products.router, tags=["Products"], **_api)
 app.include_router(catalog.router, tags=["Catalog"], **_api)
 app.include_router(transcriptions.router, tags=["Transcriptions"], **_api)
-# Eval runner gọi /api/chat và /api/eval bằng X-SC2026-Eval-Token, không qua Next.js proxy.
 app.include_router(chat.router, prefix="/api", tags=["Chat"])
 app.include_router(evaluation.router, prefix="/api/eval", tags=["Evaluation"])
 mount_mcp(app)

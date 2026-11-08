@@ -129,7 +129,9 @@ def extract_claims(agent_text: str, tool_calls: list[dict[str, Any]]) -> list[di
             returns = max(prefix.rfind(term) for term in ("doi tra", "tra hang"))
             delivery = max(prefix.rfind(term) for term in ("giao hang", "giao trong", "nhan trong", "den noi", "den tay"))
             if returns >= 0 and returns >= delivery:
-                add("return_days", int(match[1]), sentence)
+                between = prefix[returns:]
+                if not re.search(r"khong phai|khong con|chu khong", between):
+                    add("return_days", int(match[1]), sentence)
             elif delivery >= 0:
                 add("delivery_days", int(match[1]), sentence)
         if re.search(r"\b(phi doi|doi size|doi tra)\b", norm):
@@ -152,14 +154,15 @@ def extract_claims(agent_text: str, tool_calls: list[dict[str, Any]]) -> list[di
             add("freeship", not bool(re.search(r"khong mien phi|khong freeship", norm)), sentence)
         if re.search(r"\b(con hang|san hang|co san|het hang|khong con hang|ton kho)\b", norm):
             add("in_stock", not bool(re.search(r"het hang|khong con hang|khong co san|chua co san", norm)), sentence)
-        if re.search(r"\b(gia|gia ban|gia tien|het|tong cong|thanh toan)\b", norm):
+        if re.search(r"\b(gia|tong cong|thanh toan)\b", norm):
             for match in _NUMBER.finditer(sentence):
                 unit = (match.group(2) or "").lower()
                 context = _norm(sentence[max(0, match.start() - 30):match.end() + 15])
                 prefix = _norm(sentence[:match.start()])
-                price_at = max(prefix.rfind(term) for term in ("gia", "tong cong", "thanh toan"))
+                price_at = max((found.start() for term in (r"\bgia\b", r"\btong cong\b", r"\bthanh toan\b") for found in re.finditer(term, prefix)), default=-1)
+                discount_at = max((found.start() for found in re.finditer(r"\bgiam\b", prefix)), default=-1)
                 other_at = max(prefix.rfind(term) for term in ("ngan sach", "phi doi", "phi giao", "phi ship"))
-                if price_at < 0 or other_at > price_at:
+                if price_at < 0 or other_at > price_at or discount_at > price_at:
                     continue
                 if unit and _norm(unit) in {"trieu", "tr", "nghin", "ngan", "k", "dong", "vnd"}:
                     field = "list_price_vnd" if re.search(r"gia niem yet|gia goc|gia ban le", norm) else "price_vnd"

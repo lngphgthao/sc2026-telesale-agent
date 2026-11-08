@@ -39,13 +39,12 @@ def test_fallback_order_is_deepseek_gemini_groq(monkeypatch):
     assert calls == ["deepseek", "gemini", "groq"]
 
 
-def test_planner_order_and_public_tool_bindings_match(monkeypatch):
+def test_planner_order_uses_full_tool_bindings(monkeypatch):
     monkeypatch.setenv("USE_GROQ_PRIMARY", "true")
-    for name in ("_deepseek_bound", "_primary_bound", "_groq_bound", "public_deepseek_llm", "public_gemini_llm", "public_groq_llm"):
+    for name in ("_deepseek_bound", "_primary_bound", "_groq_bound"):
         monkeypatch.setattr(planner, name, Mock())
-    for identity_required in (False, True):
-        assert [entry[0] for entry in planner.planner_candidates(identity_required)] == ["deepseek", "gemini", "groq"]
-        assert planner.planner_candidates(identity_required)[0][1] == "deepseek-flash"
+    assert [entry[0] for entry in planner.planner_candidates()] == ["deepseek", "gemini", "groq"]
+    assert planner.planner_candidates()[0][1] == "deepseek-flash"
     monkeypatch.setattr(planner, "_deepseek_bound", None)
     assert [entry[0] for entry in planner.planner_candidates()] == ["gemini", "groq"]
 

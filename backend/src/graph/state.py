@@ -43,6 +43,7 @@ class AgentState(TypedDict, total=False):
     # Safety
     input_valid: bool
     input_handled: bool
+    intake_action: Optional[str]
     output_valid: bool
     guardrail_feedback: Optional[str]
 
@@ -54,7 +55,6 @@ class AgentState(TypedDict, total=False):
     current_call_context: Dict[str, Any]
     historical_call_brief: Optional[Dict[str, Any]]
     tool_validation_errors: List[Dict[str, Any]]
-    safety_intents: List[str]
     answer_segments: List[str]
     answer_block_errors: List[str]
     controlled_answer: bool

@@ -6,24 +6,19 @@ import ast
 import json
 import logging
 import time
+from threading import Lock
 from typing import Any, Callable, Dict, List, Optional
 
 from langchain_core.messages import HumanMessage, ToolMessage, messages_from_dict
 
-from src.graph.builder import graph
+from src.graph.builder import chat_graph, graph
 from src.graph.trace import GraphTrace, new_run_id
-from src.memory.ids import is_valid_turn_id
 from src.memory.working.postgres_store import (
     SessionEndedError,
-    SessionNotFoundError,
     SessionOwnershipError,
     get_postgres_memory_store,
 )
-
-logger = logging.getLogger(__name__)
-
-# Node trả lời trực tiếp cho khách (không qua output_guardrail).
-_DIRECT_REPLY_NODES = {"request_identity", "handoff_to_human"}
+from src.memory.ids import is_valid_turn_id
 
 CHANNEL_ALIASES = {
     "chat": "web_chat",
@@ -31,6 +26,37 @@ CHANNEL_ALIASES = {
     "facebook": "chat_fanpage",
     "zalo": "zalo_oa",
 }
+
+logger = logging.getLogger(__name__)
+_live_sessions: Dict[str, Dict[str, Any]] = {}
+_live_lock = Lock()
+
+
+def remember_live_session(session_id: str | None, state: Dict[str, Any] | None) -> None:
+    """Keep the open call in this process so the next turn does not read the checkpoint."""
+    if not session_id or not isinstance(state, dict) or not state.get("messages"):
+        return
+    kept = dict(state)
+    kept.pop("_execution_status", None)
+    kept.pop("_eval_trace", None)
+    kept.pop("_eval_evidence", None)
+    kept["messages"] = list(state.get("messages") or [])
+    with _live_lock:
+        _live_sessions[session_id] = kept
+
+
+def take_live_session(session_id: str | None) -> Dict[str, Any] | None:
+    if not session_id:
+        return None
+    with _live_lock:
+        item = _live_sessions.get(session_id)
+    if not item:
+        return None
+    state = dict(item)
+    state["messages"] = list(item.get("messages") or [])
+    state["customer_info"] = dict(item.get("customer_info") or {})
+    state["current_call_context"] = dict(item.get("current_call_context") or {})
+    return state
 
 
 def normalize_channel(channel: Optional[str]) -> str:
@@ -216,18 +242,28 @@ def _invoke_customer_turn_impl(
     session_ended: bool = False,
     on_call_brief: Optional[Callable[[Dict[str, Any]], None]] = None,
     on_session_ready: Optional[Callable[[str], None]] = None,
-    on_reply_ready: Optional[Callable[[str], None]] = None,
-    on_tool_result: Optional[Callable[[Dict[str, Any]], None]] = None,
     eval_metadata: Optional[Dict[str, Any]] = None,
     request_started_ns: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Chạy một lượt. ``on_reply_ready`` nhận câu trả lời ngay khi nó đã qua
-    output_guardrail (hoặc do node hỏi danh tính/chuyển máy tạo ra), trước các
-    node ghi bộ nhớ; ``on_tool_result`` nhận ``{name, status, duration_ms}``.
-    """
     memory_store = get_postgres_memory_store()
-    requested_customer_id = requested_customer(customer_id)
-    normalized_channel = normalize_channel(channel)
+    requested_customer_id = (
+        customer_id if customer_id and customer_id != "anonymous" else None
+    )
+    channel_aliases = {
+        "chat": "web_chat",
+        "call": "hotline",
+        "facebook": "chat_fanpage",
+        "zalo": "zalo_oa",
+    }
+    normalized_channel = channel_aliases.get(channel, channel)
+    if normalized_channel not in {
+        "hotline",
+        "chat_fanpage",
+        "zalo_oa",
+        "web_chat",
+        "other",
+    }:
+        normalized_channel = "other"
     active_session_id = session_id or memory_store.create_session(normalized_channel)
 
     try:
@@ -236,8 +272,6 @@ def _invoke_customer_turn_impl(
             customer_id=requested_customer_id,
             channel=normalized_channel,
         )
-    except SessionOwnershipError:
-        raise
     except Exception as error:
         logger.exception(
             "Could not ensure conversation session %s before graph execution.",
@@ -268,43 +302,55 @@ def _invoke_customer_turn_impl(
                 return {**cached, "messages": [AIMessage(content=reply)], "_replayed": True}
             runtime.execution_claimed = True
 
-    events = memory_store.get_session_events(
-        active_session_id,
-        customer_id=effective_customer_id,
-        unassigned_only=not effective_customer_id,
-        limit=20,
-    )
-    # Reservation creates the current turn row before execution; it is not history.
-    events = [event for event in events if event.get("event_id", event.get("turn_id")) != active_turn_id]
-    if runtime:
-        runtime.session_events = events
-    history = []
-    if not getattr(graph, "checkpointer_enabled", False):
+    live = take_live_session(active_session_id)
+    if live and live.get("messages"):
+        events = []
+        history = []
+    else:
+        live = None
+        events = memory_store.get_session_events(
+            active_session_id,
+            customer_id=effective_customer_id,
+            unassigned_only=not effective_customer_id,
+            limit=20,
+        )
+        # Reservation creates the current turn row before execution; it is not history.
+        events = [event for event in events if event.get("event_id", event.get("turn_id")) != active_turn_id]
+        history = []
         for event in events:
             serialized_messages = event.get("payload", {}).get("messages", [])
             if serialized_messages:
                 history.extend(messages_from_dict(serialized_messages))
-
+    if runtime:
+        runtime.session_events = events
     _restored = _restore_identity_from_events(events)
-    # Phiên mở bằng POST /api/sessions đã có Call Brief: lấy tên/xưng hô từ đó cho
-    # lượt đầu, để graph không hỏi lại tên (ưu tiên thấp hơn dữ liệu từ các lượt).
-    session_brief_patch: Dict[str, Any] = {}
-    if not events and session_id:
-        stored_session = memory_store.get_session(active_session_id) or {}
-        stored_brief = stored_session.get("call_brief_json") or {}
-        for source, target in (
-            ("customer_phone", "phone"),
-            ("customer_name", "name"),
-            ("honorific", "honorific"),
-        ):
-            if stored_brief.get(source):
-                session_brief_patch[target] = stored_brief[source]
 
-    initial_state = {
+    if live:
+        initial_state = {
+            **live,
+            "messages": [*(live.get("messages") or []), HumanMessage(content=message)],
+            "customer_info": {
+                **(live.get("customer_info") or {}),
+                **(customer_info or {}),
+                "channel": normalized_channel,
+            },
+            "customer_id": live.get("customer_id") or effective_customer_id or _restored.get("customer_id"),
+            "session_id": active_session_id,
+            "turn_id": active_turn_id,
+            "session_ended": session_ended,
+            "retry_count": 0,
+            "input_handled": False,
+            "guardrail_feedback": None,
+            "output_valid": False,
+            "answer_segments": [],
+            "answer_block_errors": [],
+            "controlled_answer": False,
+        }
+    else:
+        initial_state = {
         "messages": [*history, HumanMessage(content=message)],
         "customer_id": effective_customer_id or _restored.get("customer_id"),
         "customer_info": {
-            **session_brief_patch,
             **_restored.get("customer_info_patch", {}),
             **(customer_info or {}),
             "channel": normalized_channel,
@@ -332,11 +378,10 @@ def _invoke_customer_turn_impl(
         "tool_evidence": events[-1].get("payload", {}).get("tool_evidence", []) if events else [],
         "historical_call_brief": (events[-1].get("payload", {}).get("historical_call_brief") if events else None),
         "current_call_context": (events[-1].get("payload", {}).get("current_call_context", {}) if events else {}),
-    }
-    if getattr(graph, "checkpointer_enabled", False):
-        stream_config = {"configurable": {"thread_id": active_session_id}}
-    else:
-        stream_config = None
+        }
+    # The open call lives in memory. A checkpoint read is only for a process restart,
+    # and that restart rebuilds history from the persisted turns above.
+    stream_config = None
 
     run_id = new_run_id()
     from src.graph.tool_observer import set_run_context
@@ -352,10 +397,9 @@ def _invoke_customer_turn_impl(
     final_state: Optional[Dict[str, Any]] = None
 
     last_emitted_brief = None
-    reply_sent = False
     first_brief_latency = None
     try:
-        for mode, payload in graph.stream(
+        for mode, payload in chat_graph().stream(
             initial_state,
             stream_config,
             stream_mode=["values", "debug"],
@@ -381,30 +425,6 @@ def _invoke_customer_turn_impl(
                     elif payload.get("type") == "task_result" and node in runtime.node_started:
                         runtime.phases[node] = runtime.phases.get(node, 0) + int((time.perf_counter_ns() - runtime.node_started.pop(node)) // 1_000_000)
                 trace.debug_event(payload)
-                if not isinstance(payload, dict) or payload.get("type") != "task_result":
-                    continue
-                task = payload.get("payload") or {}
-                result = task.get("result") if isinstance(task.get("result"), dict) else {}
-                name = task.get("name")
-                if name == "tools" and on_tool_result:
-                    for item in result.get("messages") or []:
-                        if isinstance(item, ToolMessage):
-                            on_tool_result({
-                                "name": item.name,
-                                "status": _tool_message_status(item),
-                                "duration_ms": None,
-                            })
-                if reply_sent or not on_reply_ready or task.get("error"):
-                    continue
-                reply_text = None
-                if name in _DIRECT_REPLY_NODES:
-                    reply_text = _last_ai_text(result.get("messages") or [])
-                elif name == "output_guardrail" and result.get("output_valid") is True:
-                    # Câu trả lời là message cuối do plan_step ghi ở bước ngay trước đó.
-                    reply_text = _last_ai_text(((final_state or {}).get("messages") or [])[-1:])
-                if reply_text:
-                    on_reply_ready(reply_text)
-                    reply_sent = True
     except Exception as error:
         trace.run_failed(error)
         raise
@@ -419,6 +439,11 @@ def _invoke_customer_turn_impl(
         runtime.emit(reply)
     measured_first_ns = runtime.first_answer_ns if runtime and runtime.first_answer_ns else ended_ns
     ended_ns = (runtime.last_answer_ns if runtime and runtime.on_segment and runtime.last_answer_ns else max(ended_ns, measured_first_ns))
+    remember_live_session(active_session_id, final_state)
+    if final_state.get("session_ended") and not final_state.get("finalized"):
+        from src.graph.nodes.persistence_nodes import schedule_session_commit
+        schedule_session_commit(final_state)
+        final_state["finalized"] = True
     if request_started_ns is not None:
         measured_total_ms = max(0, (ended_ns - request_started_ns) // 1_000_000)
         try:
@@ -478,17 +503,16 @@ def finalize_session(
         raise ValueError("session_id is required to finalize a session.")
 
     store = get_postgres_memory_store()
-    session = store.get_session(active_session_id)
-    if session is None:
-        raise SessionNotFoundError("Session not found.")
-    stored_customer_id = session.get("customer_id")
-    requested_customer_id = requested_customer(customer_id)
+    stored_customer_id = store.get_session_customer_id(active_session_id)
+    requested_customer_id = (
+        customer_id if customer_id and customer_id != "anonymous" else None
+    )
     if (
         requested_customer_id
         and stored_customer_id
         and requested_customer_id != stored_customer_id
     ):
-        raise SessionOwnershipError("The session is associated with a different customer.")
+        raise ValueError("The session is associated with a different customer.")
     restored_customer_id = requested_customer_id or stored_customer_id
     if restored_customer_id and not stored_customer_id:
         store.update_session_customer_id(active_session_id, restored_customer_id)
@@ -569,7 +593,6 @@ def finalize_session(
     return {
         "session_id": active_session_id,
         "customer_id": restored_customer_id,
-        "status": finalize_status,
         "finalized": bool(result.get("finalized", False)),
         "already_finalized": bool(result.get("already_finalized", False)),
         "empty_session": bool(result.get("empty_session", False)),
@@ -654,32 +677,11 @@ def _public_call_brief(call_brief: Any) -> Optional[Dict[str, Any]]:
         or call_brief.get("current_session_history")
         or profile_sources
     )
-    # Giá đã báo trước đây cố ý không đưa ra: giá luôn phải tra lại bằng tool.
-    products_advised = [
-        {
-            "sku": str(item["sku"])[:64],
-            "promo_code": item.get("promo_code"),
-            "promo_still_active": item.get("promo_still_active"),
-        }
-        for item in (call_brief.get("products_advised") or [])[:5]
-        if isinstance(item, dict) and item.get("sku")
-    ]
-    latency_ms = call_brief.get("latency_ms")
     return {
         "status": call_brief.get("memory_status", "empty"),
         "has_history": has_history,
-        "is_returning": bool(call_brief.get("is_returning")),
-        "customer_name": call_brief.get("customer_name"),
-        "honorific": call_brief.get("honorific"),
         "current_need": str(call_brief.get("current_need") or "")[:500],
         "recent_sessions": recent_sessions[:3],
-        "products_advised": products_advised,
-        "stale_warnings": [
-            str(item)[:200]
-            for item in (call_brief.get("stale_warnings") or [])[:5]
-            if isinstance(item, str)
-        ],
-        "latency_ms": int(latency_ms) if isinstance(latency_ms, (int, float)) else None,
         "open_blockers": [
             str(item)[:200]
             for item in (call_brief.get("open_blockers") or [])[:5]

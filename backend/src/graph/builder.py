@@ -19,7 +19,7 @@ from src.graph.nodes.input_nodes import (
     request_identity_node,
     resolve_identity_node,
 )
-from src.graph.nodes.persistence_nodes import persist_call_node, persist_turn_node
+from src.graph.nodes.persistence_nodes import persist_turn_node
 from src.graph.nodes.planner import plan_step_node
 from src.graph.nodes.safety_nodes import (
     handoff_to_human_node,
@@ -38,8 +38,10 @@ GRAPH_RECURSION_LIMIT = 64
 
 def route_after_guardrail(
     state: AgentState,
-) -> Literal["normalize_input", "persist_turn"]:
-    """Skip planning for invalid customer input."""
+) -> Literal["normalize_input", "handoff_to_human", "persist_turn"]:
+    """Only a proceed action reaches identity. A medical action transfers the call."""
+    if state.get("intake_action") in {"handoff_medical", "handoff_human"}:
+        return "handoff_to_human"
     return "normalize_input" if state.get("input_valid", False) and not state.get("input_handled") else "persist_turn"
 
 
@@ -108,8 +110,10 @@ def route_after_plan(state: AgentState) -> Literal["tools", "output_guardrail"]:
 
 def route_after_output_guardrail(
     state: AgentState,
-) -> Literal["refresh_call_brief", "retry_node"]:
+) -> Literal["refresh_call_brief", "retry_node", "safe_fallback"]:
     """A sentence already sent to the customer is the reply. Do not speak a second one."""
+    if "planning_budget_exceeded" in str(state.get("guardrail_feedback") or ""):
+        return "safe_fallback"
     if state.get("output_valid", False):
         return "refresh_call_brief"
     from src.graph.runtime import current_turn
@@ -121,9 +125,9 @@ def route_after_output_guardrail(
 
 def route_after_persist_turn(
     state: AgentState,
-) -> Literal["persist_call", "__end__"]:
-    """Commit episodic/profile memory only after the caller ends the session."""
-    return "persist_call" if state.get("session_ended", False) else END
+) -> Literal["__end__"]:
+    """The answer is already out. The episode commit runs after this request's clock."""
+    return END
 
 
 def build_graph(checkpointer=None):
@@ -143,10 +147,13 @@ def build_graph(checkpointer=None):
     workflow.add_node("retry_node", retry_node)
     workflow.add_node("handoff_to_human", handoff_to_human_node)
     workflow.add_node("persist_turn", persist_turn_node)
-    workflow.add_node("persist_call", persist_call_node)
 
     workflow.add_edge(START, "input_guardrail")
-    workflow.add_conditional_edges("input_guardrail", route_after_guardrail)
+    workflow.add_conditional_edges(
+        "input_guardrail",
+        route_after_guardrail,
+        {"normalize_input": "normalize_input", "handoff_to_human": "handoff_to_human", "persist_turn": "persist_turn"},
+    )
     workflow.add_edge("normalize_input", "resolve_identity")
     workflow.add_conditional_edges("resolve_identity", route_after_identity)
     workflow.add_edge("request_identity", "persist_turn")
@@ -160,7 +167,7 @@ def build_graph(checkpointer=None):
     workflow.add_conditional_edges(
         "output_guardrail",
         route_after_output_guardrail,
-        {"refresh_call_brief": "refresh_call_brief", "retry_node": "retry_node"},
+        {"refresh_call_brief": "refresh_call_brief", "retry_node": "retry_node", "safe_fallback": "safe_fallback"},
     )
     workflow.add_edge("refresh_call_brief", "persist_turn")
     workflow.add_conditional_edges(
@@ -170,12 +177,7 @@ def build_graph(checkpointer=None):
     )
     workflow.add_edge("handoff_to_human", "persist_turn")
 
-    workflow.add_conditional_edges(
-        "persist_turn",
-        route_after_persist_turn,
-        {"persist_call": "persist_call", END: END},
-    )
-    workflow.add_edge("persist_call", END)
+    workflow.add_edge("persist_turn", END)
     return workflow.compile(checkpointer=checkpointer).with_config(
         {"recursion_limit": GRAPH_RECURSION_LIMIT}
     )
@@ -203,6 +205,15 @@ class GraphRuntime:
 
 
 graph = GraphRuntime()
+_chat_graph = None
+
+
+def chat_graph():
+    """Turn graph with no checkpoint read or write on the request path."""
+    global _chat_graph
+    if _chat_graph is None:
+        _chat_graph = build_graph(None)
+    return _chat_graph
 
 _checkpointer_pool = None
 _async_checkpointer_pool = None
@@ -210,7 +221,8 @@ _async_checkpointer_pool = None
 
 _CHECKPOINTER_POOL_KWARGS = {
     "autocommit": True,
-    "prepare_threshold": 0,
+    # Disable prepared statements for PgBouncer / Supavisor transaction poolers (port 6543)
+    "prepare_threshold": None,
     # Keep idle Supabase connections alive; direct :5432 often drops them.
     "connect_timeout": 10,
     "keepalives": 1,
@@ -247,16 +259,18 @@ def initialize_graph_checkpointer() -> None:
 
     from src.memory.working.postgres_store import (
         checkpointer_database_url,
+        connection_pool_limits,
         describe_database_url,
     )
 
     from src.eval.environment import configure_checkpoint_connection
     conninfo = checkpointer_database_url()
     logger.info("checkpointer database: %s", describe_database_url(conninfo))
+    pool_size, max_overflow = connection_pool_limits(conninfo)
     _checkpointer_pool = ScopedConnectionPool(
         conninfo=conninfo,
-        min_size=2,
-        max_size=5,
+        min_size=1,
+        max_size=max(pool_size, 1),
         timeout=10,
         kwargs=_CHECKPOINTER_POOL_KWARGS,
         configure=configure_checkpoint_connection,
@@ -296,16 +310,18 @@ async def initialize_graph_async_checkpointer() -> None:
 
     from src.memory.working.postgres_store import (
         checkpointer_database_url,
+        connection_pool_limits,
         describe_database_url,
     )
 
     conninfo = checkpointer_database_url()
     logger.info("async checkpointer database: %s", describe_database_url(conninfo))
+    pool_size, _ = connection_pool_limits(conninfo)
     from src.eval.environment import configure_async_checkpoint_connection
     _async_checkpointer_pool = ScopedAsyncConnectionPool(
         conninfo=conninfo,
-        min_size=2,
-        max_size=5,
+        min_size=1,
+        max_size=max(pool_size, 1),
         timeout=10,
         kwargs=_CHECKPOINTER_POOL_KWARGS,
         configure=configure_async_checkpoint_connection,

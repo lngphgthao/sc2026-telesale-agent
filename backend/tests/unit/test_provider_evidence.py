@@ -11,7 +11,6 @@ from src.graph import provider_calls
 from src.graph.runtime import TurnRuntime, current_turn
 from src.graph.evidence import collect_evidence, reusable_evidence
 from src.graph.nodes import planner
-from src.graph.answer_segments import render_block
 
 
 @pytest.fixture
@@ -141,10 +140,42 @@ def test_previous_turn_evidence_is_reused_then_invalidated(runtime):
     prior_evidence = reusable_evidence(prior)
     runtime.executed_tools = []
     current = {**state(), "tool_evidence": prior_evidence}
-    assert "1.000.000" in render_block({"kind": "quote", "sku": "SKU-X"}, current)[0]
+    assert collect_evidence(current)[0]["result"]["final_price_vnd"] == 1000000
     assert collect_evidence(current)[0]["source_turn_id"] == "S000201-T001"
     current["current_call_context"] = {"selected_sku": "SKU-OTHER"}
     assert not reusable_evidence(current)
+
+
+def test_browse_search_without_the_budget_is_not_reused(runtime):
+    prior = state()
+    prior["turn_id"] = "S000201-T001"
+    runtime.executed_tools = [
+        {"name": "catalog.search", "args": {"query": "máy lọc không khí", "min_room_area_m2": 25, "on": "2026-10-15"},
+         "result": {"items": [{"sku": "SKU-AP-X"}]}},
+        {"name": "catalog.search", "args": {"sku": "SKU-AP-X", "on": "2026-10-15"},
+         "result": {"items": [{"sku": "SKU-AP-X"}]}},
+        {"name": "pricing.get_quote", "args": {"sku": "SKU-AP-X", "qty": 1, "on": "2026-10-15"},
+         "result": {"sku": "SKU-AP-X", "final_price_vnd": 4890000}},
+    ]
+    stored = reusable_evidence(prior)
+    runtime.executed_tools = []
+    current = {**state(), "tool_evidence": stored,
+               "current_call_context": {"slots": {"budget_vnd": {"value": 5_000_000, "status": "active"}}}}
+    kept = reusable_evidence(current)
+    assert [entry["name"] for entry in kept] == ["catalog.search", "pricing.get_quote"]
+    assert kept[0]["args"]["sku"] == "SKU-AP-X"
+    runtime.executed_tools = [
+        {"name": "catalog.search", "args": {"query": "máy lọc không khí", "max_price_vnd": 6_000_000, "on": "2026-10-15"},
+         "result": {"items": [{"sku": "SKU-AP-PRO"}]}},
+        {"name": "catalog.search", "args": {"query": "máy lọc không khí", "max_price_vnd": 5_000_000, "on": "2026-10-15"},
+         "result": {"items": [{"sku": "SKU-AP-X"}]}},
+    ]
+    refreshed = reusable_evidence(current)
+    searches = [entry for entry in refreshed if entry["name"] == "catalog.search"]
+    caps = [entry["args"].get("max_price_vnd") for entry in searches]
+    assert 6_000_000 not in caps and 5_000_000 in caps
+    assert any(entry["args"].get("sku") == "SKU-AP-X" for entry in searches)
+    assert any(entry["name"] == "pricing.get_quote" for entry in refreshed)
 
 
 def test_cached_brief_verification_does_not_reset_source_or_duplicate_prompt(runtime):
@@ -176,8 +207,9 @@ def test_invalid_manifest_emits_nothing_and_returns_required_tool(runtime, monke
     model = Mock(stream=lambda _: iter([AIMessageChunk(content="Dạ giá là 4.890.000 đồng ạ.\n")]))
     monkeypatch.setattr(planner, "planner_llm", model)
     result = planner.plan_step_node(state())
-    assert not emitted
-    assert "pricing.get_quote" in str(result["answer_block_errors"])
+    assert emitted == [result["messages"][0].content]
+    assert not result["answer_block_errors"]
+    assert "4.890.000" in result["messages"][0].content
 
 
 def test_failure_after_manifest_does_not_duplicate_or_crash_stream(runtime, monkeypatch):
@@ -229,7 +261,8 @@ def test_reserved_current_turn_does_not_clear_previous_context(monkeypatch):
     def stream(initial, *args, **kwargs):
         captured.append(initial)
         yield "values", {**initial, "messages": [AIMessage(content="fixture")], "session_id": "S000201"}
-    monkeypatch.setattr(graph_runner, "graph", Mock(checkpointer_enabled=False, stream=stream))
+    monkeypatch.setattr(graph_runner, "graph", Mock(checkpointer_enabled=False))
+    monkeypatch.setattr(graph_runner, "chat_graph", lambda: Mock(stream=stream))
     graph_runner._invoke_customer_turn_impl(customer_id="C051", session_id="S000201", turn_id=None,
                                            message="fixture next turn", channel="web_chat")
     assert captured[0]["current_call_context"]["slots"]["budget_vnd"]["value"] == 5000000

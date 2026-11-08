@@ -260,6 +260,7 @@ def run(args) -> int:
                     registration = backend.request("POST", "/api/eval/calls", {
                         "context_id": context_id, **{key: call[key] for key in ("call", "call_date", "channel", "channel_identity")}})
                     session_id = registration["session_id"]
+                    channel = registration.get("channel") or call["channel"]
                     if session_id == previous_session:
                         raise ValueError("A new call reused the previous session")
                     call_report["session_id"] = session_id
@@ -277,7 +278,7 @@ def run(args) -> int:
                         try:
                             response = backend.request("POST", "/api/chat", {
                                 "customer_id": "anonymous", "session_id": session_id, "message": message,
-                                "channel": call["channel"], "eval_context_id": context_id, "eval_metadata": metadata,
+                                "channel": channel, "eval_context_id": context_id, "eval_metadata": metadata,
                                 "retry_key": retry_key(args.run_id, args.config, sid, call["call"], number),
                                 "session_ended": number == len(call["turns"]), "stream": bool(getattr(args, "stream", False))})
                             turn_report["agent_completed"] = True

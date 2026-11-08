@@ -42,6 +42,26 @@ def test_questions_are_not_spoken_price_claims_and_no_gift_is_not_an_active_prom
     assert ("promo_active", False) in {(row["field"], row["value"]) for row in extract_claims("Chưa có khuyến mãi áp dụng.", [])}
 
 
+def test_negated_return_days_and_discount_amounts_are_not_the_stated_facts():
+    returns = {(row["field"], row["value"]) for row in extract_claims(
+        "Hiện chính sách đổi trả là trong vòng 7 ngày kể từ ngày nhận hàng, không phải 14 ngày.",
+        [],
+    )}
+    assert ("return_days", 7) in returns
+    assert ("return_days", 14) not in returns
+    assert ("return_days", 14) not in {(row["field"], row["value"]) for row in extract_claims("Đổi trả không còn 14 ngày.", [])}
+    kept = {(row["field"], row["value"]) for row in extract_claims("Đổi trả 7 ngày chứ không 14 ngày.", [])}
+    assert ("return_days", 7) in kept and ("return_days", 14) not in kept
+    prices = {(row["field"], row["value"]) for row in extract_claims(
+        "Chương trình giảm 500.000 đồng hôm trước đã hết hiệu lực, nên hiện em chỉ áp được giá 4.890.000 đồng.",
+        [],
+    )}
+    assert ("price_vnd", 4_890_000) in prices
+    assert ("price_vnd", 500_000) not in prices
+    sale = {(row["field"], row["value"]) for row in extract_claims("Đang giảm 500.000đ, giá còn 4.390.000đ.", [])}
+    assert ("price_vnd", 4_390_000) in sale and ("price_vnd", 500_000) not in sale
+
+
 def test_historical_numeric_paraphrases_and_boolean_usage_need_slot_evidence():
     brief = {"facts_available_for_trace": {"budget_vnd": 5_000_000, "room_area_m2": 25, "has_children": True}}
     assert extract_facts_used("Với ngân sách 5 triệu cho phòng 25m², nhà có bé nhỏ thì mẫu này phù hợp.", [], brief) == ["budget_vnd", "has_children", "room_area_m2"]

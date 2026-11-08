@@ -89,16 +89,28 @@ class HybridSearchEngine:
     def search_policies(
         self,
         query: str,
-        top_k: int = 2
+        top_k: int = 2,
+        *,
+        topic: Optional[str] = None,
+        source_file: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
-        """Search store policies using RRF fusion."""
+        """Search store policies. A named file is an explicit lookup. Otherwise only current customer policy is returned."""
         query_dense, query_sparse = self._encode_query_parallel(query, self.sparse_pol_embedder)
+        if source_file:
+            equals: Dict[str, Any] = {"source_file": source_file}
+            if topic:
+                equals["topic"] = topic
+        else:
+            equals = {"visibility": "customer", "is_active": True}
+            if topic:
+                equals["topic"] = topic
 
         return self.vector_store.hybrid_search_rrf(
             collection_name="policies",
             query_dense=query_dense,
             query_sparse=query_sparse,
-            top_k=top_k
+            top_k=top_k,
+            payload_equals=equals,
         )
 
     def get_by_sku(self, sku: str) -> Optional[Dict[str, Any]]:

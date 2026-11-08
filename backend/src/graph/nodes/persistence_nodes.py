@@ -5,7 +5,8 @@ from __future__ import annotations
 import ast
 import json
 import logging
-import re
+from contextvars import copy_context
+from threading import Lock, Thread
 from datetime import date, datetime, timezone, timedelta
 from typing import Any, Dict, List, Optional
 
@@ -182,6 +183,33 @@ def persist_turn_node(state: AgentState) -> Dict[str, Any]:
     }
 
 
+def _session_layer_facts(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Facts accepted by memory.write during this session, working and profile."""
+    found: List[Dict[str, Any]] = []
+    for event in events:
+        payload = event.get("payload") or {}
+        calls = {call.get("id"): call for call in payload.get("tool_calls") or []}
+        for result in payload.get("tool_results") or []:
+            if result.get("name") != "memory.write":
+                continue
+            output = result.get("result") if isinstance(result.get("result"), dict) else {}
+            if output.get("status") not in {"accepted", "queued_for_session_commit"}:
+                continue
+            call = calls.get(result.get("tool_call_id")) or {}
+            args = call.get("args") or {}
+            key = args.get("key") or output.get("key")
+            if not isinstance(key, str) or not key.strip():
+                continue
+            if "value" not in args and "value" not in output:
+                continue
+            found.append({
+                "key": key,
+                "value": args["value"] if "value" in args else output.get("value"),
+                "layer": output.get("layer") or args.get("layer") or "profile",
+            })
+    return found
+
+
 def _successful_profile_updates(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     updates: Dict[str, Dict[str, Any]] = {}
     for event in events:
@@ -214,6 +242,9 @@ def _successful_profile_updates(events: List[Dict[str, Any]]) -> List[Dict[str, 
             if output.get("status") not in {"success", "queued_for_session_commit"}:
                 continue
             args = call.get("args") or {}
+            layer = output.get("layer") or args.get("layer") or "profile"
+            if layer != "profile" or (output.get("confirmation") or args.get("confirmation")) == "pending":
+                continue
             key = args.get("key")
             if not (isinstance(key, str) and key.strip() and "value" in args):
                 continue
@@ -229,13 +260,69 @@ def _successful_profile_updates(events: List[Dict[str, Any]]) -> List[Dict[str, 
                 "source_event_id": event.get("event_id"),
                 "source_kind": "customer_stated",
             }
-            if "op" in args:
+            if output.get("op"):
+                updates[key]["op"] = output["op"]
+            elif "op" in args:
                 updates[key]["op"] = args["op"]
         ttl_days = {"budget_vnd": 30, "blocker": 30, "address": 90, "size": 180, "room_area_m2": 365}
         for key, fact in updates.items():
             if fact.get("source_event_id") == event.get("event_id") and key in ttl_days and event_date and fact.get("op") != "delete":
                 fact["valid_until"] = (date.fromisoformat(event_date) + timedelta(days=ttl_days[key])).isoformat()
     return list(updates.values())
+
+
+ADVISE_PROMPT = """
+You decide which catalog products the shop assistant actually recommended for purchase.
+Return only JSON: {"advised_skus": ["SKU-..."]}.
+Include a SKU only when it is in candidates and the reply recommends that product to buy.
+Do not include a SKU when the reply only says it is in stock or out of stock.
+""".strip()
+
+
+def _parse_advised(content: str, allowed: set[str]) -> set[str]:
+    start, end = content.find("{"), content.rfind("}")
+    if start < 0 or end <= start:
+        raise ValueError("advised products have no JSON object")
+    payload = json.loads(content[start:end + 1])
+    skus = payload.get("advised_skus")
+    if not isinstance(skus, list):
+        raise ValueError("advised products decision is incomplete")
+    return {sku for sku in skus if isinstance(sku, str) and sku in allowed}
+
+
+def advise_products(reply: str, candidates: List[Dict[str, Any]]) -> set[str]:
+    """Ask DeepSeek which catalog SKUs were recommended. A model failure adds none."""
+    allowed = {
+        item["sku"]: item
+        for item in candidates
+        if isinstance(item, dict) and isinstance(item.get("sku"), str) and item["sku"]
+    }
+    if not allowed or not (reply or "").strip():
+        return set()
+    from langchain_core.messages import HumanMessage, SystemMessage
+    from src.config import deepseek_llm
+    if deepseek_llm is None:
+        return set()
+    payload = {
+        "reply": reply,
+        "candidates": [{"sku": sku, "name": item.get("name")} for sku, item in allowed.items()],
+    }
+    try:
+        response = deepseek_llm.invoke([
+            SystemMessage(content=ADVISE_PROMPT),
+            HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
+        ])
+    except Exception:
+        logger.warning("advised-product decision failed", exc_info=True)
+        return set()
+    content = getattr(response, "content", "")
+    if isinstance(content, list):
+        content = " ".join(str(item.get("text", "")) if isinstance(item, dict) else str(item) for item in content)
+    try:
+        return _parse_advised(str(content or ""), set(allowed))
+    except (ValueError, TypeError, json.JSONDecodeError):
+        logger.warning("advised-product decision was not a SKU list")
+        return set()
 
 
 def _episode_from_events(events: List[Dict[str, Any]], state: AgentState) -> Dict[str, Any]:
@@ -245,27 +332,28 @@ def _episode_from_events(events: List[Dict[str, Any]], state: AgentState) -> Dic
     profile_updates = _successful_profile_updates(events)
     handoff = bool(state.get("is_handoff"))
     call_brief = state.get("call_brief") or {}
-    presented_skus = {item.get("sku") for event in events for item in (event.get("payload", {}).get("current_call_context") or {}).get("presented_products", [])}
-    # Legacy persisted transcripts are checked directly; retrieval alone is not advice.
+    presented_skus = {item.get("sku") for event in events for item in (event.get("payload", {}).get("current_call_context") or {}).get("presented_products", []) if item.get("sku")}
     spoken = " ".join(str(message.get("data", {}).get("content") or "") for event in events
                       for message in event.get("payload", {}).get("messages", []) if message.get("type") in {"ai", "assistant"})
+    candidates = []
+    seen = set()
+    for event in events:
+        for result in event.get("payload", {}).get("tool_results", []):
+            if result.get("name") != "catalog.search" or not isinstance(result.get("result"), dict):
+                continue
+            for item in result["result"].get("items") or []:
+                sku = item.get("sku") if isinstance(item, dict) else None
+                if sku and sku not in seen and sku not in presented_skus:
+                    seen.add(sku)
+                    candidates.append({"sku": sku, "name": item.get("name")})
+    advised = set(presented_skus)
+    advised.update(advise_products(spoken, candidates))
 
     def price_was_spoken(amount):
         if not isinstance(amount, (int, float)) or isinstance(amount, bool):
             return False
         shown = f"{int(amount):,}".replace(",", ".")
         return shown in spoken or str(int(amount)) in spoken
-
-    def advised_in_speech(name, sku):
-        if sku and sku in presented_skus:
-            return True
-        for sentence in re.split(r"[\n]+|(?<=[.!?])\s+", spoken):
-            if not ((name and name in sentence) or (sku and sku in sentence)):
-                continue
-            if re.search(r"hiện còn hàng|hết hàng|hiện chưa thể đặt", sentence) and not re.search(r"giá|đồng", sentence):
-                continue
-            return True
-        return False
 
     for event in events:
         payload = event["payload"]
@@ -283,14 +371,14 @@ def _episode_from_events(events: List[Dict[str, Any]], state: AgentState) -> Dic
                     if not isinstance(item, dict):
                         continue
                     sku = item.get("sku")
-                    if sku and advised_in_speech(item.get("name"), sku):
+                    if sku and sku in advised:
                         products.setdefault(
                             sku,
                             {"sku": sku, "name": item.get("name")},
                         )
             elif name == "pricing.get_quote":
                 sku = args.get("sku")
-                if sku and (sku in products or (sku in presented_skus and advised_in_speech(None, sku))):
+                if sku and (sku in products or sku in advised):
                     product = products.setdefault(sku, {"sku": sku})
                     if price_was_spoken(output.get("final_price_vnd")):
                         product["price_quoted_vnd"] = output.get("final_price_vnd")
@@ -362,6 +450,55 @@ def _episode_from_events(events: List[Dict[str, Any]], state: AgentState) -> Dic
     }
 
 
+_session_commits: Dict[str, Thread] = {}
+_session_commits_lock = Lock()
+
+
+def wait_for_session_commit(session_id: str | None, timeout: float = 60) -> bool:
+    """Block until the episode write for this session finishes. True when it is done."""
+    if not session_id:
+        return False
+    with _session_commits_lock:
+        thread = _session_commits.get(session_id)
+    if thread is None:
+        return False
+    thread.join(timeout)
+    return not thread.is_alive()
+
+
+def schedule_session_commit(state: AgentState) -> None:
+    """Remember the brief now and write the episode after the answer clock."""
+    from src.graph.nodes.input_nodes import remember_call_brief_snapshot
+    session_id = state.get("session_id")
+    remember_call_brief_snapshot(state.get("customer_id"), state.get("call_brief"))
+    snapshot = {
+        key: state.get(key)
+        for key in (
+            "session_ended", "session_id", "customer_id", "call_brief", "customer_info",
+            "handoff_reason", "session_outcome", "session_started_at",
+        )
+    }
+    snapshot["session_ended"] = True
+    # The episode lives in the evaluation schema selected for this request.
+    request_context = copy_context()
+
+    def commit():
+        try:
+            request_context.run(persist_call_node, snapshot)
+        except Exception:
+            logger.exception("background session commit failed for %s", session_id)
+        finally:
+            with _session_commits_lock:
+                if _session_commits.get(session_id) is thread:
+                    _session_commits.pop(session_id, None)
+
+    thread = Thread(target=commit, daemon=True, name=f"persist-{session_id}")
+    if session_id:
+        with _session_commits_lock:
+            _session_commits[session_id] = thread
+    thread.start()
+
+
 def persist_call_node(state: AgentState) -> Dict[str, Any]:
     """Write completed-session episodic memory and explicit profile facts."""
     if not state.get("session_ended", False):
@@ -419,6 +556,27 @@ def persist_call_node(state: AgentState) -> Dict[str, Any]:
     remember_call_brief_snapshot(customer_id, state.get("call_brief"))
     episode["channel"] = (state.get("customer_info") or {}).get("channel")
     ended_at = datetime.now(timezone.utc).isoformat()
+    from src.mcp_servers import call_mcp_tool
+    from src.tools.tool_repository import _episode_close_allowed
+    from src.graph.runtime import current_turn
+    runtime = current_turn.get()
+    if runtime is not None:
+        runtime.state = {**(runtime.state or {}), "session_ended": True}
+    close_token = _episode_close_allowed.set(True)
+    try:
+        closed = call_mcp_tool("memory.close_episode", {
+            "session_id": session_id,
+            "summary": episode.get("summary") or "Session completed.",
+            "outcome": episode.get("outcome"),
+            "next_action": (episode.get("next_actions") or [None])[0],
+        })
+    except Exception:
+        logger.warning("memory.close_episode was not reached for %s", session_id, exc_info=True)
+        closed = None
+    finally:
+        _episode_close_allowed.reset(close_token)
+    if isinstance(closed, dict) and closed.get("status") == "written" and closed.get("summary"):
+        episode["summary"] = closed["summary"]
     store.save_episode(
         session_id=session_id,
         customer_id=customer_id,

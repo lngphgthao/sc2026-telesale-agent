@@ -13,7 +13,7 @@ Remote là project Supabase chung. Connection string của remote nằm trong `.
 | `SUPABASE_URL`          | PostgREST                        | `http://127.0.0.1:54321`                                                  | `https://<project-ref>.supabase.co`                      |
 | `SUPABASE_KEY`          | Khóa PostgREST của backend       | Secret key từ `npx supabase status`, bắt đầu bằng `sb_secret_`            | Secret hoặc service_role trên dashboard                  |
 | `SUPABASE_DATABASE_URL` | SQLAlchemy và `run_migration.py` | `postgresql://postgres:postgres@127.0.0.1:54322/postgres?sslmode=disable` | Connection string direct, cổng `5432`, `sslmode=require` |
-| `SUPABASE_POOLER_URL`   | Checkpointer LangGraph           | Để trống                                                                  | Tùy chọn, cổng `6543`                                    |
+| `SUPABASE_POOLER_URL`   | Ưu tiên cho SQLAlchemy và Checkpointer | Để trống                                                                  | Tùy chọn (khuyên dùng), cổng `6543` (Transaction mode)    |
 
 `PostgresMemoryStore` thêm `sslmode=require` khi URL chưa có `sslmode`, nên URL local cần `?sslmode=disable`. CRM engine trong `backend/src/tools/tool_repository.py` luôn yêu cầu SSL, nên query CRM của app chưa chạy trên Postgres local.
 

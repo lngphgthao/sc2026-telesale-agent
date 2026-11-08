@@ -53,6 +53,15 @@ def test_pool_connection_error_detection():
     assert not builder._is_pool_connection_error(ValueError("bad input"))
 
 
+def test_session_pooler_uses_tighter_connection_budget():
+    session_url = (
+        "postgresql://user:pass@aws-0-pooler.supabase.com:5432/postgres?sslmode=require"
+    )
+    direct_url = "postgresql://user:pass@db.ref.supabase.co:5432/postgres?sslmode=require"
+    assert postgres_store.is_supabase_session_pooler(session_url)
+    assert postgres_store.connection_pool_limits(session_url) == (1, 0)
+    assert postgres_store.connection_pool_limits(direct_url) == (2, 2)
+
 def test_describe_database_url_masks_credentials():
     described = postgres_store.describe_database_url(
         "postgresql://postgres:secret@db.ref.supabase.co:5432/postgres?sslmode=require"
