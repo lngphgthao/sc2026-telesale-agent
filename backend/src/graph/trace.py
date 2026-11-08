@@ -8,8 +8,9 @@ One format for both entry points:
 
 Node START/END pairs and durations come from LangGraph ``stream_mode="debug"``
 events (``type=task`` / ``type=task_result``); only what the execution trace
-actually emitted is logged. Summaries are sanitized (no PII, no secrets,
-no raw prompts/payloads) and length-capped.
+actually emitted is logged. Summaries collapse whitespace, hide secrets, and
+are length-capped. Phone numbers stay in the line so the turn vault can
+replace them with ``[PRIVATE_n]``.
 
 Verbosity is controlled with ``GRAPH_TRACE_LEVEL``:
 ``silent`` (off) | ``warn`` (only failures) | ``info`` (default) | ``debug``.
@@ -27,38 +28,28 @@ import uuid
 from datetime import datetime
 from typing import Any, Dict, Optional
 
+from src.graph.privacy import ensure_privacy_filter
+
 LOGGER = logging.getLogger("src.graph.trace")
 if not LOGGER.handlers:
     _handler = logging.StreamHandler(sys.stdout)
     _handler.setFormatter(logging.Formatter("%(message)s"))
+    ensure_privacy_filter(_handler)
     LOGGER.addHandler(_handler)
+ensure_privacy_filter(LOGGER)
 LOGGER.propagate = False
 LOGGER.setLevel(logging.DEBUG)
 
 _LEVELS = {"silent": 99, "off": 99, "warn": 30, "warning": 30, "info": 20, "debug": 10}
 
-_PHONE_RE = re.compile(r"(?<!\d)(0\d{9})(?!\d)")
-_SECRET_RE = re.compile(
-    r"(?i)\b(api[_-]?key|apikey|token|secret|password|authorization)\b\s*[:=]\s*\S+"
-)
 _ERROR_CODE_RE = re.compile(r"['\"]error_code['\"]?\s*[:=]\s*['\"]?([\w-]+)")
 
 
 def sanitize(text: Any, limit: int = 200) -> str:
-    """Collapse whitespace, mask phones/secrets, and cap length."""
-    if text is None:
-        return ""
-    if not isinstance(text, str):
-        try:
-            text = json.dumps(text, ensure_ascii=False, default=str)
-        except (TypeError, ValueError):
-            text = str(text)
-    text = _SECRET_RE.sub(r"\1=***", text)
-    text = _PHONE_RE.sub("0***", text)
-    text = " ".join(text.split())
-    if len(text) > limit:
-        text = text[:limit] + "...(cut)"
-    return text
+    """Gộp khoảng trắng, che secret, và giới hạn độ dài. SĐT để vault của lượt xử lý."""
+    from src.graph.privacy import sanitize_log_text
+
+    return sanitize_log_text(text, limit)
 
 
 def new_run_id() -> str:

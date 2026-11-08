@@ -34,37 +34,36 @@ def request(url: str, method: str = "GET", payload: dict | None = None) -> tuple
         raise RuntimeError(f"{method} {url} could not connect: {error.reason}") from error
 
 
+def check(name: str, url: str, method: str = "GET", payload: dict | None = None) -> bytes:
+    status, body = request(url, method, payload)
+    if status < 200 or status >= 300:
+        raise RuntimeError(f"unexpected HTTP status {status}")
+    print(f"[PASS] {name}: HTTP {status}")
+    return body
+
+
 def main() -> int:
-    checks = [
-        ("backend health", f"{BACKEND_URL}/health", "GET", None),
-        ("frontend page", FRONTEND_URL, "GET", None),
-        (
-            "frontend-to-backend chat proxy",
-            f"{FRONTEND_URL}/api/chat",
-            "POST",
-            {
-                "customer_id": "docker-smoke-test",
-                "message": "Mình muốn mua điện thoại Samsung",
-                "channel": "chat",
-                "metadata": {},
-            },
-        ),
-    ]
-
-    for name, url, method, payload in checks:
-        try:
-            status, body = request(url, method, payload)
-            if status < 200 or status >= 300:
-                raise RuntimeError(f"unexpected HTTP status {status}")
-            if name == "frontend-to-backend chat proxy":
-                response = json.loads(body)
-                if not isinstance(response.get("reply"), str):
-                    raise RuntimeError("response does not contain a string 'reply'")
-            print(f"[PASS] {name}: HTTP {status}")
-        except (RuntimeError, json.JSONDecodeError) as error:
-            print(f"[FAIL] {name}: {error}", file=sys.stderr)
-            return 1
-
+    try:
+        check("backend health", f"{BACKEND_URL}/health")
+        check("frontend page", FRONTEND_URL)
+        session = json.loads(
+            check("frontend-to-backend session", f"{FRONTEND_URL}/api/sessions", "POST", {"channel": "web_chat"})
+        )
+        session_id = session["session_id"]
+        turn = json.loads(
+            check(
+                "frontend-to-backend turn",
+                f"{FRONTEND_URL}/api/sessions/{session_id}/turns",
+                "POST",
+                {"turn_id": "docker-smoke-1", "message": "Mình muốn mua máy lọc không khí"},
+            )
+        )
+        if not isinstance(turn.get("reply"), str):
+            raise RuntimeError("turn response does not contain a string 'reply'")
+        check("frontend-to-backend end session", f"{FRONTEND_URL}/api/sessions/{session_id}/end", "POST", {})
+    except (RuntimeError, json.JSONDecodeError, KeyError) as error:
+        print(f"[FAIL] {error}", file=sys.stderr)
+        return 1
     return 0
 
 

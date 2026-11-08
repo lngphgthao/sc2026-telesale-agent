@@ -1,0 +1,105 @@
+{
+  "scenario_id": "SC-004",
+  "level": "M1",
+  "persona": "khach_quay_lai_sau_8_thang",
+  "hard_case": "khach_cu_sau_8_thang",
+  "customer_phone": "0985003703",
+  "customer_name": "Oanh",
+  "honorific": "chị",
+  "notes": "Sau khoảng tám tháng, khách quay lại vì sản phẩm đã mua trước đây không còn phù hợp với nhu cầu hiện tại. Khách muốn xem lại lựa chọn và xác nhận thông tin cũ còn dùng được không. Khách quay lại sau tám tháng. Agent cần kiểm tra thông tin cũ còn phù hợp, xác nhận dữ kiện đã lỗi thời và tra tình trạng hiện tại của sản phẩm trước khi tư vấn. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_oanh96",
+      "customer_goal": "Sau khoảng tám tháng, khách quay lại vì sản phẩm đã mua trước đây không còn phù hợp với nhu cầu hiện tại.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, chị Oanh đây, khách mua hàng từ khoảng 8 tháng trước nè.",
+        "Dạo này nhu cầu của chị thay đổi nên cái Áo khoác gió Windbreak hồi trước mua ko còn hợp nữa rồi em ơi.",
+        "Chị muốn xem lại các lựa chọn khác bên mình xem sao.",
+        "Đồng thời em kiểm tra giúp chị xem mấy thông tin cũ của chị như địa chỉ giao hàng các thứ bên mình còn lưu ko hay có cần cập nhật lại ko nhé.",
+        "Để chị xem lại đã rồi có gì chị nhắn lại sau nha."
+      ],
+      "customer_turns": [
+        "Chào em, chị Oanh đây, khách mua hàng từ khoảng tám tháng trước nè.",
+        "Dạo này nhu cầu của chị thay đổi nên cái Áo khoác gió Windbreak hồi trước mua không còn hợp nữa rồi em ơi.",
+        "Chị muốn xem lại các lựa chọn khác bên mình xem sao.",
+        "Đồng thời em kiểm tra giúp chị xem mấy thông tin cũ của chị như địa chỉ giao hàng các thứ bên em còn lưu không hay có cần cập nhật lại không nhé.",
+        "Để chị xem lại đã rồi có gì chị nhắn lại sau nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-WND",
+        "customer_history_months": 8,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 690000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_oanh96",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, c là Oanh đây, đợt trước c mua hàng bên mình khoảng 8 tháng trước rồi đấy.",
+        "Hôm nay c quay lại tìm mua lại Áo khoác gió Windbreak, ko biết mẫu này bên mình còn bán hay đã ngừng rùi em nhỉ?",
+        "Nếu mẫu đó hết thì bên em có những lựa chọn thay thế nào tương tự ko tư vấn giúp chị với nhé.",
+        "Mà nhà mình có lưu địa chỉ cũ của c là 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội ko em?",
+        "Chị chốt lấy mẫu thay thế mới nhất nhé, em lên đơn rồi gửi hàng về địa chỉ đó giúp c nha."
+      ],
+      "customer_turns": [
+        "Chào em, chị là Oanh đây, đợt trước chị mua hàng bên mình khoảng 8 tháng trước rồi đấy.",
+        "Hôm nay chị quay lại tìm mua lại Áo khoác gió Windbreak, không biết mẫu này bên mình còn bán hay đã ngừng rồi em nhỉ?",
+        "Nếu mẫu đó hết thì bên em có những lựa chọn thay thế nào tương tự không tư vấn giúp chị với nhé.",
+        "Mà nhà mình có lưu địa chỉ cũ của chị là 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội không em?",
+        "Chị chốt lấy mẫu thay thế mới nhất nhé, em lên đơn rồi gửi hàng về địa chỉ đó giúp chị nha."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-WND",
+        "customer_history_months": 8,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 690000,
+        "promo_code": "COD-0",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-JK-WND",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

@@ -25,19 +25,37 @@ class AgentState(TypedDict, total=False):
 
     # Session continuity
     call_brief: Optional[Dict[str, Any]]
+    call_brief_latency_ms: int
+    # Prior-session facts retained only for evidence-based trace labeling.
+    facts_available_for_trace: Dict[str, Any]
     session_id: str
     session_started_at: str
     session_ended: bool
     session_outcome: Optional[str]
     turn_id: str
     turn_number: int
+    finalized: bool
+    already_finalized: bool
+    empty_session: bool
+    profile_facts_written: List[str]
+    persistence_warning: Optional[str]
 
     # Safety
     input_valid: bool
+    input_handled: bool
     output_valid: bool
     guardrail_feedback: Optional[str]
 
     # Control flow
     is_handoff: bool
     handoff_reason: Optional[str]
+    handoff_state: Optional[Dict[str, Any]]
     retry_count: int
+    current_call_context: Dict[str, Any]
+    historical_call_brief: Optional[Dict[str, Any]]
+    tool_validation_errors: List[Dict[str, Any]]
+    safety_intents: List[str]
+    answer_segments: List[str]
+    answer_block_errors: List[str]
+    controlled_answer: bool
+    tool_evidence: List[Dict[str, Any]]

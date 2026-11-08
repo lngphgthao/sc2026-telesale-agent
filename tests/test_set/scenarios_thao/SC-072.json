@@ -1,0 +1,59 @@
+{
+  "scenario_id": "SC-072",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": null,
+  "customer_phone": "0928144976",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "notes": "Khách đang xem nhiều sản phẩm và muốn cân đối lựa chọn với tổng ngân sách dự kiến.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_trung61",
+      "customer_goal": "Đang xem nhiều sản phẩm và muốn cân đối lựa chọn với tổng ngân sách dự kiến.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, anh đang sắm sửa đồ đạc cho nhà mới nên muốn xem qua mấy món trên web bên mình để chọn cho phù hợp ko.",
+        "Ngoài đôi Giày chạy bộ RunLite 1 bằng vải lưới đế EVA mà em vừa giới thiệu thì mk cũng đang nghía thêm mấy món khác nữa cho cả nhà.",
+        "Nhiều đồ quá nên anh cũng hơi phân vân, ko biết tổng chi phí cho mấy món này là khoảng bao nhiêu để anh cân đối lại cái ngân sách dự kiến ban đầu.",
+        "Em tổng kết lại giúp anh danh sách các món và tính tổng tiền cụ thể hộ anh xem thế nào nhé, chứ cứ chọn rời rạc thế này bn khó áng chừng quá.",
+        "Thế là bao nhiêu tất cả hả em? Nếu vừa vặn với khoản anh dự tính thì để anh chốt đơn rùi nhé."
+      ],
+      "customer_turns": [
+        "Chào em, anh đang sắm sửa đồ đạc cho nhà mới nên muốn xem qua mấy món trên web bên mình để chọn cho phù hợp.",
+        "Ngoài đôi Giày chạy bộ RunLite 1 bằng vải lưới đế EVA mà em vừa giới thiệu thì anh cũng đang nghía thêm mấy món khác nữa cho cả nhà.",
+        "Nhiều đồ quá nên anh cũng hơi phân vân, không biết tổng chi phí cho mấy món này là khoảng bao nhiêu để anh cân đối lại cái ngân sách dự kiến ban đầu.",
+        "Em tổng kết lại giúp anh danh sách các món và tính tổng tiền cụ thể hộ anh xem thế nào nhé, chứ cứ chọn rời rạc thế này anh khó áng chừng quá.",
+        "Thế là bao nhiêu tất cả hả em? Nếu vừa vặn với khoản anh dự tính thì để anh chốt đơn luôn thể nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

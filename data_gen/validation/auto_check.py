@@ -546,7 +546,7 @@ def main() -> None:
         checked_paths.append(path)
         rows.extend(check_one(path, args.briefs, args.fact_packs, args.raw))
     try:
-        validator = BTC_DIR / "eval" / "validate_scenarios.py"
+        validator = EVAL_DIR / "validate_scenarios.py"
         if not validator.exists():
             rows.append({"scenario_id": "*", "call_index": "*", "error_code": "W0_BTC_VALIDATOR_MISSING",
                          "description": "Không tìm thấy validator scenario của BTC; các kiểm tra nội bộ không thay thế hoặc khẳng định tương đương validator BTC.",

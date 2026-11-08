@@ -68,3 +68,15 @@ No backend, LangGraph, database, LLM/API, telephony, Zalo, Facebook, production 
 ## Domain conventions
 
 Customer profile, case, interaction, and runtime session are distinct concepts. A returning customer gets a new interaction record; the demo history links records only where the seeded fixture explicitly defines the relationship. Unverified identity restricts message sending and selected commit actions in the prototype.
+
+## Visual design: "Aurora glass"
+
+Pastel aurora background (dark theme: starry night) with frosted-glass surfaces, gradient accents and motion.
+
+- **Type:** Bricolage Grotesque (headings/numbers), Be Vietnam Pro (UI), Playfair Display italic for the portal headline accent. All self-hosted in `fonts/`.
+- **Collapsible sidebar:** chevron button or Ctrl/Cmd+B; collapsed state shows icon tooltips and is remembered.
+- **Command palette:** Ctrl/Cmd+K (or the search pill) jumps to pages, customers and actions.
+- **Theme toggle:** light/dark, remembered in localStorage. The Phone customer page is always dark.
+- **Dashboard:** animated KPI count-up, channel donut and status bars computed from the seeded interactions; hourly area chart and Evaluation "baseline vs memory" bars are illustrative.
+- **Customer pages:** typing indicator, quick replies, rich product card, "shop is remembering" chips, phone call hero with timer and waveform.
+- **Motion:** floating 3D glass shapes with mouse parallax on the portal, entrance animations, hover spotlights. `prefers-reduced-motion` is respected.

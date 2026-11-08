@@ -1,8 +1,24 @@
 import sys
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
+import pytest
 
 from src.memory.semantic_rag.generator import RAGGenerator
+
+
+@pytest.fixture(autouse=True)
+def isolate_deepseek_in_legacy_generator_tests(monkeypatch):
+    monkeypatch.setattr("src.config.deepseek_llm", None)
+
+
+def test_generator_prefers_deepseek_before_gemini(monkeypatch):
+    deepseek = Mock()
+    deepseek.bind.return_value.stream.return_value = iter([SimpleNamespace(content="DeepSeek fixture answer", response_metadata={})])
+    monkeypatch.setattr("src.config.deepseek_llm", deepseek)
+    generator = RAGGenerator()
+    generator.client = Mock()
+    assert generator.generate("fixture", [{"sku": "SKU-FIXTURE"}]) == "DeepSeek fixture answer"
+    assert not generator.client.chats.create.called
 
 
 class FakeLLM:

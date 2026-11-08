@@ -1,11 +1,12 @@
 import json
 import logging
-import uuid
+import time
 from queue import Queue
 from threading import Thread
-from fastapi import APIRouter
+from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+from pydantic import field_validator
 from typing import Optional, Dict, Any
 from src.api.routers.graph_runner import (
     _public_call_brief,
@@ -13,6 +14,7 @@ from src.api.routers.graph_runner import (
     invoke_customer_turn,
     response_from_graph,
 )
+from src.memory.ids import is_valid_retry_key, is_valid_turn_id
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -25,7 +27,25 @@ class ChatRequest(BaseModel):
     stream: bool = False
     session_id: Optional[str] = None
     turn_id: Optional[str] = None
+    retry_key: Optional[str] = None
     session_ended: bool = False
+    # Evaluation identifiers are explicit and never inferred from session_id.
+    eval_metadata: Optional[Dict[str, Any]] = None
+    eval_context_id: Optional[str] = None
+
+    @field_validator("turn_id")
+    @classmethod
+    def validate_turn_id(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and not is_valid_turn_id(value):
+            raise ValueError("turn_id must be S######-T### or a legacy T + 22 URL-safe characters.")
+        return value
+
+    @field_validator("retry_key")
+    @classmethod
+    def validate_retry_key(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and not is_valid_retry_key(value):
+            raise ValueError("retry_key must be R followed by 22 URL-safe characters.")
+        return value
 
 class ChatEndSessionRequest(BaseModel):
     session_id: str
@@ -67,26 +87,75 @@ def end_chat_session(request: ChatEndSessionRequest):
 
 
 @router.post("/chat")
-def handle_chat(request: ChatRequest):
-    turn_id = request.turn_id or str(uuid.uuid4())
+def handle_chat(request: ChatRequest, http_request: Request = None, x_sc2026_eval_token: Optional[str] = Header(default=None)):
+    received_ns = http_request.scope.get("sc2026_received_ns", time.perf_counter_ns()) if http_request else time.perf_counter_ns()
+    from src.eval.context import scope
+    from src.eval.environment import authorize, enabled
+    current = None
+    if request.eval_context_id:
+        authorize(x_sc2026_eval_token)
+        from src.eval.service import claim_request
+        current, cached = claim_request(request.eval_context_id, request.model_dump())
+        if cached is not None:
+            if request.stream:
+                def replay():
+                    yield "data: " + json.dumps({"type": "response", "text": cached["reply"], **cached}, ensure_ascii=False) + "\n\n"
+                    yield 'data: {"done": true}\n\n'
+                return StreamingResponse(replay(), media_type="text/event-stream")
+            return cached
 
-    def run_turn(on_call_brief=None):
-        state = invoke_customer_turn(
+    def run_turn(on_call_brief=None, on_session_ready=None, on_answer_segment=None):
+        token = scope.set(current) if current else None
+        try:
+            return execute_turn(on_call_brief, on_session_ready, on_answer_segment)
+        except Exception as error:
+            if current:
+                from src.eval.service import finish_request
+                from src.eval.trace_export import mask
+                finish_request(request.eval_context_id, request.eval_metadata, None, mask(f"{type(error).__name__}: {error}"))
+            raise
+        finally:
+            if token is not None:
+                scope.reset(token)
+
+    def execute_turn(on_call_brief, on_session_ready, on_answer_segment):
+        kwargs = dict(
             customer_id=request.customer_id,
             session_id=request.session_id,
-            turn_id=turn_id,
+            turn_id=request.turn_id,
+            retry_key=request.retry_key,
             message=request.message,
             channel=request.channel or "web_chat",
-            customer_info=request.metadata,
+            customer_info=current.identity_metadata if current else request.metadata,
             session_ended=request.session_ended,
             on_call_brief=on_call_brief,
+            on_session_ready=on_session_ready,
+            eval_metadata=request.eval_metadata,
+            request_started_ns=received_ns,
         )
-        return response_from_graph(state)
+        if on_answer_segment:
+            kwargs["on_answer_segment"] = on_answer_segment
+        state = invoke_customer_turn(**kwargs)
+        response = response_from_graph(state)
+        if state.get("_execution_status"):
+            response["execution_status"] = state["_execution_status"]
+        if current:
+            response["eval_trace"] = state.get("_eval_trace")
+            response["eval_evidence"] = state.get("_eval_evidence")
+            from src.eval.service import finish_request
+            finish_request(request.eval_context_id, request.eval_metadata, response)
+        return response
 
     if request.stream:
         def stream_events():
             events = Queue()
             finished = object()
+            seq = 0
+
+            def emit_segment(text):
+                nonlocal seq
+                seq += 1
+                events.put({"type": "delta", "seq": seq, "session_id": request.session_id, "text": text})
 
             def emit_call_brief(brief):
                 events.put(
@@ -96,9 +165,20 @@ def handle_chat(request: ChatRequest):
                     }
                 )
 
+            def emit_session_id(session_id):
+                events.put({"type": "session", "session_id": session_id})
+
             def run_streamed_turn():
                 try:
-                    response = run_turn(on_call_brief=emit_call_brief)
+                    response = run_turn(
+                        on_call_brief=emit_call_brief,
+                        on_session_ready=emit_session_id,
+                        on_answer_segment=emit_segment,
+                    )
+                    if response.get("execution_status", {}).get("status") == "incomplete":
+                        events.put({"type": "warning", "code": response["execution_status"]["error_code"],
+                                    "session_id": response.get("session_id"), "turn_id": response.get("turn_id"),
+                                    "eval_metadata": request.eval_metadata})
                     events.put(
                         {
                             "type": "response",
@@ -111,6 +191,11 @@ def handle_chat(request: ChatRequest):
                     events.put(
                         {
                             "type": "error",
+                            "code": getattr(exc, "execution_diagnostics", {}).get("code", "graph_execution_failed"),
+                            "session_id": getattr(exc, "execution_diagnostics", {}).get("session_id", request.session_id),
+                            "turn_id": getattr(exc, "execution_diagnostics", {}).get("turn_id", request.turn_id),
+                            "eval_metadata": request.eval_metadata,
+                            "diagnostics": getattr(exc, "execution_diagnostics", {}) if current else {},
                             "error": (
                                 "Phản hồi bị gián đoạn. Vui lòng thử lại. "
                                 f"({type(exc).__name__})"
@@ -145,4 +230,10 @@ def handle_chat(request: ChatRequest):
             },
         )
 
-    return run_turn()
+    try:
+        return run_turn()
+    except Exception as error:
+        from src.eval.trace_export import mask
+        if isinstance(error, HTTPException):
+            raise
+        raise HTTPException(500, mask(f"{type(error).__name__}: {error}")) from error

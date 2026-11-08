@@ -1,128 +1,283 @@
 "use client";
-import { useWorkspace } from "./workspace-provider";
-import { briefForCustomer } from "@/lib/mock-customers";
+import { DataStatus, CHANNEL_LABELS, fmtVND, formatDateTime, initials, useApiPage, useApiResource } from "@/lib/api-data";
+import { Icon } from "@/lib/icons";
+import type { Callback, CallBriefSummary, CustomerResponse, MemoryEvent, Order, SessionResponse } from "@/types/api";
+import { IDENTITY_TAGS } from "./conversation";
+import { useWorkspace, type ContextTab } from "./workspace-provider";
 
-export function Timeline({
-	items,
-}: {
-	items: { title: string; detail: string; time: string; id: string }[];
-}) {
+const LAYER_LABELS: Record<MemoryEvent["layer"], string> = {
+	working: "Lượt",
+	profile: "Hồ sơ",
+	episodic: "Tóm tắt phiên",
+	system: "Hệ thống",
+};
+const TABS: { key: ContextTab; label: string }[] = [
+	{ key: "overview", label: "Overview" },
+	{ key: "journey", label: "Memory timeline" },
+	{ key: "case", label: "Orders & callbacks" },
+];
+const NOT_CONNECTED = "Memory edits are not connected yet";
+
+type TimelineItem = { title: string; detail: string; time: string; id: string };
+
+export function Timeline({ items }: { items: TimelineItem[] }) {
 	return (
-		<div className="relative pl-4">
-			<span className="absolute bottom-2 left-1 top-2 w-px bg-[#e2e7f0]" />
-			{items.map((h, i) => (
-				<div key={i} className="relative pb-4 pl-2">
-					<span className="absolute -left-[13px] top-1 h-[7px] w-[7px] rounded-full bg-[#9caaf2]" />
-					<strong className="block text-[10px]">{h.title}</strong>
-					<p className="mt-1 text-[10px] text-[#6f7a8c]">{h.detail}</p>
-					<small className="mt-1 block text-[9px] text-[#a0a8b4]">
-						{h.time} · {h.id}
-					</small>
+		<div className="timeline">
+			{items.map((h) => (
+				<div className="timeline-item" key={h.id}>
+					<strong>{h.title}</strong>
+					<p>{h.detail}</p>
+					<small>{h.time}</small>
 				</div>
 			))}
 		</div>
 	);
 }
 
+function memoryDetail(event: MemoryEvent) {
+	if (event.kind === "fact_set" || event.kind === "fact_superseded") {
+		const previous = event.kind === "fact_superseded" ? ` (trước: ${JSON.stringify(event.previous_value)})` : "";
+		return `${event.key} = ${JSON.stringify(event.value)}${previous}`;
+	}
+	return event.summary;
+}
+
+function factText(value: unknown) {
+	return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+function CallBrief({ brief, chips }: { brief: CallBriefSummary | null | undefined; chips: string[] }) {
+	if (!brief) return <p className="sub" style={{ fontSize: 12 }}>Chưa có Call Brief cho phiên này.</p>;
+	return (
+		<div className="brief call-brief">
+			<div className="brief-label">
+				{brief.has_history ? "Khách quay lại" : "Chưa có lịch sử"}
+				{typeof brief.latency_ms === "number" ? ` · ${brief.latency_ms} ms` : ""}
+			</div>
+			<p>{brief.current_need ? `Nhu cầu: ${brief.current_need}` : "Chưa có nhu cầu mới trong phiên này."}</p>
+			{brief.recent_sessions.map((item, index) => (
+				<p key={`${item.date}-${index}`} style={{ marginTop: 6 }}>
+					{item.date.slice(0, 10)}: {item.summary}
+					{item.outcome ? ` (${item.outcome})` : ""}
+				</p>
+			))}
+			{brief.stale_warnings?.map((warning) => (
+				<p key={warning} style={{ marginTop: 6 }}>⚠ Lưu ý: {warning}</p>
+			))}
+			{brief.open_blockers.map((blocker) => (
+				<p key={blocker} style={{ marginTop: 6 }}>⚠ Cần xác nhận lại: {blocker}</p>
+			))}
+			{chips.length > 0 && (
+				<div className="mem-chips">
+					{chips.map((chip) => (
+						<span key={chip}>{chip}</span>
+					))}
+				</div>
+			)}
+		</div>
+	);
+}
+
 export function ContextPanel() {
 	const w = useWorkspace();
-	const x =
-		w.interactions.find((i) => i.id === w.activeId) ?? w.interactions[0];
-	const c = x ? w.customers[x.customerId] : undefined;
-	if (!x || !c) return null;
+	const session = useApiResource<SessionResponse>(
+		w.activeSessionId ? `/api/sessions/${encodeURIComponent(w.activeSessionId)}` : null,
+	);
+	const customerId = session.data?.customer?.customer_id ?? null;
+	const base = customerId ? `/api/customers/${encodeURIComponent(customerId)}` : null;
+	const customer = useApiResource<CustomerResponse>(base);
+	const memory = useApiPage<MemoryEvent>(base && w.contextTab !== "case" ? `${base}/memory-events?limit=50` : null);
+	const orders = useApiPage<Order>(base && w.contextTab === "case" ? `${base}/orders` : null);
+	const callbacks = useApiPage<Callback>(base && w.contextTab === "case" ? `${base}/callbacks` : null);
+	const c = customer.data;
+	const journey = memory.items.map((event) => ({
+		id: event.event_id,
+		title: `${LAYER_LABELS[event.layer]}${event.turn_number ? ` · lượt ${event.turn_number}` : ""}`,
+		detail: memoryDetail(event),
+		time: formatDateTime(event.occurred_at),
+	}));
+	const identity = session.data?.identity_status ? IDENTITY_TAGS[session.data.identity_status] : null;
+	const verified = session.data?.identity_status === "resolved";
+	const chips = (c?.profile_facts ?? []).slice(0, 4).map((fact) => `${fact.key} · ${factText(fact.value)}`);
+
 	return (
-		<aside className="flex flex-col overflow-hidden rounded-2xl bg-white">
-			<div className="flex items-center justify-between border-b px-4 py-4">
+		<aside className="card context-card">
+			<div className="card-head">
 				<div>
-					<h2 className="text-[15px] font-semibold">Customer context</h2>
+					<h2>Customer context</h2>
+					<div className="mutedline">The essentials, at a glance</div>
 				</div>
-				<button
-					type="button"
-					onClick={() => {
-						w.setCustomerSearch(x.customerId);
-						w.setView("customers");
-					}}
-					className="rounded-lg border px-2 py-1.5 text-[11px] font-semibold"
-				>
-					View profile ↗
-				</button>
-			</div>
-			<div className="flex border-b px-3">
-				{(["overview", "journey", "case"] as const).map((t) => (
+				{customerId && (
 					<button
-						key={t}
+						className="btn small"
 						type="button"
-						onClick={() => w.setContextTab(t)}
-						className={`border-b-2 px-2.5 py-2.5 text-[11px] font-bold ${w.contextTab === t ? "border-[#3859d7] text-[#3859d7]" : "border-transparent text-[#7a8494]"}`}
+						onClick={() => {
+							w.setCustomerSearch(customerId);
+							w.setView("customers");
+						}}
 					>
-						{t === "overview"
-							? "Overview"
-							: t === "journey"
-								? "Journey"
-								: "Case details"}
+						View profile ↗
+					</button>
+				)}
+			</div>
+			<div className="context-tabs">
+				{TABS.map((t) => (
+					<button
+						key={t.key}
+						type="button"
+						className={w.contextTab === t.key ? "active" : undefined}
+						onClick={() => w.setContextTab(t.key)}
+					>
+						{t.label}
 					</button>
 				))}
 			</div>
-			<div className="max-h-[690px] overflow-auto p-4">
-				<div className="mb-4 flex items-center gap-2.5">
-					<div className="grid h-[42px] w-[42px] place-items-center rounded-full bg-[#e6eaff] font-bold text-[#334ab5]">
-						{c.initials}
-					</div>
-					<div>
-						<strong className="block text-[13px]">{c.name}</strong>
-						<small className="text-[10px] text-[#6b7788]">
-							{x.customerId} · {c.segment}
-						</small>
-					</div>
-				</div>
-				{w.contextTab !== "overview" && <Timeline items={c.history} />}
-				{w.contextTab === "overview" && (
-					<div>
-						<div
-							className={`mb-4 rounded-[10px] border p-2.5 ${c.verified ? "bg-[#e9f7f0]" : "bg-[#fff4dc]"}`}
-						>
-							<div className="text-[11px] font-extrabold">
-								{c.verified ? "✓ Identity verified" : "! Not verified"}
+			<div className="context-body">
+				{!w.activeSessionId && <div className="empty">No interaction selected.</div>}
+				{w.activeSessionId && !session.loading && !customerId && (
+					<>
+						<div className="identity-box unverified">
+							<div className="identity-title">
+								<span>! {identity?.text ?? "Customer not identified"}</span>
+								<span style={{ fontSize: 10 }}>Restricted</span>
 							</div>
-							{!c.verified && (
-								<button
-									type="button"
-									onClick={() => {
-										w.verifyCustomer(x.customerId);
-										w.showToast("Demo identity verified.");
-									}}
-									className="mt-2 rounded-lg border bg-white px-2 py-1.5 text-xs font-semibold"
-								>
-									Simulate verification
-								</button>
-							)}
+							<p>Khách chưa được nhận diện trong phiên này. Chỉ hiển thị Call Brief.</p>
 						</div>
-						<strong className="text-[11px]">Call Brief</strong>
-						<p className="mt-1.5 rounded-[11px] border bg-[#fbfcff] p-3 text-[11px] text-[#4b586b]">
-							{briefForCustomer(x.customerId)}
-						</p>
-						<div className="mt-4 grid grid-cols-2 gap-3 text-[11px]">
-							<div>
-								<label className="text-[10px] text-[#8a94a4]">Phone</label>
-								<strong className="block">{c.phone}</strong>
-							</div>
-							<div>
-								<label className="text-[10px] text-[#8a94a4]">Email</label>
-								<strong className="block break-all">{c.email}</strong>
-							</div>
+						<div className="section-title">
+							<strong>Call Brief</strong>
 						</div>
-						<div className="mt-4">
-							<strong className="text-[11px]">Recent journey</strong>
-						</div>
-						<div className="mt-2">
-							<Timeline items={c.history.slice(0, 2)} />
-						</div>
-					</div>
+						<CallBrief brief={session.data?.call_brief} chips={[]} />
+					</>
 				)}
-				{w.contextTab === "case" && (
-					<p className="mt-3 text-[11px] text-[#4b586b]">
-						{x.caseId} · {x.caseTitle} · linked to {x.id}.
-					</p>
+				{customerId && (
+					<>
+						<DataStatus loading={customer.loading} error={customer.error} />
+						{w.contextTab === "overview" && (
+							<>
+								{c && (
+									<div className="profile-top">
+										<div className="avatar">{initials(c.name)}</div>
+										<div>
+											<strong>{[c.honorific, c.name].filter(Boolean).join(" ") || c.customer_id}</strong>
+											<small>
+												{c.customer_id}
+												{c.region ? ` · ${c.region}` : ""}
+											</small>
+										</div>
+									</div>
+								)}
+								<div className={verified ? "identity-box" : "identity-box unverified"}>
+									<div className="identity-title">
+										<span>{verified ? "✓" : "!"} {identity?.text ?? "Identity unknown"}</span>
+										<span style={{ fontSize: 10 }}>{verified ? "Confirmed" : "Restricted"}</span>
+									</div>
+									<p>
+										{verified
+											? "Danh tính đã khớp hồ sơ. Chỉ dùng ngữ cảnh liên quan tới yêu cầu."
+											: "Chưa xác nhận danh tính; trợ lý không nạp bộ nhớ của hồ sơ khác."}
+									</p>
+								</div>
+								<div className="section-title">
+									<strong>Call Brief</strong>
+									<span className="tag blue">Live</span>
+								</div>
+								<CallBrief brief={session.data?.call_brief} chips={chips} />
+								<div className="section-title">
+									<strong>Customer details</strong>
+									<button type="button" disabled title={NOT_CONNECTED}>
+										Propose memory edit
+									</button>
+								</div>
+								<div className="kv">
+									<div>
+										<label>Phone</label>
+										<strong>{c?.phone_masked ?? "—"}</strong>
+									</div>
+									<div>
+										<label>Customer ID</label>
+										<strong>{customerId}</strong>
+									</div>
+									<div>
+										<label>Region</label>
+										<strong>{c?.region ?? "—"}</strong>
+									</div>
+									<div>
+										<label>Linked channels</label>
+										<strong>{c?.linked_channels.map((ch) => CHANNEL_LABELS[ch] ?? ch).join(", ") || "—"}</strong>
+									</div>
+								</div>
+								<div className="section-title">
+									<strong>Recent memory</strong>
+									<button type="button" onClick={() => w.setContextTab("journey")}>
+										View timeline ↗
+									</button>
+								</div>
+								<DataStatus loading={memory.loading} error={memory.error} empty={!journey.length} />
+								<Timeline items={journey.slice(0, 3)} />
+							</>
+						)}
+						{w.contextTab === "journey" && (
+							<>
+								<div className="section-title" style={{ marginTop: 0 }}>
+									<strong>Memory timeline</strong>
+									<span className="tag">{journey.length} events</span>
+								</div>
+								<p className="sub" style={{ fontSize: 10, marginBottom: 15 }}>
+									Mỗi sự kiện bộ nhớ ghi lại điều gì được lưu và lúc nào; transcript các phiên không bị gộp.
+								</p>
+								<DataStatus loading={memory.loading} error={memory.error} empty={!journey.length} />
+								<Timeline items={journey} />
+							</>
+						)}
+						{w.contextTab === "case" && (
+							<>
+								<div className="section-title" style={{ marginTop: 0 }}>
+									<strong>Orders</strong>
+									<span className="tag">{orders.items.length}</span>
+								</div>
+								<DataStatus loading={orders.loading} error={orders.error} empty={!orders.items.length} />
+								{orders.items.map((order) => (
+									<div className="case" key={order.order_id} style={{ marginBottom: 10 }}>
+										<div className="case-icon">
+											<Icon name="box" />
+										</div>
+										<div>
+											<strong>
+												{order.order_id} · {fmtVND(order.total_vnd)}
+											</strong>
+											<small>
+												{order.status ?? "—"} · {order.order_date ?? "—"}
+											</small>
+											{order.items.map((item) => (
+												<small key={`${item.sku}-${item.variant_sku ?? ""}`} style={{ marginTop: 4 }}>
+													{item.name ?? item.sku} × {item.quantity}
+												</small>
+											))}
+										</div>
+									</div>
+								))}
+								<div className="section-title">
+									<strong>Callbacks</strong>
+									<span className="tag">{callbacks.items.length}</span>
+								</div>
+								<DataStatus loading={callbacks.loading} error={callbacks.error} empty={!callbacks.items.length} />
+								{callbacks.items.map((cb) => (
+									<div className="case" key={cb.callback_id} style={{ marginBottom: 10 }}>
+										<div className="case-icon">
+											<Icon name="clock" />
+										</div>
+										<div>
+											<strong>{formatDateTime(cb.scheduled_at)}</strong>
+											<small>
+												{cb.status ?? "—"}
+												{cb.source_session_id ? ` · ${cb.source_session_id}` : ""}
+											</small>
+										</div>
+									</div>
+								))}
+							</>
+						)}
+					</>
 				)}
 			</div>
 		</aside>

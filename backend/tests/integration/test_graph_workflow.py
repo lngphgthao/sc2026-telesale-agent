@@ -27,28 +27,12 @@ from src.graph.nodes.safety_nodes import (
     route_after_retry,
 )
 from src.graph.state import AgentState
-from src.memory.working.postgres_store import PostgresMemoryStore
+from tests.target_schema import new_sqlite_store
 from src.tools.tool_repository import crm_get_customer, memory_write
 
 
 def _new_sqlite_memory_store(database_url):
-    bootstrap = create_engine(database_url)
-    with bootstrap.begin() as connection:
-        connection.execute(
-            text(
-                """
-                CREATE TABLE IF NOT EXISTS conversation_sessions (
-                    session_id TEXT PRIMARY KEY,
-                    customer_id TEXT,
-                    channel TEXT NOT NULL DEFAULT 'web_chat',
-                    status TEXT NOT NULL DEFAULT 'active',
-                    updated_at TEXT
-                )
-                """
-            )
-        )
-    bootstrap.dispose()
-    return PostgresMemoryStore(database_url)
+    return new_sqlite_store(database_url)
 
 
 def test_agent_state_uses_messages_without_separate_tool_fields():
@@ -97,6 +81,151 @@ def test_planner_routes_answer_and_clarification_to_output_guardrail():
         }
 
 
+def test_closing_prose_is_sent_back_until_the_matching_tool_is_called():
+    prose = {"messages": [AIMessage(content="Dạ, em ghi nhận ạ.")]}
+    purchase = output_guardrail_node({
+        **prose,
+        "current_call_context": {"original_text": "Chị chốt lấy đôi này nhé.", "selected_sku": "SKU-SN-CAS", "paused": False},
+    })
+    deferred = output_guardrail_node({
+        **prose,
+        "current_call_context": {"original_text": "Thôi để cô gọi lại sau nhé.", "paused": True, "relative_time": {}},
+    })
+    assert purchase["output_valid"] is False and "order.create" in purchase["guardrail_feedback"]
+    assert deferred["output_valid"] is False and "schedule.callback" in deferred["guardrail_feedback"]
+    answered = output_guardrail_node({
+        "messages": [
+            ToolMessage(
+                content='{"callback_id": "CB000001", "callback_at": "2026-11-02T09:00:00"}',
+                name="schedule.callback",
+                tool_call_id="cb-1",
+            ),
+            AIMessage(content="Dạ, em ghi nhận ạ."),
+        ],
+        "current_call_context": {"original_text": "Thôi để cô gọi lại sau nhé.", "paused": True, "relative_time": {}},
+    })
+    ordered = output_guardrail_node({
+        "messages": [
+            ToolMessage(
+                content='{"status": "created", "order_id": "OD123456"}',
+                name="order.create",
+                tool_call_id="od-1",
+            ),
+            AIMessage(content="Dạ, em ghi nhận ạ."),
+        ],
+        "current_call_context": {"original_text": "Chị chốt lấy đôi này nhé.", "selected_sku": "SKU-SN-CAS", "paused": False},
+    })
+    assert answered["output_valid"] is True
+    assert ordered["output_valid"] is True
+
+
+def test_rejected_closing_prose_is_not_streamed(monkeypatch):
+    import time
+    from langchain_core.messages import AIMessageChunk
+    from src.graph.runtime import TurnRuntime, current_turn
+
+    model = Mock()
+    model.stream.return_value = [AIMessageChunk(content="Dạ, em ghi nhận ạ.")]
+    monkeypatch.setattr(planner_node, "planner_llm", model)
+    emitted = []
+    runtime = TurnRuntime(
+        session_id="S000001",
+        turn_id="S000001-T001",
+        call_date="2026-11-01",
+        customer_text="goi lai",
+        started_ns=time.perf_counter_ns(),
+        on_segment=emitted.append,
+    )
+    token = current_turn.set(runtime)
+    try:
+        result = planner_node.plan_step_node({
+            "messages": [HumanMessage(content="Thôi để cô gọi lại sau nhé.")],
+            "current_call_context": {
+                "original_text": "Thôi để cô gọi lại sau nhé.",
+                "paused": True,
+                "relative_time": {},
+            },
+        })
+    finally:
+        current_turn.reset(token)
+    assert emitted == []
+    assert "ghi nhận" in result["messages"][0].content
+
+
+def test_accepted_answer_streams_one_sentence(monkeypatch):
+    import time
+    from langchain_core.messages import AIMessageChunk
+    from src.graph.runtime import TurnRuntime, current_turn
+
+    model = Mock()
+    model.stream.return_value = [AIMessageChunk(content="Dạ, em chào "), AIMessageChunk(content="mình ạ.")]
+    monkeypatch.setattr(planner_node, "planner_llm", model)
+    emitted = []
+    runtime = TurnRuntime(
+        session_id="S000001",
+        turn_id="S000001-T002",
+        call_date="2026-11-01",
+        customer_text="chao",
+        started_ns=time.perf_counter_ns(),
+        on_segment=emitted.append,
+    )
+    token = current_turn.set(runtime)
+    try:
+        result = planner_node.plan_step_node({
+            "messages": [HumanMessage(content="Chào em.")],
+            "current_call_context": {"original_text": "Chào em."},
+        })
+    finally:
+        current_turn.reset(token)
+    assert "".join(emitted) == result["messages"][0].content
+    assert emitted[0] == "Dạ, em chào "
+    assert len(emitted) >= 2
+
+
+def test_call_brief_snapshot_is_hidden_without_memory():
+    import time
+    from src.eval.context import EvaluationScope, scope
+    from src.graph.nodes.input_nodes import (
+        _FRESHNESS_WARNING,
+        _assemble_precomputed_brief,
+        remember_call_brief_snapshot,
+        take_call_brief_snapshot,
+    )
+
+    remember_call_brief_snapshot("CUST-SNAP", {
+        "customer_id": "CUST-SNAP",
+        "customer_name": "An",
+        "customer_phone": "0900000000",
+        "is_returning": True,
+        "n_previous_sessions": 1,
+        "last_session": None,
+        "products_advised": [{"sku": "SKU-AP-Y"}],
+        "open_blockers": [],
+        "must_not_ask": ["product_advised"],
+        "suggested_opening": "Chào anh",
+        "generated_at": "2026-11-01T00:00:00+00:00",
+        "latency_ms": 10,
+    })
+    assert take_call_brief_snapshot("CUST-SNAP")["customer_name"] == "An"
+    assembled = _assemble_precomputed_brief(
+        {"messages": [], "current_call_context": {}},
+        take_call_brief_snapshot("CUST-SNAP"),
+        {},
+        time.perf_counter(),
+        "S000100",
+        "CUST-SNAP",
+        [],
+    )
+    assert assembled["call_brief"]["session_id"] == "S000100"
+    assert "call_brief_snapshot" in assembled["call_brief"]["precomputed_parts"]
+    assert _FRESHNESS_WARNING in assembled["call_brief"]["stale_warnings"]
+    token = scope.set(EvaluationScope("ctx", "baseline_no_memory", ("CUST-SNAP",), "S000099", "2026-11-01"))
+    try:
+        assert take_call_brief_snapshot("CUST-SNAP") is None
+    finally:
+        scope.reset(token)
+
+
 def test_planner_retry_omits_rejected_trailing_ai_message(monkeypatch):
     user_message = HumanMessage(content="Giá sản phẩm là bao nhiêu?")
     rejected_answer = AIMessage(content="Giá là 1.000.000đ.")
@@ -113,11 +242,12 @@ def test_planner_retry_omits_rejected_trailing_ai_message(monkeypatch):
 
     prompt_messages = invoke.call_args.args[0]
     # Compact prompt: current user message + retry feedback (no stale AI text).
-    assert prompt_messages[2] is user_message
+    assert prompt_messages[2].content == user_message.content
     assert "The response price was not verified." in prompt_messages[-1].content
-    assert "The response price was not verified." in prompt_messages[1].content
+    assert prompt_messages[-1].type == "system"
     assert all(message is not rejected_answer for message in prompt_messages)
-    assert result == {"messages": [response]}
+    assert result["messages"][0].content == response.content + "\n"
+    assert not result["messages"][0].tool_calls
 
 
 def test_graph_sends_tool_results_back_to_planner():
@@ -126,7 +256,8 @@ def test_graph_sends_tool_results_back_to_planner():
         for edge in build_graph().get_graph().edges
     }
 
-    assert ("plan_step", "tools") in edges
+    assert ("plan_step", "validate_tool_calls") in edges
+    assert ("validate_tool_calls", "tools") in edges
     assert ("tools", "plan_step") in edges
     assert ("resolve_identity", "request_identity") in edges
     assert ("resolve_identity", "build_call_brief") in edges
@@ -135,6 +266,12 @@ def test_graph_sends_tool_results_back_to_planner():
     assert ("output_guardrail", "retry_node") in edges
     assert ("retry_node", "plan_step") in edges
     assert ("retry_node", "handoff_to_human") in edges
+    assert ("retry_node", "safe_fallback") in edges
+    assert ("safe_fallback", "persist_turn") in edges
+    assert ("build_call_brief", "plan_step") in edges
+    assert ("build_call_brief", "schedule_deferred_callback") not in edges
+    assert ("build_call_brief", "commit_purchase") not in edges
+    assert ("build_call_brief", "clarify_before_order") not in edges
     assert ("handoff_to_human", "persist_turn") in edges
     assert ("persist_turn", "persist_call") in edges
     assert ("persist_turn", "__end__") in edges
@@ -149,7 +286,7 @@ def test_invalid_input_ends_without_undeclared_state_fields(tmp_path, monkeypatc
             f"sqlite+pysqlite:///{tmp_path / 'memory.sqlite3'}"
         ),
     )
-    result = build_graph().invoke({"messages": [HumanMessage(content="x")]})
+    result = build_graph().invoke({"messages": [HumanMessage(content="x")], "session_id": "S000100"})
 
     assert result["input_valid"] is False
     assert "tool_results" not in result
@@ -334,7 +471,8 @@ def test_persist_turn_stores_only_current_turn_and_tool_activity(tmp_path, monke
     assert first["turn_number"] == second["turn_number"] == 1
     assert len(events) == 1
     payload = events[0]["payload"]
-    assert payload["identity"] == {"phone": "0901234567", "customer_id": "CUST-1"}
+    assert payload["identity"] == {"phone": "0901234567", "customer_id": "CUST-1", "identity_attempts": 0,
+                                   "needs_identity": False, "missing_identity_fields": []}
     assert payload["tool_calls"][0]["name"] == "catalog.search"
     assert payload["tool_results"][0]["result"]["items"][0]["sku"] == "SKU-AP-X"
     assert all("Previous" not in str(message) for message in payload["messages"])
@@ -430,7 +568,7 @@ def test_persist_call_writes_episode_and_only_explicit_profile_facts(
     persistence_nodes.persist_call_node(state)
     episode = store.get_episode("SESSION-2")
 
-    assert episode["outcome"] == "completed"
+    assert episode["outcome"] == "khac"
     assert episode["products_advised"] == [
         {
             "sku": "SKU-AP-X",
@@ -444,7 +582,12 @@ def test_persist_call_writes_episode_and_only_explicit_profile_facts(
     assert profile_store.updates == [
         (
             "CUST-2",
-            [{"key": "preferred_category", "value": "air purifier"}],
+            [{
+                "key": "preferred_category",
+                "value": "air purifier",
+                "source_event_id": store.get_session_events("SESSION-2")[0]["event_id"],
+                "source_kind": "customer_stated",
+            }],
             "SESSION-2",
         )
     ]
@@ -486,16 +629,20 @@ def test_persist_call_skips_empty_session_and_is_idempotent(tmp_path, monkeypatc
         "customer_id": "CUST-EMPTY",
         "session_ended": True,
     }
+    store.ensure_session(session_id=state["session_id"], customer_id=state["customer_id"], channel="web_chat")
     first = persistence_nodes.persist_call_node(state)
     assert first["finalized"] is True
     assert first["empty_session"] is True
     assert store.get_episode("SESSION-EMPTY") is None
+    assert persistence_nodes.persist_call_node(state)["empty_session"] is True
+    with store.engine.connect() as connection:
+        assert connection.execute(text("SELECT status FROM conversation_sessions WHERE session_id='SESSION-EMPTY'")).scalar_one() == "ended"
 
 
-def test_profile_fact_is_written_to_qdrant_and_postgres():
+def test_profile_fact_is_written_to_postgres_only():
     from types import SimpleNamespace
 
-    from src.memory.profile.profile_store import ProfileStore, PROFILE_COLLECTION
+    from src.memory.profile.profile_store import ProfileStore
 
     class FakePostgresStore:
         def save_profile_facts(self, **kwargs):
@@ -523,10 +670,7 @@ def test_profile_fact_is_written_to_qdrant_and_postgres():
         "SESSION-4",
     )
 
-    assert vector_store.initialized == (PROFILE_COLLECTION, 768)
-    point = vector_store.client.upserted["points"][0]
-    assert point.payload["provenance_session_id"] == "SESSION-4"
-    assert point.payload["profile_key"] == "preferred_category"
+    assert not hasattr(vector_store, "initialized")
     assert postgres_store.saved["customer_id"] == "CUST-4"
     assert postgres_store.saved["session_id"] == "SESSION-4"
     assert postgres_store.saved["facts"] == [
@@ -542,6 +686,10 @@ def test_profile_commit_survives_qdrant_failure_and_versions_history(tmp_path):
     postgres = _new_sqlite_memory_store(
         f"sqlite+pysqlite:///{tmp_path / 'profile.sqlite3'}"
     )
+    with postgres.engine.begin() as connection:
+        connection.execute(
+            text("INSERT INTO conversation_sessions (session_id, customer_id) VALUES ('SESSION-A', 'CUST-P2'), ('SESSION-B', 'CUST-P2')")
+        )
 
     class FailingVectorStore:
         def init_collection(self, *args, **kwargs):
@@ -558,9 +706,11 @@ def test_profile_commit_survives_qdrant_failure_and_versions_history(tmp_path):
         "CUST-P2", [{"key": "size", "value": "L"}], "SESSION-B"
     )
     assert postgres.get_profile_facts("CUST-P2") == {"size": "L"}
-    history = postgres.get_profile_fact_history("CUST-P2", "size")
-    assert [item["new_value"] for item in history] == ["M", "L"]
-    assert history[1]["old_value"] == "M"
+    history = postgres.list_memory_events(customer_id="CUST-P2", layer="profile")
+    assert [(event["kind"], event["value"]) for event in history] == [
+        ("fact_superseded", "L"),
+        ("fact_set", "M"),
+    ]
 
 
 def test_memory_write_queues_profile_fact_until_session_commit():
@@ -749,12 +899,13 @@ def test_output_guardrail_cleans_signature_artifacts():
 
 
 
-def test_retry_routes_to_planner_twice_then_handoff():
+def test_retry_routes_to_planner_twice_then_stops_without_transfer():
     assert route_after_output_guardrail({"output_valid": False}) == "retry_node"
     assert retry_node({"retry_count": 0})["retry_count"] == 1
     assert route_after_retry({"retry_count": 1}) == "plan_step"
     assert route_after_retry({"retry_count": 2}) == "plan_step"
-    assert route_after_retry({"retry_count": 3}) == "handoff_to_human"
+    assert route_after_retry({"retry_count": 3}) == "safe_fallback"
+    assert route_after_retry({"retry_count": 3, "current_call_context": {"original_text": "Cho em gặp nhân viên nhé"}}) == "handoff_to_human"
 
 
 def test_handoff_requires_valid_customer_phone():
@@ -840,8 +991,8 @@ def test_planner_calls_catalog_search_on_shopping_inquiry(monkeypatch):
     )
 
     prompt_messages = invoke.call_args.args[0]
-    assert prompt_messages[-1] is user_message
-    assert result == {"messages": [expected_response]}
+    assert prompt_messages[-1].content == user_message.content
+    assert result["messages"] == [expected_response]
     assert route_after_plan(result) == "tools"
     assert result["messages"][0].tool_calls[0]["name"] == "catalog.search"
 

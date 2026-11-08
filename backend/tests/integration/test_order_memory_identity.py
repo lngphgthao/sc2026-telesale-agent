@@ -1,7 +1,8 @@
 ﻿"""Regression: order delivery date, memory provenance commit, identity reuse."""
 
-from datetime import date, datetime, timedelta
+from datetime import datetime
 from sqlalchemy import create_engine, text
+import pytest
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
@@ -13,50 +14,43 @@ from src.tools.tool_repository import (
     memory_write,
     order_create,
 )
+from src.tools import tool_repository
+from tests.target_schema import create_target_schema, new_sqlite_store
 
 
 def _new_sqlite_memory_store(database_url):
-    bootstrap = create_engine(database_url)
-    with bootstrap.begin() as connection:
-        connection.execute(
-            text(
-                """
-                CREATE TABLE IF NOT EXISTS conversation_sessions (
-                    session_id TEXT PRIMARY KEY,
-                    customer_id TEXT,
-                    channel TEXT NOT NULL DEFAULT 'web_chat',
-                    status TEXT NOT NULL DEFAULT 'active',
-                    updated_at TEXT
-                )
-                """
-            )
-        )
-    bootstrap.dispose()
-    return persistence_nodes.PostgresMemoryStore(database_url)
+    return new_sqlite_store(database_url)
 
 
-def test_order_delivery_never_in_past_and_skips_sunday_and_holiday():
-    # Friday order -> Saturday delivery (>= order date, not Sunday).
-    friday = "2026-10-16"
-    delivery = compute_estimated_delivery(friday)
-    assert delivery >= friday
-    assert datetime.strptime(delivery, "%Y-%m-%d").weekday() != 6
+def test_order_delivery_never_in_past_and_skips_sunday_and_holiday(monkeypatch):
+    # Thứ Sáu 16/10, không nội thành: 4 ngày làm việc, bỏ Chủ nhật 18/10.
+    assert compute_estimated_delivery("2026-10-16") == "2026-10-21"
+    assert datetime.strptime(compute_estimated_delivery("2026-10-16"), "%Y-%m-%d").weekday() != 6
 
-    # Saturday order -> next Monday (Sunday skipped).
-    saturday = "2026-10-17"
-    assert compute_estimated_delivery(saturday) == "2026-10-19"
+    # Hà Nội: 2 ngày làm việc. 16/10 → 19/10 (bỏ Chủ nhật).
+    assert compute_estimated_delivery("2026-10-16", "Hà Nội") == "2026-10-19"
 
-    # Order before 30/04 + 01/05 holidays -> next working day after 01/05.
-    holiday_run = compute_estimated_delivery("2026-04-29")
-    assert holiday_run >= "2026-05-02"
-    assert holiday_run not in {"2026-04-30", "2026-05-01"}
+    # Thứ Bảy 17/10, 4 ngày làm việc.
+    assert compute_estimated_delivery("2026-10-17") == "2026-10-22"
 
-    # No fixed date: default (today) must produce a future-or-today-lead date.
-    today_default = compute_estimated_delivery(None)
-    assert today_default >= date.today().isoformat()
-    assert today_default != "2026-10-10"
+    # Nội thành trước ngày nghỉ 26/10: bỏ Chủ nhật và 26/10, giao 27/10.
+    assert compute_estimated_delivery("2026-10-23", "Đà Nẵng") == "2026-10-27"
+
+    with pytest.raises(ValueError):
+        compute_estimated_delivery(None)
 
     # Tool output wired to the same helper.
+    engine = create_engine("sqlite+pysqlite://")
+    from sqlalchemy import event
+    @event.listens_for(engine, "connect")
+    def attach_public(connection, _record):
+        connection.execute("ATTACH DATABASE ':memory:' AS public")
+    with engine.begin() as connection:
+        create_target_schema(connection, schema="public")
+        connection.execute(text("INSERT INTO public.customers (customer_id, name, phone, status) VALUES ('C051', 'Lan', '0912345678', 'active')"))
+        connection.execute(text("INSERT INTO public.products (sku, name, list_price_vnd) VALUES ('SKU-AP-Y', 'AirPure Y', 5200000)"))
+    monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
+    monkeypatch.setattr(tool_repository, "new_order_id", lambda: "OD301178")
     result = order_create.invoke(
         {
             "customer_phone": "0912345678",
@@ -68,6 +62,13 @@ def test_order_delivery_never_in_past_and_skips_sunday_and_holiday():
         }
     )
     assert result["estimated_delivery"] == compute_estimated_delivery("2026-10-16")
+    assert result["order_id"] == "OD301178"
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT customer_id, total_vnd FROM public.orders")).one() == ("C051", 5200000)
+        assert connection.execute(text("SELECT sku, quantity, unit_price_vnd FROM public.order_items")).one() == ("SKU-AP-Y", 1, 5200000)
+        snapshot = connection.execute(text("SELECT product_snapshot FROM public.order_items")).scalar_one()
+        assert '"name": "AirPure Y"' in snapshot
+    engine.dispose()
 
 
 def test_memory_write_provenance_then_commit_and_read_back(tmp_path, monkeypatch):

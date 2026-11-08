@@ -1,0 +1,144 @@
+{
+  "scenario_id": "SC-032",
+  "level": "M1",
+  "persona": "khach_da_kenh_mau_thuan",
+  "hard_case": "gia_lech_nhieu_kenh",
+  "customer_phone": "0911265844",
+  "customer_name": "Toàn",
+  "honorific": "anh",
+  "notes": "Khách nhớ đã nhận các mức giá khác nhau qua hotline, Zalo và Fanpage. Khách muốn biết mức giá hiện tại và lý do các lần báo giá không giống nhau. Khách đã nhận báo giá khác nhau qua hotline, Zalo và Fanpage. Agent cần nối tiếp lịch sử giữa các kênh và xác minh giá hiện hành, không tự đặt ra mức giá mới. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "channel_identity": "0911265844",
+      "customer_goal": "Nhớ đã nhận các mức giá khác nhau qua hotline, Zalo và Fanpage.",
+      "customer_turns": [
+        "Alo, anh là Toàn đây, anh đang thấy rất bực mình vì mấy hôm nay liên hệ bên mình hỏi mua giày chạy bộ RunLite 1 mà mỗi kênh báo một giá khác nhau.",
+        "Hôm qua anh hỏi qua hotline thì một giá, xong nhắn Zalo thì ra giá khác, rồi vào Fanpage lại thấy một mức giá nữa là sao hả em?",
+        "Bây giờ em nói rõ cho anh biết mức giá chính xác hiện tại của đôi giày chạy bộ RunLite 1 này là bao nhiêu, và tại sao các kênh lại báo giá lệch nhau như vậy?",
+        "Thôi để anh cân nhắc thêm đã, em cứ ghi nhận lại rồi có gì anh gọi lại sau."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "prior_channel_quotes_differ": true,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_toàn15",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, anh Toàn đây. Hôm trước anh nhắn hỏi qua kênh khác về đôi giày chạy bộ RunLite 1 nhưng mỗi nơi lại báo một giá khác nhau khiến anh rất bực mình.",
+        "Bên mình làm ăn kiểu j mà lúc thì báo giá này, lúc qua chỗ khác lại thành giá khác cho cùng 1 sản phẩm vải lưới đế EVA vậy ha em?",
+        "Bây giờ anh muốn em làm rõ cho anh mức giá chính xác đg áp dụng cho đôi giày này là bn, và phải là giá thấp nhất từng đc báo cho anh.",
+        "Nếu ko có lý do giải thích rõ ràng kèm lời xin lỗi vì sự bất tiện này thì anh sẽ ko chốt đơn đâu, để anh cân nhắc lại đã.",
+        "Thôi để anh xem xét thêm rồi có gì anh ib lại cho em sau vậy r."
+      ],
+      "customer_turns": [
+        "Chào em, anh Toàn đây. Hôm trước anh nhắn hỏi qua kênh khác về đôi giày chạy bộ RunLite 1 nhưng mỗi nơi lại báo một giá khác nhau khiến anh rất bực mình.",
+        "Bên mình làm ăn kiểu gì mà lúc thì báo giá này, lúc qua chỗ khác lại thành giá khác cho cùng một sản phẩm vải lưới đế EVA vậy hả em?",
+        "Bây giờ anh muốn em làm rõ cho anh mức giá chính xác đang áp dụng cho đôi giày này là bao nhiêu, và phải là giá thấp nhất từng được báo cho anh.",
+        "Nếu không có lý do giải thích rõ ràng kèm lời xin lỗi vì sự bất tiện này thì anh sẽ không chốt đơn đâu, để anh cân nhắc lại đã.",
+        "Thôi để anh xem xét thêm rồi có gì anh nhắn lại cho em sau vậy."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "prior_channel_quotes_differ": true,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "hen_goi_lai",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    },
+    "call_3": {
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.toàn.855",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, anh là Toàn đây, anh vẫn đg bực vì mấy hôm nay hỏi đôi Giày chạy bộ RunLite 1 mà mỗi kênh báo một giá khác nhau đấy.",
+        "Hôm trước gọi hotline em báo một kiểu, sang Zalo lại báo kiểu khác, làm anh chẳng bt đâu mà lần để đối chiếu cho đơn hàng của mình.",
+        "Giờ anh muốn chốt lại, em cho anh xin cái mức giá thấp nhất mà mấy hôm nay các kênh từng báo cho anh đi nha.",
+        "Nếu ko đúng giá thấp nhất đó thì em phải giải thích rõ lý do vì sao có sự chênh lệch khuyến mãi theo thời điểm và xin lỗi anh đàng hoàng thì anh mới tính tiếp.",
+        "Nói chung anh cần gặp quản lý hoặc người có thẩm quyền giải quyết luôn vụ này, chứ báo giá lung tung thế này thì ko ổn chút nào."
+      ],
+      "customer_turns": [
+        "Chào em, anh là Toàn đây, anh vẫn đang bực vì mấy hôm nay hỏi đôi Giày chạy bộ RunLite 1 mà mỗi kênh báo một giá khác nhau đấy.",
+        "Hôm trước gọi hotline em báo một kiểu, sang Zalo lại báo kiểu khác, làm anh chẳng biết đâu mà lần để đối chiếu cho đơn hàng của mình.",
+        "Giờ anh muốn chốt lại, em cho anh xin cái mức giá thấp nhất mà mấy hôm nay các kênh từng báo cho anh đi.",
+        "Nếu không đúng giá thấp nhất đó thì em phải giải thích rõ lý do vì sao có sự chênh lệch khuyến mãi theo thời điểm và xin lỗi anh đàng hoàng thì anh mới tính tiếp.",
+        "Nói chung anh cần gặp quản lý hoặc người có thẩm quyền giải quyết luôn vụ này, chứ báo giá lung tung thế này thì không ổn chút nào."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "prior_channel_quotes_differ": true,
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chuyen_may",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "handoff.transfer"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": []
+      }
+    }
+  }
+}

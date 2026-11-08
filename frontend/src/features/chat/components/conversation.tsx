@@ -1,137 +1,238 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+	CHANNEL_LABELS,
+	DataStatus,
+	postSessionEnd,
+	formatDateTime,
+	initials,
+	useApiPage,
+	useApiResource,
+} from "@/lib/api-data";
+import type { IdentityStatus, SessionResponse, TurnItem } from "@/types/api";
+import { channelIcon, customerName, sessionLabel } from "./inbox";
+import { MessageMarkdown } from "./message-markdown";
 import { useWorkspace } from "./workspace-provider";
-import type { InteractionStatus } from "@/lib/mock-types";
+
+const LIVE_POLL_MS = 3000;
+const NOT_CONNECTED = "Agent-side actions are not connected yet";
+
+export const IDENTITY_TAGS: Record<IdentityStatus, { cls: string; text: string }> = {
+	resolved: { cls: "green", text: "Identity verified" },
+	ambiguous: { cls: "amber", text: "Identity unconfirmed" },
+	not_found: { cls: "", text: "New customer" },
+	needs_input: { cls: "amber", text: "Identity needed" },
+};
 
 export function Conversation() {
 	const w = useWorkspace();
-	const [draft, setDraft] = useState("");
-	const x =
-		w.interactions.find((i) => i.id === w.activeId) ?? w.interactions[0];
-	const c = x ? w.customers[x.customerId] : undefined;
-	if (!x || !c) return null;
-	const send = () => {
-		if (!c.verified) {
-			w.showToast("Identity unverified: sending restricted.");
-			return;
+	const id = w.activeSessionId;
+	const base = id ? `/api/sessions/${encodeURIComponent(id)}` : null;
+	const [ended, setEnded] = useState(false);
+	const pollMs = ended ? undefined : LIVE_POLL_MS;
+	const session = useApiResource<SessionResponse>(base, pollMs);
+	const turns = useApiPage<TurnItem>(
+		base ? `${base}/turns?limit=100` : null,
+		pollMs,
+	);
+	const sessionEnded = session.data?.status === "ended";
+	useEffect(() => setEnded(sessionEnded), [sessionEnded]);
+	const [ending, setEnding] = useState(false);
+	const { reload: reloadSession } = session;
+	const { reload: reloadTurns } = turns;
+	useEffect(() => {
+		if (w.refreshKey) {
+			reloadSession();
+			reloadTurns();
 		}
-		if (!draft.trim()) {
-			w.showToast("Write a message first.");
-			return;
+	}, [w.refreshKey, reloadSession, reloadTurns]);
+	const transcriptRef = useRef<HTMLDivElement>(null);
+	const lastTurnId = turns.items.at(-1)?.turn_id;
+	useEffect(() => {
+		const el = transcriptRef.current;
+		if (el) el.scrollTop = el.scrollHeight;
+	}, [lastTurnId, id]);
+
+	if (!id) {
+		return (
+			<section className="card conversation">
+				<div className="empty">Select an interaction from the inbox.</div>
+			</section>
+		);
+	}
+	const s = session.data;
+	const label = s
+		? sessionLabel({
+				status: s.status,
+				outcome: s.outcome ?? null,
+				has_handoff: turns.items.some((t) => t.is_handoff),
+			})
+		: null;
+	const icon = channelIcon(s?.channel ?? null);
+	const name = s ? customerName(s) : id;
+	const identity = s?.identity_status ? IDENTITY_TAGS[s.identity_status] : null;
+
+	const end = async () => {
+		if (!window.confirm("Kết thúc phiên và lưu bộ nhớ?")) return;
+		setEnding(true);
+		try {
+			const result = await postSessionEnd(id, {
+				customerId: s?.customer?.customer_id ?? null,
+				metadata: null,
+			});
+			w.showToast(
+				result.status === "failed"
+					? `Chưa lưu được phiên${result.persistence_warning ? `: ${result.persistence_warning}` : "."}`
+					: result.status === "empty_session"
+						? "Phiên chưa có tin nhắn."
+						: `Đã lưu phiên · ${result.working_events} sự kiện.`,
+			);
+			w.refresh();
+		} catch (e) {
+			w.showToast(
+				e instanceof Error ? e.message : "Không kết thúc được phiên.",
+			);
+		} finally {
+			setEnding(false);
 		}
-		w.sendAgentMessage(x.id, draft);
-		setDraft("");
-		w.showToast("Demo message added locally.");
 	};
-	return (
-		<section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border bg-white">
-			<div className="flex items-center justify-between gap-3 border-b px-5 py-4">
-				<div className="min-w-0">
-					<h2 className="text-[15px] font-semibold">{x.name}</h2>
-					<p className="mt-1 text-[11px] text-[#6b7788]">
-						{x.channel} · {x.id}
+
+	const showDetails = () =>
+		w.openModal({
+			title: "Interaction details",
+			confirmText: "Close",
+			body: (
+				<>
+					<div className="kv" style={{ marginBottom: 16 }}>
+						<div>
+							<label>Session ID</label>
+							<strong>{id}</strong>
+						</div>
+						<div>
+							<label>Channel</label>
+							<strong>{CHANNEL_LABELS[s?.channel ?? ""] ?? s?.channel ?? "—"}</strong>
+						</div>
+						<div>
+							<label>Customer profile</label>
+							<strong>{s?.customer?.customer_id ?? "—"}</strong>
+						</div>
+						<div>
+							<label>Call date</label>
+							<strong>{s?.call_date ?? "—"}</strong>
+						</div>
+						<div>
+							<label>Started</label>
+							<strong>{formatDateTime(s?.started_at)}</strong>
+						</div>
+						<div>
+							<label>Outcome</label>
+							<strong>{s?.outcome ?? "—"}</strong>
+						</div>
+					</div>
+					<p className="sub">
+						Customer profile and runtime session are distinct records; a returning
+						customer gets a new session.
 					</p>
+				</>
+			),
+		});
+
+	return (
+		<section className="card conversation">
+			<div className="conversation-head">
+				<div className="customer-title">
+					<div className={`channel-icon ${icon.cls}`}>{icon.mark}</div>
+					<div style={{ minWidth: 0 }}>
+						<h2>{name}</h2>
+						<p>
+							{CHANNEL_LABELS[s?.channel ?? ""] ?? s?.channel ?? "—"} · Session {id}
+						</p>
+					</div>
 				</div>
-				<select
-					value={x.status}
-					aria-label="Status"
-					onChange={(e) => {
-						const n = e.target.value as InteractionStatus;
-						if (!c.verified && n === "Resolved") {
-							w.showToast("Verify identity first.");
-							return;
-						}
-						w.updateStatus(x.id, n);
-						w.showToast(`Status: ${n}.`);
-					}}
-					className="rounded-lg border bg-white px-2 py-2 text-[11px]"
-				>
-					<option>Open</option>
-					<option>Pending</option>
-					<option>Resolved</option>
-					<option>Handoff</option>
-				</select>
+				<div className="head-actions">
+					<select aria-label="Interaction status" value={label ?? "Open"} disabled title={NOT_CONNECTED}>
+						<option>Open</option>
+						<option>Pending</option>
+						<option>Resolved</option>
+						<option>Handoff</option>
+					</select>
+					<button className="iconbtn" type="button" title="Interaction details" onClick={showDetails}>
+						···
+					</button>
+					{s && s.status !== "ended" && (
+						<button className="btn small" type="button" onClick={() => void end()} disabled={ending}>
+							{ending ? "Đang lưu…" : "End session"}
+						</button>
+					)}
+				</div>
 			</div>
-			<div className="flex flex-wrap gap-2 border-b bg-[#fbfcff] px-4 py-2.5 text-[11px]">
+			<div className="context-strip">
 				<span>
-					Linked{" "}
-					<strong>
-						{x.caseId} · {x.caseTitle}
-					</strong>
+					Started <strong style={{ color: "var(--ink)" }}>{formatDateTime(s?.started_at)}</strong>
 				</span>
-				<span className="rounded-md bg-[#edf1ff] px-2 py-1 text-[10px] font-bold text-[#455bca]">
-					{x.priority}
-				</span>
-				<span
-					className={`rounded-md px-2 py-1 text-[10px] font-bold ${c.verified ? "bg-[#e7f7ee] text-[#148052]" : "bg-[#fff3dc] text-[#a56809]"}`}
-				>
-					{c.verified ? "Verified" : "Unverified"}
-				</span>
+				{s?.outcome && <span className="tag blue">Outcome {s.outcome}</span>}
+				{identity && <span className={`tag ${identity.cls}`}>{identity.text}</span>}
 			</div>
-			<div className="m min-h-[250px] flex-1 overflow-auto px-5 py-5">
-				{x.messages.map((m, i) =>
-					m.from === "note" ? (
-						<div
-							key={i}
-							className="mx-auto mb-3 max-w-[90%] rounded-[9px] border bg-[#fff8e9] px-3 py-2 text-center text-[10px] text-[#926316]"
-						>
-							ⓘ {m.text}
-						</div>
-					) : (
-						<div
-							key={i}
-							className={`mb-3 flex items-end gap-2 ${m.from === "agent" ? "justify-end" : ""}`}
-						>
-							<div
-								className={`max-w-[82%] rounded-[13px] px-3 py-2.5 text-xs ${m.from === "agent" ? "rounded-br bg-[#405bd3] text-white" : "rounded-bl bg-[#f1f3f7]"}`}
-							>
-								{m.text}
-								<span className="mt-1 block text-[9px] opacity-70">
-									{m.time}
-								</span>
+			<div className="transcript" ref={transcriptRef} aria-live="polite">
+				<div className="date-divider">
+					{s?.call_date ?? "—"} · {id}
+				</div>
+				<DataStatus
+					loading={session.loading || turns.loading}
+					error={session.error || turns.error}
+					empty={!turns.items.length}
+				/>
+				{turns.items.map((t) => (
+					<div key={t.turn_id}>
+						{t.customer_text && (
+							<div className="msg customer">
+								<div className="mini-avatar">{initials(s?.customer?.name)}</div>
+								<div className="bubble">
+									{t.customer_text}
+									<span className="msg-time">{formatDateTime(t.created_at)}</span>
+								</div>
 							</div>
-						</div>
-					),
-				)}
+						)}
+						{t.agent_text && (
+							<div className="msg agent">
+								<div className="bubble">
+									<MessageMarkdown text={t.agent_text} />
+									<span className="msg-time">
+										AI · lượt {t.turn_number}
+										{t.latency.total_ms != null ? ` · ${t.latency.total_ms} ms` : ""}
+									</span>
+								</div>
+								<div className="mini-avatar me">AI</div>
+							</div>
+						)}
+						{t.is_handoff && <div className="msg-note">ⓘ Chuyển máy cho nhân viên · lượt {t.turn_number}</div>}
+					</div>
+				))}
 			</div>
-			<div className="border-t px-4 pb-4 pt-3">
-				<div className="mb-2 rounded-[10px] border bg-[#f7f8ff] px-3 py-2.5">
-					<div className="mb-1 flex justify-between">
-						<strong className="text-[11px] text-[#4357bc]">
-							✧ Suggested · demo
+			<div className="composer">
+				<div className="suggestion">
+					<div className="suggestion-head">
+						<strong>
+							✧ Suggested next action{" "}
+							<span style={{ fontWeight: 500, color: "#929bb4" }}>· Call Brief</span>
 						</strong>
-						<button
-							type="button"
-							className="text-[11px] font-bold text-[#3859d7]"
-							onClick={() => setDraft(x.suggestion ?? "Dạ, em đã ghi nhận ạ.")}
-						>
+						<button className="mini-link" type="button" disabled title={NOT_CONNECTED}>
 							Use reply ↗
 						</button>
 					</div>
-					<p className="text-[11px] text-[#596579]">{x.suggestion}</p>
+					<p>{s?.call_brief?.suggested_next_action || "Chưa có gợi ý từ Call Brief cho phiên này."}</p>
 				</div>
-				<textarea
-					value={draft}
-					onChange={(e) => setDraft(e.target.value)}
-					placeholder="Type a reply… (demo)"
-					className="min-h-[65px] w-full rounded-[10px] border p-3 outline-none"
-				/>
-				<div className="mt-2 flex justify-end gap-2">
-					<button
-						type="button"
-						onClick={() => setDraft("")}
-						className="rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold"
-					>
-						Clear
-					</button>
-					<button
-						type="button"
-						onClick={send}
-						disabled={!c.verified}
-						className="rounded-[10px] bg-[#3859d7] px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
-					>
-						Send ↗
-					</button>
+				<textarea placeholder="Agent replies are not connected yet" disabled aria-label="Reply to the customer" />
+				<div className="composer-bottom">
+					<small>↳ The AI agent answers customers directly; human replies are not wired to the backend.</small>
+					<div className="composer-actions">
+						<button className="btn small" type="button" disabled title={NOT_CONNECTED}>
+							Clear
+						</button>
+						<button className="btn primary small" type="button" disabled title={NOT_CONNECTED}>
+							Send message ↗
+						</button>
+					</div>
 				</div>
 			</div>
 		</section>

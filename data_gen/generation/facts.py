@@ -190,7 +190,7 @@ def _build_call_fact_pack(brief: dict, call: dict, tools: ModuleType) -> dict[st
                 ])),
                 sku, quote, call["call_date"],
             ),
-            "source": {"catalog": "eval.mock_tools.catalog_search + catalog/products.json", "quote": "eval.mock_tools.pricing_get_quote", "inventory": "eval.mock_tools.inventory_check"},
+            "source": {"catalog": "data/eval_btc/mock_tools.py:catalog_search + catalog/products.json", "quote": "data/eval_btc/mock_tools.py:pricing_get_quote", "inventory": "data/eval_btc/mock_tools.py:inventory_check"},
         })
     policy_call = call
     lifecycle = brief.get("order_lifecycle", {})

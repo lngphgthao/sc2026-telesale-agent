@@ -107,32 +107,61 @@ Trên Windows PowerShell:
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r backend/requirements.txt
-$env:PYTHONPATH="backend"
-python -m uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
+python scripts/database/run_migration.py
+python -m uvicorn src.api.main:app --app-dir backend --host 0.0.0.0 --port 8000 --reload
 ```
 
 Backend chạy tại:
 
 - Health: `http://localhost:8000/health`
 - Swagger: `http://localhost:8000/docs`
-- Chat API: `POST http://localhost:8000/api/chat`
 
-Backend dùng package `src` trong `backend/src`; khi chạy từ repo root cần giữ
-`PYTHONPATH=backend` như lệnh phía trên.
+Chạy migration một lần trước khi khởi động API. Migration `003` tạo và đồng bộ
+các sequence cấp ID trên schema mới; migration `004` chuẩn hóa event và khóa
+của bảng episode, order item, đồng thời bổ sung sequence còn thiếu cho schema
+đã tồn tại mà không đặt lại sequence hiện có. Script đọc cùng cấu hình
+`SUPABASE_DATABASE_URL` hoặc `DATABASE_URL` trong file `.env` ở repo root.
+Sao lưu database trước khi chạy migration `004`; migration runner không tự chạy
+DDL khi ứng dụng khởi động. Backend dùng package `src` trong `backend/src`;
+`--app-dir backend` thêm đường dẫn đó khi Uvicorn được chạy từ repo root.
 
-Ví dụ request:
+### HTTP API
+
+Mọi route `/api/*` cần header `X-Internal-Token` khi đặt `BACKEND_INTERNAL_TOKEN`.
+JSON dùng snake_case. Lỗi luôn có dạng `{"error": {"code", "message", "details"}}`.
+Danh sách phân trang bằng `limit` (1-100) và `cursor`, trả `{"data": [...], "next_cursor"}`.
+Dữ liệu phụ thuộc thời gian nhận `on` (mặc định `2026-10-15`).
+
+| Route | Mục đích |
+|---|---|
+| `POST /api/sessions` | Mở phiên và nhận diện khách (`channel`, `identity`), trả Call Brief |
+| `GET /api/sessions`, `GET /api/sessions/stats` | Hộp thư phiên và bộ đếm cho workspace |
+| `GET /api/sessions/{id}`, `GET /api/sessions/{id}/turns` | Khôi phục phiên và transcript đã che PII |
+| `POST /api/sessions/{id}/turns` | Chạy một lượt; `Accept: text/event-stream` để nhận SSE |
+| `POST /api/sessions/{id}/end` | Kết thúc phiên, ghi episodic/profile (idempotent) |
+| `GET /api/customers`, `GET /api/customers/{id}` | Danh bạ và hồ sơ khách (SĐT đã che) |
+| `GET /api/customers/{id}/orders`, `/callbacks`, `/memory-events` | Đơn, lịch gọi lại, dòng thời gian bộ nhớ |
+| `GET /api/products`, `GET /api/promotions` | Danh mục, tồn kho và KM theo ngày `on` |
+| `GET /api/policies`, `GET /api/policies/{id}` | Chính sách hiện hành/hết hiệu lực (không trả tài liệu nội bộ) |
+| `POST /api/transcriptions` | ASR local cho file ghi âm (multipart `file`) |
+
+Ví dụ mở phiên rồi gửi một lượt:
 
 ```powershell
+$session = Invoke-RestMethod `
+  -Uri http://localhost:8000/api/sessions `
+  -Method Post -ContentType "application/json" `
+  -Body '{"channel":"hotline","identity":{"phone":"0912345678"}}'
 Invoke-RestMethod `
-  -Uri http://localhost:8000/api/chat `
-  -Method Post `
-  -ContentType "application/json" `
-  -Body '{"customer_id":"demo","message":"Mình muốn mua điện thoại Samsung dưới 10 triệu","channel":"chat","metadata":{}}'
+  -Uri "http://localhost:8000/api/sessions/$($session.session_id)/turns" `
+  -Method Post -ContentType "application/json" `
+  -Body '{"turn_id":"demo-turn-1","message":"Mình muốn mua máy lọc không khí"}'
 ```
 
-Để nhận câu trả lời dạng Server-Sent Events (SSE), gửi thêm `"stream":true`.
-Mỗi event `data` chứa một chunk trong trường `text`; event cuối có `"done":true`.
-Request không bật `stream` vẫn nhận response JSON như trước.
+`turn_id` là idempotency key: gửi lại cùng `turn_id` và cùng nội dung sẽ phát lại lượt đã lưu.
+Với SSE, mỗi frame có `event: <type>` và `data: <json>` mang trường `type`
+(`session`, `call_brief`, `tool_call`, `token`, `memory_event`, `response`, `error`);
+frame cuối luôn là `{"type": "done"}`.
 
 ## Chạy frontend local
 
@@ -144,7 +173,8 @@ npm run dev
 
 Mở `http://localhost:3000`.
 
-Frontend proxies `/api/chat` through a Next.js route handler to the backend.
+Frontend proxies the `/api/*` resources above through the Next.js route handler
+`frontend/src/app/api/[...path]/route.ts`, which adds `X-Internal-Token` and streams SSE responses.
 When running locally, the default backend URL is `http://127.0.0.1:8000`.
 Set `BACKEND_URL` when the backend runs elsewhere:
 
@@ -225,7 +255,7 @@ Smoke test kiểm tra:
 
 1. Backend `/health`.
 2. Frontend page.
-3. Frontend proxy tới `/api/chat`.
+3. Frontend proxy mở phiên, gửi một lượt và kết thúc phiên qua `/api/sessions`.
 
 Các test gọi API thật có thể cần credential và dịch vụ bên ngoài:
 
@@ -243,3 +273,5 @@ Không chạy các test integration này trong CI nếu chưa cấu hình secret
 transcript và artifacts đã sinh. Không đưa secret, cơ sở dữ liệu local, cache
 Qdrant/BM25 hoặc output chạy thử vào Git. Xem `.gitignore` để biết các mẫu bị bỏ
 qua.
+
+Evaluation runner, private schemas on the existing Supabase database, and trace commands: [eval/README.md](eval/README.md).

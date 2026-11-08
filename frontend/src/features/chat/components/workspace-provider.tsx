@@ -2,51 +2,47 @@
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import type { Customer, Interaction, InteractionStatus } from "@/lib/mock-types";
-import { INITIAL_CUSTOMERS } from "@/lib/mock-customers";
-import { INITIAL_INTERACTIONS } from "@/lib/mock-interactions";
 
-export type ViewKey = "workspace" | "customers" | "products" | "promotions" | "policies" | "evaluation" | "improvement";
+export type ViewKey = "workspace" | "customers" | "products" | "promotions" | "policies";
 export type ContextTab = "overview" | "journey" | "case";
 export type ModalState = { title: string; body: React.ReactNode; confirmText?: string } | null;
+export type ChannelFilter = "All" | "hotline" | "zalo_oa" | "chat_fanpage" | "web_chat" | "telegram";
+export type StatusFilter = "All" | "active" | "ended";
 
 interface WorkspaceCtx {
   view: ViewKey; setView: (v: ViewKey) => void;
-  interactions: Interaction[]; setInteractions: React.Dispatch<React.SetStateAction<Interaction[]>>;
-  customers: Record<string, Customer>; setCustomers: React.Dispatch<React.SetStateAction<Record<string, Customer>>>;
-  activeId: string; setActiveId: (id: string) => void;
-  channelFilter: string; setChannelFilter: (v: string) => void;
-  statusFilter: string; setStatusFilter: (v: string) => void;
+  activeSessionId: string | null; setActiveSessionId: (id: string | null) => void;
+  channelFilter: ChannelFilter; setChannelFilter: (v: ChannelFilter) => void;
+  statusFilter: StatusFilter; setStatusFilter: (v: StatusFilter) => void;
+  customerFilter: string | null; setCustomerFilter: (id: string | null) => void;
   contextTab: ContextTab; setContextTab: (v: ContextTab) => void;
   toast: string; showToast: (msg: string) => void;
   modal: ModalState; openModal: (m: Exclude<ModalState, null>) => void; closeModal: () => void;
-  updateStatus: (id: string, s: InteractionStatus) => void;
-  sendAgentMessage: (id: string, text: string) => boolean;
-  verifyCustomer: (customerId: string) => void;
   customerSearch: string; setCustomerSearch: (v: string) => void;
+  /** Bumped after a write (e.g. ending a session) so lists and counters refetch. */
+  refreshKey: number; refresh: () => void;
 }
 
 const Ctx = createContext<WorkspaceCtx | null>(null);
+const SECTION_VIEWS: ViewKey[] = ["customers", "products", "promotions", "policies"];
 
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 	const pathname = usePathname();
 	const router = useRouter();
 	const routeView = pathname.split("/")[1] || "workspace";
-	const view: ViewKey = ["customers", "products", "promotions", "policies", "evaluation", "improvement"].includes(routeView)
-		? (routeView as ViewKey)
-		: "workspace";
+	const view: ViewKey = SECTION_VIEWS.includes(routeView as ViewKey) ? (routeView as ViewKey) : "workspace";
 	const setView = useCallback((nextView: ViewKey) => {
 		router.push(nextView === "workspace" ? "/workspace" : `/${nextView}`);
 	}, [router]);
-  const [interactions, setInteractions] = useState(INITIAL_INTERACTIONS);
-  const [customers, setCustomers] = useState(INITIAL_CUSTOMERS);
-  const [activeId, setActiveId] = useState("IN-2048");
-  const [channelFilter, setChannelFilter] = useState("All");
-  const [statusFilter, setStatusFilter] = useState("All");
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [channelFilter, setChannelFilter] = useState<ChannelFilter>("All");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("All");
+  const [customerFilter, setCustomerFilter] = useState<string | null>(null);
   const [contextTab, setContextTab] = useState<ContextTab>("overview");
   const [toast, setToast] = useState("");
   const [modal, setModal] = useState<ModalState>(null);
   const [customerSearch, setCustomerSearch] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -55,33 +51,17 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
   const openModal = useCallback((m: Exclude<ModalState, null>) => setModal(m), []);
   const closeModal = useCallback(() => setModal(null), []);
-
-  const updateStatus = useCallback((id: string, s: InteractionStatus) => {
-    setInteractions((prev) => prev.map((x) => (x.id === id ? { ...x, status: s } : x)));
-  }, []);
-
-  const verifyCustomer = useCallback((customerId: string) => {
-    setCustomers((prev) => ({ ...prev, [customerId]: { ...prev[customerId], verified: true } }));
-  }, []);
-
-  const sendAgentMessage = useCallback((id: string, raw: string) => {
-    const text = raw.trim();
-    if (!text) return false;
-    const time = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-    setInteractions((prev) =>
-      prev.map((x) => (x.id === id ? { ...x, preview: text, time: "now", messages: [...x.messages, { from: "agent" as const, text, time }] } : x)),
-    );
-    return true;
-  }, []);
+  const refresh = useCallback(() => setRefreshKey((v) => v + 1), []);
 
   const value = useMemo(
     () => ({
-      view, setView, interactions, setInteractions, customers, setCustomers,
-      activeId, setActiveId, channelFilter, setChannelFilter, statusFilter, setStatusFilter,
-      contextTab, setContextTab, toast, showToast, modal, openModal, closeModal,
-      updateStatus, sendAgentMessage, verifyCustomer, customerSearch, setCustomerSearch,
+      view, setView, activeSessionId, setActiveSessionId,
+      channelFilter, setChannelFilter, statusFilter, setStatusFilter,
+      customerFilter, setCustomerFilter, contextTab, setContextTab,
+      toast, showToast, modal, openModal, closeModal,
+      customerSearch, setCustomerSearch, refreshKey, refresh,
     }),
-		[view, setView, interactions, customers, activeId, channelFilter, statusFilter, contextTab, toast, modal, customerSearch, showToast, openModal, closeModal, updateStatus, sendAgentMessage, verifyCustomer],
+		[view, setView, activeSessionId, channelFilter, statusFilter, customerFilter, contextTab, toast, modal, customerSearch, refreshKey, showToast, openModal, closeModal, refresh],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

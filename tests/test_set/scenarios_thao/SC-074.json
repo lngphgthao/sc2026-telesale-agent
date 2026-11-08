@@ -1,0 +1,64 @@
+{
+  "scenario_id": "SC-074",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0980737028",
+  "customer_name": "Mai",
+  "honorific": "chị",
+  "notes": "Khách cân nhắc ngân sách và muốn biết giá hiện tại cùng ưu đãi có thể áp dụng cho nhu cầu của mình.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_mai37",
+      "customer_goal": "Cân nhắc ngân sách và muốn biết giá hiện tại cùng ưu đãi có thể áp dụng cho nhu cầu của mình.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, chị đang tìm mua đôi giày sneaker Urban Classic nhưng đg cân nhắc kỹ về ngân sách.",
+        "Chị thấy bên khác bán mẫu này hoặc dòng tương tự rẻ hơn chút, ko biết bên mình hiện bán giá bnhieu và có ưu đãi gì áp dụng đc ko em?",
+        "Giá này vẫn hơi cao so với chỗ khác chị tham khảo, em xem có giảm thêm chút nào cho chị đc ko?",
+        "Chị thấy giá vẫn vậy nhưng nếu có thêm bảo hành hoặc quà tặng đi kèm thì để chị chốt lun đôi này nhrs."
+      ],
+      "customer_turns": [
+        "Chào em, chị đang tìm mua đôi giày sneaker Urban Classic nhưng đang cân nhắc kỹ về ngân sách.",
+        "Chị thấy bên khác bán mẫu này hoặc dòng tương tự rẻ hơn chút, không biết bên mình hiện bán giá bao nhiêu và có ưu đãi gì áp dụng được không em?",
+        "Giá này vẫn hơi cao so với chỗ khác chị tham khảo, em xem có giảm thêm chút nào cho chị được không?",
+        "Chị thấy giá vẫn vậy nhưng nếu có thêm bảo hành hoặc quà tặng đi kèm thì để chị chốt luôn đôi này nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 890000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-CAS",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "SP-SN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "SP-SN-02",
+            "file": "policy\\spec-thoi-trang-me-be.md",
+            "type": "other",
+            "text": "RunLite 1: upper vải lưới, đế EVA, nặng 240 g/chiếc (size 41). RunLite 2 Pro: upper knit, đế EVA + tấm carbon nửa bàn, nặng 215 g, có phản quang. Urban Classic: da tổng hợp, đế cao su. HikePro: vải chống thấm, đế Vibram-style, cổ cao. Không giặt máy; phơi tránh nắng trực tiếp.",
+            "source": "policy:spec-thoi-trang-me-be.md#SP-SN-02"
+          }
+        ]
+      }
+    }
+  }
+}
