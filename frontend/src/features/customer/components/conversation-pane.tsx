@@ -86,6 +86,7 @@ function CallHero({
 function useMicRecorder(onClip: (file: File) => void, onError: (message: string) => void) {
 	const [recording, setRecording] = useState(false);
 	const recorderRef = useRef<MediaRecorder | null>(null);
+	const streamRef = useRef<MediaStream | null>(null);
 	const discardRef = useRef(false);
 	const onClipRef = useRef(onClip);
 	onClipRef.current = onClip;
@@ -120,12 +121,23 @@ function useMicRecorder(onClip: (file: File) => void, onError: (message: string)
 		};
 		recorder.start();
 		recorderRef.current = recorder;
+		streamRef.current = stream;
 		setRecording(true);
 	};
 	const stop = useCallback(() => recorderRef.current?.stop(), []);
 	const cancel = useCallback(() => {
 		discardRef.current = true;
-		recorderRef.current?.stop();
+		const recorder = recorderRef.current;
+		const stream = streamRef.current;
+		recorderRef.current = null;
+		streamRef.current = null;
+		setRecording(false);
+		stream?.getTracks().forEach((track) => track.stop());
+		try {
+			if (recorder && recorder.state === "recording") recorder.stop();
+		} catch {
+			// Các track đã tắt nên micro không còn ghi.
+		}
 	}, []);
 	useEffect(() => cancel, [cancel]);
 	return { recording, start, stop, cancel };
@@ -184,7 +196,7 @@ export function ConversationPane({
 	busy: boolean;
 	onSend: (text: string) => void;
 	onUpload: (file: File) => void;
-	onEnd: () => void;
+	onEnd: () => void | Promise<unknown>;
 	onNotify: (message: string) => void;
 }) {
 	const theme = CHANNEL_EXPERIENCE[channel];
@@ -192,9 +204,10 @@ export function ConversationPane({
 	const listRef = useRef<HTMLDivElement>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [callStarted, setCallStarted] = useState(false);
-	const callState: CallState = ended ? "ended" : callStarted ? "active" : "idle";
+	const [hangingUp, setHangingUp] = useState(false);
+	const callState: CallState = ended || hangingUp ? "ended" : callStarted ? "active" : "idle";
 	// Phone input only opens once the call is running; other channels are always open.
-	const closed = ended || (phone && !callStarted);
+	const closed = ended || hangingUp || (phone && !callStarted);
 	const recorder = useMicRecorder(onUpload, onNotify);
 	const { cancel } = recorder;
 	useEffect(() => {
@@ -202,7 +215,10 @@ export function ConversationPane({
 	}, [ended, cancel]);
 	const stopCall = () => {
 		recorder.cancel();
-		onEnd();
+		setHangingUp(true);
+		void Promise.resolve(onEnd()).then((result) => {
+			if (!result) setHangingUp(false);
+		});
 	};
 
 	useEffect(() => {

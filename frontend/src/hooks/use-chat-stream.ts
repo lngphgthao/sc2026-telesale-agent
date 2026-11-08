@@ -537,7 +537,7 @@ export function useChatStream(connection?: ChatConnection) {
 		setSessionStatus("ending");
 		setEndError("");
 		const controller = new AbortController();
-		const timeout = window.setTimeout(() => controller.abort(), 30000);
+		const timeout = window.setTimeout(() => controller.abort(), 120000);
 		try {
 			const payload = await postSessionEnd(
 				sessionId,
@@ -547,12 +547,8 @@ export function useChatStream(connection?: ChatConnection) {
 				},
 				{ signal: controller.signal },
 			);
-			if (payload.status === "empty_session") {
-				setSessionStatus("active");
-				return payload;
-			}
 			// Only report success after backend confirms persistence.
-			if (!END_OK.has(payload.status)) {
+			if (payload.status !== "empty_session" && !END_OK.has(payload.status)) {
 				throw new Error(
 					payload.persistence_warning || "Backend chưa xác nhận lưu phiên.",
 				);
@@ -560,7 +556,8 @@ export function useChatStream(connection?: ChatConnection) {
 			setEndResult(payload);
 			setSessionStatus("ended");
 			writeStoredSession(storageKey, null);
-			if (customer) void loadMemoryEvents(customer.customer_id);
+			if (customer && payload.status !== "empty_session")
+				void loadMemoryEvents(customer.customer_id);
 			return payload;
 		} catch (e) {
 			const message =

@@ -113,15 +113,16 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 
 	const endSession = async () => {
 		const result = await chat.endSession();
-		if (result?.status === "empty_session") {
-			notify("Phiên chưa có tin nhắn để lưu.");
-			return;
-		}
 		if (result) {
-			notify("Đã lưu phiên tư vấn.");
-			return;
+			notify(
+				result.status === "empty_session"
+					? "Đã kết thúc phiên."
+					: "Đã lưu phiên tư vấn.",
+			);
+			return result;
 		}
 		notify("Không kết thúc được phiên. Hãy kiểm tra máy chủ và thử lại.");
+		return null;
 	};
 
 	const logout = () => {
@@ -188,10 +189,15 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 								customerName={session.name}
 								turns={turns}
 								ended={ended}
-								busy={chat.loading || chat.transcribing || !chat.sessionReady}
+								busy={
+									chat.loading ||
+									chat.transcribing ||
+									!chat.sessionReady ||
+									chat.sessionStatus === "ending"
+								}
 								onSend={send}
 								onUpload={upload}
-								onEnd={() => void endSession()}
+								onEnd={endSession}
 								onNotify={notify}
 							/>
 							<AdvicePanel

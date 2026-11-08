@@ -15,11 +15,11 @@ const ALLOWED_ROOTS = new Set([
 
 type Context = { params: Promise<{ path: string[] }> };
 
-// Agent turns (LLM), session finalize and CPU ASR can take a while; reads should be fast.
+// Opening a session rebuilds the call brief. Turns, session end, and ASR are slow too.
 function timeoutMs(path: string[], method: string) {
   const slow =
     path[0] === "transcriptions" ||
-    (method === "POST" && path[0] === "sessions" && (path[2] === "turns" || path[2] === "end"));
+    (method === "POST" && path[0] === "sessions");
   return slow ? 120000 : 20000;
 }
 
