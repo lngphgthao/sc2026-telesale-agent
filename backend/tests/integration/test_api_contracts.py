@@ -165,6 +165,31 @@ def test_create_session_without_identity_needs_input(client, store):
     assert body["call_date"] == "2026-10-15"
 
 
+def test_telegram_worker_session_turn_and_end_use_client_turn_id(client, store, monkeypatch):
+    """Đúng chuỗi request của worker Telegram: turn_id ``T+Base64`` không phải mã chuẩn."""
+    created = client.post("/api/sessions", json={"channel": "telegram", "call_date": "2026-11-08"})
+    assert created.status_code == 201
+    session_id = created.json()["session_id"]
+    stored = store.get_session(session_id)
+    assert (stored["channel"], stored["call_date"], stored["status"]) == ("telegram", "2026-11-08", "active")
+
+    def invoke(**kwargs):
+        assert kwargs["channel"] == "telegram"
+        _store_turn(store, kwargs["session_id"], kwargs["turn_id"], kwargs["message"], "Dạ em chào anh/chị ạ.")
+        return {"messages": [AIMessage(content="Dạ em chào anh/chị ạ.")], "session_id": kwargs["session_id"],
+                "turn_id": kwargs["turn_id"], "is_handoff": False}
+
+    monkeypatch.setattr(sessions, "invoke_customer_turn", invoke)
+    turn = {"turn_id": "T0123456789abcdefghijkl", "message": "Chào shop", "input_mode": "chat_teencode",
+            "metadata": {"call_date": "2026-11-08", "channel": "telegram"}}
+    assert client.post(f"/api/sessions/{session_id}/turns", json=turn).json()["reply"] == "Dạ em chào anh/chị ạ."
+    assert client.get(f"/api/sessions/{session_id}").json()["status"] == "active"
+
+    ended = client.post(f"/api/sessions/{session_id}/end")
+    assert ended.status_code == 200
+    assert ended.json()["status"] in {"finalized", "already_finalized", "empty_session"}
+
+
 def test_create_session_rejects_invalid_phone_and_reports_crm_outage(client, store, monkeypatch):
     invalid = client.post("/api/sessions", json={"identity": {"phone": "123"}})
     assert invalid.status_code == 422

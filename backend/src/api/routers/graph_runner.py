@@ -15,6 +15,7 @@ from src.graph.builder import chat_graph, graph
 from src.graph.trace import GraphTrace, new_run_id
 from src.memory.working.postgres_store import (
     SessionEndedError,
+    SessionNotFoundError,
     SessionOwnershipError,
     get_postgres_memory_store,
 )
@@ -251,21 +252,7 @@ def _invoke_customer_turn_impl(
     requested_customer_id = (
         customer_id if customer_id and customer_id != "anonymous" else None
     )
-    channel_aliases = {
-        "chat": "web_chat",
-        "call": "hotline",
-        "facebook": "chat_fanpage",
-        "zalo": "zalo_oa",
-    }
-    normalized_channel = channel_aliases.get(channel, channel)
-    if normalized_channel not in {
-        "hotline",
-        "chat_fanpage",
-        "zalo_oa",
-        "web_chat",
-        "other",
-    }:
-        normalized_channel = "other"
+    normalized_channel = normalize_channel(channel)
     active_session_id = session_id or memory_store.create_session(normalized_channel)
 
     try:
@@ -505,16 +492,17 @@ def finalize_session(
         raise ValueError("session_id is required to finalize a session.")
 
     store = get_postgres_memory_store()
-    stored_customer_id = store.get_session_customer_id(active_session_id)
-    requested_customer_id = (
-        customer_id if customer_id and customer_id != "anonymous" else None
-    )
+    session = store.get_session(active_session_id)
+    if session is None:
+        raise SessionNotFoundError("Session not found.")
+    stored_customer_id = session.get("customer_id")
+    requested_customer_id = requested_customer(customer_id)
     if (
         requested_customer_id
         and stored_customer_id
         and requested_customer_id != stored_customer_id
     ):
-        raise ValueError("The session is associated with a different customer.")
+        raise SessionOwnershipError("The session is associated with a different customer.")
     restored_customer_id = requested_customer_id or stored_customer_id
     if restored_customer_id and not stored_customer_id:
         store.update_session_customer_id(active_session_id, restored_customer_id)

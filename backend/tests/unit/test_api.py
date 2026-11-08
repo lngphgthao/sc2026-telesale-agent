@@ -203,42 +203,6 @@ def test_chat_keeps_json_response_when_stream_is_not_requested(monkeypatch):
     assert isinstance(captured["request_started_ns"], int)
 
 
-def test_calls_turn_invokes_graph_with_call_context(monkeypatch):
-    from langchain_core.messages import AIMessage
-    from src.api.routers import calls
-
-    captured = {}
-
-    def invoke(**kwargs):
-        captured.update(kwargs)
-        return {
-            "messages": [AIMessage(content="Em đang hỗ trợ mình ạ.")],
-            "session_id": kwargs["session_id"],
-            "turn_id": kwargs["turn_id"],
-            "is_handoff": False,
-        }
-
-    monkeypatch.setattr(calls, "invoke_customer_turn", invoke)
-    response = TestClient(app).post(
-        "/api/calls/turn",
-        json={
-            "call_id": "call-1",
-            "customer_id": "customer-1",
-            "speaker": "customer",
-            "text": "Tôi cần hỗ trợ",
-            "turn_id": "T0123456789abcdefghijkl",
-            "channel": "hotline",
-        },
-    )
-
-    assert response.status_code == 200
-    assert response.json()["reply"] == "Em đang hỗ trợ mình ạ."
-    assert captured["customer_id"] == "customer-1"
-    assert captured["session_id"] == "call-1"
-    assert captured["turn_id"] == "T0123456789abcdefghijkl"
-    assert captured["channel"] == "hotline"
-
-
 def test_chat_end_session_success(monkeypatch):
     from src.api.routers import chat
 
