@@ -151,11 +151,13 @@ class TelegramAdapter:
     def __init__(
         self, telegram: TelegramAPI, backend: httpx.Client,
         state: StateStore, allowed_users: set[int],
+        *, public_access: bool = False,
     ) -> None:
         self.telegram = telegram
         self.backend = backend
         self.state = state
         self.allowed_users = allowed_users
+        self.public_access = public_access
 
     def post(self, path: str, payload: dict) -> dict:
         response = self.backend.post(path, json=payload)
@@ -167,7 +169,8 @@ class TelegramAdapter:
         message = update.message
         if (message is None or message.chat.type != "private" or message.sender.is_bot
                 or message.chat.id != message.sender.id
-                or message.sender.id not in self.allowed_users):
+                or (not self.public_access
+                    and message.sender.id not in self.allowed_users)):
             return
         if not self.state.claim(update.update_id):
             logger.warning("Bỏ update đã claim; không tự chạy lại write chưa rõ kết quả.")
@@ -250,6 +253,10 @@ def main() -> None:
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     if not token:
         raise SystemExit("Thiếu TELEGRAM_BOT_TOKEN trong .env.")
+    public_setting = os.getenv("TELEGRAM_PUBLIC", "false").strip().lower()
+    if public_setting not in {"true", "false"}:
+        raise SystemExit("TELEGRAM_PUBLIC chỉ chấp nhận true hoặc false.")
+    public_access = public_setting == "true"
     backend_url = os.getenv("TELEGRAM_BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
     headers = {"X-Internal-Token": os.getenv("BACKEND_INTERNAL_TOKEN", "")}
     state: StateStore | None = None
@@ -280,14 +287,19 @@ def main() -> None:
                 raise SystemExit(
                     "TELEGRAM_ALLOWED_USER_IDS phải là danh sách số, cách nhau bằng dấu phẩy."
                 ) from None
-            if not allowed:
+            if not public_access and not allowed:
                 raise SystemExit(
                     "Đặt TELEGRAM_ALLOWED_USER_IDS trước khi chạy để giới hạn người dùng demo."
                 )
             path = Path(os.getenv("TELEGRAM_STATE_PATH") or ROOT / "runs/telegram/state.db")
             state = StateStore(path, bot["id"])
-            adapter = TelegramAdapter(telegram, backend, state, allowed)
-            logger.info("Đang chờ tin nhắn private từ allowlist; Ctrl+C để dừng.")
+            adapter = TelegramAdapter(
+                telegram, backend, state, allowed, public_access=public_access,
+            )
+            if public_access:
+                logger.info("PUBLIC: nhận chat riêng từ mọi tài khoản; Ctrl+C để dừng.")
+            else:
+                logger.info("Đang chờ tin nhắn private từ allowlist; Ctrl+C để dừng.")
             while True:
                 try:
                     updates = telegram.call("getUpdates", {

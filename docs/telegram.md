@@ -16,13 +16,19 @@ trên trình duyệt vì lịch sử truy cập có thể lưu token.
 
 ```dotenv
 TELEGRAM_BOT_TOKEN=<token từ BotFather>
+TELEGRAM_PUBLIC=false
 TELEGRAM_ALLOWED_USER_IDS=<numeric user ID của tài khoản demo>
 TELEGRAM_BACKEND_URL=http://127.0.0.1:8000
 ```
 
-Allowlist có thể chứa nhiều ID, cách nhau bằng dấu phẩy. Thiếu allowlist thì worker
-từ chối nhận tin. Chỉ chat riêng được xử lý; group, tin từ bot, edited message và
-các ID ngoài allowlist bị bỏ qua. Telegram ID không phải số điện thoại và không
+Mặc định `TELEGRAM_PUBLIC=false`: allowlist có thể chứa nhiều ID, cách nhau bằng
+dấu phẩy. Thiếu allowlist thì worker từ chối nhận tin; ID ngoài allowlist bị bỏ qua.
+Đặt `TELEGRAM_PUBLIC=true` để mọi tài khoản được chat riêng với bot mà không cần
+thêm ID. Khi đó allowlist không giới hạn truy cập. Khởi động lại worker sau khi đổi
+cấu hình; chỉ chạy một worker. Giá trị khác `true`/`false` bị từ chối khi khởi động.
+
+Ở cả hai chế độ, chỉ chat riêng được xử lý; group, tin từ bot, edited message và
+tin có sender không khớp private chat bị bỏ qua. Telegram ID không phải SĐT và không
 được gán làm `customer_id` hay tự động ghép vào khách có sẵn trong CRM.
 
 Để lấy ID mà không đưa token vào URL trình duyệt: gửi `/start` tới bot của mình,
@@ -110,10 +116,11 @@ Telegram cần bước tải file có giới hạn và gọi ASR local, nằm ng
   turn và đơn trong backend trước khi khôi phục thủ công; không đổi key để gọi lại.
 - Telegram không cung cấp exactly-once cho `sendMessage`; chưa có durable outbox
   với quy trình reconciliation. Không công bố adapter là production ready.
-- Allowlist là ranh giới demo. Luồng CRM hiện nhận diện bằng tên/SĐT; trước khi mở
-  bot công khai cần cơ chế xác minh và liên kết tài khoản (OTP/consent) để không
-  tiết lộ memory theo một SĐT người dùng tự khai. Không tự giả định Telegram đã
-  cung cấp hoặc xác minh số điện thoại của khách.
+- Chế độ công khai chỉ mở quyền gửi tin, chưa thêm xác minh danh tính. Luồng CRM
+  hiện nhận diện bằng tên/SĐT tự khai; chỉ dùng dữ liệu demo cho đến khi có cơ chế
+  xác minh và liên kết tài khoản (OTP/consent) trước khi đọc memory khách thật.
+  Không tự giả định Telegram đã cung cấp hoặc xác minh SĐT khách. Các chat có
+  phiên riêng, nhưng hai người tự khai cùng SĐT vẫn có thể được ghép cùng khách CRM.
 - Handoff vẫn ghi theo backend; bản này chưa có operator trả lời ngược về Telegram
   hoặc khóa bot khi nhân viên nhận case. Chưa có timeout tự kết thúc phiên;
   dùng `/end` để bảo đảm chạy bước ghi nhớ cuối phiên.

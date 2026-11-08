@@ -63,6 +63,7 @@ reports/
 *.pdf
 # generated/scenario-dataset/
 AGENTS.md
+# !/AGENTS.md
 graphify-out/
 supabase/.branches
 supabase/.temp

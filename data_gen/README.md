@@ -53,13 +53,13 @@ SC-105 là ví dụ ID; nếu đã có, chọn ID chưa dùng. Reviewer phải l
 
 ## Năm lệnh
 
-| Lệnh | Công dụng |
-|---|---|
-| `draft` | Tạo khung TODO, không đoán khách, SKU, outcome hoặc ghi đè |
-| `check` | Kiểm tra và xuất `generated/scenario-dataset/reports/cards/SC-NNN.md` |
+| Lệnh       | Công dụng                                                             |
+| ---------- | --------------------------------------------------------------------- |
+| `draft`    | Tạo khung TODO, không đoán khách, SKU, outcome hoặc ghi đè            |
+| `check`    | Kiểm tra và xuất `generated/scenario-dataset/reports/cards/SC-NNN.md` |
 | `generate` | Sinh từ design đã duyệt, tối đa 5 scenario/batch, giữ tiến độ khi lỗi |
-| `review` | Checklist và bằng chứng của người duyệt, quyết định theo hash |
-| `status` | Trạng thái, coverage thật và lệnh tiếp theo |
+| `review`   | Checklist và bằng chứng của người duyệt, quyết định theo hash         |
+| `status`   | Trạng thái, coverage thật và lệnh tiếp theo                           |
 
 Brief trong `data_gen/briefs/` là nguồn thiết kế duy nhất, được quản lý bằng Git. Không dùng matrix CSV làm nguồn nhập song song. Output dưới `generated/scenario-dataset/`, không commit. Nguồn BTC `data/` chỉ đọc. Không sửa scenario output để làm pass.
 
@@ -74,7 +74,7 @@ Lint-pass, API sinh thành công và dry-run đều chưa phải accepted.
 ## Tài liệu và kiểm tra
 
 - [Quy trình, field, review, lỗi và chặng audio/ASR](docs/HUMAN_WORKFLOW.md).
-- [31 phiếu case: field/value, ví dụ, checklist và cách sửa](docs/CASE_CATALOG.md).
+- [31 phiếu case: field/value, ví dụ, checklist và cách sửa](docs/CASE_CATALOG.md); [bảng tóm tắt viết tay](docs/CASE_CATALOG_SUMMARY.md) để giao việc và review nhanh.
 - [Hai version dataset cũ mỗi loại được giữ lại](../generated/scenario-dataset/archive/legacy-datasets/README.md), chỉ để tham khảo, không tính corpus hiện hành.
 
 ```powershell

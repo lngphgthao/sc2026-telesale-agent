@@ -24,7 +24,9 @@ persistence and external service access.
 - `backend/src/services/`: clients and service adapters.
 - `data/`: reference inputs and schemas. Keep existing benchmark paths stable.
 - `generated/`: generated scenarios, transcripts, and related artifacts.
-- `scripts/`: explicit database, seed, and development commands.
+- `data_gen/`: scenario and transcript generation pipeline.
+- `eval/`: scenario runner, trace validation, and evaluation commands.
+- `scripts/`: explicit database and development commands.
 - `backend/tests/`: backend unit and integration tests.
 - `tests/`: cross-service and Docker smoke tests.
 

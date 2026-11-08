@@ -91,6 +91,29 @@ def test_ignored_updates_do_not_touch_backend(bridge, event):
     assert calls == sent == []
 
 
+def test_public_access_accepts_user_outside_allowlist(bridge):
+    adapter, calls, sent = bridge
+    adapter.public_access = True
+    adapter.allowed_users = set()
+    adapter.dispatch(update(user=99))
+    assert len(calls) == 2
+    assert len(sent) == 1
+    assert adapter.state.session(99) == "S000001"
+    assert adapter.state.session(42) is None
+
+
+@pytest.mark.parametrize("event", [
+    update(chat={"id": -100, "type": "group"}),
+    update(**{"from": {"id": 42, "is_bot": True}}),
+    update(chat={"id": 43, "type": "private"}),
+])
+def test_public_access_keeps_private_sender_checks(bridge, event):
+    adapter, calls, sent = bridge
+    adapter.public_access = True
+    adapter.dispatch(event)
+    assert calls == sent == []
+
+
 def test_start_does_not_create_session_and_end_finalizes(bridge):
     adapter, calls, sent = bridge
     adapter.dispatch(update(text="/start"))

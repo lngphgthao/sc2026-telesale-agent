@@ -2,8 +2,11 @@
 
 Harness for a Vietnamese sales support agent, with a FastAPI/LangGraph backend
 and a Next.js frontend. See [the architecture guide](docs/architecture.md) for
-component ownership and [the development guide](docs/development.md) for the
-short command reference.
+component ownership, [the graph execution notes](docs/graph_flow.md) for runtime
+behavior and [the database guide](docs/database/schema.md) for the two schemas.
+
+Theo dõi yêu cầu và tiến độ: [bộ docs từ đề Markdown chính thức](docs/spec/README.md),
+[bảng tiến độ theo 8 tiêu chí BTC](docs/btc-progress.md) và [đối chiếu repo](docs/repo-assessment.md).
 
 ## Cấu trúc thư mục
 
@@ -22,12 +25,15 @@ SC2026/
 ├── data/                        # Reference catalog/policy, schemas, evaluation, ASR
 ├── generated/
 │   └── scenario-dataset/        # Scenarios, transcripts, and generation artifacts
+├── data_gen/                    # Scenario/transcript generation pipeline
+├── eval/                        # Scenario runner, trace validator, evaluator
 ├── scripts/
-│   ├── seed/
 │   ├── database/
 │   └── development/
+├── supabase/                    # Local Supabase design schema and seed
+├── tasks/                       # Dataset pipeline plan and checklist
 ├── tests/                       # Cross-service and Docker smoke tests
-├── docs/                        # Architecture, development, and database notes
+├── docs/                        # Architecture, spec, progress, and database notes
 ├── compose.yaml
 ├── .dockerignore
 ├── .gitignore
@@ -66,11 +72,13 @@ Copy-Item .env.example .env
 
 | Biến                         | Mục đích                                                                                                             |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `GEMINI_API_KEY`             | Gemini embedding và sinh câu trả lời                                                                                 |
-| `GEMINI_MODEL`               | Model sinh câu trả lời chính                                                                                         |
-| `GROQ_API_KEY`               | Provider fallback                                                                                                    |
+| `DEEPSEEK_API_KEY`           | Provider chat ưu tiên 1 (thứ tự cố định DeepSeek → Gemini → Groq; thiếu key thì bỏ qua provider đó)                  |
+| `DEEPSEEK_MODEL`             | Model DeepSeek (mặc định `deepseek-flash`)                                                                           |
+| `DEEPSEEK_BASE_URL`          | Endpoint DeepSeek (mặc định `https://api.deepseek.com`)                                                              |
+| `GEMINI_API_KEY`             | Gemini embedding và provider chat ưu tiên 2                                                                          |
+| `GEMINI_MODEL`               | Model chat Gemini                                                                                                    |
+| `GROQ_API_KEY`               | Provider chat ưu tiên 3                                                                                              |
 | `GROQ_MODEL`                 | Model Groq (mặc định `qwen/qwen3.8-27b`)                                                                             |
-| `USE_GROQ_PRIMARY`           | `true` để dùng Groq làm primary                                                                                      |
 | `GENERATOR_MAX_TOKENS`       | Giới hạn output của generator (optional, mặc định `2048`)                                                            |
 | `MONGODB_URI`                | Kết nối MongoDB Atlas                                                                                                |
 | `MONGODB_DB_NAME`            | Tên database MongoDB                                                                                                 |
@@ -132,18 +140,18 @@ JSON dùng snake_case. Lỗi luôn có dạng `{"error": {"code", "message", "de
 Danh sách phân trang bằng `limit` (1-100) và `cursor`, trả `{"data": [...], "next_cursor"}`.
 Dữ liệu phụ thuộc thời gian nhận `on` (mặc định `2026-10-15`).
 
-| Route | Mục đích |
-|---|---|
-| `POST /api/sessions` | Mở phiên và nhận diện khách (`channel`, `identity`), trả Call Brief |
-| `GET /api/sessions`, `GET /api/sessions/stats` | Hộp thư phiên và bộ đếm cho workspace |
-| `GET /api/sessions/{id}`, `GET /api/sessions/{id}/turns` | Khôi phục phiên và transcript đã che PII |
-| `POST /api/sessions/{id}/turns` | Chạy một lượt; `Accept: text/event-stream` để nhận SSE |
-| `POST /api/sessions/{id}/end` | Kết thúc phiên, ghi episodic/profile (idempotent) |
-| `GET /api/customers`, `GET /api/customers/{id}` | Danh bạ và hồ sơ khách (SĐT đã che) |
-| `GET /api/customers/{id}/orders`, `/callbacks`, `/memory-events` | Đơn, lịch gọi lại, dòng thời gian bộ nhớ |
-| `GET /api/products`, `GET /api/promotions` | Danh mục, tồn kho và KM theo ngày `on` |
-| `GET /api/policies`, `GET /api/policies/{id}` | Chính sách hiện hành/hết hiệu lực (không trả tài liệu nội bộ) |
-| `POST /api/transcriptions` | ASR local cho file ghi âm (multipart `file`) |
+| Route                                                            | Mục đích                                                            |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `POST /api/sessions`                                             | Mở phiên và nhận diện khách (`channel`, `identity`), trả Call Brief |
+| `GET /api/sessions`, `GET /api/sessions/stats`                   | Hộp thư phiên và bộ đếm cho workspace                               |
+| `GET /api/sessions/{id}`, `GET /api/sessions/{id}/turns`         | Khôi phục phiên và transcript đã che PII                            |
+| `POST /api/sessions/{id}/turns`                                  | Chạy một lượt; `Accept: text/event-stream` để nhận SSE              |
+| `POST /api/sessions/{id}/end`                                    | Kết thúc phiên, ghi episodic/profile (idempotent)                   |
+| `GET /api/customers`, `GET /api/customers/{id}`                  | Danh bạ và hồ sơ khách (SĐT đã che)                                 |
+| `GET /api/customers/{id}/orders`, `/callbacks`, `/memory-events` | Đơn, lịch gọi lại, dòng thời gian bộ nhớ                            |
+| `GET /api/products`, `GET /api/promotions`                       | Danh mục, tồn kho và KM theo ngày `on`                              |
+| `GET /api/policies`, `GET /api/policies/{id}`                    | Chính sách hiện hành/hết hiệu lực (không trả tài liệu nội bộ)       |
+| `POST /api/transcriptions`                                       | ASR local cho file ghi âm (multipart `file`)                        |
 
 Ví dụ mở phiên rồi gửi một lượt:
 
