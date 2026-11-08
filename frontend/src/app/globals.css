@@ -23,6 +23,47 @@
 .call-toggle {
 	margin-top: 12px;
 }
+/* During and after a call the hero shrinks to one row so the transcript keeps its height. */
+.call-hero.compact {
+	flex-direction: row;
+	gap: 14px;
+	padding: 10px 18px;
+	text-align: left;
+}
+.call-hero.compact .call-avatar,
+.call-hero.compact .call-face {
+	width: 44px;
+	height: 44px;
+	margin: 0;
+	font-size: 15px;
+}
+.call-hero.compact .call-info strong {
+	font-size: 15px;
+}
+.call-hero.compact .wave {
+	flex: 1;
+	height: 22px;
+	margin: 0;
+	overflow: hidden;
+}
+.call-hero.compact .call-toggle {
+	margin: 0;
+	flex: none;
+}
+@media (max-width: 520px) {
+	.call-hero.compact .wave {
+		display: none;
+	}
+	.call-hero.compact .call-info {
+		flex: 1;
+	}
+}
+.typing-note {
+	margin-left: 10px;
+	font-size: 12px;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
 .upload-button[aria-disabled="true"] {
 	opacity: 0.45;
 	cursor: not-allowed;

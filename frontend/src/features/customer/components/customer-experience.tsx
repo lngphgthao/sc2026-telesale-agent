@@ -61,6 +61,8 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	const [toast, setToast] = useState("");
 	const theme = CHANNEL_EXPERIENCE[session.channel];
 	const ended = chat.sessionStatus === "ended";
+	const failed = !chat.sessionReady && Boolean(chat.startError);
+	const connecting = !chat.sessionReady && !failed;
 
 	const notify = (message: string) => {
 		setToast(message);
@@ -107,7 +109,6 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 			notify("Phiên chat chưa sẵn sàng.");
 			return;
 		}
-		notify("Đang nhận dạng giọng nói…");
 		void chat.transcribeAndSend(file, file.name);
 	};
 
@@ -148,22 +149,30 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 							</div>
 						</div>
 						<div className="customer-top-actions">
-							<span className={ended ? "session-tag ended" : "session-tag"}>
+							<span className={ended || failed ? "session-tag ended" : "session-tag"}>
 								{ended
 									? "Đã kết thúc"
-									: chat.loading || chat.transcribing
-										? "Đang trả lời"
-										: "Đang tư vấn"}
+									: failed
+										? "Mất kết nối"
+										: connecting
+											? "Đang kết nối"
+											: chat.transcribing
+												? "Đang nghe"
+												: chat.loading
+													? "Đang trả lời"
+													: "Đang tư vấn"}
 							</span>
-							<button
-								className="platform-action"
-								type="button"
-								aria-label="Gọi cho shop"
-								title="Gọi cho shop"
-								onClick={() => notify("Cuộc gọi thoại chưa được nối. Hãy nhắn tin trong khung chat.")}
-							>
-								☎
-							</button>
+							{session.channel !== "Phone" && (
+								<button
+									className="platform-action"
+									type="button"
+									aria-label="Gọi cho shop"
+									title="Gọi cho shop"
+									onClick={() => notify("Cuộc gọi thoại chưa được nối. Hãy nhắn tin trong khung chat.")}
+								>
+									☎
+								</button>
+							)}
 							<button
 								className="platform-action"
 								type="button"
@@ -195,9 +204,13 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 									!chat.sessionReady ||
 									chat.sessionStatus === "ending"
 								}
+								connecting={connecting}
+								failed={failed}
+								transcribing={chat.transcribing}
 								onSend={send}
 								onUpload={upload}
 								onEnd={endSession}
+								onRestart={chat.startNewSession}
 								onNotify={notify}
 							/>
 							<AdvicePanel

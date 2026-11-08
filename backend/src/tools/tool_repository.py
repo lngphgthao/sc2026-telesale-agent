@@ -1083,9 +1083,10 @@ def crm_create_customer_if_absent(
                 if engine.dialect.name == "postgresql" and not customer_id_sequence_exists:
                     # The current target schema uses text business IDs and does
                     # not install a customer sequence. Serialize max+1 allocation.
-                    connection.execute(text(
-                        "SELECT pg_advisory_xact_lock(hashtext(current_schema() || ':sc2026-customer-id'))"
-                    ))
+                    connection.execute(
+                        text("SELECT pg_advisory_xact_lock(hashtext(current_schema() || :lock_key))"),
+                        {"lock_key": ":sc2026-customer-id"},
+                    )
                 for _ in range(5):
                     if engine.dialect.name == "postgresql" and not customer_id_sequence_exists:
                         max_id = connection.execute(text(

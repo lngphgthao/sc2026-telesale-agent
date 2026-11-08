@@ -14,8 +14,10 @@ const QUICK_REPLIES = [
 ];
 const WAVE_BARS = Array.from({ length: 34 }, (_, i) => (0.35 + Math.abs(Math.sin(i * 1.7)) * 0.65).toFixed(2));
 
-type CallState = "idle" | "active" | "ended";
+type CallState = "connecting" | "failed" | "idle" | "active" | "ended";
 const CALL_STATUS: Record<CallState, string> = {
+	connecting: "Đang kết nối tới tổng đài…",
+	failed: "Chưa kết nối được tổng đài",
 	idle: "Sẵn sàng gọi",
 	active: "Đang trò chuyện",
 	ended: "Cuộc gọi đã kết thúc",
@@ -43,15 +45,20 @@ function CallHero({
 	busy,
 	onStart,
 	onStop,
+	onRestart,
 }: {
 	state: CallState;
 	busy: boolean;
 	onStart: () => void;
 	onStop: () => void;
+	onRestart: () => void;
 }) {
-	const seconds = useElapsed(state === "active");
+	const live = state === "active";
+	const seconds = useElapsed(live);
+	// The full hero only greets the caller; during/after a call the transcript needs the room.
+	const compact = live || state === "ended";
 	return (
-		<div className={state === "active" ? "call-hero" : "call-hero paused"}>
+		<div className={`call-hero${live ? "" : " paused"}${compact ? " compact" : ""}`}>
 			<div className="call-avatar">
 				<span className="ring" />
 				<span className="ring r2" />
@@ -60,22 +67,35 @@ function CallHero({
 			</div>
 			<div className="call-info">
 				<strong>Sudo Home · Trợ lý AI</strong>
-				<span className="call-status">{CALL_STATUS[state]}</span>
-				<span className="call-timer">{clock(seconds)}</span>
+				<span className="call-status" role="status">
+					{live && busy ? "Trợ lý đang trả lời…" : CALL_STATUS[state]}
+				</span>
+				{compact && <span className="call-timer">{clock(seconds)}</span>}
 			</div>
 			<div className="wave" aria-hidden="true">
 				{WAVE_BARS.map((a, i) => (
 					<i key={i} style={{ "--i": i, "--a": a } as React.CSSProperties} />
 				))}
 			</div>
-			{state === "idle" && (
-				<button className="btn primary call-toggle" type="button" onClick={onStart}>
-					☎ Bắt đầu cuộc gọi
+			{(state === "idle" || state === "connecting") && (
+				<button className="btn primary call-toggle" type="button" disabled={state === "connecting"} onClick={onStart}>
+					{state === "connecting" ? "Đang kết nối…" : "☎ Bắt đầu cuộc gọi"}
 				</button>
 			)}
-			{state === "active" && (
-				<button className="btn danger call-toggle" type="button" disabled={busy} onClick={onStop}>
-					■ Kết thúc cuộc gọi
+			{live && (
+				<button
+					className="btn danger call-toggle"
+					type="button"
+					disabled={busy}
+					title={busy ? "Chờ trợ lý trả lời xong rồi kết thúc" : undefined}
+					onClick={onStop}
+				>
+					■ Kết thúc
+				</button>
+			)}
+			{(state === "ended" || state === "failed") && (
+				<button className="btn primary call-toggle" type="button" onClick={onRestart}>
+					{state === "ended" ? "☎ Gọi lại" : "↻ Thử kết nối lại"}
 				</button>
 			)}
 		</div>
@@ -159,18 +179,25 @@ function MicButton({ disabled, recorder }: { disabled: boolean; recorder: Return
 	);
 }
 
-function TypingTurn() {
+/** Waiting bubble; the backend only sends the reply when it is complete, so show how long it has been working. */
+function TypingTurn({ mine = false, label }: { mine?: boolean; label: string }) {
+	const seconds = useElapsed(true);
 	return (
-		<article className="chat-turn bot typing" aria-label="Trợ lý đang soạn tin">
-			<div className="turn-avatar" aria-hidden="true">
-				S
-			</div>
+		<article className={`chat-turn ${mine ? "customer" : "bot"} typing`} aria-label={label}>
+			{!mine && (
+				<div className="turn-avatar" aria-hidden="true">
+					S
+				</div>
+			)}
 			<div className="turn-body">
 				<div className="turn-bubble">
 					<span className="dots">
 						<i />
 						<i />
 						<i />
+					</span>
+					<span className="typing-note">
+						{label} · {seconds}s
 					</span>
 				</div>
 			</div>
@@ -184,9 +211,13 @@ export function ConversationPane({
 	turns,
 	ended,
 	busy,
+	connecting,
+	failed,
+	transcribing,
 	onSend,
 	onUpload,
 	onEnd,
+	onRestart,
 	onNotify,
 }: {
 	channel: CustomerChannel;
@@ -194,9 +225,13 @@ export function ConversationPane({
 	turns: CustomerTurn[];
 	ended: boolean;
 	busy: boolean;
+	connecting: boolean;
+	failed: boolean;
+	transcribing: boolean;
 	onSend: (text: string) => void;
 	onUpload: (file: File) => void;
 	onEnd: () => void | Promise<unknown>;
+	onRestart: () => void;
 	onNotify: (message: string) => void;
 }) {
 	const theme = CHANNEL_EXPERIENCE[channel];
@@ -205,7 +240,21 @@ export function ConversationPane({
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [callStarted, setCallStarted] = useState(false);
 	const [hangingUp, setHangingUp] = useState(false);
-	const callState: CallState = ended || hangingUp ? "ended" : callStarted ? "active" : "idle";
+	const callState: CallState =
+		ended || hangingUp
+			? "ended"
+			: failed
+				? "failed"
+				: connecting
+					? "connecting"
+					: callStarted
+						? "active"
+						: "idle";
+	const restart = () => {
+		setCallStarted(false);
+		setHangingUp(false);
+		onRestart();
+	};
 	// Phone input only opens once the call is running; other channels are always open.
 	const closed = ended || hangingUp || (phone && !callStarted);
 	const recorder = useMicRecorder(onUpload, onNotify);
@@ -224,7 +273,7 @@ export function ConversationPane({
 	useEffect(() => {
 		const list = listRef.current;
 		if (list) list.scrollTop = list.scrollHeight;
-	}, [turns]);
+	}, [turns, transcribing]);
 
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -249,18 +298,24 @@ export function ConversationPane({
 				</div>
 			</div>
 			{phone && (
-				<CallHero state={callState} busy={busy} onStart={() => setCallStarted(true)} onStop={stopCall} />
+				<CallHero
+					state={callState}
+					busy={busy}
+					onStart={() => setCallStarted(true)}
+					onStop={stopCall}
+					onRestart={restart}
+				/>
 			)}
-			{phone && (
+			{phone && !turns.length && (callState === "idle" || callState === "active") && (
 				<div className="phone-callout">
-					{callStarted
-						? "Bấm Ghi âm để nói, bấm Dừng để gửi. Giọng nói được nhận dạng bằng ASR local rồi gửi như tin nhắn."
+					{callState === "active"
+						? "Bấm 🎙 Ghi âm để nói, bấm Dừng để gửi. Bạn cũng có thể gõ lời thoại hoặc tải file ghi âm."
 						: "Bấm Bắt đầu cuộc gọi để nói chuyện với trợ lý."}
 				</div>
 			)}
 			<div className="customer-messages" ref={listRef} aria-live="polite" aria-relevant="additions">
 				{turns.map((turn) => {
-					if (turn.pending) return <TypingTurn key={turn.id} />;
+					if (turn.pending) return <TypingTurn key={turn.id} label="Trợ lý đang tra cứu" />;
 					const mine = turn.from === "customer";
 					return (
 						<article key={turn.id} className={`chat-turn ${mine ? "customer" : "bot"} fresh`}>
@@ -292,6 +347,7 @@ export function ConversationPane({
 						</article>
 					);
 				})}
+				{transcribing && <TypingTurn mine label="Đang nhận dạng giọng nói" />}
 			</div>
 			<div className="quick-replies" aria-label="Gợi ý câu hỏi">
 				{QUICK_REPLIES.map((reply) => (
@@ -324,7 +380,15 @@ export function ConversationPane({
 					type="text"
 					name="message"
 					disabled={closed}
-					placeholder={busy ? "Đang chờ phản hồi…" : theme.composerPlaceholder}
+					placeholder={
+						connecting
+							? "Đang kết nối…"
+							: phone && callState === "idle"
+								? "Bấm Bắt đầu cuộc gọi để nói chuyện"
+								: busy
+									? "Đang chờ trợ lý trả lời…"
+									: theme.composerPlaceholder
+					}
 					aria-label="Tin nhắn của bạn"
 				/>
 				<button className="btn primary" type="submit" disabled={closed || busy}>

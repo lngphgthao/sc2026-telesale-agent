@@ -73,7 +73,7 @@ export const CHANNEL_EXPERIENCE: Record<CustomerChannel, ChannelExperience> = {
 		platformSubtitle: "Cuộc gọi tư vấn · Trợ lý thoại",
 		shopName: "Sudo Home",
 		shopSubtitle: "Đang hoạt động · Trợ lý AI",
-		welcomeText: "Phiên gọi tư vấn đã sẵn sàng. Bạn có thể nhắn hoặc tải bản ghi âm.",
+		welcomeText: "Gọi cho trợ lý Sudo Home: nói qua micro, tải file ghi âm hoặc gõ lời thoại.",
 		composerPlaceholder: "Nhập lời thoại…",
 	},
 };

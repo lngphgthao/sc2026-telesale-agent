@@ -119,6 +119,7 @@ function turnsToMessages(turns: TurnItem[]): Message[] {
 
 const REVEAL_TICK_MS = 25;
 const REVEAL_CHARS_PER_TICK = 3;
+const REVEAL_MAX_MS = 1000;
 
 const END_OK = new Set<EndSessionResult["status"]>([
 	"finalized",
@@ -330,9 +331,17 @@ export function useChatStream(connection?: ChatConnection) {
 			// Purely visual; backend TTFT/total latency are measured server-side.
 			let target = "";
 			let shown = 0;
+			let revealStart = 0;
 			const reveal = window.setInterval(() => {
 				if (shown >= target.length) return;
-				shown = Math.min(target.length, shown + REVEAL_CHARS_PER_TICK);
+				// Time-based: throttled timers (background/occluded tabs) still finish within REVEAL_MAX_MS.
+				revealStart ||= performance.now();
+				const rate = Math.max(
+					REVEAL_CHARS_PER_TICK / REVEAL_TICK_MS,
+					target.length / REVEAL_MAX_MS,
+				);
+				const due = Math.ceil((performance.now() - revealStart) * rate);
+				shown = Math.min(target.length, Math.max(shown + 1, due));
 				const visible = target.slice(0, shown);
 				setAssistantText(() => visible);
 			}, REVEAL_TICK_MS);
