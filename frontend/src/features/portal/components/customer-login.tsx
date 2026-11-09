@@ -3,36 +3,39 @@
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/lib/i18n/provider";
 import { LOGIN_CHANNELS } from "../channels";
-import { saveCustomerSession, validateCustomerLogin } from "../session";
+import { saveCustomerSession, validateCustomerLogin, type LoginError } from "../session";
 import type { CustomerChannel } from "../types";
 import { PortalFrame } from "./portal-frame";
 
 const REQUIRED = <span style={{ color: "var(--red)" }}>*</span>;
 
 export function CustomerLogin() {
+	const { t } = useI18n();
 	const router = useRouter();
 	const nameRef = useRef<HTMLInputElement>(null);
 	const identityRef = useRef<HTMLInputElement>(null);
 	const [channel, setChannel] = useState<CustomerChannel | null>(null);
 	const [name, setName] = useState("");
 	const [identity, setIdentity] = useState("");
-	const [error, setError] = useState("");
+	const [error, setError] = useState<LoginError | null>(null);
 
 	const selected = LOGIN_CHANNELS.find((item) => item.id === channel);
+	const copy = selected ? t.channels[selected.id] : null;
 
 	const chooseChannel = (next: CustomerChannel) => {
 		setChannel(next);
 		setIdentity("");
-		setError("");
+		setError(null);
 		window.setTimeout(() => identityRef.current?.focus(), 0);
 	};
 
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		const message = validateCustomerLogin({ channel, name, identity });
-		if (message) {
-			setError(message);
+		const problem = validateCustomerLogin({ channel, name, identity });
+		if (problem) {
+			setError(problem);
 			if (!name.trim()) nameRef.current?.focus();
 			else identityRef.current?.focus();
 			return;
@@ -48,16 +51,15 @@ export function CustomerLogin() {
 
 	return (
 		<PortalFrame
-			title="Đăng nhập để được tư vấn"
-			subtitle="Chọn kênh bạn đang sử dụng và nhập đúng thông tin định danh."
+			title={t.login.title}
+			subtitle={t.login.subtitle}
 			footnote={
 				<>
 					<Link href="/" className="login-back">
-						← Quay lại chọn tài khoản
+						{t.login.back}
 					</Link>
 					<p className="sub portal-foot" style={{ marginTop: 8 }}>
-						Thông tin chỉ được dùng để nhận diện bạn với trợ lý trong phiên
-						trình duyệt này.
+						{t.login.note}
 					</p>
 				</>
 			}
@@ -68,7 +70,7 @@ export function CustomerLogin() {
 					id="login-channel-label"
 					style={{ display: "block", marginBottom: 9 }}
 				>
-					Kênh liên hệ {REQUIRED}
+					{t.login.channel} {REQUIRED}
 				</p>
 				<div
 					className="login-channel-list"
@@ -87,27 +89,29 @@ export function CustomerLogin() {
 								onClick={() => chooseChannel(item.id)}
 							>
 								<span className="platform-mark">{item.mark}</span>
-								{item.label}
+								{t.channels[item.id].label}
 							</button>
 						);
 					})}
 				</div>
 				<div className="field">
-					<label htmlFor="customer-login-name">Họ và tên {REQUIRED}</label>
+					<label htmlFor="customer-login-name">
+						{t.login.name} {REQUIRED}
+					</label>
 					<input
 						ref={nameRef}
 						id="customer-login-name"
 						type="text"
 						autoComplete="name"
 						required
-						placeholder="Nhập tên của bạn"
+						placeholder={t.login.namePlaceholder}
 						value={name}
 						onChange={(event) => setName(event.target.value)}
 					/>
 				</div>
 				<div className="field">
 					<label htmlFor="customer-login-id">
-						{selected?.identityLabel ?? "Thông tin định danh"} {REQUIRED}
+						{copy?.identityLabel ?? t.login.identity} {REQUIRED}
 					</label>
 					<input
 						ref={identityRef}
@@ -116,18 +120,16 @@ export function CustomerLogin() {
 						autoComplete={selected?.autoComplete ?? "off"}
 						required
 						disabled={!selected}
-						placeholder={
-							selected?.identityPlaceholder ?? "Chọn kênh ở trên trước"
-						}
+						placeholder={copy?.identityPlaceholder ?? t.login.identityPlaceholder}
 						value={identity}
 						onChange={(event) => setIdentity(event.target.value)}
 					/>
 				</div>
 				<div className="login-error" role="alert">
-					{error}
+					{error ? t.login.errors[error] : ""}
 				</div>
 				<button className="btn primary" type="submit">
-					Đăng nhập &amp; tiếp tục
+					{t.login.submit}
 				</button>
 			</form>
 		</PortalFrame>

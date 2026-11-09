@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import {
-	CHANNEL_LABELS,
 	DataStatus,
 	LoadMore,
+	SkeletonRows,
 	formatDateTime,
+	personName,
 	useApiPage,
 } from "@/lib/api-data";
+import { useI18n } from "@/lib/i18n/provider";
 import type { SessionListItem } from "@/types/api";
 import {
 	useWorkspace,
@@ -14,9 +16,10 @@ import {
 	type StatusFilter,
 } from "./workspace-provider";
 
+/** Khóa trạng thái (cũng là class CSS ``s-*``); chữ hiển thị nằm ở ``t.workspace.sessionLabels``. */
 export type SessionLabel = "Open" | "Pending" | "Handoff" | "Resolved";
 
-/** Nhãn hiển thị suy ra từ ``status``/``outcome``/``has_handoff`` của phiên. */
+/** Trạng thái suy ra từ ``status``/``outcome``/``has_handoff`` của phiên. */
 export function sessionLabel(
 	item: Pick<SessionListItem, "status" | "outcome" | "has_handoff">,
 ): SessionLabel {
@@ -26,10 +29,8 @@ export function sessionLabel(
 	return "Resolved";
 }
 
-export function customerName(item: Pick<SessionListItem, "customer">) {
-	const c = item.customer;
-	if (!c) return "Khách chưa nhận diện";
-	return [c.honorific, c.name].filter(Boolean).join(" ") || c.customer_id;
+export function customerName(item: Pick<SessionListItem, "customer">, unknown: string) {
+	return item.customer ? personName(item.customer) : unknown;
 }
 
 /** ``channel-icon`` modifier and glyph from the mock, keyed by backend channel. */
@@ -42,7 +43,8 @@ export function channelIcon(ch: string | null): { cls: string; mark: string } {
 }
 
 export function StatusTag({ label }: { label: SessionLabel }) {
-	return <span className={`status s-${label.toLowerCase()}`}>{label}</span>;
+	const { t } = useI18n();
+	return <span className={`status s-${label.toLowerCase()}`}>{t.workspace.sessionLabels[label]}</span>;
 }
 
 const INBOX_POLL_MS = 10000;
@@ -56,13 +58,15 @@ const CHANNEL_FILTERS: ChannelFilter[] = [
 	"chat_fanpage",
 	"web_chat",
 ];
-const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
-	{ value: "All", label: "All status" },
-	{ value: "active", label: "Open" },
-	{ value: "ended", label: "Ended" },
+const STATUS_FILTERS: { value: StatusFilter; label: "statusAll" | "statusOpen" | "statusEnded" }[] = [
+	{ value: "All", label: "statusAll" },
+	{ value: "active", label: "statusOpen" },
+	{ value: "ended", label: "statusEnded" },
 ];
 
 export function Inbox() {
+	const { t } = useI18n();
+	const copy = t.workspace.inbox;
 	const {
 		activeSessionId,
 		setActiveSessionId,
@@ -88,27 +92,29 @@ export function Inbox() {
 	useEffect(() => {
 		if (refreshKey) reload();
 	}, [refreshKey, reload]);
-	useEffect(() => {
-		if (!activeSessionId && sessions.items.length)
-			setActiveSessionId(sessions.items[0].session_id);
-	}, [activeSessionId, sessions.items, setActiveSessionId]);
-
-	const filtered = sessions.items.filter((x) =>
-		[customerName(x), x.session_id, x.last_message_preview]
-			.join(" ")
-			.toLowerCase()
-			.includes(q.toLowerCase()),
+	// Sessions opened but never answered (0 turns) clutter the list; hidden unless asked for.
+	const [showEmpty, setShowEmpty] = useState(false);
+	const emptyCount = sessions.items.filter((x) => x.turn_count === 0).length;
+	const filtered = sessions.items.filter(
+		(x) =>
+			(showEmpty || x.turn_count > 0) &&
+			[customerName(x, copy.unknownCustomer), x.session_id, x.last_message_preview]
+				.join(" ")
+				.toLowerCase()
+				.includes(q.toLowerCase()),
 	);
+	const firstVisible = filtered[0]?.session_id;
+	useEffect(() => {
+		if (!activeSessionId && firstVisible) setActiveSessionId(firstVisible);
+	}, [activeSessionId, firstVisible, setActiveSessionId]);
 	return (
-		<section className="card">
+		<section className="card inbox-card">
 			<div className="card-head">
 				<div>
-					<h2>Interaction inbox</h2>
-					<div className="mutedline">
-						Sessions from every channel, newest first
-					</div>
+					<h2>{copy.title}</h2>
+					<div className="mutedline">{copy.sub}</div>
 				</div>
-				<span className="counter">{filtered.length} items</span>
+				<span className="counter">{copy.items(filtered.length)}</span>
 			</div>
 			<div className="inbox-tools">
 				<div className="search-wrap">
@@ -116,8 +122,8 @@ export function Inbox() {
 						className="search"
 						value={q}
 						onChange={(e) => setQ(e.target.value)}
-						placeholder="Search customer or message…"
-						aria-label="Search customer or message"
+						placeholder={copy.search}
+						aria-label={copy.search}
 					/>
 				</div>
 				{customerFilter && (
@@ -127,7 +133,7 @@ export function Inbox() {
 							className="chip active"
 							onClick={() => setCustomerFilter(null)}
 						>
-							Customer {customerFilter} ×
+							{copy.customerChip(customerFilter)}
 						</button>
 					</div>
 				)}
@@ -140,7 +146,7 @@ export function Inbox() {
 							aria-pressed={channelFilter === c}
 							onClick={() => setChannelFilter(c)}
 						>
-							{c === "All" ? "All" : CHANNEL_LABELS[c]}
+							{c === "All" ? copy.all : t.common.channelLabels[c]}
 						</button>
 					))}
 				</div>
@@ -153,15 +159,27 @@ export function Inbox() {
 							aria-pressed={statusFilter === s.value}
 							onClick={() => setStatusFilter(s.value)}
 						>
-							{s.label}
+							{copy[s.label]}
 						</button>
 					))}
+					{emptyCount > 0 && (
+						<button
+							type="button"
+							className={showEmpty ? "chip active" : "chip"}
+							aria-pressed={showEmpty}
+							title={copy.emptyHint}
+							onClick={() => setShowEmpty((v) => !v)}
+						>
+							{copy.emptyChip(emptyCount)}
+						</button>
+					)}
 				</div>
 			</div>
 			<div className="interaction-list">
-				<DataStatus loading={sessions.loading} error={sessions.error} />
+				<DataStatus loading={false} error={sessions.error} />
+				{sessions.loading && !sessions.items.length && <SkeletonRows />}
 				{!sessions.loading && !sessions.error && filtered.length === 0 && (
-					<div className="empty">No interactions match these filters.</div>
+					<div className="empty">{copy.empty}</div>
 				)}
 				{filtered.map((x) => {
 					const icon = channelIcon(x.channel);
@@ -185,9 +203,9 @@ export function Inbox() {
 							<div className="interaction-top">
 								<div className={`channel-icon ${icon.cls}`}>{icon.mark}</div>
 								<div className="person">
-									<strong>{customerName(x)}</strong>
+									<strong>{customerName(x, copy.unknownCustomer)}</strong>
 									<small>
-										{CHANNEL_LABELS[x.channel ?? ""] ?? x.channel} ·{" "}
+										{t.common.channelLabels[x.channel ?? ""] ?? x.channel} ·{" "}
 										{x.session_id}
 									</small>
 								</div>
@@ -196,11 +214,11 @@ export function Inbox() {
 								</span>
 							</div>
 							<div className="preview">
-								{x.last_message_preview ?? "Chưa có tin nhắn"}
+								{x.last_message_preview ?? copy.noMessage}
 							</div>
 							<div className="interaction-bottom">
 								<StatusTag label={sessionLabel(x)} />
-								<span className="priority">{x.turn_count} turns</span>
+								<span className="priority">{copy.turns(x.turn_count)}</span>
 							</div>
 						</button>
 					);

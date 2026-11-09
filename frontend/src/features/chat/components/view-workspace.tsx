@@ -4,7 +4,8 @@ import { useWorkspace } from "@/features/chat/components/workspace-provider";
 import { INBOX_PAGE_SIZE, Inbox, sessionLabel, type SessionLabel } from "@/features/chat/components/inbox";
 import { Conversation } from "@/features/chat/components/conversation";
 import { ContextPanel } from "@/features/chat/components/context-panel";
-import { CHANNEL_LABELS, Kpis, useApiPage, useApiResource } from "@/lib/api-data";
+import { Kpis, useApiPage, useApiResource } from "@/lib/api-data";
+import { useI18n } from "@/lib/i18n/provider";
 import type { SessionListItem, SessionStats } from "@/types/api";
 
 const CHART_POLL_MS = 30000;
@@ -24,16 +25,21 @@ const STATUS_COLORS: Record<SessionLabel, string> = {
 	Resolved: "#18c5a0",
 };
 
-function useGreeting() {
-	const [greeting, setGreeting] = useState("Hello");
+type Greeting = "hello" | "morning" | "afternoon" | "evening";
+
+/** Client-only: server render shows the neutral greeting so the hour never mismatches on hydrate. */
+function useGreeting(): Greeting {
+	const [greeting, setGreeting] = useState<Greeting>("hello");
 	useEffect(() => {
 		const hour = new Date().getHours();
-		setGreeting(hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening");
+		setGreeting(hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening");
 	}, []);
 	return greeting;
 }
 
 function ChannelDonut({ sessions }: { sessions: SessionListItem[] }) {
+	const { t } = useI18n();
+	const copy = t.workspace.home;
 	const R = 56;
 	const C = 2 * Math.PI * R;
 	const GAP = 7;
@@ -50,8 +56,8 @@ function ChannelDonut({ sessions }: { sessions: SessionListItem[] }) {
 		<section className="card">
 			<div className="card-head">
 				<div>
-					<h2>Channel mix</h2>
-					<div className="mutedline">Latest {total} sessions by channel</div>
+					<h2>{copy.channelMix}</h2>
+					<div className="mutedline">{copy.channelMixSub(total)}</div>
 				</div>
 			</div>
 			<div className="donut-wrap">
@@ -73,13 +79,13 @@ function ChannelDonut({ sessions }: { sessions: SessionListItem[] }) {
 				</svg>
 				<div className="donut-center">
 					<strong>{total}</strong>
-					<span>sessions</span>
+					<span>{copy.sessionsUnit}</span>
 				</div>
 				<ul className="legend">
 					{segments.map((s) => (
 						<li key={s.channel}>
 							<i style={{ "--c": CHANNEL_COLORS[s.channel] } as React.CSSProperties} />
-							{CHANNEL_LABELS[s.channel]}
+							{t.common.channelLabels[s.channel]}
 							<b>{s.n}</b>
 						</li>
 					))}
@@ -90,13 +96,15 @@ function ChannelDonut({ sessions }: { sessions: SessionListItem[] }) {
 }
 
 function StatusBars({ sessions }: { sessions: SessionListItem[] }) {
+	const { t } = useI18n();
+	const copy = t.workspace.home;
 	const total = sessions.length;
 	return (
 		<section className="card">
 			<div className="card-head">
 				<div>
-					<h2>Where cases stand</h2>
-					<div className="mutedline">Share of the latest {total} sessions by status</div>
+					<h2>{copy.statusTitle}</h2>
+					<div className="mutedline">{copy.statusSub(total)}</div>
 				</div>
 			</div>
 			<div className="sbars">
@@ -104,7 +112,7 @@ function StatusBars({ sessions }: { sessions: SessionListItem[] }) {
 					const n = sessions.filter((s) => sessionLabel(s) === label).length;
 					return (
 						<div className="sbar" key={label}>
-							<span>{label}</span>
+							<span>{t.workspace.sessionLabels[label]}</span>
 							<span className="trk">
 								<span
 									className="fill"
@@ -121,6 +129,8 @@ function StatusBars({ sessions }: { sessions: SessionListItem[] }) {
 }
 
 export function WorkspaceView() {
+	const { t } = useI18n();
+	const copy = t.workspace.home;
 	const w = useWorkspace();
 	const greeting = useGreeting();
 	const stats = useApiResource<SessionStats>("/api/sessions/stats");
@@ -139,34 +149,31 @@ export function WorkspaceView() {
 		<>
 			<div className="page-head">
 				<div>
-					<h1>{greeting}</h1>
-					<p className="sub">Keep every conversation connected. Pick up where your customer left off.</p>
+					<h1>{copy[greeting]}</h1>
+					<p className="sub">{copy.sub}</p>
 				</div>
-				<button className="btn primary" type="button" disabled title="Not connected yet">
-					＋ New interaction
-				</button>
 			</div>
 			{stats.error && (
 				<div className="banner" role="alert">
-					<strong>Backend unavailable:</strong> {stats.error}
+					<strong>{copy.backendUnavailable}</strong> {stats.error}
 				</div>
 			)}
 			<Kpis
 				items={[
-					{ label: "Open sessions", value: count(s?.active), note: "Not yet ended, all channels", icon: "inbox" },
-					{ label: "Callbacks scheduled", value: count(s?.by_outcome.hen_goi_lai), note: "Ended with outcome hen_goi_lai", icon: "clock" },
-					{ label: "Handoffs", value: count(s?.handoff), note: "Transferred to a human agent", icon: "handoff" },
-					{ label: "Ended sessions", value: count(s?.ended), note: "Finalized with memory saved", icon: "check" },
+					{ label: copy.kpiOpen, value: count(s?.active), note: copy.kpiOpenNote, icon: "inbox" },
+					{ label: copy.kpiCallbacks, value: count(s?.by_outcome.hen_goi_lai), note: copy.kpiCallbacksNote, icon: "clock" },
+					{ label: copy.kpiHandoffs, value: count(s?.handoff), note: copy.kpiHandoffsNote, icon: "handoff" },
+					{ label: copy.kpiEnded, value: count(s?.ended), note: copy.kpiEndedNote, icon: "check" },
 				]}
 			/>
 			<div className="bento">
 				<ChannelDonut sessions={recent.items} />
 				<StatusBars sessions={recent.items} />
 			</div>
-			<div className="workspace">
+			<div className={w.contextOpen ? "workspace" : "workspace context-collapsed"}>
 				<Inbox />
 				<Conversation />
-				<ContextPanel />
+				{w.contextOpen && <ContextPanel />}
 			</div>
 		</>
 	);

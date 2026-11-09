@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { LanguageToggle, useI18n } from "@/lib/i18n/provider";
 import { BrandMark, ThemeIcons } from "@/lib/icons";
 import { toggleTheme } from "@/lib/theme";
 
@@ -9,22 +10,22 @@ const THREAD_PATH =
 	"M21 24 C 110 24, 120 142, 189 142 S 290 260, 350 260 S 520 320, 620 320";
 
 function PortalArt() {
+	const { t } = useI18n();
+	const [first, second, third] = t.portal.threadCards;
 	return (
 		<div className="portal-art">
 			<div className="portal-brand">
 				<BrandMark />
 				<div>
-					SC2026<small>Customer service</small>
+					SC2026<small>{t.portal.brandSub}</small>
 				</div>
 			</div>
 			<div className="portal-hero">
 				<p className="portal-headline">
-					Khách gọi lại, <em>shop vẫn nhớ.</em>
+					{t.portal.headlineLead}
+					<em>{t.portal.headlineEm}</em>
 				</p>
-				<p className="portal-lede">
-					Một cuộc trò chuyện liền mạch qua điện thoại, Zalo và Facebook. Agent
-					biết khách đã hỏi gì, đã hẹn gì, và tiếp tục từ đó.
-				</p>
+				<p className="portal-lede">{t.portal.lede}</p>
 			</div>
 			<div className="thread-scene" aria-hidden="true">
 				<svg viewBox="0 0 700 360" aria-hidden="true">
@@ -57,24 +58,24 @@ function PortalArt() {
 				<div className="thread-card c1">
 					<b>
 						<i />
-						Điện thoại · 12/10
+						{first.meta}
 					</b>
-					<span>Hỏi máy lọc không khí cho phòng 25 m²</span>
+					<span>{first.text}</span>
 				</div>
 				<div className="thread-card c2">
 					<b>
 						<i />
-						Zalo · 14/10
+						{second.meta}
 					</b>
-					<span>Cần hỏi ý kiến người nhà</span>
+					<span>{second.text}</span>
 				</div>
 				<div className="thread-card c3">
 					<b>
 						<i />
-						Điện thoại · 19/10
+						{third.meta}
 					</b>
-					<span>Khách quay lại, không phải kể lại từ đầu</span>
-					<em>Call Brief đã sẵn sàng</em>
+					<span>{third.text}</span>
+					<em>{t.portal.briefReady}</em>
 				</div>
 			</div>
 		</div>
@@ -147,6 +148,7 @@ export function PortalFrame({
 	children: ReactNode;
 	footnote?: ReactNode;
 }) {
+	const { t } = useI18n();
 	const portalRef = useRef<HTMLElement>(null);
 	useEffect(() => {
 		const el = portalRef.current;
@@ -162,17 +164,19 @@ export function PortalFrame({
 		<section
 			className="account-portal"
 			ref={portalRef}
-			aria-label="Cổng tài khoản SC2026"
+			aria-label={t.portal.aria}
 		>
 			<PortalShapes />
 			<div className="portal-card">
 				<PortalArt />
 				<div className="portal-panel">
+					<LanguageToggle className="portal-lang" />
 					<button
 						className="iconbtn portal-theme"
 						id="portalTheme"
 						type="button"
-						aria-label="Switch theme"
+						aria-label={t.common.switchTheme}
+						title={t.common.switchTheme}
 						onClick={toggleTheme}
 					>
 						<ThemeIcons />

@@ -187,7 +187,14 @@ export interface EndSessionResult {
 	persistence_warning: string | null;
 }
 
-export interface CustomerListItem extends CustomerSummary {
+/** Liên hệ đầy đủ; chỉ ``/api/customers`` (view nhân viên) trả về, phiên/cổng khách thì không. */
+export interface StaffContact {
+	phone: string | null;
+	zalo_id: string | null;
+	fb_id: string | null;
+}
+
+export interface CustomerListItem extends CustomerSummary, StaffContact {
 	region: string | null;
 	status: string | null;
 	linked_channels: Channel[];
@@ -203,7 +210,7 @@ export interface ProfileFactItem {
 	updated_at: string | null;
 }
 
-export interface CustomerResponse extends CustomerSummary {
+export interface CustomerResponse extends CustomerSummary, StaffContact {
 	region: string | null;
 	linked_channels: Channel[];
 	profile_facts: ProfileFactItem[];

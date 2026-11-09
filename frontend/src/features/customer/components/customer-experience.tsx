@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-	CHANNEL_EXPERIENCE,
 	chatChannel,
 	chatIdentity,
 	chatMetadata,
@@ -16,11 +15,13 @@ import {
 } from "@/features/portal/session";
 import type { CustomerSession } from "@/features/portal/types";
 import { useChatStream } from "@/hooks/use-chat-stream";
+import { LanguageToggle, useI18n } from "@/lib/i18n/provider";
 import { formatTurnTime, type CustomerTurn } from "../types";
 import { AdvicePanel } from "./advice-panel";
 import { ConversationPane } from "./conversation-pane";
 
 export function CustomerExperience() {
+	const { t } = useI18n();
 	const router = useRouter();
 	const [session, setSession] = useState<CustomerSession | null | undefined>(
 		undefined,
@@ -38,7 +39,7 @@ export function CustomerExperience() {
 	if (!session) {
 		return (
 			<div className="empty" style={{ minHeight: "100vh", display: "grid", placeItems: "center" }}>
-				Đang mở phiên tư vấn…
+				{t.customer.opening}
 			</div>
 		);
 	}
@@ -47,6 +48,8 @@ export function CustomerExperience() {
 }
 
 function ConnectedCustomer({ session }: { session: CustomerSession }) {
+	const { t } = useI18n();
+	const copy = t.customer;
 	const router = useRouter();
 	const connection = useMemo(
 		() => ({
@@ -58,19 +61,26 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 		[session],
 	);
 	const chat = useChatStream(connection);
-	const [toast, setToast] = useState("");
-	const theme = CHANNEL_EXPERIENCE[session.channel];
+	const [toast, setToast] = useState<{ message: string; error: boolean } | null>(null);
+	const toastTimer = useRef<number | undefined>(undefined);
+	const theme = t.channels[session.channel];
 	const ended = chat.sessionStatus === "ended";
 	const failed = !chat.sessionReady && Boolean(chat.startError);
 	const connecting = !chat.sessionReady && !failed;
 
-	const notify = (message: string) => {
-		setToast(message);
-		window.setTimeout(() => setToast(""), 3200);
+	/** Errors stay on screen longer than notices; both can be closed. */
+	const notify = (message: string, error = false) => {
+		window.clearTimeout(toastTimer.current);
+		setToast({ message, error });
+		toastTimer.current = window.setTimeout(() => setToast(null), error ? 8000 : 3200);
+	};
+	const dismissToast = () => {
+		window.clearTimeout(toastTimer.current);
+		setToast(null);
 	};
 
 	useEffect(() => {
-		if (chat.startError) notify(chat.startError);
+		if (chat.startError) notify(chat.startError, true);
 	}, [chat.startError]);
 
 	const turns: CustomerTurn[] = chat.messages.map((message) => {
@@ -90,7 +100,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 
 	const send = (text: string) => {
 		if (!chat.sessionInitialized) {
-			notify("Đang khởi tạo phiên chat. Vui lòng thử lại sau giây lát.");
+			notify(copy.initializing);
 			return;
 		}
 		void chat.sendMessage(text);
@@ -102,11 +112,11 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 			file.type.startsWith("audio/") ||
 			/\.(wav|mp3|m4a|webm)$/i.test(file.name);
 		if (!audioFile) {
-			notify("Vui lòng chọn một file âm thanh.");
+			notify(copy.chooseAudio, true);
 			return;
 		}
 		if (!chat.sessionReady) {
-			notify("Phiên chat chưa sẵn sàng.");
+			notify(copy.notReady, true);
 			return;
 		}
 		void chat.transcribeAndSend(file, file.name);
@@ -115,14 +125,10 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	const endSession = async () => {
 		const result = await chat.endSession();
 		if (result) {
-			notify(
-				result.status === "empty_session"
-					? "Đã kết thúc phiên."
-					: "Đã lưu phiên tư vấn.",
-			);
+			notify(result.status === "empty_session" ? copy.sessionEnded : copy.sessionSaved);
 			return result;
 		}
-		notify("Không kết thúc được phiên. Hãy kiểm tra máy chủ và thử lại.");
+		notify(copy.endFailed, true);
 		return null;
 	};
 
@@ -138,7 +144,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 					id="customerExperience"
 					className="customer-platform"
 					data-channel={session.channel}
-					aria-label="Không gian tư vấn khách hàng"
+					aria-label={copy.aria}
 				>
 					<header className="customer-topbar">
 						<div className="customer-top-brand">
@@ -151,24 +157,25 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 						<div className="customer-top-actions">
 							<span className={ended || failed ? "session-tag ended" : "session-tag"}>
 								{ended
-									? "Đã kết thúc"
+									? copy.status.ended
 									: failed
-										? "Mất kết nối"
+										? copy.status.failed
 										: connecting
-											? "Đang kết nối"
+											? copy.status.connecting
 											: chat.transcribing
-												? "Đang nghe"
+												? copy.status.listening
 												: chat.loading
-													? "Đang trả lời"
-													: "Đang tư vấn"}
+													? copy.status.replying
+													: copy.status.active}
 							</span>
+							<LanguageToggle />
 							{session.channel !== "Phone" && (
 								<button
 									className="platform-action"
 									type="button"
-									aria-label="Gọi cho shop"
-									title="Gọi cho shop"
-									onClick={() => notify("Cuộc gọi thoại chưa được nối. Hãy nhắn tin trong khung chat.")}
+									aria-label={copy.callShop}
+									title={copy.callShop}
+									onClick={() => notify(copy.callNotConnected)}
 								>
 									☎
 								</button>
@@ -176,20 +183,20 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 							<button
 								className="platform-action"
 								type="button"
-								aria-label="Thông tin shop"
-								title="Thông tin shop"
-								onClick={() => notify("Sudo Home · Trợ lý bán hàng")}
+								aria-label={copy.shopInfo}
+								title={copy.shopInfo}
+								onClick={() => notify(copy.shopInfoText)}
 							>
 								i
 							</button>
 							<button className="btn small" type="button" onClick={logout}>
-								Đăng xuất
+								{copy.logout}
 							</button>
 						</div>
 					</header>
 					<div className="customer-shell">
 						<div className="customer-heading">
-							<h1>Xin chào, {session.name}</h1>
+							<h1>{copy.hello(session.name)}</h1>
 							<p className="sub">{theme.welcomeText}</p>
 						</div>
 						<div className="customer-grid-layout">
@@ -211,7 +218,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 								onUpload={upload}
 								onEnd={endSession}
 								onRestart={chat.startNewSession}
-								onNotify={notify}
+								onNotify={(message) => notify(message, true)}
 							/>
 							<AdvicePanel
 								channel={session.channel}
@@ -221,17 +228,20 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 							/>
 						</div>
 						<p className="sub" style={{ fontSize: 11, textAlign: "center", margin: "14px 0" }}>
-							Tin nhắn được gửi tới trợ lý AI. File ghi âm được nhận dạng bằng ASR chạy local. ·{" "}
+							{copy.footer} ·{" "}
 							<Link href="/" style={{ color: "var(--link)", fontWeight: 600 }}>
-								Về cổng tài khoản
+								{copy.backToPortal}
 							</Link>
 						</p>
 					</div>
 				</section>
 			</main>
 			{toast ? (
-				<div className="toast" role="status">
-					{toast}
+				<div className={toast.error ? "toast is-error" : "toast"} role={toast.error ? "alert" : "status"}>
+					<span>{toast.message}</span>
+					<button type="button" className="toast-close" aria-label={t.common.close} onClick={dismissToast}>
+						×
+					</button>
 				</div>
 			) : null}
 		</div>

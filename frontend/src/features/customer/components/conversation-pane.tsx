@@ -2,26 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageMarkdown } from "@/features/chat/components/message-markdown";
-import { CHANNEL_EXPERIENCE } from "@/features/portal/channels";
 import type { CustomerChannel } from "@/features/portal/types";
+import { useI18n } from "@/lib/i18n/provider";
 import type { CustomerTurn } from "../types";
 
-const QUICK_REPLIES = [
-	{ label: "Giá AirPure X", text: "Máy lọc không khí AirPure X giá bao nhiêu?" },
-	{ label: "Ưu đãi hiện có", text: "Hiện có ưu đãi nào không?" },
-	{ label: "Còn hàng không?", text: "Mẫu AirPure Y còn hàng không?" },
-	{ label: "Gặp nhân viên", text: "Mình muốn gặp nhân viên tư vấn" },
-];
 const WAVE_BARS = Array.from({ length: 34 }, (_, i) => (0.35 + Math.abs(Math.sin(i * 1.7)) * 0.65).toFixed(2));
 
 type CallState = "connecting" | "failed" | "idle" | "active" | "ended";
-const CALL_STATUS: Record<CallState, string> = {
-	connecting: "Đang kết nối tới tổng đài…",
-	failed: "Chưa kết nối được tổng đài",
-	idle: "Sẵn sàng gọi",
-	active: "Đang trò chuyện",
-	ended: "Cuộc gọi đã kết thúc",
-};
 
 function clock(seconds: number) {
 	return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
@@ -53,6 +40,8 @@ function CallHero({
 	onStop: () => void;
 	onRestart: () => void;
 }) {
+	const { t } = useI18n();
+	const copy = t.customer;
 	const live = state === "active";
 	const seconds = useElapsed(live);
 	// The full hero only greets the caller; during/after a call the transcript needs the room.
@@ -66,9 +55,9 @@ function CallHero({
 				<div className="call-face">SH</div>
 			</div>
 			<div className="call-info">
-				<strong>Sudo Home · Trợ lý AI</strong>
+				<strong>{copy.assistantName}</strong>
 				<span className="call-status" role="status">
-					{live && busy ? "Trợ lý đang trả lời…" : CALL_STATUS[state]}
+					{live && busy ? copy.replying : copy.callStatus[state]}
 				</span>
 				{compact && <span className="call-timer">{clock(seconds)}</span>}
 			</div>
@@ -79,7 +68,7 @@ function CallHero({
 			</div>
 			{(state === "idle" || state === "connecting") && (
 				<button className="btn primary call-toggle" type="button" disabled={state === "connecting"} onClick={onStart}>
-					{state === "connecting" ? "Đang kết nối…" : "☎ Bắt đầu cuộc gọi"}
+					{state === "connecting" ? copy.connectingButton : copy.startCall}
 				</button>
 			)}
 			{live && (
@@ -87,15 +76,15 @@ function CallHero({
 					className="btn danger call-toggle"
 					type="button"
 					disabled={busy}
-					title={busy ? "Chờ trợ lý trả lời xong rồi kết thúc" : undefined}
+					title={busy ? copy.endWait : undefined}
 					onClick={onStop}
 				>
-					■ Kết thúc
+					{copy.endCall}
 				</button>
 			)}
 			{(state === "ended" || state === "failed") && (
 				<button className="btn primary call-toggle" type="button" onClick={onRestart}>
-					{state === "ended" ? "☎ Gọi lại" : "↻ Thử kết nối lại"}
+					{state === "ended" ? copy.callAgain : copy.reconnect}
 				</button>
 			)}
 		</div>
@@ -103,7 +92,11 @@ function CallHero({
 }
 
 /** Microphone capture via MediaRecorder; ``stop`` hands the clip to ``onClip``, ``cancel`` discards it. */
-function useMicRecorder(onClip: (file: File) => void, onError: (message: string) => void) {
+function useMicRecorder(
+	onClip: (file: File) => void,
+	onError: (message: string) => void,
+	errors: { unsupported: string; denied: string },
+) {
 	const [recording, setRecording] = useState(false);
 	const recorderRef = useRef<MediaRecorder | null>(null);
 	const streamRef = useRef<MediaStream | null>(null);
@@ -114,14 +107,14 @@ function useMicRecorder(onClip: (file: File) => void, onError: (message: string)
 	const start = async () => {
 		if (recorderRef.current) return;
 		if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-			onError("Trình duyệt không hỗ trợ ghi âm. Hãy tải file ghi âm thay thế.");
+			onError(errors.unsupported);
 			return;
 		}
 		let stream: MediaStream;
 		try {
 			stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 		} catch {
-			onError("Không truy cập được micro. Hãy cho phép quyền micro rồi thử lại.");
+			onError(errors.denied);
 			return;
 		}
 		const recorder = new MediaRecorder(stream);
@@ -164,17 +157,18 @@ function useMicRecorder(onClip: (file: File) => void, onError: (message: string)
 }
 
 function MicButton({ disabled, recorder }: { disabled: boolean; recorder: ReturnType<typeof useMicRecorder> }) {
+	const { t } = useI18n();
 	const seconds = useElapsed(recorder.recording);
 	if (recorder.recording) {
 		return (
-			<button className="btn danger mic-recording" type="button" onClick={recorder.stop} aria-label="Dừng ghi âm và gửi">
-				■ Dừng · {clock(seconds)}
+			<button className="btn danger mic-recording" type="button" onClick={recorder.stop} aria-label={t.customer.stopAria}>
+				{t.customer.stop} · {clock(seconds)}
 			</button>
 		);
 	}
 	return (
 		<button className="btn" type="button" disabled={disabled} onClick={() => void recorder.start()}>
-			🎙 Ghi âm
+			{t.customer.record}
 		</button>
 	);
 }
@@ -234,7 +228,9 @@ export function ConversationPane({
 	onRestart: () => void;
 	onNotify: (message: string) => void;
 }) {
-	const theme = CHANNEL_EXPERIENCE[channel];
+	const { t } = useI18n();
+	const copy = t.customer;
+	const theme = t.channels[channel];
 	const phone = channel === "Phone";
 	const listRef = useRef<HTMLDivElement>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -257,7 +253,10 @@ export function ConversationPane({
 	};
 	// Phone input only opens once the call is running; other channels are always open.
 	const closed = ended || hangingUp || (phone && !callStarted);
-	const recorder = useMicRecorder(onUpload, onNotify);
+	const recorder = useMicRecorder(onUpload, onNotify, {
+		unsupported: copy.micUnsupported,
+		denied: copy.micDenied,
+	});
 	const { cancel } = recorder;
 	useEffect(() => {
 		if (ended) cancel();
@@ -307,15 +306,11 @@ export function ConversationPane({
 				/>
 			)}
 			{phone && !turns.length && (callState === "idle" || callState === "active") && (
-				<div className="phone-callout">
-					{callState === "active"
-						? "Bấm 🎙 Ghi âm để nói, bấm Dừng để gửi. Bạn cũng có thể gõ lời thoại hoặc tải file ghi âm."
-						: "Bấm Bắt đầu cuộc gọi để nói chuyện với trợ lý."}
-				</div>
+				<div className="phone-callout">{callState === "active" ? copy.calloutActive : copy.calloutIdle}</div>
 			)}
 			<div className="customer-messages" ref={listRef} aria-live="polite" aria-relevant="additions">
 				{turns.map((turn) => {
-					if (turn.pending) return <TypingTurn key={turn.id} label="Trợ lý đang tra cứu" />;
+					if (turn.pending) return <TypingTurn key={turn.id} label={copy.lookingUp} />;
 					const mine = turn.from === "customer";
 					return (
 						<article key={turn.id} className={`chat-turn ${mine ? "customer" : "bot"} fresh`}>
@@ -326,15 +321,15 @@ export function ConversationPane({
 							)}
 							<div className="turn-body">
 								<div className="turn-label">
-									{mine ? customerName : "Trợ lý Sudo Home"} · {turn.time}
+									{mine ? customerName : copy.assistantLabel} · {turn.time}
 								</div>
 								<div className="turn-bubble" style={turn.isError ? { color: "var(--red)" } : undefined}>
 									{turn.audioUrl && (
 										<audio className="audio-player" controls preload="metadata" src={turn.audioUrl}>
-											Trình duyệt không phát được audio.
+											{copy.noAudio}
 										</audio>
 									)}
-									{turn.asr && <div className="asr-label">Nhận dạng giọng nói (ASR)</div>}
+									{turn.asr && <div className="asr-label">{copy.asrLabel}</div>}
 									{mine ? (
 										<div className="asr-text" style={{ whiteSpace: "pre-line" }}>
 											{turn.text}
@@ -347,22 +342,20 @@ export function ConversationPane({
 						</article>
 					);
 				})}
-				{transcribing && <TypingTurn mine label="Đang nhận dạng giọng nói" />}
+				{transcribing && <TypingTurn mine label={copy.transcribing} />}
 			</div>
-			<div className="quick-replies" aria-label="Gợi ý câu hỏi">
-				{QUICK_REPLIES.map((reply) => (
+			<div className="quick-replies" aria-label={copy.suggestionsAria}>
+				{copy.quickReplies.map((reply) => (
 					<button key={reply.label} type="button" disabled={closed || busy} onClick={() => onSend(reply.text)}>
 						{reply.label}
 					</button>
 				))}
 			</div>
-			<form className="customer-composer" onSubmit={submit} aria-label="Soạn tin nhắn">
-				{phone && (
-					<MicButton disabled={closed || busy} recorder={recorder} />
-				)}
+			<form className="customer-composer" onSubmit={submit} aria-label={copy.composerAria}>
+				{phone && <MicButton disabled={closed || busy} recorder={recorder} />}
 				{phone && !recorder.recording && (
 					<label className="upload-button" aria-disabled={closed || busy}>
-						＋ File
+						{copy.file}
 						<input
 							type="file"
 							accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm"
@@ -382,21 +375,21 @@ export function ConversationPane({
 					disabled={closed}
 					placeholder={
 						connecting
-							? "Đang kết nối…"
+							? copy.placeholderConnecting
 							: phone && callState === "idle"
-								? "Bấm Bắt đầu cuộc gọi để nói chuyện"
+								? copy.placeholderStart
 								: busy
-									? "Đang chờ trợ lý trả lời…"
+									? copy.placeholderWaiting
 									: theme.composerPlaceholder
 					}
-					aria-label="Tin nhắn của bạn"
+					aria-label={copy.inputAria}
 				/>
 				<button className="btn primary" type="submit" disabled={closed || busy}>
-					Gửi
+					{copy.send}
 				</button>
 				{!phone && (
 					<button className="btn" type="button" disabled={ended || busy} onClick={onEnd}>
-						Kết thúc phiên
+						{copy.endSession}
 					</button>
 				)}
 			</form>

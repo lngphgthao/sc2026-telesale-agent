@@ -13,10 +13,1092 @@
 	}
 }
 
+/* Sidebar: the nav block takes the free height so the user card stays at the bottom even
+   when the tip card is hidden (collapsed or narrow screens). */
+.sidebar .side-main {
+	flex: 1 1 auto;
+	min-height: 0;
+}
+a.brand {
+	border-radius: 14px;
+}
+a.brand:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 4px;
+}
+/* Smooth collapse on wide screens: labels fade and shrink instead of display:none, and icons
+   slide to the centre by animating padding (percentages = half the 72px rail), so nothing
+   jumps while the column width animates. */
+@media (min-width: 1251px) {
+	.sidebar,
+	.sidebar .brand,
+	.sidebar .nav button,
+	.sidebar .sidebar-bottom {
+		transition:
+			padding 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+			gap 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+			background 0.15s,
+			color 0.15s;
+	}
+	.sidebar .brand-text,
+	.sidebar .nav-text,
+	.sidebar .nav-label,
+	.sidebar .user-details,
+	.sidebar .side-note {
+		overflow: hidden;
+		white-space: nowrap;
+		max-width: 220px;
+		transition:
+			opacity 0.18s ease,
+			max-width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+			max-height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.sidebar .side-note {
+		max-height: 60px;
+		white-space: normal;
+	}
+	.app.collapsed .brand-text,
+	.app.collapsed .nav-text,
+	.app.collapsed .nav-label,
+	.app.collapsed .user-details,
+	.app.collapsed .side-note {
+		display: block;
+		max-width: 0;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.app.collapsed .side-note {
+		max-height: 0;
+		margin-top: 0 !important;
+	}
+	.app.collapsed .brand {
+		justify-content: flex-start;
+		gap: 0;
+		padding: 0 0 0 calc(50% - 19px);
+	}
+	.app.collapsed .nav button {
+		justify-content: flex-start;
+		gap: 0;
+		padding: 13px 0 13px calc(50% - 9.5px);
+	}
+	.app.collapsed .sidebar-bottom {
+		display: block;
+		padding: 9px 0 9px calc(50% - 18px);
+	}
+	.app.collapsed .userrow {
+		gap: 0;
+	}
+}
+
+/* Workspace trio (inbox · chat · customer context) fits one screen: each column scrolls
+   inside itself and the chat composer stays pinned at the bottom. */
+@media (min-width: 851px) {
+	.workspace {
+		--ws-h: clamp(540px, calc(100dvh - 112px), 920px);
+		align-items: start;
+		min-height: 0;
+	}
+	.workspace > .card {
+		height: var(--ws-h);
+	}
+	.inbox-card,
+	.context-card {
+		display: flex;
+		flex-direction: column;
+	}
+	.inbox-card .interaction-list {
+		flex: 1;
+		min-height: 0;
+		max-height: none;
+	}
+	.conversation .transcript {
+		flex: 1;
+		min-height: 0;
+		max-height: none;
+	}
+	.conversation .composer {
+		flex: none;
+	}
+	.context-card .context-body {
+		flex: 1;
+		min-height: 0;
+		max-height: none;
+	}
+}
+@media (min-width: 1251px) {
+	/* Give the chat column the extra room; side columns stay readable at ~270px. */
+	.workspace {
+		grid-template-columns: minmax(270px, 0.85fr) minmax(420px, 1.7fr) minmax(
+				270px,
+				0.85fr
+			);
+	}
+	.workspace.context-collapsed {
+		grid-template-columns: minmax(300px, 0.92fr) minmax(400px, 2.42fr);
+	}
+}
+/* Below 1250px the context card wraps to its own row; let it size to its content. */
+@media (min-width: 851px) and (max-width: 1250px) {
+	.workspace > .context-card {
+		height: auto;
+		max-height: var(--ws-h);
+	}
+}
+/* (i) button that opens/closes the customer context: same .iconbtn shell as the topbar
+   buttons; "open" reads as a soft brand tint like the active chips, not a solid fill. */
+.info-toggle {
+	flex: none;
+	padding: 0;
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		color 0.15s,
+		border-color 0.15s;
+}
+.info-toggle .ico {
+	width: 18px;
+	height: 18px;
+}
+.info-toggle[aria-pressed="true"] {
+	background: color-mix(in srgb, var(--link) 14%, var(--panel));
+	border-color: color-mix(in srgb, var(--link) 38%, transparent);
+	color: var(--link);
+}
+.info-toggle:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 2px;
+}
+
+/* Toasts: dismissable; errors get a red edge and stay longer (see showToast/notify). */
+.toast {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+.toast > span {
+	flex: 1;
+	min-width: 0;
+	line-height: 1.5;
+}
+.toast.is-error {
+	border-left: 4px solid #ff6b5e;
+}
+.toast-close {
+	flex: none;
+	margin: -2px -6px 0 0;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	opacity: 0.7;
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+}
+.toast-close:hover {
+	opacity: 1;
+	background: rgba(255, 255, 255, 0.14);
+}
+
 /* web_chat exists in the backend but not in the mock's channel palette. */
 .channel-icon.web {
 	background: var(--sunk);
 	color: var(--muted);
+}
+
+/* VI/EN language switch shared by the portal, workspace topbar and customer page. */
+.lang-toggle {
+	display: inline-flex;
+	flex: none;
+	padding: 3px;
+	gap: 2px;
+	border-radius: 999px;
+	border: 1px solid var(--line-strong);
+	background: var(--panel);
+}
+.lang-toggle button {
+	min-width: 34px;
+	height: 28px;
+	padding: 0 8px;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--muted);
+	font: 650 12px var(--text);
+	letter-spacing: 0.04em;
+	cursor: pointer;
+}
+.lang-toggle button:hover {
+	color: var(--ink);
+}
+.lang-toggle button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--panel);
+}
+.lang-toggle button:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 1px;
+}
+.portal-panel > .portal-lang {
+	position: absolute;
+	top: 24px;
+	right: 72px;
+	z-index: 2;
+	width: auto;
+	max-width: none;
+	margin: 0;
+}
+
+/* Vietnamese labels run longer than the mock's English: keep topbar items on one line. */
+.breadcrumb,
+.demo-pill {
+	white-space: nowrap;
+}
+/* Language-stable sizing: switching VI/EN should not move blocks around. */
+.top-actions .btn.small {
+	min-width: 96px;
+}
+.top-actions .demo-pill {
+	min-width: 116px;
+	justify-content: center;
+}
+.kpi small {
+	display: block;
+	min-height: 2.9em;
+}
+/* Page subtitles reserve two lines so the KPI row starts at the same height in VI and EN. */
+.page-head .sub {
+	max-width: 88ch;
+	min-height: 3.1em;
+}
+.inbox-tools .chips {
+	flex-wrap: nowrap;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.inbox-tools .chips::-webkit-scrollbar {
+	display: none;
+}
+.inbox-tools .chip {
+	flex: none;
+}
+.conversation-head {
+	flex-wrap: nowrap;
+}
+.conversation-head .customer-title {
+	flex: 1;
+}
+.conversation-head .customer-title h2,
+.conversation-head .customer-title p {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.conversation-head .head-actions {
+	flex: none;
+}
+.conversation-head .head-actions select {
+	width: 116px;
+}
+.context-tabs button {
+	white-space: nowrap;
+}
+.conversation-head .head-actions .btn {
+	min-width: 112px;
+	white-space: nowrap;
+}
+.cmdk-trigger {
+	min-width: 0;
+}
+.cmdk-trigger kbd {
+	flex: none;
+	white-space: nowrap;
+}
+.cmdk-trigger span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.sbar {
+	grid-template-columns: 110px 1fr 26px;
+}
+
+/* Customer avatars rotate through four tones keyed by customer (see avatarTone). */
+.avatar[data-tone],
+.mini-avatar[data-tone] {
+	color: #fff;
+}
+.avatar[data-tone="0"],
+.mini-avatar[data-tone="0"] {
+	background: linear-gradient(135deg, #4f6bff, #8a5bff);
+}
+.avatar[data-tone="1"],
+.mini-avatar[data-tone="1"] {
+	background: linear-gradient(135deg, #0ea5a4, #22a8e8);
+}
+.avatar[data-tone="2"],
+.mini-avatar[data-tone="2"] {
+	background: linear-gradient(135deg, #ec4899, #f2744b);
+}
+.avatar[data-tone="3"],
+.mini-avatar[data-tone="3"] {
+	background: linear-gradient(135deg, #e89a0c, #d9601a);
+}
+
+/* Staff contact lines on customer cards: phone, Zalo ID, Facebook ID. */
+.contact-list {
+	display: grid;
+	gap: 4px;
+	margin: 0 0 12px;
+	font-size: 12.5px;
+	color: var(--body);
+}
+.contact-list div {
+	display: flex;
+	gap: 8px;
+	min-width: 0;
+}
+.contact-list span {
+	flex: none;
+	min-width: 62px;
+	color: var(--muted);
+}
+.contact-list strong {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.contact-list strong.is-empty {
+	color: var(--faint);
+	font-weight: 500;
+}
+
+/* Grid cards share a height per row; the footer (and catalog price block) stays at the bottom. */
+.customer-card {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.customer-card .card-foot {
+	margin-top: auto;
+}
+.card-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 13px;
+}
+.catalog-card .card-bottom {
+	margin-top: auto;
+	display: grid;
+	gap: 14px;
+}
+.catalog-card .card-foot small,
+.customer-card .card-foot small {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.catalog-card .card-foot .btn,
+.customer-card .card-foot .btn {
+	flex: none;
+}
+
+/* Loading skeletons: shimmering blocks in the shape of the cards/rows they replace. */
+.skeleton-card {
+	display: grid;
+	gap: 12px;
+	min-height: 220px;
+	padding: 20px;
+	border-radius: var(--r-lg);
+	border: 1px solid var(--line);
+	background: var(--panel);
+	align-content: start;
+}
+.skeleton-row {
+	display: grid;
+	gap: 10px;
+	padding: 15px 16px;
+	border-bottom: 1px solid var(--line);
+}
+.sk-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.sk-lines {
+	display: grid;
+	flex: 1;
+	gap: 8px;
+}
+.sk {
+	display: block;
+	height: 12px;
+	border-radius: 6px;
+	background: linear-gradient(
+		90deg,
+		var(--sunk) 25%,
+		color-mix(in srgb, var(--sunk) 40%, transparent) 50%,
+		var(--sunk) 75%
+	);
+	background-size: 200% 100%;
+	animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+.sk-avatar {
+	width: 46px;
+	height: 46px;
+	flex: none;
+	border-radius: 50%;
+}
+.sk-avatar.small {
+	width: 36px;
+	height: 36px;
+	border-radius: 12px;
+}
+.sk-title {
+	width: 70%;
+	height: 14px;
+}
+.sk-short {
+	width: 45%;
+}
+.sk-block {
+	height: 56px;
+	margin-top: auto;
+	border-radius: 12px;
+}
+@keyframes sk-shimmer {
+	from {
+		background-position: 100% 0;
+	}
+	to {
+		background-position: -100% 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.sk {
+		animation: none;
+	}
+}
+
+/* Client-side pages for long card grids. */
+.pager {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 6px;
+	margin: 20px 0 6px;
+}
+.pager-group {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.pager button {
+	min-width: 34px;
+	height: 34px;
+	padding: 0 8px;
+	border-radius: 10px;
+	border: 1px solid var(--line-strong);
+	background: var(--panel);
+	color: var(--ink);
+	font: 600 13px var(--text);
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+}
+.pager button:hover:not(:disabled) {
+	border-color: var(--cham-600);
+}
+.pager button[aria-current="page"] {
+	background: var(--link);
+	border-color: var(--link);
+	color: #fff;
+}
+.pager button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+.pager-gap {
+	color: var(--muted);
+}
+
+/* Detail sheets (customer, product, promotion modals): hero, stat tiles, titled sections. */
+.modal.wide {
+	width: min(780px, 100%);
+}
+.detail-sheet {
+	display: grid;
+	gap: 18px;
+}
+.sheet-hero {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 16px 18px;
+	border-radius: 18px;
+	border: 1px solid var(--line);
+	background: var(--paper);
+}
+.sheet-avatar {
+	width: 56px;
+	height: 56px;
+	font-size: 18px;
+}
+.sheet-hero-text {
+	flex: 1;
+	min-width: 0;
+}
+.sheet-hero-text h3 {
+	font: 650 18px/1.3 var(--display);
+	letter-spacing: -0.02em;
+	color: var(--ink);
+}
+.sheet-hero-text small {
+	display: block;
+	margin-top: 3px;
+	font-size: 12.5px;
+	color: var(--muted);
+}
+.sheet-hero-text .catalog-meta {
+	margin-top: 8px;
+}
+.sheet-stats {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 10px;
+}
+.sheet-stats > div {
+	min-width: 0;
+	padding: 11px 13px;
+	border-radius: 14px;
+	border: 1px solid var(--line);
+	background: var(--panel);
+}
+.sheet-stats label {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 11.5px;
+	color: var(--muted);
+}
+.sheet-stats strong {
+	display: block;
+	font: 650 16px/1.25 var(--display);
+	color: var(--ink);
+	overflow-wrap: anywhere;
+}
+.sheet-section h4 {
+	margin: 0 0 8px;
+	font-size: 13.5px;
+	font-weight: 700;
+	color: var(--ink);
+}
+.sheet-note {
+	margin: -4px 0 8px;
+	font-size: 12px;
+	color: var(--muted);
+}
+.sheet-empty {
+	margin: 0;
+	padding: 10px 12px;
+	border: 1px dashed var(--line-strong);
+	border-radius: 12px;
+	font-size: 12.5px;
+	color: var(--muted);
+}
+.fact-list,
+.episode-list,
+.history-list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.fact-list li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 12px;
+	padding: 8px 12px;
+	border-radius: 12px;
+	border: 1px solid var(--line);
+	background: var(--paper);
+	font-size: 13px;
+}
+.fact-list span {
+	min-width: 120px;
+	color: var(--muted);
+}
+.fact-list strong {
+	flex: 1;
+	color: var(--ink);
+	font-weight: 600;
+}
+.fact-list small {
+	color: var(--faint);
+}
+.episode-list li {
+	padding: 10px 12px;
+	border-left: 3px solid var(--link);
+	border-radius: 0 12px 12px 0;
+	background: var(--paper);
+}
+.episode-list small {
+	font-size: 11.5px;
+	color: var(--muted);
+}
+.episode-list p {
+	margin: 3px 0 0;
+	font-size: 13px;
+	line-height: 1.55;
+	color: var(--body);
+}
+.history-list li {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	border: 1px solid var(--line);
+}
+.history-list li > div {
+	min-width: 0;
+}
+.history-list strong {
+	display: block;
+	font-size: 13px;
+	color: var(--ink);
+}
+.history-list small {
+	display: block;
+	margin-top: 2px;
+	font-size: 12px;
+	color: var(--muted);
+}
+.history-list p {
+	display: -webkit-box;
+	margin: 4px 0 0;
+	overflow: hidden;
+	font-size: 12.5px;
+	line-height: 1.5;
+	color: var(--body);
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+.sheet-columns {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px;
+}
+@media (max-width: 640px) {
+	.sheet-stats {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.sheet-columns {
+		grid-template-columns: 1fr;
+	}
+	.sheet-hero {
+		flex-wrap: wrap;
+	}
+}
+
+/* Product industries: one colour each for tags and the card icon. */
+.tag.industry[data-industry="gia-dung"],
+.catalog-art[data-industry="gia-dung"] {
+	background: rgba(14, 165, 164, 0.14);
+	border-color: rgba(14, 165, 164, 0.32);
+	color: #0b7d7c;
+}
+.tag.industry[data-industry="thoi-trang"],
+.catalog-art[data-industry="thoi-trang"] {
+	background: rgba(236, 72, 153, 0.12);
+	border-color: rgba(236, 72, 153, 0.3);
+	color: #b8306f;
+}
+.tag.industry[data-industry="me-be"],
+.catalog-art[data-industry="me-be"] {
+	background: rgba(232, 154, 12, 0.14);
+	border-color: rgba(232, 154, 12, 0.34);
+	color: #9a6300;
+}
+:root[data-theme="dark"] .tag.industry[data-industry="gia-dung"],
+:root[data-theme="dark"] .catalog-art[data-industry="gia-dung"] {
+	color: #5fe0d8;
+}
+:root[data-theme="dark"] .tag.industry[data-industry="thoi-trang"],
+:root[data-theme="dark"] .catalog-art[data-industry="thoi-trang"] {
+	color: #ff8cc6;
+}
+:root[data-theme="dark"] .tag.industry[data-industry="me-be"],
+:root[data-theme="dark"] .catalog-art[data-industry="me-be"] {
+	color: #ffc861;
+}
+
+/* Stock meter: the number of units left is the headline of a product card. */
+.stock-meter {
+	--stock: #18a979;
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: 4px 12px;
+	padding: 10px 12px;
+	border-radius: 14px;
+	border: 1px solid color-mix(in srgb, var(--stock) 28%, transparent);
+	background: color-mix(in srgb, var(--stock) 9%, transparent);
+}
+.stock-meter[data-tone="low"] {
+	--stock: #e08a00;
+}
+.stock-meter[data-tone="out"] {
+	--stock: #e0493a;
+}
+.stock-meter[data-tone="off"] {
+	--stock: #8a90a8;
+}
+.stock-figure {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	grid-row: span 2;
+}
+.stock-figure strong {
+	font: 700 26px/1 var(--display);
+	letter-spacing: -0.03em;
+	color: var(--stock);
+	font-variant-numeric: tabular-nums;
+}
+.stock-figure span {
+	font-size: 12px;
+	color: var(--muted);
+}
+.stock-bar {
+	height: 6px;
+	border-radius: 99px;
+	background: color-mix(in srgb, var(--stock) 16%, transparent);
+	overflow: hidden;
+}
+.stock-bar i {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--stock);
+}
+.stock-meter small {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 11.5px;
+	font-weight: 600;
+	color: var(--stock);
+}
+.stock-meter.large {
+	padding: 14px 16px;
+}
+.stock-meter.large .stock-figure strong {
+	font-size: 38px;
+}
+.product-card[data-section="outOfStock"],
+.product-card[data-section="discontinued"] {
+	background: color-mix(in srgb, var(--panel) 82%, var(--sunk));
+}
+.product-card[data-section="discontinued"] .catalog-price {
+	color: var(--muted);
+	text-decoration: line-through;
+	text-decoration-thickness: 1px;
+}
+/* Section headers carry the group colour so the three product groups read apart. */
+.catalog-section-head {
+	padding-left: 14px;
+	border-left: 4px solid var(--section, var(--link));
+}
+.catalog-section-head[data-section="onSale"],
+.catalog-section-head[data-section="active"] {
+	--section: #18a979;
+}
+.catalog-section-head[data-section="outOfStock"],
+.catalog-section-head[data-section="upcoming"] {
+	--section: #e08a00;
+}
+.catalog-section-head[data-section="discontinued"],
+.catalog-section-head[data-section="expired"] {
+	--section: #8a90a8;
+}
+/* Policies: search + sort only, so the sort select sits at the end of the bar. */
+.catalog-toolbar.policy-toolbar {
+	grid-template-columns: minmax(220px, 1fr) 240px;
+}
+@media (max-width: 520px) {
+	.catalog-toolbar.policy-toolbar {
+		grid-template-columns: 1fr;
+	}
+}
+.policy-card .card-foot {
+	margin-top: auto;
+}
+.sheet-art {
+	width: 64px;
+	height: 64px;
+	font-size: 28px;
+}
+.sheet-price {
+	flex: none;
+	text-align: right;
+}
+.sheet-price strong {
+	display: block;
+	font: 700 24px/1.1 var(--display);
+	letter-spacing: -0.03em;
+	color: var(--ink);
+}
+.sheet-price small {
+	font-size: 12px;
+	color: var(--muted);
+}
+.policy-table td.num {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.policy-table td.is-out {
+	color: var(--red);
+	font-weight: 600;
+}
+
+/* Promotions: a status colour on each card's top edge (running · upcoming · ended). */
+.promo-card,
+.promo-hero {
+	--status: #18a979;
+	border-top: 3px solid var(--status);
+}
+.promo-card[data-status="upcoming"],
+.promo-hero[data-status="upcoming"] {
+	--status: #e08a00;
+}
+.promo-card[data-status="expired"],
+.promo-hero[data-status="expired"] {
+	--status: #8a90a8;
+}
+.promo-card[data-status="expired"] {
+	background: color-mix(in srgb, var(--panel) 82%, var(--sunk));
+}
+.promo-card[data-status="expired"] .promo-value {
+	opacity: 0.55;
+}
+/* One line per value so the offer + terms block has the same height on every card. */
+.promo-card .kv strong {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.sheet-price .promo-value {
+	color: transparent;
+	font-size: 28px;
+}
+
+/* Customers page: search + four filters, then a "showing X of Y" line. */
+.catalog-toolbar.customer-toolbar {
+	grid-template-columns: minmax(220px, 1fr) repeat(4, minmax(130px, 170px));
+}
+@media (max-width: 1250px) {
+	.catalog-toolbar.customer-toolbar {
+		grid-template-columns: 1fr 1fr;
+	}
+	.catalog-toolbar.customer-toolbar .search-wrap {
+		grid-column: 1/-1;
+	}
+}
+@media (max-width: 520px) {
+	.catalog-toolbar.customer-toolbar {
+		grid-template-columns: 1fr;
+	}
+}
+.list-summary {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: -8px 2px 14px;
+	font-size: 12.5px;
+	color: var(--muted);
+}
+
+/* Policy documents: markdown with [CODE] section headings, tables and a jump list. */
+.modal:has(.policy-doc) {
+	width: min(860px, 100%);
+}
+.policy-audience {
+	margin: 10px 0 0;
+	font-size: 12.5px;
+	line-height: 1.5;
+	color: var(--muted);
+}
+.policy-code {
+	display: inline-block;
+	flex: none;
+	margin-right: 8px;
+	padding: 2px 7px;
+	border-radius: 6px;
+	background: var(--sunk);
+	color: var(--muted);
+	font:
+		650 11px/1.5 ui-monospace,
+		SFMono-Regular,
+		Menlo,
+		Consolas,
+		monospace;
+	letter-spacing: 0.02em;
+	vertical-align: 2px;
+}
+.policy-toc {
+	margin: 4px 0 14px;
+	padding: 12px 14px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-sm);
+	background: var(--paper);
+}
+.policy-toc-head {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 8px;
+	font-size: 12px;
+	color: var(--muted);
+}
+.policy-toc-head strong {
+	color: var(--ink);
+}
+.policy-toc-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 4px 12px;
+}
+.policy-toc-list button {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	padding: 5px 6px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: var(--body);
+	font: inherit;
+	font-size: 12.5px;
+	text-align: left;
+	cursor: pointer;
+}
+.policy-toc-list button:hover {
+	background: var(--sunk);
+	color: var(--ink);
+}
+.policy-doc {
+	margin-top: 12px;
+	font-size: 13.5px;
+	line-height: 1.7;
+	color: var(--body);
+	overflow-wrap: anywhere;
+}
+.policy-doc > :first-child {
+	margin-top: 0;
+}
+.policy-doc h2 {
+	display: flex;
+	align-items: baseline;
+	margin: 20px 0 6px;
+	padding-top: 14px;
+	border-top: 1px solid var(--line);
+	color: var(--ink);
+	font-size: 14.5px;
+	font-weight: 700;
+	line-height: 1.4;
+	letter-spacing: 0;
+	scroll-margin-top: 12px;
+}
+.policy-doc > h2:first-child {
+	padding-top: 0;
+	border-top: 0;
+}
+.policy-doc h3,
+.policy-doc h4 {
+	margin: 14px 0 4px;
+	color: var(--ink);
+	font-size: 13.5px;
+	font-weight: 700;
+}
+.policy-doc p {
+	margin: 6px 0;
+}
+/* The modal's .detail-block makes <strong> a block label; inside the document it is inline emphasis. */
+.catalog-detail .detail-block .policy-doc strong {
+	display: inline;
+	color: var(--ink);
+	font-size: inherit;
+	font-weight: 650;
+}
+.policy-doc ul,
+.policy-doc ol {
+	margin: 6px 0;
+	padding-left: 1.3em;
+}
+.policy-doc ul {
+	list-style: disc;
+}
+.policy-doc ol {
+	list-style: decimal;
+}
+.policy-doc li + li {
+	margin-top: 3px;
+}
+.policy-doc code {
+	padding: 0.1em 0.35em;
+	border-radius: 4px;
+	background: var(--sunk);
+	font-size: 0.9em;
+}
+.policy-doc blockquote {
+	margin: 8px 0;
+	padding: 6px 12px;
+	border-left: 3px solid var(--line-strong);
+	color: var(--muted);
+}
+.policy-table {
+	margin: 10px 0;
+	overflow-x: auto;
+	border: 1px solid var(--line);
+	border-radius: var(--r-sm);
+}
+.policy-table table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 12.5px;
+	line-height: 1.5;
+}
+.policy-table th,
+.policy-table td {
+	padding: 7px 10px;
+	border-bottom: 1px solid var(--line);
+	text-align: left;
+	vertical-align: top;
+}
+.policy-table th {
+	background: var(--sunk);
+	color: var(--ink);
+	font-weight: 650;
+	white-space: nowrap;
+}
+.policy-table tr:last-child td {
+	border-bottom: 0;
+}
+.policy-table tbody tr:nth-child(even) td {
+	background: color-mix(in srgb, var(--sunk) 45%, transparent);
 }
 
 /* Phone channel: call start/stop and microphone recording controls. */

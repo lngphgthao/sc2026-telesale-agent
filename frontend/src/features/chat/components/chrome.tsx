@@ -1,97 +1,61 @@
 "use client";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { LanguageToggle, useI18n } from "@/lib/i18n/provider";
 import { Icon, ThemeIcons } from "@/lib/icons";
 import { toggleTheme } from "@/lib/theme";
 import { useKbdLabel } from "./sidebar";
 import { useWorkspace } from "./workspace-provider";
 
-const TITLES = {
-	workspace: "Workspace",
-	customers: "Customers",
-	products: "Products",
-	promotions: "Promotions",
-	policies: "Store policies",
-} as const;
-
 export function Topbar({ onOpenPalette }: { onOpenPalette: () => void }) {
+	const { t } = useI18n();
+	const copy = t.workspace.topbar;
 	const { view, openModal } = useWorkspace();
 	const router = useRouter();
 	const kbd = useKbdLabel();
 	return (
 		<header className="topbar">
 			<div className="breadcrumb">
-				SC2026 <strong>/ {TITLES[view]}</strong>
+				SC2026 <strong>/ {t.workspace.titles[view]}</strong>
 			</div>
 			<button
 				className="cmdk-trigger"
 				type="button"
-				aria-label="Search pages and customers"
+				aria-label={copy.searchAria}
 				onClick={onOpenPalette}
 			>
 				<Icon name="search" />
-				<span>Search or jump to…</span>
+				<span>{copy.searchHint}</span>
 				<kbd>{kbd}</kbd>
 			</button>
 			<div className="top-actions">
-				<span className="demo-pill">Live data · PII masked</span>
+				<span className="demo-pill">{copy.pill}</span>
+				<LanguageToggle />
 				<button
 					className="iconbtn"
 					id="themeToggle"
 					type="button"
-					aria-label="Switch theme"
-					title="Switch theme"
+					aria-label={t.common.switchTheme}
+					title={t.common.switchTheme}
 					onClick={toggleTheme}
 				>
 					<ThemeIcons />
-				</button>
-				<button
-					className="iconbtn"
-					type="button"
-					title="About this workspace"
-					onClick={() =>
-						openModal({
-							title: "About this workspace",
-							confirmText: "Got it",
-							body: (
-								<p style={{ lineHeight: 1.7 }}>
-									Sessions, customers, products, promotions and policies come
-									from the SC2026 backend. Phone numbers are masked. Agent-side
-									actions such as replying or changing status are not connected
-									yet and are shown disabled.
-								</p>
-							),
-						})
-					}
-				>
-					?
 				</button>
 				<button
 					className="btn small"
 					type="button"
 					onClick={() => router.push("/")}
 				>
-					Log out
+					{copy.logout}
 				</button>
-				<div
-					className="avatar"
-					style={{
-						width: 34,
-						height: 34,
-						fontSize: 12,
-						background: "var(--cham-800)",
-						color: "#fff",
-					}}
-				>
-					<Icon name="user" />
-				</div>
 			</div>
 		</header>
 	);
 }
 
 export function Overlays() {
-	const { toast, modal, closeModal } = useWorkspace();
+	const { t } = useI18n();
+	const { toast, dismissToast, modal, closeModal } = useWorkspace();
 	useEffect(() => {
 		if (!modal) return;
 		const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeModal();
@@ -108,7 +72,7 @@ export function Overlays() {
 					}}
 				>
 					<div
-						className="modal"
+						className={modal.wide ? "modal wide" : "modal"}
 						role="dialog"
 						aria-modal="true"
 						aria-label={modal.title}
@@ -118,7 +82,7 @@ export function Overlays() {
 							<button
 								className="iconbtn"
 								type="button"
-								aria-label="Close"
+								aria-label={t.common.close}
 								onClick={closeModal}
 							>
 								×
@@ -126,23 +90,37 @@ export function Overlays() {
 						</div>
 						<div className="modal-body">{modal.body}</div>
 						<div className="modal-foot">
-							<button className="btn" type="button" onClick={closeModal}>
-								Cancel
-							</button>
-							<button
-								className="btn primary"
-								type="button"
-								onClick={closeModal}
-							>
-								{modal.confirmText ?? "Close"}
-							</button>
+							{modal.onConfirm ? (
+								<>
+									<button className="btn" type="button" onClick={closeModal}>
+										{t.common.cancel}
+									</button>
+									<button
+										className={modal.danger ? "btn danger" : "btn primary"}
+										type="button"
+										onClick={() => {
+											closeModal();
+											modal.onConfirm?.();
+										}}
+									>
+										{modal.confirmText ?? t.common.close}
+									</button>
+								</>
+							) : (
+								<button className="btn primary" type="button" onClick={closeModal}>
+									{modal.confirmText ?? t.common.close}
+								</button>
+							)}
 						</div>
 					</div>
 				</div>
 			)}
 			{toast && (
-				<div className="toast" role="status">
-					{toast}
+				<div className={toast.error ? "toast is-error" : "toast"} role={toast.error ? "alert" : "status"}>
+					<span>{toast.message}</span>
+					<button type="button" className="toast-close" aria-label={t.common.close} onClick={dismissToast}>
+						×
+					</button>
 				</div>
 			)}
 		</>

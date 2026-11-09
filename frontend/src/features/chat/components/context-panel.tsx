@@ -1,24 +1,33 @@
 "use client";
-import { DataStatus, CHANNEL_LABELS, fmtVND, formatDateTime, initials, useApiPage, useApiResource } from "@/lib/api-data";
+import {
+	DataStatus,
+	avatarTone,
+	fmtVND,
+	formatDateTime,
+	initials,
+	personName,
+	useApiPage,
+	useApiResource,
+} from "@/lib/api-data";
+import type { Messages } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n/provider";
 import { Icon } from "@/lib/icons";
-import type { Callback, CallBriefSummary, CustomerResponse, MemoryEvent, Order, SessionResponse } from "@/types/api";
-import { IDENTITY_TAGS } from "./conversation";
+import type {
+	Callback,
+	CallBriefSummary,
+	CustomerResponse,
+	MemoryEvent,
+	Order,
+	SessionResponse,
+} from "@/types/api";
+import { IDENTITY_TAG_CLASS } from "./conversation";
+import { CustomerDetails } from "./customer-details";
 import { useWorkspace, type ContextTab } from "./workspace-provider";
 
-const LAYER_LABELS: Record<MemoryEvent["layer"], string> = {
-	working: "Lượt",
-	profile: "Hồ sơ",
-	episodic: "Tóm tắt phiên",
-	system: "Hệ thống",
-};
-const TABS: { key: ContextTab; label: string }[] = [
-	{ key: "overview", label: "Overview" },
-	{ key: "journey", label: "Memory timeline" },
-	{ key: "case", label: "Orders & callbacks" },
-];
-const NOT_CONNECTED = "Memory edits are not connected yet";
+const TABS: ContextTab[] = ["overview", "journey", "case"];
 
 type TimelineItem = { title: string; detail: string; time: string; id: string };
+type ContextCopy = Messages["workspace"]["context"];
 
 export function Timeline({ items }: { items: TimelineItem[] }) {
 	return (
@@ -34,9 +43,12 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
 	);
 }
 
-function memoryDetail(event: MemoryEvent) {
+function memoryDetail(event: MemoryEvent, copy: ContextCopy) {
 	if (event.kind === "fact_set" || event.kind === "fact_superseded") {
-		const previous = event.kind === "fact_superseded" ? ` (trước: ${JSON.stringify(event.previous_value)})` : "";
+		const previous =
+			event.kind === "fact_superseded"
+				? copy.previous(JSON.stringify(event.previous_value))
+				: "";
 		return `${event.key} = ${JSON.stringify(event.value)}${previous}`;
 	}
 	return event.summary;
@@ -46,26 +58,47 @@ function factText(value: unknown) {
 	return typeof value === "string" ? value : JSON.stringify(value);
 }
 
-function CallBrief({ brief, chips }: { brief: CallBriefSummary | null | undefined; chips: string[] }) {
-	if (!brief) return <p className="sub" style={{ fontSize: 12 }}>Chưa có Call Brief cho phiên này.</p>;
+function CallBrief({
+	brief,
+	chips,
+}: {
+	brief: CallBriefSummary | null | undefined;
+	chips: string[];
+}) {
+	const { t } = useI18n();
+	const copy = t.workspace.context;
+	if (!brief)
+		return (
+			<p className="sub" style={{ fontSize: 12 }}>
+				{copy.noBrief}
+			</p>
+		);
 	return (
 		<div className="brief call-brief">
 			<div className="brief-label">
-				{brief.has_history ? "Khách quay lại" : "Chưa có lịch sử"}
-				{typeof brief.latency_ms === "number" ? ` · ${brief.latency_ms} ms` : ""}
+				{brief.has_history ? copy.returning : copy.noHistory}
+				{typeof brief.latency_ms === "number"
+					? ` · ${brief.latency_ms} ms`
+					: ""}
 			</div>
-			<p>{brief.current_need ? `Nhu cầu: ${brief.current_need}` : "Chưa có nhu cầu mới trong phiên này."}</p>
+			<p>{brief.current_need ? copy.need(brief.current_need) : copy.noNeed}</p>
 			{brief.recent_sessions.map((item, index) => (
 				<p key={`${item.date}-${index}`} style={{ marginTop: 6 }}>
 					{item.date.slice(0, 10)}: {item.summary}
-					{item.outcome ? ` (${item.outcome})` : ""}
+					{item.outcome
+						? ` (${t.common.outcomes[item.outcome] ?? item.outcome})`
+						: ""}
 				</p>
 			))}
 			{brief.stale_warnings?.map((warning) => (
-				<p key={warning} style={{ marginTop: 6 }}>⚠ Lưu ý: {warning}</p>
+				<p key={warning} style={{ marginTop: 6 }}>
+					{copy.warning(warning)}
+				</p>
 			))}
 			{brief.open_blockers.map((blocker) => (
-				<p key={blocker} style={{ marginTop: 6 }}>⚠ Cần xác nhận lại: {blocker}</p>
+				<p key={blocker} style={{ marginTop: 6 }}>
+					{copy.recheck(blocker)}
+				</p>
 			))}
 			{chips.length > 0 && (
 				<div className="mem-chips">
@@ -78,75 +111,141 @@ function CallBrief({ brief, chips }: { brief: CallBriefSummary | null | undefine
 	);
 }
 
+/** Runtime session facts (formerly the ··· modal); the profile above is a separate, longer-lived record. */
+function SessionDetails({ session }: { session: SessionResponse | null }) {
+	const { t } = useI18n();
+	const copy = t.workspace.conversation;
+	if (!session) return null;
+	const outcome = session.outcome ? (t.common.outcomes[session.outcome] ?? session.outcome) : null;
+	return (
+		<>
+			<div className="section-title">
+				<strong>{copy.detailsTitle}</strong>
+			</div>
+			<div className="kv">
+				<div>
+					<label>{copy.sessionId}</label>
+					<strong>{session.session_id}</strong>
+				</div>
+				<div>
+					<label>{copy.channel}</label>
+					<strong>{t.common.channelLabels[session.channel ?? ""] ?? session.channel ?? "—"}</strong>
+				</div>
+				<div>
+					<label>{copy.callDate}</label>
+					<strong>{session.call_date ?? "—"}</strong>
+				</div>
+				<div>
+					<label>{copy.started}</label>
+					<strong>{formatDateTime(session.started_at)}</strong>
+				</div>
+				<div>
+					<label>{copy.outcome}</label>
+					<strong>{outcome ?? "—"}</strong>
+				</div>
+			</div>
+			<p className="sub" style={{ fontSize: 11, marginTop: 8 }}>
+				{copy.detailsNote}
+			</p>
+		</>
+	);
+}
+
 export function ContextPanel() {
+	const { t } = useI18n();
+	const copy = t.workspace.context;
 	const w = useWorkspace();
 	const session = useApiResource<SessionResponse>(
-		w.activeSessionId ? `/api/sessions/${encodeURIComponent(w.activeSessionId)}` : null,
+		w.activeSessionId
+			? `/api/sessions/${encodeURIComponent(w.activeSessionId)}`
+			: null,
 	);
 	const customerId = session.data?.customer?.customer_id ?? null;
-	const base = customerId ? `/api/customers/${encodeURIComponent(customerId)}` : null;
+	const base = customerId
+		? `/api/customers/${encodeURIComponent(customerId)}`
+		: null;
 	const customer = useApiResource<CustomerResponse>(base);
-	const memory = useApiPage<MemoryEvent>(base && w.contextTab !== "case" ? `${base}/memory-events?limit=50` : null);
-	const orders = useApiPage<Order>(base && w.contextTab === "case" ? `${base}/orders` : null);
-	const callbacks = useApiPage<Callback>(base && w.contextTab === "case" ? `${base}/callbacks` : null);
+	const memory = useApiPage<MemoryEvent>(
+		base && w.contextTab !== "case" ? `${base}/memory-events?limit=50` : null,
+	);
+	const orders = useApiPage<Order>(
+		base && w.contextTab === "case" ? `${base}/orders` : null,
+	);
+	const callbacks = useApiPage<Callback>(
+		base && w.contextTab === "case" ? `${base}/callbacks` : null,
+	);
 	const c = customer.data;
 	const journey = memory.items.map((event) => ({
 		id: event.event_id,
-		title: `${LAYER_LABELS[event.layer]}${event.turn_number ? ` · lượt ${event.turn_number}` : ""}`,
-		detail: memoryDetail(event),
+		title: `${copy.layers[event.layer]}${event.turn_number ? copy.turnSuffix(event.turn_number) : ""}`,
+		detail: memoryDetail(event, copy),
 		time: formatDateTime(event.occurred_at),
 	}));
-	const identity = session.data?.identity_status ? IDENTITY_TAGS[session.data.identity_status] : null;
-	const verified = session.data?.identity_status === "resolved";
-	const chips = (c?.profile_facts ?? []).slice(0, 4).map((fact) => `${fact.key} · ${factText(fact.value)}`);
+	const status = session.data?.identity_status;
+	const identity = status
+		? {
+				cls: IDENTITY_TAG_CLASS[status],
+				text: t.workspace.conversation.identity[status],
+			}
+		: null;
+	const verified = status === "resolved";
+	const chips = (c?.profile_facts ?? [])
+		.slice(0, 4)
+		.map((fact) => `${fact.key} · ${factText(fact.value)}`);
+	const region = c?.region ? (t.common.regions[c.region] ?? c.region) : null;
 
 	return (
 		<aside className="card context-card">
 			<div className="card-head">
 				<div>
-					<h2>Customer context</h2>
-					<div className="mutedline">The essentials, at a glance</div>
+					<h2>{copy.title}</h2>
+					<div className="mutedline">{copy.sub}</div>
 				</div>
 				{customerId && (
 					<button
 						className="btn small"
 						type="button"
-						onClick={() => {
-							w.setCustomerSearch(customerId);
-							w.setView("customers");
-						}}
+						onClick={() =>
+							w.openModal({
+								title: c ? personName(c) : customerId,
+								confirmText: t.common.close,
+								wide: true,
+								body: <CustomerDetails customerId={customerId} />,
+							})
+						}
 					>
-						View profile ↗
+						{copy.viewProfile}
 					</button>
 				)}
 			</div>
 			<div className="context-tabs">
-				{TABS.map((t) => (
+				{TABS.map((key) => (
 					<button
-						key={t.key}
+						key={key}
 						type="button"
-						className={w.contextTab === t.key ? "active" : undefined}
-						onClick={() => w.setContextTab(t.key)}
+						className={w.contextTab === key ? "active" : undefined}
+						onClick={() => w.setContextTab(key)}
 					>
-						{t.label}
+						{copy.tabs[key]}
 					</button>
 				))}
 			</div>
 			<div className="context-body">
-				{!w.activeSessionId && <div className="empty">No interaction selected.</div>}
+				{!w.activeSessionId && <div className="empty">{copy.noSelection}</div>}
 				{w.activeSessionId && !session.loading && !customerId && (
 					<>
 						<div className="identity-box unverified">
 							<div className="identity-title">
-								<span>! {identity?.text ?? "Customer not identified"}</span>
-								<span style={{ fontSize: 10 }}>Restricted</span>
+								<span>! {identity?.text ?? copy.notIdentified}</span>
+								<span style={{ fontSize: 10 }}>{copy.restricted}</span>
 							</div>
-							<p>Khách chưa được nhận diện trong phiên này. Chỉ hiển thị Call Brief.</p>
+							<p>{copy.unidentifiedText}</p>
 						</div>
 						<div className="section-title">
 							<strong>Call Brief</strong>
 						</div>
 						<CallBrief brief={session.data?.call_brief} chips={[]} />
+						<SessionDetails session={session.data} />
 					</>
 				)}
 				{customerId && (
@@ -156,88 +255,131 @@ export function ContextPanel() {
 							<>
 								{c && (
 									<div className="profile-top">
-										<div className="avatar">{initials(c.name)}</div>
+										<div
+											className="avatar"
+											data-tone={avatarTone(c.customer_id)}
+										>
+											{initials(c.name)}
+										</div>
 										<div>
-											<strong>{[c.honorific, c.name].filter(Boolean).join(" ") || c.customer_id}</strong>
+											<strong>{personName(c)}</strong>
 											<small>
 												{c.customer_id}
-												{c.region ? ` · ${c.region}` : ""}
+												{region ? ` · ${region}` : ""}
 											</small>
 										</div>
 									</div>
 								)}
-								<div className={verified ? "identity-box" : "identity-box unverified"}>
+								<div
+									className={
+										verified ? "identity-box" : "identity-box unverified"
+									}
+								>
 									<div className="identity-title">
-										<span>{verified ? "✓" : "!"} {identity?.text ?? "Identity unknown"}</span>
-										<span style={{ fontSize: 10 }}>{verified ? "Confirmed" : "Restricted"}</span>
+										<span>
+											{verified ? "✓" : "!"}{" "}
+											{identity?.text ?? copy.identityUnknown}
+										</span>
+										<span style={{ fontSize: 10 }}>
+											{verified ? copy.confirmed : copy.restricted}
+										</span>
 									</div>
-									<p>
-										{verified
-											? "Danh tính đã khớp hồ sơ. Chỉ dùng ngữ cảnh liên quan tới yêu cầu."
-											: "Chưa xác nhận danh tính; trợ lý không nạp bộ nhớ của hồ sơ khác."}
-									</p>
+									<p>{verified ? copy.verifiedText : copy.unverifiedText}</p>
 								</div>
 								<div className="section-title">
 									<strong>Call Brief</strong>
-									<span className="tag blue">Live</span>
+									<span className="tag blue">{copy.live}</span>
 								</div>
 								<CallBrief brief={session.data?.call_brief} chips={chips} />
 								<div className="section-title">
-									<strong>Customer details</strong>
-									<button type="button" disabled title={NOT_CONNECTED}>
-										Propose memory edit
-									</button>
+									<strong>{copy.details}</strong>
 								</div>
 								<div className="kv">
 									<div>
-										<label>Phone</label>
-										<strong>{c?.phone_masked ?? "—"}</strong>
+										<label>{copy.phone}</label>
+										<strong>{c?.phone ?? "—"}</strong>
 									</div>
 									<div>
-										<label>Customer ID</label>
+										<label>{copy.customerId}</label>
 										<strong>{customerId}</strong>
 									</div>
 									<div>
-										<label>Region</label>
-										<strong>{c?.region ?? "—"}</strong>
+										<label>{copy.zaloId}</label>
+										<strong style={{ overflowWrap: "anywhere" }}>
+											{c?.zalo_id ?? "—"}
+										</strong>
 									</div>
 									<div>
-										<label>Linked channels</label>
-										<strong>{c?.linked_channels.map((ch) => CHANNEL_LABELS[ch] ?? ch).join(", ") || "—"}</strong>
+										<label>{copy.fbId}</label>
+										<strong style={{ overflowWrap: "anywhere" }}>
+											{c?.fb_id ?? "—"}
+										</strong>
+									</div>
+									<div>
+										<label>{copy.region}</label>
+										<strong>{region ?? "—"}</strong>
+									</div>
+									<div>
+										<label>{copy.linkedChannels}</label>
+										<strong>
+											{c?.linked_channels
+												.map((ch) => t.common.channelLabels[ch] ?? ch)
+												.join(", ") || "—"}
+										</strong>
 									</div>
 								</div>
 								<div className="section-title">
-									<strong>Recent memory</strong>
-									<button type="button" onClick={() => w.setContextTab("journey")}>
-										View timeline ↗
+									<strong>{copy.recentMemory}</strong>
+									<button
+										type="button"
+										onClick={() => w.setContextTab("journey")}
+									>
+										{copy.viewTimeline}
 									</button>
 								</div>
-								<DataStatus loading={memory.loading} error={memory.error} empty={!journey.length} />
+								<DataStatus
+									loading={memory.loading}
+									error={memory.error}
+									empty={!journey.length}
+								/>
 								<Timeline items={journey.slice(0, 3)} />
+								<SessionDetails session={session.data} />
 							</>
 						)}
 						{w.contextTab === "journey" && (
 							<>
 								<div className="section-title" style={{ marginTop: 0 }}>
-									<strong>Memory timeline</strong>
-									<span className="tag">{journey.length} events</span>
+									<strong>{copy.tabs.journey}</strong>
+									<span className="tag">{copy.events(journey.length)}</span>
 								</div>
 								<p className="sub" style={{ fontSize: 10, marginBottom: 15 }}>
-									Mỗi sự kiện bộ nhớ ghi lại điều gì được lưu và lúc nào; transcript các phiên không bị gộp.
+									{copy.timelineNote}
 								</p>
-								<DataStatus loading={memory.loading} error={memory.error} empty={!journey.length} />
+								<DataStatus
+									loading={memory.loading}
+									error={memory.error}
+									empty={!journey.length}
+								/>
 								<Timeline items={journey} />
 							</>
 						)}
 						{w.contextTab === "case" && (
 							<>
 								<div className="section-title" style={{ marginTop: 0 }}>
-									<strong>Orders</strong>
+									<strong>{copy.orders}</strong>
 									<span className="tag">{orders.items.length}</span>
 								</div>
-								<DataStatus loading={orders.loading} error={orders.error} empty={!orders.items.length} />
+								<DataStatus
+									loading={orders.loading}
+									error={orders.error}
+									empty={!orders.items.length}
+								/>
 								{orders.items.map((order) => (
-									<div className="case" key={order.order_id} style={{ marginBottom: 10 }}>
+									<div
+										className="case"
+										key={order.order_id}
+										style={{ marginBottom: 10 }}
+									>
 										<div className="case-icon">
 											<Icon name="box" />
 										</div>
@@ -249,7 +391,10 @@ export function ContextPanel() {
 												{order.status ?? "—"} · {order.order_date ?? "—"}
 											</small>
 											{order.items.map((item) => (
-												<small key={`${item.sku}-${item.variant_sku ?? ""}`} style={{ marginTop: 4 }}>
+												<small
+													key={`${item.sku}-${item.variant_sku ?? ""}`}
+													style={{ marginTop: 4 }}
+												>
 													{item.name ?? item.sku} × {item.quantity}
 												</small>
 											))}
@@ -257,12 +402,20 @@ export function ContextPanel() {
 									</div>
 								))}
 								<div className="section-title">
-									<strong>Callbacks</strong>
+									<strong>{copy.callbacks}</strong>
 									<span className="tag">{callbacks.items.length}</span>
 								</div>
-								<DataStatus loading={callbacks.loading} error={callbacks.error} empty={!callbacks.items.length} />
+								<DataStatus
+									loading={callbacks.loading}
+									error={callbacks.error}
+									empty={!callbacks.items.length}
+								/>
 								{callbacks.items.map((cb) => (
-									<div className="case" key={cb.callback_id} style={{ marginBottom: 10 }}>
+									<div
+										className="case"
+										key={cb.callback_id}
+										style={{ marginBottom: 10 }}
+									>
 										<div className="case-icon">
 											<Icon name="clock" />
 										</div>
@@ -270,7 +423,9 @@ export function ContextPanel() {
 											<strong>{formatDateTime(cb.scheduled_at)}</strong>
 											<small>
 												{cb.status ?? "—"}
-												{cb.source_session_id ? ` · ${cb.source_session_id}` : ""}
+												{cb.source_session_id
+													? ` · ${cb.source_session_id}`
+													: ""}
 											</small>
 										</div>
 									</div>

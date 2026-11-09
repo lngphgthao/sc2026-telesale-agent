@@ -1,48 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { Icon, type IconName } from "@/lib/icons";
+import { useI18n } from "@/lib/i18n/provider";
+import { Icon } from "@/lib/icons";
 import { PortalFrame } from "./portal-frame";
 
-const OPTIONS: {
-	href: string;
-	title: string;
-	body: string;
-	action: string;
-	icon: IconName;
-	customer: boolean;
-}[] = [
-	{
-		href: "/workspace",
-		title: "Tài khoản quản trị",
-		body: "Quản lý hội thoại, khách hàng, sản phẩm và chính sách trong workspace.",
-		action: "Vào trang quản trị",
-		icon: "workspace",
-		customer: false,
-	},
-	{
-		href: "/customer/login",
-		title: "Tài khoản khách hàng",
-		body: "Đăng nhập bằng tên và kênh liên hệ để bắt đầu phiên tư vấn riêng.",
-		action: "Đăng nhập khách hàng",
-		icon: "user",
-		customer: true,
-	},
-];
-
 export function AccountChooser() {
+	const { t } = useI18n();
+	const options = [
+		{
+			href: "/workspace",
+			title: t.portal.staffTitle,
+			body: t.portal.staffBody,
+			action: t.portal.staffAction,
+			icon: "workspace" as const,
+			customer: false,
+		},
+		{
+			href: "/customer/login",
+			title: t.portal.customerTitle,
+			body: t.portal.customerBody,
+			action: t.portal.customerAction,
+			icon: "user" as const,
+			customer: true,
+		},
+	];
 	return (
 		<PortalFrame
-			title="Chọn tài khoản để tiếp tục"
-			subtitle="Hai không gian làm việc độc lập cho đội ngũ và khách hàng."
-			footnote={
-				<p className="sub portal-foot">
-					Bản demo · Không xác thực tài khoản hoặc gửi dữ liệu ra ngoài.
-				</p>
-			}
+			title={t.portal.chooserTitle}
+			subtitle={t.portal.chooserSubtitle}
+			footnote={<p className="sub portal-foot">{t.portal.chooserFoot}</p>}
 		>
 			<div className="account-options">
-				{OPTIONS.map((option) => (
+				{options.map((option) => (
 					<article
 						key={option.href}
 						className={option.customer ? "account-option customer" : "account-option"}

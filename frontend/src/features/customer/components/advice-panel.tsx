@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import type { CustomerChannel } from "@/features/portal/types";
 import { fmtVND, getCached } from "@/lib/api-data";
+import { useI18n } from "@/lib/i18n/provider";
 import type { CallBriefSummary, MemoryEvent, Product, ProductsPage } from "@/types/api";
 
 const CATALOG_MAX_AGE_MS = 5 * 60 * 1000;
-const CHANNEL_NAMES: Record<CustomerChannel, string> = { Facebook: "Facebook", Zalo: "Zalo", Phone: "Điện thoại" };
 const MEMORY_KINDS = new Set<MemoryEvent["kind"]>([
 	"fact_set",
 	"fact_superseded",
@@ -54,6 +54,8 @@ export function AdvicePanel({
 	callBrief: CallBriefSummary | null;
 	memoryEvents: MemoryEvent[];
 }) {
+	const { t } = useI18n();
+	const copy = t.customer.advice;
 	const catalog = useCatalog();
 	const advised = callBrief?.products_advised ?? [];
 	const advisedSkus = new Set(advised.map((item) => item.sku));
@@ -62,14 +64,14 @@ export function AdvicePanel({
 	const remembered = memoryEvents.filter((event) => MEMORY_KINDS.has(event.kind)).slice(0, 3);
 	const chips = [
 		...remembered.map((event, index) => ({ text: memoryChip(event), fresh: index === 0 })),
-		...(callBrief?.current_need ? [{ text: clip(`Nhu cầu · ${callBrief.current_need}`), fresh: false }] : []),
-		{ text: `Kênh · ${CHANNEL_NAMES[channel]}`, fresh: false },
-		{ text: `Tên · ${customerName}`, fresh: false },
+		...(callBrief?.current_need ? [{ text: clip(copy.chipNeed(callBrief.current_need)), fresh: false }] : []),
+		{ text: copy.chipChannel(copy.channelNames[channel]), fresh: false },
+		{ text: copy.chipName(customerName), fresh: false },
 	];
 	return (
-		<aside className="demo-sidebar" aria-label="Thông tin tư vấn">
+		<aside className="demo-sidebar" aria-label={copy.aria}>
 			<div className="demo-card memory-card">
-				<div className="eyebrow">Sudo Home đang nhớ</div>
+				<div className="eyebrow">{copy.remembering}</div>
 				<div className="mem-chips">
 					{chips.map((chip, index) => (
 						<span key={`${index}-${chip.text}`} className={chip.fresh ? "fresh" : undefined}>
@@ -79,15 +81,15 @@ export function AdvicePanel({
 				</div>
 				<p className="sub" style={{ fontSize: 12, margin: "12px 0 0" }}>
 					{callBrief?.status === "loading"
-						? "Đang nạp tóm tắt cuộc gọi…"
+						? copy.briefLoading
 						: callBrief?.status === "error"
-							? "Chưa lấy được Call Brief từ máy chủ."
-							: "Từ Call Brief và bộ nhớ của trợ lý; bạn có thể yêu cầu xoá bất cứ lúc nào."}
+							? copy.briefError
+							: copy.briefSource}
 				</p>
 			</div>
 			<div className="demo-card">
-				<div className="eyebrow">Đã được tư vấn</div>
-				<h3 style={{ marginTop: 2 }}>Sản phẩm trợ lý đã gợi ý</h3>
+				<div className="eyebrow">{copy.advisedEyebrow}</div>
+				<h3 style={{ marginTop: 2 }}>{copy.advisedTitle}</h3>
 				{products.length ? (
 					products.slice(0, 3).map((product) => (
 						<div className="demo-product" key={product.sku}>
@@ -97,35 +99,41 @@ export function AdvicePanel({
 							<div>
 								<strong>{product.name}</strong>
 								<small>
-									{product.list_price_vnd ? `${fmtVND(product.list_price_vnd)} (niêm yết)` : product.category}
+									{product.list_price_vnd
+										? `${fmtVND(product.list_price_vnd)} ${copy.listPrice}`
+										: product.category}
 								</small>
 							</div>
 						</div>
 					))
 				) : (
 					<p className="sub" style={{ fontSize: 12, marginBottom: 0 }}>
-						Chưa có sản phẩm từ trợ lý.
+						{copy.noProducts}
 					</p>
 				)}
 			</div>
 			<div className="demo-card">
-				<div className="eyebrow">Ưu đãi</div>
-				<h3 style={{ marginTop: 2 }}>Ưu đãi đã nhắc tới</h3>
+				<div className="eyebrow">{copy.promosEyebrow}</div>
+				<h3 style={{ marginTop: 2 }}>{copy.promosTitle}</h3>
 				<div className="promo-note">
 					{promos.length
 						? promos.map((item) => (
 								<div key={`${item.sku}-${item.promo_code}`}>
 									{item.promo_code}
-									{item.promo_still_active === false ? " · đã hết hạn" : item.promo_still_active ? " · còn hiệu lực" : ""}
+									{item.promo_still_active === false
+										? copy.promoExpired
+										: item.promo_still_active
+											? copy.promoActive
+											: ""}
 								</div>
 							))
-						: "Chưa có ưu đãi nào trong phiên. Giá và ưu đãi luôn được trợ lý kiểm tra lại khi báo."}
+						: copy.noPromos}
 				</div>
 			</div>
 			<div className="demo-card">
-				<strong style={{ fontSize: 12 }}>🔒 Trải nghiệm riêng tư</strong>
+				<strong style={{ fontSize: 12 }}>{copy.privacyTitle}</strong>
 				<p className="sub" style={{ fontSize: 12, margin: "6px 0 0" }}>
-					Tin nhắn đi qua trợ lý AI. File ghi âm được nhận dạng bằng ASR chạy local rồi gửi như tin nhắn.
+					{copy.privacyText}
 				</p>
 			</div>
 		</aside>

@@ -64,29 +64,27 @@ Copy-Item .env.example .env
 
 Điền các giá trị thật trong `.env`:
 
-| Biến | Mục đích |
-|---|---|
-| `GEMINI_API_KEY` | Gemini embedding và sinh câu trả lời |
-| `GEMINI_MODEL` | Model sinh câu trả lời chính |
-| `GROQ_API_KEY` | Provider fallback |
-| `GROQ_MODEL` | Model Groq (mặc định `qwen/qwen3.8-27b`) |
-| `USE_GROQ_PRIMARY` | `true` để dùng Groq làm primary |
-| `GENERATOR_MAX_TOKENS` | Giới hạn output của generator (optional, mặc định `2048`) |
-| `MONGODB_URI` | Kết nối MongoDB Atlas |
-| `MONGODB_DB_NAME` | Tên database MongoDB |
-| `QDRANT_URL` | URL Qdrant Cloud |
-| `QDRANT_API_KEY` | API key Qdrant Cloud |
-| `GEMINI_EMBEDDING_MODEL` | Model embedding Gemini |
-| `GEMINI_EMBEDDING_DIMENSION` | Kích thước vector, mặc định `768` |
-| `GEMINI_EMBEDDING_TIMEOUT` | Timeout embedding giây (optional, mặc định `120`) |
-| `SUPABASE_DATABASE_URL` | URL PostgreSQL của Supabase (bắt buộc cho working, episodic và profile facts) |
-| `SUPABASE_POOLER_URL` | Supavisor pooler `:6543` cho checkpointer runtime (optional, fallback về DATABASE_URL) |
-| `SUPABASE_URL` | Project URL của Supabase, dùng cho catalog, variants, promotions và inventory |
-| `SUPABASE_KEY` | Supabase API key có quyền đọc các bảng catalog cần thiết |
-| `HF_RERANKER_MODEL` | Model CrossEncoder chạy local/offline, mặc định `BAAI/bge-reranker-base`; model phải có sẵn trong cache Hugging Face |
-| `HOST` / `PORT` | Địa chỉ và port backend |
-
-
+| Biến                         | Mục đích                                                                                                             |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `GEMINI_API_KEY`             | Gemini embedding và sinh câu trả lời                                                                                 |
+| `GEMINI_MODEL`               | Model sinh câu trả lời chính                                                                                         |
+| `GROQ_API_KEY`               | Provider fallback                                                                                                    |
+| `GROQ_MODEL`                 | Model Groq (mặc định `qwen/qwen3.8-27b`)                                                                             |
+| `USE_GROQ_PRIMARY`           | `true` để dùng Groq làm primary                                                                                      |
+| `GENERATOR_MAX_TOKENS`       | Giới hạn output của generator (optional, mặc định `2048`)                                                            |
+| `MONGODB_URI`                | Kết nối MongoDB Atlas                                                                                                |
+| `MONGODB_DB_NAME`            | Tên database MongoDB                                                                                                 |
+| `QDRANT_URL`                 | URL Qdrant Cloud                                                                                                     |
+| `QDRANT_API_KEY`             | API key Qdrant Cloud                                                                                                 |
+| `GEMINI_EMBEDDING_MODEL`     | Model embedding Gemini                                                                                               |
+| `GEMINI_EMBEDDING_DIMENSION` | Kích thước vector, mặc định `768`                                                                                    |
+| `GEMINI_EMBEDDING_TIMEOUT`   | Timeout embedding giây (optional, mặc định `120`)                                                                    |
+| `SUPABASE_DATABASE_URL`      | URL PostgreSQL của Supabase (bắt buộc cho working, episodic và profile facts)                                        |
+| `SUPABASE_POOLER_URL`        | Supavisor pooler `:6543` cho checkpointer runtime (optional, fallback về DATABASE_URL)                               |
+| `SUPABASE_URL`               | Project URL của Supabase, dùng cho catalog, variants, promotions và inventory                                        |
+| `SUPABASE_KEY`               | Supabase API key có quyền đọc các bảng catalog cần thiết                                                             |
+| `HF_RERANKER_MODEL`          | Model CrossEncoder chạy local/offline, mặc định `BAAI/bge-reranker-base`; model phải có sẵn trong cache Hugging Face |
+| `HOST` / `PORT`              | Địa chỉ và port backend                                                                                              |
 
 ## Graph session memory
 
@@ -134,18 +132,18 @@ JSON dùng snake_case. Lỗi luôn có dạng `{"error": {"code", "message", "de
 Danh sách phân trang bằng `limit` (1-100) và `cursor`, trả `{"data": [...], "next_cursor"}`.
 Dữ liệu phụ thuộc thời gian nhận `on` (mặc định `2026-10-15`).
 
-| Route | Mục đích |
-|---|---|
-| `POST /api/sessions` | Mở phiên và nhận diện khách (`channel`, `identity`), trả Call Brief |
-| `GET /api/sessions`, `GET /api/sessions/stats` | Hộp thư phiên và bộ đếm cho workspace |
-| `GET /api/sessions/{id}`, `GET /api/sessions/{id}/turns` | Khôi phục phiên và transcript đã che PII |
-| `POST /api/sessions/{id}/turns` | Chạy một lượt; `Accept: text/event-stream` để nhận SSE |
-| `POST /api/sessions/{id}/end` | Kết thúc phiên, ghi episodic/profile (idempotent) |
-| `GET /api/customers`, `GET /api/customers/{id}` | Danh bạ và hồ sơ khách (SĐT đã che) |
-| `GET /api/customers/{id}/orders`, `/callbacks`, `/memory-events` | Đơn, lịch gọi lại, dòng thời gian bộ nhớ |
-| `GET /api/products`, `GET /api/promotions` | Danh mục, tồn kho và KM theo ngày `on` |
-| `GET /api/policies`, `GET /api/policies/{id}` | Chính sách hiện hành/hết hiệu lực (không trả tài liệu nội bộ) |
-| `POST /api/transcriptions` | ASR local cho file ghi âm (multipart `file`) |
+| Route                                                            | Mục đích                                                                                                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/sessions`                                             | Mở phiên và nhận diện khách (`channel`, `identity`), trả Call Brief                                                      |
+| `GET /api/sessions`, `GET /api/sessions/stats`                   | Hộp thư phiên và bộ đếm cho workspace                                                                                    |
+| `GET /api/sessions/{id}`, `GET /api/sessions/{id}/turns`         | Khôi phục phiên và transcript đã che PII                                                                                 |
+| `POST /api/sessions/{id}/turns`                                  | Chạy một lượt; `Accept: text/event-stream` để nhận SSE                                                                   |
+| `POST /api/sessions/{id}/end`                                    | Kết thúc phiên, ghi episodic/profile (idempotent)                                                                        |
+| `GET /api/customers`, `GET /api/customers/{id}`                  | Danh bạ và hồ sơ khách cho view nhân viên: có SĐT, Zalo ID, Facebook ID đầy đủ (phiên/cổng khách vẫn chỉ trả SĐT đã che) |
+| `GET /api/customers/{id}/orders`, `/callbacks`, `/memory-events` | Đơn, lịch gọi lại, dòng thời gian bộ nhớ                                                                                 |
+| `GET /api/products`, `GET /api/promotions`                       | Danh mục, tồn kho và KM theo ngày `on`                                                                                   |
+| `GET /api/policies`, `GET /api/policies/{id}`                    | Chính sách hiện hành/hết hiệu lực (không trả tài liệu nội bộ)                                                            |
+| `POST /api/transcriptions`                                       | ASR local cho file ghi âm (multipart `file`)                                                                             |
 
 Ví dụ mở phiên rồi gửi một lượt:
 
@@ -206,9 +204,9 @@ docker compose ps
 
 Các service:
 
-| Service | URL |
-|---|---|
-| Backend | `http://localhost:8000` |
+| Service  | URL                     |
+| -------- | ----------------------- |
+| Backend  | `http://localhost:8000` |
 | Frontend | `http://localhost:3000` |
 
 Xem log:

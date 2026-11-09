@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { postSessionEnd } from "@/lib/api-data";
+import { useI18n } from "@/lib/i18n/provider";
 import {
 	apiErrorMessage,
 	type CallBriefSummary,
@@ -129,6 +130,10 @@ const END_OK = new Set<EndSessionResult["status"]>([
 export function useChatStream(connection?: ChatConnection) {
 	const connectionRef = useRef(connection);
 	connectionRef.current = connection;
+	// Ref so the long-lived callbacks below show errors in the current language without re-creating.
+	const { t } = useI18n();
+	const textRef = useRef(t.chat);
+	textRef.current = t.chat;
 	const storageKey = chatSessionStorageKey(connection?.scope);
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [loading, setLoading] = useState(false);
@@ -189,7 +194,7 @@ export function useChatStream(connection?: ChatConnection) {
 				});
 				const session = await readJson<SessionResponse>(
 					res,
-					"Không mở được phiên",
+					textRef.current.openFailed,
 				);
 				setChannel(nextChannel);
 				setCustomer(session.customer);
@@ -208,7 +213,7 @@ export function useChatStream(connection?: ChatConnection) {
 					void loadMemoryEvents(session.customer.customer_id);
 				return session;
 			} catch (e) {
-				setStartError(e instanceof Error ? e.message : "Không mở được phiên.");
+				setStartError(e instanceof Error ? e.message : `${textRef.current.openFailed}.`);
 				return null;
 			} finally {
 				setSessionInitialized(true);
@@ -377,10 +382,10 @@ export function useChatStream(connection?: ChatConnection) {
 				if (!res.ok) {
 					const body = await res.json().catch(() => null);
 					throw new Error(
-						apiErrorMessage(body, `Chat API returned HTTP ${res.status}`),
+						apiErrorMessage(body, textRef.current.httpError(res.status)),
 					);
 				}
-				if (!res.body) throw new Error("Chat API response has no stream body.");
+				if (!res.body) throw new Error(textRef.current.noStream);
 
 				const reader = res.body.getReader();
 				const decoder = new TextDecoder();
@@ -446,7 +451,7 @@ export function useChatStream(connection?: ChatConnection) {
 				if (buffer.trim()) processEvent(buffer);
 
 				if (!receivedText)
-					throw new Error("Chat API stream returned no answer.");
+					throw new Error(textRef.current.noAnswer);
 				await revealDone();
 			} catch (e) {
 				window.clearInterval(reveal);
@@ -467,7 +472,7 @@ export function useChatStream(connection?: ChatConnection) {
 								suggested_next_action: "",
 							},
 				);
-				const errorText = e instanceof Error ? e.message : "Lỗi khi gọi API.";
+				const errorText = e instanceof Error ? e.message : textRef.current.apiError;
 				setMessages((prev) =>
 					prev.map((m) =>
 						m.id === assistantId
@@ -475,8 +480,8 @@ export function useChatStream(connection?: ChatConnection) {
 									...m,
 									isError: true,
 									text: m.text
-										? `${m.text}\n\n[Phản hồi bị gián đoạn: ${errorText}]`
-										: `Lỗi khi gọi API: ${errorText}`,
+										? `${m.text}\n\n${textRef.current.interrupted(errorText)}`
+										: textRef.current.apiErrorPrefix(errorText),
 								}
 							: m,
 					),
@@ -504,7 +509,7 @@ export function useChatStream(connection?: ChatConnection) {
 				});
 				const transcript = await readJson<TranscriptionResponse>(
 					res,
-					"Không nhận dạng được giọng nói",
+					textRef.current.asrFailed,
 				);
 				await sendMessage(
 					transcript.text,
@@ -515,7 +520,7 @@ export function useChatStream(connection?: ChatConnection) {
 				return transcript;
 			} catch (e) {
 				const message =
-					e instanceof Error ? e.message : "Không nhận dạng được giọng nói.";
+					e instanceof Error ? e.message : `${textRef.current.asrFailed}.`;
 				setMessages((prev) => [
 					...prev,
 					{
@@ -528,7 +533,7 @@ export function useChatStream(connection?: ChatConnection) {
 					{
 						id: uid(),
 						role: "assistant",
-						text: `Lỗi ASR: ${message}`,
+						text: textRef.current.asrErrorPrefix(message),
 						isError: true,
 					},
 				]);
@@ -559,7 +564,7 @@ export function useChatStream(connection?: ChatConnection) {
 			// Only report success after backend confirms persistence.
 			if (payload.status !== "empty_session" && !END_OK.has(payload.status)) {
 				throw new Error(
-					payload.persistence_warning || "Backend chưa xác nhận lưu phiên.",
+					payload.persistence_warning || textRef.current.notPersisted,
 				);
 			}
 			setEndResult(payload);
@@ -570,7 +575,7 @@ export function useChatStream(connection?: ChatConnection) {
 			return payload;
 		} catch (e) {
 			const message =
-				e instanceof Error ? e.message : "Lỗi khi kết thúc phiên.";
+				e instanceof Error ? e.message : textRef.current.endError;
 			setEndError(message);
 			setSessionStatus("error");
 			return null;
