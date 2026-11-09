@@ -341,7 +341,7 @@ def test_graph_runner_restores_session_messages_and_passes_context(monkeypatch):
         ),
     )
 
-    def stream(state, config=None, stream_mode=None):
+    def stream(state, config=None, stream_mode=None, durability=None):
         captured.update(state)
         captured["stream_mode"] = stream_mode
         final = {
@@ -353,8 +353,8 @@ def test_graph_runner_restores_session_messages_and_passes_context(monkeypatch):
 
     monkeypatch.setattr(
         graph_runner,
-        "graph",
-        SimpleNamespace(stream=stream),
+        "chat_graph",
+        lambda: SimpleNamespace(stream=stream),
     )
 
     state = graph_runner.invoke_customer_turn(

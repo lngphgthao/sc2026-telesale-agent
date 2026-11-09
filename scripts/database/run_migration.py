@@ -25,8 +25,6 @@ BACKEND_ROOT = PROJECT_ROOT / "backend"
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
-load_dotenv(PROJECT_ROOT / ".env")
-
 from src.memory.working.postgres_store import (
     default_database_url,
     describe_database_url,
@@ -104,7 +102,8 @@ def _standardized_ids_are_applied(engine) -> bool:
     )
 
 
-def run_migration(rollback: bool = False):
+def run_migration(rollback: bool = False) -> None:
+    load_dotenv(PROJECT_ROOT / ".env")
     db_url = default_database_url()
     print(f"[MIGRATION] Target database: {describe_database_url(db_url)}")
 
@@ -113,10 +112,17 @@ def run_migration(rollback: bool = False):
 
     engine = create_engine(db_url)
 
+    existing_tables = set(inspect(engine).get_table_names(schema="public"))
+    if existing_tables.intersection({"turns", "episodes", "profile_fact_versions"}):
+        engine.dispose()
+        raise RuntimeError(
+            "Database dùng target schema. Áp dụng supabase/migrations theo "
+            "docs/database/local_and_remote.md; runner app cũ không hỗ trợ schema này."
+        )
+
     if rollback:
         sequence = ["004_standardize_internal_ids", "003_record_id_sequences"]
     else:
-        existing_tables = set(inspect(engine).get_table_names(schema="public"))
         core_tables = {"customers", "conversation_sessions", "working_events"}
         sequence = []
         if not existing_tables.intersection(core_tables):
@@ -141,12 +147,13 @@ def run_migration(rollback: bool = False):
 
     if rollback:
         print("[MIGRATION] Migration 004 is forward-only; rollback requires restoring a database snapshot.")
-    for name in sequence:
-        suffix = "_rollback.sql" if rollback else ".sql"
-        sql_file = migration_dir / f"{name}{suffix}"
+    suffix = "_rollback.sql" if rollback else ".sql"
+    sql_files = [migration_dir / f"{name}{suffix}" for name in sequence]
+    for sql_file in sql_files:
         if not sql_file.exists():
-            print(f"[MIGRATION] File not found: {sql_file}")
-            sys.exit(1)
+            engine.dispose()
+            raise FileNotFoundError(sql_file)
+    for sql_file in sql_files:
         _apply_sql_file(engine, sql_file, "rollback" if rollback else "migration")
 
     inspector = inspect(engine)
