@@ -1,3 +1,5 @@
+from contextvars import copy_context
+
 import json
 import logging
 import time
@@ -89,6 +91,9 @@ def end_chat_session(request: ChatEndSessionRequest):
 @router.post("/chat")
 def handle_chat(request: ChatRequest, http_request: Request = None, x_sc2026_eval_token: Optional[str] = Header(default=None)):
     received_ns = http_request.scope.get("sc2026_received_ns", time.perf_counter_ns()) if http_request else time.perf_counter_ns()
+    from src.graph.timing import current_timing
+    collector = current_timing.get()
+    execution_context = copy_context()
     from src.eval.context import scope
     from src.eval.environment import authorize, enabled
     current = None
@@ -97,6 +102,9 @@ def handle_chat(request: ChatRequest, http_request: Request = None, x_sc2026_eva
         from src.eval.service import claim_request
         current, cached = claim_request(request.eval_context_id, request.model_dump())
         if cached is not None:
+            if collector:
+                collector.mark("replayed")
+                collector.mark("response_ready")
             if request.stream:
                 def replay():
                     yield "data: " + json.dumps({"type": "response", "text": cached["reply"], **cached}, ensure_ascii=False) + "\n\n"
@@ -144,6 +152,10 @@ def handle_chat(request: ChatRequest, http_request: Request = None, x_sc2026_eva
             response["eval_evidence"] = state.get("_eval_evidence")
             from src.eval.service import finish_request
             finish_request(request.eval_context_id, request.eval_metadata, response)
+        if collector:
+            collector.mark("response_ready")
+            if isinstance(response.get("eval_evidence"), dict):
+                response["eval_evidence"].update(collector.snapshot())
         return response
 
     if request.stream:
@@ -205,7 +217,7 @@ def handle_chat(request: ChatRequest, http_request: Request = None, x_sc2026_eva
                 finally:
                     events.put(finished)
 
-            Thread(target=run_streamed_turn, daemon=True).start()
+            Thread(target=execution_context.run, args=(run_streamed_turn,), daemon=True).start()
             try:
                 while True:
                     item = events.get()

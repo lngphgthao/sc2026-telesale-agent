@@ -103,7 +103,7 @@ def test_pretty_manifest_and_duplicate_prices_do_not_repeat_text(runtime, monkey
     result = planner.plan_step_node(value)
     assert not result["answer_block_errors"]
     assert result["messages"][0].content == sentence
-    assert runtime.on_segment.call_count == 1
+    assert runtime.on_segment.call_count == 0
 
 
 def test_bad_contract_returns_actionable_feedback_before_retry(runtime, monkeypatch):

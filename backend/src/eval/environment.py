@@ -14,6 +14,8 @@ from dotenv import dotenv_values
 from sqlalchemy import text, event
 from sqlalchemy.engine import make_url
 
+from src.graph.timing import timed
+
 ROOT = Path(__file__).resolve().parents[3]
 _storage_override = ContextVar("evaluation_storage", default=False)
 
@@ -194,6 +196,7 @@ def authorize(token: str | None) -> None:
 
 
 @in_evaluation_storage
+@timed("verify_database")
 def verify_database(engine) -> dict:
     if not enabled():
         raise RuntimeError("Evaluation is disabled")

@@ -565,7 +565,7 @@ def test_durable_write_replay_and_indeterminate_write_do_not_repeat(monkeypatch)
         store.close()
 
 
-def test_verified_stream_is_emitted_before_model_finishes(monkeypatch):
+def test_planner_candidate_waits_for_output_guardrail(monkeypatch):
     state = state_for()
     state["messages"] += [AIMessage(content="", tool_calls=[{"name": "pricing.get_quote", "args": {"sku": "SKU-X"}, "id": "price"}, {"name": "inventory.check", "args": {"sku": "SKU-X"}, "id": "stock"}]),
                           ToolMessage(content='{"sku":"SKU-X","final_price_vnd":5000000}', name="pricing.get_quote", tool_call_id="price"),
@@ -588,8 +588,8 @@ def test_verified_stream_is_emitted_before_model_finishes(monkeypatch):
         current_turn.reset(token)
     assert result["controlled_answer"] is False
     assert result["messages"][0].content == "Dạ, mẫu này còn hàng. Mình muốn lấy không ạ?\n"
-    assert emitted == [result["messages"][0].content]
-    assert runtime.first_answer_ns <= runtime.last_answer_ns
+    assert emitted == []
+    assert runtime.first_answer_ns is None and runtime.last_answer_ns is None
 
 
 def test_policy_lookup_uses_public_qdrant_text_for_the_selected_file(monkeypatch):

@@ -22,6 +22,7 @@ from sqlalchemy.pool import StaticPool
 
 
 import uuid
+from src.graph.timing import timed
 from src.memory.pii import mask_text, mask_value
 from src.memory.ids import (
     format_turn_id,
@@ -375,6 +376,7 @@ class PostgresMemoryStore:
             for connection in held:
                 connection.close()
 
+    @timed("allocate_turn_id")
     def allocate_turn_id(
         self,
         session_id: str,
@@ -455,6 +457,7 @@ class PostgresMemoryStore:
         except Exception:
             return set()
 
+    @timed("append_turn")
     def append_turn(
         self,
         *,
@@ -698,6 +701,7 @@ class PostgresMemoryStore:
                         return content
         return ""
 
+    @timed("update_turn_latency")
     def update_turn_latency(
         self,
         turn_id: str,
@@ -750,6 +754,7 @@ class PostgresMemoryStore:
             self._write_turn_payload(connection, turn_id, payload)
         return None
 
+    @timed("finish_turn_execution")
     def finish_turn_execution(self, turn_id: str, response):
         with self.engine.begin() as connection:
             value = connection.execute(text("SELECT trace_json FROM turns WHERE turn_id=:id"), {"id": turn_id}).scalar_one()
@@ -851,6 +856,7 @@ class PostgresMemoryStore:
                 },
             )
 
+    @timed("ensure_session")
     def ensure_session(
         self,
         *,
@@ -932,6 +938,7 @@ class PostgresMemoryStore:
         return ", ".join(names), ", ".join(values)
 
 
+    @timed("create_session")
     def create_session(self, channel: str = "web_chat", call_date: Optional[str] = None) -> str:
         """Allocate and insert a fresh session, retrying any ID collision."""
         session_columns = self._optional_columns("conversation_sessions")
@@ -1200,6 +1207,7 @@ class PostgresMemoryStore:
             ]
         return events[: _bounded_limit(limit, default=20)]
 
+    @timed("get_session_events")
     def get_session_events(
         self,
         session_id: str,
@@ -1430,6 +1438,7 @@ class PostgresMemoryStore:
                     },
                 )
 
+    @timed("save_call_brief")
     def save_call_brief(
         self,
         session_id: str,

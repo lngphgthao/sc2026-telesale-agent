@@ -330,11 +330,16 @@ def test_stream_emits_tokens_tools_memory_events_and_latency(client, store, monk
         kwargs["on_tool_result"]({"name": "inventory.check", "status": "success", "duration_ms": None})
         kwargs["on_reply_ready"]("Dạ mẫu này còn 3 chiếc ạ.")
         _store_turn(store, kwargs["session_id"], kwargs["turn_id"], kwargs["message"], "Dạ mẫu này còn 3 chiếc ạ.")
+        # Graph runner sở hữu cả phép đo và lưu latency/input_mode.
+        latency = {"ttft_ms": 5, "total_ms": 7}
+        store.update_turn_latency(kwargs["turn_id"], ttft_ms=5, total_latency_ms=7,
+                                  input_mode=kwargs["input_mode"])
         return {
             "messages": [AIMessage(content="Dạ mẫu này còn 3 chiếc ạ.")],
             "session_id": kwargs["session_id"],
             "turn_id": kwargs["turn_id"],
             "turn_number": 1,
+            "_latency": latency,
         }
 
     monkeypatch.setattr(sessions, "invoke_customer_turn", invoke)

@@ -1,6 +1,6 @@
 # Luồng xử lý hội thoại của graph
 
-Đối chiếu ngày **2026-11-10**, branch `fix/graph`, HEAD `f170ae9`. Tài liệu mô tả code hiện tại cho thành viên phát triển, kiểm thử và demo. Phạm vi yêu cầu liên quan là R11–R20 và R29–R30 trong [đặc tả](spec/requirements.md). Các giới hạn phát hiện khi review được ghi ở mục 10.
+Đối chiếu ngày **2026-11-10**, branch `fix/graph`, HEAD `f170ae9`. Tài liệu mô tả code hiện tại cho thành viên phát triển, kiểm thử và demo. Phạm vi yêu cầu liên quan là R11–R20 và R29–R30 trong [đặc tả](spec/requirements.md). Các giới hạn phát hiện khi review được ghi ở mục 10. Bản cập nhật P0 trong working tree bổ sung cổng phát sau kiểm duyệt và timing protocol v2.
 
 ## 1. Những khái niệm cần biết
 
@@ -65,31 +65,32 @@ flowchart TD
     S([Bắt đầu lượt]) --> IG[input_guardrail]
     IG -->|Tiếp tục nghiệp vụ| NI[normalize_input]
     IG -->|Y tế hoặc yêu cầu gặp người| HH[handoff_to_human]
-    IG -->|Đã trả lời trực tiếp| PT[persist_turn]
+    IG -->|Đã trả lời trực tiếp| FR[finalize_reply]
     NI --> RI[resolve_identity]
     RI -->|Cần hỏi thêm| QI[request_identity]
     RI -->|Đủ điều kiện tạo brief| CB[build_call_brief]
     RI -->|Lỗi CRM hoặc xung đột quá số lần hỏi| HH
-    QI --> PT
+    QI --> FR
     CB -->|Vẫn thiếu identity và còn lượt hỏi| QI
     CB -->|Được phép lập kế hoạch| P[plan_step]
     P -->|Có tool_calls| VT[validate_tool_calls]
     VT --> T[tools]
     T --> P
     P -->|Có câu trả lời hoặc lỗi answer| OG[output_guardrail]
-    OG -->|Hợp lệ hoặc đã phát câu trả lời| RB[refresh_call_brief]
-    OG -->|Cần sửa và chưa phát| RT[retry_node]
+    OG -->|Hợp lệ| RB[refresh_call_brief]
+    OG -->|Cần sửa| RT[retry_node]
     OG -->|Hết ngân sách planning| SF[safe_fallback]
     RT -->|retry_count tối đa 2| P
     RT -->|Hết retry và cần người| HH
     RT -->|Hết retry còn lại| SF
-    RB --> PT
-    HH --> PT
-    SF --> PT
+    RB --> FR
+    HH --> FR
+    SF --> FR
+    FR --> PT[persist_turn]
     PT --> E([Kết thúc lượt])
 ```
 
-`persist_call_node` được gọi ở bước đóng phiên riêng. Graph lượt trong `build_graph` đăng ký 14 node và kết thúc ở `persist_turn`.
+`persist_call_node` được gọi ở bước đóng phiên riêng. Graph lượt trong `build_graph` đăng ký 15 node và kết thúc ở `persist_turn`.
 
 ## 4. Mỗi bước làm gì
 
@@ -108,6 +109,7 @@ flowchart TD
 | `refresh_call_brief` | Cập nhật brief từ slot/tool của lượt hiện tại | Brief mới để lưu và tiếp nối |
 | `handoff_to_human` | Tạo brief bàn giao và gửi yêu cầu tới tool | Trạng thái bàn giao hoặc thông báo thiếu SĐT |
 | `safe_fallback` | Trả câu ghi nhận ngắn khi không tạo được đầu ra đạt kiểm tra | Lưu lượt và dừng |
+| `finalize_reply` | Kiểm nguồn phản hồi, thay ứng viên chưa duyệt bằng fallback trước khi lưu | Phản hồi được phép lưu/phát |
 | `persist_turn` | Lưu transcript, identity, tool activity, brief/context/evidence và status | Hoàn tất lượt |
 
 `validate_tool_calls` chỉ kiểm tên tool đã biết. Validation schema, quyền sở hữu, ngày nghiệp vụ và các điều kiện ghi nằm trong `invoke_checked`, tool và persistence tương ứng.
@@ -198,11 +200,11 @@ Intake dùng model chọn một trong sáu action. `proceed` đi tiếp nghiệp
 
 ### Câu trả lời và stream
 
-Planner hiện trả câu tiếng Việt dạng prose. Khi model trả `tool_calls`, graph xử lý tool trước và giữ lại phần nói kèm tool call. Khi có callback stream và chỉ có prose, planner chờ model hoàn tất, chạy `_checked_reply` để kiểm rỗng/JSON, rồi phát nội dung.
+Planner hiện trả câu tiếng Việt dạng prose. Khi model trả `tool_calls`, graph xử lý tool trước và giữ lại phần nói kèm tool call. Planner chờ model hoàn tất và chạy `_checked_reply` để kiểm rỗng/JSON. Nội dung prose vẫn là ứng viên; `output_guardrail` chỉ phát sau khi verdict đạt.
 
-`output_guardrail` chạy sau planner, kiểm cấu trúc phản hồi, một số mâu thuẫn policy bằng code và gọi DeepSeek review câu trả lời theo evidence. Review chỉ dùng client DeepSeek trực tiếp, nên thiếu client hoặc lỗi review dẫn đến verdict không đạt. Nếu chưa phát nội dung, graph tăng retry và cho planner sửa tối đa hai lần. Khi hết retry, một quyết định model riêng chọn handoff nếu cần người, còn lại dùng `safe_fallback`.
+`output_guardrail` chạy sau planner, kiểm cấu trúc phản hồi, một số mâu thuẫn policy bằng code và gọi DeepSeek review câu trả lời theo evidence. Review chỉ dùng client DeepSeek trực tiếp, nên thiếu client hoặc lỗi review dẫn đến verdict không đạt. Khi verdict không đạt, graph tăng retry và cho planner sửa tối đa hai lần. Khi hết retry, một quyết định model riêng chọn handoff nếu cần người, còn lại dùng `safe_fallback`.
 
-**Ở chế độ stream, kiểm tra nghiệp vụ có thể diễn ra sau khi câu đã được gửi.** Khi `runtime.emitted_segments` đã có nội dung, routing tiếp tục sang refresh/persist dù verdict không đạt. Mục 10 ghi tác động cần xử lý.
+`finalize_reply` kiểm nguồn phản hồi trước persistence. Các nhánh intake, hỏi danh tính, handoff và fallback có nguồn riêng; planner phải có `output_valid=True`. Cổng cuối trong graph runner kiểm lại quyền phát và đối chiếu nội dung đã phát với phản hồi cuối. Source được reset đầu mỗi lượt, replay dùng kết quả đã lưu. Timing protocol v2 và cách đọc span được mô tả trong [hướng dẫn eval](../eval/README.md).
 
 ### Handoff
 
@@ -238,7 +240,7 @@ Các điểm sau được xác định từ code và ca tái hiện bằng mock 
 
 | Mức | Phát hiện | Tác động và hướng xử lý |
 |---|---|---|
-| P1 | Planner phát prose trước `output_guardrail`, router bỏ qua retry nếu đã phát | Nội dung sai giá/policy có thể tới khách dù review từ chối. Đặt kiểm tra nghiệp vụ trước lần phát đầu tiên và kiểm cùng đường stream/JSON |
+| Đã sửa trong P0 | Planner từng phát prose trước `output_guardrail` và bỏ qua retry | Cổng phát chuyển về sau verdict đạt, có gate trước persistence và kiểm lại tại graph runner; kiểm thử cả JSON/SSE |
 | P1 | `classify_intake` chuyển text gốc cho model, còn `review_output`, `customer_needs_human` và `advise_products` gọi client trực tiếp | Dữ liệu lời khách/phản hồi có thể chứa PII chưa đi qua vault ở các đường này. Áp dụng che PII tại từng boundary model và kiểm payload synthetic |
 | P2 | Background commit đặt `finalized=True` khi mới schedule, episode được lưu trước profile và retry có thể trả sớm theo event IDs | Caller có thể hiểu sai trạng thái đóng phiên, profile lỗi có nguy cơ chưa được ghi bù. Cần phân biệt scheduled/completed và thiết kế retry cho phần commit còn thiếu |
 

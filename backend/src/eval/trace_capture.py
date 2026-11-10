@@ -1,8 +1,10 @@
 """Build trace evidence from one completed application-service invocation."""
 from __future__ import annotations
+
 import re
 import time
 
+from src.graph.timing import timed
 from src.eval.context import scope
 from src.eval.trace_export import prepare_trace, sensitive_values, mask_known
 from src.eval.trace_extractors import extract_claims, extract_facts_used, extract_questions
@@ -25,6 +27,7 @@ def tool_failures(calls):
     return failures
 
 
+@timed("capture_turn")
 def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: int, brief_latency_ms=None, customer_text: str | None = None) -> tuple[dict | None, dict]:
     from src.api.routers.graph_runner import response_from_graph
     from src.graph.nodes.persistence_nodes import _current_turn_messages, _tool_calls, _tool_results
@@ -67,7 +70,8 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
     from src.graph.evidence import reusable_evidence
     reused = [entry for entry in reusable_evidence(state) if entry["source_turn_id"] != state.get("turn_id")]
     extraction_calls = calls + [{"name": entry["name"], "args": entry["args"], "result": entry["result"]} for entry in reused]
-    ttft_ms = max(0, ((runtime.first_answer_ns if runtime and runtime.first_answer_ns else ended_ns) - started_ns) // 1_000_000)
+    first_ns = runtime.first_answer_ns if runtime and runtime.on_segment and runtime.first_answer_ns else ended_ns
+    ttft_ms = max(0, (first_ns - started_ns) // 1_000_000)
     extraction_started = time.perf_counter_ns()
     structured = (state.get("current_call_context") or {}).get("trace_labels") or {}
     use_structured = bool(state.get("controlled_answer") and structured.get("source") == "rendered_blocks")
@@ -122,6 +126,9 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
             stored_names = None
             export_errors.append({"field": "tool_database_verification", "type": type(error).__name__})
     evidence = {
+        "timing_protocol_version": 2,
+        "reply_source": state.get("reply_source"),
+        "output_review_passed": bool(state.get("output_valid")),
         "graph_completed": True, "session_id": state.get("session_id"),
         "identity_resolution": {"status": state.get("identity_status"),
                                 "resolved": bool(state.get("customer_id")) and state.get("identity_status") == "resolved",

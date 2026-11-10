@@ -134,6 +134,15 @@ def criterion(value, target, operator, qualified):
             "verdict": "not_evaluable" if passed is None else "provisional" if not qualified else "pass" if passed else "fail"}
 
 
+def timing_version(manifest: dict | None) -> int | None:
+    """Manifest lịch sử dùng v1; thiếu manifest thì chưa biết phiên bản."""
+    if manifest is None:
+        return None
+    execution = manifest.get("backend", {}).get("execution", {})
+    inferred = 2 if execution.get("answer_protocol") == "guarded_buffered_v2" else 1
+    return execution.get("timing_protocol_version", inferred)
+
+
 def make_report(scenarios_path, trace_path, baseline_path, selected=None):
     scenarios, hashes = load_scenarios(scenarios_path, selected)
     full_rows, full, full_ids = load_trace(trace_path, scenarios, "full")
@@ -141,6 +150,9 @@ def make_report(scenarios_path, trace_path, baseline_path, selected=None):
     full_manifest, reasons = read_manifest(trace_path, "full", full_ids, hashes)
     base_manifest, base_reasons = read_manifest(baseline_path, "baseline_no_memory", base_ids, hashes)
     reasons.extend(base_reasons)
+    versions = {"full": timing_version(full_manifest), "baseline": timing_version(base_manifest)}
+    if all(value is not None for value in versions.values()) and versions["full"] != versions["baseline"]:
+        reasons.append("Timing protocol versions differ; latency samples must not be pooled or compared as equivalent")
     full_coverage, base_coverage = coverage(scenarios, full), coverage(scenarios, baseline)
     if not full_coverage["complete"] or not base_coverage["complete"]:
         reasons.append("Trace coverage is incomplete; missing scenarios/turns remain in the denominator")
@@ -185,6 +197,7 @@ def make_report(scenarios_path, trace_path, baseline_path, selected=None):
             "hard_case_breakdown": hard_groups,
             "coverage": {"full": full_coverage, "baseline": base_coverage},
             "latency_protocol": {"full": full_latency, "baseline": base_latency},
+            "timing_protocol_versions": versions,
             "qualification": {"qualified_for_metrics": qualified, "paired_configuration_verified": pair_verified,
                               "reasons": sorted(set(reasons)), "official_evaluator_modified": False},
             "additional_data_requirements": {
@@ -228,6 +241,7 @@ def render_summary(report, args):
     lines.extend(["", "## Separate latency protocol", "", "All dialogue rows remain in BTC grading. Only the statistics below exclude the first three turns; BTC raw latency can therefore differ. Backend token latency excludes HTTP transport and extractor postprocessing.", ""])
     for name, value in report["latency_protocol"].items():
         lines.append(f"### {name}")
+        lines.append(f"\nPhiên bản mốc đo: {report.get('timing_protocol_versions', {}).get(name)}. Chỉ so sánh stage có mốc tương đương.")
         lines.append(f"\nMeasured turns: {value['n_measured_turns']}/{value['n_total_turns']}. " + ("WARNING: fewer than 100 turns; latency conclusions are provisional." if not value["enough_samples"] else ""))
         lines.extend(["", "```json", json.dumps(value, ensure_ascii=False, indent=2), "```", ""])
     lines.extend(["## Hard cases and memory checks", "", "```json", json.dumps({"hard_cases": report["hard_case_breakdown"],

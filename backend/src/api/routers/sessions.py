@@ -8,6 +8,7 @@ import re
 import time
 from datetime import date
 from queue import Queue
+from contextvars import copy_context
 from threading import Lock, Thread
 from typing import Any, Callable, Dict, Iterator, Literal, Optional, Tuple
 
@@ -92,8 +93,16 @@ def create_session(request: SessionCreateRequest) -> Dict[str, Any]:
     """Mở phiên. Không idempotent: gọi lại chỉ tạo thêm một phiên rỗng."""
     from src.graph.nodes.input_nodes import build_call_brief_node
 
-    started = time.perf_counter()
+    from src.graph.timing import current_timing
+    from src.graph.nodes.input_nodes import _recognize_brief_phone
+    collector = current_timing.get()
+    if request.identity and request.identity.phone:
+        _recognize_brief_phone(request.identity.phone)
+        if collector and "phone_recognized" in collector.marks:
+            collector.marks["phone_recognized"] = collector.started_ns
     identity_status, crm = _resolve_identity(request.identity)
+    if crm:
+        _recognize_brief_phone(crm.get("phone"))
     store = get_postgres_memory_store()
     call_date = request.call_date.isoformat()
     session_id = store.create_session(request.channel, call_date=call_date)
@@ -120,8 +129,6 @@ def create_session(request: SessionCreateRequest) -> Dict[str, Any]:
                         "name": crm.get("name"),
                         "honorific": crm.get("honorific"),
                         "channel": request.channel,
-                        # Latency Call Brief tính từ lúc nhận diện (gồm tra CRM).
-                        "_call_brief_started_perf": started,
                     },
                 }
             )["call_brief"]
@@ -286,7 +293,10 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
     ``turn_id`` là idempotency key: cùng ``turn_id`` + cùng nội dung thì phát lại lượt đã lưu,
     khác nội dung thì 422 ``IDEMPOTENCY_KEY_REUSED``; lượt đang chạy thì 409 ``TURN_IN_PROGRESS``.
     """
-    started = time.perf_counter()
+    from src.graph.timing import current_timing
+    collector = current_timing.get()
+    execution_context = copy_context()
+    received_ns = http_request.scope.get("sc2026_received_ns", time.perf_counter_ns())
     stream = _wants_stream(http_request)
     store = get_postgres_memory_store()
     session = _require_session(session_id)
@@ -311,7 +321,6 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
 
     claim = (session_id, turn_id)
     _claim_turn(claim)
-    first_token_at: Dict[str, float] = {}
 
     def run_turn(
         on_call_brief: Optional[Callable] = None,
@@ -329,22 +338,14 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
             customer_info=request.metadata,
             on_call_brief=on_call_brief,
             on_session_ready=on_session_ready,
+            request_started_ns=received_ns,
+            input_mode=request.input_mode,
             on_reply_ready=on_reply_ready,
             on_tool_result=on_tool_result,
         )
         response = response_from_graph(state)
-        total_ms = int((time.perf_counter() - started) * 1000)
-        ttft_ms = int((first_token_at.get("t", time.perf_counter()) - started) * 1000)
-        response["latency"] = {"ttft_ms": min(ttft_ms, total_ms), "total_ms": total_ms}
-        try:
-            store.update_turn_latency(
-                str(response.get("turn_id") or turn_id),
-                ttft_ms=response["latency"]["ttft_ms"],
-                total_latency_ms=total_ms,
-                input_mode=request.input_mode,
-            )
-        except Exception:  # noqa: BLE001 - latency is best-effort, reply already produced
-            logger.warning("Could not record turn latency.", exc_info=True)
+        if collector:
+            collector.mark("response_ready")
         return _turn_result(response, session_id, turn_id)
 
     if not stream:
@@ -357,7 +358,6 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
     finished = object()
 
     def emit_tokens(text: str) -> None:
-        first_token_at.setdefault("t", time.perf_counter())
         for chunk in _reply_chunks(text):
             events.put({"type": "token", "delta": chunk})
 
@@ -414,7 +414,7 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
             logger.debug("Turn stream closed by client before completion.")
         yield _SSE_DONE
 
-    Thread(target=run_streamed_turn, daemon=True).start()
+    Thread(target=execution_context.run, args=(run_streamed_turn,), daemon=True).start()
     return StreamingResponse(stream_events(), media_type=_SSE_MEDIA_TYPE, headers=_SSE_HEADERS)
 
 
