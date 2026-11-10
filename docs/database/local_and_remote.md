@@ -13,10 +13,9 @@ Remote là project Supabase chung. Connection string của remote nằm trong `.
 | `SUPABASE_URL`          | PostgREST                        | `http://127.0.0.1:54321`                                                  | `https://<project-ref>.supabase.co`                      |
 | `SUPABASE_KEY`          | Khóa PostgREST của backend       | Secret key từ `npx supabase status`, bắt đầu bằng `sb_secret_`            | Secret hoặc service_role trên dashboard                  |
 | `SUPABASE_DATABASE_URL` | SQLAlchemy và `run_migration.py` | `postgresql://postgres:postgres@127.0.0.1:54322/postgres?sslmode=disable` | Connection string direct, cổng `5432`, `sslmode=require` |
-| `SUPABASE_POOLER_URL`   | Ưu tiên cho SQLAlchemy và Checkpointer | Để trống                                                                  | Tùy chọn (khuyên dùng), cổng `6543` (Transaction mode)    |
+| `SUPABASE_POOLER_URL`   | Checkpointer LangGraph           | Để trống                                                                  | Tùy chọn, cổng `6543`                                    |
 
-`PostgresMemoryStore` thêm `sslmode=require` khi URL chưa có `sslmode`, nên URL
-local cần `?sslmode=disable`. CRM hiện tái sử dụng engine working memory.
+`PostgresMemoryStore` thêm `sslmode=require` khi URL chưa có `sslmode`, nên URL local cần `?sslmode=disable`. CRM engine trong `backend/src/tools/tool_repository.py` luôn yêu cầu SSL, nên query CRM của app chưa chạy trên Postgres local.
 
 Publishable key (`sb_publishable_...`) và Storage secret key không đi vào `SUPABASE_KEY`.
 
@@ -45,30 +44,11 @@ npx supabase db reset
 
 `stop` giữ data. `db reset` xóa data local, chạy migration trong `supabase/migrations/`, rồi chạy `supabase/seed.sql`. Reset không chạy `backend/src/memory/migrations/`.
 
-`npx supabase link`, `npx supabase db push --linked`, và `npx supabase db pull --linked`
-nói với project remote. Chuỗi hiện tại tiếp tục sau `customers_name_order` bằng
-`20261029140000_text_business_ids.sql` và
-`20261109154944_secure_runtime_checkpoints.sql`. File trong `schema-target/`
-mô tả thiết kế ban đầu. Chuỗi migration bổ sung các cấu trúc backend cần.
-
-Trước mỗi lần nâng cấp remote, xác nhận project ref, kiểm tra backup có thể phục
-hồi và đối chiếu các migration còn thiếu bằng CLI.
-
-```bash
-npx supabase migration list --linked
-npx supabase db push --linked --dry-run --skip-vault
-```
-
-Migration text ID có thể chuẩn hóa ID phiên cũ và cập nhật foreign key liên quan.
-Thử trên bản phục hồi riêng, đối chiếu số dòng, nội dung và liên kết trước khi
-áp dụng lên database chung. Sau khi review migration và có điểm khôi phục, dùng
-`npx supabase db push --linked --skip-vault` rồi kiểm tra lại lịch sử, RLS và backend.
+`npx supabase link`, `npx supabase db push --linked`, và `npx supabase db pull --linked` nói với project remote. Chuỗi migration là `20261028102131_remote_baseline.sql`, `20261028110000_align_local_design.sql`, `20261028160000_match_target_schema.sql`, rồi `20261028170000_customers_name_order.sql`. Kết quả khớp `supabase/schema-target/20261028150000_initial_customer_service_schema.sql`. File trong `schema-target/` không được đưa vào `supabase/migrations/`.
 
 ## App schema
 
-SQL app lịch sử nằm ở `backend/src/memory/migrations/`. Runner dùng URL theo thứ tự
-`SUPABASE_POOLER_URL`, `SUPABASE_DATABASE_URL`, `DATABASE_URL` và dừng nếu nhận diện
-target schema. Các database app lịch sử dùng lệnh sau.
+SQL app nằm ở `backend/src/memory/migrations/`. Runner đọc `SUPABASE_DATABASE_URL`:
 
 ```bash
 python scripts/database/run_migration.py

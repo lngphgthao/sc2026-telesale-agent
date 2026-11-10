@@ -1,20 +1,16 @@
 # Database schemas
 
-Schema backend hiện tại đi theo `supabase/migrations/`. Tài liệu thiết kế và
-migration app lịch sử được giữ để tra cứu các phiên bản tương ứng.
+Hai schema được giữ cùng lúc. Chúng không phải hai tên của một thiết kế.
 
-|             | Target schema                                                                                            | App schema lịch sử                                                                                            |
+|             | Local design                                                                                             | App schema                                                                                                    |
 | ----------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Dùng để     | CRM, catalog, session, turn, profile và episode của backend hiện tại                                   | Tương thích các database app cũ                                                                               |
+| Dùng để     | Xem và nạp catalog, CRM seed, policy metadata trên Supabase local                                        | Backend đang chạy: CRM, working memory, profile, episodic memory                                              |
 | SQL         | `supabase/schema-target/20261028150000_initial_customer_service_schema.sql`                              | `backend/src/memory/migrations/001_schema_v1.sql`, `002_simplified_schema.sql`, `003_record_id_sequences.sql` |
-| Áp dụng     | Chuỗi `supabase/migrations/`, gồm text business IDs và secure runtime checkpoints                       | `python scripts/database/run_migration.py`                                                                    |
+| Áp dụng     | Baseline, align, `20261028160000_match_target_schema.sql`, rồi `20261028170000_customers_name_order.sql` | `python scripts/database/run_migration.py`                                                                    |
 | Dữ liệu mẫu | `supabase/seed.sql`, sinh bởi `scripts/database/import_reference_data.py --write-seed`                   | Không có seed trong bộ migration này                                                                          |
 | Cách dùng   | `docs/database/local_and_remote.md`                                                                      | Trỏ `SUPABASE_DATABASE_URL` rồi chạy runner ở trên                                                            |
 
-`supabase/schema-target/` giữ thiết kế ban đầu. Chuỗi `supabase/migrations/`
-bổ sung cấu trúc runtime và bảo mật. Runner app lịch sử chọn host theo helper
-`default_database_url()`, ưu tiên URL pooler trong cấu hình. Xác nhận host trước
-khi chạy lệnh ghi. `npx supabase db reset` dựng lại Postgres local.
+Không áp dụng cả hai lên cùng một database. Postgres local và project đang link khớp file trong `supabase/schema-target/`. File đó không nằm trong `supabase/migrations/` và không được push. `run_migration.py` ghi vào host trong `.env`. `npx supabase db reset` chỉ đụng Postgres local.
 
 ## Local design
 
@@ -28,18 +24,11 @@ Các bảng trong migration local:
 
 `001_schema_v1.sql` tạo CRM và memory theo bảng tách (`customer_identities`, `customer_addresses`, `working_events`, `profile_fact_candidates`, `profile_fact_history`, `episodic_memory`). `002_simplified_schema.sql` gộp một phần cột vào `customers` và thêm `orders` / `order_items`. `003_record_id_sequences.sql` thêm sequence. Checkpoint LangGraph do thư viện tạo khi app chạy.
 
-Backend hiện hỗ trợ `turns` và `episodes`, đồng thời giữ nhánh tương thích
-`working_events` và `episodic_memory`. Caller chọn nhánh theo cột thực tế của
-database. Schema đang phục vụ backend dùng chuỗi `supabase/migrations/`.
+Backend vẫn đọc `working_events`, `episodic_memory` và checkpoint LangGraph. Những bảng đó không còn trên database Supabase sau `20261028160000_match_target_schema.sql`. Đừng chạy `run_migration.py` lên database này.
 
-Migration `20261029140000_text_business_ids.sql` bổ sung ID text, sequence và
-các bảng/cột nghiệp vụ. Migration `20261109154944_secure_runtime_checkpoints.sql`
-tạo lại bốn bảng checkpoint sau bước `match_target_schema`, áp dụng cấu trúc
-LangGraph 3.2.0 (migration 0–9), bật RLS và thu hồi quyền client. Dữ liệu checkpoint
-đã có được giữ nguyên. Role backend cần sở hữu bảng hoặc có BYPASSRLS.
+## Tài liệu tham chiếu
 
-Runner app lịch sử dừng trước DDL khi gặp bảng thuộc target schema. Xem
-`local_and_remote.md` để nâng cấp và `database-tasks.md` để tra bằng chứng kiểm tra.
+`supabase_current_schema.md` là snapshot sinh bởi `scripts/database/inspect_supabase_schema.py`. `database_format_rule.md` ghi quy tắc định dạng ID/field cho từng bảng, dẫn xuất từ snapshot đó.
 
 ## Tài liệu cũ
 

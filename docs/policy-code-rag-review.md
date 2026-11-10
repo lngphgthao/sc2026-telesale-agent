@@ -243,7 +243,7 @@ Nguồn [ghi chú nhập hàng nội bộ](../data/policy/ghi-chu-nhap-hang-NOI-
 
 10. Chunker nhận pattern mã một cấp như DT-01, chưa nhận trọn DT-OLD-01 hoặc SP-AIR-01. Cần giữ nguyên chunk_id của nguồn, parent ID và ranh giới điều khoản để đối chiếu `qa_labeled.json`. [Chunker](../backend/src/memory/semantic_rag/chunker.py#L88)
 
-11. Có hàm search policy trong semantic RAG, nhưng registry `TOOLS` chưa bind `policy_kb.search` vào planner. Cần một đường trả policy context có nguồn, filter và guardrail trong graph chính, hoặc tool đọc policy tương đương. Tránh dùng câu trả lời từ RAG generator độc lập để bỏ qua graph safety. [Tool registry](../backend/src/tools/tool_repository.py#L1941), [RAG orchestrator](../backend/src/memory/semantic_rag/orchestrator.py)
+11. Có hàm search policy trong semantic RAG, nhưng registry `M1_TOOLS` chưa bind `policy_kb.search` vào planner. Cần một đường trả policy context có nguồn, filter và guardrail trong graph chính, hoặc tool đọc policy tương đương. Tránh dùng câu trả lời từ RAG generator độc lập để bỏ qua graph safety. [Tool registry](../backend/src/tools/tool_repository.py#L1941), [RAG orchestrator](../backend/src/memory/semantic_rag/orchestrator.py)
 
 Các link mã nguồn dùng số dòng tại thời điểm review, có thể dịch chuyển khi code đổi.
 
