@@ -93,15 +93,18 @@ class HybridSearchEngine:
         *,
         topic: Optional[str] = None,
         source_file: Optional[str] = None,
+        customer_only: bool = True,
     ) -> List[Dict[str, Any]]:
-        """Search store policies. A named file is an explicit lookup. Otherwise only current customer policy is returned."""
+        """Search store policies. A named file is an explicit lookup. Otherwise current customer policy is returned."""
         query_dense, query_sparse = self._encode_query_parallel(query, self.sparse_pol_embedder)
         if source_file:
             equals: Dict[str, Any] = {"source_file": source_file}
             if topic:
                 equals["topic"] = topic
         else:
-            equals = {"visibility": "customer", "is_active": True}
+            equals = {"is_active": True}
+            if customer_only:
+                equals["visibility"] = "customer"
             if topic:
                 equals["topic"] = topic
 
