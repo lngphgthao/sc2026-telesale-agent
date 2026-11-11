@@ -73,8 +73,6 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
     first_ns = runtime.first_answer_ns if runtime and runtime.on_segment and runtime.first_answer_ns else ended_ns
     ttft_ms = max(0, (first_ns - started_ns) // 1_000_000)
     extraction_started = time.perf_counter_ns()
-    structured = (state.get("current_call_context") or {}).get("trace_labels") or {}
-    use_structured = bool(state.get("controlled_answer") and structured.get("source") == "rendered_blocks")
     fact_calls = calls or _tool_calls(messages)
     labels = {}
     for field, extractor, arguments in (
@@ -87,10 +85,6 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
         except Exception as error:
             labels[field] = None
             export_errors.append({"field": field, "type": type(error).__name__})
-    if use_structured and labels.get("questions") is not None:
-        labels["questions"] = list(structured.get("questions") or [])
-        if structured.get("claims"):
-            labels["claims"] = list(structured["claims"])
     extractor_ms = (time.perf_counter_ns() - extraction_started) / 1_000_000
     row = {
         **{key: metadata[key] for key in required},
@@ -129,11 +123,12 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
         "timing_protocol_version": 2,
         "reply_source": state.get("reply_source"),
         "output_review_passed": bool(state.get("output_valid")),
+        "output_review_method": state.get("output_review_method"),
         "graph_completed": True, "session_id": state.get("session_id"),
         "identity_resolution": {"status": state.get("identity_status"),
                                 "resolved": bool(state.get("customer_id")) and state.get("identity_status") == "resolved",
                                 "different_caller_declared": bool(re.search(r"(?:không|ko|khong).{0,8}phải.{0,18}(?:người|nguoi).{0,20}(?:trước|truoc)", customer_text, re.I))},
-        "response_mode": "verified_segments" if runtime and runtime.on_segment and state.get("controlled_answer") else "buffered",
+        "response_mode": "buffered",
         "cache_hits": runtime.cache_hits if runtime else 0,
         "planner_steps": runtime.planner_steps if runtime else None,
         "phase_latency_ms": runtime.phases if runtime else {},
@@ -157,7 +152,7 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
         "functional_issues": functional_issues,
         "export_errors": export_errors,
         "extractor": {"version": "conservative-rules-v3", "metric_ready": False,
-                      "status": "failed" if any(labels[k] is None for k in labels) else "structured_pending_audit" if use_structured else "requires_audit",
+                      "status": "failed" if any(labels[k] is None for k in labels) else "requires_audit",
                       "postprocess_ms": extractor_ms,
                       "warnings": ["Question has no recognized slot"] if any(q["slot"] == "other" for q in labels.get("questions") or []) else []},
         "customer_fingerprint": digest(state["customer_id"]) if state.get("customer_id") else None,

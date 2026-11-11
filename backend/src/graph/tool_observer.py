@@ -419,8 +419,8 @@ def log_catalog_search_detail(
     category: Optional[str],
     top_k: int,
     backend: str,
-    candidates_before_rerank: int,
-    candidates_after_rerank: int,
+    candidates_retrieved: int,
+    candidates_unique: int,
     supabase_products: int,
     supabase_variants: int,
     final_items: int,
@@ -432,8 +432,8 @@ def log_catalog_search_detail(
     """Emit a single DEBUG line with full catalog.search execution details.
 
     Called from within ``catalog_search`` implementation to give visibility
-    into query routing, vector search results, Supabase hydration, and
-    reranking outcome — without polluting INFO logs.
+    into query routing, vector search results and Supabase hydration
+    — without polluting INFO logs.
     """
     if _min_level() > logging.DEBUG:
         return
@@ -452,7 +452,7 @@ def log_catalog_search_detail(
     logger.debug(
         "[TOOL][run=%s][tool=catalog.search] DETAIL "
         "query=%s sku=%s cat=%s top_k=%s backend=%s "
-        "candidates_before=%s candidates_after=%s "
+        "candidates_retrieved=%s candidates_unique=%s "
         "supabase_products=%s supabase_variants=%s "
         "final_items=%s duration_ms=%s status=%s "
         "top=[%s]%s",
@@ -462,8 +462,8 @@ def log_catalog_search_detail(
         category or "none",
         top_k,
         backend,
-        candidates_before_rerank,
-        candidates_after_rerank,
+        candidates_retrieved,
+        candidates_unique,
         supabase_products,
         supabase_variants,
         final_items,

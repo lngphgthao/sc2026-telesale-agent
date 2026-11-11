@@ -153,7 +153,7 @@ def conflicting_policy_claim(reply: str, evidence: List[Dict[str, Any]]) -> str:
 
 
 def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
-    """Let DeepSeek judge the reply against tool evidence before it is spoken."""
+    """Duyệt phản hồi bằng model trước khi phát nội dung cho khách."""
     messages = state.get("messages", [])
     if state.get("answer_block_errors"):
         return {"output_valid": False, "guardrail_feedback": "; ".join(state["answer_block_errors"])}
@@ -169,7 +169,11 @@ def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
     conflict = conflicting_policy_claim(response, case["evidence"])
     if conflict:
         return {"output_valid": False, "guardrail_feedback": conflict}
-    verdict = review_output(case)
+    from src.graph.timing import timing_span
+    with timing_span("review.llm") as span:
+        verdict = review_output(case)
+        if not verdict["pass"]:
+            span["status"] = "error"
     if not verdict["pass"]:
         return {"output_valid": False, "guardrail_feedback": verdict["reason"]}
     from src.graph.timing import current_timing
@@ -180,7 +184,8 @@ def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
     runtime = current_turn.get()
     if runtime and runtime.on_segment and not runtime.emitted_segments:
         runtime.emit(response if response.endswith("\n") else response + "\n")
-    return {"output_valid": True, "guardrail_feedback": None}
+    return {"output_valid": True, "guardrail_feedback": None,
+            "output_review_method": "llm"}
 
 
 def retry_node(state: AgentState) -> Dict[str, Any]:
@@ -244,7 +249,6 @@ def safe_fallback_node(state: AgentState) -> dict:
     return {
         "reply_source": "fallback",
         "messages": [AIMessage(content="Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n")],
-        "controlled_answer": False,
         "current_call_context": context,
         "answer_block_errors": [],
         "guardrail_feedback": None,

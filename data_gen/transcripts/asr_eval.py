@@ -122,7 +122,7 @@ def cer(reference: str, hypothesis: str, entities: dict | None = None) -> float:
 
 def entity_scores(expected: dict, hypothesis: str) -> dict:
     """Score supported exact entities; do not infer missing references from ASR output."""
-    from .auto_check import money_values
+    from ..validation.auto_check import money_values
     numbers = money_values(hypothesis)
     digits = set(re.findall(r"(?<!\d)\d{9,15}(?!\d)", hypothesis))
     matches = {}
@@ -139,7 +139,7 @@ def entity_scores(expected: dict, hypothesis: str) -> dict:
 
 def extract_entities(hypothesis: str) -> dict:
     """Extract only values present in the ASR hypothesis; never copy ground truth."""
-    from .auto_check import money_values
+    from ..validation.auto_check import money_values
     amounts = money_values(hypothesis)
     entities = {}
     if len(amounts) == 1: entities["price_vnd"] = next(iter(amounts))

@@ -124,7 +124,7 @@ def test_real_catalog_products_are_normalized_for_current_schema():
     from src.memory.semantic_rag.ingestion import ingest_product_document
 
     catalog = json.loads(
-        (Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "catalog" / "products.json").read_text(encoding="utf-8")
+        (Path(__file__).resolve().parents[3] / "data" / "catalog" / "products.json").read_text(encoding="utf-8")
     )
     normalized = [
         ingest_product_document(product)
@@ -158,6 +158,32 @@ def test_real_catalog_products_are_normalized_for_current_schema():
     } & sneaker.keys()
     assert "size 43" in sneaker["embedding_text"]
     assert "SKU-SN-RUN1-43-DEN" in sneaker["embedding_text"]
+
+
+def test_ingest_product_document_drops_live_price_and_stock():
+    from src.memory.semantic_rag.ingestion import ingest_product_document
+
+    prepared = ingest_product_document({
+        "sku": "SKU-SN-TEST",
+        "name": "Giày chạy bộ",
+        "category": "thoi-trang/giay",
+        "brand": "RunLite",
+        "list_price_vnd": 1_290_000,
+        "attributes": {"material": "vải lưới", "return_days": 7},
+        "stock": 12,
+        "variants": [{
+            "variant_sku": "SKU-SN-TEST-42-DEN", "size": 42, "color": "đen",
+            "price_delta_vnd": 50_000, "stock": 4,
+        }],
+    })
+
+    assert prepared["_id"] == "SKU-SN-TEST"
+    assert prepared["variants"] == [{"variant_sku": "SKU-SN-TEST-42-DEN", "size": 42, "color": "đen"}]
+    assert not {"list_price_vnd", "min_price", "max_price", "stock", "total_stock", "in_stock"} & prepared.keys()
+    assert "1.290.000đ" not in prepared["embedding_text"]
+    assert "tồn kho" not in prepared["embedding_text"]
+    assert "SKU-SN-TEST-42-DEN" in prepared["embedding_text"]
+    assert "vải lưới" in prepared["embedding_text"]
 
 
 def test_policy_catalog_copies_visibility_and_keeps_section_ids():

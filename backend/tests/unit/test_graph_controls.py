@@ -323,7 +323,7 @@ def test_catalog_search_uses_the_snapshot_for_the_requested_date(monkeypatch):
         ],
     }
     monkeypatch.setattr(tool_repository, "_get_supabase", lambda: type("Client", (), {"table": lambda _self, name: Query(tables, name)})())
-    monkeypatch.setattr(tool_repository, "_get_catalog_components", Mock(side_effect=RuntimeError("offline")))
+    monkeypatch.setattr(tool_repository, "_get_catalog_engine", Mock(side_effect=RuntimeError("offline")))
     result = tool_repository.catalog_search.invoke({"sku": "SKU-SN-RUN2", "on": "2026-10-20"})
     variant = result["items"][0]["variants"][0]
     assert variant["stock"] == 0
@@ -618,7 +618,7 @@ def test_planner_candidate_waits_for_output_guardrail(monkeypatch):
         result = planner.plan_step_node(state)
     finally:
         current_turn.reset(token)
-    assert result["controlled_answer"] is False
+    assert "controlled_answer" not in result
     assert result["messages"][0].content == "Dạ, mẫu này còn hàng. Mình muốn lấy không ạ?\n"
     assert emitted == []
     assert runtime.first_answer_ns is None and runtime.last_answer_ns is None
@@ -644,8 +644,8 @@ def test_policy_lookup_uses_public_qdrant_text_for_the_selected_file(monkeypatch
             ]
 
     monkeypatch.setattr(
-        "src.tools.tool_repository._get_catalog_components",
-        lambda: (Engine(), None),
+        "src.tools.tool_repository._get_catalog_engine",
+        lambda: Engine(),
     )
     current = policy_lookup.invoke({"topic": "returns", "on": "2026-10-15"})
     section = next(item for item in current["sections"] if item["id"] == "DT-01")

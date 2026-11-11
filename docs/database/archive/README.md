@@ -9,4 +9,4 @@ Các file ở đây không còn là schema đang dùng. Mục lục hiện tại
 | `SC2026_data_examples_by_field.md`     | Giá trị mẫu viết theo đề xuất 14 bảng                                        |
 | `database_schema_v1_live_audit.md`     | Audit remote ngày 2026-10-19                                                 |
 
-Script tương ứng nằm ở `scripts/database/archive/`: `seed_crm.py`, `scratch_audit_new_db.py`, `test_supabase_memory_dump.py`.
+Script tương ứng nằm ở `scripts/database/archive/`: `seed_crm.py`, `scratch_audit_new_db.py`.

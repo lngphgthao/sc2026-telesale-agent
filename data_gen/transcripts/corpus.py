@@ -283,7 +283,7 @@ def validate_transcript(
         errors.append("internal_data_leak")
     # Deterministic facts are the only permitted sources for specific numeric business claims.
     if allowed_facts:
-        from .auto_check import money_values
+        from ..validation.auto_check import money_values
 
         truth_numbers = {
             re.sub(r"\D", "", str(v))
@@ -329,7 +329,7 @@ def validate_transcript(
 
 def _asr_reference_dialogue(t: dict, wav_path: Path) -> dict:
     """Project reviewed transcript and deterministic entities into BTC dialogue/turn shape."""
-    from .auto_check import money_values
+    from ..validation.auto_check import money_values
 
     truth = t.get("ground_truth_facts", {})
     known_prices = {
@@ -606,7 +606,7 @@ def generate_from_scenarios(
                     or any(not isinstance(x, str) or not x.strip() for x in replies)
                 ):
                     raise ValueError("agent reply array must match customer turn count")
-                from .auto_check import money_values
+                from ..validation.auto_check import money_values
 
                 known_prices = {
                     v

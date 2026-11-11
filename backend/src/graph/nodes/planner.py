@@ -710,7 +710,7 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
 
     def rejected():
         return {"reply_source": "planner", "messages": [AIMessage(content="")], "answer_block_errors": [reply_error],
-                "guardrail_feedback": reply_error, "controlled_answer": False}
+                "guardrail_feedback": reply_error}
 
     try:
         from src.graph.provider_calls import call_model, ResetStream
@@ -771,7 +771,7 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
         if len(kept) != len(response.tool_calls):
             response = response.model_copy(update={"tool_calls": kept})
         # A preamble plus a tool call is one plan. Speak nothing until the tool result is in.
-        return {"reply_source": "planner", "messages": [response], "answer_block_errors": [], "controlled_answer": False}
+        return {"reply_source": "planner", "messages": [response], "answer_block_errors": []}
     if reply_error:
         return rejected()
     if accepted is None:
@@ -779,4 +779,4 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
     if reply_error:
         return rejected()
     response = response.model_copy(update={"content": accepted})
-    return {"reply_source": "planner", "messages": [response], "answer_segments": [accepted], "controlled_answer": False, "answer_block_errors": []}
+    return {"reply_source": "planner", "messages": [response], "answer_segments": [accepted], "answer_block_errors": []}

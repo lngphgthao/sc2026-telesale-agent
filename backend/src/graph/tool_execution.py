@@ -9,6 +9,7 @@ from contextvars import copy_context
 from langchain_core.messages import ToolMessage
 
 from src.graph.runtime import current_turn, invocation_key, json_result
+from src.graph.timing import timed, timing_span
 
 READ_TOOLS = {"crm.get_customer", "catalog.search", "pricing.get_quote", "pricing.quote_order", "inventory.check", "order.status", "memory.read", "policy.lookup"}
 WRITE_TOOLS = {"order.create", "order.update", "schedule.callback", "handoff.transfer", "privacy.request_deletion"}
@@ -24,7 +25,7 @@ def catalog_products():
     global _CATALOG_PRODUCTS
     if _CATALOG_PRODUCTS is None:
         from pathlib import Path
-        path = Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "catalog" / "products.json"
+        path = Path(__file__).resolve().parents[3] / "data" / "catalog" / "products.json"
         try:
             with path.open(encoding="utf-8") as handle:
                 _CATALOG_PRODUCTS = json.load(handle).get("products") or []
@@ -145,7 +146,21 @@ def prepare_args(tool, args, state):
     return args
 
 
-def invoke_checked(tool, args, state):
+def invoke_checked(tool, args: dict, state: dict) -> object:
+    """Đo từng tool bằng tên cố định, kể cả lỗi nghiệp vụ và cache hit."""
+    known = READ_TOOLS | WRITE_TOOLS | {"memory.write", "memory.close_episode"}
+    name = tool.name if tool.name in known else "unknown"
+    with timing_span(f"tool.{name}") as span:
+        result = _invoke_checked(tool, args, state)
+        if isinstance(result, dict) and (
+            result.get("error")
+            or result.get("status") in {"blocked", "error", "unavailable", "system_error", "forbidden", "rejected"}
+        ):
+            span["status"] = "error"
+        return result
+
+
+def _invoke_checked(tool, args: dict, state: dict) -> object:
     runtime = current_turn.get()
     if runtime:
         runtime.state = state
@@ -181,18 +196,21 @@ def invoke_checked(tool, args, state):
                     and any(args.get(field) for field in ("phone", "zalo_id", "fb_id", "email"))
                     and all(not value or value == prior_args.get(field) or field == "name" and value == prior_result.get("name") for field, value in args.items() if field != "on")):
                 runtime.cache_hits += 1
-                return prior_result
+                with timing_span("tool.cache_hit"):
+                    return prior_result
         if name in READ_TOOLS:
             from src.graph.evidence import reusable_evidence
             previous = next((entry for entry in reversed(reusable_evidence(state))
                              if entry["name"] == name and invocation_key(name, entry["args"]) == key), None)
             if previous is not None:
                 runtime.cache_hits += 1
-                return previous["result"]
+                with timing_span("tool.cache_hit"):
+                    return previous["result"]
         cache = runtime.read_results if name in READ_TOOLS else runtime.write_results
         if key in cache:
             runtime.cache_hits += 1
-            return cache[key]
+            with timing_span("tool.cache_hit"):
+                return cache[key]
         if len(runtime.executed_tools) >= 16:
             return _error("tool_budget_exceeded")
         effect = name in WRITE_TOOLS
@@ -202,7 +220,8 @@ def invoke_checked(tool, args, state):
             store = get_postgres_memory_store()
             cached = store.claim_tool_effect(effect_turn_id, key, name)
             if cached is not None:
-                return cached
+                with timing_span("tool.replay"):
+                    return cached
             if "idempotency_key" in getattr(tool.args_schema, "model_fields", {}):
                 args["idempotency_key"] = "graph:" + runtime.turn_id + ":" + key
         try:
@@ -218,6 +237,7 @@ def invoke_checked(tool, args, state):
         return result
 
 
+@timed("mcp.call")
 def _call_mcp(tool, args: dict):
     """Registered shop tools go through their MCP server. A test double stays local."""
     from src.mcp_servers import call_mcp_tool, registered_tool
@@ -228,7 +248,7 @@ def _call_mcp(tool, args: dict):
 
 
 def validate_tool_calls_node(state):
-    """The LLM retains its tool choices; violations return ToolMessages to it."""
+    """Kiểm tra tên tool của planner hoặc đường có cấu trúc trước thực thi."""
     from src.mcp_servers import graph_tools
     known = {tool.name: tool for tool in graph_tools()}
     issues = []

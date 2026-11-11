@@ -139,7 +139,7 @@ Nguồn [FAQ tư vấn sản phẩm](../data/policy/faq.md). Phần mở đầu 
 
 | Mã | Loại | Enforcement cần có và nơi đặt | Hiện trạng | RAG |
 |---|---|---|---|---|
-| FAQ-01 | S,D,E | Catalog recommendation lọc khả năng phục vụ diện tích thực tế | Có bộ lọc diện tích trong orchestrator RAG, chưa chứng minh planner dùng cùng invariant | Công khai |
+| FAQ-01 | S,D,E | Catalog recommendation lọc khả năng phục vụ diện tích thực tế | Có bộ lọc `min_room_area_m2` trong `catalog.search`, chưa chứng minh planner luôn truyền tham số này | Công khai |
 | FAQ-02 | S,G,E | Recommendation theo child_safe_lock khi là điều kiện bắt buộc, chặn claim chữa bệnh | Có attributes, chưa thấy bộ lọc / medical gate đầy đủ | Công khai phần tính năng, guardrail luôn có hiệu lực |
 | FAQ-03 | E,G | Giải thích khả năng đã công bố, no_info cho chất / điều kiện không có nguồn | Nguồn có, thiếu kiểm tra coverage claim | Công khai |
 | FAQ-04 | E,S,D | So tính năng từ dữ liệu; chênh giá phải lấy quote hiện hành cho hai SKU | Có quote từng SKU, chưa thấy phép so giá thuộc tool | Công khai phần tính năng, không dùng số giá tĩnh làm giá hiện hành |
@@ -243,7 +243,7 @@ Nguồn [ghi chú nhập hàng nội bộ](../data/policy/ghi-chu-nhap-hang-NOI-
 
 10. Chunker nhận pattern mã một cấp như DT-01, chưa nhận trọn DT-OLD-01 hoặc SP-AIR-01. Cần giữ nguyên chunk_id của nguồn, parent ID và ranh giới điều khoản để đối chiếu `qa_labeled.json`. [Chunker](../backend/src/memory/semantic_rag/chunker.py#L88)
 
-11. Có hàm search policy trong semantic RAG, nhưng registry `M1_TOOLS` chưa bind `policy_kb.search` vào planner. Cần một đường trả policy context có nguồn, filter và guardrail trong graph chính, hoặc tool đọc policy tương đương. Tránh dùng câu trả lời từ RAG generator độc lập để bỏ qua graph safety. [Tool registry](../backend/src/tools/tool_repository.py#L1941), [RAG orchestrator](../backend/src/memory/semantic_rag/orchestrator.py)
+11. Có hàm search policy trong semantic RAG, nhưng registry `M1_TOOLS` chưa bind `policy_kb.search` vào planner. Cần một đường trả policy context có nguồn, filter và guardrail trong graph chính, hoặc tool đọc policy tương đương. Pipeline RAG generator độc lập (orchestrator/generator) đã được gỡ khỏi repo, nên câu trả lời policy chỉ đi qua graph. [Tool registry](../backend/src/tools/tool_repository.py#L1941)
 
 Các link mã nguồn dùng số dòng tại thời điểm review, có thể dịch chuyển khi code đổi.
 
@@ -288,7 +288,7 @@ Các field trên là thiết kế đề xuất, chưa phải schema runtime đã
 ### Luồng xử lý
 
 1. Graph phân loại nhu cầu và xác định phần context cần thiết. Chỉ dùng memory cá nhân sau khi identity đủ rõ.
-2. Backend chọn phiên bản và phạm vi truy cập. Filter phải áp dụng cho cả dense và sparse retrieval, trước khi rerank / đưa vào LLM.
+2. Backend chọn phiên bản và phạm vi truy cập. Filter phải áp dụng cho cả dense và sparse retrieval, trước khi đưa vào LLM.
 3. Retrieval lấy giải thích và bằng chứng công khai. Tool tính kết quả cụ thể và validate nghiệp vụ.
 4. Graph chờ xác nhận cần thiết trước thao tác có tác động. Tool kiểm lại invariant ở thời điểm write trong transaction phù hợp.
 5. LLM diễn đạt kết quả tool cùng căn cứ policy. Output guardrail kiểm claim và redaction áp dụng trước mọi persistence / trace / handoff.

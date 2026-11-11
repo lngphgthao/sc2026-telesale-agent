@@ -21,6 +21,7 @@ from dotenv import load_dotenv
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, text
+from src.graph.timing import timed, timing_span
 from src.memory.ids import (
     new_order_id,
     next_callback_id,
@@ -102,12 +103,14 @@ def _create_supabase_client(url: str, key: str) -> Any:
     return create_client(url, key, options=options)
 
 
+@timed("supabase.read")
 def _execute_supabase_query(query: Any) -> Any:
     """Retry transient transport failures for idempotent Supabase read queries."""
     global supabase
     for attempt in range(SUPABASE_QUERY_RETRIES + 1):
         try:
-            return query.execute()
+            with timing_span("supabase.http"):
+                return query.execute()
         except httpx.TransportError as error:
             kind = type(error).__name__
             logger.warning(
@@ -124,7 +127,8 @@ def _execute_supabase_query(query: Any) -> Any:
                 )
                 raise
             delay = SUPABASE_RETRY_DELAY_SECONDS * (2 ** attempt)
-            time.sleep(delay)
+            with timing_span("supabase.backoff"):
+                time.sleep(delay)
         except httpx.HTTPStatusError as error:
             status = error.response.status_code if error.response is not None else "unknown"
             logger.error(
@@ -193,25 +197,20 @@ if create_client and _get_supabase_project_url() and os.getenv("SUPABASE_KEY", "
 
 
 _catalog_engine = None
-_catalog_reranker = None
 _catalog_lock = Lock()
 
 
-def _get_catalog_components():
-    """Catalog retrieval stack with one worker-wide shared reranker."""
-    global _catalog_engine, _catalog_reranker
-    if _catalog_engine is None or _catalog_reranker is None:
+@timed("retrieval.initialize")
+def _get_catalog_engine():
+    """Hybrid search engine dùng chung trong một worker."""
+    global _catalog_engine
+    if _catalog_engine is None:
         with _catalog_lock:
-            if _catalog_engine is None or _catalog_reranker is None:
+            if _catalog_engine is None:
                 from src.memory.semantic_rag.hybrid_search import HybridSearchEngine
-                from src.memory.semantic_rag.reranker_singleton import (
-                    get_shared_reranker,
-                )
 
-                if _catalog_engine is None:
-                    _catalog_engine = HybridSearchEngine()
-                _catalog_reranker = get_shared_reranker()
-    return _catalog_engine, _catalog_reranker
+                _catalog_engine = HybridSearchEngine()
+    return _catalog_engine
 
 
 def _columns(connection: Any, table: str) -> set[str]:
@@ -1216,9 +1215,8 @@ def catalog_search(
         if not search_query:
             return {"items": [], "error": "query, sku, or category is required."}
 
-        direct_name_match = False
         named_candidates = []
-        engine = reranker = None
+        engine = None
         qdrant_hits: List[Dict[str, Any]] = []
         if query and not sku and 4 <= len(query.strip()) <= 100:
             # Name lookup supplies SKUs. Qdrant still supplies the product text.
@@ -1228,7 +1226,7 @@ def catalog_search(
                 named_candidates = _rows(_execute_supabase_query(name_query.ilike("name", f"%{literal}%").limit(6)))
         if not sku:
             try:
-                engine, reranker = _get_catalog_components()
+                engine = _get_catalog_engine()
                 qdrant_hits = engine.search_products(str(search_query), top_k=30, category=category) or []
             except Exception as error:
                 logger.warning("catalog.search Qdrant retrieval failed: %s", error)
@@ -1240,7 +1238,6 @@ def catalog_search(
         elif named_candidates:
             # Exact name hits stay the shortlist. Qdrant hits only supply description text.
             candidates = named_candidates
-            direct_name_match = True
         else:
             candidates = [item for item in qdrant_hits if item.get("sku")]
         unique_candidates = {}
@@ -1257,7 +1254,7 @@ def catalog_search(
             return {"items": []}
         if engine is None:
             try:
-                engine, reranker = _get_catalog_components()
+                engine = _get_catalog_engine()
             except Exception as error:
                 logger.warning("catalog.search Qdrant content unavailable: %s", error)
 
@@ -1355,8 +1352,6 @@ def catalog_search(
                     "content": _qdrant_product_content(engine, product_sku, qdrant_hits),
                 }
             )
-        if not sku and hydrated and not direct_name_match:
-            hydrated = reranker.rerank(str(search_query), hydrated[:10], top_n=min(5, len(hydrated)))[:5]
         hydrated = hydrated[:5]
         formatted_items = format_catalog_results(hydrated)
         from src.graph.tool_observer import log_catalog_search_detail
@@ -1365,9 +1360,9 @@ def catalog_search(
             sku=sku,
             category=category,
             top_k=30,
-            backend="BM25/Embedding+Rerank+Supabase",
-            candidates_before_rerank=len(candidates),
-            candidates_after_rerank=len(ranked),
+            backend="BM25/Embedding+Supabase",
+            candidates_retrieved=len(candidates),
+            candidates_unique=len(ranked),
             supabase_products=len(products),
             supabase_variants=len(variants),
             final_items=len(formatted_items),
@@ -1385,8 +1380,8 @@ def catalog_search(
             category=category,
             top_k=30,
             backend="Supabase",
-            candidates_before_rerank=0,
-            candidates_after_rerank=0,
+            candidates_retrieved=0,
+            candidates_unique=0,
             supabase_products=0,
             supabase_variants=0,
             final_items=0,
@@ -1409,8 +1404,8 @@ def catalog_search(
             category=category,
             top_k=30,
             backend="General",
-            candidates_before_rerank=0,
-            candidates_after_rerank=0,
+            candidates_retrieved=0,
+            candidates_unique=0,
             supabase_products=0,
             supabase_variants=0,
             final_items=0,
@@ -1546,7 +1541,7 @@ def inventory_check(
 # Pricing
 # ---------------------------------------------------------------------------
 
-_PRODUCTS_PATH = Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "catalog" / "products.json"
+_PRODUCTS_PATH = Path(__file__).resolve().parents[3] / "data" / "catalog" / "products.json"
 
 
 def _catalog_by_sku() -> Dict[str, Dict[str, Any]]:
@@ -3458,7 +3453,7 @@ def _policy_sections_from_qdrant(topic: str, filename: str, sections: list[dict]
     """Use indexed policy chunks when Qdrant has the selected public document."""
     source = f"policy/{filename}"
     try:
-        engine, _reranker = _get_catalog_components()
+        engine = _get_catalog_engine()
         hits = engine.search_policies(_POLICY_QUERY[topic], top_k=6, topic=topic, source_file=filename) or []
     except Exception:
         return sections, source

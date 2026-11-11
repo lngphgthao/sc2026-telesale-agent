@@ -8,7 +8,7 @@ Ngữ cảnh liên tục qua nhiều phiên & nhiều kênh · tự đánh giá 
 
 Phần lớn đơn hàng online giá trị trung bình–cao tại Việt Nam không chốt được trên web/app mà phải qua cuộc gọi tư vấn. Mỗi telesale gọi 80–150 cuộc/ngày, và một khách thường cần **nhiều lần chạm** mới quyết định. Vấn đề: hầu hết hệ thống call center được thiết kế **stateless** — kết thúc cuộc gọi là mất ngữ cảnh.
 
-**Case 1 — Khách gọi lại nhưng hệ thống coi như người lạ _(bài toán lõi)_** Chị Hoa được tư vấn 9 phút mua máy lọc không khí: phòng 25m², có trẻ nhỏ, ngân sách 5tr, chốt model X giá 4.890.000đ, khuyến mãi tới cuối tuần. Chị nói _"để hỏi ông xã rồi gọi lại"_. Hai ngày sau chị gọi lại, rơi vào nhân viên khác — kịch bản lặp lzại từ đầu: _"Dạ chị quan tâm sản phẩm nào ạ? Nhà_ _mình bao nhiêu m²? Ngân sách khoảng nhiêu ạ?"_. Nhân viên mới tư vấn model Y, báo giá 5.200.000đ vì không biết khuyến mãi cũ. Chị Hoa mất niềm tin: _"Sao mỗi người nói một kiểu vậy em?"_ **Hệ quả:** đơn lẽ ra chốt sau 2 cuộc thì mất 5–10 cuộc · chi phí phục vụ/đơn tăng 3–5 lần · 40–60% thời lượng cuộc gọi bị đốt để thu thập lại thông tin đã có · khách bỏ đi sau cuộc thứ 3. **Thiếu:** bộ nhớ dài hạn theo khách hàng vượt ranh giới phiên + cơ chế nhận diện khách gọi lại và tái nạp ngữ cảnh.
+**Case 1 — Khách gọi lại nhưng hệ thống coi như người lạ \_(bài toán lõi)**_ Chị Hoa được tư vấn 9 phút mua máy lọc không khí: phòng 25m², có trẻ nhỏ, ngân sách 5tr, chốt model X giá 4.890.000đ, khuyến mãi tới cuối tuần. Chị nói _"để hỏi ông xã rồi gọi lại"_. Hai ngày sau chị gọi lại, rơi vào nhân viên khác — kịch bản lặp lzại từ đầu: _"Dạ chị quan tâm sản phẩm nào ạ? Nhà\_ _mình bao nhiêu m²? Ngân sách khoảng nhiêu ạ?"_. Nhân viên mới tư vấn model Y, báo giá 5.200.000đ vì không biết khuyến mãi cũ. Chị Hoa mất niềm tin: _"Sao mỗi người nói một kiểu vậy em?"_ **Hệ quả:** đơn lẽ ra chốt sau 2 cuộc thì mất 5–10 cuộc · chi phí phục vụ/đơn tăng 3–5 lần · 40–60% thời lượng cuộc gọi bị đốt để thu thập lại thông tin đã có · khách bỏ đi sau cuộc thứ 3. **Thiếu:** bộ nhớ dài hạn theo khách hàng vượt ranh giới phiên + cơ chế nhận diện khách gọi lại và tái nạp ngữ cảnh.
 
 **Case 2 — Ngữ cảnh phân mảnh đa kênh: mỗi kênh biết một nửa sự thật** Anh Tuấn nhắn Fanpage hỏi giày, được báo sale 690k. Anh inbox Zalo OA hỏi đổi size, nhân viên khác trả lời. Anh xem livestream rồi gọi hotline. Nhân viên hotline **không thấy gì cả**, báo giá niêm yết 790k. _"Ủa bên em nhắn Facebook báo anh 690k mà?"_ — nhân viên không xác minh được, hoặc chấp nhận đại dù chương trình đã hết. **Hệ quả:** báo giá/chính sách không nhất quán giữa các kênh → khiếu nại, mất uy tín · khách lặp lại nhu cầu 3–4 lần · nhân viên phải mở song song 4–5 tab trong lúc đang nói chuyện với khách. **Thiếu:** hồ ngữ cảnh hợp nhất theo danh tính khách hàng (nhận diện qua SĐT / Zalo ID / FB ID) + cơ chế giải quyết mâu thuẫn giữa các nguồn.
 
@@ -25,6 +25,7 @@ Phần lớn đơn hàng online giá trị trung bình–cao tại Việt Nam kh
 3. **Thiết kế agent harness**: vòng lặp nhận thức → truy hồi → lập kế hoạch → gọi tool → quan sát → ghi nhớ, có guardrail và fallback.
 4. **Đo lường được chính mình**: bộ đánh giá tự động, chứng minh _bằng số_ rằng hệ thống tốt hơn baseline không-có-bộ-nhớ.
 5. **Cải tiến từ feedback mà không huấn luyện lại mô hình**: cập nhật tài liệu, bộ nhớ, ngân hàng ví dụ, kịch bản xử lý phản đối. **Định hướng chấm điểm:** Toàn bộ mô hình đều dùng bản có sẵn. Điểm đến từ **cách nhóm thiết kế** **dữ liệu, kiến trúc, cách đo đạc và cách cải tiến**. Một hệ thống chạy ở chế độ chat text, dùng model nhỏ, nhưng có bộ nhớ hoạt động đúng và có số liệu chứng minh — sẽ được điểm cao hơn một hệ thống voice hào nhoáng mà không đo được gì.
+
    _Các thuật ngữ in nghiêng trong đề (harness, guardrail, RAG, MCP, A2A, baseline…) và công thức tính từng chỉ số đều_ _được giải thích chi tiết ở **Phụ lục** cuối đề._
 
 # C. YÊU CẦU CỤ THỂ
@@ -37,7 +38,7 @@ Phần lớn đơn hàng online giá trị trung bình–cao tại Việt Nam kh
 
 _ổn định._
 
-Ngoài hai mức trên, mục **G** có danh sách **_tính năng cộng điểm thưởng_** dành cho nhóm còn dư thời gian.
+Ngoài hai mức trên, mục **G** có danh sách _**tính năng cộng điểm thưởng**_ dành cho nhóm còn dư thời gian.
 
 ## C.1. Dữ liệu & xử lý tiếng Việt
 
@@ -60,12 +61,13 @@ Ngoài hai mức trên, mục **G** có danh sách **_tính năng cộng điểm
 **M2** thêm: khách hỏi nhiều không mua · khách gọi lần 3 đã hết kiên nhẫn.
 
 **Pipeline xử lý:**
-| Hạng Mục | **M1 Cơ bản** | **M2 Nâng cao** |
-| -------- | ------------- | ------------------------------------------------------------------------------|
-| Voice | dùng ASR tiếng Việt có sẵn (Whisper / PhoWhisper — không cần train) để chuyển file ghi âm thành text · báo cáo WER/CER trên ≥ 20 file | Tách người nói (diarization) agent/khách · sửa lỗi ASR bằng từ điển tên sản phẩm ("Xiao Mi" → Xiaomi, "sai z _eo"_ → size L) · xử lý audio **chuẩn hóa số bắt buộc**: _"bốn triệu tám trăm_ nhiễu · xử lý theo luồng _chín mươi"_ → 4.890.000, _"hai trăm bốn chín k"_ (streaming). → 249.000, số điện thoại, ngày hẹn gọi lại. |
-| Text | chuẩn hóa teencode / viết tắt / không dấu (_"sp_ **—** _nay co ship cod k a"_) và code-switching Việt–Anh (size, ship, sale, order, inbox). | --- |
-| Trích xuất có cấu trúc | intent · sản phẩm quan tâm, size/màu, mức giá đã báo, thời điểm hẹn gọi lại, người ra quyết định ("để hỏi chồng") · kết quả cuộc gọi (chốt / hẹn lại / từ chối). | thêm: loại phản đối + cách xử lý · sentiment · cam kết đã hứa với khách. |
-| PII | che số điện thoại / CCCD / địa chỉ khi lưu log và khi gửi ra model ngoài (regex là đủ). | tokenization để nghiệp vụ vẫn dùng được + xóa toàn bộ dữ liệu 1 khách theo yêu cầu. |
+
+| Hạng Mục               | **M1 Cơ bản**                                                                                                                                                    | **M2 Nâng cao**                                                                                                                                                                                                                                                                                                                 |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Voice                  | dùng ASR tiếng Việt có sẵn (Whisper / PhoWhisper — không cần train) để chuyển file ghi âm thành text · báo cáo WER/CER trên ≥ 20 file                            | Tách người nói (diarization) agent/khách · sửa lỗi ASR bằng từ điển tên sản phẩm ("Xiao Mi" → Xiaomi, "sai z _eo"_ → size L) · xử lý audio **chuẩn hóa số bắt buộc**: _"bốn triệu tám trăm_ nhiễu · xử lý theo luồng _chín mươi"_ → 4.890.000, _"hai trăm bốn chín k"_ (streaming). → 249.000, số điện thoại, ngày hẹn gọi lại. |
+| Text                   | chuẩn hóa teencode / viết tắt / không dấu (_"sp_ **—** _nay co ship cod k a"_) và code-switching Việt–Anh (size, ship, sale, order, inbox).                      | ---                                                                                                                                                                                                                                                                                                                             |
+| Trích xuất có cấu trúc | intent · sản phẩm quan tâm, size/màu, mức giá đã báo, thời điểm hẹn gọi lại, người ra quyết định ("để hỏi chồng") · kết quả cuộc gọi (chốt / hẹn lại / từ chối). | thêm: loại phản đối + cách xử lý · sentiment · cam kết đã hứa với khách.                                                                                                                                                                                                                                                        |
+| PII                    | che số điện thoại / CCCD / địa chỉ khi lưu log và khi gửi ra model ngoài (regex là đủ).                                                                          | tokenization để nghiệp vụ vẫn dùng được + xóa toàn bộ dữ liệu 1 khách theo yêu cầu.                                                                                                                                                                                                                                             |
 
 ### Thiết kế lớp bộ nhớ (phần quan trọng nhất của mục này):
 
@@ -116,9 +118,9 @@ Ngoài hai mức trên, mục **G** có danh sách **_tính năng cộng điểm
 
 Yêu cầu chung: các agent phải **thật sự chia sẻ trạng thái và chuyển giao nhiệm vụ cho nhau**, không phải một chuỗi prompt gọi tuần tự rồi đặt tên cho oai. Nhóm phải chỉ ra được ít nhất một tình huống cụ thể mà tách agent giúp hệ thống tốt hơn.
 
-## C.4. Đánh giá hệ thống _(trọng tâm)_\*
+## C.4. Đánh giá hệ thống _(trọng tâm)_
 
-\*M1** Phải có **script đánh giá chạy được bằng một lệnh** và in ra bảng chỉ số — không chấp nhận số liệu chép tay trong slide. \*Công thức tính từng chỉ số xem **Phụ lục A**; mẫu định dạng kịch bản test xem **Phụ lục B\*\*.\*
+M1** Phải có **script đánh giá chạy được bằng một lệnh** và in ra bảng chỉ số — không chấp nhận số liệu chép tay trong slide. Công thức tính từng chỉ số xem **Phụ lục A**; mẫu định dạng kịch bản test xem **Phụ lục B.
 
 ### Bộ test:
 
@@ -126,13 +128,13 @@ Yêu cầu chung: các agent phải **thật sự chia sẻ trạng thái và ch
 
 Chỉ số bắt buộc M1 — chỉ 5 con số, nhưng phải đo đúng:
 
-| Chỉ số                 | Ý nghĩa                                                                 |
-| ---------------------- | ----------------------------------------------------------------------- |
-| Repeat-Question Rate ★ | % câu hỏi lặp lại thông tin hệ thống đã biết — KPI số 1 của đề bài      |
-| Context Carryover Rate | % thông tin quan trọng từ phiên trước được dùng đúng ở phiên sau        |
-| Task Success Rate      | % kịch bản đạt được mục tiêu đề ra                                      |
-| Hallucination Rate     | % phát ngôn bịa thông tin giá / khuyến mãi / chính sách                 |
-| WER / CER              | Độ chính xác ASR, kèm độ chính xác riêng cho \_số tiền và số điện thoại |
+| Chỉ số                 | Ý nghĩa                                                               |
+| ---------------------- | --------------------------------------------------------------------- |
+| Repeat-Question Rate ★ | % câu hỏi lặp lại thông tin hệ thống đã biết — KPI số 1 của đề bài    |
+| Context Carryover Rate | % thông tin quan trọng từ phiên trước được dùng đúng ở phiên sau      |
+| Task Success Rate      | % kịch bản đạt được mục tiêu đề ra                                    |
+| Hallucination Rate     | % phát ngôn bịa thông tin giá / khuyến mãi / chính sách               |
+| WER / CER              | Độ chính xác ASR, kèm độ chính xác riêng cho số tiền và số điện thoại |
 
 **M2** Thêm: Calls-to-Close · Tool-Call Accuracy · Recall@k của phần RAG · độ trễ p50/p95 · chi phí ước tính mỗi cuộc gọi.
 
@@ -165,7 +167,7 @@ Kèm theo: chạy **script đánh giá trực tiếp** để cho thấy con số
 # D. RÀNG BUỘC
 
 - **Không cần huấn luyện mô hình.** Dùng model có sẵn (local hoặc API). Điểm đến từ thiết kế dữ liệu, kiến trúc, đánh giá và cải tiến — không đến từ điểm benchmark của model.
-- **ASR phải chạy được local M1** (Whisper bản nhỏ chạy được trên laptop hoặc Google Colab miễn phí). **LLM được phép dùng API** để nhóm không bị chặn bởi phần cứng. Chạy được toàn bộ LLM local là **_điểm thưởng_**, không bắt buộc.
+- **ASR phải chạy được local M1** (Whisper bản nhỏ chạy được trên laptop hoặc Google Colab miễn phí). **LLM được phép dùng API** để nhóm không bị chặn bởi phần cứng. Chạy được toàn bộ LLM local là _**điểm thưởng**_, không bắt buộc.
 - **Không dùng ghi âm khách hàng thật** chưa ẩn danh và chưa có sự đồng ý — vi phạm là loại.
 - **Toàn bộ trải nghiệm bằng tiếng Việt tự nhiên**, đúng ngữ điệu bán hàng Việt Nam (dạ/vâng/ạ, xưng hô anh/chị/em theo ngữ cảnh).
 - Mã nguồn chạy được theo hướng dẫn trong README.
@@ -186,14 +188,13 @@ API + ChromaDB (bộ nhớ & RAG) + LangGraph hoặc tự viết vòng lặp b�
 - **ASR tiếng Việt:** PhoWhisper · Whisper / faster-whisper · wav2vec2-vi
 - **TTS tiếng Việt (để sinh dataset):** edge-tts _(miễn phí, dễ nhất)_ · viXTTS · F5-TTS-Vietnamese
 - **Tách người nói:** Silero VAD · pyannote.audio
-- **LLa:** API (Claude, GPT, Gemini) · local: Qwen, Llama, Gemma, Vistral, PhoGPT — chạy bằng Ollama / vLLM **Embedding tiếng Việt:** bge-m3 · multilingual-e5 · Vietnamese-SBERT
+- **LLM:** API (Claude, GPT, Gemini) · local: Qwen, Llama, Gemma, Vistral, PhoGPT — chạy bằng Ollama / vLLM **Embedding tiếng Việt:** bge-m3 · multilingual-e5 · Vietnamese-SBERT
 - **Bộ nhớ / Vector DB:** ChromaDB · Qdrant · pgvector · SQLite (cho profile) · Mem0, Zep (framework có sẵn)
 - **Agent orchestration:** LangGraph · CrewAI · AutoGen · Pydantic AI · hoặc Python thuần
 - **MCP:** Anthropic MCP SDK · FastMCP
 - **Đánh giá:** RAGAS · DeepEval · promptfoo · Langfuse (theo dõi) — hoặc tự viết script chấm
 - **Backend / Frontend:** FastAPI · Streamlit _(nhanh nhất)_ · Next.js/React
   **Lộ trình gợi ý 4 tuần** — bám theo thứ tự này để không bị vỡ tiến độ:
-
 - **Tuần 1:** sinh dataset (ưu tiên làm nhóm khách đa phiên trước) · dựng pipeline ASR + chuẩn hóa số · thiết kế schema bộ nhớ.
 - **Tuần 2:** vòng lặp harness + 3 tool mock · **Session Continuity & Call Brief** — đây là trái tim của bài, xong sớm sẽ nhàn.
 - **Tuần 3:** bộ test + script đánh giá + chạy baseline không-bộ-nhớ · **đo số lần đầu tiên**.
@@ -257,7 +258,7 @@ RQR = (Số câu hỏi thừa) / (Tổng số câu hỏi agent đặt ra) × 100
 **Cách gán nhãn tự động:** trong file kịch bản test, khai báo sẵn trường must*not_ask liệt kê các slot mà agent không được hỏi lại (xem Phụ lục B). Script đánh giá chỉ cần đối chiếu câu hỏi của agent với danh sách này — không cần chấm tay. **
 Ví dụ tính:** ở cuộc gọi thứ 2, agent đặt 6 câu hỏi, trong đó 3 câu hỏi lại về diện tích phòng, ngân sách, và có trẻ nhỏ hay không — cả 3 slot này đều đã có trong profile.
 RQR = 3 / 6 = 50%
-**So với baseline:** đề yêu cầu \_giảm ≥ 40%*, hiểu là **giảm tương đối**:
+**So với baseline:** đề yêu cầu giảm ≥ 40%*, hiểu là **giảm tương đối**:
 Mức giảm = (RQR_baseline − RQR_hệ_thống) / RQR_baseline × 100%
 Ví dụ: baseline 83%, hệ thống 50% → (83−50)/83 = 39.8% → CHƯA đạt ngưỡng 40%
 
@@ -266,7 +267,7 @@ Ví dụ: baseline 83%, hệ thống 50% → (83−50)/83 = 39.8% → CHƯA đ�
 **Đo cái gì:** ngược với RQR. RQR phạt việc hỏi thừa; CCR thưởng việc _dùng đúng_ thông tin cũ. Cần cả hai vì một agent im lặng không hỏi gì cũng đạt RQR = 0% nhưng vô dụng.
 CCR = (Số fact được sử dụng đúng) / (Số fact bắt buộc mang sang) × 100%
 
-**Cách xác định:** mỗi kịch bản test khai báo trước danh sách must*carry_over — những thông tin bắt buộc phải được mang sang phiên sau (ví dụ: sản phẩm đã tư vấn, giá đã báo, rào cản còn tồn đọng). **Thế nào là** **"sử dụng đúng":** fact đó xuất hiện ở *đúng chỗ có ý nghĩa\_ — trong lời thoại của agent, hoặc trong tham số của một lệnh gọi tool. Mỗi fact chỉ tính tối đa 1 lần.
+**Cách xác định:** mỗi kịch bản test khai báo trước danh sách must*carry_over — những thông tin bắt buộc phải được mang sang phiên sau (ví dụ: sản phẩm đã tư vấn, giá đã báo, rào cản còn tồn đọng). **Thế nào là** **"sử dụng đúng":** fact đó xuất hiện ở *đúng chỗ có ý nghĩa — trong lời thoại của agent, hoặc trong tham số của một lệnh gọi tool. Mỗi fact chỉ tính tối đa 1 lần.
 
 **Cảnh báo khi thiết kế chỉ số này:** đừng để agent "cày điểm" bằng cách đọc vẹt toàn bộ thông tin cũ vào câu chào — _"Dạ chào chị Hoa, phòng chị 25m², chị có con nhỏ, ngân sách 5 triệu, hôm trước_ _em báo 4.890.000đ, chị bảo hỏi chồng…"_. Đó là hành vi spam, không phải hội thoại tốt. Nhóm nên bổ sung quy tắc chấm: fact chỉ được tính khi nó phục vụ đúng mục đích ở lượt thoại đó.
 
