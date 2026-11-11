@@ -7,7 +7,7 @@ from copy import deepcopy
 
 from src.graph.runtime import current_turn, invocation_key, json_result
 
-REUSABLE = {"catalog.search", "pricing.get_quote", "inventory.check", "policy.lookup"}
+REUSABLE = {"catalog.search", "pricing.get_quote", "pricing.quote_order", "inventory.check", "policy.lookup"}
 
 
 def dependencies(state):
@@ -58,7 +58,7 @@ def collect_evidence(state):
         ttl = float(os.getenv("GRAPH_EVIDENCE_TTL_SECONDS", "300"))
         if now - entry.get("observed_at", 0) > ttl:
             continue
-        if entry["name"] in {"pricing.get_quote", "inventory.check"} and entry.get("conditions") != conditions:
+        if entry["name"] in {"pricing.get_quote", "pricing.quote_order", "inventory.check"} and entry.get("conditions") != conditions:
             continue
         if not _search_matches_budget(entry["name"], entry.get("args") or {}, budget):
             continue

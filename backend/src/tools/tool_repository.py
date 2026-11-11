@@ -1546,8 +1546,11 @@ def inventory_check(
 # Pricing
 # ---------------------------------------------------------------------------
 
+_PRODUCTS_PATH = Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "catalog" / "products.json"
+
+
 def _catalog_by_sku() -> Dict[str, Dict[str, Any]]:
-    payload = json.loads((Path(__file__).resolve().parents[3] / "data/catalog/products.json").read_text(encoding="utf-8"))
+    payload = json.loads(_PRODUCTS_PATH.read_text(encoding="utf-8"))
     found = {}
     for product in payload.get("products", []):
         if product.get("sku"):
@@ -1620,20 +1623,25 @@ class PricingGetQuoteInput(BaseModel):
     )
     basket_skus: Optional[List[str]] = Field(
         default=None,
-        description="Other SKUs in the same basket",
+        description="Other SKUs in the same basket. AIR-2ND-50 applies only when this SKU is strictly cheaper.",
     )
 
 
-@tool("pricing.get_quote", args_schema=PricingGetQuoteInput)
-def pricing_get_quote(
+def _strictly_cheaper(list_price: int, other_prices: List[int]) -> bool:
+    """AIR-2ND-50 on one SKU. An equal price is a tie and belongs to pricing.quote_order."""
+    return bool(other_prices) and list_price < min(other_prices)
+
+
+def _pricing_quote(
     sku: str,
     on: Optional[str] = None,
     qty: Optional[int] = 1,
     customer_phone: Optional[str] = None,
     address: Optional[str] = None,
     basket_skus: Optional[List[str]] = None,
+    exclude: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
-    """Quote current Supabase price and classify all matching promotions."""
+    """Quote one unit. exclude drops promo codes; pricing.quote_order uses it."""
     try:
         client = _get_supabase()
         variant_rows = _rows(
@@ -1695,8 +1703,11 @@ def pricing_get_quote(
         ineligible_promos = []
         order_total = list_price * quantity + sum(basket_prices)
 
+        skipped = {str(code) for code in (exclude or []) if code}
         for promo in matching_promotions:
             code = str(promo.get("promo_code") or "")
+            if code in skipped:
+                continue
             start_value = promo.get("starts_on") or promo.get("start_date") or promo.get("start")
             end_value = promo.get("ends_on") or promo.get("end_date") or promo.get("end")
             try:
@@ -1721,14 +1732,9 @@ def pricing_get_quote(
             if reason:
                 ineligible_promos.append({"promo_code": code, "reason": reason})
                 continue
-            if (
-                promo.get("type") == "percent_second_item"
-                and (
-                    basket_qty < 2 or not basket_prices or list_price > min(basket_prices)
-                )
-            ):
+            if promo.get("type") == "percent_second_item" and not _strictly_cheaper(list_price, basket_prices):
                 ineligible_promos.append(
-                    {"promo_code": code, "reason": "cheaper_second_item_not_in_quote"}
+                    {"promo_code": code, "reason": "not_cheapest_item_or_tie_use_quote_order"}
                 )
                 continue
             applicable_now.append(promo)
@@ -1796,6 +1802,180 @@ def pricing_get_quote(
             "status": "error",
             "error": f"pricing lookup unavailable ({type(exc).__name__}).",
         }
+
+
+@tool("pricing.get_quote", args_schema=PricingGetQuoteInput)
+def pricing_get_quote(
+    sku: str,
+    on: Optional[str] = None,
+    qty: Optional[int] = 1,
+    customer_phone: Optional[str] = None,
+    address: Optional[str] = None,
+    basket_skus: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Quote one unit. Two or more air purifiers use pricing.quote_order."""
+    return _pricing_quote(sku, on, qty, customer_phone, address, basket_skus)
+
+
+_AIR_CATEGORY = "gia-dung/may-loc-khong-khi"
+
+
+def _promo_window(promo: Dict[str, Any]) -> tuple:
+    start = str(promo.get("start") or promo.get("starts_on") or promo.get("start_date") or "")[:10]
+    end = str(promo.get("end") or promo.get("ends_on") or promo.get("end_date") or "")[:10]
+    return start, end
+
+
+def _promo_conditions(promo: Dict[str, Any]) -> Dict[str, Any]:
+    raw = promo.get("conditions") or {}
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except json.JSONDecodeError:
+            return {}
+    return raw if isinstance(raw, dict) else {}
+
+
+def _listed_unit(sku: str) -> Optional[Dict[str, Any]]:
+    """List price and air-purifier flag from the same product row pricing.get_quote uses."""
+    client = _get_supabase()
+    variant_rows = _rows(
+        _execute_supabase_query(client.table("product_variants").select("*").eq("variant_sku", sku).limit(1))
+    )
+    variant = variant_rows[0] if variant_rows else None
+    product_sku = str(variant.get("product_sku")) if variant and variant.get("product_sku") else sku
+    products = _rows(_execute_supabase_query(client.table("products").select("*").eq("sku", product_sku).limit(1)))
+    if not products:
+        return None
+    product = products[0]
+    list_price = int(product.get("list_price_vnd") or 0) + (int(variant.get("price_delta_vnd") or 0) if variant else 0)
+    return {
+        "sku": sku,
+        "list_price_vnd": list_price,
+        "is_air": str(product.get("category") or "").startswith(_AIR_CATEGORY),
+    }
+
+
+def _quote_order(
+    lines: List[Dict[str, Any]],
+    on: Optional[str] = None,
+    customer_phone: Optional[str] = None,
+    address: Optional[str] = None,
+    *,
+    second_item_used: bool = False,
+    tie_prefer_first: bool = False,
+) -> Dict[str, Any]:
+    """Price every unit. One air purifier gets AIR-2ND-50; one unit gets TRADE-IN."""
+    quote_on = str(on or date.today().isoformat())[:10]
+    units = []
+    for index, line in enumerate(lines):
+        sku = str(line.get("sku") or "").strip()
+        listed = _listed_unit(sku)
+        if not listed:
+            return {"error": "unknown_sku", "sku": sku}
+        for _ in range(max(1, int(line.get("qty") or 1))):
+            units.append({"line": index, "sku": sku, "list_price_vnd": listed["list_price_vnd"], "is_air": listed["is_air"]})
+    promos = _get_all_promotions(_get_supabase())
+    second = next((
+        promo for promo in promos
+        if promo.get("type") == "percent_second_item" and _promo_window(promo)[0] <= quote_on <= _promo_window(promo)[1]
+    ), None)
+    air_indexes = [index for index, unit in enumerate(units) if unit["is_air"]]
+    second_index = None
+    if second and len(air_indexes) >= 2 and not second_item_used:
+        lowest = min(units[index]["list_price_vnd"] for index in air_indexes)
+        ties = [index for index in air_indexes if units[index]["list_price_vnd"] == lowest]
+        second_index = min(ties) if tie_prefer_first else max(ties)
+    trade = next((promo for promo in promos if _promo_conditions(promo).get("requires_owned_sku")), None)
+    trade_code = str(trade.get("promo_code")) if trade and trade.get("promo_code") else None
+    excluded_second = (str(second.get("promo_code")),) if second and second.get("promo_code") else ()
+    best_trade_index, best_gain = None, 0
+    if trade_code:
+        for index, unit in enumerate(units):
+            if index == second_index:
+                continue
+            with_trade = _pricing_quote(unit["sku"], quote_on, 1, customer_phone, address, exclude=list(excluded_second))
+            without_trade = _pricing_quote(
+                unit["sku"], quote_on, 1, customer_phone, address, exclude=list(excluded_second + (trade_code,))
+            )
+            if with_trade.get("error") or without_trade.get("error") or "final_price_vnd" not in with_trade or "final_price_vnd" not in without_trade:
+                return {"error": "price_verification_failed", "sku": unit["sku"]}
+            gain = int(without_trade["final_price_vnd"]) - int(with_trade["final_price_vnd"])
+            if gain > best_gain:
+                best_trade_index, best_gain = index, gain
+    priced, stack = [], {}
+    for index, unit in enumerate(units):
+        excluded = excluded_second + ((trade_code,) if trade_code and index != best_trade_index else ())
+        quote = _pricing_quote(unit["sku"], quote_on, 1, customer_phone, address, exclude=list(excluded))
+        if quote.get("error") or quote.get("status") == "error" or "final_price_vnd" not in quote:
+            return {"error": "price_verification_failed", "sku": unit["sku"]}
+        final = int(quote["final_price_vnd"])
+        applied = [promo for promo in quote.get("applied_promos") or [] if promo.get("type") not in ("freeship", "freecod")]
+        if index == second_index and second:
+            discount = int(unit["list_price_vnd"] * float(second.get("discount_percent") or 0) / 100)
+            if discount >= unit["list_price_vnd"] - final:
+                final = unit["list_price_vnd"] - discount
+                applied = [{"promo_code": second.get("promo_code"), "type": second.get("type"), "discount_vnd": discount}]
+        for promo in quote.get("applied_promos") or []:
+            if promo.get("type") in ("freeship", "freecod") and promo.get("promo_code"):
+                stack[str(promo["promo_code"])] = promo
+        priced.append({
+            "unit": index + 1,
+            "line": unit["line"],
+            "sku": unit["sku"],
+            "list_price_vnd": unit["list_price_vnd"],
+            "final_price_vnd": final,
+            "applied_promos": applied,
+        })
+    grouped = []
+    for index, line in enumerate(lines):
+        own = [unit for unit in priced if unit["line"] == index]
+        grouped.append({
+            "sku": line.get("sku"),
+            "qty": len(own),
+            "unit_prices_vnd": [unit["final_price_vnd"] for unit in own],
+            "line_total_vnd": sum(unit["final_price_vnd"] for unit in own),
+        })
+    total = sum(unit["final_price_vnd"] for unit in priced)
+    return {
+        "units": priced,
+        "lines": grouped,
+        "total_vnd": total,
+        "order_promos": list(stack.values()),
+        "freeship": "NAM-SHIP0" in stack or total >= 2_000_000,
+        "note": "Khi giá trong một dòng khác nhau (VD 2 máy cùng SKU, 1 máy được giảm 50%), tạo đơn bằng mỗi máy một dòng qty=1.",
+    }
+
+
+class QuoteOrderLine(BaseModel):
+    sku: str = Field(description="Product SKU")
+    qty: int = Field(default=1, description="How many units of this SKU")
+
+
+class PricingQuoteOrderInput(BaseModel):
+    lines: List[QuoteOrderLine] = Field(description="Units in one order, [{sku, qty}]")
+    on: Optional[str] = Field(default=None, description="Pricing date (YYYY-MM-DD)")
+    customer_phone: Optional[str] = Field(default=None, description="Customer phone for trade-in and once-per-customer promos")
+    address: Optional[str] = Field(default=None, description="Delivery address for regional promotions")
+
+
+@tool("pricing.quote_order", args_schema=PricingQuoteOrderInput)
+def pricing_quote_order(
+    lines: List[QuoteOrderLine],
+    on: Optional[str] = None,
+    customer_phone: Optional[str] = None,
+    address: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Price each unit in one order. AIR-2ND-50 applies to one air purifier, the cheapest or the later one on a tie."""
+    try:
+        requested = [line if isinstance(line, dict) else line.model_dump() for line in lines]
+        return _quote_order(requested, on, customer_phone, address)
+    except (httpx.TransportError, httpx.HTTPStatusError) as exc:
+        logger.warning("pricing.quote_order Supabase connectivity failure: %s", exc)
+        return {"status": "error", "error_code": "supabase_unavailable", "error": f"pricing lookup unavailable ({type(exc).__name__})."}
+    except Exception as exc:
+        logger.exception("pricing.quote_order failed")
+        return {"status": "error", "error": f"pricing lookup unavailable ({type(exc).__name__})."}
 
 
 # ---------------------------------------------------------------------------
@@ -1983,6 +2163,12 @@ def _align_callback(scheduled: datetime) -> datetime:
     return scheduled
 
 
+class OrderLineInput(BaseModel):
+    sku: str = Field(description="Product SKU")
+    qty: int = Field(default=1, description="Units at this price")
+    price_vnd: int = Field(description="Price of one unit after promotions, from pricing.quote_order")
+
+
 class OrderCreateInput(BaseModel):
     customer_id: Optional[str] = Field(
         default=None,
@@ -1991,14 +2177,25 @@ class OrderCreateInput(BaseModel):
     customer_phone: str = Field(
         description="Customer phone number",
     )
-    sku: str = Field(
-        description="Product SKU",
+    sku: Optional[str] = Field(
+        default=None,
+        description="Product SKU for a one-product order",
     )
-    qty: int = Field(
-        description="Order quantity",
+    qty: Optional[int] = Field(
+        default=None,
+        description="Order quantity for a one-product order",
     )
-    price_vnd: int = Field(
-        description="Final price after valid promotions",
+    price_vnd: Optional[int] = Field(
+        default=None,
+        description="Final price of one unit after promotions",
+    )
+    lines: Optional[List[OrderLineInput]] = Field(
+        default=None,
+        description="Multi-unit order. Each price_vnd is one unit from pricing.quote_order. Same SKU with two prices is two lines of qty 1.",
+    )
+    basket_skus: Optional[List[str]] = Field(
+        default=None,
+        description="Air purifiers in other same-day orders for this phone. They are not lines of this order. Used only when lines is omitted.",
     )
     promo_code: Optional[str] = Field(
         default=None,
@@ -2021,63 +2218,6 @@ class OrderCreateInput(BaseModel):
     )
 
 
-def _basket_skus_from_latest_quote(sku: str) -> List[str]:
-    """Other SKUs on the latest successful quote for this SKU. Missing evidence means a single-line order."""
-    from src.graph.evidence import collect_evidence
-    from src.graph.runtime import current_turn
-    runtime = current_turn.get()
-    state = getattr(runtime, "state", None) if runtime else None
-    if not sku or not isinstance(state, dict):
-        return []
-    entry = next((
-        item for item in reversed(collect_evidence(state))
-        if item.get("name") == "pricing.get_quote"
-        and isinstance(item.get("result"), dict)
-        and not item["result"].get("error")
-        and item["result"].get("sku") == sku
-    ), None)
-    raw = (entry.get("args") or {}).get("basket_skus") if entry else None
-    if isinstance(raw, str):
-        raw = [raw]
-    found: List[str] = []
-    for item in raw or []:
-        code = item.strip() if isinstance(item, str) else ""
-        if code and code != sku and code not in found:
-            found.append(code)
-    return found
-
-
-def _companion_order_lines(
-    sku: str,
-    basket: List[str],
-    customer_phone: str,
-    address: Optional[str],
-    on: Optional[str],
-) -> tuple:
-    """Quote each other basket SKU with this SKU in its basket. A failed quote quotes nothing."""
-    lines = []
-    for other in basket:
-        quote = pricing_get_quote.invoke({
-            "sku": other,
-            "on": on,
-            "qty": 1,
-            "customer_phone": customer_phone,
-            "address": address,
-            "basket_skus": [sku] + [code for code in basket if code != other],
-        })
-        price = quote.get("final_price_vnd") if isinstance(quote, dict) else None
-        if not isinstance(quote, dict) or quote.get("error") or quote.get("status") == "error" or not isinstance(price, int):
-            return [], quote if isinstance(quote, dict) else {}
-        lines.append({
-            "sku": other,
-            "quantity": 1,
-            "unit_price_vnd": price,
-            "freeship": bool(quote.get("freeship")),
-            "applied_promos": quote.get("applied_promos") or [],
-        })
-    return lines, None
-
-
 def _latest_quote_result(sku: str) -> Dict[str, Any]:
     """Latest successful quote for this SKU in the current turn. No turn means no quote."""
     from src.graph.evidence import collect_evidence
@@ -2097,23 +2237,19 @@ def _latest_quote_result(sku: str) -> Dict[str, Any]:
     return result if isinstance(result, dict) else {}
 
 
-def _order_freeship(sku: str, companions: List[Dict[str, Any]]) -> bool:
+def _order_freeship(sku: str) -> bool:
     verified = _validated_order_quote.get()
     if isinstance(verified, dict) and "freeship" in verified:
-        main = bool(verified.get("freeship"))
-    else:
-        main = bool(_latest_quote_result(sku).get("freeship"))
-    return main or any(line.get("freeship") for line in companions)
+        return bool(verified.get("freeship"))
+    return bool(_latest_quote_result(sku).get("freeship"))
 
 
-def _applied_promotions(sku: str, companions: List[Dict[str, Any]], promo_code: Optional[str]) -> List[Dict[str, Any]]:
+def _applied_promotions(sku: str, promo_code: Optional[str]) -> List[Dict[str, Any]]:
     verified = _validated_order_quote.get()
     if isinstance(verified, dict) and verified:
         found = list(verified.get("applied_promos") or [])
     else:
         found = list(_latest_quote_result(sku).get("applied_promos") or [])
-    for line in companions:
-        found.extend(line.get("applied_promos") or [])
     if promo_code and not any(isinstance(item, dict) and item.get("promo_code") == promo_code for item in found):
         found.append({"promo_code": promo_code, "discount_vnd": 0})
     return found
@@ -2158,126 +2294,193 @@ def _record_order_promotions(connection, order_id: str, promotions: List[Dict[st
         )
 
 
+def _same_day_split(phone: str, on: Optional[str]) -> Optional[tuple]:
+    """(order count, AIR-2ND-50 already used) for this phone on this date. None means the lookup failed."""
+    try:
+        order_day = (_parse_iso_date(on) or date.today()).isoformat()
+        engine = _get_crm_engine()
+        with engine.connect() as connection:
+            customers = _resolve_crm_customers(connection, phone=phone)
+            customer_ids = [row["customer_id"] for row in customers if row and row.get("customer_id")]
+            if not customer_ids or "order_date" not in _columns(connection, "orders"):
+                return 0, False
+            count, used = 0, False
+            promo_column = "promo_code" in _columns(connection, "order_promotions")
+            for customer_id in customer_ids:
+                rows = connection.execute(
+                    text("SELECT order_id FROM orders WHERE customer_id = :customer_id AND order_date = :order_date"),
+                    {"customer_id": customer_id, "order_date": order_day},
+                ).all()
+                count += len(rows)
+                if not promo_column:
+                    continue
+                for row in rows:
+                    hit = connection.execute(
+                        text(
+                            "SELECT 1 FROM order_promotions "
+                            "WHERE order_id = :order_id AND promo_code = 'AIR-2ND-50' LIMIT 1"
+                        ),
+                        {"order_id": row[0]},
+                    ).first()
+                    used = used or bool(hit)
+            return count, used
+    except Exception:
+        logger.warning("same-day AIR-2ND-50 lookup failed", exc_info=True)
+        return None
+
+
 def _reject_order_if_catalog_disagrees(
     *,
-    sku: str,
-    qty: int,
-    price_vnd: int,
+    lines: List[Dict[str, Any]],
+    extras: List[Dict[str, Any]],
     customer_phone: str,
     address: Optional[str],
     on: Optional[str],
-    basket_skus: Optional[List[str]] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Reject a priced order when live catalog stock or the quote disagrees.
-
-    A missing catalog client, an unknown SKU, or a lookup failure leaves the
-    caller's price in place so local fixtures can still record an order.
-    """
+    """Reject a priced order when live stock or pricing.quote_order disagrees."""
     if create_client is None and supabase is None:
         return {"order_id": None, "status": "unavailable", "error": "catalog_verification_unavailable"}
-    stock = inventory_check.invoke({"sku": sku, "on": on})
-    if stock.get("status") == "error" or stock.get("error") == "unknown_sku":
-        return {"order_id": None, "status": "unavailable", "error": "stock_verification_failed"}
-    available = stock.get("qty")
-    if not stock.get("in_stock") or (isinstance(available, int) and not isinstance(available, bool) and qty > available):
+    for line in lines:
+        stock = inventory_check.invoke({"sku": line["sku"], "on": on})
+        if stock.get("status") == "error" or stock.get("error") == "unknown_sku":
+            return {"order_id": None, "status": "unavailable", "error": "stock_verification_failed"}
+        available = stock.get("qty")
+        quantity = int(line["quantity"])
+        if not stock.get("in_stock") or (isinstance(available, int) and not isinstance(available, bool) and quantity > available):
+            return {
+                "order_id": None,
+                "status": "rejected",
+                "error": "insufficient_stock" if isinstance(available, int) and not isinstance(available, bool) and available > 0 and quantity > available else "out_of_stock",
+                "available_qty": available if isinstance(available, int) else 0,
+                "sku": line["sku"],
+                "estimated_delivery": compute_estimated_delivery(on, address),
+            }
+    split = _same_day_split(customer_phone, on)
+    if split is None:
+        return {"order_id": None, "status": "unavailable", "error": "price_verification_failed"}
+    same_day_count, second_used = split
+    try:
+        quoted = _quote_order(
+            [{"sku": line["sku"], "qty": line["quantity"]} for line in lines] + extras,
+            on,
+            customer_phone,
+            address,
+            second_item_used=second_used,
+            tie_prefer_first=bool(extras) and same_day_count > 0,
+        )
+    except Exception:
+        logger.warning("pricing.quote_order failed during order.create", exc_info=True)
+        return {"order_id": None, "status": "unavailable", "error": "price_verification_failed"}
+    if quoted.get("error") == "unknown_sku":
         return {
             "order_id": None,
             "status": "rejected",
-            "error": "insufficient_stock" if isinstance(available, int) and not isinstance(available, bool) and available > 0 and qty > available else "out_of_stock",
-            "available_qty": available if isinstance(available, int) else 0,
+            "error": "unknown_sku",
+            "sku": quoted.get("sku"),
             "estimated_delivery": compute_estimated_delivery(on, address),
         }
-    quote = pricing_get_quote.invoke(
-        {
-            "sku": sku,
-            "on": on,
-            "qty": qty,
-            "customer_phone": customer_phone,
-            "address": address,
-            "basket_skus": basket_skus or None,
-        }
-    )
-    if quote.get("status") == "error" or "final_price_vnd" not in quote:
+    if quoted.get("error") or quoted.get("status") == "error" or "units" not in quoted:
         return {"order_id": None, "status": "unavailable", "error": "price_verification_failed"}
-    expected = int(quote["final_price_vnd"])
-    if price_vnd != expected:
+    mine = [unit for unit in quoted["units"] if unit["line"] < len(lines)]
+    want = sorted((line["sku"], int(line["unit_price_vnd"])) for line in lines for _ in range(int(line["quantity"])))
+    have = sorted((unit["sku"], int(unit["final_price_vnd"])) for unit in mine)
+    if want != have:
         return {
             "order_id": None,
             "status": "rejected",
             "error": "price_mismatch",
-            "expected_price_vnd": expected,
+            "expected_units": [{"sku": unit["sku"], "price_vnd": unit["final_price_vnd"]} for unit in mine],
+            "expected_price_vnd": mine[0]["final_price_vnd"] if len(mine) == 1 else None,
             "estimated_delivery": compute_estimated_delivery(on, address),
         }
-    _validated_order_quote.set(quote)
+    totals: Dict[str, Dict[str, Any]] = {}
+    for unit in mine:
+        for promo in unit.get("applied_promos") or []:
+            code = str(promo.get("promo_code") or "")
+            if not code:
+                continue
+            found = totals.setdefault(code, {"promo_code": code, "type": promo.get("type"), "discount_vnd": 0})
+            found["discount_vnd"] += int(promo.get("discount_vnd") or 0)
+    for promo in quoted.get("order_promos") or []:
+        code = str(promo.get("promo_code") or "")
+        if code and code not in totals:
+            totals[code] = {"promo_code": code, "type": promo.get("type"), "discount_vnd": int(promo.get("discount_vnd") or 0)}
+    freeship = bool(quoted.get("freeship")) or any(promo.get("type") == "freeship" for promo in totals.values())
+    _validated_order_quote.set({
+        "freeship": freeship,
+        "applied_promos": list(totals.values()),
+        "promo_totals": True,
+        "final_price_vnd": mine[0]["final_price_vnd"] if len(mine) == 1 else None,
+    })
     return None
 
 
 @tool("order.create", args_schema=OrderCreateInput)
 def order_create(
     customer_phone: str,
-    sku: str,
-    qty: int,
-    price_vnd: int,
     payment: PaymentMethod,
+    sku: Optional[str] = None,
+    qty: Optional[int] = None,
+    price_vnd: Optional[int] = None,
+    lines: Optional[List[OrderLineInput]] = None,
+    basket_skus: Optional[List[str]] = None,
     customer_id: Optional[str] = None,
     promo_code: Optional[str] = None,
     address: Optional[str] = None,
     idempotency_key: Optional[str] = None,
     on: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Create one order. A quoted basket adds one line per other SKU in the same transaction."""
+    """Create one order. lines prices each unit; basket_skus only marks a same-day split."""
 
     normalized_phone = _normalize_phone(customer_phone)
-    clean_sku = sku.strip() if isinstance(sku, str) else ""
-    quantity = int(qty or 0)
-    unit_price = int(price_vnd or 0)
-    if (
-        not normalized_phone
-        or not _is_valid_phone(normalized_phone)
-        or not clean_sku
-        or quantity <= 0
-        or unit_price < 0
-    ):
-        return {
-            "order_id": None,
-            "status": "invalid_input",
-            "error": "invalid customer phone, sku, quantity, or price",
-            "estimated_delivery": compute_estimated_delivery(on, address),
-        }
-    discontinued = _reject_if_discontinued(clean_sku, on, address)
-    if discontinued is not None:
-        return discontinued
-    basket = _basket_skus_from_latest_quote(clean_sku)
-    companions, companion_error = _companion_order_lines(clean_sku, basket, normalized_phone, address, on)
-    if companion_error is not None:
-        return {
-            "order_id": None,
-            "status": "unavailable",
-            "error": "price_verification_failed",
-            "estimated_delivery": compute_estimated_delivery(on, address),
-        }
-    for companion in companions:
-        discontinued = _reject_if_discontinued(str(companion["sku"]), on, address)
+    requested: List[Dict[str, Any]] = []
+    extras: List[Dict[str, Any]] = []
+    invalid = {
+        "order_id": None,
+        "status": "invalid_input",
+        "error": "invalid customer phone, sku, quantity, or price",
+        "estimated_delivery": compute_estimated_delivery(on, address),
+    }
+    if not normalized_phone or not _is_valid_phone(normalized_phone):
+        return invalid
+    if lines:
+        for line in lines:
+            item = line if isinstance(line, dict) else line.model_dump()
+            code = str(item.get("sku") or "").strip()
+            count = int(item.get("qty") or 0)
+            if item.get("price_vnd") is None or not code or count <= 0 or int(item.get("price_vnd")) < 0:
+                return {**invalid, "error": "missing_sku_or_lines"}
+            requested.append({"sku": code, "quantity": count, "unit_price_vnd": int(item.get("price_vnd"))})
+    else:
+        clean_sku = sku.strip() if isinstance(sku, str) else ""
+        count = int(qty or 0)
+        if price_vnd is None or not clean_sku or count <= 0 or int(price_vnd) < 0:
+            return {**invalid, "error": "missing_sku_or_lines"}
+        requested.append({"sku": clean_sku, "quantity": count, "unit_price_vnd": int(price_vnd)})
+        extras = [{"sku": str(code).strip(), "qty": 1} for code in (basket_skus or []) if str(code).strip()]
+    if not requested:
+        return {**invalid, "error": "missing_sku_or_lines"}
+    for line in requested:
+        discontinued = _reject_if_discontinued(line["sku"], on, address)
         if discontinued is not None:
             return discontinued
-    order_lines = [{"sku": clean_sku, "quantity": quantity, "unit_price_vnd": unit_price}, *companions]
+    order_lines = requested
     order_total = sum(line["quantity"] * line["unit_price_vnd"] for line in order_lines)
+    primary_sku = requested[0]["sku"]
     try:
         engine = _get_crm_engine()
         _validated_order_quote.set(None)
         if engine.dialect.name == "postgresql":
             catalog_rejection = _reject_order_if_catalog_disagrees(
-                sku=clean_sku,
-                qty=quantity,
-                price_vnd=unit_price,
+                lines=requested,
+                extras=extras,
                 customer_phone=normalized_phone,
                 address=address,
                 on=on,
-                basket_skus=basket,
             )
             if catalog_rejection is not None:
                 return catalog_rejection
-        charges = _delivery_charges(address, order_lines, on=on, freeship=_order_freeship(clean_sku, companions))
+        charges = _delivery_charges(address, order_lines, on=on, freeship=_order_freeship(primary_sku))
         if charges.get("error"):
             return {
                 "order_id": None,
@@ -2404,7 +2607,9 @@ def order_create(
                     ),
                     item_values,
                 )
-            _record_order_promotions(connection, order_id, _applied_promotions(clean_sku, companions, promo_code), quantity)
+            verified_quote = _validated_order_quote.get()
+            promo_qty = 1 if isinstance(verified_quote, dict) and verified_quote.get("promo_totals") else requested[0]["quantity"]
+            _record_order_promotions(connection, order_id, _applied_promotions(primary_sku, promo_code), promo_qty)
         return {
             "order_id": order_id,
             "status": "created",
@@ -3112,7 +3317,7 @@ _POLICY_ROOT = Path(__file__).resolve().parents[3]
 
 @lru_cache(maxsize=1)
 def catalog_categories():
-    payload = json.loads((_POLICY_ROOT / "data/catalog/products.json").read_text(encoding="utf-8"))
+    payload = json.loads(_PRODUCTS_PATH.read_text(encoding="utf-8"))
     return tuple(sorted({item["category"] for item in payload.get("products", []) if item.get("category")}))
 
 
@@ -3305,6 +3510,7 @@ TOOLS = observe_tools([
     catalog_search,
     inventory_check,
     pricing_get_quote,
+    pricing_quote_order,
     order_create,
     order_update,
     schedule_callback,

@@ -55,7 +55,7 @@ def _get_current_tool_results(messages: List[Any]) -> List[ToolMessage]:
     ]
 
 
-_REVIEW_TOOLS = ("pricing.get_quote", "inventory.check", "order.create", "policy.lookup")
+_REVIEW_TOOLS = ("pricing.get_quote", "pricing.quote_order", "inventory.check", "order.create", "policy.lookup")
 _HIDDEN_ARG_KEYS = {"customer_phone", "customer_id", "phone", "address", "name"}
 
 OUTPUT_REVIEW_PROMPT = """
@@ -66,7 +66,7 @@ Facts are only the evidence in the user JSON. A missing tool result is null.
 
 Reject the reply when it does any of the following:
 - Says a product is in stock or out of stock unless inventory.check for that SKU says so.
-- States a price other than list_price_vnd or final_price_vnd from pricing.get_quote for that SKU.
+- States a price other than list_price_vnd or final_price_vnd from pricing.get_quote for that SKU, or a unit final_price_vnd from pricing.quote_order for that SKU.
 - States a gift, freeship, or promo code that is not in that quote's applied_promos or gifts.
 - Presents an expired, ineligible, or not-yet-started promotion as currently applied.
 - Says two stackable-false promotions were both applied to the same product.

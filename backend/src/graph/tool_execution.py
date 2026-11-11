@@ -10,7 +10,7 @@ from langchain_core.messages import ToolMessage
 
 from src.graph.runtime import current_turn, invocation_key, json_result
 
-READ_TOOLS = {"crm.get_customer", "catalog.search", "pricing.get_quote", "inventory.check", "order.status", "memory.read", "policy.lookup"}
+READ_TOOLS = {"crm.get_customer", "catalog.search", "pricing.get_quote", "pricing.quote_order", "inventory.check", "order.status", "memory.read", "policy.lookup"}
 WRITE_TOOLS = {"order.create", "order.update", "schedule.callback", "handoff.transfer", "privacy.request_deletion"}
 
 
@@ -24,7 +24,7 @@ def catalog_products():
     global _CATALOG_PRODUCTS
     if _CATALOG_PRODUCTS is None:
         from pathlib import Path
-        path = Path(__file__).resolve().parents[3] / "data" / "catalog" / "products.json"
+        path = Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "catalog" / "products.json"
         try:
             with path.open(encoding="utf-8") as handle:
                 _CATALOG_PRODUCTS = json.load(handle).get("products") or []

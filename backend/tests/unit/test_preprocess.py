@@ -124,7 +124,7 @@ def test_real_catalog_products_are_normalized_for_current_schema():
     from src.memory.semantic_rag.ingestion import ingest_product_document
 
     catalog = json.loads(
-        Path("data/catalog/products.json").read_text(encoding="utf-8")
+        (Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "catalog" / "products.json").read_text(encoding="utf-8")
     )
     normalized = [
         ingest_product_document(product)

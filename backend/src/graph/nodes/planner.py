@@ -139,6 +139,10 @@ return or change an order address, after identifying the order and gathering the
 for that action. Do not treat a question, acknowledgement, or agreement to a different action as
 confirmation to create an order. For order.create, pass qty, the quote final price, and payment
 from the applied promo (COD when COD-0 applies). Use the actual quote and resolved CRM identity.
+One air purifier uses pricing.get_quote. Two or more air purifiers use pricing.quote_order
+with lines of sku and qty, then order.create lines of sku, qty, and that unit final_price_vnd.
+The same SKU at two prices is two lines of qty 1. basket_skus on order.create lists air
+purifiers in other orders the same day for the same phone. It does not add those SKUs to this order.
 Do not retry indeterminate writes.
 When you decide the customer agreed to buy or asked to place the order, the first tool call is
 order.create. Do not call memory.read, crm.get_customer, or order.status before it, and do not
@@ -288,7 +292,7 @@ def _estimate_tokens(text: str) -> int:
 
 
 def _summarize_tool_result(name: Optional[str], parsed: Any) -> str:
-    if name == "pricing.get_quote" and isinstance(parsed, dict):
+    if name in {"pricing.get_quote", "pricing.quote_order"} and isinstance(parsed, dict):
         return json.dumps(parsed, ensure_ascii=False, default=str)
     if name == "inventory.check" and isinstance(parsed, dict):
         return json.dumps(parsed, ensure_ascii=False, default=str)
