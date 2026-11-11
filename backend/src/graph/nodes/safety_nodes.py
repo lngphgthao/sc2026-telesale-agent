@@ -172,6 +172,10 @@ def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
     verdict = review_output(case)
     if not verdict["pass"]:
         return {"output_valid": False, "guardrail_feedback": verdict["reason"]}
+    from src.graph.timing import current_timing
+    collector = current_timing.get()
+    if collector:
+        collector.mark("output_approved")
     from src.graph.runtime import current_turn
     runtime = current_turn.get()
     if runtime and runtime.on_segment and not runtime.emitted_segments:
@@ -238,12 +242,26 @@ def safe_fallback_node(state: AgentState) -> dict:
     """Stop after failed answer checks without transferring the call."""
     context = dict(state.get("current_call_context") or {})
     return {
+        "reply_source": "fallback",
         "messages": [AIMessage(content="Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n")],
         "controlled_answer": False,
         "current_call_context": context,
         "answer_block_errors": [],
         "guardrail_feedback": None,
     }
+
+
+def finalize_reply_node(state: AgentState) -> Dict[str, Any]:
+    """Chặn ứng viên chưa duyệt trước persistence và cổng phát cuối."""
+    if state.get("reply_source") in {"intake", "identity", "handoff", "fallback"}:
+        return {}
+    if state.get("reply_source") == "planner" and state.get("output_valid"):
+        return {}
+    from src.graph.runtime import current_turn
+    runtime = current_turn.get()
+    if runtime:
+        runtime.incomplete_reason = "reply_not_approved"
+    return safe_fallback_node(state)
 
 
 def route_after_retry(
@@ -308,7 +326,7 @@ def handoff_to_human_node(state: AgentState) -> Dict[str, Any]:
     """Create and submit a validated handoff brief after safety retries fail."""
     previous = state.get("handoff_state") or {}
     if previous.get("session_id") == state.get("session_id") and previous.get("status") in {"queued", "success"}:
-        return {"is_handoff": True, "output_valid": True, "handoff_state": previous,
+        return {"reply_source": "handoff", "is_handoff": True, "output_valid": True, "handoff_state": previous,
                 "messages": [AIMessage(content="Yêu cầu của mình đã được chuyển tới nhân viên hỗ trợ. Em đã ghi nhận thêm thông tin để nhân viên tiếp tục xử lý ạ.")]}
     customer_info = state.get("customer_info") or {}
     call_brief = state.get("call_brief") or {}
@@ -316,6 +334,7 @@ def handoff_to_human_node(state: AgentState) -> Dict[str, Any]:
 
     if not isinstance(customer_phone, str) or not re.fullmatch(r"0\d{9}", customer_phone):
         return {
+            "reply_source": "handoff",
             "is_handoff": False,
             "handoff_reason": "missing_customer_phone",
             "output_valid": False,
@@ -370,6 +389,7 @@ def handoff_to_human_node(state: AgentState) -> Dict[str, Any]:
     }:
         raise RuntimeError("Handoff transfer did not confirm the request was queued.")
     return {
+        "reply_source": "handoff",
         "is_handoff": True,
         "handoff_reason": reason,
         "handoff_state": {**transfer_result, "session_id": state.get("session_id")},

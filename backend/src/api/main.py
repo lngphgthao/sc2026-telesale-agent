@@ -1,6 +1,5 @@
 import logging
 import os
-import time
 import hashlib
 from pathlib import Path
 from contextlib import asynccontextmanager
@@ -116,10 +115,9 @@ app.add_middleware(
 install_error_handlers(app)
 
 
-@app.middleware("http")
-async def timestamp_request(request, call_next):
-    request.scope["sc2026_received_ns"] = time.perf_counter_ns()
-    return await call_next(request)
+from src.graph.timing import RequestTimingMiddleware
+
+app.add_middleware(RequestTimingMiddleware)
 
 _api = {"prefix": "/api", "dependencies": [Depends(require_internal_token)]}
 app.include_router(health.router, tags=["Health"])

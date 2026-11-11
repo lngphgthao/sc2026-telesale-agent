@@ -6,10 +6,15 @@ import time
 from sqlalchemy import event
 from sqlalchemy.pool import QueuePool
 
+from src.graph.timing import current_timing, timing_span
+
 _connection_time = ContextVar("physical_connection_ms", default=0.)
 
 
 def record(key, milliseconds=0., count=0):
+    collector = current_timing.get()
+    if collector:
+        collector.record_database(key, milliseconds + count)
     from src.graph.runtime import current_turn
     runtime = current_turn.get()
     if runtime:
@@ -55,9 +60,15 @@ def instrument_engine(engine):
     @event.listens_for(engine, "before_cursor_execute")
     def before(connection, cursor, statement, parameters, context, executemany):
         context._sc2026_started = time.perf_counter()
+        context._sc2026_span = timing_span("sql")
+        context._sc2026_span.__enter__()
 
     @event.listens_for(engine, "after_cursor_execute")
     def after(connection, cursor, statement, parameters, context, executemany):
+        span = getattr(context, "_sc2026_span", None)
+        if span:
+            span.__exit__(None, None, None)
+            context._sc2026_span = None
         elapsed = (time.perf_counter() - context._sc2026_started) * 1000
         record("query_ms", elapsed)
         record("query_count", count=1)
@@ -75,4 +86,9 @@ def instrument_engine(engine):
 
     @event.listens_for(engine, "handle_error")
     def failed(context):
+        span = getattr(context.execution_context, "_sc2026_span", None)
+        if span:
+            error = context.original_exception
+            span.__exit__(type(error), error, error.__traceback__)
+            context.execution_context._sc2026_span = None
         record("error_count", count=1)

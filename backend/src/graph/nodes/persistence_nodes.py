@@ -482,9 +482,17 @@ def schedule_session_commit(state: AgentState) -> None:
     # The episode lives in the evaluation schema selected for this request.
     request_context = copy_context()
 
+    def detached_commit():
+        from src.graph.runtime import current_turn
+        from src.graph.timing import current_timing, current_span
+        current_turn.set(None)
+        current_timing.set(None)
+        current_span.set(None)
+        persist_call_node(snapshot)
+
     def commit():
         try:
-            request_context.run(persist_call_node, snapshot)
+            request_context.run(detached_commit)
         except Exception:
             logger.exception("background session commit failed for %s", session_id)
         finally:

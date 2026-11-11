@@ -144,7 +144,7 @@ session_id = f"S{next_seq:06d}"   # S000001 – S999999
 | `khieu_nai` | Giải quyết khiếu nại |
 | `khac` | Khác |
 
-**`call_brief_json` structure** (schema: [`call_brief.schema.json`](file:///d:/SC2026/data/schemas/call_brief.schema.json)):
+**`call_brief_json` structure** (schema: [`call_brief.schema.json`](../../data/schemas/call_brief.schema.json)):
 
 | Key | Type | Req | Description |
 |---|---|---|---|

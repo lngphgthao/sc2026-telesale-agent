@@ -11,10 +11,12 @@ from typing import Any, Callable, Dict, List, Optional
 
 from langchain_core.messages import HumanMessage, ToolMessage, messages_from_dict
 
+from src.graph.timing import current_timing, timed, timing_span
 from src.graph.builder import chat_graph, graph
 from src.graph.trace import GraphTrace, new_run_id
 from src.memory.working.postgres_store import (
     SessionEndedError,
+    SessionNotFoundError,
     SessionOwnershipError,
     get_postgres_memory_store,
 )
@@ -195,12 +197,14 @@ def _restore_identity_from_events(events) -> Dict[str, Any]:
     }
 
 
+@timed("invoke_customer_turn")
 def invoke_customer_turn(**kwargs) -> Dict[str, Any]:
     from datetime import datetime
     from zoneinfo import ZoneInfo
     from src.graph.runtime import TurnRuntime, current_turn
     from src.graph.privacy import install_log_filter
     info = dict(kwargs.get("customer_info") or {})
+    info.pop("_call_brief_started_perf", None)
     call_date = str(info.get("call_date") or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date().isoformat())
     on_reply = kwargs.pop("on_reply_ready", None)
     kwargs.pop("on_tool_result", None)
@@ -208,8 +212,12 @@ def invoke_customer_turn(**kwargs) -> Dict[str, Any]:
                           customer_text=kwargs["message"], started_ns=kwargs.get("request_started_ns") or time.perf_counter_ns(),
                           identity=info, on_segment=kwargs.pop("on_answer_segment", None) or on_reply)
     runtime.eval_metadata = kwargs.get("eval_metadata") or {}
+    runtime.recognize_phone(info.get("phone"), runtime.started_ns)
+    from src.graph.nodes.input_nodes import _extract_phone
+    runtime.recognize_phone(_extract_phone(kwargs["message"]), runtime.started_ns)
     from src.graph.runtime import invocation_key
     runtime.request_fingerprint = invocation_key("chat", {key: kwargs.get(key) for key in ("customer_id", "message", "channel", "customer_info", "session_ended")})
+    kwargs["customer_info"] = info
     token = current_turn.set(runtime)
     install_log_filter()
     try:
@@ -246,26 +254,14 @@ def _invoke_customer_turn_impl(
     on_session_ready: Optional[Callable[[str], None]] = None,
     eval_metadata: Optional[Dict[str, Any]] = None,
     request_started_ns: Optional[int] = None,
+    input_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
+    request_started_ns = request_started_ns if request_started_ns is not None else time.perf_counter_ns()
     memory_store = get_postgres_memory_store()
     requested_customer_id = (
         customer_id if customer_id and customer_id != "anonymous" else None
     )
-    channel_aliases = {
-        "chat": "web_chat",
-        "call": "hotline",
-        "facebook": "chat_fanpage",
-        "zalo": "zalo_oa",
-    }
-    normalized_channel = channel_aliases.get(channel, channel)
-    if normalized_channel not in {
-        "hotline",
-        "chat_fanpage",
-        "zalo_oa",
-        "web_chat",
-        "other",
-    }:
-        normalized_channel = "other"
+    normalized_channel = normalize_channel(channel)
     active_session_id = session_id or memory_store.create_session(normalized_channel)
 
     try:
@@ -347,6 +343,7 @@ def _invoke_customer_turn_impl(
             "answer_segments": [],
             "answer_block_errors": [],
             "controlled_answer": False,
+            "reply_source": None,
         }
     else:
         initial_state = {
@@ -376,6 +373,7 @@ def _invoke_customer_turn_impl(
         "answer_segments": [],
         "answer_block_errors": [],
         "controlled_answer": False,
+        "reply_source": None,
         "handoff_state": events[-1].get("payload", {}).get("handoff_state") if events else None,
         "tool_evidence": events[-1].get("payload", {}).get("tool_evidence", []) if events else [],
         "historical_call_brief": (events[-1].get("payload", {}).get("historical_call_brief") if events else None),
@@ -401,32 +399,35 @@ def _invoke_customer_turn_impl(
     last_emitted_brief = None
     first_brief_latency = None
     try:
-        for mode, payload in chat_graph().stream(
-            initial_state,
-            stream_config,
-            stream_mode=["values", "debug"],
-            durability="exit",
-        ):
-            if mode == "values":
-                final_state = payload
-                current_brief = payload.get("call_brief")
-                if first_brief_latency is None and isinstance(current_brief, dict):
-                    first_brief_latency = current_brief.get("latency_ms")
-                if (
-                    on_call_brief
-                    and isinstance(current_brief, dict)
-                    and current_brief != last_emitted_brief
-                ):
-                    on_call_brief(current_brief)
-                    last_emitted_brief = current_brief
-            elif mode == "debug":
-                if runtime:
-                    node = (payload.get("payload") or {}).get("name")
-                    if payload.get("type") == "task":
-                        runtime.node_started[node] = time.perf_counter_ns()
-                    elif payload.get("type") == "task_result" and node in runtime.node_started:
-                        runtime.phases[node] = runtime.phases.get(node, 0) + int((time.perf_counter_ns() - runtime.node_started.pop(node)) // 1_000_000)
-                trace.debug_event(payload)
+        with timing_span("graph"):
+            for mode, payload in chat_graph().stream(
+                initial_state,
+                stream_config,
+                stream_mode=["values", "debug"],
+                durability="exit",
+            ):
+                if mode == "values":
+                    final_state = payload
+                    current_brief = payload.get("call_brief")
+                    brief_ready = not runtime or runtime.brief_ready_ns is not None
+                    if brief_ready and first_brief_latency is None and isinstance(current_brief, dict):
+                        first_brief_latency = current_brief.get("latency_ms")
+                    if (
+                        on_call_brief
+                        and brief_ready
+                        and isinstance(current_brief, dict)
+                        and current_brief != last_emitted_brief
+                    ):
+                        on_call_brief(current_brief)
+                        last_emitted_brief = current_brief
+                elif mode == "debug":
+                    if runtime:
+                        node = (payload.get("payload") or {}).get("name")
+                        if payload.get("type") == "task":
+                            runtime.node_started[node] = time.perf_counter_ns()
+                        elif payload.get("type") == "task_result" and node in runtime.node_started:
+                            runtime.phases[node] = runtime.phases.get(node, 0) + int((time.perf_counter_ns() - runtime.node_started.pop(node)) // 1_000_000)
+                    trace.debug_event(payload)
     except Exception as error:
         trace.run_failed(error)
         raise
@@ -436,11 +437,26 @@ def _invoke_customer_turn_impl(
         final_state = initial_state
     ended_ns = time.perf_counter_ns()
     graph_finished_ns = ended_ns
+    if final_state.get("reply_source") not in {"intake", "identity", "handoff", "fallback"} and not (final_state.get("reply_source") == "planner" and final_state.get("output_valid")):
+        raise RuntimeError("Graph returned a reply without publication approval")
     if runtime and runtime.first_answer_ns is None:
         reply = response_from_graph(final_state)["reply"]
         runtime.emit(reply)
+    if runtime and runtime.emitted_segments:
+        if "".join(runtime.emitted_segments) != response_from_graph(final_state)["reply"]:
+            raise RuntimeError("Published reply differs from the final transcript")
     measured_first_ns = runtime.first_answer_ns if runtime and runtime.first_answer_ns else ended_ns
     ended_ns = (runtime.last_answer_ns if runtime and runtime.on_segment and runtime.last_answer_ns else max(ended_ns, measured_first_ns))
+    if runtime and not runtime.on_segment:
+        measured_first_ns = ended_ns
+        runtime.first_answer_ns = ended_ns
+        runtime.last_answer_ns = ended_ns
+    final_state["_latency"] = {"ttft_ms": int(max(0, (measured_first_ns - request_started_ns) // 1_000_000)),
+                               "total_ms": int(max(0, (ended_ns - request_started_ns) // 1_000_000))}
+    collector = current_timing.get()
+    if collector:
+        with collector.lock:
+            collector.marks["graph_complete"] = graph_finished_ns
     remember_live_session(active_session_id, final_state)
     if final_state.get("session_ended") and not final_state.get("finalized"):
         from src.graph.nodes.persistence_nodes import schedule_session_commit
@@ -453,6 +469,7 @@ def _invoke_customer_turn_impl(
                 str(final_state.get("turn_id") or active_turn_id),
                 ttft_ms=int(max(0, (measured_first_ns - request_started_ns) // 1_000_000)),
                 total_latency_ms=int(measured_total_ms),
+                **({"input_mode": input_mode} if input_mode else {}),
             )
         except Exception:
             logger.warning("Could not persist turn latency for turn_id=%s", active_turn_id, exc_info=True)
@@ -505,16 +522,17 @@ def finalize_session(
         raise ValueError("session_id is required to finalize a session.")
 
     store = get_postgres_memory_store()
-    stored_customer_id = store.get_session_customer_id(active_session_id)
-    requested_customer_id = (
-        customer_id if customer_id and customer_id != "anonymous" else None
-    )
+    session = store.get_session(active_session_id)
+    if session is None:
+        raise SessionNotFoundError("Session not found.")
+    stored_customer_id = session.get("customer_id")
+    requested_customer_id = requested_customer(customer_id)
     if (
         requested_customer_id
         and stored_customer_id
         and requested_customer_id != stored_customer_id
     ):
-        raise ValueError("The session is associated with a different customer.")
+        raise SessionOwnershipError("The session is associated with a different customer.")
     restored_customer_id = requested_customer_id or stored_customer_id
     if restored_customer_id and not stored_customer_id:
         store.update_session_customer_id(active_session_id, restored_customer_id)
@@ -649,6 +667,7 @@ def response_from_graph(result: Dict[str, Any]) -> Dict[str, Any]:
 
     return {
         "reply": reply,
+        "latency": result.get("_latency") or result.get("latency") or {},
         "session_id": result.get("session_id"),
         "turn_id": result.get("turn_id"),
         "turn_number": result.get("turn_number"),

@@ -15,6 +15,13 @@ def test_reporter_uses_canonical_btc_evaluator():
     assert Path(reporter.official.__file__).resolve() == (ROOT / "data/eval_btc/reference_eval.py").resolve()
 
 
+def test_timing_version_distinguishes_legacy_and_missing_manifest():
+    assert reporter.timing_version(None) is None
+    assert reporter.timing_version({"backend": {}}) == 1
+    assert reporter.timing_version({"backend": {"execution": {"timing_protocol_version": 2}}}) == 2
+    assert reporter.timing_version({"backend": {"execution": {"answer_protocol": "guarded_buffered_v2"}}}) == 2
+
+
 def fixture_files(tmp_path, full_question="confirm"):
     folder = tmp_path / "scenarios" / "nested"
     folder.mkdir(parents=True)
@@ -41,6 +48,19 @@ def fixture_files(tmp_path, full_question="confirm"):
         path.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
         paths.append(path)
     return tmp_path / "scenarios", *paths
+
+
+def test_report_does_not_treat_different_timing_versions_as_equivalent(tmp_path):
+    scenarios, full, baseline = fixture_files(tmp_path)
+    for path, config, version in ((full, "full", 2), (baseline, "baseline_no_memory", 1)):
+        path.with_suffix(".run.json").write_text(json.dumps({
+            "run_id": path.stem, "config": config,
+            "backend": {"execution": {"timing_protocol_version": version}},
+        }), encoding="utf-8")
+    report = reporter.make_report(scenarios, full, baseline)
+    assert report["timing_protocol_versions"] == {"full": 2, "baseline": 1}
+    assert any("Timing protocol versions differ" in reason
+               for reason in report["qualification"]["reasons"])
 
 
 def test_official_metrics_and_thresholds_are_preserved(tmp_path):

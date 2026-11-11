@@ -229,6 +229,9 @@ def test_customer_will_call_back_prose_can_stream(monkeypatch):
                 "relative_time": {},
             },
         })
+        # Ứng viên chỉ được phát sau khi review đạt.
+        assert emitted == []
+        output_guardrail_node(result)
     finally:
         current_turn.reset(token)
     assert "ghi nhận" in "".join(emitted)
@@ -258,6 +261,9 @@ def test_accepted_answer_streams_one_sentence(monkeypatch):
             "messages": [HumanMessage(content="Chào em.")],
             "current_call_context": {"original_text": "Chào em."},
         })
+        # Ứng viên chỉ được phát sau khi review đạt.
+        assert emitted == []
+        output_guardrail_node(result)
     finally:
         current_turn.reset(token)
     assert emitted == [result["messages"][0].content]

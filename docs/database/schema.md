@@ -26,6 +26,10 @@ Các bảng trong migration local:
 
 Backend vẫn đọc `working_events`, `episodic_memory` và checkpoint LangGraph. Những bảng đó không còn trên database Supabase sau `20261028160000_match_target_schema.sql`. Đừng chạy `run_migration.py` lên database này.
 
+## Tài liệu tham chiếu
+
+`supabase_current_schema.md` là snapshot sinh bởi `scripts/database/inspect_supabase_schema.py`. `database_format_rule.md` ghi quy tắc định dạng ID/field cho từng bảng, dẫn xuất từ snapshot đó.
+
 ## Tài liệu cũ
 
 Các bản mô tả trước đó nằm trong `docs/database/archive/`. Script một lần và seeder CRM cũ nằm trong `scripts/database/archive/`.
