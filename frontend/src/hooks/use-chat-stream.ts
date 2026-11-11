@@ -271,6 +271,7 @@ export function useChatStream(connection?: ChatConnection) {
 				setSessionInitialized(true);
 			} catch (e) {
 				console.error(e);
+				setStartError(e instanceof Error ? e.message : "Không khôi phục được phiên.");
 				setSessionInitialized(true);
 			}
 		})();
@@ -311,6 +312,7 @@ export function useChatStream(connection?: ChatConnection) {
 					text: userMsg,
 					timestamp: Date.now(),
 					audioUrl,
+					asr: inputMode === "asr_transcript",
 				},
 				{ id: assistantId, role: "assistant", text: "", timestamp: Date.now() },
 			]);

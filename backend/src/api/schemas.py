@@ -376,6 +376,9 @@ class TranscriptionSegment(BaseModel):
     start_ms: int
     end_ms: int
     text: str
+    speaker: str | None = None
+    speaker_id: int | None = None
+    role_source: str | None = None
 
 
 class TranscriptionResponse(BaseModel):
@@ -385,3 +388,4 @@ class TranscriptionResponse(BaseModel):
     duration_ms: int
     model: str
     processing_ms: int
+    diarization_method: str = "none"

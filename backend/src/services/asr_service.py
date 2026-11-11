@@ -18,6 +18,7 @@ class Transcript:
     segments: List[dict]
     duration_ms: int
     model: str
+    diarization_method: str = "none"
 
 
 def transcribe(audio_path: str, language: str = "vi") -> Transcript:
@@ -30,7 +31,18 @@ def transcribe(audio_path: str, language: str = "vi") -> Transcript:
         from src.asr.pipeline import transcribe_file
 
         # shortcut: transcribe_file nạp lại model mỗi request (~1 s); cache engine nếu p95 latency vượt ngưỡng.
-        dialogue = transcribe_file(Path(audio_path), uuid.uuid4().hex, Path(model_dir))
+        segmentation = os.getenv("ASR_SEGMENTATION_METHOD", "silence").strip().lower()
+        options = {}
+        if segmentation == "silero":
+            vad_path = os.getenv("ASR_VAD_MODEL_PATH", "").strip()
+            if not vad_path:
+                raise RuntimeError("ASR_VAD_MODEL_PATH is required for Silero VAD.")
+            options = {"segmentation_method": "silero", "vad_model_path": Path(vad_path)}
+        elif segmentation != "silence":
+            raise RuntimeError("Invalid ASR_SEGMENTATION_METHOD.")
+        # UI uploads are customer-only input; never run offline diarization here.
+        options["diarization"] = False
+        dialogue = transcribe_file(Path(audio_path), uuid.uuid4().hex, Path(model_dir), **options)
     except (ImportError, FileNotFoundError, subprocess.CalledProcessError) as error:
         raise RuntimeError("Local ASR failed.") from error
     turns = dialogue.get("turns") or dialogue.get("speaker_segments") or []
@@ -41,9 +53,12 @@ def transcribe(audio_path: str, language: str = "vi") -> Transcript:
                 "start_ms": int(turn["start"] * 1000),
                 "end_ms": int(turn["end"] * 1000),
                 "text": turn["text"],
+                "speaker": "C",
+                "role_source": "declared_customer_upload",
             }
             for turn in turns
         ],
         duration_ms=int(dialogue["audio_duration_seconds"] * 1000),
         model=MODEL_LABEL,
+        diarization_method=dialogue.get("diarization_method", "none"),
     )

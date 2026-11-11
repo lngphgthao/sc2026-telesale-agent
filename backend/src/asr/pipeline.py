@@ -11,12 +11,22 @@ import soundfile as sf
 from .audio_preprocess import preprocess_audio
 from .build_turns import build_dialogue_turns
 from .callback_time import attach_callbacks
+from .corrections.engine import correct_dialogue
+from .corrections.qwen_client import enabled as qwen_enabled
 from .entity_extraction import attach_entities
 from .zipformer_engine import ZipFormerEngine
 
 
 def transcribe_file(audio: Path, call_id: str, model_dir: Path,
-                    recorded_at: str | None = None, *, num_threads: int = 4) -> dict:
+                    recorded_at: str | None = None, *, num_threads: int = 4,
+                    segmentation_method: str = "silence",
+                    vad_model_path: Path | None = None,
+                    diarization: bool = False,
+                    single_speaker_customer: bool = False,
+                    diarization_threshold: float = 0.65,
+                    diarization_min_duration_on: float = 0.3,
+                    diarization_min_duration_off: float = 0.5,
+                    audio_stream_index: int | None = None) -> dict:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", call_id):
         raise ValueError("call_id must be 1-128 ASCII letters, digits, _ or -")
     call_date = None
@@ -26,21 +36,51 @@ def transcribe_file(audio: Path, call_id: str, model_dir: Path,
             raise ValueError("recorded_at must include a timezone offset")
         call_date = capture.date().isoformat()
     with tempfile.TemporaryDirectory(prefix="asr-") as work:
-        processed = preprocess_audio(audio, Path(work) / "audio.wav")
+        processed = preprocess_audio(audio, Path(work) / "audio.wav",
+                                     audio_stream_index=audio_stream_index)
         duration = sf.info(str(processed)).duration
-        engine = ZipFormerEngine(model_dir, num_threads)
+        engine = ZipFormerEngine(model_dir, num_threads,
+                                segmentation_method=segmentation_method,
+                                vad_model_path=vad_model_path,
+                                enable_diarization=diarization,
+                                single_speaker_customer=single_speaker_customer,
+                                diarization_threshold=diarization_threshold,
+                                diarization_min_duration_on=diarization_min_duration_on,
+                                diarization_min_duration_off=diarization_min_duration_off)
         engine.load_model()
         started = time.perf_counter()
         segments = engine.transcribe(processed)
         elapsed = time.perf_counter() - started
+    dialogue = finalize_segments(segments, call_id, duration, elapsed, recorded_at,
+                                 segmentation_method=segmentation_method,
+                                 preserve_unknown_turns=diarization)
+    dialogue["diarization_method"] = getattr(engine, "diarization_method", "none")
+    if engine.diarization_method == "sherpa_onnx":
+        dialogue["diarization_spans"] = engine.diarization_spans
+    return dialogue
+
+
+def finalize_segments(segments: list[dict], call_id: str, duration: float,
+                      elapsed: float, recorded_at: str | None = None, *,
+                      segmentation_method: str = "silence",
+                      preserve_unknown_turns: bool = False) -> dict:
+    """Shared final ASR processing for file and microphone input."""
+    call_date = datetime.fromisoformat(recorded_at).date().isoformat() if recorded_at else None
     dialogue = build_dialogue_turns(segments, transcript_id=call_id)
     if recorded_at is not None:
         dialogue.update(recorded_at=recorded_at, call_date=call_date)
-    attach_entities(dialogue, call_date)
+    if qwen_enabled() and dialogue["turns"]:
+        from .catalog import get_products
+
+        products = get_products()
+        correct_dialogue(dialogue, products)
+        attach_entities(dialogue, call_date, products=products)
+    else:
+        attach_entities(dialogue, call_date)
     attach_callbacks(dialogue, call_date)
     dialogue.update(audio_duration_seconds=round(duration, 3),
-                    asr_time_seconds=round(elapsed, 3), segmentation_method="silence")
-    if any(turn["speaker"] not in ("A", "C") for turn in dialogue["turns"]):
+                    asr_time_seconds=round(elapsed, 3), segmentation_method=segmentation_method)
+    if not preserve_unknown_turns and any(turn["speaker"] not in ("A", "C") for turn in dialogue["turns"]):
         dialogue["speaker_segments"] = dialogue.pop("turns")
     return dialogue
 

@@ -84,7 +84,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 			pending,
 			isError: message.isError,
 			audioUrl: message.audioUrl,
-			asr: message.role === "user" && Boolean(message.audioUrl),
+			asr: message.role === "user" && (Boolean(message.asr) || Boolean(message.audioUrl)),
 		};
 	});
 
@@ -94,6 +94,13 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 			return;
 		}
 		void chat.sendMessage(text);
+	};
+	const sendAsr = (text: string) => {
+		if (!chat.sessionReady || ended) {
+			notify("Phiên chat chưa sẵn sàng.");
+			return;
+		}
+		void chat.sendMessage(text, undefined, "asr_transcript");
 	};
 
 	const upload = (file: File) => {
@@ -191,6 +198,14 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 						<div className="customer-heading">
 							<h1>Xin chào, {session.name}</h1>
 							<p className="sub">{theme.welcomeText}</p>
+							{chat.startError && !chat.sessionReady && (
+								<div role="alert" className="phone-callout">
+									Không mở được phiên tư vấn: {chat.startError}{" "}
+									<button className="btn small" type="button" onClick={() => window.location.reload()}>
+										Thử kết nối lại
+									</button>
+								</div>
+							)}
 						</div>
 						<div className="customer-grid-layout">
 							<ConversationPane
@@ -208,6 +223,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 								failed={failed}
 								transcribing={chat.transcribing}
 								onSend={send}
+								onStreamFinal={sendAsr}
 								onUpload={upload}
 								onEnd={endSession}
 								onRestart={chat.startNewSession}
