@@ -134,9 +134,7 @@ python -m data_gen.coverage_matrix.make_coverage_matrix stubs `
   --out generated/scenario-dataset/briefs/
 ```
 
-Script không ghi đè brief đã tồn tại. Stub generator điền deterministic goal, SKU,
-policy, outcome và story mặc định từ BTC data để pipeline có thể chạy end-to-end;
-reviewer vẫn phải đọc và tinh chỉnh nội dung theo hard case trước khi freeze.
+Script không ghi đè brief đã tồn tại. Stub generator điền deterministic goal, SKU, policy, outcome và story mặc định từ BTC data để pipeline có thể chạy end-to-end; reviewer vẫn phải đọc và tinh chỉnh nội dung theo hard case trước khi freeze.
 
 Lưu ý: brief stub là khung nội bộ, không phải scenario BTC. Sau khi điền xong, chạy:
 

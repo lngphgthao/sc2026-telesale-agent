@@ -13,6 +13,7 @@ from fastapi import HTTPException
 from sqlalchemy import MetaData, Table, select, text
 from sqlalchemy.exc import OperationalError
 
+from src.graph.timing import timed
 from src.eval.context import EvaluationScope
 from src.eval.environment import data_schema, verify_database, in_evaluation_storage
 from src.memory.working.postgres_store import get_postgres_memory_store
@@ -268,6 +269,7 @@ def prepare_call(payload: dict) -> dict:
 
 @in_evaluation_storage
 @_retry_dropped_connection
+@timed("claim_request")
 def claim_request(context_id: str, request: dict) -> tuple[EvaluationScope | None, dict | None]:
     engine = _engine()
     metadata = request.get("eval_metadata") or {}
@@ -321,6 +323,7 @@ def claim_request(context_id: str, request: dict) -> tuple[EvaluationScope | Non
 
 @in_evaluation_storage
 @_retry_dropped_connection
+@timed("finish_request")
 def finish_request(context_id: str, metadata: dict, response: dict | None, error: str | None = None) -> None:
     with _engine().begin() as connection:
         connection.execute(text(

@@ -29,6 +29,8 @@ class TurnRuntime:
     emitted_segments: list[str] = field(default_factory=list)
     first_answer_ns: int | None = None
     last_answer_ns: int | None = None
+    brief_started_ns: int | None = None
+    brief_ready_ns: int | None = None
     lock: Any = field(default_factory=Lock)
     vault: Any = None
     state: dict = field(default_factory=dict)
@@ -60,7 +62,18 @@ class TurnRuntime:
         with self.lock:
             return self._key_locks.setdefault(key, Lock())
 
-    def emit(self, text: str):
+    def recognize_phone(self, phone: str | None, started_ns: int | None = None) -> None:
+        """Đồng hồ brief chỉ thuộc lượt hiện tại, không đi vào state lưu bền."""
+        from src.tools.tool_repository import _is_valid_phone, _normalize_phone
+        if isinstance(phone, str) and _is_valid_phone(_normalize_phone(phone)):
+            self.brief_started_ns = self.brief_started_ns or started_ns or time.perf_counter_ns()
+            from src.graph.timing import current_timing
+            collector = current_timing.get()
+            if collector:
+                with collector.lock:
+                    collector.marks.setdefault("phone_recognized", self.brief_started_ns)
+
+    def emit(self, text: str) -> None:
         if not text:
             return
         now = time.perf_counter_ns()
@@ -70,6 +83,12 @@ class TurnRuntime:
             self.emitted_segments.append(text)
         if self.on_segment:
             self.on_segment(text)
+        from src.graph.timing import current_timing
+        collector = current_timing.get()
+        if collector:
+            with collector.lock:
+                collector.marks.setdefault("first_answer", now)
+                collector.marks["last_answer"] = now
 
 
 current_turn: ContextVar[TurnRuntime | None] = ContextVar("graph_turn", default=None)

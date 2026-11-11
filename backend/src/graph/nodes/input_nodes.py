@@ -433,7 +433,7 @@ def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
                 "guardrail_feedback": "human_requested", **session_context}
     reply = choice["reply"] or _INTAKE_FALLBACK[action]
     return {"input_valid": True, "input_handled": True, "intake_action": action,
-            "messages": [AIMessage(content=reply)], **session_context}
+            "messages": [AIMessage(content=reply)], "reply_source": "intake", **session_context}
 
 
 def normalize_input_node(state: AgentState) -> Dict[str, Any]:
@@ -523,6 +523,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     # ---- Case A — customer_id already present in state ----
     existing_customer_id = state.get("customer_id")
     context = dict(state.get("customer_info") or {})
+    context.pop("_call_brief_started_perf", None)
     prior_lookup = ((state.get("current_call_context") or {}).get("_identity_lookup") or {}).get("result") or {}
     if existing_customer_id and prior_lookup.get("customer_id") == existing_customer_id:
         context = {**prior_lookup, **context}
@@ -552,7 +553,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     ):
         context = _fill_known_customer(context, existing_customer_id)
         context["_input_text"] = context.get("_input_text", "") or ""
-        context.setdefault("_call_brief_started_perf", time.perf_counter())
+        _recognize_brief_phone(context.get("phone"))
         return {
             "customer_id": existing_customer_id,
             "customer_info": context,
@@ -597,7 +598,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     # Call Brief timing begins at phone recognition, before CRM resolution and
     # memory/freshness reads. It is monotonic and remains internal request state.
     if phone:
-        context.setdefault("_call_brief_started_perf", time.perf_counter())
+        _recognize_brief_phone(phone)
 
     # Kênh Zalo/Facebook đã có ID: tra CRM trước khi hỏi lại số điện thoại.
     channel_zalo = str(context.get("zalo_id") or "").strip() or None
@@ -639,6 +640,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
             if matched_phone and _is_valid_phone(matched_phone):
                 phone = matched_phone
                 context["phone"] = matched_phone
+                _recognize_brief_phone(matched_phone)
             else:
                 customer_id = channel_result["customer_id"]
                 session_id = state.get("session_id")
@@ -696,7 +698,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
             context["name"] = known_name
         if known.get("honorific"):
             context["honorific"] = known["honorific"]
-        context.setdefault("_call_brief_started_perf", time.perf_counter())
+        _recognize_brief_phone(context.get("phone"))
         return {
             "customer_id": known["customer_id"],
             "customer_info": context,
@@ -975,6 +977,7 @@ def request_identity_node(state: AgentState) -> Dict[str, Any]:
 
     return {
         "messages": [AIMessage(content=question)],
+        "reply_source": "identity",
         "customer_info": customer_info,
         "needs_identity": True,
         "identity_attempts": attempts,
@@ -1352,7 +1355,53 @@ def _assemble_precomputed_brief(
     }
 
 
+def _recognize_brief_phone(phone: Optional[str]) -> None:
+    """Ghi mốc nhận diện một lần trong request hiện tại."""
+    from src.graph.runtime import current_turn
+    from src.graph.timing import current_timing
+    runtime = current_turn.get()
+    if runtime:
+        runtime.recognize_phone(phone)
+    collector = current_timing.get()
+    if collector and isinstance(phone, str) and _is_valid_phone(_normalize_phone(phone)):
+        collector.mark("phone_recognized")
+
+
 def build_call_brief_node(state: AgentState) -> Dict[str, Any]:
+    """Chốt latency sau freshness, validate và persistence bắt buộc của brief."""
+    from src.graph.runtime import current_turn
+    from src.graph.timing import current_timing, timing_span
+    runtime, collector = current_turn.get(), current_timing.get()
+    info = dict(state.get("customer_info") or {})
+    info.pop("_call_brief_started_perf", None)
+    _recognize_brief_phone(info.get("phone"))
+    started_ns = (runtime.brief_started_ns if runtime else None)
+    if started_ns is None and collector:
+        started_ns = collector.marks.get("phone_recognized")
+    if started_ns is None:
+        started_ns = time.perf_counter_ns()
+    refresh = (state.get("call_brief") or {}).get("session_id") == state.get("session_id")
+    with timing_span("call_brief_refresh" if refresh else "call_brief_load"):
+        result = _build_call_brief_node({**state, "customer_info": info})
+        brief = result.get("call_brief")
+        unresolved = result.get("needs_identity", state.get("needs_identity", False))
+        if unresolved:
+            result["call_brief"] = None
+            result["call_brief_latency_ms"] = None
+            return result
+        if brief:
+            _validate_call_brief_schema(brief)
+            latency_ms = max(0, (time.perf_counter_ns() - started_ns) // 1_000_000)
+            brief["latency_ms"] = latency_ms
+            result["call_brief_latency_ms"] = latency_ms
+            if runtime:
+                runtime.brief_ready_ns = time.perf_counter_ns()
+            if collector:
+                collector.mark("brief_refreshed" if refresh else "brief_ready")
+        return result
+
+
+def _build_call_brief_node(state: AgentState) -> Dict[str, Any]:
     """Build the structured CallBrief for the planner.
 
     Inputs: ``customer_id``/``customer_info`` (identity), Postgres session
@@ -1365,9 +1414,7 @@ def build_call_brief_node(state: AgentState) -> Dict[str, Any]:
 
     customer_info = state.get("customer_info") or {}
 
-    started_at = customer_info.get("_call_brief_started_perf")
-    if not isinstance(started_at, (int, float)):
-        started_at = time.perf_counter()
+    started_at = time.perf_counter()
 
     customer_id = state.get("customer_id")
     session_id = state.get("session_id")

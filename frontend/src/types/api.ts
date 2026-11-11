@@ -322,6 +322,7 @@ export interface Message {
 	text: string;
 	timestamp?: number;
 	isError?: boolean;
+	asr?: boolean;
 	/** Blob URL of the uploaded recording; only lives for the current page. */
 	audioUrl?: string;
 }

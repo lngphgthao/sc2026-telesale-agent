@@ -592,6 +592,7 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
         "identity_conflict",
     }:
         return {
+            "reply_source": "planner",
             "messages": [
                 AIMessage(
                     content=(
@@ -605,6 +606,7 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
 
     if needs_identity and identity_status == "system_error":
         return {
+            "reply_source": "planner",
             "messages": [
                 AIMessage(
                     content=(
@@ -656,7 +658,7 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
                     "Dạ em chưa nhận diện được thông tin của mình ạ. "
                     "Mình cho em xin tên và số điện thoại để em hỗ trợ chính xác hơn nhé ạ?"
                 )
-            return {"messages": [AIMessage(content=question)]}
+            return {"reply_source": "planner", "messages": [AIMessage(content=question)]}
 
     from src.graph.runtime import current_turn
     runtime = current_turn.get()
@@ -669,7 +671,7 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
         if runtime.planner_steps > 6 or runtime.remaining() <= 0:
             runtime.incomplete_reason = "planning_budget_exceeded"
             runtime.infrastructure_errors.append("planning_budget_exceeded")
-            return {"answer_block_errors": ["planning_budget_exceeded"]}
+            return {"reply_source": "planner", "answer_block_errors": ["planning_budget_exceeded"]}
     prompt_messages = build_planner_prompt(state)
     prompt_chars = _prompt_size_chars(prompt_messages)
     estimated_tokens = _estimate_tokens(
@@ -692,7 +694,7 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
     accepted = None
     reply_error = None
 
-    def consider(text, emit=False):
+    def consider(text):
         nonlocal accepted, reply_error
         if accepted is not None or reply_error:
             return
@@ -701,25 +703,9 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
         except ValueError as error:
             reply_error = str(error)
             return
-        if emit and runtime and runtime.on_segment:
-            runtime.emit(accepted)
-
-    def incomplete(code):
-        if runtime:
-            runtime.incomplete_reason = code
-            if code not in runtime.infrastructure_errors:
-                runtime.infrastructure_errors.append(code)
-        if runtime and runtime.emitted_segments:
-            content = "".join(runtime.emitted_segments)
-            return {"messages": [AIMessage(content=content)], "controlled_answer": False, "answer_block_errors": []}
-        note = "Phản hồi chưa hoàn tất vì thông tin chưa được xác minh đầy đủ. Em chưa thể cam kết thêm ở bước này.\n"
-        if runtime and runtime.on_segment:
-            runtime.emit(note)
-        content = "".join(runtime.emitted_segments) if runtime and runtime.on_segment else (accepted or "") + note
-        return {"messages": [AIMessage(content=content)], "controlled_answer": False, "answer_block_errors": []}
 
     def rejected():
-        return {"messages": [AIMessage(content="")], "answer_block_errors": [reply_error],
+        return {"reply_source": "planner", "messages": [AIMessage(content="")], "answer_block_errors": [reply_error],
                 "guardrail_feedback": reply_error, "controlled_answer": False}
 
     try:
@@ -749,8 +735,6 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
             runtime.phases["planner_ms"] = runtime.phases.get("planner_ms", 0) + int((time.perf_counter() - inference_started) * 1000)
     except Exception as error:
         logger.warning("planner LLM call failed: %s", error, exc_info=True)
-        if runtime and runtime.emitted_segments:
-            return incomplete(getattr(error, "diagnostic", {}).get("code", "stream_incomplete"))
         from src.graph.provider_calls import ProviderFailure
         if isinstance(error, ProviderFailure) or _is_quota_error(error):
             if runtime:
@@ -762,6 +746,7 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
                 )
             )
             return {
+                "reply_source": "planner",
                 "messages": [fallback],
                 "guardrail_feedback": f"Planner LLM quota/size error: {error}",
             }
@@ -778,37 +763,16 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
     if response.tool_calls:
         kept, hold = _hold_address_read(response.tool_calls, state)
         if hold:
-            return {"answer_block_errors": [hold], "guardrail_feedback": hold}
+            return {"reply_source": "planner", "answer_block_errors": [hold], "guardrail_feedback": hold}
         if len(kept) != len(response.tool_calls):
             response = response.model_copy(update={"tool_calls": kept})
         # A preamble plus a tool call is one plan. Speak nothing until the tool result is in.
-        return {"messages": [response], "answer_block_errors": [], "controlled_answer": False}
-    if runtime and runtime.on_segment and not runtime.emitted_segments:
-        spoken = _message_text_safe(response)
-        try:
-            spoken = _checked_reply(spoken, state)
-        except ValueError as error:
-            reply_error = str(error)
-            return rejected()
-        runtime.emit(spoken)
-        response = response.model_copy(update={"content": spoken})
-        return {"messages": [response], "answer_segments": [spoken], "controlled_answer": False, "answer_block_errors": []}
-    if runtime and runtime.emitted_segments:
-        spoken = "".join(runtime.emitted_segments)
-        try:
-            checked = _checked_reply(spoken, state)
-        except ValueError:
-            checked = spoken
-        if checked.startswith(spoken) and checked != spoken and runtime.on_segment:
-            runtime.emit(checked[len(spoken):])
-            spoken = "".join(runtime.emitted_segments)
-        response = response.model_copy(update={"content": spoken})
-        return {"messages": [response], "answer_segments": [spoken], "controlled_answer": False, "answer_block_errors": []}
+        return {"reply_source": "planner", "messages": [response], "answer_block_errors": [], "controlled_answer": False}
     if reply_error:
         return rejected()
     if accepted is None:
-        consider(_message_text_safe(response), emit=False)
+        consider(_message_text_safe(response))
     if reply_error:
         return rejected()
     response = response.model_copy(update={"content": accepted})
-    return {"messages": [response], "answer_segments": [accepted], "controlled_answer": False, "answer_block_errors": []}
+    return {"reply_source": "planner", "messages": [response], "answer_segments": [accepted], "controlled_answer": False, "answer_block_errors": []}

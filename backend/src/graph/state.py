@@ -25,7 +25,7 @@ class AgentState(TypedDict, total=False):
 
     # Session continuity
     call_brief: Optional[Dict[str, Any]]
-    call_brief_latency_ms: int
+    call_brief_latency_ms: Optional[int]
     # Prior-session facts retained only for evidence-based trace labeling.
     facts_available_for_trace: Dict[str, Any]
     session_id: str
@@ -44,6 +44,7 @@ class AgentState(TypedDict, total=False):
     input_valid: bool
     input_handled: bool
     intake_action: Optional[str]
+    reply_source: Optional[str]
     output_valid: bool
     guardrail_feedback: Optional[str]
 

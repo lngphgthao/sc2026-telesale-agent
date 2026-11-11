@@ -86,8 +86,8 @@ def test_unpublished_partial_prefix_is_discarded_on_retry(runtime, monkeypatch):
     emitted = []
     runtime.on_segment = emitted.append
     result = planner.plan_step_node(state())
-    assert len(calls) == 2 and len(emitted) == 1
-    assert result["messages"][0].content == "".join(emitted)
+    assert len(calls) == 2 and emitted == []
+    assert result["messages"][0].content == "Dạ em là trợ lý AI của shop ạ.\n"
     assert not runtime.infrastructure_errors
 
 
@@ -207,7 +207,7 @@ def test_invalid_manifest_emits_nothing_and_returns_required_tool(runtime, monke
     model = Mock(stream=lambda _: iter([AIMessageChunk(content="Dạ giá là 4.890.000 đồng ạ.\n")]))
     monkeypatch.setattr(planner, "planner_llm", model)
     result = planner.plan_step_node(state())
-    assert emitted == [result["messages"][0].content]
+    assert emitted == []
     assert not result["answer_block_errors"]
     assert "4.890.000" in result["messages"][0].content
 
@@ -260,7 +260,7 @@ def test_reserved_current_turn_does_not_clear_previous_context(monkeypatch):
     captured = []
     def stream(initial, *args, **kwargs):
         captured.append(initial)
-        yield "values", {**initial, "messages": [AIMessage(content="fixture")], "session_id": "S000201"}
+        yield "values", {**initial, "messages": [AIMessage(content="fixture")], "session_id": "S000201", "reply_source": "identity"}
     monkeypatch.setattr(graph_runner, "graph", Mock(checkpointer_enabled=False))
     monkeypatch.setattr(graph_runner, "chat_graph", lambda: Mock(stream=stream))
     graph_runner._invoke_customer_turn_impl(customer_id="C051", session_id="S000201", turn_id=None,

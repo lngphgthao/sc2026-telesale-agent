@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useStreamingAsr } from "@/hooks/use-streaming-asr";
 import { MessageMarkdown } from "@/features/chat/components/message-markdown";
 import type { CustomerChannel } from "@/features/portal/types";
 import { useI18n } from "@/lib/i18n/provider";
@@ -91,75 +92,9 @@ function CallHero({
 	);
 }
 
-/** Microphone capture via MediaRecorder; ``stop`` hands the clip to ``onClip``, ``cancel`` discards it. */
-function useMicRecorder(
-	onClip: (file: File) => void,
-	onError: (message: string) => void,
-	errors: { unsupported: string; denied: string },
-) {
-	const [recording, setRecording] = useState(false);
-	const recorderRef = useRef<MediaRecorder | null>(null);
-	const streamRef = useRef<MediaStream | null>(null);
-	const discardRef = useRef(false);
-	const onClipRef = useRef(onClip);
-	onClipRef.current = onClip;
-
-	const start = async () => {
-		if (recorderRef.current) return;
-		if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-			onError(errors.unsupported);
-			return;
-		}
-		let stream: MediaStream;
-		try {
-			stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-		} catch {
-			onError(errors.denied);
-			return;
-		}
-		const recorder = new MediaRecorder(stream);
-		const chunks: Blob[] = [];
-		discardRef.current = false;
-		recorder.ondataavailable = (event) => {
-			if (event.data.size) chunks.push(event.data);
-		};
-		recorder.onstop = () => {
-			stream.getTracks().forEach((track) => track.stop());
-			recorderRef.current = null;
-			setRecording(false);
-			if (discardRef.current || !chunks.length) return;
-			const type = recorder.mimeType || "audio/webm";
-			const ext = type.includes("ogg") ? "ogg" : type.includes("mp4") ? "m4a" : "webm";
-			onClipRef.current(new File(chunks, `ghi-am-${Date.now()}.${ext}`, { type }));
-		};
-		recorder.start();
-		recorderRef.current = recorder;
-		streamRef.current = stream;
-		setRecording(true);
-	};
-	const stop = useCallback(() => recorderRef.current?.stop(), []);
-	const cancel = useCallback(() => {
-		discardRef.current = true;
-		const recorder = recorderRef.current;
-		const stream = streamRef.current;
-		recorderRef.current = null;
-		streamRef.current = null;
-		setRecording(false);
-		stream?.getTracks().forEach((track) => track.stop());
-		try {
-			if (recorder && recorder.state === "recording") recorder.stop();
-		} catch {
-			// Các track đã tắt nên micro không còn ghi.
-		}
-	}, []);
-	useEffect(() => cancel, [cancel]);
-	return { recording, start, stop, cancel };
-}
-
-function MicButton({ disabled, recorder }: { disabled: boolean; recorder: ReturnType<typeof useMicRecorder> }) {
-	const { t } = useI18n();
-	const seconds = useElapsed(recorder.recording);
-	if (recorder.recording) {
+function MicButton({ disabled, recorder }: { disabled: boolean; recorder: ReturnType<typeof useStreamingAsr> }) {
+	const seconds = useElapsed(recorder.phase === "recording");
+	if (recorder.phase === "recording") {
 		return (
 			<button className="btn danger mic-recording" type="button" onClick={recorder.stop} aria-label={t.customer.stopAria}>
 				{t.customer.stop} · {clock(seconds)}
@@ -167,8 +102,8 @@ function MicButton({ disabled, recorder }: { disabled: boolean; recorder: Return
 		);
 	}
 	return (
-		<button className="btn" type="button" disabled={disabled} onClick={() => void recorder.start()}>
-			{t.customer.record}
+		<button className="btn" type="button" disabled={disabled || recorder.phase !== "idle"} onClick={() => void recorder.start()}>
+			{recorder.phase === "connecting" ? "Đang kết nối…" : recorder.phase === "finishing" ? "Đang chốt lời nói…" : "🎙 Ghi âm"}
 		</button>
 	);
 }
@@ -209,6 +144,7 @@ export function ConversationPane({
 	failed,
 	transcribing,
 	onSend,
+	onStreamFinal,
 	onUpload,
 	onEnd,
 	onRestart,
@@ -223,6 +159,7 @@ export function ConversationPane({
 	failed: boolean;
 	transcribing: boolean;
 	onSend: (text: string) => void;
+	onStreamFinal: (text: string) => void;
 	onUpload: (file: File) => void;
 	onEnd: () => void | Promise<unknown>;
 	onRestart: () => void;
@@ -232,13 +169,8 @@ export function ConversationPane({
 	const copy = t.customer;
 	const theme = t.channels[channel];
 	const phone = channel === "Phone";
-	const listRef = useRef<HTMLDivElement>(null);
-	const inputRef = useRef<HTMLInputElement>(null);
-	const [callStarted, setCallStarted] = useState(false);
-	const [hangingUp, setHangingUp] = useState(false);
 	const callState: CallState =
 		ended || hangingUp
-			? "ended"
 			: failed
 				? "failed"
 				: connecting
@@ -253,10 +185,7 @@ export function ConversationPane({
 	};
 	// Phone input only opens once the call is running; other channels are always open.
 	const closed = ended || hangingUp || (phone && !callStarted);
-	const recorder = useMicRecorder(onUpload, onNotify, {
-		unsupported: copy.micUnsupported,
-		denied: copy.micDenied,
-	});
+	const recorder = useStreamingAsr({ onFinal: onStreamFinal, onError: onNotify });
 	const { cancel } = recorder;
 	useEffect(() => {
 		if (ended) cancel();
@@ -306,7 +235,14 @@ export function ConversationPane({
 				/>
 			)}
 			{phone && !turns.length && (callState === "idle" || callState === "active") && (
-				<div className="phone-callout">{callState === "active" ? copy.calloutActive : copy.calloutIdle}</div>
+				<div className="phone-callout">
+					{callState === "active"
+						? "Bấm Ghi âm để nói một lượt, bấm Dừng để chốt và gửi. Bạn cũng có thể gõ lời thoại hoặc tải file ghi âm."
+						: "Bấm Bắt đầu cuộc gọi để nói chuyện với trợ lý."}
+				</div>
+			)}
+			{phone && recorder.phase !== "idle" && recorder.partial && (
+				<div className="phone-callout" role="status">Đang nghe: {recorder.partial}</div>
 			)}
 			<div className="customer-messages" ref={listRef} aria-live="polite" aria-relevant="additions">
 				{turns.map((turn) => {
@@ -351,9 +287,11 @@ export function ConversationPane({
 					</button>
 				))}
 			</div>
-			<form className="customer-composer" onSubmit={submit} aria-label={copy.composerAria}>
-				{phone && <MicButton disabled={closed || busy} recorder={recorder} />}
-				{phone && !recorder.recording && (
+			<form className="customer-composer" onSubmit={submit} aria-label="Soạn tin nhắn">
+				{phone && (
+					<MicButton disabled={closed || busy} recorder={recorder} />
+				)}
+				{phone && recorder.phase === "idle" && (
 					<label className="upload-button" aria-disabled={closed || busy}>
 						{copy.file}
 						<input

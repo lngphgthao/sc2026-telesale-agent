@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Literal
+from typing import Any, Callable, Dict, Literal
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
@@ -24,6 +24,7 @@ from src.graph.nodes.planner import plan_step_node
 from src.graph.nodes.safety_nodes import (
     handoff_to_human_node,
     output_guardrail_node,
+    finalize_reply_node,
     safe_fallback_node,
     retry_node,
     route_after_retry,
@@ -116,10 +117,6 @@ def route_after_output_guardrail(
         return "safe_fallback"
     if state.get("output_valid", False):
         return "refresh_call_brief"
-    from src.graph.runtime import current_turn
-    runtime = current_turn.get()
-    if runtime and runtime.emitted_segments:
-        return "refresh_call_brief"
     return "retry_node"
 
 
@@ -131,34 +128,40 @@ def route_after_persist_turn(
 
 
 def build_graph(checkpointer=None):
+    from src.graph.timing import timed
+
     workflow = StateGraph(AgentState)
 
-    workflow.add_node("input_guardrail", input_guardrail_node)
-    workflow.add_node("normalize_input", normalize_input_node)
-    workflow.add_node("resolve_identity", resolve_identity_node)
-    workflow.add_node("request_identity", request_identity_node)
-    workflow.add_node("build_call_brief", build_call_brief_node)
-    workflow.add_node("refresh_call_brief", refresh_call_brief_node)
-    workflow.add_node("plan_step", plan_step_node)
-    workflow.add_node("safe_fallback", safe_fallback_node)
-    workflow.add_node("tools", tool_node)
-    workflow.add_node("validate_tool_calls", validate_tool_calls_node)
-    workflow.add_node("output_guardrail", output_guardrail_node)
-    workflow.add_node("retry_node", retry_node)
-    workflow.add_node("handoff_to_human", handoff_to_human_node)
-    workflow.add_node("persist_turn", persist_turn_node)
+    def add_node(name: str, function: Callable[[AgentState], Dict[str, Any]]) -> None:
+        workflow.add_node(name, timed(name)(function))
+
+    add_node("input_guardrail", input_guardrail_node)
+    add_node("normalize_input", normalize_input_node)
+    add_node("resolve_identity", resolve_identity_node)
+    add_node("request_identity", request_identity_node)
+    add_node("build_call_brief", build_call_brief_node)
+    add_node("refresh_call_brief", refresh_call_brief_node)
+    add_node("plan_step", plan_step_node)
+    add_node("safe_fallback", safe_fallback_node)
+    add_node("tools", tool_node)
+    add_node("validate_tool_calls", validate_tool_calls_node)
+    add_node("output_guardrail", output_guardrail_node)
+    add_node("retry_node", retry_node)
+    add_node("handoff_to_human", handoff_to_human_node)
+    add_node("finalize_reply", finalize_reply_node)
+    add_node("persist_turn", persist_turn_node)
 
     workflow.add_edge(START, "input_guardrail")
     workflow.add_conditional_edges(
         "input_guardrail",
         route_after_guardrail,
-        {"normalize_input": "normalize_input", "handoff_to_human": "handoff_to_human", "persist_turn": "persist_turn"},
+        {"normalize_input": "normalize_input", "handoff_to_human": "handoff_to_human", "persist_turn": "finalize_reply"},
     )
     workflow.add_edge("normalize_input", "resolve_identity")
     workflow.add_conditional_edges("resolve_identity", route_after_identity)
-    workflow.add_edge("request_identity", "persist_turn")
+    workflow.add_edge("request_identity", "finalize_reply")
     workflow.add_conditional_edges("build_call_brief", route_after_call_brief)
-    workflow.add_edge("safe_fallback", "persist_turn")
+    workflow.add_edge("safe_fallback", "finalize_reply")
 
     workflow.add_conditional_edges("plan_step", route_after_plan, {"tools": "validate_tool_calls", "output_guardrail": "output_guardrail"})
     workflow.add_edge("validate_tool_calls", "tools")
@@ -169,14 +172,15 @@ def build_graph(checkpointer=None):
         route_after_output_guardrail,
         {"refresh_call_brief": "refresh_call_brief", "retry_node": "retry_node", "safe_fallback": "safe_fallback"},
     )
-    workflow.add_edge("refresh_call_brief", "persist_turn")
+    workflow.add_edge("refresh_call_brief", "finalize_reply")
     workflow.add_conditional_edges(
         "retry_node",
         route_after_retry,
         {"plan_step": "plan_step", "handoff_to_human": "handoff_to_human", "safe_fallback": "safe_fallback"},
     )
-    workflow.add_edge("handoff_to_human", "persist_turn")
+    workflow.add_edge("handoff_to_human", "finalize_reply")
 
+    workflow.add_edge("finalize_reply", "persist_turn")
     workflow.add_edge("persist_turn", END)
     return workflow.compile(checkpointer=checkpointer).with_config(
         {"recursion_limit": GRAPH_RECURSION_LIMIT}
