@@ -88,7 +88,7 @@ class MarkdownChunker:
     def _section_id(heading: Optional[str]) -> Optional[str]:
         if not heading:
             return None
-        match = re.search(r"\[([A-Z][A-Z0-9]*-\d+)\]", heading)
+        match = re.search(r"\[([A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-\d+)\]", heading)
         return match.group(1) if match else None
 
     @staticmethod

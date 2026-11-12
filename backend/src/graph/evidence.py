@@ -17,6 +17,24 @@ def dependencies(state):
         **{key: slots.get(key) for key in ("quantity", "address", "payment", "region", "cart")}})
 
 
+def _active_budget(state):
+    slot = ((state.get("current_call_context") or {}).get("slots") or {}).get("budget_vnd") or {}
+    if not isinstance(slot, dict) or slot.get("status") != "active":
+        return None
+    value = slot.get("value")
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return int(value)
+
+
+def _search_matches_budget(name, args, budget):
+    """A browse search is current only when its price cap is the stated budget."""
+    if name != "catalog.search" or budget is None or (args or {}).get("sku"):
+        return True
+    cap = (args or {}).get("max_price_vnd")
+    return isinstance(cap, (int, float)) and not isinstance(cap, bool) and int(cap) == budget
+
+
 def evidence_key(name, args, state):
     values = {key: value for key, value in args.items() if value is not None and value is not False}
     if name == "pricing.get_quote":
@@ -32,6 +50,7 @@ def collect_evidence(state):
     on = runtime.call_date if runtime else (state.get("customer_info") or {}).get("call_date") or (state.get("current_call_context") or {}).get("call_date")
     now = time.time()
     conditions = dependencies(state)
+    budget = _active_budget(state)
     entries = {}
     for entry in state.get("tool_evidence") or []:
         if entry.get("session_id") != state.get("session_id") or entry.get("customer_id") != state.get("customer_id") or entry.get("on") != on:
@@ -40,6 +59,8 @@ def collect_evidence(state):
         if now - entry.get("observed_at", 0) > ttl:
             continue
         if entry["name"] in {"pricing.get_quote", "inventory.check"} and entry.get("conditions") != conditions:
+            continue
+        if not _search_matches_budget(entry["name"], entry.get("args") or {}, budget):
             continue
         entries[evidence_key(entry["name"], entry["args"], state)] = entry
 
@@ -68,6 +89,8 @@ def collect_evidence(state):
             args["on"] = on
         if name == "pricing.get_quote":
             args.setdefault("qty", 1)
+        if not _search_matches_budget(name, args, budget):
+            continue
         key = evidence_key(name, args, state)
         if result.get("error") or result.get("status") in {"blocked", "unavailable", "system_error"}:
             # A failed refresh cannot revive an older successful result for this SKU.

@@ -6,9 +6,11 @@ import argparse
 import base64
 from datetime import datetime, timedelta, timezone
 import hashlib
+import hmac
 import logging
 import os
 from pathlib import Path
+import re
 import sqlite3
 import time
 
@@ -60,6 +62,7 @@ class StateStore:
             "CREATE TABLE IF NOT EXISTS tg_sessions (key TEXT PRIMARY KEY, session TEXT);"
             "CREATE TABLE IF NOT EXISTS tg_updates "
             "(bot INTEGER, id INTEGER, status TEXT, PRIMARY KEY(bot, id));"
+            "CREATE TABLE IF NOT EXISTS tg_members (key TEXT PRIMARY KEY);"
         )
 
     def close(self) -> None:
@@ -79,6 +82,22 @@ class StateStore:
             self.db.execute(
                 "INSERT OR REPLACE INTO tg_sessions VALUES (?, ?)",
                 (self.key(chat_id), session_id),
+            )
+
+    def member_key(self, user_id: int, invite_code: str) -> str:
+        # Key gồm mã mời: đổi TELEGRAM_INVITE_CODE là thu hồi mọi người đã tham gia bằng mã cũ.
+        return hashlib.sha256(f"{self.bot_id}:{invite_code}:{user_id}".encode()).hexdigest()
+
+    def is_member(self, user_id: int, invite_code: str) -> bool:
+        return self.db.execute(
+            "SELECT 1 FROM tg_members WHERE key = ?", (self.member_key(user_id, invite_code),)
+        ).fetchone() is not None
+
+    def add_member(self, user_id: int, invite_code: str) -> None:
+        with self.db:
+            self.db.execute(
+                "INSERT OR IGNORE INTO tg_members VALUES (?)",
+                (self.member_key(user_id, invite_code),),
             )
 
     def claim(self, update_id: int) -> bool:
@@ -150,14 +169,29 @@ class TelegramAPI:
 class TelegramAdapter:
     def __init__(
         self, telegram: TelegramAPI, backend: httpx.Client,
-        state: StateStore, allowed_users: set[int],
-        *, public_access: bool = False,
+        state: StateStore, allowed_users: set[int], invite_code: str = "",
     ) -> None:
         self.telegram = telegram
         self.backend = backend
         self.state = state
         self.allowed_users = allowed_users
-        self.public_access = public_access
+        self.invite_code = invite_code
+
+    def is_allowed(self, message: Message) -> bool:
+        """Allowlist cố định hoặc đã mở link mời ``/start <mã>``; sai mã thì im lặng bỏ qua."""
+        user_id = message.sender.id
+        if user_id in self.allowed_users:
+            return True
+        if not self.invite_code:
+            return False
+        if self.state.is_member(user_id, self.invite_code):
+            return True
+        parts = (message.text or "").split()
+        if (len(parts) == 2 and parts[0] == "/start"
+                and hmac.compare_digest(parts[1].encode(), self.invite_code.encode())):
+            self.state.add_member(user_id, self.invite_code)
+            return True
+        return False
 
     def post(self, path: str, payload: dict) -> dict:
         response = self.backend.post(path, json=payload)
@@ -168,9 +202,7 @@ class TelegramAdapter:
         """Chỉ private chat; Telegram ID không được coi là customer_id/SĐT."""
         message = update.message
         if (message is None or message.chat.type != "private" or message.sender.is_bot
-                or message.chat.id != message.sender.id
-                or (not self.public_access
-                    and message.sender.id not in self.allowed_users)):
+                or message.chat.id != message.sender.id or not self.is_allowed(message)):
             return
         if not self.state.claim(update.update_id):
             logger.warning("Bỏ update đã claim; không tự chạy lại write chưa rõ kết quả.")
@@ -287,19 +319,23 @@ def main() -> None:
                 raise SystemExit(
                     "TELEGRAM_ALLOWED_USER_IDS phải là danh sách số, cách nhau bằng dấu phẩy."
                 ) from None
-            if not public_access and not allowed:
+            invite_code = os.getenv("TELEGRAM_INVITE_CODE", "").strip()
+            # Telegram chỉ nhận tham số deep link gồm A-Z a-z 0-9 _ - (tối đa 64 ký tự).
+            if invite_code and not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", invite_code):
+                raise SystemExit("TELEGRAM_INVITE_CODE phải dài 16–64 ký tự A-Z, a-z, 0-9, _ hoặc -.")
+            if not allowed and not invite_code:
                 raise SystemExit(
-                    "Đặt TELEGRAM_ALLOWED_USER_IDS trước khi chạy để giới hạn người dùng demo."
+                    "Đặt TELEGRAM_ALLOWED_USER_IDS hoặc TELEGRAM_INVITE_CODE trước khi chạy "
+                    "để giới hạn người dùng demo."
                 )
             path = Path(os.getenv("TELEGRAM_STATE_PATH") or ROOT / "runs/telegram/state.db")
             state = StateStore(path, bot["id"])
-            adapter = TelegramAdapter(
-                telegram, backend, state, allowed, public_access=public_access,
-            )
-            if public_access:
-                logger.info("PUBLIC: nhận chat riêng từ mọi tài khoản; Ctrl+C để dừng.")
-            else:
-                logger.info("Đang chờ tin nhắn private từ allowlist; Ctrl+C để dừng.")
+            adapter = TelegramAdapter(telegram, backend, state, allowed, invite_code)
+            if invite_code:
+                logger.info(
+                    "Link mời: https://t.me/%s?start=<TELEGRAM_INVITE_CODE>", bot["username"]
+                )
+            logger.info("Đang chờ tin nhắn private từ allowlist/link mời; Ctrl+C để dừng.")
             while True:
                 try:
                     updates = telegram.call("getUpdates", {

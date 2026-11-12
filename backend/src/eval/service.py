@@ -5,11 +5,15 @@ import hashlib
 import json
 import re
 import secrets
+import time
+from functools import wraps
 from uuid import uuid4
 
 from fastapi import HTTPException
 from sqlalchemy import MetaData, Table, select, text
+from sqlalchemy.exc import OperationalError
 
+from src.graph.timing import timed
 from src.eval.context import EvaluationScope
 from src.eval.environment import data_schema, verify_database, in_evaluation_storage
 from src.memory.working.postgres_store import get_postgres_memory_store
@@ -34,6 +38,20 @@ def _engine():
     return engine
 
 
+def _retry_dropped_connection(function):
+    """The Supabase pooler sometimes closes a live connection. The transaction has rolled back, so run it again."""
+    @wraps(function)
+    def wrapped(*args, **kwargs):
+        for attempt in range(3):
+            try:
+                return function(*args, **kwargs)
+            except OperationalError:
+                if attempt == 2:
+                    raise
+                time.sleep(0.4 * (attempt + 1))
+    return wrapped
+
+
 def _next_id(connection, table: str, column: str, prefix: str, width: int) -> str:
     lock = "sc2026-session-id" if prefix == "S" else "sc2026-customer-id"
     connection.execute(text("SELECT pg_advisory_xact_lock(hashtext(current_schema() || ':' || :key))"), {"key": lock})
@@ -47,6 +65,7 @@ def _next_id(connection, table: str, column: str, prefix: str, width: int) -> st
 
 
 @in_evaluation_storage
+@_retry_dropped_connection
 def prepare_scenario(payload: dict) -> dict:
     engine = _engine()
     identity = payload["identity"]
@@ -167,7 +186,35 @@ def _clone_reference_history(connection, metadata, source_id: str, customer_id: 
             connection.execute(items.insert().values(**item))
 
 
+_CHANNEL_KEY = {"hotline": "phone", "web_chat": "phone", "chat_fanpage": "fb_id", "zalo_oa": "zalo_id"}
+
+
+def registered_call_identity(channel: str, channel_identity: str | None, identity: dict) -> tuple[str, dict]:
+    """A call without its channel id is a phone call, identified by the declared phone and name."""
+    identity = identity or {}
+    aliases = identity.get("aliases") or {}
+    key = _CHANNEL_KEY[channel]
+    value = channel_identity
+    if not value and key == "phone":
+        value = identity.get("phone")
+    if not value and key != "phone":
+        value = next((item.get("value") for item in identity.get("channels") or [] if item.get("key") == key), None)
+    fields = {}
+    if identity.get("name"):
+        fields["name"] = identity["name"]
+    if identity.get("honorific"):
+        fields["honorific"] = identity["honorific"]
+    if not value and key != "phone" and identity.get("phone"):
+        fields["phone"] = aliases.get(identity["phone"], identity["phone"])
+        return "hotline", fields
+    if not value:
+        raise HTTPException(422, f"No {key} is available for this call")
+    fields[key] = aliases.get(value, value)
+    return channel, fields
+
+
 @in_evaluation_storage
+@_retry_dropped_connection
 def prepare_call(payload: dict) -> dict:
     engine = _engine()
     with engine.begin() as connection:
@@ -185,44 +232,44 @@ def prepare_call(payload: dict) -> dict:
         if previous:
             if previous["request_hash"] != digest(payload):
                 raise HTTPException(409, "Call registration differs from the previous request")
-            return {"session_id": previous["session_id"]}
+            return {"session_id": previous["session_id"], "channel": previous["channel"]}
         for number in range(1, int(payload["call"].split("_")[1])):
-            prior = connection.execute(text(
-                "SELECT s.status, c.call_date FROM sc2026_eval.calls c JOIN conversation_sessions s USING (session_id) "
+            prior_call = f"call_{number}"
+            prior_sql = text(
+                "SELECT s.session_id, s.status, c.call_date FROM sc2026_eval.calls c "
+                "JOIN conversation_sessions s USING (session_id) "
                 "WHERE c.context_id=:id AND c.call=:call"
-            ), {"id": payload["context_id"], "call": f"call_{number}"}).mappings().first()
+            )
+            prior = connection.execute(prior_sql, {"id": payload["context_id"], "call": prior_call}).mappings().first()
+            if prior and prior["status"] != "ended":
+                # The last turn returns before the episode write finishes.
+                from src.graph.nodes.persistence_nodes import wait_for_session_commit
+                if wait_for_session_commit(prior["session_id"]):
+                    prior = connection.execute(
+                        prior_sql, {"id": payload["context_id"], "call": prior_call}
+                    ).mappings().first()
             if not prior or prior["status"] != "ended":
                 raise HTTPException(409, "The preceding call must be finalized before the next session starts")
             if str(prior["call_date"]) > payload["call_date"]:
                 raise HTTPException(422, "Call dates must be chronological")
         session_id = _next_id(connection, "conversation_sessions", "session_id", "S", 6)
         identity = scenario["identity_json"]
-        metadata = {"call_date": payload["call_date"]}
-        key = {"hotline": "phone", "web_chat": "phone", "chat_fanpage": "fb_id", "zalo_oa": "zalo_id"}[payload["channel"]]
-        value = payload.get("channel_identity")
-        if not value:
-            value = identity["phone"] if key == "phone" else next(
-                (item["value"] for item in identity.get("channels", []) if item["key"] == key), None)
-        if not value and key != "phone":
-            # The reference CRM may know the customer's other channel identity.
-            column = "fb_id" if key == "fb_id" else "zalo_id"
-            cid = scenario["customer_ids"][0]
-            value = connection.execute(text(f"SELECT {column} FROM customers WHERE customer_id=:id"), {"id": cid}).scalar_one_or_none()
-        if not value:
-            raise HTTPException(422, f"No {key} is available for this call")
-        metadata[key] = identity.get("aliases", {}).get(value, value)
+        channel, fields = registered_call_identity(payload["channel"], payload.get("channel_identity"), identity)
+        metadata = {"call_date": payload["call_date"], **fields}
         connection.execute(text(
             "INSERT INTO conversation_sessions (session_id, channel, call_date, status) "
             "VALUES (:id, :channel, :date, 'active')"
-        ), {"id": session_id, "channel": payload["channel"], "date": payload["call_date"]})
+        ), {"id": session_id, "channel": channel, "date": payload["call_date"]})
         connection.execute(text(
             "INSERT INTO sc2026_eval.calls (context_id, call, session_id, call_date, channel, identity_json, request_hash) "
             "VALUES (:context_id, :call, :session_id, :call_date, :channel, CAST(:identity AS jsonb), :hash)"
-        ), {**payload, "session_id": session_id, "identity": json.dumps(metadata), "hash": digest(payload)})
-        return {"session_id": session_id}
+        ), {**payload, "session_id": session_id, "channel": channel, "identity": json.dumps(metadata), "hash": digest(payload)})
+        return {"session_id": session_id, "channel": channel}
 
 
 @in_evaluation_storage
+@_retry_dropped_connection
+@timed("claim_request")
 def claim_request(context_id: str, request: dict) -> tuple[EvaluationScope | None, dict | None]:
     engine = _engine()
     metadata = request.get("eval_metadata") or {}
@@ -275,6 +322,8 @@ def claim_request(context_id: str, request: dict) -> tuple[EvaluationScope | Non
 
 
 @in_evaluation_storage
+@_retry_dropped_connection
+@timed("finish_request")
 def finish_request(context_id: str, metadata: dict, response: dict | None, error: str | None = None) -> None:
     with _engine().begin() as connection:
         connection.execute(text(

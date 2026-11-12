@@ -1,5 +1,7 @@
 ﻿from unittest.mock import Mock
 
+import pytest
+
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from sqlalchemy import create_engine, text
 
@@ -27,12 +29,87 @@ from src.graph.nodes.safety_nodes import (
     route_after_retry,
 )
 from src.graph.state import AgentState
-from tests.target_schema import new_sqlite_store
+from src.memory.working.postgres_store import PostgresMemoryStore
 from src.tools.tool_repository import crm_get_customer, memory_write
 
 
 def _new_sqlite_memory_store(database_url):
-    return new_sqlite_store(database_url)
+    bootstrap = create_engine(database_url)
+    with bootstrap.begin() as connection:
+        connection.execute(
+            text(
+                """
+                CREATE TABLE IF NOT EXISTS conversation_sessions (
+                    session_id TEXT PRIMARY KEY,
+                    customer_id TEXT,
+                    channel TEXT NOT NULL DEFAULT 'web_chat',
+                    status TEXT NOT NULL DEFAULT 'active',
+                    started_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                    last_activity_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                    ended_at TEXT,
+                    finalized_at TEXT,
+                    outcome TEXT,
+                    handoff_reason TEXT,
+                    updated_at TEXT
+                )
+                """
+            )
+        )
+        connection.execute(
+            text(
+                """
+                CREATE TABLE IF NOT EXISTS episodic_memory (
+                    session_id TEXT PRIMARY KEY,
+                    customer_id TEXT,
+                    ended_at TEXT,
+                    summary TEXT NOT NULL,
+                    current_need TEXT,
+                    outcome TEXT,
+                    handoff_reason TEXT,
+                    products_advised TEXT,
+                    orders_summary TEXT,
+                    open_questions TEXT,
+                    open_blockers TEXT,
+                    next_actions TEXT,
+                    turn_count INTEGER,
+                    started_at TEXT,
+                    payload_json TEXT,
+                    updated_at TEXT
+                )
+                """
+            )
+        )
+        connection.execute(
+            text(
+                """
+                CREATE TABLE IF NOT EXISTS working_events (
+                    event_id TEXT PRIMARY KEY,
+                    session_id TEXT NOT NULL,
+                    turn_id TEXT NOT NULL,
+                    turn_number INTEGER NOT NULL,
+                    customer_id TEXT,
+                    created_at TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    UNIQUE(session_id, turn_id),
+                    UNIQUE(session_id, turn_number)
+                )
+                """
+            )
+        )
+        connection.execute(
+            text(
+                """
+                CREATE TABLE IF NOT EXISTS profile_facts (
+                    customer_id TEXT NOT NULL, profile_key TEXT NOT NULL,
+                    profile_value TEXT, source_session_id TEXT, source_event_id TEXT,
+                    source_kind TEXT DEFAULT 'customer_stated', confidence REAL,
+                    updated_at TEXT, PRIMARY KEY(customer_id, profile_key)
+                )
+                """
+            )
+        )
+    bootstrap.dispose()
+    return PostgresMemoryStore(database_url)
 
 
 def test_agent_state_uses_messages_without_separate_tool_fields():
@@ -41,7 +118,8 @@ def test_agent_state_uses_messages_without_separate_tool_fields():
     assert "plan_action" not in AgentState.__annotations__
 
 
-def test_input_guardrail_preserves_api_turn_id():
+def test_input_guardrail_preserves_api_turn_id(monkeypatch):
+    monkeypatch.setattr("src.graph.nodes.input_nodes.classify_intake", lambda text: {"action": "proceed", "reply": ""})
     result = input_guardrail_node(
         {
             "messages": [HumanMessage(content="Xin chào")],
@@ -71,6 +149,11 @@ def test_planner_routes_tool_calls_to_tool_node():
     assert route_after_plan({"messages": [message]}) == "tools"
 
 
+@pytest.fixture(autouse=True)
+def _pass_output_review(monkeypatch):
+    monkeypatch.setattr("src.graph.nodes.safety_nodes.review_output", lambda case: {"pass": True, "reason": ""})
+
+
 def test_planner_routes_answer_and_clarification_to_output_guardrail():
     for content in ("Dạ, em có thể hỗ trợ.", "Anh/chị muốn chọn màu nào ạ?"):
         message = AIMessage(content=content)
@@ -81,7 +164,7 @@ def test_planner_routes_answer_and_clarification_to_output_guardrail():
         }
 
 
-def test_closing_prose_is_sent_back_until_the_matching_tool_is_called():
+def test_planner_prose_is_not_forced_into_an_order_or_callback():
     prose = {"messages": [AIMessage(content="Dạ, em ghi nhận ạ.")]}
     purchase = output_guardrail_node({
         **prose,
@@ -91,8 +174,8 @@ def test_closing_prose_is_sent_back_until_the_matching_tool_is_called():
         **prose,
         "current_call_context": {"original_text": "Thôi để cô gọi lại sau nhé.", "paused": True, "relative_time": {}},
     })
-    assert purchase["output_valid"] is False and "order.create" in purchase["guardrail_feedback"]
-    assert deferred["output_valid"] is False and "schedule.callback" in deferred["guardrail_feedback"]
+    assert purchase["output_valid"] is True
+    assert deferred["output_valid"] is True
     answered = output_guardrail_node({
         "messages": [
             ToolMessage(
@@ -119,7 +202,7 @@ def test_closing_prose_is_sent_back_until_the_matching_tool_is_called():
     assert ordered["output_valid"] is True
 
 
-def test_rejected_closing_prose_is_not_streamed(monkeypatch):
+def test_customer_will_call_back_prose_can_stream(monkeypatch):
     import time
     from langchain_core.messages import AIMessageChunk
     from src.graph.runtime import TurnRuntime, current_turn
@@ -146,9 +229,12 @@ def test_rejected_closing_prose_is_not_streamed(monkeypatch):
                 "relative_time": {},
             },
         })
+        # Ứng viên chỉ được phát sau khi review đạt.
+        assert emitted == []
+        output_guardrail_node(result)
     finally:
         current_turn.reset(token)
-    assert emitted == []
+    assert "ghi nhận" in "".join(emitted)
     assert "ghi nhận" in result["messages"][0].content
 
 
@@ -175,11 +261,46 @@ def test_accepted_answer_streams_one_sentence(monkeypatch):
             "messages": [HumanMessage(content="Chào em.")],
             "current_call_context": {"original_text": "Chào em."},
         })
+        # Ứng viên chỉ được phát sau khi review đạt.
+        assert emitted == []
+        output_guardrail_node(result)
     finally:
         current_turn.reset(token)
-    assert "".join(emitted) == result["messages"][0].content
-    assert emitted[0] == "Dạ, em chào "
-    assert len(emitted) >= 2
+    assert emitted == [result["messages"][0].content]
+    assert emitted[0].startswith("Dạ, em chào mình ạ.")
+
+
+def test_prose_plus_tool_call_runs_the_tool_without_streaming(monkeypatch):
+    import time
+    from langchain_core.messages import AIMessageChunk
+    from src.graph.runtime import TurnRuntime, current_turn
+
+    model = Mock()
+    model.stream.return_value = [AIMessageChunk(
+        content="Dạ để em kiểm tra ạ.",
+        tool_calls=[{"name": "catalog.search", "args": {"query": "máy lọc"}, "id": "call_1", "type": "tool_call"}],
+    )]
+    monkeypatch.setattr(planner_node, "planner_llm", model)
+    emitted = []
+    runtime = TurnRuntime(
+        session_id="S000001",
+        turn_id="S000001-T003",
+        call_date="2026-11-01",
+        customer_text="hoi gia",
+        started_ns=time.perf_counter_ns(),
+        on_segment=emitted.append,
+    )
+    token = current_turn.set(runtime)
+    try:
+        result = planner_node.plan_step_node({
+            "messages": [HumanMessage(content="Giá máy lọc bao nhiêu?")],
+            "current_call_context": {"original_text": "Giá máy lọc bao nhiêu?"},
+        })
+    finally:
+        current_turn.reset(token)
+    assert emitted == []
+    assert runtime.infrastructure_errors == []
+    assert result["messages"][0].tool_calls[0]["name"] == "catalog.search"
 
 
 def test_call_brief_snapshot_is_hidden_without_memory():
@@ -219,9 +340,12 @@ def test_call_brief_snapshot_is_hidden_without_memory():
     assert assembled["call_brief"]["session_id"] == "S000100"
     assert "call_brief_snapshot" in assembled["call_brief"]["precomputed_parts"]
     assert _FRESHNESS_WARNING in assembled["call_brief"]["stale_warnings"]
+    from src.graph.nodes.input_nodes import known_customer_for_phone
+    assert known_customer_for_phone("0900000000")["customer_id"] == "CUST-SNAP"
     token = scope.set(EvaluationScope("ctx", "baseline_no_memory", ("CUST-SNAP",), "S000099", "2026-11-01"))
     try:
         assert take_call_brief_snapshot("CUST-SNAP") is None
+        assert known_customer_for_phone("0900000000") is None
     finally:
         scope.reset(token)
 
@@ -273,12 +397,12 @@ def test_graph_sends_tool_results_back_to_planner():
     assert ("build_call_brief", "commit_purchase") not in edges
     assert ("build_call_brief", "clarify_before_order") not in edges
     assert ("handoff_to_human", "persist_turn") in edges
-    assert ("persist_turn", "persist_call") in edges
     assert ("persist_turn", "__end__") in edges
-    assert ("persist_call", "__end__") in edges
+    assert ("persist_turn", "persist_call") not in edges
 
 
-def test_invalid_input_ends_without_undeclared_state_fields(tmp_path, monkeypatch):
+def test_handled_intake_ends_without_undeclared_state_fields(tmp_path, monkeypatch):
+    monkeypatch.setattr(input_nodes, "classify_intake", lambda _text: {"action": "greetings_other", "reply": "Dạ em chào mình ạ."})
     monkeypatch.setattr(
         persistence_nodes,
         "_store",
@@ -288,7 +412,7 @@ def test_invalid_input_ends_without_undeclared_state_fields(tmp_path, monkeypatc
     )
     result = build_graph().invoke({"messages": [HumanMessage(content="x")], "session_id": "S000100"})
 
-    assert result["input_valid"] is False
+    assert result["input_valid"] is True and result["input_handled"] is True
     assert "tool_results" not in result
     assert "plan_action" not in result
 
@@ -425,7 +549,7 @@ def test_session_lifecycle_routes_ongoing_turn_to_end_and_ended_turn_to_commit()
     from langgraph.graph import END
 
     assert route_after_persist_turn({"session_ended": False}) == END
-    assert route_after_persist_turn({"session_ended": True}) == "persist_call"
+    assert route_after_persist_turn({"session_ended": True}) == END
 
 
 def test_persist_turn_stores_only_current_turn_and_tool_activity(tmp_path, monkeypatch):
@@ -509,6 +633,11 @@ def test_persist_call_writes_episode_and_only_explicit_profile_facts(
 
     profile_store = FakeProfileStore()
     monkeypatch.setattr(persistence_nodes, "get_profile_store", lambda: profile_store)
+    monkeypatch.setattr(
+        persistence_nodes,
+        "advise_products",
+        lambda reply, candidates: {item["sku"] for item in candidates if item.get("name") and item["name"] in reply},
+    )
     messages = [
         HumanMessage(content="Tôi muốn tư vấn máy lọc khí."),
         AIMessage(
@@ -639,6 +768,88 @@ def test_persist_call_skips_empty_session_and_is_idempotent(tmp_path, monkeypatc
         assert connection.execute(text("SELECT status FROM conversation_sessions WHERE session_id='SESSION-EMPTY'")).scalar_one() == "ended"
 
 
+def test_next_call_waits_until_the_background_commit_finishes(monkeypatch):
+    import time
+    finished = {"value": False}
+
+    def slow(state):
+        time.sleep(0.2)
+        finished["value"] = state.get("session_id") == "S000156"
+        return {"finalized": True}
+
+    monkeypatch.setattr(persistence_nodes, "persist_call_node", slow)
+    persistence_nodes.schedule_session_commit({"session_id": "S000156", "session_ended": True})
+    assert persistence_nodes.wait_for_session_commit("S000156", timeout=2) is True
+    assert finished["value"] is True
+    assert persistence_nodes.wait_for_session_commit("S000156", timeout=0.1) is False
+
+
+def test_background_commit_keeps_the_evaluation_scope(monkeypatch):
+    import threading
+    from src.eval.context import EvaluationScope, scope
+    seen = {}
+    started = threading.Event()
+    release = threading.Event()
+
+    def capture(state):
+        current = scope.get()
+        seen["context_id"] = current.context_id if current else None
+        seen["session_id"] = state.get("session_id")
+        started.set()
+        release.wait(2)
+        return {"finalized": True}
+
+    monkeypatch.setattr(persistence_nodes, "persist_call_node", capture)
+    token = scope.set(EvaluationScope("ctx-159", "full", ("CUST-1",), "S000159", "2026-10-31"))
+    try:
+        persistence_nodes.schedule_session_commit({"session_id": "S000159", "session_ended": True})
+        assert started.wait(2) is True
+        assert seen == {"context_id": "ctx-159", "session_id": "S000159"}
+        release.set()
+        assert persistence_nodes.wait_for_session_commit("S000159", timeout=2) is True
+    finally:
+        scope.reset(token)
+        release.set()
+
+
+def _session_status(store, session_id):
+    with store.engine.connect() as connection:
+        return connection.execute(
+            text("SELECT status FROM conversation_sessions WHERE session_id = :sid"),
+            {"sid": session_id},
+        ).scalar_one()
+
+
+def test_last_turn_of_a_call_marks_the_session_ended(tmp_path, monkeypatch):
+    store = _new_sqlite_memory_store(f"sqlite+pysqlite:///{tmp_path / 'ended.sqlite3'}")
+    monkeypatch.setattr(persistence_nodes, "_store", store)
+    session_id = "S000159"
+    store.ensure_session(session_id=session_id, customer_id="CUST-1", channel="web_chat")
+    middle = {
+        "messages": [HumanMessage(content="Giá máy lọc bao nhiêu?"), AIMessage(content="Dạ em kiểm tra ạ.")],
+        "session_id": session_id,
+        "turn_id": "S000159-T001",
+        "customer_id": "CUST-1",
+        "session_ended": False,
+        "input_valid": True,
+        "output_valid": True,
+    }
+    persistence_nodes.persist_turn_node(middle)
+    assert _session_status(store, session_id) == "active"
+
+    last = {
+        **middle,
+        "messages": [HumanMessage(content="Chị chốt lấy máy này."), AIMessage(content="Dạ em ghi nhận ạ.")],
+        "turn_id": "S000159-T002",
+        "session_ended": True,
+    }
+    persistence_nodes.persist_turn_node(last)
+    assert _session_status(store, session_id) == "active"
+    persistence_nodes.schedule_session_commit(last)
+    assert persistence_nodes.wait_for_session_commit(session_id, timeout=5) is True
+    assert _session_status(store, session_id) == "ended"
+
+
 def test_profile_fact_is_written_to_postgres_only():
     from types import SimpleNamespace
 
@@ -706,27 +917,42 @@ def test_profile_commit_survives_qdrant_failure_and_versions_history(tmp_path):
         "CUST-P2", [{"key": "size", "value": "L"}], "SESSION-B"
     )
     assert postgres.get_profile_facts("CUST-P2") == {"size": "L"}
-    history = postgres.list_memory_events(customer_id="CUST-P2", layer="profile")
-    assert [(event["kind"], event["value"]) for event in history] == [
-        ("fact_superseded", "L"),
-        ("fact_set", "M"),
-    ]
+    try:
+        postgres.get_profile_fact_history("CUST-P2", "size")
+        raise AssertionError("Simplified schema must not expose profile history")
+    except RuntimeError as error:
+        assert "simplified schema" in str(error)
 
 
 def test_memory_write_queues_profile_fact_until_session_commit():
-    result = memory_write.invoke(
-        {
-            "key": "preferred_category",
-            "value": "air purifier",
-            "provenance_session_id": "SESSION-5",
-        }
-    )
+    from src.graph.runtime import TurnRuntime, current_turn
+    import time
+    runtime = TurnRuntime("SESSION-5", "TURN-1", "2026-10-15", "I want an air purifier", time.perf_counter_ns())
+    token = current_turn.set(runtime)
+    try:
+        result = memory_write.invoke(
+            {
+                "key": "preferred_category",
+                "value": "air purifier",
+                "evidence": "air purifier",
+                "provenance_session_id": "SESSION-5",
+            }
+        )
+    finally:
+        current_turn.reset(token)
 
     assert result["status"] == "queued_for_session_commit"
     assert result["provenance_session_id"] == "SESSION-5"
 
 
-def test_output_guardrail_rejects_prices_that_disagree_with_quote():
+def test_output_guardrail_rejects_prices_that_disagree_with_quote(monkeypatch):
+    seen = {}
+
+    def review(case):
+        seen["case"] = case
+        return {"pass": False, "reason": "The response contains a price that is not in pricing.get_quote."}
+
+    monkeypatch.setattr("src.graph.nodes.safety_nodes.review_output", review)
     messages = [
         HumanMessage(content="Giá mẫu này bao nhiêu?"),
         AIMessage(
@@ -744,6 +970,8 @@ def test_output_guardrail_rejects_prices_that_disagree_with_quote():
 
     assert result["output_valid"] is False
     assert "pricing.get_quote" in result["guardrail_feedback"]
+    quote = next(item for item in seen["case"]["evidence"] if item["tool"] == "pricing.get_quote")
+    assert quote["result"]["final_price_vnd"] == 4401000
 
 
 def test_guardrail_checks_tool_results_only_from_current_customer_turn():
@@ -801,7 +1029,11 @@ def test_output_guardrail_allows_discount_amount():
 
 
 
-def test_output_guardrail_checks_inventory_and_promotions():
+def test_output_guardrail_checks_inventory_and_promotions(monkeypatch):
+    monkeypatch.setattr(
+        "src.graph.nodes.safety_nodes.review_output",
+        lambda case: {"pass": False, "reason": "inventory.check reports out of stock and PROMO-OLD is not an applied promotion."},
+    )
     messages = [
         HumanMessage(content="Mẫu này còn hàng và có khuyến mãi không?"),
         ToolMessage(
@@ -826,7 +1058,11 @@ def test_output_guardrail_checks_inventory_and_promotions():
     assert "PROMO-OLD" in result["guardrail_feedback"]
 
 
-def test_output_guardrail_rejects_hallucinated_gifts():
+def test_output_guardrail_rejects_hallucinated_gifts(monkeypatch):
+    monkeypatch.setattr(
+        "src.graph.nodes.safety_nodes.review_output",
+        lambda case: {"pass": False, "reason": "Dữ liệu quà tặng không có cho SKU-AP-Y."},
+    )
     messages = [
         HumanMessage(content="Máy lọc không khí này có ưu đãi gì không?"),
         ToolMessage(
@@ -860,7 +1096,11 @@ def test_output_guardrail_allows_explicit_gift_denial():
     assert result["output_valid"] is True
 
 
-def test_output_guardrail_blocks_cross_sku_gift_borrowing():
+def test_output_guardrail_blocks_cross_sku_gift_borrowing(monkeypatch):
+    monkeypatch.setattr(
+        "src.graph.nodes.safety_nodes.review_output",
+        lambda case: {"pass": False, "reason": "SKU-B has no gift in pricing.get_quote."},
+    )
     messages = [
         HumanMessage(content="Hai mẫu này quà thế nào?"),
         ToolMessage(
@@ -899,7 +1139,11 @@ def test_output_guardrail_cleans_signature_artifacts():
 
 
 
-def test_retry_routes_to_planner_twice_then_stops_without_transfer():
+def test_retry_routes_to_planner_twice_then_stops_without_transfer(monkeypatch):
+    monkeypatch.setattr(
+        "src.graph.nodes.safety_nodes.customer_needs_human",
+        lambda state: "nhân viên" in ((state.get("current_call_context") or {}).get("original_text") or ""),
+    )
     assert route_after_output_guardrail({"output_valid": False}) == "retry_node"
     assert retry_node({"retry_count": 0})["retry_count"] == 1
     assert route_after_retry({"retry_count": 1}) == "plan_step"

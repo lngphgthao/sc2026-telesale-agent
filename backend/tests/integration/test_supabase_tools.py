@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 import httpx
@@ -275,6 +276,24 @@ def test_pricing_quote_classifies_expired_and_applied_promotions(monkeypatch):
                         "stackable": False,
                     },
                     {
+                        "promo_code": "11-11",
+                        "applies_to": ["category:gia-dung"],
+                        "type": "percent",
+                        "discount_percent": 15,
+                        "start_date": "2026-11-11",
+                        "end_date": "2026-11-12",
+                        "stackable": False,
+                    },
+                    {
+                        "promo_code": "GIFT-LOCKED",
+                        "applies_to": ["SKU-AP-PRO"],
+                        "type": "gift",
+                        "gift_sku": "SKU-XM-FLT",
+                        "start_date": "2026-10-01",
+                        "end_date": "2026-10-31",
+                        "stackable": False,
+                    },
+                    {
                         "promo_code": "MIN-ORDER",
                         "applies_to": ["category:gia-dung"],
                         "type": "fixed",
@@ -297,9 +316,11 @@ def test_pricing_quote_classifies_expired_and_applied_promotions(monkeypatch):
     assert result["list_price_vnd"] == 7_990_000
     assert result["final_price_vnd"] == 7_690_000
     assert result["applied_promos"] == [{"promo_code": "AIR-OCT", "type": "fixed", "discount_vnd": 300000}]
+    assert result["not_applied_exclusive"] == ["GIFT-LOCKED"]
+    assert "11-11" not in json.dumps(result)
     assert result["expired_promos"] == ["AP-SEP"]
     assert result["ineligible_promos"] == [
-        {"promo_code": "MIN-ORDER", "reason": "min_order"}
+        {"promo_code": "MIN-ORDER", "reason": "minimum_order_vnd:10000000"}
     ]
     assert result["gifts"] == []
     assert result["freeship"] is True
@@ -320,7 +341,7 @@ def test_graph_runner_restores_session_messages_and_passes_context(monkeypatch):
         ),
     )
 
-    def stream(state, config=None, stream_mode=None):
+    def stream(state, config=None, stream_mode=None, durability=None):
         captured.update(state)
         captured["stream_mode"] = stream_mode
         final = {
@@ -332,8 +353,8 @@ def test_graph_runner_restores_session_messages_and_passes_context(monkeypatch):
 
     monkeypatch.setattr(
         graph_runner,
-        "graph",
-        SimpleNamespace(stream=stream),
+        "chat_graph",
+        lambda: SimpleNamespace(stream=stream),
     )
 
     state = graph_runner.invoke_customer_turn(
@@ -457,46 +478,26 @@ def test_promotions_batch_cache_avoids_rescan_per_sku(monkeypatch):
         pass
 
     class FakeTable:
-        def __init__(self, name):
-            self.name = name
-
         def select(self, _fields):
-            query = FakeQuery()
-            query.name = self.name
-            return query
+            return FakeQuery()
 
     class FakeClient:
         def table(self, name):
-            assert name in {"promotions", "promotion_products"}
-            return FakeTable(name)
+            assert name == "promotions"
+            return FakeTable()
 
-    def _fake_execute(query):
-        executions.append(query.name)
-        if query.name == "promotion_products":
-            return SimpleNamespace(data=[
-                {"promo_code": "P1", "target_type": "category", "target_value": "gia-dung"},
-                {"promo_code": "P1", "target_type": "sku", "target_value": "SKU-1"},
-            ])
-        return SimpleNamespace(data=[
-            {"promo_code": "P1", "starts_on": "2026-10-01", "ends_on": "2026-10-30"}
-        ])
+    def _fake_execute(_query):
+        executions.append(1)
+        return SimpleNamespace(data=[{"promo_code": "P1"}])
 
     monkeypatch.setattr(tool_repository, "_execute_supabase_query", _fake_execute)
     tool_repository.clear_promotions_cache()
-    expected = [{
-        "promo_code": "P1",
-        "starts_on": "2026-10-01",
-        "ends_on": "2026-10-30",
-        "start": "2026-10-01",
-        "end": "2026-10-30",
-        "applies_to": ["category:gia-dung", "SKU-1"],
-    }]
     try:
         first = tool_repository._get_all_promotions(FakeClient())
         second = tool_repository._get_all_promotions(FakeClient())
-        assert first == expected
-        assert second == expected
-        assert executions == ["promotions", "promotion_products"]
+        assert first == [{"promo_code": "P1"}]
+        assert second == [{"promo_code": "P1"}]
+        assert executions == [1]
     finally:
         tool_repository.clear_promotions_cache()
 

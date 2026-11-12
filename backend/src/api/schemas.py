@@ -216,13 +216,21 @@ class ProfileFactItem(BaseModel):
     updated_at: Optional[str] = None
 
 
-class CustomerResponse(CustomerSummary):
+class StaffContact(BaseModel):
+    """Liên hệ đầy đủ chỉ cho view nhân viên (``/customers``); phiên/cổng khách chỉ dùng ``CustomerSummary``."""
+
+    phone: Optional[str] = None
+    zalo_id: Optional[str] = None
+    fb_id: Optional[str] = None
+
+
+class CustomerResponse(CustomerSummary, StaffContact):
     region: Optional[str] = None
     linked_channels: List[Channel] = Field(default_factory=list)
     profile_facts: List[ProfileFactItem] = Field(default_factory=list)
 
 
-class CustomerListItem(CustomerSummary):
+class CustomerListItem(CustomerSummary, StaffContact):
     region: Optional[str] = None
     status: Optional[str] = None
     linked_channels: List[Channel] = Field(default_factory=list)
@@ -376,6 +384,9 @@ class TranscriptionSegment(BaseModel):
     start_ms: int
     end_ms: int
     text: str
+    speaker: str | None = None
+    speaker_id: int | None = None
+    role_source: str | None = None
 
 
 class TranscriptionResponse(BaseModel):
@@ -385,3 +396,4 @@ class TranscriptionResponse(BaseModel):
     duration_ms: int
     model: str
     processing_ms: int
+    diarization_method: str = "none"

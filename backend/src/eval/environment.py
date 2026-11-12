@@ -14,6 +14,8 @@ from dotenv import dotenv_values
 from sqlalchemy import text, event
 from sqlalchemy.engine import make_url
 
+from src.graph.timing import timed
+
 ROOT = Path(__file__).resolve().parents[3]
 _storage_override = ContextVar("evaluation_storage", default=False)
 
@@ -62,7 +64,7 @@ def database_identity(value: str) -> tuple:
     host = (url.host or "").lower()
     if host.startswith("db.") and host.endswith(".supabase.co"):
         return ("supabase", host[3:-len(".supabase.co")], url.database)
-    if host.endswith(".pooler.supabase.com") and "." in (url.username or ""):
+    if (host.endswith(".pooler.supabase.com") or host.endswith("-pooler.supabase.com")) and "." in (url.username or ""):
         return ("supabase", url.username.split(".", 1)[1], url.database)
     return ("postgres", host, url.port or 5432, url.database)
 
@@ -138,7 +140,9 @@ def supports_session_schema_cache(value) -> bool:
             host, port = settings.get("host", ""), int(settings.get("port", "5432"))
         except Exception:
             return False
-    return isinstance(host, str) and (host.endswith(".pooler.supabase.com") or host.endswith(".supabase.co")) and port == 5432
+    host = (host or "").lower()
+    pooler_host = host.endswith(".pooler.supabase.com") or host.endswith("-pooler.supabase.com")
+    return isinstance(host, str) and (pooler_host or host.endswith(".supabase.co")) and port == 5432
 
 
 def configure_checkpoint_connection(connection) -> None:
@@ -192,6 +196,7 @@ def authorize(token: str | None) -> None:
 
 
 @in_evaluation_storage
+@timed("verify_database")
 def verify_database(engine) -> dict:
     if not enabled():
         raise RuntimeError("Evaluation is disabled")

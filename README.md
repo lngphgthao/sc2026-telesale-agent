@@ -1,12 +1,6 @@
 # SC2026
 
-Harness for a Vietnamese sales support agent, with a FastAPI/LangGraph backend
-and a Next.js frontend. See [the architecture guide](docs/architecture.md) for
-component ownership, [the graph execution notes](docs/graph_flow.md) for runtime
-behavior and [the database guide](docs/database/schema.md) for the two schemas.
-
-Theo dõi yêu cầu và tiến độ: [bộ docs từ đề Markdown chính thức](docs/spec/README.md),
-[bảng tiến độ theo 8 tiêu chí BTC](docs/btc-progress.md) và [đối chiếu repo](docs/repo-assessment.md).
+Harness for a Vietnamese sales support agent, with a FastAPI/LangGraph backend and a Next.js frontend. Xem [hướng dẫn kiến trúc](docs/architecture.md) để tra phạm vi từng thành phần và các mục setup, chạy ứng dụng, [kiểm thử](#kiểm-thử) bên dưới để dùng lệnh hiện tại.
 
 ## Cấu trúc thư mục
 
@@ -42,10 +36,7 @@ SC2026/
 └── pytest.ini
 ```
 
-Quy ước tên: Python dùng `snake_case` (class dùng `PascalCase`); React component
-dùng `PascalCase.tsx`; hook dùng tiền tố `use-`; thư mục và tài liệu mới dùng
-`kebab-case`. Dữ liệu benchmark giữ nguyên tên và đường dẫn nguồn để các công
-cụ và kịch bản hiện có tiếp tục hoạt động.
+Quy ước tên: Python dùng `snake_case` (class dùng `PascalCase`); React component dùng `PascalCase.tsx`; hook dùng tiền tố `use-`; thư mục và tài liệu mới dùng `kebab-case`. Dữ liệu benchmark giữ nguyên tên và đường dẫn nguồn để các công cụ và kịch bản hiện có tiếp tục hoạt động.
 
 ## Yêu cầu môi trường
 
@@ -72,13 +63,11 @@ Copy-Item .env.example .env
 
 | Biến                         | Mục đích                                                                                                             |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `DEEPSEEK_API_KEY`           | Provider chat ưu tiên 1 (thứ tự cố định DeepSeek → Gemini → Groq; thiếu key thì bỏ qua provider đó)                  |
-| `DEEPSEEK_MODEL`             | Model DeepSeek (mặc định `deepseek-flash`)                                                                           |
-| `DEEPSEEK_BASE_URL`          | Endpoint DeepSeek (mặc định `https://api.deepseek.com`)                                                              |
-| `GEMINI_API_KEY`             | Gemini embedding và provider chat ưu tiên 2                                                                          |
-| `GEMINI_MODEL`               | Model chat Gemini                                                                                                    |
-| `GROQ_API_KEY`               | Provider chat ưu tiên 3                                                                                              |
+| `GEMINI_API_KEY`             | Gemini embedding và sinh câu trả lời                                                                                 |
+| `GEMINI_MODEL`               | Model sinh câu trả lời chính                                                                                         |
+| `GROQ_API_KEY`               | Provider fallback                                                                                                    |
 | `GROQ_MODEL`                 | Model Groq (mặc định `qwen/qwen3.8-27b`)                                                                             |
+| `USE_GROQ_PRIMARY`           | `true` để dùng Groq làm primary                                                                                      |
 | `GENERATOR_MAX_TOKENS`       | Giới hạn output của generator (optional, mặc định `2048`)                                                            |
 | `MONGODB_URI`                | Kết nối MongoDB Atlas                                                                                                |
 | `MONGODB_DB_NAME`            | Tên database MongoDB                                                                                                 |
@@ -96,16 +85,7 @@ Copy-Item .env.example .env
 
 ## Graph session memory
 
-StateGraph ghi từng lượt, episode đã hoàn tất và profile facts vào Supabase
-PostgreSQL qua SQLAlchemy. Profile facts được ghi đồng thời vào collection
-`customer_profile_memories` trên Qdrant Cloud: PostgreSQL là nguồn dữ liệu có
-cấu trúc, Qdrant lưu vector và payload của profile facts. Cấu hình
-`QDRANT_URL`, `QDRANT_API_KEY`, `GEMINI_API_KEY` và `SUPABASE_DATABASE_URL`
-trước khi dùng tính năng memory. Khi kết thúc phiên (`session_ended=true`), graph
-mới tổng hợp Episode Memory và chuyển các facts được ghi rõ ràng qua
-`memory.write`; hội thoại thường, giá và tồn kho không tự động được lưu thành
-Profile Memory. Dữ liệu đã có trong SQLite cũ không được tự động chuyển sang
-PostgreSQL.
+StateGraph ghi từng lượt, episode đã hoàn tất và profile facts vào Supabase PostgreSQL qua SQLAlchemy. Profile facts được ghi đồng thời vào collection `customer_profile_memories` trên Qdrant Cloud: PostgreSQL là nguồn dữ liệu có cấu trúc, Qdrant lưu vector và payload của profile facts. Cấu hình `QDRANT_URL`, `QDRANT_API_KEY`, `GEMINI_API_KEY` và `SUPABASE_DATABASE_URL` trước khi dùng tính năng memory. Khi kết thúc phiên (`session_ended=true`), graph mới tổng hợp Episode Memory và chuyển các facts được ghi rõ ràng qua `memory.write`; hội thoại thường, giá và tồn kho không tự động được lưu thành Profile Memory. Dữ liệu đã có trong SQLite cũ không được tự động chuyển sang PostgreSQL.
 
 ## Chạy backend local
 
@@ -115,7 +95,7 @@ Trên Windows PowerShell:
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r backend/requirements.txt
-python scripts/database/run_migration.py
+# Áp dụng migration phù hợp theo docs/database/local_and_remote.md trước khi chạy API.
 python -m uvicorn src.api.main:app --app-dir backend --host 0.0.0.0 --port 8000 --reload
 ```
 
@@ -124,21 +104,11 @@ Backend chạy tại:
 - Health: `http://localhost:8000/health`
 - Swagger: `http://localhost:8000/docs`
 
-Chạy migration một lần trước khi khởi động API. Migration `003` tạo và đồng bộ
-các sequence cấp ID trên schema mới; migration `004` chuẩn hóa event và khóa
-của bảng episode, order item, đồng thời bổ sung sequence còn thiếu cho schema
-đã tồn tại mà không đặt lại sequence hiện có. Script đọc cùng cấu hình
-`SUPABASE_DATABASE_URL` hoặc `DATABASE_URL` trong file `.env` ở repo root.
-Sao lưu database trước khi chạy migration `004`; migration runner không tự chạy
-DDL khi ứng dụng khởi động. Backend dùng package `src` trong `backend/src`;
-`--app-dir backend` thêm đường dẫn đó khi Uvicorn được chạy từ repo root.
+Schema hiện tại dùng chuỗi `supabase/migrations/`, bao gồm migration text ID và checkpoint có RLS. Xem [hướng dẫn migration](docs/database/local_and_remote.md) để xác nhận database đích, kiểm tra lịch sử và sao lưu trước khi áp dụng. Runner `scripts/database/run_migration.py` chỉ dành cho schema app lịch sử và sẽ dừng khi phát hiện `turns`, `episodes` hoặc `profile_fact_versions`. Backend dùng package `src` trong `backend/src`; `--app-dir backend` thêm đường dẫn đó khi Uvicorn được chạy từ repo root.
 
 ### HTTP API
 
-Mọi route `/api/*` cần header `X-Internal-Token` khi đặt `BACKEND_INTERNAL_TOKEN`.
-JSON dùng snake_case. Lỗi luôn có dạng `{"error": {"code", "message", "details"}}`.
-Danh sách phân trang bằng `limit` (1-100) và `cursor`, trả `{"data": [...], "next_cursor"}`.
-Dữ liệu phụ thuộc thời gian nhận `on` (mặc định `2026-10-15`).
+Mọi route `/api/*` cần header `X-Internal-Token` khi đặt `BACKEND_INTERNAL_TOKEN`. JSON dùng snake_case. Lỗi luôn có dạng `{"error": {"code", "message", "details"}}`. Danh sách phân trang bằng `limit` (1-100) và `cursor`, trả `{"data": [...], "next_cursor"}`. Dữ liệu phụ thuộc thời gian nhận `on` (mặc định `2026-10-15`).
 
 | Route                                                            | Mục đích                                                            |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -166,10 +136,7 @@ Invoke-RestMethod `
   -Body '{"turn_id":"demo-turn-1","message":"Mình muốn mua máy lọc không khí"}'
 ```
 
-`turn_id` là idempotency key: gửi lại cùng `turn_id` và cùng nội dung sẽ phát lại lượt đã lưu.
-Với SSE, mỗi frame có `event: <type>` và `data: <json>` mang trường `type`
-(`session`, `call_brief`, `tool_call`, `token`, `memory_event`, `response`, `error`);
-frame cuối luôn là `{"type": "done"}`.
+`turn_id` là idempotency key: gửi lại cùng `turn_id` và cùng nội dung sẽ phát lại lượt đã lưu. Với SSE, mỗi frame có `event: <type>` và `data: <json>` mang trường `type` (`session`, `call_brief`, `tool_call`, `token`, `memory_event`, `response`, `error`); frame cuối luôn là `{"type": "done"}`.
 
 ## Chạy frontend local
 
@@ -181,10 +148,7 @@ npm run dev
 
 Mở `http://localhost:3000`.
 
-Frontend proxies the `/api/*` resources above through the Next.js route handler
-`frontend/src/app/api/[...path]/route.ts`, which adds `X-Internal-Token` and streams SSE responses.
-When running locally, the default backend URL is `http://127.0.0.1:8000`.
-Set `BACKEND_URL` when the backend runs elsewhere:
+Frontend proxies the `/api/*` resources above through the Next.js route handler `frontend/src/app/api/[...path]/route.ts`, which adds `X-Internal-Token` and streams SSE responses. When running locally, the default backend URL is `http://127.0.0.1:8000`. Set `BACKEND_URL` when the backend runs elsewhere:
 
 ```powershell
 $env:BACKEND_URL="http://127.0.0.1:8000"
@@ -236,8 +200,7 @@ Kiểm tra cấu hình Compose mà không resolve giá trị biến môi trườ
 docker compose config --no-interpolate
 ```
 
-Không dùng `docker compose config` bình thường khi output có thể được chia sẻ,
-vì Compose có thể render secret từ `.env`.
+Không dùng `docker compose config` bình thường khi output có thể được chia sẻ, vì Compose có thể render secret từ `.env`.
 
 ## Kiểm thử
 
@@ -276,10 +239,6 @@ Không chạy các test integration này trong CI nếu chưa cấu hình secret
 
 ## Dữ liệu và file local
 
-`data/` giữ dữ liệu tham chiếu, chính sách, schema, ASR và evaluation ở các
-đường dẫn được code sử dụng. `generated/scenario-dataset/` giữ các scenario,
-transcript và artifacts đã sinh. Không đưa secret, cơ sở dữ liệu local, cache
-Qdrant/BM25 hoặc output chạy thử vào Git. Xem `.gitignore` để biết các mẫu bị bỏ
-qua.
+`data/` giữ dữ liệu tham chiếu, chính sách, schema, ASR và evaluation ở các đường dẫn được code sử dụng. `generated/scenario-dataset/` giữ các scenario, transcript và artifacts đã sinh. Không đưa secret, cơ sở dữ liệu local, cache Qdrant/BM25 hoặc output chạy thử vào Git. Xem `.gitignore` để biết các mẫu bị bỏ qua.
 
 Evaluation runner, private schemas on the existing Supabase database, and trace commands: [eval/README.md](eval/README.md).

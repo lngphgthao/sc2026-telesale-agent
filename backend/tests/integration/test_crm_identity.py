@@ -15,8 +15,8 @@ from sqlalchemy.pool import StaticPool
 from src.graph.builder import route_after_identity
 from src.graph.nodes import input_nodes
 from src.graph.nodes.input_nodes import resolve_identity_node
+from src.memory.working.postgres_store import PostgresMemoryStore
 from src.tools import tool_repository
-from tests.target_schema import create_target_schema, new_sqlite_store
 
 
 # ---------------------------------------------------------------------------
@@ -42,7 +42,7 @@ def block_unmocked_node_registration(monkeypatch):
 
 
 def _create_crm_engine():
-    """Create an isolated SQLite database with the target-schema CRM tables."""
+    """Create an isolated SQLite database with the columns CRM code uses."""
     engine = create_engine(
         "sqlite+pysqlite://",
         poolclass=StaticPool,
@@ -52,32 +52,61 @@ def _create_crm_engine():
     def attach_public_schema(connection, _record):
         connection.execute("ATTACH DATABASE ':memory:' AS public")
 
-    create_target_schema(engine, schema="public")
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                """
+                CREATE TABLE public.customers (
+                    customer_id TEXT PRIMARY KEY,
+                    full_name TEXT,
+                    preferred_name TEXT,
+                    honorific TEXT,
+                    phone TEXT,
+                    phone_verified INTEGER NOT NULL DEFAULT 0,
+                    zalo_id TEXT,
+                    fb_id TEXT,
+                    email TEXT,
+                    status TEXT NOT NULL,
+                    source TEXT,
+                    created_at TEXT,
+                    updated_at TEXT,
+                    deleted_at TEXT
+                )
+                """
+            )
+        )
     return engine
 
 
 def _insert_crm_customer(engine, customer_id, phone="0912345678", **values):
     customer = {
         "customer_id": customer_id,
-        "name": values.get("name", "Customer Name"),
+        "full_name": values.get("full_name", "Customer Name"),
+        "preferred_name": values.get("preferred_name"),
         "honorific": values.get("honorific"),
         "phone": phone,
+        "phone_verified": int(values.get("is_verified", True)),
         "zalo_id": values.get("zalo_id"),
         "fb_id": values.get("fb_id"),
+        "email": values.get("email"),
         "status": values.get("status", "active"),
+        "source": values.get("source", "test"),
         "created_at": values.get("created_at", "2026-10-01T00:00:00"),
         "updated_at": values.get("updated_at", "2026-10-01T00:00:00"),
+        "deleted_at": values.get("deleted_at"),
     }
     with engine.begin() as connection:
         connection.execute(
             text(
                 """
                 INSERT INTO public.customers (
-                    customer_id, name, honorific, phone, zalo_id, fb_id,
-                    status, created_at, updated_at
+                    customer_id, full_name, preferred_name, honorific,
+                    phone, phone_verified, zalo_id, fb_id, email, status,
+                    source, created_at, updated_at, deleted_at
                 ) VALUES (
-                    :customer_id, :name, :honorific, :phone, :zalo_id, :fb_id,
-                    :status, :created_at, :updated_at
+                    :customer_id, :full_name, :preferred_name, :honorific,
+                    :phone, :phone_verified, :zalo_id, :fb_id, :email, :status,
+                    :source, :created_at, :updated_at, :deleted_at
                 )
                 """
             ),
@@ -133,7 +162,7 @@ class TestCRMGetCustomer:
         _insert_crm_customer(
             engine,
             "CUST-1",
-            name="An",
+            preferred_name="An",
             honorific="Ch",
             is_verified=True,
         )
@@ -149,7 +178,7 @@ class TestCRMGetCustomer:
         assert result["customer_id"] == "CUST-1"
         assert result["name"] == "An"
         assert result["honorific"] == "Ch"
-        assert result["is_verified"] is False
+        assert result["is_verified"] is True
         assert result["ambiguous"] is False
         assert result["identity_conflict"] is False
         assert result["error"] is None
@@ -199,7 +228,7 @@ class TestCRMGetCustomer:
         assert result["customer_id"] is None
         assert result["error"] == "database_lookup_failed: RuntimeError"
 
-    def test_lookup_by_zalo_facebook_and_email_is_unsupported(self, monkeypatch):
+    def test_lookup_by_zalo_facebook_and_email(self, monkeypatch):
         engine = _create_crm_engine()
         _insert_crm_customer(
             engine,
@@ -207,6 +236,7 @@ class TestCRMGetCustomer:
             phone="0900000001",
             zalo_id="zalo_a",
             fb_id="fb.a",
+            email="A@Example.com",
         )
         monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
         try:
@@ -220,8 +250,7 @@ class TestCRMGetCustomer:
 
         assert by_zalo["customer_id"] == "CUST-Z"
         assert by_fb["customer_id"] == "CUST-Z"
-        # Target schema has no email column, so email-only lookup finds nothing.
-        assert by_email["found"] is False
+        assert by_email["customer_id"] == "CUST-Z"
 
     def test_shared_phone_seed_case_is_ambiguous(self, monkeypatch):
         engine = _create_crm_engine()
@@ -248,13 +277,13 @@ class TestCRMGetCustomer:
             engine,
             "C034",
             phone="0958421083",
-            name="Loan",
+            preferred_name="Loan",
         )
         _insert_crm_customer(
             engine,
             "C035",
             phone="0958421083",
-            name="Dung",
+            preferred_name="Dung",
         )
         monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
 
@@ -277,13 +306,13 @@ class TestCRMGetCustomer:
             engine,
             "C034",
             phone="0958421083",
-            name="Loan",
+            preferred_name="Loan",
         )
         _insert_crm_customer(
             engine,
             "C035",
             phone="0958421083",
-            name="Dung",
+            preferred_name="Dung",
         )
         monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
 
@@ -342,7 +371,7 @@ class TestCRMCreateCustomer:
         assert result["created"] is False
         assert result["customer_id"] is None
 
-    def test_creates_active_customer_with_normalized_phone(self, monkeypatch):
+    def test_creates_provisional_customer_with_unverified_phone(self, monkeypatch):
         engine = _create_crm_engine()
         monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
         monkeypatch.setattr(
@@ -361,7 +390,8 @@ class TestCRMCreateCustomer:
                 row = connection.execute(
                     text(
                         """
-                        SELECT customer_id, name, honorific, phone, status
+                        SELECT customer_id, full_name, preferred_name, honorific,
+                               phone, phone_verified, status, source
                         FROM public.customers
                         WHERE phone = :phone
                         """
@@ -375,10 +405,13 @@ class TestCRMCreateCustomer:
         assert result["created"] is True
         assert result["customer_id"] == "C051"
         assert result["customer_id"] == row["customer_id"]
-        assert row["name"] == "Nguyễn Lan"
+        assert row["full_name"] == "Nguyễn Lan"
+        assert row["preferred_name"] == "Lan"
         assert row["honorific"] == "Chị"
         assert row["phone"] == "0912345678"
-        assert row["status"] == "active"
+        assert row["phone_verified"] in (False, 0)
+        assert row["status"] == "provisional"
+        assert row["source"] == "test"
 
     def test_repeated_registration_reuses_existing_record(self, monkeypatch):
         engine = _create_crm_engine()
@@ -413,8 +446,8 @@ class TestCRMCreateCustomer:
 
     def test_existing_shared_phone_is_not_registered_again(self, monkeypatch):
         engine = _create_crm_engine()
-        _insert_crm_customer(engine, "C034", phone="0958421083", name="Loan")
-        _insert_crm_customer(engine, "C035", phone="0958421083", name="Dung")
+        _insert_crm_customer(engine, "C034", phone="0958421083", preferred_name="Loan")
+        _insert_crm_customer(engine, "C035", phone="0958421083", preferred_name="Dung")
         monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
 
         try:
@@ -523,6 +556,60 @@ class TestResolveIdentityNode:
         assert result["customer_id"] == "CUST-Z"
         assert result["identity_status"] == "resolved"
         assert result["needs_identity"] is False
+
+    def test_phone_match_copies_channel_ids_stored_on_the_customer(self, monkeypatch):
+        self._patch_crm(
+            monkeypatch,
+            {
+                "found": True,
+                "customer_id": "CUST-P",
+                "name": "An",
+                "honorific": "anh",
+                "phone": "0912345678",
+                "ambiguous": False,
+                "identity_conflict": False,
+                "error": None,
+                "identities": {
+                    "phone": "0912345678",
+                    "zalo_id": "zalo_an01",
+                    "fb_id": "fb.an.1",
+                },
+            },
+        )
+        result = resolve_identity_node(self._state())
+        info = result["customer_info"]
+        assert result["customer_id"] == "CUST-P"
+        assert info["phone"] == "0912345678"
+        assert info["zalo_id"] == "zalo_an01"
+        assert info["fb_id"] == "fb.an.1"
+
+    def test_phone_match_keeps_a_channel_id_already_on_the_call(self, monkeypatch):
+        self._patch_crm(
+            monkeypatch,
+            {
+                "found": True,
+                "customer_id": "CUST-P",
+                "name": "An",
+                "phone": "0912345678",
+                "ambiguous": False,
+                "identity_conflict": False,
+                "error": None,
+                "identities": {"zalo_id": "zalo.other", "fb_id": "fb.an.1"},
+            },
+        )
+        result = resolve_identity_node(
+            self._state(
+                customer_info={
+                    "phone": "0912345678",
+                    "name": "An",
+                    "zalo_id": "zalo.given",
+                    "_input_text": "Tư vấn giúp tôi",
+                }
+            )
+        )
+        info = result["customer_info"]
+        assert info["zalo_id"] == "zalo.given"
+        assert info["fb_id"] == "fb.an.1"
 
     def test_unknown_channel_id_still_asks_for_phone(self, monkeypatch):
         monkeypatch.setattr(
@@ -837,19 +924,67 @@ class TestIdentityRouting:
 
 
 class TestUpdateSessionCustomerId:
-    def test_updates_only_the_target_session_and_its_turns(self, tmp_path):
-        store = new_sqlite_store(f"sqlite+pysqlite:///{tmp_path / 'link.sqlite3'}")
+    def test_updates_only_the_target_session_and_its_working_events(self):
+        store = PostgresMemoryStore("sqlite+pysqlite:///:memory:")
         try:
-            for session_id, turn_id, payload in (
-                ("SESSION-1", "TURN-1", {"identity": {}, "keep": True}),
-                ("SESSION-2", "TURN-2", {"identity": {}}),
-            ):
-                store.append_turn(
-                    session_id=session_id,
-                    turn_id=turn_id,
-                    customer_id=None,
-                    created_at="2026-10-18T00:00:00",
-                    payload=payload,
+            with store.engine.begin() as connection:
+                connection.connection.driver_connection.create_function(
+                    "now", 0, lambda: "2026-10-18T00:00:00"
+                )
+                connection.execute(
+                    text(
+                        """
+                        CREATE TABLE conversation_sessions (
+                            session_id TEXT PRIMARY KEY,
+                            customer_id TEXT,
+                            updated_at TEXT
+                        )
+                        """
+                    )
+                )
+                connection.execute(
+                    text(
+                        """
+                        INSERT INTO conversation_sessions
+                            (session_id, customer_id, updated_at)
+                        VALUES
+                            ('SESSION-1', NULL, 'before'),
+                            ('SESSION-2', NULL, 'before')
+                        """
+                    )
+                )
+                connection.execute(
+                    text(
+                        """
+                        CREATE TABLE working_events (
+                            event_id TEXT PRIMARY KEY,
+                            session_id TEXT,
+                            turn_id TEXT,
+                            turn_number INTEGER,
+                            customer_id TEXT,
+                            created_at TEXT,
+                            payload_json TEXT
+                        )
+                        """
+                    )
+                )
+                connection.execute(
+                    text(
+                        """
+                        INSERT INTO working_events (
+                            event_id, session_id, turn_id, turn_number,
+                            customer_id, created_at, payload_json
+                        ) VALUES
+                            ('EVT000001', 'SESSION-1', 'T0123456789abcdefghijkl', 1, NULL,
+                             '2026-10-18T00:00:00', :payload1),
+                            ('EVT000002', 'SESSION-2', 'T0123456789abcdefghijk0', 1, NULL,
+                             '2026-10-18T00:00:00', :payload2)
+                        """
+                    ),
+                    {
+                        "payload1": json.dumps({"identity": {}, "keep": True}),
+                        "payload2": json.dumps({"identity": {}}),
+                    },
                 )
 
             store.update_session_customer_id("SESSION-1", "CUST-1")
@@ -857,12 +992,22 @@ class TestUpdateSessionCustomerId:
             with store.engine.connect() as connection:
                 session_rows = connection.execute(
                     text(
-                        "SELECT session_id, customer_id FROM conversation_sessions "
-                        "ORDER BY session_id"
+                        """
+                        SELECT session_id, customer_id
+                        FROM conversation_sessions
+                        ORDER BY session_id
+                        """
                     )
                 ).mappings().all()
-            first = store.get_session_events("SESSION-1")[0]
-            second = store.get_session_events("SESSION-2")[0]
+                event_rows = connection.execute(
+                    text(
+                        """
+                        SELECT event_id, session_id, customer_id, payload_json
+                        FROM working_events
+                        ORDER BY event_id
+                        """
+                    )
+                ).mappings().all()
         finally:
             store.close()
 
@@ -870,8 +1015,12 @@ class TestUpdateSessionCustomerId:
             ("SESSION-1", "CUST-1"),
             ("SESSION-2", None),
         ]
-        assert first["customer_id"] == "CUST-1"
-        assert first["payload"]["identity"] == {"customer_id": "CUST-1"}
-        assert first["payload"]["keep"] is True
-        assert second["customer_id"] is None
-        assert second["payload"]["identity"] == {}
+        assert event_rows[0]["customer_id"] == "CUST-1"
+        assert event_rows[0]["session_id"] == "SESSION-1"
+        assert json.loads(event_rows[0]["payload_json"]) == {
+            "identity": {"customer_id": "CUST-1"},
+            "keep": True,
+        }
+        assert event_rows[1]["customer_id"] is None
+        assert event_rows[1]["session_id"] == "SESSION-2"
+        assert json.loads(event_rows[1]["payload_json"]) == {"identity": {}}

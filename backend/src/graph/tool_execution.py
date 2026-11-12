@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import re
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
@@ -20,46 +19,7 @@ def norm(text):
     return "".join(c for c in text if not unicodedata.combining(c))
 
 
-def purchase_confirmed(text):
-    """Ok, đồng ý, chốt lấy, and giao are the same acceptance. A budget or a consultation is not."""
-    value = norm(text)
-    if re.search(r"giao.{0,30}(?:bao lau|bao nhieu|the nao|mat bao|phi|chinh sach)", value):
-        return False
-    if re.search(r"(?:chua|khong|dung)\s+(?:mua|dat|chot|len don)|(?:co the|duoc khong|gia bao nhieu)|ngan sach|tim hieu|hoi (?:lai )?(?:con|chau)|trao doi voi (?:con|chau)", value):
-        return False
-    return bool(re.search(r"\bok(?:e|ay)?\b|dong y|chap nhan|chot|len don|dat (?:hang|mua|don)|lay (?:cai|mau|no|do)\b|giao (?:trong|tuan|ngay|giup|luon|cho|ve|hang)", value))
-
-
-def rejects_current_product(text):
-    value = norm(text)
-    return bool(re.search(r"khong con hop|khong phu hop|khong hop nua|nhu cau .{0,24}thay doi", value))
-
-
-def asks_for_alternatives(text):
-    return bool(re.search(r"thay the|lua chon khac|mau khac|tuong tu", norm(text)))
-
-
-def choice_criterion(text):
-    value = norm(text)
-    if re.search(r"chat lieu|vai |de eva|am", value):
-        return "chat lieu"
-    if re.search(r"kieu dang|form|rong|chat", value):
-        return "kieu dang"
-    return None
-
-
-def confirmed_quantity(text):
-    match = re.search(r"\b(\d+|mot|hai|ba)\s*(?:doi|cai|chiec|san pham|mon)\b", norm(text))
-    if not match:
-        return 1
-    word = match.group(1)
-    return int(word) if word.isdigit() else {"mot": 1, "hai": 2, "ba": 3}[word]
-
-
 _CATALOG_PRODUCTS = None
-_GENERIC_PRODUCT_WORDS = {"may", "ao", "giay", "noi", "quat", "cho", "voi", "khong", "khi", "gio", "mau", "san", "pham"}
-
-
 def catalog_products():
     global _CATALOG_PRODUCTS
     if _CATALOG_PRODUCTS is None:
@@ -77,73 +37,6 @@ def named_catalog_product(text):
     spoken = norm(text)
     matches = [item for item in catalog_products() if item.get("name") and norm(item["name"]) in spoken]
     return matches[0] if len(matches) == 1 else None
-
-
-def _customer_text(state):
-    runtime = current_turn.get()
-    if runtime and runtime.customer_text:
-        return runtime.customer_text
-    return (state.get("current_call_context") or {}).get("original_text") or ""
-
-
-def _historical_products(state, except_sku=None):
-    items = []
-    for source in (
-        (state.get("call_brief") or {}).get("products_advised") or [],
-        (state.get("historical_call_brief") or {}).get("products_advised") or [],
-    ):
-        for item in source:
-            if isinstance(item, dict) and item.get("sku") != except_sku:
-                items.append(item)
-    return items
-
-
-def _history_mentioned(item, spoken):
-    name = norm(item.get("name") or "")
-    sku = norm(item.get("sku") or "")
-    if sku and sku in spoken:
-        return True
-    if name and name in spoken:
-        return True
-    tokens = [token for token in name.split() if len(token) >= 4 and token not in _GENERIC_PRODUCT_WORDS]
-    return any(token in spoken for token in tokens)
-
-
-def _align_catalog_search(args, state):
-    text = _customer_text(state)
-    context = state.get("current_call_context") or {}
-    if rejects_current_product(text) or context.get("need_changed"):
-        raise ValueError("The current product no longer fits. Ask whether the issue is style, warmth, or material before searching a different product")
-    named = named_catalog_product(text)
-    if named and not asks_for_alternatives(text):
-        args["query"] = named.get("name")
-        args["sku"] = named.get("sku")
-        args["category"] = None
-        return args
-    focus = context.get("interested_sku") or context.get("selected_sku")
-    focused = next((item for item in catalog_products() if item.get("sku") == focus), None)
-    if focused and asks_for_alternatives(text):
-        args.pop("sku", None)
-        args["query"] = choice_criterion(text) or "san pham khac"
-        args["category"] = focused.get("category")
-        return args
-    if focused:
-        args["query"] = focused.get("name")
-        args["category"] = None
-        args["sku"] = focus
-        return args
-    query = args.get("query") or ""
-    spoken = norm(text)
-    followed = [
-        item for item in _historical_products(state, focus)
-        if query and (
-            (item.get("name") and (norm(item["name"]) in norm(query) or norm(query) in norm(item["name"])))
-            or (item.get("sku") and norm(item["sku"]) in norm(query))
-        ) and not _history_mentioned(item, spoken)
-    ]
-    if not followed:
-        return args
-    raise ValueError("Search the product named in the current message; do not search a historical purchase the customer did not mention")
 
 
 def _quote_for(state, sku):
@@ -165,57 +58,8 @@ def payment_from_quote(quote):
     return None
 
 
-def _active_slot(context, key):
-    slot = (context.get("slots") or {}).get(key) or {}
-    if slot.get("status") == "active" and slot.get("value") not in (None, ""):
-        return slot.get("value")
-    return None
-
-
 def _catalog_product(sku):
     return next((item for item in catalog_products() if item.get("sku") == sku), None)
-
-
-def matching_variant(product, context):
-    variants = (product or {}).get("variants") or []
-    if not variants:
-        return None
-    size = _active_slot(context, "size")
-    color = _active_slot(context, "color")
-    matches = []
-    for variant in variants:
-        if size is not None and norm(variant.get("size")) != norm(size):
-            continue
-        if color is not None and norm(variant.get("color")) != norm(color):
-            continue
-        matches.append(variant)
-    return matches[0] if len(matches) == 1 else None
-
-
-def missing_order_requirements(state):
-    """Parent SKU plus a well-formed tool call is not enough to create an order."""
-    context = state.get("current_call_context") or {}
-    text = context.get("original_text") or ""
-    missing = []
-    if context.get("replacement_unresolved") or context.get("need_changed"):
-        missing.append("selection")
-    if not purchase_confirmed(text):
-        missing.append("purchase")
-    return missing
-
-
-def variant_is_orderable(state):
-    context = state.get("current_call_context") or {}
-    if purchase_confirmed(context.get("original_text") or ""):
-        return True
-    product = _catalog_product(context.get("selected_sku"))
-    variants = (product or {}).get("variants") or []
-    if not variants:
-        return True
-    variant = matching_variant(product, context)
-    if variant is None:
-        return False
-    return int(variant.get("stock") or 0) > 0
 
 
 def promo_code_from_quote(quote):
@@ -231,9 +75,7 @@ def promo_code_from_quote(quote):
 def _complete_order_args(args, state):
     context = state.get("current_call_context") or {}
     if not args.get("sku"):
-        args["sku"] = context.get("selected_sku")
-    if not args.get("qty"):
-        args["qty"] = confirmed_quantity(_customer_text(state))
+        args["sku"] = context.get("selected_sku") or context.get("interested_sku")
     quote = _quote_for(state, args.get("sku"))
     if quote and not args.get("price_vnd") and isinstance(quote.get("final_price_vnd"), (int, float)):
         args["price_vnd"] = int(quote["final_price_vnd"])
@@ -279,11 +121,10 @@ def prepare_args(tool, args, state):
             raise ValueError("Memory provenance must belong to the current session")
         args["provenance_session_id"] = state.get("session_id")
     if tool.name == "catalog.search":
-        args = _align_catalog_search(args, state)
         if not any(args.get(key) for key in ("query", "sku", "category")):
             raise ValueError("catalog.search requires query, sku or category; filters alone are not a search target")
         if args.get("category"):
-            from src.tools.policy_tools import catalog_categories
+            from src.tools.tool_repository import catalog_categories
             categories = catalog_categories()
             actual = next((item for item in categories if norm(item) == norm(args["category"])), None)
             if actual:
@@ -292,14 +133,6 @@ def prepare_args(tool, args, state):
                 args["category"] = None
             else:
                 args["query"], args["category"] = args["category"], None
-    if tool.name == "schedule.callback":
-        relative = (state.get("current_call_context") or {}).get("relative_time") or {}
-        if relative.get("needs_time_confirmation"):
-            raise ValueError("The customer supplied a day/part of day but no exact time; ask for the time")
-        if relative.get("datetime"):
-            args["callback_at"] = relative["datetime"]
-        if state.get("customer_id") and "customer_id" in fields and not args.get("customer_id"):
-            args["customer_id"] = state["customer_id"]
     if tool.name == "order.create":
         args = _complete_order_args(args, state)
     if "customer_phone" in fields and identity.get("phone") and args.get("customer_phone") != identity["phone"]:
@@ -321,10 +154,6 @@ def invoke_checked(tool, args, state):
     except (ValueError, TypeError) as error:
         return _error("invalid_tool_arguments", detail=str(error), tool=tool.name)
     name = tool.name
-    if name == "policy.lookup":
-        request_text = norm(runtime.customer_text if runtime else (state.get("current_call_context") or {}).get("original_text", ""))
-        if not re.search(r"\b(?:doi tra|doi hang|doi mau|doi size|doi sang|tra hang|tra lai|hoan tien|bao hanh|chinh sach|phi doi|phi tra|phi ship|phi giao|phi van chuyen|giao hang|thanh toan)\b|(?:muon|can|xin|yeu cau).{0,15}\b(?:doi|tra|hoan)\b|\bdoi\s+(?:duoc|khong)\b", request_text):
-            return _error("policy_context_confirmation_required", detail="The customer has not asked for policy information. Clarify the current shopping need; do not assume a return from wanting other products")
     if state.get("needs_identity") and name not in {"catalog.search", "inventory.check", "policy.lookup", "handoff.transfer"}:
         return _error("identity_required", missing=state.get("missing_identity_fields") or ["phone", "name"])
     if runtime and args.get("order_id") and name in {"order.status", "order.update", "policy.lookup"}:
@@ -334,29 +163,12 @@ def invoke_checked(tool, args, state):
             owner = connection.execute(text("SELECT customer_id FROM orders WHERE order_id=:id"), {"id": args["order_id"]}).scalar_one_or_none()
         if owner != state.get("customer_id"):
             return _error("order_identity_mismatch")
-    if name in {"order.create", "order.update"} and not purchase_confirmed(runtime.customer_text if runtime else (state.get("current_call_context") or {}).get("original_text", "")):
-        return _error("customer_confirmation_required")
-    if name == "order.create" and (state.get("current_call_context") or {}).get("selected_sku") != args.get("sku"):
-        return _error("product_selection_required", detail="Ask which product the customer selected; do not infer a choice from several recommendations")
-    if name == "order.create":
-        missing = missing_order_requirements(state)
-        if missing:
-            return _error("order_not_ready", missing=missing, detail="Do not create an order until the customer has confirmed this selection and the required variant, address, price, and stock are known")
-        if not variant_is_orderable(state):
-            return _error("variant_unavailable", detail="The chosen size and color is not in stock; ask for another version")
-    if name == "memory.write":
-        key, value = args.get("key"), args.get("value")
-        if key not in {"room_area_m2", "budget_vnd", "has_children", "blocker", "size", "color", "preferred_category", "address", "recipient_name", "callback_time", "product_advised"}:
-            return _error("unsupported_profile_slot", key=key)
-        slots = (state.get("current_call_context") or {}).get("slots", {})
-        slot = slots.get(key)
-        evidence = norm((state.get("current_call_context") or {}).get("original_text", ""))
-        if not (slot and slot.get("value") == value) and not (isinstance(value, str) and len(value.strip()) >= 3 and norm(value) in evidence):
-            return _error("memory_requires_customer_evidence", key=key)
     if runtime and runtime.remaining() <= 0:
         return _error("turn_deadline_exceeded")
+    if name == "schedule.callback" and not args.get("callback_at"):
+        return json_result(_call_mcp(tool, args))
     if not runtime:
-        return json_result(tool.invoke(args))
+        return json_result(_call_mcp(tool, args))
     key = invocation_key(name, {"session_id": runtime.session_id}) if name == "handoff.transfer" else invocation_key(name, args)
     effect_turn_id = runtime.turn_id
     if name == "handoff.transfer" and "-T" in runtime.turn_id:
@@ -394,7 +206,7 @@ def invoke_checked(tool, args, state):
             if "idempotency_key" in getattr(tool.args_schema, "model_fields", {}):
                 args["idempotency_key"] = "graph:" + runtime.turn_id + ":" + key
         try:
-            result = json_result(tool.invoke(args))
+            result = json_result(_call_mcp(tool, args))
         except Exception as error:
             if store:
                 store.finish_tool_effect(effect_turn_id, key, None, "indeterminate")
@@ -404,6 +216,15 @@ def invoke_checked(tool, args, state):
             store.finish_tool_effect(effect_turn_id, key, result, "indeterminate" if uncertain else "completed")
         cache[key] = result
         return result
+
+
+def _call_mcp(tool, args: dict):
+    """Registered shop tools go through their MCP server. A test double stays local."""
+    from src.mcp_servers import call_mcp_tool, registered_tool
+
+    if registered_tool(tool.name) is tool:
+        return call_mcp_tool(tool.name, args)
+    return tool.invoke(args)
 
 
 def validate_tool_calls_node(state):
@@ -428,7 +249,7 @@ def execute_tools_node(state):
         result = invoke_checked(tool, call.get("args") or {}, state) if tool else _error("unknown_tool", tool=call["name"])
         results[index] = ToolMessage(content=json.dumps(result, ensure_ascii=False, default=str), name=call["name"], tool_call_id=call["id"])
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         pending = []
         for index, call in enumerate(calls):
             if call["name"] in READ_TOOLS:

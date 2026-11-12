@@ -1,30 +1,34 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import {
-	CHANNEL_LABELS,
 	DataStatus,
 	postSessionEnd,
 	formatDateTime,
+	avatarTone,
 	initials,
 	useApiPage,
 	useApiResource,
 } from "@/lib/api-data";
+import { useI18n } from "@/lib/i18n/provider";
+import { Icon } from "@/lib/icons";
 import type { IdentityStatus, SessionResponse, TurnItem } from "@/types/api";
-import { channelIcon, customerName, sessionLabel } from "./inbox";
+import { StatusTag, channelIcon, customerName, sessionLabel } from "./inbox";
 import { MessageMarkdown } from "./message-markdown";
 import { useWorkspace } from "./workspace-provider";
 
 const LIVE_POLL_MS = 3000;
-const NOT_CONNECTED = "Agent-side actions are not connected yet";
 
-export const IDENTITY_TAGS: Record<IdentityStatus, { cls: string; text: string }> = {
-	resolved: { cls: "green", text: "Identity verified" },
-	ambiguous: { cls: "amber", text: "Identity unconfirmed" },
-	not_found: { cls: "", text: "New customer" },
-	needs_input: { cls: "amber", text: "Identity needed" },
+/** Class màu của nhãn danh tính; chữ nằm ở ``t.workspace.conversation.identity``. */
+export const IDENTITY_TAG_CLASS: Record<IdentityStatus, string> = {
+	resolved: "green",
+	ambiguous: "amber",
+	not_found: "",
+	needs_input: "amber",
 };
 
 export function Conversation() {
+	const { t } = useI18n();
+	const copy = t.workspace.conversation;
 	const w = useWorkspace();
 	const id = w.activeSessionId;
 	const base = id ? `/api/sessions/${encodeURIComponent(id)}` : null;
@@ -56,7 +60,7 @@ export function Conversation() {
 	if (!id) {
 		return (
 			<section className="card conversation">
-				<div className="empty">Select an interaction from the inbox.</div>
+				<div className="empty">{copy.selectPrompt}</div>
 			</section>
 		);
 	}
@@ -65,76 +69,57 @@ export function Conversation() {
 		? sessionLabel({
 				status: s.status,
 				outcome: s.outcome ?? null,
-				has_handoff: turns.items.some((t) => t.is_handoff),
+				has_handoff: turns.items.some((turn) => turn.is_handoff),
 			})
 		: null;
 	const icon = channelIcon(s?.channel ?? null);
-	const name = s ? customerName(s) : id;
-	const identity = s?.identity_status ? IDENTITY_TAGS[s.identity_status] : null;
+	const name = s ? customerName(s, t.workspace.inbox.unknownCustomer) : id;
+	const identity = s?.identity_status
+		? {
+				cls: IDENTITY_TAG_CLASS[s.identity_status],
+				text: copy.identity[s.identity_status],
+			}
+		: null;
+	const channelName =
+		t.common.channelLabels[s?.channel ?? ""] ?? s?.channel ?? "—";
+	const outcomeName = s?.outcome
+		? (t.common.outcomes[s.outcome] ?? s.outcome)
+		: null;
 
-	const end = async () => {
-		if (!window.confirm("Kết thúc phiên và lưu bộ nhớ?")) return;
+	const finishSession = async () => {
 		setEnding(true);
 		try {
 			const result = await postSessionEnd(id, {
 				customerId: s?.customer?.customer_id ?? null,
 				metadata: null,
 			});
-			w.showToast(
-				result.status === "failed"
-					? `Chưa lưu được phiên${result.persistence_warning ? `: ${result.persistence_warning}` : "."}`
-					: result.status === "empty_session"
-						? "Phiên chưa có tin nhắn."
-						: `Đã lưu phiên · ${result.working_events} sự kiện.`,
-			);
+			if (result.status === "failed") {
+				w.showToast(copy.saveFailed(result.persistence_warning), {
+					error: true,
+				});
+			} else {
+				w.showToast(
+					result.status === "empty_session"
+						? copy.emptySession
+						: copy.saved(result.working_events),
+				);
+			}
 			w.refresh();
 		} catch (e) {
-			w.showToast(
-				e instanceof Error ? e.message : "Không kết thúc được phiên.",
-			);
+			w.showToast(e instanceof Error ? e.message : copy.endFailed, {
+				error: true,
+			});
 		} finally {
 			setEnding(false);
 		}
 	};
-
-	const showDetails = () =>
+	const end = () =>
 		w.openModal({
-			title: "Interaction details",
-			confirmText: "Close",
-			body: (
-				<>
-					<div className="kv" style={{ marginBottom: 16 }}>
-						<div>
-							<label>Session ID</label>
-							<strong>{id}</strong>
-						</div>
-						<div>
-							<label>Channel</label>
-							<strong>{CHANNEL_LABELS[s?.channel ?? ""] ?? s?.channel ?? "—"}</strong>
-						</div>
-						<div>
-							<label>Customer profile</label>
-							<strong>{s?.customer?.customer_id ?? "—"}</strong>
-						</div>
-						<div>
-							<label>Call date</label>
-							<strong>{s?.call_date ?? "—"}</strong>
-						</div>
-						<div>
-							<label>Started</label>
-							<strong>{formatDateTime(s?.started_at)}</strong>
-						</div>
-						<div>
-							<label>Outcome</label>
-							<strong>{s?.outcome ?? "—"}</strong>
-						</div>
-					</div>
-					<p className="sub">
-						Customer profile and runtime session are distinct records; a returning
-						customer gets a new session.
-					</p>
-				</>
-			),
+			title: copy.endSession,
+			body: <p style={{ lineHeight: 1.6 }}>{copy.confirmEnd}</p>,
+			confirmText: copy.endSession,
+			danger: true,
+			onConfirm: () => void finishSession(),
 		});
 
 	return (
@@ -143,35 +128,49 @@ export function Conversation() {
 				<div className="customer-title">
 					<div className={`channel-icon ${icon.cls}`}>{icon.mark}</div>
 					<div style={{ minWidth: 0 }}>
-						<h2>{name}</h2>
+						<h2 title={name}>{name}</h2>
 						<p>
-							{CHANNEL_LABELS[s?.channel ?? ""] ?? s?.channel ?? "—"} · Session {id}
+							{channelName} · {copy.session(id)}
 						</p>
 					</div>
 				</div>
 				<div className="head-actions">
-					<select aria-label="Interaction status" value={label ?? "Open"} disabled title={NOT_CONNECTED}>
-						<option>Open</option>
-						<option>Pending</option>
-						<option>Resolved</option>
-						<option>Handoff</option>
-					</select>
-					<button className="iconbtn" type="button" title="Interaction details" onClick={showDetails}>
-						···
+					{label && <StatusTag label={label} />}
+					<button
+						className="iconbtn info-toggle"
+						type="button"
+						title={w.contextOpen ? copy.hideContext : copy.showContext}
+						aria-label={w.contextOpen ? copy.hideContext : copy.showContext}
+						aria-pressed={w.contextOpen}
+						onClick={w.toggleContext}
+					>
+						<Icon name="info" />
 					</button>
 					{s && s.status !== "ended" && (
-						<button className="btn small" type="button" onClick={() => void end()} disabled={ending}>
-							{ending ? "Đang lưu…" : "End session"}
+						<button
+							className="btn small"
+							type="button"
+							onClick={() => void end()}
+							disabled={ending}
+						>
+							{ending ? copy.saving : copy.endSession}
 						</button>
 					)}
 				</div>
 			</div>
 			<div className="context-strip">
 				<span>
-					Started <strong style={{ color: "var(--ink)" }}>{formatDateTime(s?.started_at)}</strong>
+					{copy.started}{" "}
+					<strong style={{ color: "var(--ink)" }}>
+						{formatDateTime(s?.started_at)}
+					</strong>
 				</span>
-				{s?.outcome && <span className="tag blue">Outcome {s.outcome}</span>}
-				{identity && <span className={`tag ${identity.cls}`}>{identity.text}</span>}
+				{outcomeName && (
+					<span className="tag blue">{copy.outcomeTag(outcomeName)}</span>
+				)}
+				{identity && (
+					<span className={`tag ${identity.cls}`}>{identity.text}</span>
+				)}
 			</div>
 			<div className="transcript" ref={transcriptRef} aria-live="polite">
 				<div className="date-divider">
@@ -182,59 +181,122 @@ export function Conversation() {
 					error={session.error || turns.error}
 					empty={!turns.items.length}
 				/>
-				{turns.items.map((t) => (
-					<div key={t.turn_id}>
-						{t.customer_text && (
+				{turns.items.map((turn) => (
+					<div key={turn.turn_id}>
+						{turn.customer_text && (
 							<div className="msg customer">
-								<div className="mini-avatar">{initials(s?.customer?.name)}</div>
+								<div
+									className="mini-avatar"
+									data-tone={avatarTone(s?.customer?.customer_id ?? id)}
+								>
+									{initials(s?.customer?.name)}
+								</div>
 								<div className="bubble">
-									{t.customer_text}
-									<span className="msg-time">{formatDateTime(t.created_at)}</span>
+									{turn.customer_text}
+									<span className="msg-time">
+										{formatDateTime(turn.created_at)}
+									</span>
 								</div>
 							</div>
 						)}
-						{t.agent_text && (
+						{turn.agent_text && (
 							<div className="msg agent">
 								<div className="bubble">
-									<MessageMarkdown text={t.agent_text} />
+									<MessageMarkdown text={turn.agent_text} />
 									<span className="msg-time">
-										AI · lượt {t.turn_number}
-										{t.latency.total_ms != null ? ` · ${t.latency.total_ms} ms` : ""}
+										{copy.aiTurn(turn.turn_number)}
+										{turn.latency.total_ms != null
+											? ` · ${turn.latency.total_ms} ms`
+											: ""}
 									</span>
 								</div>
 								<div className="mini-avatar me">AI</div>
 							</div>
 						)}
-						{t.is_handoff && <div className="msg-note">ⓘ Chuyển máy cho nhân viên · lượt {t.turn_number}</div>}
+						{turn.is_handoff && (
+							<div className="msg-note">
+								{copy.handoffNote(turn.turn_number)}
+							</div>
+						)}
 					</div>
 				))}
 			</div>
-			<div className="composer">
-				<div className="suggestion">
-					<div className="suggestion-head">
-						<strong>
-							✧ Suggested next action{" "}
-							<span style={{ fontWeight: 500, color: "#929bb4" }}>· Call Brief</span>
-						</strong>
-						<button className="mini-link" type="button" disabled title={NOT_CONNECTED}>
-							Use reply ↗
+			{label === "Handoff" && (
+				<HandoffComposer
+					key={id}
+					suggestion={s?.call_brief?.suggested_next_action ?? ""}
+				/>
+			)}
+		</section>
+	);
+}
+
+/**
+ * Shown only after a handoff, when a person takes over from the AI agent. Replies are not
+ * wired to the backend, so the agent drafts here and copies the text into the customer's channel.
+ */
+function HandoffComposer({ suggestion }: { suggestion: string }) {
+	const { t } = useI18n();
+	const copy = t.workspace.conversation;
+	const w = useWorkspace();
+	const [draft, setDraft] = useState("");
+	const copyDraft = async () => {
+		try {
+			await navigator.clipboard.writeText(draft);
+			w.showToast(copy.copied);
+		} catch {
+			w.showToast(copy.copyFailed, { error: true });
+		}
+	};
+	return (
+		<div className="composer">
+			<div className="suggestion">
+				<div className="suggestion-head">
+					<strong>
+						{copy.suggested}{" "}
+						<span style={{ fontWeight: 500, color: "#929bb4" }}>
+							· Call Brief
+						</span>
+					</strong>
+					{suggestion && (
+						<button
+							className="mini-link"
+							type="button"
+							onClick={() => setDraft(suggestion)}
+						>
+							{copy.useReply}
 						</button>
-					</div>
-					<p>{s?.call_brief?.suggested_next_action || "Chưa có gợi ý từ Call Brief cho phiên này."}</p>
+					)}
 				</div>
-				<textarea placeholder="Agent replies are not connected yet" disabled aria-label="Reply to the customer" />
-				<div className="composer-bottom">
-					<small>↳ The AI agent answers customers directly; human replies are not wired to the backend.</small>
-					<div className="composer-actions">
-						<button className="btn small" type="button" disabled title={NOT_CONNECTED}>
-							Clear
-						</button>
-						<button className="btn primary small" type="button" disabled title={NOT_CONNECTED}>
-							Send message ↗
-						</button>
-					</div>
+				<p>{suggestion || copy.noSuggestion}</p>
+			</div>
+			<textarea
+				value={draft}
+				onChange={(e) => setDraft(e.target.value)}
+				placeholder={copy.replyPlaceholder}
+				aria-label={copy.replyAria}
+			/>
+			<div className="composer-bottom">
+				<small>{copy.composerNote}</small>
+				<div className="composer-actions">
+					<button
+						className="btn small"
+						type="button"
+						disabled={!draft}
+						onClick={() => setDraft("")}
+					>
+						{copy.clear}
+					</button>
+					<button
+						className="btn primary small"
+						type="button"
+						disabled={!draft.trim()}
+						onClick={() => void copyDraft()}
+					>
+						{copy.copyReply}
+					</button>
 				</div>
 			</div>
-		</section>
+		</div>
 	);
 }

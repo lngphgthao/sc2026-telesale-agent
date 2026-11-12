@@ -126,6 +126,21 @@ def test_start_does_not_create_session_and_end_finalizes(bridge):
     assert len([c for c in calls if c[1] == "/api/sessions"]) == 2
 
 
+def test_invite_link_admits_member_and_rotation_revokes(bridge):
+    adapter, calls, sent = bridge
+    adapter.invite_code = "team-code-1234567"
+    adapter.dispatch(update(1, user=77, text="/start wrong-code-12345678"))
+    adapter.dispatch(update(2, user=77))
+    assert calls == sent == []
+    adapter.dispatch(update(3, user=77, text="/start team-code-1234567"))
+    assert calls == [] and len(sent) == 1
+    adapter.dispatch(update(4, user=77))
+    assert calls[-1][1].endswith("/turns") and len(sent) == 2
+    adapter.invite_code = "rotated-code-12345"
+    adapter.dispatch(update(5, user=77))
+    assert len(sent) == 2
+
+
 def test_uncertain_write_is_not_retried(bridge):
     adapter, _, sent = bridge
     adapter.state.set_session(42, "S000001")

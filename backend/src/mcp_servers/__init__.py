@@ -1,128 +1,175 @@
-"""MCP boundaries over the same tool functions LangGraph already calls.
+"""MCP servers for memory, catalog, CRM, orders, and policy knowledge.
 
-The graph invokes those functions in-process. HTTP mounting is for clients
-outside this process. A loopback call from the request worker back into the
-same FastAPI process can deadlock, so the graph does not use that path.
+The graph and the eval runner call these servers through an MCP client session.
+HTTP mounts are for a client outside this process.
 """
 
 from __future__ import annotations
 
+import asyncio
+import inspect
+import json
 import logging
-from typing import Any, Optional
+from contextvars import copy_context
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
+WRITE_SERVERS = {"mcp-memory", "mcp-order", "mcp-crm"}
+_SERVERS: dict[str, Any] | None = None
+_ROUTES: dict[str, tuple[str, str]] = {}
+
 
 def graph_tools() -> list[Any]:
-    from src.tools.tool_repository import M1_TOOLS
+    from src.tools.tool_repository import TOOLS
 
-    return M1_TOOLS
+    return TOOLS
+
+
+def tool_route(name: str) -> tuple[str, str]:
+    """Server name and access, either read or write."""
+    _ensure_servers()
+    return _ROUTES[name]
+
+
+def write_permitted(server_name: str, access: str) -> bool:
+    """A write tool is only allowed on a server that may change stored data."""
+    return access != "write" or server_name in WRITE_SERVERS
+
+
+def call_mcp_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    """Send one tools/call through the MCP client session for that server."""
+    server_name, access = tool_route(name)
+    if not write_permitted(server_name, access):
+        return {"status": "forbidden", "error": "write_not_permitted", "tool": name}
+    server = _ensure_servers()[server_name]
+    context = copy_context()
+
+    async def once() -> dict[str, Any]:
+        from mcp.shared.memory import create_connected_server_and_client_session
+
+        async with create_connected_server_and_client_session(server) as session:
+            result = await session.call_tool(name, {key: value for key, value in arguments.items() if value is not None})
+        return _decode_tool_result(result)
+
+    return context.run(asyncio.run, once())
 
 
 def mount_mcp(app: Any) -> None:
-    """Mount crm, catalog, and memory MCP servers when the SDK is installed."""
+    """Mount the five MCP servers when the SDK is installed."""
     try:
-        _mount_mcp_servers(app)
+        for server, path in (
+            (_ensure_servers()["mcp-crm"], "/mcp/crm"),
+            (_ensure_servers()["mcp-catalog"], "/mcp/catalog"),
+            (_ensure_servers()["mcp-memory"], "/mcp/memory"),
+            (_ensure_servers()["mcp-order"], "/mcp/order"),
+            (_ensure_servers()["mcp-knowledge"], "/mcp/knowledge"),
+        ):
+            app.mount(path, server.streamable_http_app())
     except ImportError:
-        logger.warning(
-            "The mcp package is not installed. MCP HTTP routes are disabled."
-        )
+        logger.warning("The mcp package is not installed. MCP HTTP routes are disabled.")
     except Exception:
         logger.exception("MCP HTTP routes were not mounted.")
 
 
-def _mount_mcp_servers(app: Any) -> None:
+def _ensure_servers() -> dict[str, Any]:
+    global _SERVERS
+    if _SERVERS is None:
+        _SERVERS = _build_servers()
+    return _SERVERS
+
+
+def _build_servers() -> dict[str, Any]:
     from mcp.server.fastmcp import FastMCP
 
-    from src.tools.tool_repository import (
-        catalog_search,
-        crm_get_customer,
-        inventory_check,
-        memory_read,
-        memory_write,
-        pricing_get_quote,
-    )
+    from src.tools.tool_repository import TOOLS
 
-    crm = FastMCP("mcp-crm", stateless_http=True, json_response=True)
-    catalog = FastMCP("mcp-catalog", stateless_http=True, json_response=True)
-    memory = FastMCP("mcp-memory", stateless_http=True, json_response=True)
+    built = {
+        "mcp-crm": FastMCP("mcp-crm", stateless_http=True, json_response=True),
+        "mcp-catalog": FastMCP("mcp-catalog", stateless_http=True, json_response=True),
+        "mcp-memory": FastMCP("mcp-memory", stateless_http=True, json_response=True),
+        "mcp-order": FastMCP("mcp-order", stateless_http=True, json_response=True),
+        "mcp-knowledge": FastMCP("mcp-knowledge", stateless_http=True, json_response=True),
+    }
+    placement = {
+        "crm.get_customer": ("mcp-crm", False),
+        "handoff.transfer": ("mcp-crm", True),
+        "catalog.search": ("mcp-catalog", False),
+        "inventory.check": ("mcp-catalog", False),
+        "pricing.get_quote": ("mcp-catalog", False),
+        "memory.read": ("mcp-memory", False),
+        "memory.write": ("mcp-memory", True),
+        "memory.close_episode": ("mcp-memory", True),
+        "privacy.request_deletion": ("mcp-memory", True),
+        "order.create": ("mcp-order", True),
+        "order.update": ("mcp-order", True),
+        "order.status": ("mcp-order", False),
+        "schedule.callback": ("mcp-order", True),
+        "policy.lookup": ("mcp-knowledge", False),
+    }
+    by_name = {tool.name: tool for tool in TOOLS}
+    missing = set(placement) - set(by_name)
+    if missing:
+        raise RuntimeError("MCP servers are missing tools: " + ", ".join(sorted(missing)))
+    for name, (server_name, write) in placement.items():
+        _ROUTES[name] = (server_name, "write" if write else "read")
+        _expose(built[server_name], server_name, by_name[name], write=write)
+    return built
 
-    @crm.tool(name="crm.get_customer")
-    def crm_get_customer_mcp(
-        phone: Optional[str] = None,
-        name: Optional[str] = None,
-        zalo_id: Optional[str] = None,
-        fb_id: Optional[str] = None,
-    ) -> dict[str, Any]:
-        return crm_get_customer.invoke(
-            {"phone": phone, "name": name, "zalo_id": zalo_id, "fb_id": fb_id}
-        )
 
-    @catalog.tool(name="catalog.search")
-    def catalog_search_mcp(
-        query: Optional[str] = None,
-        category: Optional[str] = None,
-        sku: Optional[str] = None,
-        max_price_vnd: Optional[int] = None,
-        min_room_area_m2: Optional[int] = None,
-        on: Optional[str] = None,
-    ) -> dict[str, Any]:
-        return catalog_search.invoke(
-            {
-                "query": query,
-                "category": category,
-                "sku": sku,
-                "max_price_vnd": max_price_vnd,
-                "min_room_area_m2": min_room_area_m2,
-                "on": on,
-            }
-        )
+def _expose(server: Any, server_name: str, tool: Any, *, write: bool) -> None:
+    from mcp.types import ToolAnnotations
 
-    @catalog.tool(name="inventory.check")
-    def inventory_check_mcp(sku: str, on: Optional[str] = None) -> dict[str, Any]:
-        return inventory_check.invoke({"sku": sku, "on": on})
+    name = tool.name
 
-    @catalog.tool(name="pricing.get_quote")
-    def pricing_get_quote_mcp(
-        sku: str,
-        on: Optional[str] = None,
-        qty: Optional[int] = None,
-        customer_phone: Optional[str] = None,
-        address: Optional[str] = None,
-    ) -> dict[str, Any]:
-        return pricing_get_quote.invoke(
-            {
-                "sku": sku,
-                "on": on,
-                "qty": qty,
-                "customer_phone": customer_phone,
-                "address": address,
-            }
-        )
+    def handler(**kwargs: Any) -> dict[str, Any]:
+        if not write_permitted(server_name, "write" if write else "read"):
+            return {"status": "forbidden", "error": "write_not_permitted", "tool": name}
+        return _live_tool(name).invoke(kwargs)
 
-    @memory.tool(name="memory.read")
-    def memory_read_mcp(key: str, on: Optional[str] = None) -> dict[str, Any]:
-        return memory_read.invoke({"key": key, "on": on})
+    handler.__name__ = name.replace(".", "_")
+    handler.__doc__ = tool.description or name
+    handler.__signature__ = _signature(tool.args_schema)
+    handler.__annotations__ = {parameter.name: parameter.annotation for parameter in handler.__signature__.parameters.values()}
+    server.tool(name=name, annotations=ToolAnnotations(readOnlyHint=not write, title=name))(handler)
 
-    @memory.tool(name="memory.write")
-    def memory_write_mcp(
-        key: str,
-        value: str,
-        provenance_session_id: Optional[str] = None,
-        on: Optional[str] = None,
-    ) -> dict[str, Any]:
-        return memory_write.invoke(
-            {
-                "key": key,
-                "value": value,
-                "provenance_session_id": provenance_session_id,
-                "on": on,
-            }
-        )
 
-    for server, path in (
-        (crm, "/mcp/crm"),
-        (catalog, "/mcp/catalog"),
-        (memory, "/mcp/memory"),
-    ):
-        app.mount(path, server.streamable_http_app())
+def _signature(schema: Any) -> inspect.Signature:
+    parameters = []
+    for field_name, field in schema.model_fields.items():
+        default = inspect.Parameter.empty if field.is_required() else field.default
+        annotation = dict if field_name == "brief" else (field.annotation or Any)
+        parameters.append(inspect.Parameter(field_name, inspect.Parameter.KEYWORD_ONLY, default=default, annotation=annotation))
+    return inspect.Signature(parameters)
+
+
+def registered_tool(name: str) -> Any | None:
+    from src.tools.tool_repository import TOOLS
+
+    return next((tool for tool in TOOLS if tool.name == name), None)
+
+
+def _live_tool(name: str) -> Any:
+    from src.tools.tool_repository import TOOLS
+
+    return next(tool for tool in TOOLS if tool.name == name)
+
+
+def _decode_tool_result(result: Any) -> dict[str, Any]:
+    if getattr(result, "isError", False):
+        text = next((getattr(block, "text", "") for block in result.content or []), "")
+        return {"status": "error", "error": text or "mcp_tool_error"}
+    structured = getattr(result, "structuredContent", None)
+    if isinstance(structured, dict):
+        return structured
+    for block in result.content or []:
+        text = getattr(block, "text", None)
+        if not isinstance(text, str) or not text.strip():
+            continue
+        try:
+            parsed = json.loads(text)
+        except ValueError:
+            return {"status": "error", "error": text}
+        if isinstance(parsed, dict):
+            return parsed
+    return {"status": "error", "error": "mcp_empty_result"}

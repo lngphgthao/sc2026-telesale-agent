@@ -8,6 +8,7 @@
 # Python environments, bytecode, test caches, and coverage output.
 .venv/
 .conda/
+.models/
 __pycache__/
 *.py[cod]
 *.so

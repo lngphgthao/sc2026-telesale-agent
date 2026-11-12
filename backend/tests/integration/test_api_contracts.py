@@ -165,6 +165,31 @@ def test_create_session_without_identity_needs_input(client, store):
     assert body["call_date"] == "2026-10-15"
 
 
+def test_telegram_worker_session_turn_and_end_use_client_turn_id(client, store, monkeypatch):
+    """Đúng chuỗi request của worker Telegram: turn_id ``T+Base64`` không phải mã chuẩn."""
+    created = client.post("/api/sessions", json={"channel": "telegram", "call_date": "2026-11-08"})
+    assert created.status_code == 201
+    session_id = created.json()["session_id"]
+    stored = store.get_session(session_id)
+    assert (stored["channel"], stored["call_date"], stored["status"]) == ("telegram", "2026-11-08", "active")
+
+    def invoke(**kwargs):
+        assert kwargs["channel"] == "telegram"
+        _store_turn(store, kwargs["session_id"], kwargs["turn_id"], kwargs["message"], "Dạ em chào anh/chị ạ.")
+        return {"messages": [AIMessage(content="Dạ em chào anh/chị ạ.")], "session_id": kwargs["session_id"],
+                "turn_id": kwargs["turn_id"], "is_handoff": False}
+
+    monkeypatch.setattr(sessions, "invoke_customer_turn", invoke)
+    turn = {"turn_id": "T0123456789abcdefghijkl", "message": "Chào shop", "input_mode": "chat_teencode",
+            "metadata": {"call_date": "2026-11-08", "channel": "telegram"}}
+    assert client.post(f"/api/sessions/{session_id}/turns", json=turn).json()["reply"] == "Dạ em chào anh/chị ạ."
+    assert client.get(f"/api/sessions/{session_id}").json()["status"] == "active"
+
+    ended = client.post(f"/api/sessions/{session_id}/end")
+    assert ended.status_code == 200
+    assert ended.json()["status"] in {"finalized", "already_finalized", "empty_session"}
+
+
 def test_create_session_rejects_invalid_phone_and_reports_crm_outage(client, store, monkeypatch):
     invalid = client.post("/api/sessions", json={"identity": {"phone": "123"}})
     assert invalid.status_code == 422
@@ -305,11 +330,16 @@ def test_stream_emits_tokens_tools_memory_events_and_latency(client, store, monk
         kwargs["on_tool_result"]({"name": "inventory.check", "status": "success", "duration_ms": None})
         kwargs["on_reply_ready"]("Dạ mẫu này còn 3 chiếc ạ.")
         _store_turn(store, kwargs["session_id"], kwargs["turn_id"], kwargs["message"], "Dạ mẫu này còn 3 chiếc ạ.")
+        # Graph runner sở hữu cả phép đo và lưu latency/input_mode.
+        latency = {"ttft_ms": 5, "total_ms": 7}
+        store.update_turn_latency(kwargs["turn_id"], ttft_ms=5, total_latency_ms=7,
+                                  input_mode=kwargs["input_mode"])
         return {
             "messages": [AIMessage(content="Dạ mẫu này còn 3 chiếc ạ.")],
             "session_id": kwargs["session_id"],
             "turn_id": kwargs["turn_id"],
             "turn_number": 1,
+            "_latency": latency,
         }
 
     monkeypatch.setattr(sessions, "invoke_customer_turn", invoke)
@@ -419,32 +449,35 @@ def _seed_customer_history(store):
         ))
 
 
-def test_customer_profile_is_masked_and_hides_channel_ids(client, store):
+def test_staff_customer_profile_shows_contact_but_session_stays_masked(client, store):
     _seed_customer_history(store)
 
     body = client.get("/api/customers/C001").json()
 
     assert body["phone_masked"] == "******5678"
+    assert (body["phone"], body["zalo_id"], body["fb_id"]) == ("0912345678", "zalo_secret_id", "fb.secret")
     assert sorted(body["linked_channels"]) == ["chat_fanpage", "hotline", "zalo_oa"]
     assert body["profile_facts"] == [
         {"key": "budget_vnd", "value": 15000000, "status": "active", "valid_until": None,
          "updated_at": "2026-10-15T09:02:00+00:00"},
     ]
-    raw = json.dumps(body)
+    session = client.get("/api/sessions/S000030").json()
+    assert session["customer"]["phone_masked"] == "******5678"
+    raw = json.dumps(session)
     assert "zalo_secret_id" not in raw and "fb.secret" not in raw and "0912345678" not in raw
     assert client.get("/api/customers/C404").json()["error"]["code"] == "CUSTOMER_NOT_FOUND"
 
 
-def test_customer_directory_searches_and_pages_with_masked_phone(client, store):
+def test_customer_directory_searches_and_pages_with_staff_contact(client, store):
     _seed_customer(store, "C001", "0912345678", name="Lan")
-    _seed_customer(store, "C002", "0987654321", name="Minh")
+    _seed_customer(store, "C002", "0987654321", name="Minh", zalo_id="zalo.minh")
     store.ensure_session(session_id="S000050", customer_id="C002", channel="zalo_oa")
 
     body = client.get("/api/customers").json()
     assert [item["customer_id"] for item in body["data"]] == ["C001", "C002"]
     minh = body["data"][1]
     assert (minh["session_count"], minh["phone_masked"], minh["status"]) == (1, "******4321", "active")
-    assert "0987654321" not in json.dumps(body)
+    assert (minh["phone"], minh["zalo_id"], minh["fb_id"]) == ("0987654321", "zalo.minh", None)
 
     assert [c["customer_id"] for c in client.get("/api/customers", params={"query": "minh"}).json()["data"]] == ["C002"]
     assert [c["customer_id"] for c in client.get("/api/customers", params={"query": "5678"}).json()["data"]] == ["C001"]

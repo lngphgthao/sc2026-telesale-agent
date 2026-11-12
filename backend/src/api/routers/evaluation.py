@@ -55,7 +55,7 @@ def status(x_sc2026_eval_token: str | None = Header(default=None)):
         "runtime_environment": {"host": platform.node(), "platform": platform.platform(),
                                 "python": platform.python_version(), "processor": platform.processor(), "cpu_count": os.cpu_count()},
         "execution": {"graph_recursion_limit": GRAPH_RECURSION_LIMIT, "response_mode": "buffered_or_verified_segments",
-                      "answer_protocol": "preflight_manifest_v1", "max_planner_rounds": 6, "max_observed_tools": 16,
+                      "answer_protocol": "guarded_buffered_v2", "max_planner_rounds": 6, "max_observed_tools": 16,
                       "provider_retry_limit": 1, "input_token_budget": int(os.getenv("LLM_MAX_INPUT_TOKENS", "0")),
                       "prompt_char_limit": int(os.getenv("PLANNER_MAX_PROMPT_CHARS", "0")),
                       "rate_limits": {provider: {key: int(os.getenv(f"LLM_{provider}_{key}", "0")) for key in ("RPM", "TPM")} for provider in ("DEEPSEEK", "GEMINI", "GROQ")},

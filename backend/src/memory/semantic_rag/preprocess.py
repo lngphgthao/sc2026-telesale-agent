@@ -5,6 +5,7 @@ from typing import List, Dict, Any
 from src.memory.semantic_rag.chunker import MarkdownChunker
 from src.memory.semantic_rag.ingestion import ingest_product_document
 from src.memory.semantic_rag.payload import sanitize_product_payload
+from src.memory.semantic_rag.policy_catalog import point_id, policy_documents
 from src.services.vector_store import QdrantVectorStore
 from src.services.gemini_embedder import GeminiDenseEmbedder
 from src.services.bm25s_embedder import BM25SparseEmbedder
@@ -26,14 +27,11 @@ def _build_base_meta(path: Path, doc_type: str) -> Dict[str, Any]:
 
 
 def _load_policy(path: Path) -> Dict[str, Any]:
-    """Load a markdown policy file and extract its metadata."""
-    text = path.read_text(encoding="utf-8")
-    meta = _build_base_meta(path, "policy")
-    meta.update({
-        "policy_id": path.stem,
-        "title": path.stem.replace("-", " ").title(),
-    })
-    return {"text": text, "meta": meta}
+    """Load one indexed policy file. Unknown files are rejected by the catalog."""
+    matches = [item for item in policy_documents(path.parent) if item["meta"]["source_file"] == path.name]
+    if not matches:
+        raise ValueError(f"{path.name} is not in the policy visibility catalog")
+    return matches[0]
 
 
 def _load_product(path: Path) -> List[Dict[str, Any]]:
@@ -95,7 +93,7 @@ def _index_collection(
                     sku if collection_name == "products" and chunk_index == 0
                     else f"{sku}:chunk:{chunk_index}"
                     if collection_name == "products"
-                    else ch["id"]
+                    else point_id(ch)
                 )
                 payload = {
                     **chunk_meta,
@@ -114,10 +112,28 @@ def _index_collection(
             save_dir=sparse_embedder.index_dir,
         )
 
+        if collection_name == "policies" and store.client.collection_exists(collection_name):
+            store.client.delete_collection(collection_name)
         store.upsert_catalog_documents(
             collection_name, payloads, dense_vectors, sparse_vectors
         )
+        if collection_name == "policies":
+            store.ensure_policy_payload_indexes()
         print(f"[SUCCESS] Indexed {len(payloads)} chunks → {collection_name}")
+
+
+def index_policies_only() -> None:
+    """Replace the policies collection with the visibility catalog."""
+    from dotenv import load_dotenv
+    load_dotenv()
+    store = QdrantVectorStore()
+    dense = GeminiDenseEmbedder()
+    sparse_pol = BM25SparseEmbedder(index_dir="data/processed/bm25_policies")
+    policy_files = [POLICY_ROOT / item["meta"]["source_file"] for item in policy_documents(POLICY_ROOT)]
+    try:
+        _index_collection("policies", policy_files, dense, sparse_pol, store)
+    finally:
+        store.close()
 
 
 def main() -> None:
@@ -127,8 +143,8 @@ def main() -> None:
     sparse_pol = BM25SparseEmbedder(index_dir="data/processed/bm25_policies")
     sparse_prod = BM25SparseEmbedder(index_dir="data/processed/bm25_products")
 
-    # Index Policies
-    policy_files = list(POLICY_ROOT.glob("*.md"))
+    # Index Policies. Files outside the visibility catalog, including the review note, are omitted.
+    policy_files = [POLICY_ROOT / item["meta"]["source_file"] for item in policy_documents(POLICY_ROOT)]
     _index_collection("policies", policy_files, dense, sparse_pol, store)
 
     # Index Products
