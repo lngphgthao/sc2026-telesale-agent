@@ -102,7 +102,6 @@ export const vi: Messages = {
 			platformSubtitle: "Nhắn tin trực tiếp với shop",
 			shopName: "Sudo Home",
 			shopSubtitle: "Đang hoạt động · Trả lời nhanh",
-			welcomeText: "Bạn đang nhắn tin trực tiếp với Sudo Home trên Facebook.",
 			composerPlaceholder: "Nhắn tin cho shop…",
 		},
 		Zalo: {
@@ -113,8 +112,6 @@ export const vi: Messages = {
 			platformSubtitle: "Zalo OA · Sudo Home",
 			shopName: "Sudo Home · Official Account",
 			shopSubtitle: "Tài khoản chính thức · Đang hoạt động",
-			welcomeText:
-				"Bạn đang trò chuyện với Zalo Official Account của Sudo Home.",
 			composerPlaceholder: "Nhắn tin tới Zalo OA…",
 		},
 		Phone: {
@@ -125,8 +122,6 @@ export const vi: Messages = {
 			platformSubtitle: "Cuộc gọi tư vấn · Trợ lý thoại",
 			shopName: "Sudo Home",
 			shopSubtitle: "Đang hoạt động · Trợ lý AI",
-			welcomeText:
-				"Gọi cho trợ lý Sudo Home: nói qua micro, tải file ghi âm hoặc gõ lời thoại.",
 			composerPlaceholder: "Nhập lời thoại…",
 		},
 	},
@@ -148,15 +143,9 @@ export const vi: Messages = {
 			replying: "Đang trả lời",
 			active: "Đang tư vấn",
 		},
-		callShop: "Gọi cho shop",
-		callNotConnected:
-			"Cuộc gọi thoại chưa được nối. Bạn nhắn tin trong khung chat nhé.",
-		shopInfo: "Thông tin shop",
-		shopInfoText: "Sudo Home · Trợ lý bán hàng",
 		logout: "Đăng xuất",
-		hello: (name) => `Xin chào, ${name}`,
 		footer:
-			"Tin nhắn được gửi tới trợ lý AI. File ghi âm được nhận dạng giọng nói ngay trên máy chủ nội bộ.",
+			"🔒 Riêng tư cho bạn · Tin nhắn đi qua trợ lý AI. File ghi âm được nhận dạng trên máy chủ nội bộ rồi gửi dưới dạng chữ.",
 		backToPortal: "Về cổng tài khoản",
 		quickReplies: [
 			{
@@ -189,6 +178,9 @@ export const vi: Messages = {
 		stopAria: "Dừng ghi âm và gửi",
 		stop: "■ Dừng",
 		record: "🎙 Ghi âm",
+		recordFinishing: "Đang chốt lời nói…",
+		hearing: (text) => `Đang nghe: ${text}`,
+		connectFailed: (error) => `Không mở được phiên tư vấn: ${error}`,
 		lookingUp: "Trợ lý đang tra cứu",
 		transcribing: "Đang nhận dạng giọng nói",
 		calloutActive:
@@ -208,28 +200,34 @@ export const vi: Messages = {
 		endSession: "Kết thúc phiên",
 		advice: {
 			aria: "Thông tin tư vấn",
-			channelNames: { Facebook: "Facebook", Zalo: "Zalo", Phone: "Điện thoại" },
 			remembering: "Sudo Home đang nhớ",
-			chipNeed: (value) => `Nhu cầu · ${value}`,
-			chipChannel: (value) => `Kênh · ${value}`,
-			chipName: (value) => `Tên · ${value}`,
-			briefLoading: "Đang nạp tóm tắt cuộc gọi…",
-			briefError: "Chưa lấy được Call Brief từ máy chủ.",
-			briefSource:
-				"Lấy từ Call Brief và bộ nhớ của trợ lý; bạn có thể yêu cầu xóa bất cứ lúc nào.",
-			advisedEyebrow: "Đã được tư vấn",
+			name: "Tên",
+			phone: "SĐT",
+			yes: "Có",
+			no: "Không",
+			pastSessions: "Các lần trò chuyện trước",
+			factLabels: {
+				room_area_m2: "Diện tích phòng",
+				budget_vnd: "Ngân sách",
+				has_children: "Có con nhỏ",
+				size: "Kích cỡ",
+				color: "Màu",
+				address: "Địa chỉ",
+				payment: "Thanh toán",
+				blocker: "Băn khoăn",
+				preference: "Sở thích",
+				product_advised: "Sản phẩm đã hỏi",
+				price_quoted_vnd: "Giá đã báo",
+				promo_code: "Mã ưu đãi",
+			},
 			advisedTitle: "Sản phẩm trợ lý đã gợi ý",
 			noProducts: "Trợ lý chưa gợi ý sản phẩm nào.",
 			listPrice: "(giá niêm yết)",
-			promosEyebrow: "Ưu đãi",
 			promosTitle: "Ưu đãi đã nhắc tới",
 			promoExpired: " · đã hết hạn",
 			promoActive: " · còn hiệu lực",
 			noPromos:
 				"Phiên này chưa nhắc tới ưu đãi nào. Trợ lý luôn kiểm tra lại giá và ưu đãi trước khi báo.",
-			privacyTitle: "🔒 Riêng tư cho bạn",
-			privacyText:
-				"Tin nhắn đi qua trợ lý AI. File ghi âm được nhận dạng trên máy chủ nội bộ rồi gửi dưới dạng chữ.",
 		},
 	},
 	chat: {
@@ -387,11 +385,13 @@ export const vi: Messages = {
 			noSuggestion: "Call Brief chưa có gợi ý cho phiên này.",
 			replyPlaceholder: "Soạn câu trả lời cho khách…",
 			replyAria: "Trả lời khách",
-			composerNote: "↳ Chưa gửi trực tiếp được: soạn ở đây rồi sao chép sang kênh của khách.",
+			composerNote:
+				"↳ Chưa gửi trực tiếp được: soạn ở đây rồi sao chép sang kênh của khách.",
 			clear: "Xóa",
 			copyReply: "Sao chép",
 			copied: "Đã sao chép câu trả lời.",
-			copyFailed: "Không sao chép được. Hãy chọn đoạn văn bản và sao chép thủ công.",
+			copyFailed:
+				"Không sao chép được. Hãy chọn đoạn văn bản và sao chép thủ công.",
 		},
 		context: {
 			layers: {
@@ -470,7 +470,8 @@ export const vi: Messages = {
 			noFacts: "Trợ lý chưa ghi nhớ thông tin nào về khách này.",
 			validUntil: (date) => `hiệu lực đến ${date}`,
 			episodesTitle: "Tóm tắt các phiên trước",
-			noEpisodes: "Chưa có tóm tắt. Tóm tắt được ghi khi một phiên kết thúc và có nội dung cần lưu.",
+			noEpisodes:
+				"Chưa có tóm tắt. Tóm tắt được ghi khi một phiên kết thúc và có nội dung cần lưu.",
 			historyTitle: "Phiên gần đây",
 			noHistory: "Chưa có phiên nào.",
 			turns: (n) => `${n} lượt`,
@@ -536,14 +537,20 @@ export const vi: Messages = {
 		replacedBy: (sku) => `Thay bằng ${sku}`,
 		viewDetails: "Xem chi tiết ↗",
 		closeDetails: "Đóng",
-		industries: { "gia-dung": "Gia dụng", "thoi-trang": "Thời trang", "me-be": "Mẹ & bé" },
+		industries: {
+			"gia-dung": "Gia dụng",
+			"thoi-trang": "Thời trang",
+			"me-be": "Mẹ & bé",
+		},
 		sections: {
 			onSale: "Đang bán",
 			onSaleSub: "Có thể bán ngay; tồn kho tính tại ngày gọi.",
 			outOfStock: "Hết hàng",
-			outOfStockSub: "Vẫn kinh doanh nhưng tạm hết: hẹn báo lại hoặc gợi ý mẫu khác.",
+			outOfStockSub:
+				"Vẫn kinh doanh nhưng tạm hết: hẹn báo lại hoặc gợi ý mẫu khác.",
 			discontinued: "Ngừng bán",
-			discontinuedSub: "Mẫu cũ giữ lại để tra cứu và bảo hành; gợi ý mẫu thay thế.",
+			discontinuedSub:
+				"Mẫu cũ giữ lại để tra cứu và bảo hành; gợi ý mẫu thay thế.",
 			count: (n) => `${n} sản phẩm`,
 			empty: "Không có sản phẩm nào trong nhóm này khớp bộ lọc.",
 		},
@@ -620,7 +627,8 @@ export const vi: Messages = {
 		closeDetails: "Đóng",
 		sections: {
 			active: "Đang chạy",
-			activeSub: "Có thể giới thiệu sau khi công cụ tính giá xác nhận điều kiện.",
+			activeSub:
+				"Có thể giới thiệu sau khi công cụ tính giá xác nhận điều kiện.",
 			upcoming: "Sắp diễn ra",
 			upcomingSub: "Chưa bắt đầu: không được báo trước cho khách.",
 			expired: "Đã kết thúc",
@@ -676,9 +684,11 @@ export const vi: Messages = {
 		currentCount: (n) => `${n} hiện hành`,
 		noCurrent: "Không có chính sách hiện hành nào khớp tìm kiếm.",
 		customerHead: "Chính sách cho khách hàng",
-		customerHeadSub: "Quy định hiện hành có thể trích dẫn cho khách trong hội thoại mới.",
+		customerHeadSub:
+			"Quy định hiện hành có thể trích dẫn cho khách trong hội thoại mới.",
 		agentHead: "Tài liệu nội bộ cho nhân viên",
-		agentHeadSub: "Playbook và nhật ký thay đổi dành cho nhân viên; không trích dẫn cho khách.",
+		agentHeadSub:
+			"Playbook và nhật ký thay đổi dành cho nhân viên; không trích dẫn cho khách.",
 		noAgent: "Không có tài liệu nội bộ nào khớp tìm kiếm.",
 		archivedHead: "Phiên bản đã lưu trữ",
 		archivedHeadSub:
@@ -690,7 +700,6 @@ export const vi: Messages = {
 		effectiveFrom: "Hiệu lực từ",
 		effectiveUntil: "Hiệu lực đến",
 		now: "Hiện tại",
-		inForce: (days) => `Đã áp dụng ${days} ngày`,
 		archiveNoteCard:
 			"Bản lưu cho các đơn đặt trước khi thay đổi. Không dùng làm quy định hiện hành.",
 		footArchived: "Tra cứu lịch sử",

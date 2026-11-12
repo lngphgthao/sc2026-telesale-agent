@@ -93,17 +93,23 @@ function CallHero({
 }
 
 function MicButton({ disabled, recorder }: { disabled: boolean; recorder: ReturnType<typeof useStreamingAsr> }) {
+	const { t } = useI18n();
+	const copy = t.customer;
 	const seconds = useElapsed(recorder.phase === "recording");
 	if (recorder.phase === "recording") {
 		return (
-			<button className="btn danger mic-recording" type="button" onClick={recorder.stop} aria-label={t.customer.stopAria}>
-				{t.customer.stop} · {clock(seconds)}
+			<button className="btn danger mic-recording" type="button" onClick={recorder.stop} aria-label={copy.stopAria}>
+				{copy.stop} · {clock(seconds)}
 			</button>
 		);
 	}
 	return (
 		<button className="btn" type="button" disabled={disabled || recorder.phase !== "idle"} onClick={() => void recorder.start()}>
-			{recorder.phase === "connecting" ? "Đang kết nối…" : recorder.phase === "finishing" ? "Đang chốt lời nói…" : "🎙 Ghi âm"}
+			{recorder.phase === "connecting"
+				? copy.connectingButton
+				: recorder.phase === "finishing"
+					? copy.recordFinishing
+					: copy.record}
 		</button>
 	);
 }
@@ -169,8 +175,13 @@ export function ConversationPane({
 	const copy = t.customer;
 	const theme = t.channels[channel];
 	const phone = channel === "Phone";
+	const listRef = useRef<HTMLDivElement>(null);
+	const inputRef = useRef<HTMLInputElement>(null);
+	const [callStarted, setCallStarted] = useState(false);
+	const [hangingUp, setHangingUp] = useState(false);
 	const callState: CallState =
 		ended || hangingUp
+			? "ended"
 			: failed
 				? "failed"
 				: connecting
@@ -235,14 +246,12 @@ export function ConversationPane({
 				/>
 			)}
 			{phone && !turns.length && (callState === "idle" || callState === "active") && (
-				<div className="phone-callout">
-					{callState === "active"
-						? "Bấm Ghi âm để nói một lượt, bấm Dừng để chốt và gửi. Bạn cũng có thể gõ lời thoại hoặc tải file ghi âm."
-						: "Bấm Bắt đầu cuộc gọi để nói chuyện với trợ lý."}
-				</div>
+				<div className="phone-callout">{callState === "active" ? copy.calloutActive : copy.calloutIdle}</div>
 			)}
 			{phone && recorder.phase !== "idle" && recorder.partial && (
-				<div className="phone-callout" role="status">Đang nghe: {recorder.partial}</div>
+				<div className="phone-callout" role="status">
+					{copy.hearing(recorder.partial)}
+				</div>
 			)}
 			<div className="customer-messages" ref={listRef} aria-live="polite" aria-relevant="additions">
 				{turns.map((turn) => {
@@ -287,10 +296,8 @@ export function ConversationPane({
 					</button>
 				))}
 			</div>
-			<form className="customer-composer" onSubmit={submit} aria-label="Soạn tin nhắn">
-				{phone && (
-					<MicButton disabled={closed || busy} recorder={recorder} />
-				)}
+			<form className="customer-composer" onSubmit={submit} aria-label={copy.composerAria}>
+				{phone && <MicButton disabled={closed || busy} recorder={recorder} />}
 				{phone && recorder.phase === "idle" && (
 					<label className="upload-button" aria-disabled={closed || busy}>
 						{copy.file}

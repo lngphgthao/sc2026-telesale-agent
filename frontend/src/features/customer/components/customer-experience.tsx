@@ -16,6 +16,8 @@ import {
 import type { CustomerSession } from "@/features/portal/types";
 import { useChatStream } from "@/hooks/use-chat-stream";
 import { LanguageToggle, useI18n } from "@/lib/i18n/provider";
+import { ThemeIcons } from "@/lib/icons";
+import { toggleTheme } from "@/lib/theme";
 import { formatTurnTime, type CustomerTurn } from "../types";
 import { AdvicePanel } from "./advice-panel";
 import { ConversationPane } from "./conversation-pane";
@@ -38,7 +40,10 @@ export function CustomerExperience() {
 
 	if (!session) {
 		return (
-			<div className="empty" style={{ minHeight: "100vh", display: "grid", placeItems: "center" }}>
+			<div
+				className="empty"
+				style={{ minHeight: "100vh", display: "grid", placeItems: "center" }}
+			>
 				{t.customer.opening}
 			</div>
 		);
@@ -61,7 +66,10 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 		[session],
 	);
 	const chat = useChatStream(connection);
-	const [toast, setToast] = useState<{ message: string; error: boolean } | null>(null);
+	const [toast, setToast] = useState<{
+		message: string;
+		error: boolean;
+	} | null>(null);
 	const toastTimer = useRef<number | undefined>(undefined);
 	const theme = t.channels[session.channel];
 	const ended = chat.sessionStatus === "ended";
@@ -72,7 +80,10 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	const notify = (message: string, error = false) => {
 		window.clearTimeout(toastTimer.current);
 		setToast({ message, error });
-		toastTimer.current = window.setTimeout(() => setToast(null), error ? 8000 : 3200);
+		toastTimer.current = window.setTimeout(
+			() => setToast(null),
+			error ? 8000 : 3200,
+		);
 	};
 	const dismissToast = () => {
 		window.clearTimeout(toastTimer.current);
@@ -94,7 +105,9 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 			pending,
 			isError: message.isError,
 			audioUrl: message.audioUrl,
-			asr: message.role === "user" && (Boolean(message.asr) || Boolean(message.audioUrl)),
+			asr:
+				message.role === "user" &&
+				(Boolean(message.asr) || Boolean(message.audioUrl)),
 		};
 	});
 
@@ -107,7 +120,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	};
 	const sendAsr = (text: string) => {
 		if (!chat.sessionReady || ended) {
-			notify("Phiên chat chưa sẵn sàng.");
+			notify(copy.notReady);
 			return;
 		}
 		void chat.sendMessage(text, undefined, "asr_transcript");
@@ -132,7 +145,11 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	const endSession = async () => {
 		const result = await chat.endSession();
 		if (result) {
-			notify(result.status === "empty_session" ? copy.sessionEnded : copy.sessionSaved);
+			notify(
+				result.status === "empty_session"
+					? copy.sessionEnded
+					: copy.sessionSaved,
+			);
 			return result;
 		}
 		notify(copy.endFailed, true);
@@ -162,7 +179,11 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 							</div>
 						</div>
 						<div className="customer-top-actions">
-							<span className={ended || failed ? "session-tag ended" : "session-tag"}>
+							<span
+								className={
+									ended || failed ? "session-tag ended" : "session-tag"
+								}
+							>
 								{ended
 									? copy.status.ended
 									: failed
@@ -176,25 +197,15 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 													: copy.status.active}
 							</span>
 							<LanguageToggle />
-							{session.channel !== "Phone" && (
-								<button
-									className="platform-action"
-									type="button"
-									aria-label={copy.callShop}
-									title={copy.callShop}
-									onClick={() => notify(copy.callNotConnected)}
-								>
-									☎
-								</button>
-							)}
 							<button
-								className="platform-action"
+								className="iconbtn"
+								id="themeToggle"
 								type="button"
-								aria-label={copy.shopInfo}
-								title={copy.shopInfo}
-								onClick={() => notify(copy.shopInfoText)}
+								aria-label={t.common.switchTheme}
+								title={t.common.switchTheme}
+								onClick={toggleTheme}
 							>
-								i
+								<ThemeIcons />
 							</button>
 							<button className="btn small" type="button" onClick={logout}>
 								{copy.logout}
@@ -202,18 +213,18 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 						</div>
 					</header>
 					<div className="customer-shell">
-						<div className="customer-heading">
-							<h1>{copy.hello(session.name)}</h1>
-							<p className="sub">{theme.welcomeText}</p>
-							{chat.startError && !chat.sessionReady && (
-								<div role="alert" className="phone-callout">
-									Không mở được phiên tư vấn: {chat.startError}{" "}
-									<button className="btn small" type="button" onClick={() => window.location.reload()}>
-										Thử kết nối lại
-									</button>
-								</div>
-							)}
-						</div>
+						{chat.startError && !chat.sessionReady && (
+							<div role="alert" className="phone-callout customer-alert">
+								{copy.connectFailed(chat.startError)}{" "}
+								<button
+									className="btn small"
+									type="button"
+									onClick={() => window.location.reload()}
+								>
+									{copy.reconnect}
+								</button>
+							</div>
+						)}
 						<div className="customer-grid-layout">
 							<ConversationPane
 								channel={session.channel}
@@ -238,12 +249,17 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 							/>
 							<AdvicePanel
 								channel={session.channel}
+								identity={session.identity}
+								customer={chat.customer}
 								customerName={session.name}
 								callBrief={chat.callBrief}
 								memoryEvents={chat.memoryEvents}
 							/>
 						</div>
-						<p className="sub" style={{ fontSize: 11, textAlign: "center", margin: "14px 0" }}>
+						<p
+							className="sub"
+							style={{ fontSize: 11, textAlign: "center", margin: "14px 0" }}
+						>
 							{copy.footer} ·{" "}
 							<Link href="/" style={{ color: "var(--link)", fontWeight: 600 }}>
 								{copy.backToPortal}
@@ -253,9 +269,17 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 				</section>
 			</main>
 			{toast ? (
-				<div className={toast.error ? "toast is-error" : "toast"} role={toast.error ? "alert" : "status"}>
+				<div
+					className={toast.error ? "toast is-error" : "toast"}
+					role={toast.error ? "alert" : "status"}
+				>
 					<span>{toast.message}</span>
-					<button type="button" className="toast-close" aria-label={t.common.close} onClick={dismissToast}>
+					<button
+						type="button"
+						className="toast-close"
+						aria-label={t.common.close}
+						onClick={dismissToast}
+					>
 						×
 					</button>
 				</div>

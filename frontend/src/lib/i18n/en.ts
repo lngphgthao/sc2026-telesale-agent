@@ -121,7 +121,6 @@ export const en = {
 			platformSubtitle: "Message the shop directly",
 			shopName: "Sudo Home",
 			shopSubtitle: "Online · Usually replies fast",
-			welcomeText: "You're messaging Sudo Home directly on Facebook.",
 			composerPlaceholder: "Message the shop…",
 		},
 		Zalo: {
@@ -132,7 +131,6 @@ export const en = {
 			platformSubtitle: "Zalo OA · Sudo Home",
 			shopName: "Sudo Home · Official Account",
 			shopSubtitle: "Official account · Online",
-			welcomeText: "You're chatting with Sudo Home's official Zalo account.",
 			composerPlaceholder: "Message our Zalo OA…",
 		},
 		Phone: {
@@ -143,8 +141,6 @@ export const en = {
 			platformSubtitle: "Voice consultation · AI voice assistant",
 			shopName: "Sudo Home",
 			shopSubtitle: "Online · AI assistant",
-			welcomeText:
-				"Call the Sudo Home assistant: speak into your mic, upload a recording, or type what you'd say.",
 			composerPlaceholder: "Type what you'd say…",
 		},
 	},
@@ -165,14 +161,9 @@ export const en = {
 			replying: "Replying",
 			active: "In consultation",
 		},
-		callShop: "Call the shop",
-		callNotConnected: "Voice calls aren't connected yet. Please use the chat.",
-		shopInfo: "Shop info",
-		shopInfoText: "Sudo Home · Sales assistant",
 		logout: "Sign out",
-		hello: (name: string) => `Hi, ${name}`,
 		footer:
-			"Messages go to an AI assistant. Recordings are transcribed by on-device speech recognition.",
+			"🔒 Private by design · Messages go through the AI assistant. Recordings are transcribed on our own server and sent as text.",
 		backToPortal: "Back to account portal",
 		quickReplies: [
 			{
@@ -205,6 +196,10 @@ export const en = {
 		stopAria: "Stop recording and send",
 		stop: "■ Stop",
 		record: "🎙 Record",
+		recordFinishing: "Finishing…",
+		hearing: (text: string) => `Hearing: ${text}`,
+		connectFailed: (error: string) =>
+			`Couldn't open your consultation: ${error}`,
 		lookingUp: "Assistant is looking it up",
 		transcribing: "Transcribing your voice",
 		calloutActive:
@@ -224,32 +219,34 @@ export const en = {
 		endSession: "End session",
 		advice: {
 			aria: "Consultation details",
-			channelNames: {
-				Facebook: "Facebook",
-				Zalo: "Zalo",
-				Phone: "Phone",
-			} as Record<string, string>,
 			remembering: "What Sudo Home remembers",
-			chipNeed: (value: string) => `Need · ${value}`,
-			chipChannel: (value: string) => `Channel · ${value}`,
-			chipName: (value: string) => `Name · ${value}`,
-			briefLoading: "Loading the call summary…",
-			briefError: "Couldn't load the Call Brief from the server.",
-			briefSource:
-				"From the Call Brief and the assistant's memory. You can ask us to delete it at any time.",
-			advisedEyebrow: "Recommended",
+			name: "Name",
+			phone: "Phone",
+			yes: "Yes",
+			no: "No",
+			pastSessions: "Previous conversations",
+			factLabels: {
+				room_area_m2: "Room size",
+				budget_vnd: "Budget",
+				has_children: "Young children",
+				size: "Size",
+				color: "Color",
+				address: "Address",
+				payment: "Payment",
+				blocker: "Concern",
+				preference: "Preference",
+				product_advised: "Product discussed",
+				price_quoted_vnd: "Price quoted",
+				promo_code: "Promo code",
+			} as Record<string, string>,
 			advisedTitle: "Products the assistant suggested",
 			noProducts: "No product suggestions yet.",
 			listPrice: "(list price)",
-			promosEyebrow: "Offers",
 			promosTitle: "Offers mentioned",
 			promoExpired: " · expired",
 			promoActive: " · still valid",
 			noPromos:
 				"No offers in this session yet. The assistant always rechecks prices and offers before quoting.",
-			privacyTitle: "🔒 Private by design",
-			privacyText:
-				"Messages go through the AI assistant. Recordings are transcribed on-device and sent as text.",
 		},
 	},
 	chat: {
@@ -407,7 +404,8 @@ export const en = {
 			noSuggestion: "No Call Brief suggestion for this session yet.",
 			replyPlaceholder: "Draft a reply to the customer…",
 			replyAria: "Reply to the customer",
-			composerNote: "↳ Sending isn't wired yet: draft here, then copy it into the customer's channel.",
+			composerNote:
+				"↳ Sending isn't wired yet: draft here, then copy it into the customer's channel.",
 			clear: "Clear",
 			copyReply: "Copy reply",
 			copied: "Reply copied.",
@@ -490,7 +488,8 @@ export const en = {
 			noFacts: "Nothing remembered about this customer yet.",
 			validUntil: (date: string) => `valid until ${date}`,
 			episodesTitle: "Past session summaries",
-			noEpisodes: "No summaries yet. One is written when a session ends with something worth keeping.",
+			noEpisodes:
+				"No summaries yet. One is written when a session ends with something worth keeping.",
 			historyTitle: "Recent sessions",
 			noHistory: "No sessions yet.",
 			turns: (n: number) => count(n, "turn"),
@@ -557,17 +556,20 @@ export const en = {
 		replacedBy: (sku: string) => `Replaced by ${sku}`,
 		viewDetails: "View details ↗",
 		closeDetails: "Close details",
-		industries: { "gia-dung": "Home appliances", "thoi-trang": "Fashion", "me-be": "Mother & baby" } as Record<
-			string,
-			string
-		>,
+		industries: {
+			"gia-dung": "Home appliances",
+			"thoi-trang": "Fashion",
+			"me-be": "Mother & baby",
+		} as Record<string, string>,
 		sections: {
 			onSale: "On sale",
 			onSaleSub: "Ready to sell. Stock as of the call date.",
 			outOfStock: "Out of stock",
-			outOfStockSub: "Still in the range but none left: offer a callback or an alternative.",
+			outOfStockSub:
+				"Still in the range but none left: offer a callback or an alternative.",
 			discontinued: "Discontinued",
-			discontinuedSub: "Old models kept for reference and warranty; suggest the successor.",
+			discontinuedSub:
+				"Old models kept for reference and warranty; suggest the successor.",
 			count: (n: number) => count(n, "product"),
 			empty: "No products in this group match the filters.",
 		},
@@ -689,9 +691,11 @@ export const en = {
 		currentCount: (n: number) => `${n} current`,
 		noCurrent: "No current policies match this search.",
 		customerHead: "Customer-facing policies",
-		customerHeadSub: "Current rules you can quote to customers in new conversations.",
+		customerHeadSub:
+			"Current rules you can quote to customers in new conversations.",
 		agentHead: "Staff-only guidance",
-		agentHeadSub: "Playbooks and change logs for agents; never quote these to customers.",
+		agentHeadSub:
+			"Playbooks and change logs for agents; never quote these to customers.",
 		noAgent: "No staff-only documents match this search.",
 		archivedHead: "Archived policy versions",
 		archivedHeadSub:
@@ -703,7 +707,6 @@ export const en = {
 		effectiveFrom: "Effective from",
 		effectiveUntil: "Effective until",
 		now: "Now",
-		inForce: (days: number) => `In force for ${count(days, "day")}`,
 		archiveNoteCard:
 			"Historical record for orders before the change. Do not use as the current rule.",
 		footArchived: "Historical lookup",

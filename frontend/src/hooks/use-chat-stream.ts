@@ -122,6 +122,16 @@ const REVEAL_TICK_MS = 25;
 const REVEAL_CHARS_PER_TICK = 3;
 const REVEAL_MAX_MS = 1000;
 
+/** Mid-turn briefs can be built before tools run; keep the advised products until a new list arrives. */
+function mergeBrief(
+	previous: CallBriefSummary | null,
+	next: CallBriefSummary | null | undefined,
+): CallBriefSummary | null {
+	if (!next) return previous;
+	if (next.products_advised?.length || !previous?.products_advised?.length) return next;
+	return { ...next, products_advised: previous.products_advised };
+}
+
 const END_OK = new Set<EndSessionResult["status"]>([
 	"finalized",
 	"already_finalized",
@@ -298,15 +308,6 @@ export function useChatStream(connection?: ChatConnection) {
 			lastTurnIdRef.current = turnId;
 			lastInputModeRef.current = inputMode;
 			lastAudioUrlRef.current = audioUrl;
-			setCallBrief((previous) => ({
-				status: "loading",
-				has_history: previous?.has_history ?? false,
-				current_need: userMsg,
-				recent_sessions: previous?.recent_sessions ?? [],
-				open_blockers: previous?.open_blockers ?? [],
-				open_questions: previous?.open_questions ?? [],
-				suggested_next_action: previous?.suggested_next_action ?? "",
-			}));
 			const assistantId = uid();
 
 			setMessages((prev) => [
@@ -410,9 +411,11 @@ export function useChatStream(connection?: ChatConnection) {
 					}
 
 					switch (payload.type) {
-						case "call_brief":
-							setCallBrief(payload.call_brief ?? null);
+						case "call_brief": {
+							const next = payload.call_brief;
+							setCallBrief((previous) => mergeBrief(previous, next));
 							break;
+						}
 						case "token":
 							receivedText = true;
 							target += payload.delta;
@@ -424,7 +427,10 @@ export function useChatStream(connection?: ChatConnection) {
 							receivedText = true;
 							target = payload.reply;
 							shown = Math.min(shown, target.length);
-							if (payload.call_brief) setCallBrief(payload.call_brief);
+							if (payload.call_brief) {
+								const next = payload.call_brief;
+								setCallBrief((previous) => mergeBrief(previous, next));
+							}
 							break;
 						case "error":
 							throw new Error(payload.error.message);

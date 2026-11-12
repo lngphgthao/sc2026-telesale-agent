@@ -1,18 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
+import { fmtVND, getCached, useApiResource } from "@/lib/api-data";
 import type { CustomerChannel } from "@/features/portal/types";
-import { fmtVND, getCached } from "@/lib/api-data";
 import { useI18n } from "@/lib/i18n/provider";
-import type { CallBriefSummary, MemoryEvent, Product, ProductsPage } from "@/types/api";
+import type {
+	CallBriefSummary,
+	CustomerResponse,
+	CustomerSummary,
+	MemoryEvent,
+	Product,
+	ProductsPage,
+} from "@/types/api";
 
 const CATALOG_MAX_AGE_MS = 5 * 60 * 1000;
-const MEMORY_KINDS = new Set<MemoryEvent["kind"]>([
+const FACT_KINDS = new Set<MemoryEvent["kind"]>([
 	"fact_set",
 	"fact_superseded",
-	"order_created",
-	"callback_scheduled",
-	"handoff_created",
+	"fact_deleted",
 ]);
 
 function useCatalog() {
@@ -31,65 +36,112 @@ function useCatalog() {
 	return catalog;
 }
 
-function clip(text: string, max = 34) {
+/** Active profile facts; refetched whenever the live stream reports a fact change. */
+function useProfileFacts(customerId: string | null, factEvents: number) {
+	const profile = useApiResource<CustomerResponse>(
+		customerId ? `/api/customers/${encodeURIComponent(customerId)}` : null,
+	);
+	const { reload } = profile;
+	const seenRef = useRef(factEvents);
+	useEffect(() => {
+		if (seenRef.current === factEvents) return;
+		seenRef.current = factEvents;
+		reload();
+	}, [factEvents, reload]);
+	return profile.data?.profile_facts ?? [];
+}
+
+function clip(text: string, max = 140) {
 	return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
-function memoryChip(event: MemoryEvent) {
-	if (event.kind === "fact_set" || event.kind === "fact_superseded") {
-		const value = typeof event.value === "string" ? event.value : JSON.stringify(event.value);
-		return clip(`${event.key} · ${value}`);
-	}
-	return clip(event.summary);
-}
-
-export function AdvicePanel({
+export const AdvicePanel = memo(function AdvicePanel({
 	channel,
+	identity,
+	customer,
 	customerName,
 	callBrief,
 	memoryEvents,
 }: {
 	channel: CustomerChannel;
+	identity: string;
+	customer: CustomerSummary | null;
 	customerName: string;
 	callBrief: CallBriefSummary | null;
 	memoryEvents: MemoryEvent[];
 }) {
 	const { t } = useI18n();
 	const copy = t.customer.advice;
+	const phoneChannel = channel === "Phone";
 	const catalog = useCatalog();
+	const factEvents = memoryEvents.filter((event) =>
+		FACT_KINDS.has(event.kind),
+	).length;
+	const facts = useProfileFacts(customer?.customer_id ?? null, factEvents);
+
+	const factValue = (key: string, value: unknown) => {
+		if (typeof value === "boolean") return value ? copy.yes : copy.no;
+		if (typeof value === "number") {
+			if (key.endsWith("_vnd")) return fmtVND(value);
+			if (key.endsWith("_m2")) return `${value} m²`;
+			return String(value);
+		}
+		if (typeof value === "string") return value;
+		if (Array.isArray(value) && value.every((item) => typeof item === "string"))
+			return value.join(", ");
+		return "";
+	};
+	const rows = [
+		{ label: copy.name, value: customer?.name || customerName },
+		{ label: t.channels[channel].identityLabel, value: identity },
+		// The phone login already shows the number as its identity.
+		{
+			label: copy.phone,
+			value: phoneChannel ? "" : (customer?.phone_masked ?? ""),
+		},
+		...facts
+			.filter(
+				(fact) => !fact.key.startsWith("_") && fact.key !== "privacy_deletion",
+			)
+			.map((fact) => ({
+				label: copy.factLabels[fact.key] ?? fact.key.replace(/_/g, " "),
+				value: factValue(fact.key, fact.value),
+			})),
+	].filter((row) => row.value);
+	const pastSessions = (callBrief?.recent_sessions ?? [])
+		.map((session) => session.summary.trim())
+		.filter(Boolean)
+		.slice(0, 2);
+
 	const advised = callBrief?.products_advised ?? [];
 	const advisedSkus = new Set(advised.map((item) => item.sku));
 	const products = catalog.filter((product) => advisedSkus.has(product.sku));
 	const promos = advised.filter((item) => item.promo_code);
-	const remembered = memoryEvents.filter((event) => MEMORY_KINDS.has(event.kind)).slice(0, 3);
-	const chips = [
-		...remembered.map((event, index) => ({ text: memoryChip(event), fresh: index === 0 })),
-		...(callBrief?.current_need ? [{ text: clip(copy.chipNeed(callBrief.current_need)), fresh: false }] : []),
-		{ text: copy.chipChannel(copy.channelNames[channel]), fresh: false },
-		{ text: copy.chipName(customerName), fresh: false },
-	];
 	return (
 		<aside className="demo-sidebar" aria-label={copy.aria}>
 			<div className="demo-card memory-card">
 				<div className="eyebrow">{copy.remembering}</div>
-				<div className="mem-chips">
-					{chips.map((chip, index) => (
-						<span key={`${index}-${chip.text}`} className={chip.fresh ? "fresh" : undefined}>
-							{chip.text}
-						</span>
+				<dl className="memory-facts">
+					{rows.map((row) => (
+						<div key={row.label}>
+							<dt>{row.label}</dt>
+							<dd>{clip(row.value, 60)}</dd>
+						</div>
 					))}
-				</div>
-				<p className="sub" style={{ fontSize: 12, margin: "12px 0 0" }}>
-					{callBrief?.status === "loading"
-						? copy.briefLoading
-						: callBrief?.status === "error"
-							? copy.briefError
-							: copy.briefSource}
-				</p>
+				</dl>
+				{pastSessions.length > 0 && (
+					<>
+						<div className="memory-subtitle">{copy.pastSessions}</div>
+						{pastSessions.map((summary) => (
+							<p className="memory-past" key={summary}>
+								{clip(summary)}
+							</p>
+						))}
+					</>
+				)}
 			</div>
 			<div className="demo-card">
-				<div className="eyebrow">{copy.advisedEyebrow}</div>
-				<h3 style={{ marginTop: 2 }}>{copy.advisedTitle}</h3>
+				<h3>{copy.advisedTitle}</h3>
 				{products.length ? (
 					products.slice(0, 3).map((product) => (
 						<div className="demo-product" key={product.sku}>
@@ -107,14 +159,11 @@ export function AdvicePanel({
 						</div>
 					))
 				) : (
-					<p className="sub" style={{ fontSize: 12, marginBottom: 0 }}>
-						{copy.noProducts}
-					</p>
+					<div className="promo-note">{copy.noProducts}</div>
 				)}
 			</div>
 			<div className="demo-card">
-				<div className="eyebrow">{copy.promosEyebrow}</div>
-				<h3 style={{ marginTop: 2 }}>{copy.promosTitle}</h3>
+				<h3>{copy.promosTitle}</h3>
 				<div className="promo-note">
 					{promos.length
 						? promos.map((item) => (
@@ -130,12 +179,6 @@ export function AdvicePanel({
 						: copy.noPromos}
 				</div>
 			</div>
-			<div className="demo-card">
-				<strong style={{ fontSize: 12 }}>{copy.privacyTitle}</strong>
-				<p className="sub" style={{ fontSize: 12, margin: "6px 0 0" }}>
-					{copy.privacyText}
-				</p>
-			</div>
 		</aside>
 	);
-}
+});

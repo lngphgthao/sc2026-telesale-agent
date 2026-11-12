@@ -39,7 +39,8 @@ function readableBody(content: string) {
 
 function textOf(children: ReactNode): string | null {
 	if (typeof children === "string") return children;
-	if (Array.isArray(children) && children.every((c) => typeof c === "string")) return children.join("");
+	if (Array.isArray(children) && children.every((c) => typeof c === "string"))
+		return children.join("");
 	return null;
 }
 
@@ -54,7 +55,9 @@ const DOC_COMPONENTS: Components = {
 			</h2>
 		);
 	},
-	a: ({ node: _node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
+	a: ({ node: _node, ...props }) => (
+		<a {...props} target="_blank" rel="noopener noreferrer" />
+	),
 	table: ({ node: _node, ...props }) => (
 		<div className="policy-table">
 			<table {...props} />
@@ -65,7 +68,10 @@ const DOC_COMPONENTS: Components = {
 function PolicyDocument({ content }: { content: string }) {
 	const { t } = useI18n();
 	const copy = t.policies.detail;
-	const sections = [...content.matchAll(SECTION_RE)].map((m) => ({ code: m[1], title: m[2] }));
+	const sections = [...content.matchAll(SECTION_RE)].map((m) => ({
+		code: m[1],
+		title: m[2],
+	}));
 	return (
 		<>
 			{sections.length > 1 && (
@@ -81,7 +87,9 @@ function PolicyDocument({ content }: { content: string }) {
 								type="button"
 								title={s.title}
 								onClick={() =>
-									document.getElementById(sectionId(s.code))?.scrollIntoView({ behavior: "smooth", block: "start" })
+									document
+										.getElementById(sectionId(s.code))
+										?.scrollIntoView({ behavior: "smooth", block: "start" })
 								}
 							>
 								<span className="policy-code">{s.code}</span>
@@ -91,7 +99,9 @@ function PolicyDocument({ content }: { content: string }) {
 					</div>
 				</nav>
 			)}
-			{copy.contentLanguage && <p className="source-note">{copy.contentLanguage}</p>}
+			{copy.contentLanguage && (
+				<p className="source-note">{copy.contentLanguage}</p>
+			)}
 			<article className="policy-doc" lang="vi">
 				<ReactMarkdown remarkPlugins={[remarkGfm]} components={DOC_COMPONENTS}>
 					{readableBody(content)}
@@ -104,7 +114,9 @@ function PolicyDocument({ content }: { content: string }) {
 function PolicyContent({ policyId }: { policyId: string }) {
 	const { t } = useI18n();
 	const copy = t.policies;
-	const detail = useApiResource<PolicyDetail>(`/api/policies/${encodeURIComponent(policyId)}`);
+	const detail = useApiResource<PolicyDetail>(
+		`/api/policies/${encodeURIComponent(policyId)}`,
+	);
 	const p = detail.data;
 	const archived = p?.status === "expired";
 	return (
@@ -145,9 +157,14 @@ function PolicyContent({ policyId }: { policyId: string }) {
 										<div className="policy-version-item" key={v.effective_from}>
 											<div>
 												<strong>
-													{v.effective_from} → {v.effective_to ?? copy.detail.nowShort}
+													{v.effective_from} →{" "}
+													{v.effective_to ?? copy.detail.nowShort}
 												</strong>
-												<small>{v.effective_to ? copy.detail.superseded : copy.detail.inEffect}</small>
+												<small>
+													{v.effective_to
+														? copy.detail.superseded
+														: copy.detail.inEffect}
+												</small>
 											</div>
 										</div>
 									))
@@ -180,19 +197,38 @@ export function PoliciesView() {
 	const w = useWorkspace();
 	const [q, setQ] = useState("");
 	const [sort, setSort] = useState<Sort>("effective-desc");
-	const data = useApiPage<PolicyItem>("/api/policies?limit=100", undefined, CATALOG_MAX_AGE_MS);
+	const data = useApiPage<PolicyItem>(
+		"/api/policies?limit=100",
+		undefined,
+		CATALOG_MAX_AGE_MS,
+	);
 	const matches = sortPolicies(
-		data.items.filter((p) => [p.policy_id, p.title].join(" ").toLowerCase().includes(q.toLowerCase())),
+		data.items.filter((p) =>
+			[p.policy_id, p.title].join(" ").toLowerCase().includes(q.toLowerCase()),
+		),
 		sort,
 	);
-	const forCustomers = matches.filter((p) => p.status === "current" && p.visibility === "customer");
-	const forAgents = matches.filter((p) => p.status === "current" && p.visibility === "agent");
+	const forCustomers = matches.filter(
+		(p) => p.status === "current" && p.visibility === "customer",
+	);
+	const forAgents = matches.filter(
+		(p) => p.status === "current" && p.visibility === "agent",
+	);
 	const arc = matches.filter((p) => p.status === "expired");
 	const card = (p: PolicyItem) => {
 		const archived = p.status === "expired";
-		const days = archived ? daysBetween(p.effective_from, p.effective_to) : null;
+		const days = archived
+			? daysBetween(p.effective_from, p.effective_to)
+			: null;
 		return (
-			<article className={archived ? "catalog-card policy-card archived" : "catalog-card policy-card"} key={p.policy_id}>
+			<article
+				className={
+					archived
+						? "catalog-card policy-card archived"
+						: "catalog-card policy-card"
+				}
+				key={p.policy_id}
+			>
 				<div className="policy-title-row">
 					<div className="policy-icon">
 						<Icon name={archived ? "archive" : "doc"} />
@@ -204,7 +240,9 @@ export function PoliciesView() {
 							<span className={archived ? "tag amber" : "tag green"}>
 								{archived ? copy.tagArchived : copy.tagCurrent}
 							</span>
-							<span className={p.visibility === "agent" ? "tag blue" : "tag"}>{copy.visibility[p.visibility]}</span>
+							<span className={p.visibility === "agent" ? "tag blue" : "tag"}>
+								{copy.visibility[p.visibility]}
+							</span>
 						</div>
 					</div>
 				</div>
@@ -220,13 +258,12 @@ export function PoliciesView() {
 					</div>
 				</div>
 				{archived && (
-					<div className="policy-archive-note">
-						{copy.archiveNoteCard}
-						{days ? ` ${copy.inForce(days)}.` : ""}
-					</div>
+					<div className="policy-archive-note">{copy.archiveNoteCard}</div>
 				)}
 				<div className="card-foot">
-					<small style={{ color: "var(--muted)" }}>{archived ? copy.footArchived : copy.footCurrent}</small>
+					<small style={{ color: "var(--muted)" }}>
+						{archived ? copy.footArchived : copy.footCurrent}
+					</small>
 					<button
 						className="btn small"
 						type="button"
@@ -255,10 +292,30 @@ export function PoliciesView() {
 			</div>
 			<Kpis
 				items={[
-					{ label: copy.kpiCurrent, value: data.items.filter((p) => p.status === "current").length, note: copy.kpiCurrentNote, icon: "check" },
-					{ label: copy.kpiArchived, value: data.items.filter((p) => p.status === "expired").length, note: copy.kpiArchivedNote, icon: "archive" },
-					{ label: copy.kpiCustomer, value: data.items.filter((p) => p.visibility === "customer").length, note: copy.kpiCustomerNote, icon: "user" },
-					{ label: copy.kpiAgent, value: data.items.filter((p) => p.visibility === "agent").length, note: copy.kpiAgentNote, icon: "layers" },
+					{
+						label: copy.kpiCurrent,
+						value: data.items.filter((p) => p.status === "current").length,
+						note: copy.kpiCurrentNote,
+						icon: "check",
+					},
+					{
+						label: copy.kpiArchived,
+						value: data.items.filter((p) => p.status === "expired").length,
+						note: copy.kpiArchivedNote,
+						icon: "archive",
+					},
+					{
+						label: copy.kpiCustomer,
+						value: data.items.filter((p) => p.visibility === "customer").length,
+						note: copy.kpiCustomerNote,
+						icon: "user",
+					},
+					{
+						label: copy.kpiAgent,
+						value: data.items.filter((p) => p.visibility === "agent").length,
+						note: copy.kpiAgentNote,
+						icon: "layers",
+					},
 				]}
 			/>
 			<div className="catalog-toolbar policy-toolbar">
@@ -271,7 +328,12 @@ export function PoliciesView() {
 						aria-label={copy.searchAria}
 					/>
 				</div>
-				<select className="catalog-select" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={copy.sortAria}>
+				<select
+					className="catalog-select"
+					value={sort}
+					onChange={(e) => setSort(e.target.value as Sort)}
+					aria-label={copy.sortAria}
+				>
 					<option value="effective-desc">{copy.sortNewest}</option>
 					<option value="effective-asc">{copy.sortOldest}</option>
 					<option value="title-asc">{copy.sortTitle}</option>
@@ -279,18 +341,28 @@ export function PoliciesView() {
 			</div>
 			<DataStatus loading={false} error={data.error} />
 			{data.loading && !data.items.length && <SkeletonCards count={3} />}
-			<div className="policy-section-head catalog-section-head" data-section="active">
+			<div
+				className="policy-section-head catalog-section-head"
+				data-section="active"
+			>
 				<div>
 					<h2>{copy.customerHead}</h2>
 					<p className="sub">{copy.customerHeadSub}</p>
 				</div>
-				<span className="tag green">{copy.currentCount(forCustomers.length)}</span>
+				<span className="tag green">
+					{copy.currentCount(forCustomers.length)}
+				</span>
 			</div>
 			<div className="customer-grid">
 				{forCustomers.map(card)}
-				{!data.loading && !forCustomers.length && <div className="empty">{copy.noCurrent}</div>}
+				{!data.loading && !forCustomers.length && (
+					<div className="empty">{copy.noCurrent}</div>
+				)}
 			</div>
-			<div className="policy-section-head catalog-section-head" data-section="agent">
+			<div
+				className="policy-section-head catalog-section-head"
+				data-section="agent"
+			>
 				<div>
 					<h2>{copy.agentHead}</h2>
 					<p className="sub">{copy.agentHeadSub}</p>
@@ -299,9 +371,14 @@ export function PoliciesView() {
 			</div>
 			<div className="customer-grid">
 				{forAgents.map(card)}
-				{!data.loading && !forAgents.length && <div className="empty">{copy.noAgent}</div>}
+				{!data.loading && !forAgents.length && (
+					<div className="empty">{copy.noAgent}</div>
+				)}
 			</div>
-			<div className="policy-section-head archive-head catalog-section-head" data-section="expired">
+			<div
+				className="policy-section-head archive-head catalog-section-head"
+				data-section="expired"
+			>
 				<div>
 					<h2>{copy.archivedHead}</h2>
 					<p className="sub">{copy.archivedHeadSub}</p>
@@ -310,9 +387,15 @@ export function PoliciesView() {
 			</div>
 			<div className="customer-grid">
 				{arc.map(card)}
-				{!data.loading && !arc.length && <div className="empty">{copy.noArchived}</div>}
+				{!data.loading && !arc.length && (
+					<div className="empty">{copy.noArchived}</div>
+				)}
 			</div>
-			<LoadMore hasMore={data.hasMore} loading={data.loading} onClick={() => void data.loadMore()} />
+			<LoadMore
+				hasMore={data.hasMore}
+				loading={data.loading}
+				onClick={() => void data.loadMore()}
+			/>
 		</>
 	);
 }

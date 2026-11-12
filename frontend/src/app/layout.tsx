@@ -19,6 +19,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = { themeColor: "#12163f" };
 
+/** Faces used above the fold (body 400/600, display headings); other weights load on demand. */
+const PRELOAD_FONTS = [
+	"be-vietnam-pro-vietnamese-400-normal",
+	"be-vietnam-pro-latin-400-normal",
+	"be-vietnam-pro-vietnamese-600-normal",
+	"be-vietnam-pro-latin-600-normal",
+	"bricolage-grotesque-vietnamese-wght-normal",
+	"bricolage-grotesque-latin-wght-normal",
+];
+
 export default async function RootLayout({
 	children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -26,6 +36,16 @@ export default async function RootLayout({
 	return (
 		<html lang={locale} suppressHydrationWarning>
 			<head>
+				{PRELOAD_FONTS.map((name) => (
+					<link
+						key={name}
+						rel="preload"
+						href={`/fonts/${name}.woff2`}
+						as="font"
+						type="font/woff2"
+						crossOrigin=""
+					/>
+				))}
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
 			</head>
 			<body>
