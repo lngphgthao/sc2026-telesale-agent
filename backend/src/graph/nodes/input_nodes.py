@@ -421,7 +421,12 @@ def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
         "session_started_at": state.get("session_started_at") or now,
         "turn_id": state.get("turn_id") or new_turn_id(),
     }
-    choice = classify_intake(text)
+    # Lượt đóng của eval có customer_text rỗng và session_ended. Không đưa vào
+    # nhánh chào (character_count 0) để planner còn đọc đơn và gọi order.create.
+    if not text and state.get("session_ended"):
+        choice = {"action": "proceed", "reply": ""}
+    else:
+        choice = classify_intake(text)
     action = choice["action"]
     if action == "proceed":
         return {"input_valid": True, "input_handled": False, "intake_action": action, **session_context}

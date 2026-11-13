@@ -13,7 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-sys.path.insert(0, str(ROOT / "data" / "eval_btc"))
+BTC_EVAL = ROOT / "BTC-cap-nhat-11-2026" / "eval"
+sys.path.insert(0, str(BTC_EVAL))
 import reference_eval as official
 from src.eval.trace_export import prepare_trace, mask
 
@@ -81,8 +82,8 @@ def coverage(scenarios, grouped):
                 if not observed:
                     missing.append({"scenario_id": sid, "call": call, "turn": None})
                 continue
-            expected = set(range(1, len(script) + 1))
-            expected_total += len(script)
+            expected = set(range(1, len(script) + 2))
+            expected_total += len(script) + 1
             missing.extend({"scenario_id": sid, "call": call, "turn": turn} for turn in sorted(expected - observed))
             unexpected.extend({"scenario_id": sid, "call": call, "turn": turn} for turn in sorted(observed - expected))
     return {"complete": not missing and not unexpected and not unknown_scripts,
@@ -290,7 +291,7 @@ def main(argv=None):
                 staged.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
                 paths.append(staged)
             raw_path = work / "report.json"
-            command = [sys.executable, "-X", "utf8", str(ROOT / "data/eval_btc/reference_eval.py"),
+            command = [sys.executable, "-X", "utf8", str(BTC_EVAL / "reference_eval.py"),
                        "--scenarios", str(scenario_dir), "--trace", str(paths[0]), "--baseline", str(paths[1]), "--out", str(raw_path)]
             result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=120)
             if result.returncode:

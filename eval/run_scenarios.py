@@ -192,10 +192,11 @@ def run(args) -> int:
         for entry in entries:
             plan = entry.pop("plan", None)
             entry["calls"] = [{key: call[key] for key in ("call", "call_date", "channel", "input_mode")} |
-                              {"planned_turns": len(call["turns"]), "turns": [], "status": "pending"}
+                              {"planned_turns": len(call["turns"]) + 1, "turns": [], "status": "pending"}
                               for call in plan["calls"]] if plan else []
             if plan:
                 entry["status"] = "pending"
+                entry["planned_turns"] = sum(call["planned_turns"] for call in entry["calls"])
                 plans.append((plan, entry))
             report["scenarios"].append(entry)
         if not entries:
@@ -264,7 +265,8 @@ def run(args) -> int:
                     if session_id == previous_session:
                         raise ValueError("A new call reused the previous session")
                     call_report["session_id"] = session_id
-                    for number, message in enumerate(call["turns"], 1):
+                    closing = len(call["turns"]) + 1
+                    for number, message in list(enumerate(call["turns"], 1)) + [(closing, "")]:
                         metadata = {"run_id": args.run_id, "config": args.config, "scenario_id": sid,
                                     "call": call["call"], "turn": number, "customer_input_mode": call["input_mode"]}
                         logical = {key: metadata[key] for key in ("run_id", "config", "scenario_id", "call", "turn")}
@@ -280,7 +282,7 @@ def run(args) -> int:
                                 "customer_id": "anonymous", "session_id": session_id, "message": message,
                                 "channel": channel, "eval_context_id": context_id, "eval_metadata": metadata,
                                 "retry_key": retry_key(args.run_id, args.config, sid, call["call"], number),
-                                "session_ended": number == len(call["turns"]), "stream": bool(getattr(args, "stream", False))})
+                                "session_ended": number == closing, "stream": bool(getattr(args, "stream", False))})
                             turn_report["agent_completed"] = True
                             evidence = response.get("eval_evidence") or {}
                             turn_report["http_seconds"] = round(time.perf_counter() - turn_started, 3)
@@ -309,7 +311,7 @@ def run(args) -> int:
                             execution = response.get("execution_status") or {}
                             if evidence.get("completion_status") == "incomplete" or execution.get("status") == "incomplete":
                                 infra.append(execution.get("error_code") or evidence.get("error_code") or "incomplete_execution")
-                            if number == len(call["turns"]) and not evidence.get("finalized"):
+                            if number == closing and not evidence.get("finalized"):
                                 infra.append("session_finalization_incomplete")
                             if infra:
                                 turn_report.update(status="infrastructure_error", errors=sorted(set(infra)))

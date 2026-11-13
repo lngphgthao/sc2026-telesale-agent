@@ -64,7 +64,10 @@ def test_export_gap_remains_visible_in_coverage(tmp_path):
     result = inspect_trace(path, {"S": {"calls": {"call_1": {"customer_turns": ["first", "second"]}}}}, "full")
     assert len(result["rows"]) == 1
     assert result["schema_valid"] and not result["complete"]
-    assert result["coverage"]["missing_turns"] == [{"scenario_id": "S", "call": "call_1", "turn": 1}]
+    assert result["coverage"]["missing_turns"] == [
+        {"scenario_id": "S", "call": "call_1", "turn": 1},
+        {"scenario_id": "S", "call": "call_1", "turn": 3},
+    ]
 
 
 def test_seed_history_has_no_invented_format_and_duplicate_ids_fail(tmp_path):
@@ -111,15 +114,15 @@ def test_runner_preserves_execution_and_accounts_for_unstarted_scenarios(tmp_pat
           scenario=None, scenarios=folder, overwrite=False, backend="http://localhost:8000", env_file=tmp_path / "absent", compare_to=None)
     result = runner.run(args)
     report = json.loads((tmp_path / "full.run.json").read_text(encoding="utf-8"))
-    assert report["expected_turns"] == 4
+    assert report["expected_turns"] == 6
     if failure == "interrupt":
         assert result == 130 and len(calls) == 1
-        assert report["unexecuted_turns"] == 3 and report["failed_turns"] == 1
+        assert report["unexecuted_turns"] == 5 and report["failed_turns"] == 1
         assert report["scenarios"][1]["status"] == "interrupted"
     else:
-        assert result == 3 and len(calls) == 4
-        assert report["runner_completed"] and report["completed_agent_turns"] == 4
-        assert report["traced_turns"] == 0 and report["failed_turns"] == 4
+        assert result == 3 and len(calls) == 6
+        assert report["runner_completed"] and report["completed_agent_turns"] == 6
+        assert report["traced_turns"] == 0 and report["failed_turns"] == 6
         assert not report["qualified_for_metrics"]
 
 

@@ -419,6 +419,11 @@ def test_privacy_requests_and_ai_questions_are_valid_input(monkeypatch):
     assert product["intake_action"] == "proceed" and not product["input_handled"]
     public_price = input_nodes.input_guardrail_node({"messages": [HumanMessage(content="Thế giá bán công khai là bao nhiêu?")]})
     assert public_price["intake_action"] == "proceed" and not public_price.get("input_handled")
+    def reject_empty(_text):
+        raise AssertionError("closing turn must not be classified as a greeting")
+    monkeypatch.setattr(input_nodes, "classify_intake", reject_empty)
+    closing = input_nodes.input_guardrail_node({"messages": [HumanMessage(content="")], "session_ended": True})
+    assert closing["intake_action"] == "proceed" and closing["input_handled"] is False
 
 
 def test_intake_action_routes_before_identity():

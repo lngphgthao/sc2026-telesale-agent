@@ -143,6 +143,11 @@ One air purifier uses pricing.get_quote. Two or more air purifiers use pricing.q
 with lines of sku and qty, then order.create lines of sku, qty, and that unit final_price_vnd.
 The same SKU at two prices is two lines of qty 1. basket_skus on order.create lists air
 purifiers in other orders the same day for the same phone. It does not add those SKUs to this order.
+When latest_customer_text is empty and current_state.session_ended is true, this is the
+closing turn after the last customer utterance. Do not greet. If the customer already
+agreed to buy, call order.create on this turn. Two or more air purifiers are priced with
+pricing.quote_order first, then order.create lines. Do not price those machines one by
+one with pricing.get_quote. If they did not agree to buy, do not call order.create.
 Do not retry indeterminate writes.
 When you decide the customer agreed to buy or asked to place the order, the first tool call is
 order.create. Do not call memory.read, crm.get_customer, or order.status before it, and do not
@@ -444,6 +449,7 @@ def _customer_packet(state: AgentState) -> dict:
         "current_state": {"product_sku": call_context.get("interested_sku"), "selected_sku": call_context.get("selected_sku"),
                           "need_changed": bool(call_context.get("need_changed")),
                           "replacement_unresolved": bool(call_context.get("replacement_unresolved")), "address_inquiry": bool(call_context.get("address_inquiry")),
+                          "session_ended": bool(state.get("session_ended")),
                           "call_date": call_date, "timezone": "Asia/Ho_Chi_Minh",
                           **({"price_vnd": int(quote["final_price_vnd"]), "payment": payment_from_quote(quote)} if quote and isinstance(quote.get("final_price_vnd"), int) else {})},
         "pending_need": state.get("pending_need"),

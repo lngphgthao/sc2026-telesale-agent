@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 _lock = threading.Lock()
 _pii_keys = _KEYS
 _secret_keys = {"api_key", "apikey", "token", "secret", "password", "authorization", "access_token", "refresh_token"}
-_schema_path = Path(__file__).resolve().parents[3] / "data" / "schemas" / "trace_log.schema.json"
+_schema_path = Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "schemas" / "trace_log.schema.json"
 with _schema_path.open(encoding="utf-8") as f:
     _schema = json.load(f)
 Draft202012Validator.check_schema(_schema)

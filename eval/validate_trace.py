@@ -37,8 +37,8 @@ def trace_coverage(scenarios, grouped):
             if not isinstance(script, list) or not script:
                 unknown.append({"scenario_id": sid, "call": call})
                 continue
-            expected = set(range(1, len(script) + 1))
-            expected_total += len(script)
+            expected = set(range(1, len(script) + 2))
+            expected_total += len(script) + 1
             missing.extend({"scenario_id": sid, "call": call, "turn": n} for n in sorted(expected - observed))
             unexpected.extend({"scenario_id": sid, "call": call, "turn": n} for n in sorted(observed - expected))
     return {"complete": not missing and not unexpected and not unknown,
