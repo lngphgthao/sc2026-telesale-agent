@@ -117,7 +117,7 @@ def preflight(briefs_dir: Path) -> None:
 
 def artifact_coverage(briefs_dir: Path, scenarios_dir: Path) -> dict:
     """Keep evaluator inputs distinct from accepted, paired transcript artifacts."""
-    from .transcripts import coverage as transcript_coverage
+    from ..transcripts import coverage as transcript_coverage
     dataset = json.loads(DATASET_CONFIG.read_text(encoding="utf-8"))
     targets = dataset["milestones"]["M1"]
     briefs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in briefs_dir.glob("SC-*.json")}

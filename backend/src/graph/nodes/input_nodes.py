@@ -733,9 +733,9 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     call_context["_identity_lookup"] = {"args": lookup_args, "result": result}
     # All identity branches retain this session-local lookup; never reuse across sessions.
 
-    # System error (not not_found) — distinguish clearly.
-    # Increment identity_attempts so repeated system errors eventually exhaust
-    # the attempt budget and fall through to guest mode instead of looping.
+    # System error (not not_found) — distinguish clearly. request_identity_node
+    # increments identity_attempts, so repeated system errors still exhaust the
+    # attempt budget and fall through to guest mode instead of looping.
     if result.get("error"):
         current_missing = list(state.get("missing_identity_fields") or ["phone"])
         if not current_missing:

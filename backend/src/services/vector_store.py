@@ -9,6 +9,8 @@ import sys
 import uuid
 from typing import List, Dict, Any, Optional
 
+from src.graph.timing import timed
+
 if sys.stdout and hasattr(sys.stdout, "reconfigure"):
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -179,6 +181,7 @@ class QdrantVectorStore:
         )
         print(f" Đã upsert {len(points)} documents (Dense 768 + Sparse BM25S) vào Qdrant '{collection_name}'.")
 
+    @timed("qdrant.search")
     def hybrid_search_rrf(
         self,
         collection_name: str,
@@ -248,6 +251,7 @@ class QdrantVectorStore:
             results.append(item)
         return results
 
+    @timed("qdrant.lookup")
     def get_by_sku(self, collection_name: str, sku: str) -> Optional[Dict[str, Any]]:
         """Look up a product by SKU."""
         point_id = get_deterministic_uuid(sku)
@@ -260,6 +264,7 @@ class QdrantVectorStore:
             return records[0].payload
         return None
 
+    @timed("qdrant.scroll")
     def payloads_by_field(self, collection_name: str, field: str, value: str, limit: int = 6) -> List[Dict[str, Any]]:
         """Return payload documents whose indexed field equals value."""
         records, _ = self.client.scroll(

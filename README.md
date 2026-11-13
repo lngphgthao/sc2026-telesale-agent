@@ -65,7 +65,6 @@ Copy-Item .env.example .env
 | `GROQ_API_KEY`               | Provider fallback                                                                                                    |
 | `GROQ_MODEL`                 | Model Groq (mặc định `qwen/qwen3.8-27b`)                                                                             |
 | `USE_GROQ_PRIMARY`           | `true` để dùng Groq làm primary                                                                                      |
-| `GENERATOR_MAX_TOKENS`       | Giới hạn output của generator (optional, mặc định `2048`)                                                            |
 | `MONGODB_URI`                | Kết nối MongoDB Atlas                                                                                                |
 | `MONGODB_DB_NAME`            | Tên database MongoDB                                                                                                 |
 | `QDRANT_URL`                 | URL Qdrant Cloud                                                                                                     |
@@ -77,7 +76,6 @@ Copy-Item .env.example .env
 | `SUPABASE_POOLER_URL`        | Supavisor pooler `:6543` cho checkpointer runtime (optional, fallback về DATABASE_URL)                               |
 | `SUPABASE_URL`               | Project URL của Supabase, dùng cho catalog, variants, promotions và inventory                                        |
 | `SUPABASE_KEY`               | Supabase API key có quyền đọc các bảng catalog cần thiết                                                             |
-| `HF_RERANKER_MODEL`          | Model CrossEncoder chạy local/offline, mặc định `BAAI/bge-reranker-base`; model phải có sẵn trong cache Hugging Face |
 | `HOST` / `PORT`              | Địa chỉ và port backend                                                                                              |
 
 ## Graph session memory
@@ -225,14 +223,14 @@ Smoke test kiểm tra:
 2. Frontend page.
 3. Frontend proxy mở phiên, gửi một lượt và kết thúc phiên qua `/api/sessions`.
 
-Các test gọi API thật có thể cần credential và dịch vụ bên ngoài:
+Các script chẩn đoán gọi API thật, cần credential trong `.env` và không thuộc pytest:
 
 ```powershell
-python backend/tests/integration/test_api_external.py
-python backend/tests/integration/test_pipeline_rag_real.py
+python scripts/development/check_gemini_embedding.py
+python scripts/development/check_groq_models.py
 ```
 
-Không chạy các test integration này trong CI nếu chưa cấu hình secret tương ứng.
+Không chạy các script này trong CI nếu chưa cấu hình secret tương ứng.
 
 ## Dữ liệu và file local
 

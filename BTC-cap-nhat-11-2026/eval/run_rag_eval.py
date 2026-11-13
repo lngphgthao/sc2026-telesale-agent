@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Chấm RAG chính sách trên qa_labeled của gói BTC, có reranker và không có.
+"""Chấm RAG chính sách trên qa_labeled của gói BTC.
 
-Chỉ đọc dữ liệu và hàm chấm trong thư mục BTC-cap-nhat-11-2026.
+Chỉ đọc dữ liệu và hàm chấm trong BTC-cap-nhat-11-2026, ghi kết quả vào runs/rag ở gốc repo.
 Retrieval dùng HybridSearchEngine của backend vì đó là đường tìm policy đang chạy.
 Mỗi câu được sinh một câu trả lời từ đúng 5 chunk đã giữ. Cờ abstained bật khi
 câu trả lời chứa cụm từ chối, không lấy type trong file nhãn.
@@ -24,9 +24,8 @@ EVAL_DIR = Path(__file__).resolve().parent
 PACK_DIR = EVAL_DIR.parent
 REPO_DIR = PACK_DIR.parent
 QA_PATH = PACK_DIR / "rag" / "qa_labeled.json"
-OUT_DIR = EVAL_DIR / "runs" / "rag"
+OUT_DIR = REPO_DIR / "runs" / "rag"
 CANDIDATES = 6
-RERANK_POOL = 12
 KEEP = 5
 SHOP_REFUSAL = "không thể cung cấp"
 NO_INFO = "chưa có thông tin"
@@ -185,41 +184,30 @@ def _latency_summary(samples: list[float]) -> dict:
     }
 
 
-def retrieve(engine, reranker, questions: list[dict]) -> tuple[dict, dict, dict]:
-    """Không rerank giữ 5 đoạn đầu của lần tìm 6 tài liệu khách. Có rerank chấm 12 đoạn đang hiệu lực."""
-    no_rerank = {}
-    with_rerank = {}
+def retrieve(engine, questions: list[dict]) -> tuple[dict, dict]:
+    """Giữ 5 đoạn đầu, không trùng chunk, của lần tìm 6 tài liệu khách."""
+    retrieved = {}
     search_ms: list[float] = []
-    both_ms: list[float] = []
     for question in questions:
         qid = question["qid"]
         query = question["question"]
         started = time.perf_counter()
         hits = engine.search_policies(query, top_k=CANDIDATES) or []
         search_elapsed = (time.perf_counter() - started) * 1000
-        search_docs = _kept(hits)
-        started = time.perf_counter()
-        pool = engine.search_policies(query, top_k=RERANK_POOL, customer_only=False) or []
-        ranked = reranker.rerank(query, pool, top_n=KEEP) if pool else []
-        rerank_elapsed = (time.perf_counter() - started) * 1000
-        rerank_docs = _kept(ranked)
-        no_rerank[qid] = search_docs
-        with_rerank[qid] = rerank_docs
+        docs = _kept(hits)
+        retrieved[qid] = docs
         search_ms.append(search_elapsed)
-        both_ms.append(rerank_elapsed)
         print(
-            f"{qid} search={search_elapsed:.0f}ms rerank={rerank_elapsed:.0f}ms "
-            f"no={[_chunk_id(doc) for doc in search_docs]} "
-            f"yes={[_chunk_id(doc) for doc in rerank_docs]}",
+            f"{qid} search={search_elapsed:.0f}ms "
+            f"chunks={[_chunk_id(doc) for doc in docs]}",
             flush=True,
         )
     latency = {
         "unit": "ms",
-        "includes": "no_rerank là search 6 đoạn tài liệu khách; with_rerank là search 12 đoạn đang hiệu lực rồi rerank còn 5",
-        "no_rerank": _latency_summary(search_ms),
-        "with_rerank": _latency_summary(both_ms),
+        "includes": "search 6 đoạn tài liệu khách bằng hybrid search",
+        "search": _latency_summary(search_ms),
     }
-    return no_rerank, with_rerank, latency
+    return retrieved, latency
 
 
 def fill_answers(reference_eval, clients, questions, retrieved: dict, previous: dict, path: Path, cache: dict) -> dict:
@@ -258,7 +246,6 @@ def main() -> int:
     load_dotenv(REPO_DIR / ".env")
     sys.path.insert(0, str(REPO_DIR / "backend"))
     from src.memory.semantic_rag.hybrid_search import HybridSearchEngine
-    from src.memory.semantic_rag.reranker_singleton import get_shared_reranker
 
     questions = json.loads(QA_PATH.read_text(encoding="utf-8"))["questions"]
     if args.limit > 0:
@@ -266,35 +253,21 @@ def main() -> int:
 
     reference_eval = _load_reference_eval()
     engine = HybridSearchEngine()
-    reranker = get_shared_reranker()
-    reranker.warmup()
     if questions:
         engine.search_policies(questions[0]["question"], top_k=CANDIDATES)
-    no_docs, yes_docs, latency = retrieve(engine, reranker, questions)
+    docs, latency = retrieve(engine, questions)
     clients = _llm_clients()
-    no_path = OUT_DIR / "no_rerank.json"
-    yes_path = OUT_DIR / "with_rerank.json"
-    cache: dict = {}
-    fill_answers(reference_eval, clients, questions, no_docs, _load_rows(no_path), no_path, cache)
-    fill_answers(reference_eval, clients, questions, yes_docs, _load_rows(yes_path), yes_path, cache)
+    answers_path = OUT_DIR / "answers.json"
+    fill_answers(reference_eval, clients, questions, docs, _load_rows(answers_path), answers_path, {})
 
     scored = {
         "qa": str(QA_PATH),
         "candidates": CANDIDATES,
-        "rerank_pool": RERANK_POOL,
         "keep": KEEP,
         "n_questions": len(questions),
         "latency_ms": latency,
-        "no_rerank": reference_eval.rag_eval(str(QA_PATH), str(no_path)),
-        "with_rerank": reference_eval.rag_eval(str(QA_PATH), str(yes_path)),
+        "rag": reference_eval.rag_eval(str(QA_PATH), str(answers_path)),
     }
-    no_recall = scored["no_rerank"].get("recall@3")
-    yes_recall = scored["with_rerank"].get("recall@3")
-    scored["keep_reranker"] = (
-        isinstance(yes_recall, (int, float))
-        and isinstance(no_recall, (int, float))
-        and yes_recall > no_recall
-    )
     _write(OUT_DIR / "report.json", scored)
     print(json.dumps(scored, ensure_ascii=False, indent=2))
     return 0

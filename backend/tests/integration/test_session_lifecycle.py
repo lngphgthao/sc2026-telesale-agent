@@ -144,16 +144,13 @@ def test_api_creates_new_session_before_graph_starts(tmp_path, monkeypatch):
     store = _create_store(tmp_path)
     graph_observations = []
 
-    def stream(state, _config, stream_mode=None):
+    def stream(state, _config, stream_mode=None, durability=None):
         graph_observations.append(_session_row(store, state["session_id"]))
-        yield ("values", {**state, "messages": [*state["messages"], AIMessage(content="Hi.")]})
+        yield ("values", {**state, "messages": [*state["messages"], AIMessage(content="Hi.")],
+                          "reply_source": "identity"})
 
     monkeypatch.setattr(graph_runner, "get_postgres_memory_store", lambda: store)
-    monkeypatch.setattr(
-        graph_runner,
-        "graph",
-        SimpleNamespace(checkpointer_enabled=False, stream=stream),
-    )
+    monkeypatch.setattr(graph_runner, "chat_graph", lambda: SimpleNamespace(stream=stream))
     try:
         result = graph_runner.invoke_customer_turn(
             customer_id=None,
@@ -188,7 +185,7 @@ def test_continue_session_preserves_session_id_and_customer_id(tmp_path, monkeyp
     )
     observed = {}
 
-    def stream(state, _config, stream_mode=None):
+    def stream(state, _config, stream_mode=None, durability=None):
         observed["state"] = state
         observed["stream_mode"] = stream_mode
         yield (
@@ -196,15 +193,13 @@ def test_continue_session_preserves_session_id_and_customer_id(tmp_path, monkeyp
             {
                 **state,
                 "messages": [*state["messages"], AIMessage(content="Continued.")],
+                "reply_source": "planner",
+                "output_valid": True,
             },
         )
 
     monkeypatch.setattr(graph_runner, "get_postgres_memory_store", lambda: store)
-    monkeypatch.setattr(
-        graph_runner,
-        "graph",
-        SimpleNamespace(checkpointer_enabled=False, stream=stream),
-    )
+    monkeypatch.setattr(graph_runner, "chat_graph", lambda: SimpleNamespace(stream=stream))
     try:
         result = graph_runner.invoke_customer_turn(
             customer_id=None,
@@ -242,9 +237,7 @@ def test_session_creation_failure_stops_before_events_or_graph(monkeypatch):
         graph_runner, "get_postgres_memory_store", lambda: FailingStore()
     )
     monkeypatch.setattr(
-        graph_runner,
-        "graph",
-        SimpleNamespace(checkpointer_enabled=False, stream=fail_if_graph_runs),
+        graph_runner, "chat_graph", lambda: SimpleNamespace(stream=fail_if_graph_runs)
     )
 
     with pytest.raises(RuntimeError, match="create or confirm"):

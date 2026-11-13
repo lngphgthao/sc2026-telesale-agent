@@ -342,7 +342,7 @@ def _invoke_customer_turn_impl(
             "output_valid": False,
             "answer_segments": [],
             "answer_block_errors": [],
-            "controlled_answer": False,
+            "output_review_method": None,
             "reply_source": None,
         }
     else:
@@ -372,7 +372,7 @@ def _invoke_customer_turn_impl(
         "handoff_reason": None,
         "answer_segments": [],
         "answer_block_errors": [],
-        "controlled_answer": False,
+        "output_review_method": None,
         "reply_source": None,
         "handoff_state": events[-1].get("payload", {}).get("handoff_state") if events else None,
         "tool_evidence": events[-1].get("payload", {}).get("tool_evidence", []) if events else [],

@@ -86,7 +86,7 @@ def test_cached_quote_passes_both_renderer_and_guardrail(runtime, monkeypatch):
     runtime.on_segment = Mock()
     monkeypatch.setattr(planner, "planner_llm", Mock(stream=lambda _: iter([AIMessageChunk(content="Dạ giá hiện tại là 690.000 đồng ạ.\n")])))
     result = planner.plan_step_node(value)
-    assert not result["answer_block_errors"] and result["controlled_answer"] is False
+    assert not result["answer_block_errors"] and "controlled_answer" not in result
     assert "690.000" in result["messages"][0].content
     value["messages"].extend(result["messages"])
     monkeypatch.setattr(safety_nodes, "review_output", lambda case: {"pass": True, "reason": ""})
@@ -268,8 +268,7 @@ def test_catalog_returns_shortlist_without_appending_the_unranked_tail(monkeypat
     from tests.integration.test_supabase_tools import FakeSupabase
     products = [{"sku": f"SKU-{i}", "name": f"Áo {i}", "category": "clothes", "list_price_vnd": 1000, "stock": 1} for i in range(29)]
     engine = Mock(search_products=lambda *args, **kwargs: products)
-    reranker = Mock(rerank=lambda query, documents, top_n: documents[:top_n])
-    monkeypatch.setattr(tool_repository, "_get_catalog_components", lambda: (engine, reranker))
+    monkeypatch.setattr(tool_repository, "_get_catalog_engine", lambda: engine)
     monkeypatch.setattr(tool_repository, "_get_supabase", lambda: FakeSupabase({"products": products, "product_variants": []}))
     result = tool_repository.catalog_search.invoke({"query": "Áo"})
     assert len(result["items"]) == 5

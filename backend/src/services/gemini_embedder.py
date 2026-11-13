@@ -7,6 +7,8 @@ from typing import Any, List, Optional
 import requests
 from dotenv import load_dotenv
 
+from src.graph.timing import timed, timing_span
+
 load_dotenv()
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta"
@@ -60,25 +62,30 @@ class GeminiDenseEmbedder:
                 if timeout <= 0:
                     raise TimeoutError("Gemini embedding exceeds the remaining turn budget.")
             try:
-                response = self.session.post(
-                    endpoint,
-                    params={"key": self.api_key},
-                    json=payload,
-                    timeout=timeout,
-                )
+                with timing_span("embedding.http") as span:
+                    response = self.session.post(
+                        endpoint,
+                        params={"key": self.api_key},
+                        json=payload,
+                        timeout=timeout,
+                    )
+                    if response.status_code >= 400:
+                        span["status"] = "error"
             except requests.Timeout:
                 if attempt == max_attempts - 1 or runtime and runtime.remaining() <= base_delay:
                     raise TimeoutError(
                         f"Gemini embedding request timed out after {timeout:g}s."
                     ) from None
-                time.sleep(base_delay * (2 ** attempt))
+                with timing_span("embedding.backoff"):
+                    time.sleep(base_delay * (2 ** attempt))
                 continue
             except requests.RequestException as exc:
                 if attempt == max_attempts - 1 or runtime and runtime.remaining() <= base_delay:
                     raise RuntimeError(
                         f"Gemini embedding request failed ({type(exc).__name__})."
                     ) from None
-                time.sleep(base_delay * (2 ** attempt))
+                with timing_span("embedding.backoff"):
+                    time.sleep(base_delay * (2 ** attempt))
                 continue
 
             # Bắt lỗi Rate Limit (429) hoặc lỗi Server (50x) để thử lại
@@ -96,7 +103,8 @@ class GeminiDenseEmbedder:
                                                         "retry_after_seconds": sleep_time, "duration_ms": int((time.perf_counter() - started) * 1000)})
                         if sleep_time >= runtime.remaining():
                             raise RuntimeError(f"Gemini embedding HTTP {response.status_code}; retry-after exceeds the turn budget.")
-                    time.sleep(sleep_time)
+                    with timing_span("embedding.backoff"):
+                        time.sleep(sleep_time)
                     continue
 
             if response.status_code == 403:
@@ -129,6 +137,7 @@ class GeminiDenseEmbedder:
             )
         return vector
 
+    @timed("embedding.dense")
     def embed_text(self, text: str) -> List[float]:
         """Generate an embedding for one text string."""
         self._ensure_ready()

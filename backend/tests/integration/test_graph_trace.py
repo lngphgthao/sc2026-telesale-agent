@@ -154,11 +154,12 @@ def test_invoke_customer_turn_streams_trace_and_returns_final_values(monkeypatch
             get_session_customer_id=lambda _sid: None,
             get_session=lambda _sid: None,
             get_session_events=lambda _sid, **_kwargs: [],
+            allocate_turn_id=lambda _sid, _retry_key=None: "T8888888888888888888888",
         ),
     )
     captured = {}
 
-    def stream(state, config, stream_mode=None):
+    def stream(state, config, stream_mode=None, durability=None):
         captured["state"] = state
         captured["config"] = config
         captured["stream_mode"] = stream_mode
@@ -166,6 +167,8 @@ def test_invoke_customer_turn_streams_trace_and_returns_final_values(monkeypatch
             **state,
             "messages": [*state["messages"], AIMessage(content="Answer.")],
             "turn_number": 2,
+            "reply_source": "planner",
+            "output_valid": True,
         }
         yield ("values", final)
         yield ("debug", _task("input_guardrail"))
@@ -174,7 +177,7 @@ def test_invoke_customer_turn_streams_trace_and_returns_final_values(monkeypatch
             _task_result("input_guardrail", result={"input_valid": True}),
         )
 
-    monkeypatch.setattr(graph_runner, "graph", SimpleNamespace(stream=stream))
+    monkeypatch.setattr(graph_runner, "chat_graph", lambda: SimpleNamespace(stream=stream))
     handler = _capture()
     state = graph_runner.invoke_customer_turn(
         customer_id="customer-1",
@@ -212,14 +215,15 @@ def test_invoke_customer_turn_logs_failure_before_reraise(monkeypatch):
             get_session_customer_id=lambda _sid: None,
             get_session=lambda _sid: None,
             get_session_events=lambda _sid, **_kwargs: [],
+            allocate_turn_id=lambda _sid, _retry_key=None: "T9999999999999999999999",
         ),
     )
 
-    def stream(state, config, stream_mode=None):
+    def stream(state, config, stream_mode=None, durability=None):
         yield ("debug", _task("plan_step"))
         raise RuntimeError("LLM exploded")
 
-    monkeypatch.setattr(graph_runner, "graph", SimpleNamespace(stream=stream))
+    monkeypatch.setattr(graph_runner, "chat_graph", lambda: SimpleNamespace(stream=stream))
     handler = _capture()
     with pytest.raises(RuntimeError, match="LLM exploded"):
         graph_runner.invoke_customer_turn(

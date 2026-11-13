@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sinh trace VÍ DỤ (giả lập agent lý tưởng và baseline hỏi lại) để nhóm thấy định dạng và chạy thử reference_eval.py.
-   python data/eval_btc/examples/make_example_trace.py
+   python BTC-cap-nhat-11-2026/eval/examples/make_example_trace.py
    Output: examples/runs/*.synthetic.jsonl. Never submit these files as benchmark results."""
 import json, glob, os, random, sys
 from pathlib import Path

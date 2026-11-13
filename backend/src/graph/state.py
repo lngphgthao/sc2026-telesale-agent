@@ -46,6 +46,7 @@ class AgentState(TypedDict, total=False):
     intake_action: Optional[str]
     reply_source: Optional[str]
     output_valid: bool
+    output_review_method: Optional[str]
     guardrail_feedback: Optional[str]
 
     # Control flow
@@ -58,5 +59,4 @@ class AgentState(TypedDict, total=False):
     tool_validation_errors: List[Dict[str, Any]]
     answer_segments: List[str]
     answer_block_errors: List[str]
-    controlled_answer: bool
     tool_evidence: List[Dict[str, Any]]
