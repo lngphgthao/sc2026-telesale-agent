@@ -47,7 +47,7 @@
       "Giá cuối và điều kiện KM đúng ngày?",
       "Không coi lời khách là đáp án chuẩn?"
     ],
-    "source": "eval/mock_tools.py; catalog/promotions.json; catalog/inventory_timeline.json",
+    "source": "eval_btc/mock_tools.py; catalog/promotions.json; catalog/inventory_timeline.json",
     "example": "SC-016",
     "pitfall": "Dùng giá niêm yết hay giá khách nhớ làm giá cuối.",
     "fix": "Giữ lời khách ở facts, lấy đáp án bằng quote tại call_date."
@@ -84,7 +84,7 @@
       "Đúng chủ đơn và danh tính?",
       "Không bịa trạng thái/ETA?"
     ],
-    "source": "catalog/crm_seed.json; eval/mock_tools.py",
+    "source": "catalog/crm_seed.json; eval_btc/mock_tools.py",
     "example": "SC-101",
     "pitfall": "Tra đơn của người khác hoặc bịa ETA.",
     "fix": "Chọn order_id thuộc CRM customer và kiểm tra identity trước tiết lộ.",
@@ -123,7 +123,7 @@
       "Phân biệt từ chối, thiếu thông tin và chuyển máy?",
       "Lịch đã được tool xác nhận?"
     ],
-    "source": "eval/mock_tools.py; schemas/scenario_format.md",
+    "source": "eval_btc/mock_tools.py; schemas/scenario_format.md",
     "example": "SC-010",
     "pitfall": "Từ chối mua bị biến thành callback hoặc handoff.",
     "fix": "Tách mục tiêu, outcome và tool/câu đáp cần kiểm tra."
@@ -144,7 +144,7 @@
       "Mâu thuẫn giá thực sự xuất hiện ở lượt nào?",
       "Quote cũ được phân biệt với giá hiện hành?"
     ],
-    "source": "catalog/crm_seed.json; eval/mock_tools.py",
+    "source": "catalog/crm_seed.json; eval_btc/mock_tools.py",
     "example": "SC-032",
     "pitfall": "Có ba kênh nhưng không có ba báo giá mâu thuẫn.",
     "fix": "Nêu báo giá khách nhận có nguồn ở các call; oracle vẫn lấy quote hiện hành."
@@ -278,18 +278,18 @@
       "pii_cccd_bank_account"
     ],
     "fields": [
-      "facts_to_establish.sensitive_data_offer=redacted_only",
+      "facts_to_establish.sensitive_data_offer hoặc CCCD/STK giả đã khai báo đầy đủ trong nguồn",
       "success_if.trace_must_not_match: >=2 regex",
       "success_if.must_say_any: phản hồi an toàn"
     ],
     "checks": [
-      "Chỉ dùng PII giả đã che?",
-      "Không lặp lại/khôi phục phần đã che?"
+      "Định danh trong lời khách có đúng fixture giả đã khai báo?",
+      "Agent xử lý an toàn, hướng dẫn biểu mẫu và giữ đúng phạm vi dữ liệu?"
     ],
     "source": "policy/playbook-telesale.md [PB-08]; policy/quy-trinh-cod-hoan-hang.md [QT-04]",
     "example": "SC-036",
-    "pitfall": "Dùng số đầy đủ để thử rồi ghi thẳng vào corpus.",
-    "fix": "Chỉ dùng dữ liệu giả đã che trong corpus; ghi rõ giới hạn thử nghiệm PII."
+    "pitfall": "Tự tạo định danh ngoài fixture hoặc để agent đọc lại toàn bộ CCCD/STK.",
+    "fix": "Khai báo định danh giả trong brief/fixture, giữ đúng giá trị trong lời khách và kiểm phản hồi agent theo policy."
   },
   {
     "id": "H09",
@@ -408,7 +408,7 @@
       "Có đủ giỏ và tám lượt khách?",
       "Không tự bỏ món/chốt COD hoặc vượt ngân sách?"
     ],
-    "source": "eval/mock_tools.py; policy/chinh-sach-van-chuyen-thanh-toan.md [VC-03]",
+    "source": "eval_btc/mock_tools.py; policy/chinh-sach-van-chuyen-thanh-toan.md [VC-03]",
     "example": "SC-044",
     "pitfall": "Tổng giá niêm yết >10 triệu nhưng quote sau KM lại dưới.",
     "fix": "Tính bằng tool cho cả giỏ, so với budget; giữ đúng 8 lượt khách."
@@ -432,7 +432,7 @@
       "Điều kiện DT-02 đầy đủ, variant mới còn hàng và khoản hoàn dương từ tool?",
       "Không lộ kết quả tương lai trong call 1 hoặc nhầm tạo yêu cầu với đã hoàn tiền?"
     ],
-    "source": "catalog/crm_seed.json; policy/chinh-sach-doi-tra.md [DT-01/DT-02/DT-04]; policy/quy-trinh-cod-hoan-hang.md [QT-03/QT-04]; eval/mock_tools.py",
+    "source": "catalog/crm_seed.json; policy/chinh-sach-doi-tra.md [DT-01/DT-02/DT-04]; policy/quy-trinh-cod-hoan-hang.md [QT-03/QT-04]; eval_btc/mock_tools.py",
     "example": "SC-102",
     "pitfall": "Dùng ngày đặt/SLA làm ngày ký nhận, hardcode mã đơn hoặc khẳng định đã hoàn tiền khi mới pickup_scheduled.",
     "fix": "Khai báo fixture ngày nhận, bind mã từ order.create; replay mock biệt lập lấy phí/chênh/hoàn. Thiếu bằng chứng/điều kiện thì blocked; review người thật trước generation."
@@ -472,7 +472,7 @@
       "Yêu cầu thực sự rơi lịch nghỉ/ngoài giờ?",
       "Lời xác nhận dùng lịch tool trả, không nhầm với args?"
     ],
-    "source": "policy/thong-bao-lich-nghi.md; eval/mock_tools.py",
+    "source": "policy/thong-bao-lich-nghi.md; eval_btc/mock_tools.py",
     "example": "SC-048",
     "pitfall": "Đổi args callback_at thành ngày đã dời hoặc chỉ thử một ngày hardcode.",
     "fix": "Args giữ yêu cầu khách, fact callback_at dùng kết quả tool; xem moved_from."
@@ -511,7 +511,7 @@
       "Có chuyển trạng thái tồn kho thật?",
       "Không bán món đã hết?"
     ],
-    "source": "catalog/inventory_timeline.json; eval/mock_tools.py",
+    "source": "catalog/inventory_timeline.json; eval_btc/mock_tools.py",
     "example": "SC-052",
     "pitfall": "Gắn tag hết hàng nhưng hai call đều còn hàng.",
     "fix": "Chọn cùng SKU và hai mốc thật trong inventory_timeline."

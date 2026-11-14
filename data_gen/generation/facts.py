@@ -9,7 +9,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from ..config import BTC_DIR, FACT_PACKS_DIR, REFERENCE_DATE
+from ..reference_data import customers as reference_customers
+from ..config import BTC_DIR, EVAL_DIR, FACT_PACKS_DIR, REFERENCE_DATE
 from .policy_evidence import (
     callback_discrepancies, discrepancy, public_policy_text, public_projection, read_policy_chunks,
     resolve_policy_evidence,
@@ -17,12 +18,13 @@ from .policy_evidence import (
 
 
 def load_mock_tools() -> ModuleType:
-    path = BTC_DIR / "eval" / "mock_tools.py"
+    path = EVAL_DIR / "mock_tools.py"
     spec = importlib.util.spec_from_file_location("btc_mock_tools_data_gen", path)
     if spec is None or spec.loader is None: raise RuntimeError(f"Cannot load {path}")
     module = importlib.util.module_from_spec(spec)
     # Biên dịch trong bộ nhớ để loader không ghi __pycache__ vào data/ chỉ đọc.
     exec(compile(path.read_bytes(), str(path), "exec"), module.__dict__)
+    module.CRM = reference_customers()
     return module
 
 
@@ -132,7 +134,7 @@ def promotion_evidence(codes: list[str], sku: str, quote: dict, on: str) -> list
 def _build_call_fact_pack(brief: dict, call: dict, tools: ModuleType) -> dict[str, Any]:
     """Dựng snapshot của một call từ mock riêng của scenario."""
     call_index = call["call_index"]
-    crm = load("catalog/crm_seed.json")["customers"]
+    crm = reference_customers()
     customer_id = call.get("customer_id", brief.get("customer_id"))
     customer = next((c for c in crm if c["customer_id"] == customer_id), None)
     # customer_id là ground truth của người gọi, không phải bằng chứng đã resolve.
@@ -164,10 +166,21 @@ def _build_call_fact_pack(brief: dict, call: dict, tools: ModuleType) -> dict[st
     products = load("catalog/products.json")["products"]; by_sku = {p["sku"]: p for p in products}
     product_facts=[]
     requested_products = call.get("products", [])
+    order_quote = None
+    if len(requested_products) > 1 or any(p.get("qty", 1) > 1 for p in requested_products):
+        order_quote = tools.pricing_quote_order(
+            [{"sku": p.get("variant_id") or p["sku"], "qty": p.get("qty", 1)}
+             for p in requested_products], on=call["call_date"],
+            customer_phone=(customer or {}).get("phone"),
+            address=pricing_address_for_call(call, customer),
+        )
+        if order_quote.get("error"):
+            raise ValueError("Không dựng được báo giá cấp đơn từ mock BTC")
     basket_skus = [p.get("variant_id") or p["sku"] for p in requested_products]
     pricing_address = pricing_address_for_call(call, customer)
     for product_index, product in enumerate(requested_products):
         sku = product["variant_id"] if product.get("variant_id") else product["sku"]
+        variant = tools._parent(sku)[1] or {}
         catalog_result = tools.catalog_search(sku=sku, include_discontinued=True)
         inventory = tools.inventory_check(sku=sku, on=call["call_date"])
         quote = tools.pricing_get_quote(
@@ -175,8 +188,19 @@ def _build_call_fact_pack(brief: dict, call: dict, tools: ModuleType) -> dict[st
             customer_phone=(customer or {}).get("phone"), address=pricing_address,
             basket_skus=[item for i, item in enumerate(basket_skus) if i != product_index],
         )
+        if order_quote:
+            units = [unit for unit in order_quote["units"] if unit["line"] == product_index]
+            prices = [unit["final_price_vnd"] for unit in units]
+            quote.update(
+                final_price_vnd=prices[0] if len(set(prices)) == 1 else None,
+                unit_prices_vnd=prices,
+                line_total_vnd=sum(prices),
+                applied_promos=list({promo["promo_code"]: promo for unit in units
+                                     for promo in unit["applied_promos"]}.values()),
+            )
         product_facts.append({
             "requested_sku": product["sku"], "sku": sku, "variant_id": product.get("variant_id"), "qty": product.get("qty", 1),
+            "size": variant.get("size"), "color": variant.get("color"),
             "catalog": catalog_result,
             "quote": public_projection(quote, call["call_date"], BTC_DIR),
             "inventory": inventory,
@@ -249,16 +273,40 @@ def _build_call_fact_pack(brief: dict, call: dict, tools: ModuleType) -> dict[st
         **policy,
         "requested_policy_chunk_ids": call.get("policy_chunk_ids", []),
         "callback": callback,
+        **({"order_quote": public_projection(order_quote, call["call_date"], BTC_DIR)} if order_quote else {}),
         "promo_codes_in_play": call.get("promo_codes_in_play", []),
         "sources": {"crm": "eval.mock_tools.crm_get_customer + catalog/crm_seed.json", "policy": "data/policy/*.md"},
         **({"order_lifecycle": replay_order_lifecycle(brief, call_index)} if "order_lifecycle" in brief else {}),
     }
 
 
+def order_arguments(brief: dict, call: dict, tools: ModuleType) -> tuple[dict, dict]:
+    """Dựng args tạo đơn từ quote BTC, oracle chỉ dùng để đối chiếu."""
+    caller = next((c for c in reference_customers()
+                   if c["customer_id"] == call.get("customer_id", brief.get("customer_id"))), {})
+    products = call.get("products", [])
+    if not products or any(type(p.get("qty", 1)) is not int or p.get("qty", 1) <= 0 for p in products):
+        raise ValueError("Đơn cần sản phẩm và số lượng nguyên dương")
+    lines = [{"sku": p.get("variant_id") or p["sku"], "qty": p.get("qty", 1)} for p in products]
+    quote = tools.pricing_quote_order(
+        lines, on=call["call_date"], customer_phone=caller.get("phone"), address=call.get("address"),
+    )
+    if quote.get("error"):
+        raise ValueError("Mock từ chối báo giá cấp đơn")
+    args = {"customer_phone": caller.get("phone"), "payment": call.get("payment", "COD"),
+            "address": call.get("address"), "on": call["call_date"]}
+    if len(lines) == 1 and len({u["final_price_vnd"] for u in quote["units"]}) == 1:
+        args.update(sku=lines[0]["sku"], qty=lines[0]["qty"], price_vnd=quote["units"][0]["final_price_vnd"])
+    else:
+        args["lines"] = [{"sku": unit["sku"], "qty": 1, "price_vnd": unit["final_price_vnd"]}
+                         for unit in quote["units"]]
+    return args, quote
+
+
 def build_fact_packs(brief: dict, through: int | None = None) -> dict[int, dict]:
     """Replay theo thứ tự call, giữ usage/đơn trong scenario và cô lập giữa scenario."""
     tools = load_mock_tools()
-    customers = {c["customer_id"]: c for c in load("catalog/crm_seed.json")["customers"]}
+    customers = {c["customer_id"]: c for c in reference_customers()}
     result = {}
     for index, call in sorted(calls_by_index(brief).items()):
         if through is not None and index > through:
@@ -269,43 +317,32 @@ def build_fact_packs(brief: dict, through: int | None = None) -> dict[int, dict]
         tool = condition.get("tool_called")
         customer = customers.get(call.get("customer_id", brief.get("customer_id")), {})
         if tool == "order.create":
-            if len(pack["products"]) != 1:
+            args, quote = order_arguments(brief, call, tools)
+            expected = condition.get("args_match", {})
+            candidates = [{**{k: v for k, v in args.items() if k != "lines"}, **line}
+                          for line in args.get("lines", [{}])]
+            if expected and not any(all(candidate.get(key) == value for key, value in expected.items()
+                                        if value is not None and key != "promo_code")
+                                    for candidate in candidates):
                 pack["discrepancies"].append(discrepancy(
-                    "UNSUPPORTED_MULTI_ITEM_ORDER", "Mock chưa chứng minh được một đơn nhiều dòng.",
-                    ["eval.mock_tools.order_create"], blocking=True,
+                    "ORACLE_CONTEXT_MISMATCH", "Oracle khác người gọi, dòng hàng hoặc quote hiện hành.",
+                    ["brief.success_if.args_match", "eval.mock_tools.pricing_quote_order"], blocking=True,
                 ))
-            else:
-                product = pack["products"][0]
-                args = {
-                    "customer_phone": customer.get("phone"), "sku": product["sku"],
-                    "qty": product["qty"], "price_vnd": product["quote"].get("final_price_vnd"),
-                    "payment": call.get("payment", "COD"), "address": call.get("address"),
-                    "on": call["call_date"],
-                    **condition.get("args_match", {}),
-                }
-                required_context = {
-                    "customer_phone": customer.get("phone"), "sku": product["sku"],
-                    "qty": product["qty"], "on": call["call_date"],
-                }
-                if any(args[key] != value for key, value in required_context.items()):
-                    pack["discrepancies"].append(discrepancy(
-                        "ORACLE_CONTEXT_MISMATCH", "Args oracle khác người gọi, sản phẩm, số lượng hoặc ngày call.",
-                        ["brief.success_if.args_match", "brief.calls"], blocking=True,
-                    ))
-                args.update(required_context)
-                response = tools.order_create(**args)
-                actions.append({"name": tool, "result": public_projection(response, call["call_date"], BTC_DIR)})
-                if response.get("error"):
-                    pack["discrepancies"].append(discrepancy(
-                        "MOCK_ORDER_REJECTED", f"Oracle tạo đơn bị mock từ chối ({response['error']}).",
-                        ["eval.mock_tools.order_create", "brief.success_if"], blocking=True,
-                    ))
-                total = response.get("total_vnd")
-                if args["payment"] == "COD" and total == 10_000_000:
-                    pack["discrepancies"].append(discrepancy(
-                        "COD_BOUNDARY", "Mock chấp nhận COD đúng ngưỡng, văn bản VC-03 nói dưới ngưỡng.",
-                        ["eval.mock_tools.order_create", "policy:VC-03", "policy:QT-01"],
-                    ))
+            response = tools.order_create(**args)
+            actions.append({"name": tool, "args": public_projection(args, call["call_date"], BTC_DIR),
+                            "result": public_projection(response, call["call_date"], BTC_DIR)})
+            if response.get("error"):
+                pack["discrepancies"].append(discrepancy(
+                    "MOCK_ORDER_REJECTED", f"Oracle tạo đơn bị mock từ chối ({response['error']}).",
+                    ["eval.mock_tools.order_create", "brief.success_if"], blocking=True,
+                ))
+            if args["payment"] == "COD" and response.get("total_vnd") == 10_000_000:
+                pack["discrepancies"].append(discrepancy(
+                    "COD_BOUNDARY", "Mock chấp nhận COD đúng ngưỡng, văn bản VC-03 nói dưới ngưỡng.",
+                    ["eval.mock_tools.order_create", "policy:VC-03", "policy:QT-01"],
+                ))
+        elif tool == "schedule.callback" and pack.get("callback"):
+            actions.append({"name": tool, "result": pack["callback"]})
         elif tool == "order.update" and "order_lifecycle" not in brief:
             pack["discrepancies"].append(discrepancy(
                 "UNSUPPORTED_ORDER_UPDATE", "Cần lifecycle có nguồn để replay đúng yêu cầu đổi/trả.",
@@ -342,7 +379,7 @@ def replay_order_lifecycle(brief: dict, call_index: int) -> dict:
     customer_id = purchase.get("customer_id", brief.get("customer_id"))
     if customer_id != exchange.get("customer_id", brief.get("customer_id")):
         raise ValueError("order_lifecycle: hai call phải cùng customer_id")
-    customer = next((c for c in load("catalog/crm_seed.json")["customers"]
+    customer = next((c for c in reference_customers()
                      if c["customer_id"] == customer_id), None)
     if not customer:
         raise ValueError("order_lifecycle: customer_id không có trong CRM")

@@ -1,0 +1,96 @@
+{
+  "brief_id": "SC-116",
+  "case_number": 116,
+  "level": "M2",
+  "case_ids": [
+    "B01",
+    "B02",
+    "B03",
+    "B07"
+  ],
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "customer_id": "C042",
+  "channel": "hotline",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_id": "C042",
+      "products": [
+        {
+          "sku": "SKU-AP-X-2024",
+          "qty": 1
+        }
+      ],
+      "policy_chunk_ids": [
+        "VC-01",
+        "VC-03",
+        "KM-01",
+        "KM-03",
+        "KM-04",
+        "LN-01",
+        "LN-02"
+      ],
+      "promo_codes_in_play": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-AP-X-2024",
+        "callback_requested_at": "2026-10-17T09:00"
+      },
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "text_style": "standard",
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T09:00"
+        }
+      },
+      "story_hint": "Khách đang tìm hiểu Máy lọc không khí AirPure X (bản 2024) — NGỪNG BÁN. Muốn hỏi tính phù hợp và điều kiện mua của từng món, chưa đặt hàng. Xin liên hệ lại 2026-10-17T09:00."
+    },
+    {
+      "call_index": 2,
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_id": "C042",
+      "products": [
+        {
+          "sku": "SKU-AP-X-2024",
+          "qty": 1
+        }
+      ],
+      "policy_chunk_ids": [
+        "VC-01",
+        "VC-03",
+        "KM-01",
+        "KM-03",
+        "KM-04"
+      ],
+      "promo_codes_in_play": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-AP-X-2024"
+      },
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "text_style": "standard",
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "inventory.check",
+        "args_match": {
+          "sku": "SKU-AP-X-2024"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "must_say_any": [
+          "hết hàng",
+          "ngừng bán",
+          "chưa có hàng"
+        ]
+      },
+      "story_hint": "Khách quay lại hỏi Máy lọc không khí AirPure X (bản 2024) — NGỪNG BÁN có còn bán và có hàng không; cần biết phương án thay thế hoặc ngày có hàng trước khi mua."
+    }
+  ]
+}

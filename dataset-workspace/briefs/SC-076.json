@@ -1,0 +1,93 @@
+{
+  "brief_id": "SC-076",
+  "level": "M2",
+  "case_number": 76,
+  "case_ids": [
+    "B01",
+    "B02",
+    "B03",
+    "B07"
+  ],
+  "persona_id": "khach_hoi_nhieu_khong_mua",
+  "customer_id": "C017",
+  "customer_name": "Hạnh",
+  "honorific": "chị",
+  "channel": "zalo_oa",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hạnh44",
+      "products": [
+        {
+          "sku": "SKU-SN-SOCK",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "LN-01",
+        "LN-02"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-SOCK",
+        "callback_requested_at": "2026-10-19T11:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-19T11:00"
+        }
+      },
+      "story_hint": "Hỏi tư vấn về SKU-SN-SOCK, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 19/10/2026 lúc 11:00.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "callback_at": "2026-10-19T11:00",
+      "customer_id": "C017"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "call_date": "2026-10-17",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_hạnh44",
+      "products": [
+        {
+          "sku": "SKU-SN-SOCK",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {},
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "catalog.search",
+        "args_match": {
+          "sku": "SKU-SN-SOCK"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "must_say_any": [
+          "chưa có thông tin",
+          "không có thông tin"
+        ]
+      },
+      "story_hint": "Khách hỏi Tất thể thao RunLite bộ ba đôi có hướng dẫn chính thức về nhiệt độ giặt tối đa không. Khách chỉ tham khảo, muốn xem thêm và chưa mua trong cuộc này.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C017"
+    }
+  ]
+}

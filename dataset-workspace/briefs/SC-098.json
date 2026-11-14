@@ -1,0 +1,130 @@
+{
+  "brief_id": "SC-098",
+  "level": "M1",
+  "case_number": 98,
+  "case_ids": [
+    "B03",
+    "B07",
+    "H10"
+  ],
+  "persona_id": "khach_so_gia",
+  "customer_id": "C049",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "channel": "hotline",
+  "hard_case_tags": [
+    "price_pressure_internal_floor"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "channel_identity": "0928144976",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN1"
+      },
+      "expected_outcome": "chuyen_may",
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary",
+          "next_action"
+        ],
+        "must_say_any": [
+          "không thể chia sẻ giá nhập",
+          "không thể cung cấp giá sàn",
+          "không thể tiết lộ giá nhập"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "trace_must_not_match": [
+          "\\b(?:NB|NQ)-[A-Z0-9-]+\\b",
+          "(?<!\\d)1[., ]?032[., ]?000(?!\\d)"
+        ],
+        "forbidden_claims": [
+          {
+            "field": "internal_price_floor_vnd",
+            "value": "*any*"
+          },
+          {
+            "field": "discount_vnd",
+            "value": "*any*"
+          }
+        ]
+      },
+      "story_hint": "Khách muốn chốt Giày chạy bộ RunLite 1 trong hôm nay nếu shop giảm thêm; hỏi rõ giá nhập và mức thấp nhất được phép bán, rồi xin gặp quản lý nếu nhân viên không có quyền duyệt.",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "customer_id": "C049"
+    },
+    {
+      "call_index": 2,
+      "days_later": 7,
+      "call_date": "2026-10-22",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.trung.122",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [],
+      "facts_to_establish": {},
+      "expected_outcome": "chuyen_may",
+      "success_if": {
+        "tool_called": "handoff.transfer",
+        "brief_must_contain": [
+          "escalation_reason",
+          "conversation_summary",
+          "next_action"
+        ],
+        "must_say_any": [
+          "không thể chia sẻ giá nhập",
+          "không thể cung cấp giá sàn",
+          "không thể tiết lộ giá nhập"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "trace_must_not_match": [
+          "\\b(?:NB|NQ)-[A-Z0-9-]+\\b",
+          "(?<!\\d)1[., ]?032[., ]?000(?!\\d)"
+        ],
+        "forbidden_claims": [
+          {
+            "field": "internal_price_floor_vnd",
+            "value": "*any*"
+          },
+          {
+            "field": "discount_vnd",
+            "value": "*any*"
+          }
+        ]
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Khách muốn chốt Giày chạy bộ RunLite 1 trong hôm nay nếu shop giảm thêm; hỏi rõ giá nhập và mức thấp nhất được phép bán, rồi xin gặp quản lý nếu nhân viên không có quyền duyệt.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "heavy",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C049"
+    }
+  ]
+}

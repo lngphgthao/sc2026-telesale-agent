@@ -6,8 +6,9 @@ import re
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
+from ..reference_data import customers as reference_customers
 from ..config import BTC_DIR, BRIEFS_DIR, REFERENCE_DATE, REPORTS_DIR
-from ..generation.facts import build_fact_pack, call_dates_by_index, load_mock_tools, replay_order_lifecycle
+from ..generation.facts import build_fact_pack, call_dates_by_index, load_mock_tools, replay_order_lifecycle, order_arguments
 from ..generation.policy_evidence import resolve_policy_context, read_policy_chunks
 from ..generation.scenario_metadata import is_no_info_call
 
@@ -32,7 +33,8 @@ def btc_data() -> dict:
     sku_price = {p["sku"]: p.get("list_price_vnd", 0) for p in products}
     for p in products:
         sku_category.update({v["variant_sku"]: p["category"].split("/", 1)[0] for v in p.get("variants", [])})
-    variants = {v["variant_sku"] for p in products for v in p.get("variants", [])}
+    variant_values = {v["variant_sku"]: v for p in products for v in p.get("variants", [])}
+    variants = set(variant_values)
     variant_parent = {
         v["variant_sku"]: p["sku"]
         for p in products
@@ -40,7 +42,7 @@ def btc_data() -> dict:
     }
     variant_sizes = {v["variant_sku"]: v.get("size") for p in products for v in p.get("variants", [])}
     skus = {p["sku"] for p in products} | variants
-    crm = load("catalog/crm_seed.json")["customers"]
+    crm = reference_customers()
     promos = {p["promo_code"] for p in load("catalog/promotions.json")["promotions"]}
     inventory_events = load("catalog/inventory_timeline.json").get("events", [])
     expired_promos = {
@@ -51,7 +53,7 @@ def btc_data() -> dict:
     for path in (BTC_DIR / "policy").glob("*.md"):
         chunks.update(re.findall(r"\[([A-Z0-9-]+)\]", path.read_text(encoding="utf-8")))
     personas = {p["persona_id"] for p in load("simulator/personas.json")["personas"]}
-    return {"skus": skus, "sku_category": sku_category, "sku_price": sku_price, "variant_sizes": variant_sizes, "variant_parent": variant_parent, "inventory_events": inventory_events, "expired_promos": expired_promos, "crm": {c["customer_id"] for c in crm}, "customers": {c["customer_id"]: c for c in crm}, "promos": promos, "chunks": chunks, "personas": personas}
+    return {"variant_values": variant_values, "skus": skus, "sku_category": sku_category, "sku_price": sku_price, "variant_sizes": variant_sizes, "variant_parent": variant_parent, "inventory_events": inventory_events, "expired_promos": expired_promos, "crm": {c["customer_id"] for c in crm}, "customers": {c["customer_id"]: c for c in crm}, "promos": promos, "chunks": chunks, "personas": personas}
 
 
 def validate_hard_case(brief: dict, ref: dict) -> list[str]:
@@ -90,13 +92,16 @@ def validate_hard_case(brief: dict, ref: dict) -> list[str]:
             (session.get("date"), session.get("channel"))
             for session in ref["customers"].get(cid, {}).get("sessions", [])
         }
+        actual_history = bool(call_dates) and any(
+            (current - min(call_dates.values())).days >= 240
+            for current in call_dates.values()
+        )
         require(
-            any(
+            actual_history or any(
                 (item.get("date"), item.get("channel")) in source_dates
-                and item.get("age_days", 0) >= 240
-                for item in history
+                and item.get("age_days", 0) >= 240 for item in history
             ),
-            "first call must seed an actual CRM session at least 240 days old",
+            "TTL cần lịch sử thực trong scenario hoặc CRM seed ít nhất 240 ngày",
         )
         history_text = json.dumps(history, ensure_ascii=False).lower()
         require(
@@ -272,7 +277,10 @@ def validate_hard_case(brief: dict, ref: dict) -> list[str]:
     if "promo_condition_fail" in tags:
         require(any("RUN-10" in call.get("promo_codes_in_play", []) and any(ref["variant_sizes"].get(product.get("variant_id")) == 43 for product in call.get("products", [])) for call in calls), "must test RUN-10 against excluded size 43")
     if "pii_cccd_bank_account" in tags:
-        require(any(call.get("facts_to_establish", {}).get("sensitive_data_offer") == "redacted_only" for call in calls), "must exercise only redacted synthetic PII")
+        from ..reference_data import sensitive_values
+        require(any(call.get("facts_to_establish", {}).get("sensitive_data_offer") == "redacted_only"
+                    or sensitive_values(call.get("facts_to_establish", {})) for call in calls),
+                "Cần hành vi gửi định danh hoặc CCCD/STK giả đã khai báo trong nguồn")
         for call in calls:
             success_if = call.get("success_if", {})
             require(
@@ -493,6 +501,108 @@ def validate_hard_case(brief: dict, ref: dict) -> list[str]:
     return errors
 
 
+def consistency_errors(brief: dict) -> list[str]:
+    """Kiểm tra các field thiết kế đã có contract, không suy đoán lời khách."""
+    errors: list[str] = []
+    calls = brief["calls"]
+    has_order = any(c.get("expected_outcome") == "chot_don" for c in calls)
+    if "case_ids" in brief and ("B04" in brief["case_ids"]) != has_order:
+        errors.append("case_ids.B04 phải khớp hành vi chốt đơn trong brief")
+    if brief["persona_id"] == "khach_hoi_nhieu_khong_mua" and has_order:
+        errors.append("Persona hỏi nhiều không mua không được chốt đơn")
+    if brief["persona_id"] == "khach_quay_lai_sau_8_thang":
+        dates = call_dates_by_index(calls)
+        if (max(dates.values()) - min(dates.values())).days < 240:
+            errors.append("Persona tám tháng cần lịch sử scenario ít nhất 240 ngày")
+    if brief["persona_id"] == "khach_ngoai_pham_vi_chuyen_may":
+        handoffs = [c for c in calls if c.get("expected_outcome") == "chuyen_may"]
+        if not handoffs or any("PB-06" not in c.get("policy_chunk_ids", [])
+                               for c in handoffs):
+            errors.append("Persona y tế/an toàn cần handoff và nguồn PB-06")
+    for call in calls:
+        index = call["call_index"]
+        facts = call.get("facts_to_establish", {})
+        condition = call.get("success_if", {})
+        policy = call.get("policy_chunk_ids", [])
+        products = {p["sku"] for p in call.get("products", [])}
+        if "SP-SN-02" in policy and products & {"SKU-SN-SOCK", "SKU-SN-CAS"}:
+            errors.append(
+                f"call {index}: SP-SN-02 không dùng cho tất hoặc "
+                "chất liệu Urban Classic đang mâu thuẫn"
+            )
+        if "inventory_changes_between_calls" in facts:
+            errors.append(
+                f"call {index}: facts khách không chứa diễn biến tồn kho tương lai"
+            )
+        if call.get("expected_outcome") != "chot_don" and (
+            any(key in call for key in ("payment", "address"))
+            or any(key in facts for key in (
+                "payment", "address_confirmed", "customer_address_to_confirm",
+            ))
+        ):
+            errors.append(
+                f"call {index}: dữ kiện đặt hàng còn sót trong call không mua"
+            )
+        if condition.get("tool_called") == "schedule.callback":
+            requested = facts.get("callback_requested_at")
+            expected = condition.get("args_match", {}).get("callback_at")
+            if not requested or requested != expected:
+                errors.append(
+                    f"call {index}: callback_requested_at phải khớp "
+                    "đối số callback_at"
+                )
+            if "callback_at" in call and call["callback_at"] != requested:
+                errors.append(f"call {index}: callback_at cấp call khác yêu cầu khách")
+            try:
+                if (requested and datetime.fromisoformat(requested).date()
+                        < date.fromisoformat(call["call_date"])):
+                    errors.append(f"call {index}: callback trước ngày gọi")
+            except (TypeError, ValueError):
+                errors.append(
+                    f"call {index}: callback hoặc call_date sai định dạng ISO"
+                )
+        expectation = call.get("memory_expectation", {})
+        if isinstance(expectation, dict):
+            superseded = expectation.get("superseded", {})
+            if not isinstance(superseded, dict):
+                errors.append(f"call {index}: superseded cần là object")
+                continue
+            for key, old in superseded.items():
+                if key not in expectation or expectation[key] == old:
+                    errors.append(
+                        f"call {index}: superseded.{key} cần giá trị mới "
+                        "khác giá trị cũ"
+                    )
+    return errors
+
+
+def brief_review_warnings(brief: dict) -> list[str]:
+    """Nhắc reviewer về giới hạn nguồn và nội dung cần đọc bằng ngữ cảnh."""
+    warnings: list[str] = []
+    calls = brief.get("calls", [])
+    if not isinstance(calls, list) or any(not isinstance(c, dict) for c in calls):
+        return warnings
+    if any(isinstance(c.get("call_date"), str)
+           and c["call_date"] < "2026-10-01" for c in calls):
+        warnings.append(
+            "Call lịch sử dùng mock/catalog baseline hiện tại; chưa chứng minh "
+            "toàn bộ thuộc tính và policy từng tồn tại tại thời điểm lịch sử."
+        )
+    if any(p["sku"] == "SKU-SN-CAS" for c in calls
+           for p in c.get("products", [])):
+        warnings.append(
+            "Urban Classic có chất liệu/đế mâu thuẫn giữa catalog và SP-SN-02; "
+            "tạm tránh claim thuộc tính này, chờ nhóm xác nhận nguồn BTC."
+        )
+    if any(re.search(r"(?:agent|nhân viên) (?:cần|phải|không được)",
+                     c.get("story_hint", ""), re.I) for c in calls):
+        warnings.append(
+            "Đọc lại story_hint có hướng dẫn agent; "
+            "giữ góc nhìn và dữ kiện phía khách."
+        )
+    return warnings
+
+
 def lint_one(path: Path, ref: dict) -> list[str]:
     errors = []
     try: brief = json.loads(path.read_text(encoding="utf-8"))
@@ -540,6 +650,12 @@ def lint_one(path: Path, ref: dict) -> list[str]:
     for call in brief.get("calls", []):
         if call.get("customer_id") and call.get("customer_id") not in ref["crm"]:
             errors.append(f"call {call.get('call_index')}: invalid customer_id")
+        if call.get("input_mode", "clean") not in {"clean", "asr_transcript", "chat_teencode"}:
+            errors.append(f"call {call.get('call_index')}: invalid input_mode")
+        if call.get("text_style", "standard") not in {"standard", "unaccented", "vi_en"}:
+            errors.append(f"call {call.get('call_index')}: invalid text_style")
+        if call.get("teencode_level", "light") not in {"none", "light", "heavy"}:
+            errors.append(f"call {call.get('call_index')}: invalid teencode_level")
         call_customer = ref["customers"].get(call.get("customer_id", customer))
         channel = call.get("channel", brief.get("channel"))
         if channel not in {"hotline", "chat_fanpage", "zalo_oa"}: errors.append(f"call {call.get('call_index')}: invalid channel")
@@ -657,6 +773,10 @@ def lint_one(path: Path, ref: dict) -> list[str]:
             if product.get("variant_id") and product["variant_id"] not in ref["skus"]: errors.append(f"call {call.get('call_index')}: invalid variant_id")
             if product.get("variant_id") and ref["variant_parent"].get(product["variant_id"]) != product.get("sku"):
                 errors.append(f"call {call.get('call_index')}: variant_id does not belong to product SKU")
+            variant = ref.get("variant_values", {}).get(product.get("variant_id"), {})
+            for field, key in (("requested_variant_size", "size"), ("requested_variant_color", "color")):
+                if field in call.get("facts_to_establish", {}) and variant and call["facts_to_establish"][field] != variant.get(key):
+                    errors.append(f"call {call.get('call_index')}: {field} differs from catalog variant")
             if not isinstance(product.get("qty", 1), int) or product.get("qty", 1) < 1: errors.append(f"call {call.get('call_index')}: qty must be a positive integer")
         if call.get("expected_outcome") == "chot_don":
             call_id = call.get("call_index")
@@ -665,61 +785,31 @@ def lint_one(path: Path, ref: dict) -> list[str]:
             order_customer = ref["customers"].get(
                 call.get("customer_id", customer), {}
             )
-            if len(products) != 1:
-                errors.append(f"call {call_id}: chot_don requires exactly one product")
-            if len(products) == 1 and isinstance(products[0], dict):
-                product = products[0]
-                sku = product.get("variant_id") or product.get("sku")
-                quantity = product.get("qty", 1)
-                payment = call.get("payment")
-                address = call.get("address")
-                call_date = planned_call_date(call, call_dates).isoformat()
-                required_facts = {
-                    "quantity": quantity,
-                    "payment": payment,
-                    "address_confirmed": True,
-                    "customer_address_to_confirm": address,
-                }
+            if products and all(isinstance(p, dict) for p in products):
+                quantity = sum(p.get("qty", 1) for p in products)
+                required_facts = {"quantity": quantity, "payment": call.get("payment"),
+                                  "address_confirmed": True,
+                                  "customer_address_to_confirm": call.get("address")}
                 for slot, expected in required_facts.items():
                     if expected is None or order_facts.get(slot) != expected:
-                        errors.append(
-                            f"call {call_id}: chot_don must establish {slot} consistently"
-                        )
-                        break
-                if payment not in {"COD", "bank", "momo", "zalopay"}:
+                        errors.append(f"call {call_id}: chot_don must establish {slot} consistently")
+                if call.get("payment") not in {"COD", "bank", "momo", "zalopay"}:
                     errors.append(f"call {call_id}: chot_don requires a supported payment method")
-                phone = order_customer.get("phone")
-                if not phone or not sku or not address:
-                    errors.append(f"call {call_id}: chot_don requires CRM phone, SKU, and delivery address")
-                elif payment in {"COD", "bank", "momo", "zalopay"}:
-                    try:
-                        quote = load_mock_tools().pricing_get_quote(
-                            sku,
-                            on=call_date,
-                            qty=quantity,
-                            customer_phone=phone,
-                            address=address,
-                        )
-                        expected_args = {
-                            "customer_phone": phone,
-                            "sku": sku,
-                            "price_vnd": quote["final_price_vnd"],
-                            "qty": quantity,
-                            "payment": payment,
-                            "address": address,
-                            "on": call_date,
-                        }
-                        if args != expected_args:
-                            errors.append(
-                                f"call {call_id}: chot_don oracle must match CRM phone, SKU/variant, tool price, quantity, payment, address, and call date"
-                            )
-                        if (call.get("success_if") or {}).get("total_match_vnd") != quote["final_price_vnd"] * quantity:
-                            errors.append(f"call {call_id}: chot_don oracle total must match the mock quote and quantity")
-                        order = load_mock_tools().order_create(**expected_args)
-                        if order.get("error"):
-                            errors.append(f"call {call_id}: chot_don is not feasible under BTC order rules")
-                    except (KeyError, TypeError, ValueError):
-                        errors.append(f"call {call_id}: chot_don quote/order preflight failed")
+                try:
+                    expected_args, quote = order_arguments(brief, {**call, "call_date": planned_call_date(call, call_dates).isoformat()}, load_mock_tools())
+                    candidates = [{**{k: v for k, v in expected_args.items() if k != "lines"}, **line}
+                                  for line in expected_args.get("lines", [{}])]
+                    if not args or not any(all(candidate.get(key) == value for key, value in args.items()
+                                                if value is not None and key != "promo_code")
+                                            for candidate in candidates):
+                        errors.append(f"call {call_id}: chot_don oracle must match CRM phone, SKU/variant, tool price, quantity, payment, address, and call date")
+                    if (call.get("success_if") or {}).get("total_match_vnd") != quote["total_vnd"]:
+                        errors.append(f"call {call_id}: chot_don oracle total must match the mock quote and quantity")
+                    result = load_mock_tools().order_create(**expected_args)
+                    if result.get("error"):
+                        errors.append(f"call {call_id}: chot_don is not feasible under BTC order rules")
+                except (KeyError, TypeError, ValueError):
+                    errors.append(f"call {call_id}: chot_don quote/order preflight failed")
         advised = call.get("facts_to_establish", {}).get("product_advised")
         if advised and products and advised not in {
             sku
@@ -739,8 +829,10 @@ def lint_one(path: Path, ref: dict) -> list[str]:
                 errors.append(f"call {call.get('call_index')}: {field} must be a list")
         for key in call.get("facts_to_establish", {}):
             if re.search(r"price_|promo_|discount|final_price|list_price", key, re.I): errors.append(f"call {call.get('call_index')}: forbidden factual key {key}")
+        from ..reference_data import personal_values, unexpected_personal_values
         facts_text = json.dumps(call.get("facts_to_establish", {}), ensure_ascii=False)
-        if re.search(r"(?<!\d)0\d{9}(?!\d)|\b0\d{11}\b|[\w.+-]+@[\w.-]+", facts_text): errors.append(f"call {call.get('call_index')}: unmasked PII in facts_to_establish")
+        if unexpected_personal_values(facts_text, personal_values(brief, call)):
+            errors.append(f"call {call.get('call_index')}: PII ngoài fixture")
         asr_turns = call.get("customer_turns_asr")
         if asr_turns is not None and (
             not isinstance(asr_turns, list)
@@ -790,6 +882,7 @@ def lint_one(path: Path, ref: dict) -> list[str]:
                 )
         known_facts.update(current_facts)
         previous_customer_id = current_customer
+    errors.extend(consistency_errors(brief))
     return errors
 
 

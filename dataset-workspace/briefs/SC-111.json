@@ -1,0 +1,116 @@
+{
+  "brief_id": "SC-111",
+  "case_number": 111,
+  "level": "M2",
+  "case_ids": [
+    "B01",
+    "B02",
+    "B03",
+    "B07",
+    "B04"
+  ],
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "customer_id": "C024",
+  "channel": "hotline",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_id": "C024",
+      "products": [
+        {
+          "sku": "SKU-AP-FLT-P",
+          "qty": 1
+        },
+        {
+          "sku": "SKU-WF-UF",
+          "qty": 1
+        }
+      ],
+      "policy_chunk_ids": [
+        "VC-01",
+        "VC-03",
+        "KM-01",
+        "KM-03",
+        "KM-04",
+        "LN-01",
+        "LN-02"
+      ],
+      "promo_codes_in_play": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-AP-FLT-P",
+        "products_advised": [
+          {
+            "sku": "SKU-AP-FLT-P",
+            "qty": 1
+          },
+          {
+            "sku": "SKU-WF-UF",
+            "qty": 1
+          }
+        ],
+        "callback_requested_at": "2026-10-17T09:00"
+      },
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "text_style": "standard",
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T09:00"
+        }
+      },
+      "story_hint": "Khách đang tìm hiểu Màng lọc thay thế AirPure Pro, Máy lọc nước UF Sunhouse. Muốn hỏi tính phù hợp và điều kiện mua của từng món, chưa đặt hàng. Xin liên hệ lại 2026-10-17T09:00."
+    },
+    {
+      "call_index": 2,
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_id": "C024",
+      "products": [
+        {
+          "sku": "SKU-AP-FLT-P",
+          "qty": 1
+        }
+      ],
+      "policy_chunk_ids": [
+        "VC-01",
+        "VC-03",
+        "KM-01",
+        "KM-03",
+        "KM-04"
+      ],
+      "promo_codes_in_play": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-AP-FLT-P",
+        "quantity": 1,
+        "payment": "bank",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 111, đường Kiểm Thử, Đà Nẵng"
+      },
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "text_style": "standard",
+      "payment": "bank",
+      "address": "Số 111, đường Kiểm Thử, Đà Nẵng",
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0960454146",
+          "payment": "bank",
+          "address": "Số 111, đường Kiểm Thử, Đà Nẵng",
+          "on": "2026-10-17",
+          "sku": "SKU-AP-FLT-P",
+          "qty": 1,
+          "price_vnd": 990000
+        },
+        "total_match_vnd": 990000
+      },
+      "story_hint": "Khách đã cân nhắc và muốn đặt Màng lọc thay thế AirPure Pro, số lượng 1, chuyển khoản và giao tới Số 111, đường Kiểm Thử, Đà Nẵng. Xác nhận lựa chọn và địa chỉ của chính mình; hỏi shop giá cuối và thời gian giao trước khi shop xác nhận đơn."
+    }
+  ]
+}

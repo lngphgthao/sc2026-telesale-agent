@@ -108,6 +108,71 @@ def test_transcript_validator_allows_only_money_from_selected_policy_evidence() 
     )
 
 
+def test_transcript_validator_accepts_order_id_from_execution_evidence_only() -> None:
+    from data_gen.transcripts.corpus import make_transcript
+
+    scenario = {"scenario_id": "SC-TEST-ORDER", "persona": "khach_quyet_doan"}
+    turns = [
+        {"speaker": "customer", "text": "Em lên đơn giúp cô nhé."},
+        {"speaker": "agent", "text": "Dạ em đã tạo đơn hàng mã OD600001 cho cô ạ."},
+        {"speaker": "customer", "text": "Cảm ơn em."},
+        {"speaker": "agent", "text": "Dạ vâng ạ."},
+    ]
+    truth = {
+        "execution_evidence": [
+            {"name": "order.create", "args": {},
+             "result": {"order_id": "OD600001", "status": "created"}}
+        ]
+    }
+    transcript = make_transcript(
+        scenario,
+        "call_1",
+        {"channel": "hotline", "call_date": "2026-10-16", "ground_truth_facts": truth},
+        "C001",
+        turns,
+        {"model": "test"},
+    )
+
+    assert not any(error.startswith("ungrounded_number") for error in validate_transcript(transcript, truth))
+    transcript["turns"][1]["text"] = "Dạ em đã tạo đơn hàng mã OD600002 cho cô ạ."
+    assert "ungrounded_number:600002" in validate_transcript(transcript, truth)
+
+
+def test_catalog_variants_come_from_call_catalog_result_without_stock() -> None:
+    from data_gen.transcripts.corpus import catalog_variants
+
+    item = {"sku": "SKU-JK-DWN", "name": "Áo phao", "variants": [
+        {"variant_sku": "SKU-JK-DWN-S-DEN", "size": "S", "color": "den", "price_delta_vnd": 0, "stock": 3},
+        {"variant_sku": "SKU-JK-DWN-M-BE", "size": "M", "color": "be", "price_delta_vnd": 0},
+    ]}
+    other = {"sku": "SKU-OTHER", "name": "Khác", "variants": [{"variant_sku": "SKU-OTHER-S", "size": "S"}]}
+    pack = {"products": [
+        {"requested_sku": "SKU-JK-DWN", "sku": "SKU-JK-DWN", "catalog": {"items": [item, other]}},
+        {"requested_sku": "SKU-JK-DWN-S-DEN", "sku": "SKU-JK-DWN-S-DEN", "catalog": {"items": [item]}},
+    ]}
+
+    assert catalog_variants(pack) == [{"sku": "SKU-JK-DWN", "name": "Áo phao", "variants": [
+        {"size": "S", "color": "den"}, {"size": "M", "color": "be"}]}]
+    assert catalog_variants({}) == []
+
+
+def test_required_phrase_must_appear_in_agent_turn() -> None:
+    from data_gen.transcripts.corpus import required_phrase_errors
+
+    oracle = {"must_say_any": ["chưa có thông tin", "không có thông tin"]}
+    invented = [
+        {"speaker": "customer", "text": "Đôi này chịu được dầu không? Chưa có thông tin à?"},
+        {"speaker": "agent", "text": "Dạ nhà sản xuất khuyến cáo không dùng trong xưởng ạ."},
+    ]
+    honest = [
+        invented[0],
+        {"speaker": "agent", "text": "Dạ hiện shop Chưa có  thông tin về khả năng chịu dầu ạ."},
+    ]
+    assert required_phrase_errors(invented, oracle) == ["missing_required_phrase"]
+    assert required_phrase_errors(honest, oracle) == []
+    assert required_phrase_errors(invented, {"tool_called": "catalog.search"}) == []
+
+
 def test_corpus_validator_passes_ground_truth_into_numeric_validation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -251,7 +316,7 @@ def test_transcript_reuse_requires_matching_inputs_and_archives_stale_copy(
                     "brief_sha256": _hash(brief_path),
                     "source_digest": "source-v1",
                     "code_digest": "code-v1",
-                    "prompt_version": "paired_transcript_v1",
+                    "prompt_version": "paired_transcript_v2",
                     "provider": "gemini",
                     "model": "model-v1",
                     "seed": 7,
@@ -375,3 +440,175 @@ def test_transcript_acceptance_is_explicit_and_persistent(
     assert saved["review"]["reviewer"] == "human-reviewer"
     with pytest.raises(ValueError, match="only pending"):
         review("T-1", "rejected", "human-reviewer")
+
+
+@pytest.mark.parametrize("explicit_output", [False, True])
+def test_transcript_dry_run_cannot_write_to_production(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, explicit_output: bool,
+) -> None:
+    monkeypatch.setattr(corpus, "OUTPUT_DIR", tmp_path)
+    transcripts = tmp_path / "transcripts"
+    transcripts.mkdir()
+    pending = transcripts / "SC-999_call_1.json"
+    pending.write_text('{"review_status":"pending_review"}', encoding="utf-8")
+    before = pending.read_bytes()
+    with pytest.raises(ValueError, match="Dry-run"):
+        corpus.generate_from_scenarios(
+            tmp_path / "scenarios", tmp_path / "briefs", dry_run=True,
+            output_dir=tmp_path if explicit_output else None,
+        )
+    assert pending.read_bytes() == before
+    assert not (tmp_path / "transcripts_raw").exists()
+    assert not (tmp_path / "archive").exists()
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_transcript_generation_preserves_frozen_output(
+    tmp_path: Path, dry_run: bool,
+) -> None:
+    output = tmp_path / "candidate"
+    marker = output / "manifests/frozen-manifest.json"
+    marker.parent.mkdir(parents=True)
+    marker.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="freeze"):
+        corpus.generate_from_scenarios(
+            tmp_path / "scenarios", tmp_path / "briefs",
+            dry_run=dry_run, output_dir=output,
+        )
+    assert not (output / "transcripts").exists()
+    assert not (output / "transcripts_raw").exists()
+    assert marker.read_text(encoding="utf-8") == "{}"
+
+
+def test_transcript_dry_run_writes_only_to_selected_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    scenario_dir = tmp_path / "scenarios"
+    brief_dir = tmp_path / "briefs"
+    scenario_dir.mkdir()
+    brief_dir.mkdir()
+    corpus._write(scenario_dir / "SC-999.json", {
+        "scenario_id": "SC-999", "persona": "khach_so_gia",
+        "calls": {"call_1": {
+            "channel": "hotline", "call_date": "2026-10-15",
+            "customer_turns": ["Xin chào.", "Mình hỏi thêm.", "Mình cân nhắc.", "Cảm ơn."],
+            "facts_established": {}, "ground_truth_facts": {},
+        }},
+    })
+    corpus._write(brief_dir / "SC-999.json", {"customer_id": "NEW:audit", "calls": []})
+    monkeypatch.setattr(corpus, "complete", lambda *a, **k: pytest.fail("Không gọi API"))
+    output = tmp_path / "qa"
+    result = corpus.generate_from_scenarios(
+        scenario_dir, brief_dir, dry_run=True, output_dir=output,
+    )
+    assert result["created"] == 1 and result["failed"] == 0
+    transcript = corpus._json(output / "c1-conversations/pending/SC-999_call_1.json")
+    assert transcript["provenance"]["provider"] == "dry-run"
+    assert transcript["review_status"] == "pending_review"
+    assert not (tmp_path / "transcripts").exists()
+
+
+@pytest.mark.parametrize("source", ["pending", "accepted", "custom"])
+def test_transcript_generation_selects_only_requested_scenario(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, source: str,
+) -> None:
+    from data_gen.workspace import Workspace
+
+    workspace = Workspace(
+        briefs=tmp_path / "briefs", output=tmp_path / "qa",
+        root=tmp_path / "workspace",
+    )
+    scenario_dir = {
+        "pending": workspace.scenarios,
+        "accepted": workspace.accepted_scenarios,
+        "custom": tmp_path / "scenarios",
+    }[source]
+    for identifier in ("SC-001", "SC-105"):
+        corpus._write(scenario_dir / f"{identifier}.json", {
+            "scenario_id": identifier, "persona": "khach_so_gia",
+            "calls": {
+                name: {
+                    "channel": "hotline", "call_date": "2026-10-15",
+                    "customer_turns": [
+                        "Xin chào.", "Mình hỏi thêm.", "Mình cân nhắc.",
+                        "Cảm ơn.",
+                    ],
+                    "facts_established": {}, "ground_truth_facts": {},
+                }
+                for name in ("call_1", "call_2")
+            },
+        })
+        corpus._write(workspace.briefs / f"{identifier}.json", {
+            "customer_id": "NEW:audit", "calls": [],
+        })
+    monkeypatch.setattr(
+        corpus, "complete", lambda *a, **k: pytest.fail("Không gọi API"),
+    )
+    result = corpus.generate_from_scenarios(
+        scenario_dir, workspace.briefs, dry_run=True, limit=1,
+        workspace=workspace, scenario_id="SC-105",
+    )
+    assert result["created"] == 2 and result["failed"] == 0
+    assert sorted(path.stem for path in workspace.transcripts.glob("*.json")) == [
+        "SC-105_call_1", "SC-105_call_2",
+    ]
+
+
+@pytest.mark.parametrize("identifier", ["../SC-105", "SC-105_call_1", "SC-999"])
+def test_transcript_generation_rejects_invalid_or_missing_scenario_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, identifier: str,
+) -> None:
+    monkeypatch.setattr(
+        corpus, "complete", lambda *a, **k: pytest.fail("Không gọi API"),
+    )
+    with pytest.raises((ValueError, FileNotFoundError)):
+        corpus.generate_from_scenarios(
+            tmp_path / "scenarios", tmp_path / "briefs", dry_run=True,
+            output_dir=tmp_path / "qa", scenario_id=identifier,
+        )
+    assert not (tmp_path / "qa/c1-conversations").exists()
+
+
+def test_transcript_cli_forwards_output_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured = {}
+
+    def generate(*args: object, **kwargs: object) -> dict:
+        captured.update(kwargs)
+        return {"created": 0}
+
+    monkeypatch.setattr(corpus, "generate_from_scenarios", generate)
+    monkeypatch.setattr("sys.argv", [
+        "transcripts", "generate", "--dry-run", "--output", str(tmp_path),
+        "--id", "SC-105",
+    ])
+    corpus.main()
+    assert captured["scenario_id"] == "SC-105"
+    assert captured["output_dir"] == tmp_path
+    assert captured["dry_run"] is True
+
+
+@pytest.mark.parametrize("review_status", [None, "rejected", "pending_review"])
+def test_audio_reference_is_cleared_when_no_transcripts_are_accepted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, review_status: str | None,
+) -> None:
+    from data_gen.transcripts.asr_eval import score_set
+
+    monkeypatch.setattr(corpus, "OUTPUT_DIR", tmp_path)
+    monkeypatch.setattr(corpus, "TRANSCRIPTS", tmp_path / "transcripts")
+    if review_status:
+        corpus._write(corpus.TRANSCRIPTS / "SC-999_call_1.json", {
+            "transcript_id": "SC-999_call_1", "review_status": review_status,
+        })
+    audio_dir = tmp_path / "audio"
+    old_audio = audio_dir / "SC-999_call_1.wav"
+    reference = audio_dir / "team_asr_ground_truth.json"
+    corpus._write(reference, {"dialogues": [{"id": "SC-999_call_1"}]})
+    old_audio.write_bytes(b"old audio")
+    monkeypatch.setattr(corpus.subprocess, "run", lambda *a, **k: pytest.fail("Không gọi TTS"))
+    result = corpus.audio_from_accepted("unused-tts-command")
+    assert result["ground_truth"] is None
+    assert corpus._json(reference)["dialogues"] == []
+    assert old_audio.read_bytes() == b"old audio"
+    assert score_set(reference, audio_dir, object())["n_audio"] == 0

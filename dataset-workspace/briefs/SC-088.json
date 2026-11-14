@@ -1,0 +1,98 @@
+{
+  "brief_id": "SC-088",
+  "level": "M2",
+  "case_number": 88,
+  "case_ids": [
+    "B01",
+    "B02",
+    "B03",
+    "B07"
+  ],
+  "persona_id": "khach_hoi_nhieu_khong_mua",
+  "customer_id": "C037",
+  "customer_name": "Toàn",
+  "honorific": "anh",
+  "channel": "chat_fanpage",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.toàn.855",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1,
+          "variant_id": "SKU-JK-WND-M-DEN"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "SP-JK-01",
+        "LN-01",
+        "LN-02"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-JK-WND",
+        "requested_variant_color": "den",
+        "requested_variant_size": "M",
+        "callback_requested_at": "2026-11-09T09:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-09T09:00"
+        }
+      },
+      "story_hint": "Hỏi tư vấn về SKU-JK-WND, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 09/11/2026 lúc 09:00. Khách chọn size M, màu đen.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "callback_at": "2026-11-09T09:00",
+      "customer_id": "C037"
+    },
+    {
+      "call_index": 2,
+      "days_later": 3,
+      "call_date": "2026-10-18",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.toàn.855",
+      "products": [
+        {
+          "sku": "SKU-JK-WND",
+          "qty": 1,
+          "variant_id": "SKU-JK-WND-M-DEN"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "SP-JK-01"
+      ],
+      "facts_to_establish": {},
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "catalog.search",
+        "args_match": {
+          "sku": "SKU-JK-WND"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "story_hint": "Khách hỏi kỹ chất liệu, kích cỡ và cách bảo quản sản phẩm đã xem ở call trước. Khách chỉ đang thu thập thông tin, chưa có nhu cầu đặt hàng và kết thúc bằng việc muốn xem thêm.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "must_carry_over": [
+        "product_advised",
+        "requested_variant_color",
+        "requested_variant_size"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C037"
+    }
+  ]
+}

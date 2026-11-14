@@ -5,7 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ..config import BTC_DIR
+from ..reference_data import customers as reference_customers
+from ..config import BTC_DIR, EVAL_DIR
 from ..generation.scenario_metadata import hard_case_label
 from ..generation.assemble_scenario import derive_ground_truth, derive_success_if
 from ..generation.facts import build_fact_packs
@@ -20,7 +21,7 @@ def validate_scenario_contract(directory: Path, briefs_dir: Path, scenario_id: s
         "must_not_ask", "success_if", "ground_truth_facts", "memory_expectation", "expected_outcome",
     }
     required_call_fields = {"channel", "channel_identity", "customer_turns", "success_if", "ground_truth_facts"}
-    crm_customers = json.loads((BTC_DIR / "catalog/crm_seed.json").read_text(encoding="utf-8"))["customers"]
+    crm_customers = reference_customers()
     for path in sorted(directory.glob(f"{scenario_id}.json" if scenario_id else "*.json")):
         if not (briefs_dir / path.name).exists():
             continue  # Orphaned legacy output is reported separately and never counts toward acceptance.
@@ -91,7 +92,7 @@ def validate_scenario_contract(directory: Path, briefs_dir: Path, scenario_id: s
 
 def validate_btc_contracts() -> None:
     """Fail early when the reference evaluator/simulator/public samples are unavailable."""
-    evaluator = BTC_DIR / "eval" / "reference_eval.py"
+    evaluator = EVAL_DIR / "reference_eval.py"
     simulator_spec = BTC_DIR / "simulator" / "customer_simulator_spec.md"
     personas_path = BTC_DIR / "simulator" / "personas.json"
     public_dir = BTC_DIR / "test_set" / "public_sample"

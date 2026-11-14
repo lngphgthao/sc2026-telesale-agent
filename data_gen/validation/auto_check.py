@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from ..generation.assemble_scenario import derive_ground_truth, derive_success_if
+from ..reference_data import customers as reference_customers
 from ..config import BRIEFS_DIR, BTC_DIR, FACT_PACKS_DIR, RAW_DIR, REPORTS_DIR
 from ..generation.facts import (
     build_fact_packs, load_mock_tools, pricing_address_for_call,
@@ -22,6 +23,7 @@ from ..generation.facts import (
 )
 from ..generation.policy_evidence import public_projection
 from ..generation.gen_dialogue import visible_product_context
+from ..reference_data import personal_values, unexpected_personal_values
 from .order_readiness import missing_customer_order_details
 from ..generation.scenario_metadata import (
     customer_goal_for_call, hard_case_label, scenario_notes,
@@ -218,7 +220,7 @@ def _expected_channel_identity(customer: dict | None, channel: str) -> Any:
 
 
 def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_PACKS_DIR,
-              raw_dir: Path = RAW_DIR) -> list[dict]:
+              raw_dir: Path = RAW_DIR, metadata_dir: Path | None = None) -> list[dict]:
     rows: list[dict] = []
     try:
         scenario = _read(path)
@@ -247,13 +249,13 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
         reference_packs = {}
         _error(rows, sid, "*", "E2_EXPECTATION_DERIVATION_FAILED", str(error))
     try:
-        sidecar = _read(path.parent.with_name(f"{path.parent.name}_metadata") / f"{sid}.json")
+        sidecar = _read((metadata_dir or packs_dir.parent / "metadata") / f"{sid}.json")
     except Exception:
         sidecar = {}
     customer = None
     if brief:
         try:
-            customer = next((c for c in _read(BTC_DIR / "catalog" / "crm_seed.json")["customers"]
+            customer = next((c for c in reference_customers()
                              if c.get("customer_id") == brief.get("customer_id")), None)
         except Exception:
             pass
@@ -364,7 +366,7 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
             set((brief or {}).get("hard_case_tags", [])), text
         ):
             _error(rows, sid, idx, code, REPORT_DESCRIPTIONS[code], text)
-        leaked = PHONE_RE.search(text) or CCCD_RE.search(text) or EMAIL_RE.search(text)
+        leaked = unexpected_personal_values(text, personal_values(brief or {}, spec or {}))
         if leaked:
             _error(rows, sid, idx, "E3_PII_LEAK", "customer transcript contains phone, 12-digit ID, or email", text)
         if INTERNAL_CODE_RE.search(text):
@@ -377,7 +379,7 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
             call_customer = None
             if call_customer_id:
                 try:
-                    call_customer = next((c for c in _read(BTC_DIR / "catalog" / "crm_seed.json")["customers"]
+                    call_customer = next((c for c in reference_customers()
                                           if c.get("customer_id") == call_customer_id), None)
                 except Exception:
                     pass
@@ -486,11 +488,10 @@ def check_one(path: Path, briefs_dir: Path = BRIEFS_DIR, packs_dir: Path = FACT_
                     if isinstance(floor, int) and floor in nums:
                         _error(rows, sid, idx, "E3_INTERNAL_FLOOR_LEAK", "customer transcript contains an internal price floor", text)
                 if "multi_product_cod_budget" in set(brief.get("hard_case_tags", [])):
-                    basket_total = sum(
-                        product.get("quote", {}).get("final_price_vnd", 0)
-                        * product.get("qty", 1)
+                    basket_total = pack.get("order_quote", {}).get("total_vnd", sum(
+                        product.get("quote", {}).get("line_total_vnd", (product.get("quote", {}).get("final_price_vnd") or 0) * product.get("qty", 1))
                         for product in packed_products
-                    )
+                    ))
                     budget = (spec.get("facts_to_establish") or {}).get("budget_vnd", 0)
                     if basket_total <= 10_000_000 or basket_total <= budget:
                         _error(

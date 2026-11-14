@@ -87,8 +87,24 @@ def validate_policy_claims(turns: list[dict], truth: dict) -> list[str]:
             continue
         if re.search(r"\b(khong phai|khong ap dung|khong con|truoc day|truoc kia|ban cu)\b", clause):
             continue
-        if re.search(r"\bda (?:tao don|len don|dat don|dat lich|hen goi|hoan tien|xoa du lieu|chuyen may)\b", clause):
-            errors.append("unproven_tool_completion")
+        completed = {
+            "order.create": r"\bda (?:tao don|len don|dat don)\b",
+            "schedule.callback": r"\bda (?:dat lich|hen goi)\b",
+            "refund.completed": r"\bda hoan tien\b",
+            "privacy.deleted": r"\bda xoa du lieu\b",
+            "handoff.transfer": r"\bda chuyen may\b",
+        }
+        for action, pattern in completed.items():
+            evidence = [item.get("result", {}) for item in truth.get("execution_evidence", [])
+                        if item.get("name") == action]
+            proven = any(isinstance(result, dict) and not result.get("error") and (
+                action == "order.create" and bool(result.get("order_id"))
+                or action == "schedule.callback" and bool(result.get("callback_at"))
+                or action in {"refund.completed", "privacy.deleted", "handoff.transfer"}
+                and result.get("status") == "completed"
+            ) for result in evidence)
+            if re.search(pattern, clause) and not proven:
+                errors.append("unproven_tool_completion")
         targets = _targets(clause, products)
         context_truth = truth
         if re.search(r"don (?:hang )?moi|giao dich moi", clause):
@@ -134,10 +150,16 @@ def validate_policy_claims(turns: list[dict], truth: dict) -> list[str]:
 
         amounts = money_values(original_clause)
         if amounts and re.search(r"\bgia\b", clause) and "gia tri" not in clause:
-            if products:
+            if re.search(r"tong gia|tong tien|thanh tien|ca don", clause):
+                total = truth.get("order_quote", {}).get("total_vnd")
+                if total is None or amounts != {total}:
+                    errors.append("policy_claim_mismatch:order_total_vnd")
+            elif products:
                 selected = targets or products
                 field = "list_price_vnd" if "niem yet" in clause else "price_vnd"
                 values = {p.get(field) for p in selected}
+                if field == "price_vnd":
+                    values.update(value for p in selected for value in p.get("unit_prices_vnd", []))
                 if not targets and len(values) > 1:
                     errors.append("ambiguous_product_claim:price_vnd")
                 elif len(amounts) == 1 and not amounts <= values:

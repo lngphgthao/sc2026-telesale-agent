@@ -1,0 +1,117 @@
+{
+  "brief_id": "SC-107",
+  "case_number": 107,
+  "level": "M2",
+  "case_ids": [
+    "B01",
+    "B02",
+    "B03",
+    "B07",
+    "B04"
+  ],
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "customer_id": "C013",
+  "channel": "chat_fanpage",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_id": "C013",
+      "products": [
+        {
+          "sku": "SKU-AF-XM",
+          "qty": 1
+        },
+        {
+          "sku": "SKU-WF-RO9",
+          "qty": 1
+        }
+      ],
+      "policy_chunk_ids": [
+        "VC-01",
+        "VC-03",
+        "KM-01",
+        "KM-03",
+        "KM-04",
+        "LN-01",
+        "LN-02"
+      ],
+      "promo_codes_in_play": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-AF-XM",
+        "products_advised": [
+          {
+            "sku": "SKU-AF-XM",
+            "qty": 1
+          },
+          {
+            "sku": "SKU-WF-RO9",
+            "qty": 1
+          }
+        ],
+        "callback_requested_at": "2026-10-17T09:00",
+        "phone_provided": "0964252477"
+      },
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "text_style": "vi_en",
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T09:00"
+        }
+      },
+      "story_hint": "Khách đang tìm hiểu Nồi chiên không dầu Xiaomi 4.5L, Máy lọc nước RO Karofi 9 lõi. Muốn hỏi tính phù hợp và điều kiện mua của từng món, chưa đặt hàng. Xin liên hệ lại 2026-10-17T09:00. Khách cung cấp số 0964252477 để shop nối với cuộc gọi hotline sau."
+    },
+    {
+      "call_index": 2,
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_id": "C013",
+      "products": [
+        {
+          "sku": "SKU-AF-XM",
+          "qty": 1
+        }
+      ],
+      "policy_chunk_ids": [
+        "VC-01",
+        "VC-03",
+        "KM-01",
+        "KM-03",
+        "KM-04"
+      ],
+      "promo_codes_in_play": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-AF-XM",
+        "quantity": 1,
+        "payment": "bank",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 107, đường Kiểm Thử, Đà Nẵng"
+      },
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "text_style": "standard",
+      "payment": "bank",
+      "address": "Số 107, đường Kiểm Thử, Đà Nẵng",
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0964252477",
+          "payment": "bank",
+          "address": "Số 107, đường Kiểm Thử, Đà Nẵng",
+          "on": "2026-10-17",
+          "sku": "SKU-AF-XM",
+          "qty": 1,
+          "price_vnd": 1590000
+        },
+        "total_match_vnd": 1590000
+      },
+      "story_hint": "Khách đã cân nhắc và muốn đặt Nồi chiên không dầu Xiaomi 4.5L, số lượng 1, chuyển khoản và giao tới Số 107, đường Kiểm Thử, Đà Nẵng. Xác nhận lựa chọn và địa chỉ của chính mình; hỏi shop giá cuối và thời gian giao trước khi shop xác nhận đơn."
+    }
+  ]
+}

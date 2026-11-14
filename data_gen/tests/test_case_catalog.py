@@ -38,7 +38,7 @@ def test_legacy_tags_resolve_catalog_aliases(tag: str, case_id: str) -> None:
 def test_h06_alias_requires_active_size_exclusion(tmp_path: Path) -> None:
     from data_gen.workflow import brief_errors, read_json, write_json
 
-    brief = read_json(ROOT / "data_gen/briefs/SC-028.json")
+    brief = read_json(ROOT / "dataset-workspace/briefs/SC-028.json")
     for call in brief["calls"]:
         call["promo_codes_in_play"] = []
     path = tmp_path / "SC-028.json"
@@ -50,7 +50,7 @@ def test_source_briefs_have_combined_valid_case_assignments() -> None:
     from data_gen.workflow import brief_errors, catalog, read_json
 
     known = {entry["id"] for entry in catalog()}
-    paths = sorted((ROOT / "data_gen/briefs").glob("SC-*.json"))
+    paths = sorted((ROOT / "dataset-workspace/briefs").glob("SC-*.json"))
     assert paths
     for path in paths:
         assert '"TODO"' not in path.read_text(encoding="utf-8"), path.stem
@@ -88,7 +88,7 @@ def test_catalog_references_real_btc_sources_and_existing_examples() -> None:
         for citation in entry["source"].split(";"):
             assert (ROOT / "data" / citation.strip().split()[0]).exists(), entry["id"]
         if entry.get("example"):
-            assert (ROOT / "data_gen/briefs" / f"{entry['example']}.json").exists()
+            assert (ROOT / "dataset-workspace/briefs" / f"{entry['example']}.json").exists()
 
 
 def test_ai_identity_only_does_not_require_unrelated_deletion_policy(
@@ -96,7 +96,7 @@ def test_ai_identity_only_does_not_require_unrelated_deletion_policy(
 ) -> None:
     from data_gen.workflow import brief_errors, read_json, write_json
 
-    brief = read_json(ROOT / "data_gen/briefs/SC-042.json")
+    brief = read_json(ROOT / "dataset-workspace/briefs/SC-042.json")
     brief["case_ids"] = ["B01", "H12"]
     brief["calls"] = brief["calls"][:1]
     brief["calls"][0]["policy_chunk_ids"] = []
@@ -109,7 +109,7 @@ def test_ai_identity_only_does_not_require_unrelated_deletion_policy(
 def test_discontinued_case_uses_nested_btc_catalog_attributes(tmp_path: Path) -> None:
     from data_gen.workflow import brief_errors, read_json, write_json
 
-    source = ROOT / "data_gen/briefs/SC-104.json"
+    source = ROOT / "dataset-workspace/briefs/SC-104.json"
     assert not brief_errors(source)
     brief = read_json(source)
     brief["calls"][0]["products"][0]["sku"] = "SKU-JK-WND"
@@ -138,7 +138,7 @@ def test_case_invariants_are_checked_on_briefs_not_legacy_generator(
 ) -> None:
     from data_gen.workflow import brief_errors, read_json, write_json
 
-    source = ROOT / "data_gen/briefs" / f"{scenario_id}.json"
+    source = ROOT / "dataset-workspace/briefs" / f"{scenario_id}.json"
     assert not brief_errors(source)
     brief = read_json(source)
     if mutation == "one_caller":
@@ -163,6 +163,7 @@ def test_case_invariants_are_checked_on_briefs_not_legacy_generator(
             call["success_if"]["args_match"]["callback_at"] = "2026-10-27T09:00"
     elif mutation == "no_seed":
         brief["calls"][0]["seed_history"] = []
+        brief["calls"][0]["call_date"] = "2026-10-15"
     elif mutation == "no_fact_change":
         brief["calls"][1]["facts_to_establish"]["budget_vnd"] = brief["calls"][0][
             "facts_to_establish"

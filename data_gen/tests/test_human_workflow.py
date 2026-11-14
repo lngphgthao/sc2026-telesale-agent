@@ -33,6 +33,70 @@ def answer_review_questions(monkeypatch: pytest.MonkeyPatch, yes: bool = True) -
     monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
 
 
+def test_publish_retry_keeps_one_review_and_counts_only_accepted_file(
+    workspace: Workspace, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from data_gen import workflow
+
+    answer_review_questions(monkeypatch)
+    workflow.review(workspace, "SC-002", "design", "member")
+    mock_customer_generation(monkeypatch)
+    workflow.generate_one(workspace, "SC-002")
+    replace = workflow.os.replace
+
+    def fail_publish(source: Path, target: Path) -> None:
+        if Path(target).parent == workspace.accepted_scenarios:
+            raise OSError("Lỗi publish được mô phỏng")
+        replace(source, target)
+
+    monkeypatch.setattr(workflow.os, "replace", fail_publish)
+    answer_review_questions(monkeypatch)
+    with pytest.raises(OSError, match="publish"):
+        workflow.review(workspace, "SC-002", "scenario", "member")
+    assert workflow.status(workspace)["scenarios"]["accepted"] == 0
+    before = workspace.ledger.read_bytes()
+    monkeypatch.setattr(workflow.os, "replace", replace)
+    monkeypatch.setattr("builtins.input", lambda _: pytest.fail("Retry dùng quyết định đã ghi"))
+    workflow.review(workspace, "SC-002", "scenario", "member")
+    assert workspace.ledger.read_bytes() == before
+    assert workflow.status(workspace)["scenarios"]["accepted"] == 1
+
+
+def test_frozen_bundle_links_four_splits_and_detects_source_changes(
+    workspace: Workspace, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from data_gen import workflow
+    from data_gen.config import DATASET_CONFIG
+    from data_gen.manifests import build_manifests, verify_frozen
+
+    config = workspace.root / "config/dataset-config.json"
+    config.parent.mkdir(parents=True)
+    config.write_bytes(DATASET_CONFIG.read_bytes())
+    answer_review_questions(monkeypatch)
+    workflow.review(workspace, "SC-002", "design", "member")
+    mock_customer_generation(monkeypatch)
+    workflow.generate_one(workspace, "SC-002")
+    answer_review_questions(monkeypatch)
+    workflow.review(workspace, "SC-002", "scenario", "member")
+    bundle = build_manifests(workspace, freeze=True)
+    assert set(bundle["manifests"]) == {"c1-m1", "c1-m2", "c4-m1", "c4-m2"}
+    assert bundle["manifests"]["c4-m1"]["samples"] == 1
+    assert verify_frozen(workspace.frozen) == bundle
+    assert build_manifests(workspace, freeze=True) == bundle
+    ledger_bytes = workspace.ledger.read_bytes()
+    record = workflow.latest_review(workspace, "SC-002", "scenario")
+    workflow.append_record(workspace.ledger, {**record, "decision": "rejected"})
+    with pytest.raises(ValueError, match="review đã đổi"):
+        verify_frozen(workspace.frozen)
+    workspace.ledger.write_bytes(ledger_bytes)
+    path = workspace.brief_path("SC-002")
+    source = workflow.read_json(path)
+    source["calls"][0]["story_hint"] += " Câu hỏi mới."
+    workflow.write_json(path, source)
+    with pytest.raises(ValueError, match="đổi sau freeze"):
+        verify_frozen(workspace.frozen)
+
+
 def test_draft_never_guesses_source_or_overwrites(workspace: Workspace) -> None:
     from data_gen.workflow import draft, read_json
 
@@ -70,7 +134,7 @@ def test_generation_requires_current_human_design(workspace: Workspace) -> None:
 
     with pytest.raises(ValueError, match="Thiết kế"):
         generate_one(workspace, "SC-002")
-    assert not (workspace.output / "raw").exists()
+    assert not (workspace.raw).exists()
 
 
 def test_frozen_output_is_not_regenerated(
@@ -81,7 +145,7 @@ def test_frozen_output_is_not_regenerated(
     answer_review_questions(monkeypatch)
     workflow.review(workspace, "SC-002", "design", "unit-test")
     workflow.write_json(
-        workspace.output / "reports/frozen_manifest.json", {"frozen": True}
+        workspace.frozen, {"frozen": True}
     )
     monkeypatch.setattr(
         workflow, "generate_turns", lambda *a, **k: pytest.fail("Không được gọi LLM")
@@ -219,7 +283,9 @@ def test_transcript_review_cli_uses_single_reviewer(
         corpus, "review", lambda *args, **kwargs: calls.append((args, kwargs))
     )
     corpus.main()
-    assert calls == [(("SC-002_call_1", "rejected"), {"notes": "Cần sửa lời khách"})]
+    assert calls[0][0] == ("SC-002_call_1", "rejected")
+    assert calls[0][1]["notes"] == "Cần sửa lời khách"
+    assert isinstance(calls[0][1]["workspace"], Workspace)
 
 
 @pytest.mark.parametrize("json_output", [False, True])
@@ -237,7 +303,7 @@ def test_status_cli_refreshes_tracker_for_reviewers(
         "status",
     ]
     main(args + (["--json"] if json_output else []))
-    tracker = workspace.output / "reports/REVIEW_TRACKER.md"
+    tracker = workspace.reports / "REVIEW_TRACKER.md"
     assert tracker.exists() is (not json_output)
     output = capsys.readouterr()
     if json_output:
@@ -271,7 +337,7 @@ def test_generation_failure_records_manifest_and_marks_output_stale(
     with pytest.raises(RuntimeError, match="quota"):
         workflow.generate_one(workspace, "SC-002")
     entries = workflow.latest_manifest_entries(
-        workspace.output / "reports/manifest.jsonl"
+        workspace.manifest
     )
     assert entries["SC-002"]["status"] == "failed"
     assert not workflow.production_current(workspace, "SC-002")
@@ -340,6 +406,7 @@ def test_review_roundtrip_and_accepted_output_cannot_be_replaced(
     answer_review_questions(monkeypatch)
     workflow.review(workspace, "SC-002", "scenario", "unit-test")
     assert workflow.status(workspace)["scenarios"]["accepted"] == 1
+    output = workspace.scenario_path("SC-002")
     artifact = workflow.read_json(output)
     artifact["notes"] += " nội dung bị đổi"
     workflow.write_json(output, artifact)
@@ -367,6 +434,50 @@ def test_review_code_change_reassembles_without_another_llm_call(
     assert workflow.production_current(workspace, "SC-002")
 
 
+def test_revalidate_rebinds_reviewed_output_only_when_rebuild_is_identical(
+    workspace: Workspace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from data_gen import workflow
+
+    answer_review_questions(monkeypatch)
+    workflow.review(workspace, "SC-002", "design", "unit-test")
+    mock_customer_generation(monkeypatch)
+    workflow.generate_one(workspace, "SC-002")
+    answer_review_questions(monkeypatch)
+    workflow.review(workspace, "SC-002", "scenario", "unit-test")
+    original_assemble = workflow.assemble_scenario
+    monkeypatch.setattr(workflow, "code_digest", lambda: "code-changed")
+    assert not workflow.production_current(workspace, "SC-002")
+
+    monkeypatch.setattr(workflow, "assemble_scenario",
+                        lambda *a: {**original_assemble(*a), "notes": "code mới đổi output"})
+    with pytest.raises(ValueError, match="khác bản cũ"):
+        workflow.revalidate(workspace, "SC-002")
+    monkeypatch.setattr(workflow, "assemble_scenario", original_assemble)
+
+    assert workflow.revalidate(workspace, "SC-002")["result"] == "revalidated"
+    assert workflow.production_current(workspace, "SC-002")
+    assert not workflow.approved(workspace, "SC-002", "scenario")
+    assert workflow.revalidate(workspace, "SC-002")["result"] == "already_current"
+
+
+def test_revalidate_refuses_edited_output(
+    workspace: Workspace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from data_gen import workflow
+
+    answer_review_questions(monkeypatch)
+    workflow.review(workspace, "SC-002", "design", "unit-test")
+    mock_customer_generation(monkeypatch)
+    output = workflow.generate_one(workspace, "SC-002")
+    artifact = workflow.read_json(output)
+    artifact["notes"] += " sửa tay"
+    workflow.write_json(output, artifact)
+    monkeypatch.setattr(workflow, "code_digest", lambda: "code-changed")
+    with pytest.raises(ValueError, match="file scenario"):
+        workflow.revalidate(workspace, "SC-002")
+
+
 def test_input_mode_change_does_not_reuse_clean_only_raw(
     workspace: Workspace, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -388,9 +499,37 @@ def test_input_mode_change_does_not_reuse_clean_only_raw(
         lambda turns, **kwargs: [turn.lower() for turn in turns],
     )
     workflow.generate_one(workspace, "SC-002")
-    raw = workflow.read_json(workspace.output / "raw/SC-002_c1.json")
+    raw = workflow.read_json(workspace.raw / "SC-002_c1.json")
     assert raw["generation_meta"]["input_mode"] == "asr_transcript"
     assert len(raw["customer_turns_asr"]) == len(raw["customer_turns"])
+
+
+def test_text_style_change_invalidates_variant_cache(
+    workspace: Workspace, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from data_gen import workflow
+
+    source = workflow.read_json(workspace.brief_path("SC-002"))
+    source["calls"][0].update(input_mode="chat_teencode", teencode_level="light", text_style="unaccented")
+    workflow.write_json(workspace.brief_path("SC-002"), source)
+    observed = []
+
+    def variant(turns: list[str], **kwargs: object) -> list[str]:
+        observed.append(kwargs["text_style"])
+        return [str(kwargs["text_style"]) + " " + turn for turn in turns]
+
+    mock_customer_generation(monkeypatch)
+    monkeypatch.setattr(gen_dialogue, "make_asr_turns", variant)
+    answer_review_questions(monkeypatch)
+    workflow.review(workspace, "SC-002", "design", "member")
+    workflow.generate_one(workspace, "SC-002")
+    source["calls"][0]["text_style"] = "vi_en"
+    workflow.write_json(workspace.brief_path("SC-002"), source)
+    answer_review_questions(monkeypatch)
+    workflow.review(workspace, "SC-002", "design", "member")
+    workflow.generate_one(workspace, "SC-002")
+    assert observed == ["unaccented", "vi_en"]
+    assert workflow.read_json(workspace.raw / "SC-002_c1.json")["generation_meta"]["text_style"] == "vi_en"
 
 
 def test_transcript_routing_review_and_source_staleness(
@@ -403,29 +542,28 @@ def test_transcript_routing_review_and_source_staleness(
     workflow.review(workspace, "SC-002", "design", "unit-test")
     mock_customer_generation(monkeypatch)
     workflow.generate_one(workspace, "SC-002")
-    monkeypatch.setattr(
-        corpus,
-        "complete",
-        lambda *a, **k: json.dumps(
-            [
-                "Dạ, em sẽ kiểm tra thông tin sản phẩm cho cô.",
-                "Dạ, em ghi nhận tên cô để xác nhận đúng người.",
-                "Dạ, cô có thể cân nhắc thêm trước khi quyết định.",
-                "Dạ, em ghi nhận thời gian cô yêu cầu để kiểm tra lịch.",
-            ]
-        ),
-    )
+    def completion(system, user, **kwargs):
+        payload = json.loads(user)
+        reply = "Dạ, em ghi nhận yêu cầu của cô để kiểm tra thêm."
+        def annotation(text):
+            return {"intent": "consult", "objection_type": "none", "handling": None,
+                    "sentiment": "neutral", "commitments": [], "evidence": text}
+        return json.dumps({"reply": reply,
+                           "customer_annotation": annotation(payload["current_customer_message"]),
+                           "agent_annotation": annotation(reply)})
+    monkeypatch.setattr(corpus, "complete", completion)
     result = corpus.generate_from_scenarios(
-        workspace.output / "scenarios", workspace.briefs, output_dir=workspace.output
+        workspace.scenarios, workspace.briefs, output_dir=workspace.output
     )
     assert result["created"] == 1 and result["failed"] == 0
-    path = workspace.output / "transcripts/SC-002_call_1.json"
+    path = workspace.transcript_path("SC-002_call_1")
     assert path.exists()
     assert not corpus.transcript_acceptance_errors(
-        path, workspace.output / "scenarios", workspace.briefs
+        path, workspace.scenarios, workspace.briefs, workspace=workspace
     )
     answer_review_questions(monkeypatch)
     workflow.review(workspace, path.stem, "transcript", "unit-test")
+    path = workspace.transcript_path(path.stem)
     assert workflow.status(workspace)["transcripts"]["accepted_current"] == 1
     from data_gen.tracking import write_tracker
 
@@ -437,7 +575,7 @@ def test_transcript_routing_review_and_source_staleness(
     workflow.write_json(workspace.brief_path("SC-002"), source)
     assert workflow.status(workspace)["transcripts"]["accepted_current"] == 0
     assert corpus.transcript_acceptance_errors(
-        path, workspace.output / "scenarios", workspace.briefs
+        path, workspace.scenarios, workspace.briefs, workspace=workspace
     )
     text = write_tracker(workspace).read_text(encoding="utf-8")
     assert "transcript 0/1" in text

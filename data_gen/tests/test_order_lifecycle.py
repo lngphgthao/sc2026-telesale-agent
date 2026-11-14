@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from data_gen.workspace import Workspace
+
 from data_gen.generation import facts, gen_dialogue
 from data_gen.generation.assemble_scenario import run as assemble
 from data_gen.tests.helpers import load_brief
@@ -23,7 +25,7 @@ from data_gen.workflow import (
 )
 
 
-BRIEF = Path(__file__).resolve().parents[1] / "briefs/SC-102.json"
+BRIEF = Path(__file__).resolve().parents[2] / "dataset-workspace/briefs/SC-102.json"
 
 
 @pytest.fixture
@@ -140,8 +142,8 @@ def test_check_is_read_only_and_review_stales(
     }
     workspace.ledger.write_text(json.dumps(record) + "\n", encoding="utf-8")
     assert approved(workspace, "SC-102", "design")
-    write_json(workspace.output / "scenarios/SC-102.json", {})
-    write_json(workspace.output / "scenarios_metadata/SC-102.json", {})
+    write_json(workspace.scenarios / "SC-102.json", {})
+    write_json(workspace.metadata / "SC-102.json", {})
     artifact_fingerprint = fingerprint(workspace, "SC-102", "scenario")
     brief["order_lifecycle"]["received_date"] = "2026-10-18"
     brief["calls"][1]["facts_to_establish"]["received_date"] = "2026-10-18"
@@ -177,7 +179,7 @@ def test_assembly_resolves_id_and_keeps_fixture_in_metadata(
     assert "order_lifecycle" not in scenario
     assert "order_lifecycle" not in second
     assert "order_lifecycle" in json.loads(
-        (tmp_path / "scenarios_metadata/SC-102.json").read_text(encoding="utf-8")
+        (Workspace(output=tmp_path).metadata / "SC-102.json").read_text(encoding="utf-8")
     )
     validate_scenario_contract(output.parent, source, "SC-102")
     second["success_if"]["args_match"]["order_id"] = "OD188213"

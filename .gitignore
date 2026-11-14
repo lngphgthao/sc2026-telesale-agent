@@ -62,7 +62,11 @@ reports/
 *.dump.md
 
 *.pdf
-# generated/scenario-dataset/
+# Nguồn thiết kế ở briefs/fixtures/config được quản lý bằng Git.
+/dataset-workspace/artifacts/
+/dataset-workspace/reviews/
+/datasets/
+.write.lock
 AGENTS.md
 # !/AGENTS.md
 graphify-out/

@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from data_gen.workspace import Workspace
+
 import data_gen.generation.assemble_scenario as assemble_module
 from data_gen.config import BRIEFS_DIR
 from data_gen.generation.assemble_scenario import assemble_scenario
@@ -156,7 +158,7 @@ def test_assembly_writes_public_shape_and_per_call_identity_sidecar(
     )
     scenario = json.loads(output.read_text(encoding="utf-8"))
     sidecar = json.loads(
-        (tmp_path / "scenarios_metadata" / output.name).read_text(encoding="utf-8")
+        (Workspace(output=tmp_path).metadata / output.name).read_text(encoding="utf-8")
     )
     assert set(scenario) == {
         "scenario_id",
@@ -177,7 +179,7 @@ def test_assembly_writes_public_shape_and_per_call_identity_sidecar(
         "customer_id" not in call for call in scenario["calls"].values()
     )
     assert sidecar["customer_id"] == source["customer_id"]
-    findings = check_one(output, brief_dir, pack_dir, raw_dir)
+    findings = check_one(output, brief_dir, pack_dir, raw_dir, Workspace(output=tmp_path).metadata)
     assert not [finding for finding in findings if finding["hard"] == "true"]
 
 

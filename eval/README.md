@@ -13,7 +13,7 @@ Chat và eval dùng một backend cổng **8000**, cùng database Supabase. Dữ
 | `validate_trace.py` | JSON Schema Draft 2020-12, PII, trùng lượt và coverage |
 | `evaluate.py` | Gọi nguyên bản evaluator BTC; viết riêng `summary.md` |
 | `setup_test_database.py` | Chỉ khởi tạo schema eval khi môi trường chưa có |
-| `runs/<run_id>/` | Kết quả chạy, được gitignore |
+| `eval/runs/<run_id>/` | Kết quả chạy, được gitignore |
 | `../backend/src/eval/` | Context ngày gọi, isolation, retry và exporter trong backend |
 | `../data/eval_btc/` | Bộ chấm BTC nguyên bản, không sao chép sang `eval/` |
 | `../data/test_set/public_sample/` | Scenario BTC: 7 scenario, 39 lượt |
@@ -84,7 +84,7 @@ python -X utf8 evaluate.py --scenarios ..\tests\test_set --trace "runs\$run\full
 ## Output và trạng thái
 
 ```text
-runs/<run_id>/
+eval/runs/<run_id>/
   full.jsonl                 # Một dòng/lượt thực tế hoàn tất và export hợp lệ
   full.run.json              # Cấu hình, coverage, trạng thái và lý do qualification
   full.diagnostics.jsonl     # Evidence thật, lỗi, memory sources, timing
@@ -97,7 +97,7 @@ runs/<run_id>/
   baseline.json              # Tương tự
 ```
 
-Không có `--out/--run-dir` thì runner tự chọn `runs/<run_id>`. `--out runs\full.json` cũ vẫn hoạt động và tạo JSONL đi kèm. Không ghi đè nếu thiếu `--overwrite`. Dùng run ID mới cho lần chạy mới; **không** tự đổi run ID để chạy lại lượt đang chạy hoặc chưa rõ side effect. Transport retry giữ nguyên logical key; backend trả kết quả đã lưu, không chạy graph lần hai.
+Không có `--out/--run-dir` thì runner tự chọn `eval/runs/<run_id>`. `--out runs\full.json` cũ vẫn hoạt động và tạo JSONL đi kèm. Không ghi đè nếu thiếu `--overwrite`. Dùng run ID mới cho lần chạy mới; **không** tự đổi run ID để chạy lại lượt đang chạy hoặc chưa rõ side effect. Transport retry giữ nguyên logical key; backend trả kết quả đã lưu, không chạy graph lần hai.
 
 Mã thoát runner: `0` hoàn tất và đủ điều kiện; `3` đã chạy hết nhưng trace/nhãn còn cần kiểm tra; `2` thiếu dữ liệu hoặc run chưa đầy đủ; `130` bị ngắt. `evaluate.py` trả `3` khi báo cáo chỉ provisional. Đây không phải tiêu chí agent hoàn thành nhiệm vụ; xem TSR và tool execution trong báo cáo.
 
@@ -112,3 +112,42 @@ Diagnostics v2 bổ sung `timing_protocol_version`, `correlation_id`, `spans` (p
 Run v1 chỉ đối chiếu các stage có mốc tương đương; không gộp mẫu v1/v2 để kết luận cải thiện KPI. Schema trace BTC giữ nguyên. HTTP end-to-end, hậu xử lý extractor và phần graph chạy sau token cuối ghi riêng. `null` Call Brief giữ nguyên, có lý do trong diagnostics. Giữ mọi lượt hội thoại để chấm BTC; chỉ thống kê latency riêng trong summary bỏ ba lượt warm-up. Dưới 100 lượt phải coi kết luận latency là provisional. Public sample chỉ có 39 lượt/config.
 
 Extractor hiện dùng quy tắc bảo thủ, cần audit các nhãn `questions`, `claims`, `facts_used`. Collector không tự công nhận nhãn chính xác: `qualified_for_metrics=false` kèm lý do. Mask PII trong trace/diagnostics; masking không phải bằng chứng rằng câu trả lời trước khi mask không lộ PII. `report.json` giữ kết quả nguyên bản BTC, có thể chứa kỳ vọng từ dataset; giữ artifact trong thư mục riêng được gitignore.
+
+
+## M2 simulator và bằng chứng bổ sung
+
+Benchmark lấy 40 scenario từ `dataset-workspace/config/benchmarks.json`, gồm 34 brief chuyển mức và SC-105–110. Người duyệt hoàn tất acceptance trước khi freeze. Giữ grading fields trong bộ điều khiển local. HTTP gửi agent chỉ có identity/kênh/ngày và lời khách thực tế.
+
+```powershell
+python -m data_gen manifest --freeze
+python eval/run_m2.py --frozen datasets/text-v2/manifests/frozen-manifest.json
+```
+
+`run_m2.py` tạo run dưới `eval/runs/`, stage đúng byte scenario đã freeze và chạy seed `7,17,27`, temperature `0.3`, tối đa 12 lượt khách/call. Full/baseline dùng cùng persona, model, seed và controller, có dữ liệu cô lập theo run/config/scenario. Simulator chọn câu có nguồn theo persona BTC. Bộ điều khiển thực hiện giảm kiên nhẫn, miễn lần xác nhận đầu, phản ứng giá, trả lời thông tin mới, giữ outcome hẹn, xử lý lạc đề, chặn facts ngoài dàn ý và timeout. Nhãn câu hỏi/khớp đề xuất do model trích kèm quote, giữ provisional tới khi người audit.
+
+Run cần backend eval cô lập hiện có. Transport retry giữ logical key. Nếu lỗi hạ tầng hoặc chưa rõ side effect, kiểm tra report/diagnostics của logical turn cũ trước khi chạy lại. Mã thoát `3` với execution completed vẫn cho phép bước benchmark tiếp tục, giữ nguyên trạng thái provisional.
+
+Báo cáo từng seed có metric BTC và latency hiện có. `m2-summary.json` tổng hợp TSR trung bình và độ lệch chuẩn của ba seed. Log simulator có scenario/call/persona/seed, patience trace, outcome, số lượt và bên kết thúc. Simulator model dùng `HARNESS_GEN_MODEL`, provider/model thực dùng được ghi vào report. Backend model/fallback vẫn theo cấu hình backend và được đối chiếu giữa full/baseline.
+
+### Tool-call và usage
+
+```powershell
+python eval/m2_metrics.py --trace eval/runs/<run>/seed-7/full.jsonl --out eval/runs/<run>/seed-7/m2-extra.json
+```
+
+Có thể bổ sung `--labels labels.json`, `--prices prices.json`, `--rag-results rag_results.json`. Labels là mảng bản ghi có `run_id`, `config`, `scenario_id`, `call`, `turn`, `trace_sha256`, `reviewer`, `complete=true` và `expected_tools`. Mỗi expected tool có `name` và `args_match`. Ghi danh sách rỗng cho lượt cần xác nhận là không có tool. SC-006 giữ ba kỳ vọng catalog/inventory/callback trong sidecar để reviewer gắn vào đúng lượt của trace thật. Oracle chính của scenario vẫn là callback.
+
+Tool precision/recall/F1 ghép từng lần gọi, kể cả gọi lặp. Parameter exact match dùng helper BTC. Lượt thiếu nhãn giữ provisional. Calls-to-Close tính từ `order.create` thành công, có số scenario chưa chốt để đối chiếu mẫu số.
+
+Prices là mảng có `provider`, `model`, `effective_from`, `effective_until`, `currency`, `source_url`, `input_per_million`, `output_per_million` và `cached_input_per_million` khi có cache-read. Chỉ tính từ token provider đã báo trong diagnostics, không dùng token ước lượng. Thiếu usage/ngày/bảng giá hoặc có nhiều tiền tệ thì tổng chi phí để null. Phạm vi chi phí này là LLM của agent, phần simulator/judge và các dịch vụ khác cần billing riêng.
+
+RAG dùng nhãn `data/rag/qa_labeled.json` và hàm chấm BTC để báo Recall@3/@5. Chạy retrieval thật qua công cụ BTC `data/eval_btc/run_rag_eval.py` theo hướng dẫn trong file, giữ output nguyên bản và provenance bên cạnh run. Tập kết quả thiếu câu hỏi tiếp tục provisional.
+
+### Judge và đối chiếu người
+
+```powershell
+python eval/judge.py generate --trace eval/runs/<run>/seed-7/full.jsonl --scenarios eval/runs/<run>/scenarios --out eval/runs/<run>/judge.json
+python eval/judge.py agreement --judge eval/runs/<run>/judge.json --human eval/runs/<run>/judge-human.json --out eval/runs/<run>/judge-agreement.json
+```
+
+Lệnh generate gọi model có phí, áp rubric BTC nguyên văn, trả PASS/FAIL với quote trong lời agent. Template người được chọn ngẫu nhiên theo seed 7, tối đa 20 cặp call/criterion và để trống verdict/reviewer. Người đọc transcript rồi điền độc lập. Chỉ báo đủ đối chiếu khi có ≥20 nhãn người phân biệt, cùng hash trace/rubric. Báo agreement và Cohen’s kappa, kappa <0.6 cần phân tích lỗi. Các metric và nhãn còn thiếu bằng chứng/extractor audit tiếp tục provisional.

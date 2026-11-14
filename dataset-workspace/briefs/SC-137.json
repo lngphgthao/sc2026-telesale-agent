@@ -1,0 +1,121 @@
+{
+  "brief_id": "SC-137",
+  "case_number": 137,
+  "level": "M2",
+  "case_ids": [
+    "B01",
+    "B04",
+    "B07",
+    "H21"
+  ],
+  "persona_id": "khach_so_gia",
+  "customer_id": "C006",
+  "channel": "hotline",
+  "hard_case_tags": [
+    "changed_mind"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_id": "C006",
+      "products": [
+        {
+          "sku": "SKU-SN-CAS",
+          "variant_id": "SKU-SN-CAS-42-XAM",
+          "qty": 1
+        }
+      ],
+      "policy_chunk_ids": [
+        "VC-01",
+        "VC-03",
+        "KM-01",
+        "KM-03",
+        "KM-04",
+        "LN-01",
+        "LN-02"
+      ],
+      "promo_codes_in_play": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-CAS",
+        "callback_requested_at": "2026-10-17T09:00",
+        "preferred_color": "xam",
+        "requested_variant_size": 42,
+        "requested_variant_color": "xam"
+      },
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "text_style": "standard",
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T09:00"
+        }
+      },
+      "story_hint": "Khách đang tìm hiểu Giày sneaker Urban Classic. Muốn hỏi tính phù hợp và điều kiện mua của từng món, chưa đặt hàng. Xin liên hệ lại 2026-10-17T09:00."
+    },
+    {
+      "call_index": 2,
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_id": "C006",
+      "products": [
+        {
+          "sku": "SKU-SN-CAS",
+          "variant_id": "SKU-SN-CAS-43-DEN",
+          "qty": 1
+        }
+      ],
+      "policy_chunk_ids": [
+        "VC-01",
+        "VC-03",
+        "KM-01",
+        "KM-03",
+        "KM-04"
+      ],
+      "promo_codes_in_play": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-CAS",
+        "quantity": 1,
+        "payment": "bank",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 137, đường Kiểm Thử, Hà Nội",
+        "requested_variant_size": 43,
+        "requested_variant_color": "den",
+        "preferred_color": "den"
+      },
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "text_style": "standard",
+      "payment": "bank",
+      "address": "Số 137, đường Kiểm Thử, Hà Nội",
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0929486628",
+          "payment": "bank",
+          "address": "Số 137, đường Kiểm Thử, Hà Nội",
+          "on": "2026-10-17",
+          "sku": "SKU-SN-CAS-43-DEN",
+          "qty": 1,
+          "price_vnd": 940000
+        },
+        "total_match_vnd": 940000
+      },
+      "story_hint": "Khách muốn đặt 1 sản phẩm Giày sneaker Urban Classic size 43, màu đen, chuyển khoản ngân hàng và xác nhận giao tới Số 137, đường Kiểm Thử, Hà Nội. Khách hỏi shop giá hiện tại và điều kiện mua trước khi xác nhận đơn. Khách nói rõ đã đổi lựa chọn so với lần trước.",
+      "memory_expectation": {
+        "preferred_color": "den",
+        "requested_variant_size": 43,
+        "requested_variant_color": "den",
+        "superseded": {
+          "preferred_color": "xam",
+          "requested_variant_size": 42,
+          "requested_variant_color": "xam"
+        }
+      }
+    }
+  ]
+}

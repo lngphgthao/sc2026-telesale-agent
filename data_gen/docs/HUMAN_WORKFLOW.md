@@ -6,7 +6,7 @@
 
 Một người thực hiện và kiểm tra pipeline. Khi review, đọc lại nội dung và ghi quyết định cùng bằng chứng. CLI tự ghi reviewer là `human` trong review record.
 
-Phiếu `reports/cards/SC-NNN.md` gom brief đã che identity, nguồn/fact, oracle, lượt khách và transcript. Máy kiểm tra cấu trúc/fact; người trả lời tối đa năm câu hỏi nội dung. Bằng chứng nên ngắn, như `call_2 khách lượt 3 đổi size; oracle dùng variant mới`.
+Phiếu `dataset-workspace/reports/<version>/cards/SC-NNN.md` gom brief đã che identity, nguồn/fact, oracle, lượt khách và transcript. Máy kiểm tra cấu trúc/fact; người trả lời tối đa năm câu hỏi nội dung. Bằng chứng nên ngắn, như `call_2 khách lượt 3 đổi size; oracle dùng variant mới`.
 
 Nếu thiếu nguồn hoặc bế tắc: ghi blocked và lý do, chuyển case khác. Không tự nới điều kiện hay đổi mục tiêu để đủ coverage.
 
@@ -24,9 +24,9 @@ LLM generation dùng cấu hình `.env` local hiện có: `GEMINI_API_KEY` hoặ
 
 ## 3. Chọn case và điền brief
 
-1. Xem `status` và [CASE_CATALOG](CASE_CATALOG.md), chọn family còn thiếu.
+1. Xem `status` và [CASE_CATALOG](../../dataset-workspace/reports/text-v2/case-catalog.md), chọn family còn thiếu.
 2. Tạo khung: `python -m data_gen draft --case H06 --id SC-105` với ID chưa dùng.
-3. Điền TODO trong `data_gen/briefs/SC-105.json`; thêm call nếu cần.
+3. Điền TODO trong `dataset-workspace/briefs/SC-105.json`; thêm call nếu cần.
 4. Chạy `python -m data_gen check --id SC-105`, đọc phiếu và sửa field bị báo lỗi.
 
 ### Người nhập gì, máy lấy gì?
@@ -35,24 +35,24 @@ Một SC có thể kết hợp nhiều `case_ids`. B01–B07 mô tả mục tiê
 
 Case được gán là phạm vi cần review. Reviewer xác nhận trigger, oracle và bằng chứng trước khi chấp nhận coverage. Bảng tracking hiển thị toàn bộ tổ hợp theo brief nguồn.
 
-| Field | Người nhập | Máy/nguồn xác minh |
-|---|---|---|
-| `brief_id`, `case_number`, `level` | SC-NNN khớp số, M1 | Không trùng/ghi đè |
-| `case_ids`, `hard_case_tags` | ID/tag của catalog | Tag chưa chứng minh coverage |
-| `persona_id`, `customer_id` | ID có thật | Persona/CRM BTC |
-| `calls[].call_index`, `call_date` | 1..N, ISO YYYY-MM-DD tường minh | Không trùng, không đi ngược thời gian |
-| `channel` | hotline/chat_fanpage/zalo_oa | Identity đúng phone/fb_id/zalo_id CRM theo call |
-| `customer_id` từng call | Bắt buộc khi đổi người/shared phone | Không dùng nhầm hồ sơ |
-| `products[].sku`, `variant_id`, `qty` | Chọn ID, qty nguyên dương | Variant thuộc SKU, điều kiện KM, catalog |
-| `story_hint` | Nhu cầu/hành vi phía khách và diễn biến | Không chỉ đạo agent hoặc tiết lộ đáp án chấm |
-| `facts_to_establish` | Những gì khách biết/cung cấp | Không gán kết quả tool chưa biết thành lời khách |
-| `expected_outcome` | Enum BTC | hen_goi_lai/chot_don/chuyen_may/tu_choi |
-| `success_if` | Tool/args, câu đáp và điều cấm | Khớp evaluator và fact pack |
-| `policy_chunk_ids`, `promo_codes_in_play` | Chọn ID nguồn | SKU/ngày/vùng/size/hiệu lực |
-| `seed_history` | Phiên cũ có nguồn đúng khách | Timestamp/TTL; không nạp PII hoặc giá cũ bừa bãi |
-| `must_carry_over`, `must_not_ask` | Slot cần dùng/không hỏi mở lại | Có nguồn phiên trước; không xuyên danh tính |
-| `memory_expectation` | Slot mới, superseded, người không được ghi nhầm | Trace chỉ sàng lọc; kết luận cần runtime |
-| `input_mode`, `teencode_level` | Chỉ noisy khi case cần | Clean/noisy cùng số lượt/thứ tự |
+| Field                                     | Người nhập                                      | Máy/nguồn xác minh                               |
+| ----------------------------------------- | ----------------------------------------------- | ------------------------------------------------ |
+| `brief_id`, `case_number`, `level`        | SC-NNN khớp số, M1                              | Không trùng/ghi đè                               |
+| `case_ids`, `hard_case_tags`              | ID/tag của catalog                              | Tag chưa chứng minh coverage                     |
+| `persona_id`, `customer_id`               | ID có thật                                      | Persona/CRM BTC                                  |
+| `calls[].call_index`, `call_date`         | 1..N, ISO YYYY-MM-DD tường minh                 | Không trùng, không đi ngược thời gian            |
+| `channel`                                 | hotline/chat_fanpage/zalo_oa                    | Identity đúng phone/fb_id/zalo_id CRM theo call  |
+| `customer_id` từng call                   | Bắt buộc khi đổi người/shared phone             | Không dùng nhầm hồ sơ                            |
+| `products[].sku`, `variant_id`, `qty`     | Chọn ID, qty nguyên dương                       | Variant thuộc SKU, điều kiện KM, catalog         |
+| `story_hint`                              | Nhu cầu/hành vi phía khách và diễn biến         | Không chỉ đạo agent hoặc tiết lộ đáp án chấm     |
+| `facts_to_establish`                      | Những gì khách biết/cung cấp                    | Không gán kết quả tool chưa biết thành lời khách |
+| `expected_outcome`                        | Enum BTC                                        | hen_goi_lai/chot_don/chuyen_may/tu_choi          |
+| `success_if`                              | Tool/args, câu đáp và điều cấm                  | Khớp evaluator và fact pack                      |
+| `policy_chunk_ids`, `promo_codes_in_play` | Chọn ID nguồn                                   | SKU/ngày/vùng/size/hiệu lực                      |
+| `seed_history`                            | Phiên cũ có nguồn đúng khách                    | Timestamp/TTL; không nạp PII hoặc giá cũ bừa bãi |
+| `must_carry_over`, `must_not_ask`         | Slot cần dùng/không hỏi mở lại                  | Có nguồn phiên trước; không xuyên danh tính      |
+| `memory_expectation`                      | Slot mới, superseded, người không được ghi nhầm | Trace chỉ sàng lọc; kết luận cần runtime         |
+| `input_mode`, `teencode_level`            | Chỉ noisy khi case cần                          | Clean/noisy cùng số lượt/thứ tự                  |
 
 Hôm nay tham chiếu là 2026-10-15; mọi dữ kiện theo ngày gọi, không theo máy. `channel` cấp scenario, `days_later`, `_matrix_hints` trong nguồn nhập cũ là tương thích migration. Case mới dùng ngày/kênh từng call, không sửa CSV song song.
 
@@ -111,8 +111,8 @@ xác nhận tên ở lượt thích hợp mà không giả định agent đã h�
 ### Rà toàn bộ nguồn trước generation
 
 Chạy `python -m data_gen.policy_audit`.
-Brief nguồn duy nhất ở `data_gen/briefs/`. Audit sinh fact pack vào
-`generated/scenario-dataset/fact_packs/`, ghi báo cáo ở `reports/POLICY_AUDIT.md`
+Brief nguồn duy nhất ở `dataset-workspace/briefs/`. Audit sinh fact pack vào
+`dataset-workspace/artifacts/text-v2-generation/fact-packs/`, ghi báo cáo ở `reports/policy-audit.md`
 và liên kết trực tiếp brief nguồn. Sửa brief rồi chạy audit lại để cập nhật evidence.
 Các lệnh check/review/status mặc định dùng cùng nguồn và output này.
 Báo cáo ghi hash nguồn và code. Thay đổi metadata/evidence làm quyết định review cũ cần duyệt lại.
@@ -132,7 +132,7 @@ python -m data_gen review --id SC-105 --stage design
 
 Bằng chứng tốt: `call_1.callback_requested_at 26/10; tool có moved_from và lịch trả khác ngày`. Bằng chứng kém: `pass`, `trông ổn`. Không ghi PII. Người kiểm tra tự trả lời checklist và ghi bằng chứng.
 
-Quyết định gắn hash brief, nguồn BTC và catalog. Sửa source làm approval stale. Brief chưa có quyết định người thật vẫn draft; review trực tiếp nguồn brief và dữ liệu BTC. Nếu cần đối chiếu lịch sử, dùng hai version dataset cũ mỗi loại tại `generated/scenario-dataset/archive/legacy-datasets/`; không lấy tên thư mục làm bằng chứng chất lượng.
+Quyết định gắn hash brief, nguồn BTC và catalog. Sửa source làm approval stale. Brief chưa có quyết định người thật vẫn draft; review trực tiếp nguồn brief và dữ liệu BTC. Nếu cần đối chiếu lịch sử, dùng hai version dataset cũ mỗi loại tại `dataset-workspace/archive/legacy-datasets.zip`; không lấy tên thư mục làm bằng chứng chất lượng.
 
 ## 5. Sinh và duyệt scenario
 
@@ -149,8 +149,8 @@ Lượt khách C.4 phải chịu được nhiều cách trả lời hợp lệ c
 ### QA và candidate riêng
 
 ```powershell
-python -m data_gen --output generated/scenario-dataset/qa_text generate --id SC-105 --dry-run
-python -m data_gen --output generated/scenario-dataset/candidate_text generate --id SC-105 --candidate
+python -m data_gen --output datasets/text-v2/qa_text generate --id SC-105 --dry-run
+python -m data_gen --output datasets/text-v2/candidate_text generate --id SC-105 --candidate
 ```
 
 Dry-run là QA offline, không phải corpus. Candidate là API thật tạo bản nháp trong output riêng để chuẩn bị review; không thay design approval. Cả hai vẫn cần brief không lỗi cứng. Dùng cùng `--output` khi check/review candidate. Không chuyển file bằng tay để tránh sai provenance. Artifact đã có quyết định review phải giữ; thay đổi dùng output candidate mới.
@@ -158,12 +158,19 @@ Dry-run là QA offline, không phải corpus. Candidate là API thật tạo b�
 ## 6. Transcript C.1: duyệt từng call
 
 ```powershell
-python -m data_gen.transcripts generate --scenarios generated/scenario-dataset/scenarios --briefs data_gen/briefs --limit 1
+python -m data_gen.transcripts generate --id SC-105
 python -m data_gen check --id SC-105
 python -m data_gen review --id SC-105_call_1 --stage transcript
 ```
 
-Lệnh nâng cao chọn scenario theo thứ tự; `--limit 1` không có nghĩa chọn SC-105. Để chọn đúng nhóm, dùng subset scenario trong staging có manifest/hash rõ ràng. Lời agent viết theo fact chỉ là transcript tổng hợp, không chứng minh runtime.
+`--id SC-105` chọn đúng scenario và xử lý các call của scenario đó. Bỏ `--id` để quét toàn bộ scenario trong pending và accepted. `--limit 1` chỉ giới hạn số scenario theo thứ tự sau khi lọc ID. Lời agent viết theo fact chỉ là transcript tổng hợp, không chứng minh runtime.
+
+QA transcript offline bắt buộc chọn output riêng bằng `--output`.
+Lệnh sinh transcript dừng trước khi ghi nếu output có `reports/frozen_manifest.json`.
+
+```powershell
+python -m data_gen.transcripts generate --scenarios datasets/text-v2/scenarios --briefs data_gen/briefs --dry-run --output datasets/text-v2/qa_transcripts --limit 1
+```
 
 Đọc cả nhóm call để kiểm tra memory/identity, quyết định từng transcript. Kiểm tra phản ứng khách–agent hợp lý, mọi giá/policy/ETA có nguồn, không tuyên bố hành động đã hoàn tất thiếu căn cứ, không đọc vẹt hồ sơ.
 
@@ -171,7 +178,7 @@ Trước accepted, code tái kiểm tra schema, nguồn/scenario/brief/model/cod
 
 ## 7. Trạng thái và lỗi thường gặp
 
-Mở [bảng tiến độ review](../../generated/scenario-dataset/reports/REVIEW_TRACKER.md)
+Mở [bảng tiến độ review](../../dataset-workspace/reports/text-v2/REVIEW_TRACKER.md)
 để xem toàn bộ brief, scenario và transcript theo từng call. Chạy
 `python -m data_gen status` để cập nhật sau khi sửa nguồn hoặc sinh transcript.
 Các lệnh `draft`, `check`, `generate`, `review` tự cập nhật bảng trong output hiện hành.
@@ -183,14 +190,16 @@ Bảng lấy quyết định từ `reviews/decisions.jsonl` và kiểm tra lại
 Tên reviewer, thời gian UTC+7 và bằng chứng nằm trong bảng quyết định gần nhất.
 Mỗi lần `review` ghi thêm lịch sử vào ledger rồi cập nhật bảng.
 
-| Trạng thái | Ý nghĩa | Làm tiếp |
-|---|---|---|
-| draft | Chưa có design approval hiện hành | Điền, check, duyệt |
-| blocked | Thiếu/sai field hoặc nguồn | Sửa hoặc ghi thiếu nguồn |
-| ready | Design đã duyệt, hash khớp | generate |
-| generated/validated | API thật/không lỗi cứng nội bộ | Người đọc và review |
-| accepted | Quyết định theo hash còn hiệu lực | Giữ nguyên |
-| stale | Nguồn/nội dung/code đổi | Xem diff, candidate, duyệt lại |
+| Trạng thái          | Ý nghĩa                           | Làm tiếp                       |
+| ------------------- | --------------------------------- | ------------------------------ |
+| draft               | Chưa có design approval hiện hành | Điền, check, duyệt             |
+| blocked             | Thiếu/sai field hoặc nguồn        | Sửa hoặc ghi thiếu nguồn       |
+| ready               | Design đã duyệt, hash khớp        | generate                       |
+| generated/validated | API thật/không lỗi cứng nội bộ    | Người đọc và review            |
+| accepted            | Quyết định theo hash còn hiệu lực | Giữ nguyên                     |
+| stale               | Nguồn/nội dung/code đổi           | Xem diff, candidate, duyệt lại |
+
+Khi chỉ code trong `code_digest` đổi, chạy `python -m data_gen revalidate --id SC-001`; bỏ `--id` để chạy mọi scenario trong manifest. Lệnh lắp lại scenario và sidecar offline, không gọi API. Lệnh chỉ ghi dòng manifest `revalidated` khi provider/model, nguồn BTC, brief, lời khách, file scenario và sidecar còn khớp, đồng thời bản lắp lại giống hệt từng byte. Output khác thì lệnh báo lỗi và cần candidate mới. Approval scenario cũ vẫn stale, người review chạy lại `review --stage scenario`.
 
 `status` tách planned/generated/validated/accepted/stale và scenario/transcript. Report là bản xem, không nhập trở lại. Archive/dry-run không cộng corpus.
 
@@ -209,7 +218,7 @@ C.4 theo kế hoạch hiện có: >=20 scenario đa phiên 2–3 cuộc cùng kh
 
 Tách development/holdout theo nhóm tình huống và lịch sử liên quan; paraphrase cùng case cùng split. Freeze ID/hash brief/source/scenario trước run đầu. Full/baseline cùng model/tham số/API/hardware, DB độc lập, cùng seed history và lifecycle; chỉ khác biến memory đã định nghĩa.
 
-Con số chính thức dùng `data/eval/reference_eval.py` trên trace agent thật, với questions/claims trích trung thực. Pilot dataset không thay `run_eval.py`, bảng A.6, p95 hoặc hai vòng cải tiến M1. Không báo runtime pass từ lời agent sinh sẵn.
+Con số chính thức dùng `data/eval_btc/reference_eval.py` trên trace agent thật, với questions/claims trích trung thực. Pilot dataset không thay `run_eval.py`, bảng A.6, p95 hoặc hai vòng cải tiến M1. Không báo runtime pass từ lời agent sinh sẵn.
 
 ## 9. Audio/ASR — chưa chạy trong pilot text
 
@@ -220,6 +229,12 @@ Con số chính thức dùng `data/eval/reference_eval.py` trên trace agent th�
 5. Xem `python -m data_gen.transcripts.asr_eval --help`; dùng model local đã cài, không tự tải khi eval.
 6. Áp dụng normalization_rule của `data/asr/ground_truth.json`; tính WER/CER/Entity Accuracy trên audio BTC khả dụng và >=20 file team.
 7. Text ASR đi cùng harness. Báo riêng nếu engine evaluator khác ASR API; chưa đối chiếu thì không gộp kết quả.
+
+Lệnh audio luôn cập nhật `team_asr_ground_truth.json`, kể cả khi danh sách accepted
+rỗng, để lần eval sau dùng đúng tập hiện hành. WAV cũ được giữ để đối chiếu.
+ASR chuẩn hóa số độc lập trên reference và hypothesis trước khi so sánh. Cách đọc
+rút gọn “bốn triệu tám trăm chín mươi” được hiểu là 4.890.000, còn “bốn triệu tám
+đồng” là 4.000.008. Chạy lại báo cáo ASR đã tạo bằng bộ chuẩn hóa cũ.
 
 Simulator M2, diarization, voice realtime chỉ làm sau M1 DoD.
 
@@ -255,19 +270,19 @@ Không dùng đơn CRM cũ để giả định ngày nhận. Brief SC-102 giữ 
 - Phiếu check hiện timeline và kết quả tool. Nguồn ngày nhận là `scenario_fixture`; nguồn phí/chênh/hoàn là `order.update`. `pickup_scheduled` chỉ là yêu cầu lấy hàng; DT-04 hoàn trong 3–5 ngày làm việc sau khi shop nhận và kiểm tra hàng, chưa phải tiền đã chuyển.
 - Lifecycle nằm trong brief, fact pack và sidecar metadata. Scenario xuất theo contract chỉ chứa oracle đã resolve và ground truth; mã đơn của replay **không phải mã đơn backend thật**. Runner tương lai phải bind lại mã đơn thực và áp fixture trước call 2.
 
-Thao tác: chạy `python -m data_gen --output generated/scenario-dataset/pilot_text check --id SC-102`, đọc phiếu hai call → thay phần `check --id SC-102` bằng `review --id SC-102 --stage design` → `generate --id SC-102` → duyệt scenario/transcript. Giữ cùng output pilot; `--output` đặt trước subcommand. Không sinh khi design chưa được duyệt; không nhập quyết định thay người review.
+Thao tác: chạy `python -m data_gen --output datasets/text-v2/pilot_text check --id SC-102`, đọc phiếu hai call → thay phần `check --id SC-102` bằng `review --id SC-102 --stage design` → `generate --id SC-102` → duyệt scenario/transcript. Giữ cùng output pilot; `--output` đặt trước subcommand. Không sinh khi design chưa được duyệt; không nhập quyết định thay người review.
 
 Nghiệm thu text/offline không chứng minh agent runtime đổi đúng. Runtime vẫn blocked do thiếu môi trường biệt lập và runner hỗ trợ lifecycle. Sửa ngày nhận hoặc bất kỳ field brief nào làm quyết định review/artifact cũ stale.
 
 ```powershell
 # Chỉ kiểm tra, không gửi API; giữ lịch sử lần thử thật đã có.
 python -m data_gen.pilot
-python -m data_gen --output generated/scenario-dataset/pilot_text status
+python -m data_gen --output datasets/text-v2/pilot_text status
 # Khi quota khả dụng, gọi lại API theo cấu hình hiện có, không đổi model tự động.
 python -m data_gen.pilot --generate
 ```
 
-Report: `generated/scenario-dataset/pilot_text/reports/PILOT_REPORT.md`. Sau khi người dùng cho phép gửi BTC seed tới Gemini, một scenario SC-103 đã sinh API thật và auto-check không lỗi cứng; request SC-001 tiếp theo gặp quota ngày. Những sửa code sau đó làm generation hash của candidate SC-103 thành stale; không tính accepted hoặc giả làm output current.
+Report: `datasets/pilot-text/reports/PILOT_REPORT.md`. Sau khi người dùng cho phép gửi BTC seed tới Gemini, một scenario SC-103 đã sinh API thật và auto-check không lỗi cứng; request SC-001 tiếp theo gặp quota ngày. Những sửa code sau đó làm generation hash của candidate SC-103 thành stale; không tính accepted hoặc giả làm output current.
 
 Không retry tiếp trong ngày hoặc lấy dry-run thay thế. Sau khi quota khả dụng, chạy lại và review theo hash. Review chưa có quyết định người thật. Runtime bốn case chưa chạy: người dùng đã xác nhận chưa có môi trường DB/tools riêng. Không gửi lượt vào backend dùng chung để tạo bằng chứng.
 
@@ -275,11 +290,21 @@ Không retry tiếp trong ngày hoặc lấy dry-run thay thế. Sau khi quota k
 
 ## 12. Cấu trúc hiện hành và giữ output
 
-- `data_gen/briefs/`: nguồn JSON được quản lý phiên bản; `case_catalog.json`: field/checklist.
+- `dataset-workspace/briefs/`: nguồn JSON được quản lý phiên bản; `case_catalog.json`: field/checklist.
 - `workflow.py`, `__main__.py`: năm thao tác; `generation/`: fact, lời khách, assembly, provenance.
 - `validation/scenario_contract.py`: kiểm tra schema/contract; `validation/`: lint và auto-check theo brief, không đọc matrix.
 - `transcripts/`, `schemas/`, `prompts/`: transcript/audio/ASR, schema và prompt đang dùng; `tests/fixtures/`: fixture thật sự được suite gọi.
-- `generated/scenario-dataset/pilot_text/`: candidate hiện hành. Giữ raw, fact pack, scenario, sidecar, manifest và report cần để tiếp tục/review.
+- `datasets/pilot-text/`: candidate hiện hành. Giữ raw, fact pack, scenario, sidecar, manifest và report cần để tiếp tục/review.
 - Manifest generation, quyết định review theo hash và frozen manifest (nếu có) là dữ liệu vận hành, không xóa như log debug.
 - Snapshot code/migration, report lặp, stdout dump và cache test cũ đã bỏ. Các entry point cũ `generation.pipeline`, `generation.run_batch`, `coverage_matrix` không còn hỗ trợ; dùng `python -m data_gen`.
 - Hai version dataset cũ mỗi loại là ngoại lệ retention đã thống nhất; không tính chúng vào corpus mới.
+
+## Vận hành phiên bản C.1/C.4 M1/M2
+
+Cấu trúc và lệnh hiện hành theo [README pipeline](../README.md). Dùng `--workspace`, `--output` và `--run-id` nhất quán giữa sinh, review và manifest. Source brief/fixture/config được quản lý Git, artifact/raw/ledger và dataset output được lưu riêng. Sau khi acceptance file chuyển sang thư mục `accepted`, truy xuất qua Workspace hoặc manifest.
+
+Mẫu mới vào pending. Reviewer ghi call/lượt/field làm evidence, kiểm tra thông tin giả đúng người gọi, địa chỉ đủ tạo đơn, biến thể khớp và các nhãn theo lượt có quote. Reviewer xác nhận hai bản text giữ cùng ý, cùng thực thể và phủ định. Rejected giữ ở pending. Khi retry sau lỗi publish, CLI hoàn tất quyết định cùng hash. Khi nguồn đổi, review cũ thành stale và cần phiên bản dataset mới.
+
+Thiết kế được phân bổ 70 brief/145 call ở M1 và hợp 141 brief/300 call ở M2. Báo cáo quota dùng accepted/current, khử trùng ID/session và kiểm evidence SKU. Benchmark M2 có 40 scenario trong `dataset-workspace/config/benchmarks.json`. Freeze trước khi chạy simulator. SC-006 dùng oracle chính `schedule.callback`, ba tool catalog/inventory/callback được giữ trong sidecar để người gắn nhãn tool theo lượt.
+
+Chặng audio do thành viên audio thực hiện sau text. Handoff từ manifest C.1 accepted, kèm speaker/turn ID, vùng và ground truth. M2 cần ≥100 cuộc, ≥3 giờ, ba miền và ≥20% audio nhiễu. Chỉ số ASR dùng audio và hypothesis thực đo.

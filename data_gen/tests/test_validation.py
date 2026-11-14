@@ -24,7 +24,7 @@ def write_autocheck_metadata(
     (raw_dir / f"{brief_id}_metadata.json").write_text(
         json.dumps({"scenario_id": brief_id}), encoding="utf-8"
     )
-    metadata_dir = scenario_dir.with_name(f"{scenario_dir.name}_metadata")
+    metadata_dir = scenario_dir.parent / "metadata"
     metadata_dir.mkdir()
     (metadata_dir / f"{brief_id}.json").write_text(
         json.dumps(

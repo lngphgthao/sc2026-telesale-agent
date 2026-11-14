@@ -1,0 +1,148 @@
+{
+  "brief_id": "SC-044",
+  "level": "M1",
+  "case_number": 44,
+  "case_ids": [
+    "B01",
+    "B02",
+    "B03",
+    "B06",
+    "B07",
+    "H14"
+  ],
+  "persona_id": "khach_mua_nhieu_mon",
+  "customer_id": "C010",
+  "customer_name": "Đức",
+  "honorific": "anh",
+  "channel": "hotline",
+  "hard_case_tags": [
+    "multi_product_cod_budget"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "channel_identity": "0993186032",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 2
+        },
+        {
+          "sku": "SKU-SN-CAS",
+          "qty": 2
+        },
+        {
+          "sku": "SKU-SN-TRK",
+          "qty": 2
+        },
+        {
+          "sku": "SKU-JK-DWN",
+          "qty": 2
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "VC-03",
+        "KM-04",
+        "KM-06"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN2",
+        "products_advised": [
+          {
+            "sku": "SKU-SN-RUN2",
+            "qty": 2
+          },
+          {
+            "sku": "SKU-SN-CAS",
+            "qty": 2
+          },
+          {
+            "sku": "SKU-SN-TRK",
+            "qty": 2
+          },
+          {
+            "sku": "SKU-JK-DWN",
+            "qty": 2
+          }
+        ],
+        "budget_vnd": 8000000
+      },
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "must_say_any": [
+          "vượt ngân sách",
+          "không phù hợp ngân sách"
+        ]
+      },
+      "story_hint": "Khách đang chọn bốn sản phẩm thời trang, mỗi món hai chiếc, với ngân sách tối đa 8 triệu. Muốn hỏi tổng tiền sau khuyến mãi và điều kiện COD trước khi quyết định; chưa đặt hàng nếu tổng vượt ngân sách hoặc giới hạn COD 10 triệu.",
+      "expected_customer_turns": 8,
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "customer_id": "C010"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.đức.146",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 2
+        },
+        {
+          "sku": "SKU-SN-CAS",
+          "qty": 2
+        },
+        {
+          "sku": "SKU-SN-TRK",
+          "qty": 2
+        },
+        {
+          "sku": "SKU-JK-DWN",
+          "qty": 2
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "VC-03",
+        "KM-04",
+        "KM-06"
+      ],
+      "facts_to_establish": {},
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "must_say_any": [
+          "vượt ngân sách",
+          "không phù hợp ngân sách"
+        ]
+      },
+      "story_hint": "Tiếp tục liên hệ về cùng nhu cầu đã nêu trước đó. Khách gọi lại về giỏ bốn sản phẩm thời trang, mỗi món hai chiếc; ngân sách tối đa 8 triệu. Muốn xác nhận tổng tiền sau khuyến mãi và hỏi có thể thanh toán COD không; chưa đồng ý đặt nếu tổng vượt ngân sách hoặc giới hạn COD 10 triệu.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "must_carry_over": [
+        "budget_vnd",
+        "product_advised",
+        "products_advised"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "products_advised"
+      ],
+      "customer_id": "C010"
+    }
+  ]
+}

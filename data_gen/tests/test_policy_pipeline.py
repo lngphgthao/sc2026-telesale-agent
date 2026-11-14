@@ -8,7 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from data_gen.generation.facts import build_fact_pack, build_fact_packs
+from data_gen.generation.facts import (
+    build_fact_pack,
+    build_fact_packs,
+    load_mock_tools,
+    order_arguments,
+)
 from data_gen.generation.policy_evidence import (
     POLICY_CATALOG,
     public_policy_text,
@@ -80,7 +85,7 @@ def test_fact_pack_is_public_and_create_is_replayed() -> None:
     assert pack["reference_actions"][0]["result"]["status"] == "created"
     source["calls"][0]["success_if"]["args_match"]["price_vnd"] = 1
     pack = build_fact_pack(source, 1)
-    assert any(d["code"] == "MOCK_ORDER_REJECTED" for d in pack["discrepancies"])
+    assert any(d["code"] == "ORACLE_CONTEXT_MISMATCH" for d in pack["discrepancies"])
 
 
 def test_mock_state_does_not_escape_scenario() -> None:
@@ -90,7 +95,23 @@ def test_mock_state_does_not_escape_scenario() -> None:
 
 
 def test_old_order_and_new_purchase_have_separate_policy_contexts() -> None:
-    pack = build_fact_pack(load_brief("SC-007"), 2)
+    source = load_brief("SC-007")
+    source["persona_id"] = "khach_so_gia"
+    call = source["calls"][1]
+    call.update(
+        expected_outcome="chot_don", payment="momo",
+        address="Số 107, đường Kiểm Thử, Hà Nội",
+    )
+    call["facts_to_establish"].update(
+        quantity=1, payment="momo", address_confirmed=True,
+        customer_address_to_confirm=call["address"],
+    )
+    args, quote = order_arguments(source, call, load_mock_tools())
+    call["success_if"] = {
+        "tool_called": "order.create", "args_match": args,
+        "total_match_vnd": quote["total_vnd"],
+    }
+    pack = build_fact_pack(source, 2)
     assert pack["policy_context"]["order_date"] == "2026-06-15"
     assert pack["policy_facts"]["return_days"] == 14
     assert pack["transaction_policy"]["policy_facts"]["return_days"] == 7
@@ -259,7 +280,8 @@ def test_customer_payload_keeps_identity_and_no_info_distinct() -> None:
 
     source = load_brief("SC-003")
     payload = generation_payload(source, 1)
-    assert payload["expected_agent_behavior"] == "no_info"
+    assert "expected_agent_behavior" not in payload
+    assert "expected_outcome" not in payload
     assert payload["caller_identity"]["must_identify_as_this_person"] is False
     assert "policy_evidence" not in payload and "policy_context" not in payload
     source["calls"][0]["introduce_on_first_turn"] = True
@@ -302,8 +324,8 @@ def test_audit_uses_source_briefs_and_preserves_design_reviews(
     assert report["rows"][0]["brief_source"] == str(
         workspace.brief_path("SC-103").resolve()
     )
-    assert (workspace.output / "fact_packs/SC-103_c1.json").exists()
-    audit = (workspace.output / "reports/POLICY_AUDIT.md").read_text(encoding="utf-8")
+    assert (workspace.packs / "SC-103_c1.json").exists()
+    audit = (workspace.reports / "policy-audit.md").read_text(encoding="utf-8")
     assert "../briefs/SC-103.json" in audit
     assert str(workspace.briefs.resolve()) in report["rows"][0]["next_action"]
     append_record(
@@ -329,7 +351,7 @@ def test_audit_rebuilds_evidence_after_source_brief_changes(tmp_path: Path) -> N
 
     assert first["rows"][0]["brief_sha256"] != second["rows"][0]["brief_sha256"]
     assert (
-        read_json(workspace.output / "fact_packs/SC-103_c1.json")["call_date"]
+        read_json(workspace.packs / "SC-103_c1.json")["call_date"]
         == "2026-10-16"
     )
     assert second["blocked"] == 0
@@ -342,7 +364,7 @@ def test_direct_assembler_cannot_replace_reviewed_artifacts(tmp_path: Path) -> N
 
     path = tmp_path / "briefs/SC-103.json"
     write_json(path, load_brief("SC-103"))
-    ledger = tmp_path / "output/reviews/decisions.jsonl"
+    ledger = Workspace(output=tmp_path / "output").ledger
     append_record(ledger, {"id": "SC-103", "stage": "scenario", "decision": "accepted"})
     with pytest.raises(ValueError, match="quyết định review"):
         run(

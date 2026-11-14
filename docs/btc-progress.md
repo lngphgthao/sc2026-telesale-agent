@@ -169,3 +169,25 @@ Chạy `python -m pytest -q backend/tests/unit/test_migration_runner.py backend/
 Không chạy live checkpoint/PostgreSQL, migration, frontend build/demo, ASR hay paired benchmark trong lần cập nhật tài liệu này. Các dòng ngoài phạm vi kiểm lại giữ đánh giá snapshot 2026-11-08 và cần bằng chứng mới trước khi đổi trạng thái.
 
 Ba việc tiếp theo đề xuất: (1) chốt S02 và corpus/audio accepted có manifest, (2) continuity/MCP và paired eval có nhãn audit, (3) feedback loop vòng 0/1. Sau mỗi việc, cập nhật đúng Rxx và bổ sung bằng chứng; không chỉ đổi màu tổng quan.
+
+## Rà soát tính nhất quán brief ngày 2026-11-13
+
+Phạm vi là nguồn thiết kế `dataset-workspace/briefs`, nguồn sinh và validator của pipeline text hiện hành. Các số dưới đây đếm thiết kế, chưa phải corpus accepted hoặc metric nghiệm thu R01/R03/R04/R24. Owner và lịch nghiệm thu nhóm chưa được giao.
+
+- Đã chỉnh 120/141 brief theo kế hoạch được người dùng duyệt. Đồng bộ callback giữa facts/oracle/câu chuyện; giữ thời điểm khách yêu cầu riêng với lịch mock đã điều chỉnh ngày nghỉ. Gỡ dữ kiện mua còn sót, diễn biến tồn kho tương lai và các câu lặp.
+- Persona hỏi nhiều không mua kết thúc chưa mua. Bốn case SC-055/067/079/091 có câu hỏi y tế và handoff theo PB-06. Bốn case SC-059/071/083/095 có giao dịch trong scenario ngày 15/02/2026, cách các cuộc hiện tại hơn 240 ngày. SC-100 chỉ nhận quyền sở hữu CRM sau ngày đơn 17/02.
+- Đã tách ý định nhớ nhầm ở SC-132, ghi đúng slot màu/size bị supersede và đồng bộ nhãn B04/H03/B06. Tất không dùng policy chất liệu giày SP-SN-02.
+- Urban Classic còn xung đột giữa `catalog/products.json` (vải lưới, đế EVA) và `policy/spec-thoi-trang-me-be.md#SP-SN-02` (da tổng hợp, đế cao su). Tạm loại thuộc tính chất liệu khỏi context sinh khách và bỏ evidence SP-SN-02 cho SKU này. Nhóm cần xác nhận với BTC trước khi mở lại claim. Không sửa nguồn BTC.
+- Baseline đối chiếu là catalog/mock BTC hiện có và policy phiên bản 2026-10. Giá lịch sử được mock tính theo ngày gọi; chưa có bằng chứng toàn bộ thuộc tính hoặc policy baseline này từng có hiệu lực tháng 2. Call lịch sử không đưa thông báo nghỉ Q4 vào ngữ cảnh khách.
+
+Bằng chứng local được kiểm lại sau sửa cuối cùng
+
+- 207 test liên quan pass bằng lệnh dưới. Test gồm callback ngày nghỉ, giá mua lịch sử, các profile sửa, policy/context, provenance, workflow và transcript. Một test giữ riêng tình huống mua mới sau khi hỏi đơn cũ bằng dữ liệu test trong bộ nhớ; SC-007 hiện kết thúc chưa mua.
+- Lint và replay toàn bộ 141 brief/300 call không có lỗi hoặc discrepancy; dựng đủ 300 payload và kiểm tra schema assemble trong bộ nhớ. Các lượt giả tối thiểu chỉ dùng cho kiểm tra schema, không được ghi thành transcript hoặc tính metric.
+- Áp dụng nguồn sinh hai lần trong workspace tạm cho nội dung giống nhau. Phân bố giữ M1 70 brief/145 call/30 khách đa phiên/17 khách đa kênh; hợp M1/M2 141 brief/300 call/60 khách đa phiên/37 khách đa kênh/110 SKU dự kiến. Quota và phân cấp giữ nguyên. Hash nguồn trong `data/` trước/sau giống nhau.
+
+```powershell
+python -m pytest data_gen/tests/test_brief_consistency.py data_gen/tests/test_validation.py data_gen/tests/test_generation.py data_gen/tests/test_facts.py data_gen/tests/test_m2_pipeline.py data_gen/tests/test_human_workflow.py data_gen/tests/test_transcripts.py data_gen/tests/test_policy_pipeline.py data_gen/tests/test_assembly.py data_gen/tests/test_case_catalog.py -q
+```
+
+Nguồn triển khai và hồi quy ở [design_corpus.py](../data_gen/design_corpus.py), [lint_briefs.py](../data_gen/validation/lint_briefs.py) và [test_brief_consistency.py](../data_gen/tests/test_brief_consistency.py). Phiếu check hiển thị cảnh báo nguồn/ngữ nghĩa để người review đọc tiếp. Chưa gọi API sinh dữ liệu, chưa tái sinh scenario/transcript, chưa ghi acceptance hoặc chạy benchmark. Artifact và approval cũ cần đối chiếu hash, review lại và tái sinh theo workflow sau thay đổi này.

@@ -79,7 +79,9 @@ def test_persona_system_prompt_is_used_and_fingerprinted() -> None:
     assert "outline sentinel" in system
     assert "4–8" in system
     assert "Style: thực dụng, nhắc giá đối thủ, đòi giảm" in system
-    assert "Vị trí cuộc gọi: 2/3" in system
+    assert "Vị trí cuộc gọi" not in system
+    assert "call_index" not in system
+    assert "scenario_num_calls" not in system
     assert "Patience ban đầu của cuộc gọi: 3" in system
     assert "khách tự xưng ‘chị’, gọi nhân viên là ‘em’" in system
     changed_system, changed_digest = generation_prompt(
@@ -91,10 +93,10 @@ def test_persona_system_prompt_is_used_and_fingerprinted() -> None:
     _, count_changed_digest = generation_prompt(
         "khach_so_gia", call, scenario_num_calls=2
     )
-    assert count_changed_digest != digest
+    assert count_changed_digest == digest
 
 
-def test_generation_payload_includes_call_count_and_patience() -> None:
+def test_generation_payload_hides_call_position_and_preserves_patience() -> None:
     scenario = {
         "persona_id": "khach_so_gia",
         "channel": "hotline",
@@ -110,8 +112,8 @@ def test_generation_payload_includes_call_count_and_patience() -> None:
         ],
     }
     payload = generation_payload(scenario, 2)
-    assert payload["scenario_num_calls"] == 3
-    assert payload["call_index"] == 2
+    assert "scenario_num_calls" not in json.dumps(payload)
+    assert "call_index" not in json.dumps(payload)
     assert payload["persona"]["style"] == "thực dụng, nhắc giá đối thủ, đòi giảm"
     assert payload["persona"]["patience_initial"] == 3
     assert payload["channel"] == "zalo_oa"
@@ -175,6 +177,43 @@ def test_customer_prompt_forbids_inventing_pii() -> None:
     )
     assert "Không tự tạo CCCD, số tài khoản, số điện thoại hoặc địa chỉ" in prompt
     assert "Tạo CCCD, số tài khoản" not in prompt
+
+
+def test_hard_case_context_covers_supported_cases_without_grading_text() -> None:
+    from data_gen.generation.scenario_metadata import HARD_CASE_PRESENTATION
+
+    assert set(HARD_CASE_PRESENTATION) <= set(
+        gen_dialogue.CUSTOMER_HARD_CASE_CONTEXT
+    )
+    for description in gen_dialogue.CUSTOMER_HARD_CASE_CONTEXT.values():
+        assert description.strip()
+        assert "Agent cần" not in description
+        assert "success_if" not in description
+        assert "ground_truth_facts" not in description
+
+
+def test_shared_phone_context_preserves_current_caller_and_private_history() -> None:
+    brief = load_brief("SC-001")
+    brief["hard_case_tags"] = ["shared_phone", "shared_phone"]
+    payload = generation_payload(brief, 2)
+    assert payload["hard_case_context"] == [
+        gen_dialogue.CUSTOMER_HARD_CASE_CONTEXT["shared_phone"]
+    ]
+    assert payload["caller_identity"]["name"] == "Loan"
+    assert payload["previous_customer_facts"] == {"calls": []}
+    assert "Dung" not in json.dumps(payload, ensure_ascii=False)
+    assert "memory_expectation" not in payload
+    assert "success_if" not in payload
+    assert "ground_truth_facts" not in payload
+    system, _ = generation_prompt(brief["persona_id"], brief["calls"][1])
+    assert "`hard_case_context`" in system
+    assert "Chỉ áp dụng phần phù hợp" in system
+
+
+def test_generation_payload_without_hard_cases_has_empty_context() -> None:
+    brief = load_brief("SC-001")
+    brief["hard_case_tags"] = []
+    assert generation_payload(brief, 1)["hard_case_context"] == []
 
 
 def test_gemini_retry_policy_retries_transient_errors_only() -> None:
@@ -249,6 +288,8 @@ def test_generation_emits_clean_and_asr_turns_with_separate_payloads(
         dry_run: bool,
     ) -> str:
         calls.append((system, json.loads(user), seed))
+        if "Kiểm tra tương đương" in system:
+            return json.dumps({"equivalent": [True] * 4})
         if len(calls) == 1:
             return json.dumps(
                 [
@@ -270,7 +311,13 @@ def test_generation_emits_clean_and_asr_turns_with_separate_payloads(
     monkeypatch.setattr(gen_dialogue, "complete", fake_complete)
     path = gen_dialogue.run(source, 1, 7, False, raw_dir=raw_dir)
     raw = json.loads(path.read_text(encoding="utf-8"))
-    assert len(calls) == 2 and calls[0][1]["input_mode"] == "clean"
+    assert len(calls) == 3 and calls[0][1]["input_mode"] == "clean"
+    assert calls[0][1]["hard_case_context"] == [
+        gen_dialogue.CUSTOMER_HARD_CASE_CONTEXT[tag]
+        for tag in dict.fromkeys(source["hard_case_tags"])
+    ]
+    assert "call_index" not in calls[0][1]
+    assert "scenario_num_calls" not in calls[0][1]
     assert calls[1][1]["clean_customer_turns"] == raw["customer_turns"]
     assert len(raw["customer_turns_asr"]) == len(raw["customer_turns"])
     assert (

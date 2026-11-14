@@ -5,8 +5,10 @@ import json
 import re
 from pathlib import Path
 
-from ..config import BTC_DIR, DRYRUN_DIR, FACT_PACKS_DIR, RAW_DIR, SCENARIOS_DIR
+from ..reference_data import customers as reference_customers, workspace_sources
+from ..config import BTC_DIR, DRYRUN_DIR, FACT_PACKS_DIR, OUTPUT_DIR, RAW_DIR, SCENARIOS_DIR
 from .facts import build_fact_packs
+from ..workspace import Workspace
 from .provenance import ensure_unreviewed_output
 from .scenario_metadata import (
     customer_goal_for_call,
@@ -17,7 +19,7 @@ from .scenario_metadata import (
 
 
 def crm_record(brief: dict, customer_id: str | None = None) -> dict:
-    customers = json.loads((BTC_DIR / "catalog/crm_seed.json").read_text(encoding="utf-8"))["customers"]
+    customers = reference_customers()
     customer_id = customer_id or brief.get("customer_id")
     return next((c for c in customers if c["customer_id"] == customer_id), {
         "customer_id": customer_id, "name": "Khách hàng", "honorific": "anh/chị", "phone": "<NEW>"
@@ -62,6 +64,7 @@ def derive_ground_truth(pack: dict) -> dict:
     quote = product.get("quote", {})
     inventory = product.get("inventory", {})
     result = {
+        "execution_evidence": pack.get("reference_actions", []),
         "price_vnd": quote.get("final_price_vnd"),
         "list_price_vnd": quote.get("list_price_vnd"),
         "in_stock": inventory.get("in_stock"),
@@ -72,6 +75,8 @@ def derive_ground_truth(pack: dict) -> dict:
             for item in products
         ),
     }
+    if pack.get("order_quote"):
+        result["order_quote"] = pack["order_quote"]
     if pack.get("callback"):
         result["callback_at"] = pack["callback"]["callback_at"]
     lifecycle = pack.get("order_lifecycle", {})
@@ -93,8 +98,11 @@ def derive_ground_truth(pack: dict) -> dict:
         result["transaction_policy"] = pack["transaction_policy"]
     result["products"] = [
         {"sku": item["sku"],
+         "size": item.get("size"), "color": item.get("color"),
          "name": (item.get("catalog", {}).get("items") or [{}])[0].get("name"),
          "stock_qty": item.get("inventory", {}).get("qty"),
+         "unit_prices_vnd": item.get("quote", {}).get("unit_prices_vnd", []),
+         "line_total_vnd": item.get("quote", {}).get("line_total_vnd"),
          "price_vnd": item.get("quote", {}).get("final_price_vnd"),
          "list_price_vnd": item.get("quote", {}).get("list_price_vnd"),
          "in_stock": item.get("inventory", {}).get("in_stock"),
@@ -224,20 +232,32 @@ def validate_scenario(scenario: dict) -> None:
             raise ValueError(f"{name}: ground_truth_facts is required")
 
 
+@workspace_sources
 def run(
     brief_path: Path,
     dry_run: bool,
     out_dir: Path | None = None,
     raw_dir: Path | None = None,
     fact_packs_dir: Path | None = None,
+    workspace: Workspace | None = None,
 ) -> Path:
     brief = json.loads(brief_path.read_text(encoding="utf-8"))
     if not re.fullmatch(r"SC-(?:\d{3}|DEMO-\d{2})", str(brief.get("brief_id", ""))):
         raise ValueError("brief_id không đúng định dạng scenario hoặc chứa đường dẫn")
-    out_dir = out_dir or (DRYRUN_DIR if dry_run else SCENARIOS_DIR)
-    ensure_unreviewed_output(out_dir.parent, brief["brief_id"])
-    raw_dir = raw_dir or RAW_DIR
-    fact_packs_dir = fact_packs_dir or FACT_PACKS_DIR
+    if out_dir and out_dir.name == "accepted" and out_dir.parent.name == "c4-evaluation-scenarios":
+        raise ValueError("Output mới phải vào pending, acceptance qua CLI review")
+    if dry_run and out_dir and out_dir.resolve().is_relative_to(OUTPUT_DIR.resolve()):
+        raise ValueError("Dry-run phải dùng output QA riêng hoặc artifact run")
+    if workspace is None:
+        output = OUTPUT_DIR
+        if out_dir:
+            output = out_dir.parent.parent if out_dir.parent.name == "c4-evaluation-scenarios" else out_dir.parent
+        workspace = Workspace(brief_path.parent, output)
+        return run(brief_path, dry_run, out_dir, raw_dir, fact_packs_dir, workspace=workspace)
+    out_dir = out_dir or (workspace.artifacts / "dry-run" if dry_run else workspace.scenarios)
+    ensure_unreviewed_output(workspace, brief["brief_id"])
+    raw_dir = raw_dir or workspace.raw
+    fact_packs_dir = fact_packs_dir or workspace.packs
     fact_packs_dir.mkdir(parents=True, exist_ok=True)
     raw, packs = {}, {}
     reference_packs = build_fact_packs(brief)
@@ -257,9 +277,22 @@ def run(
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{brief['brief_id']}.json"
     out.write_text(json.dumps(scenario, ensure_ascii=False, indent=2), encoding="utf-8")
-    metadata_dir = out_dir.with_name(f"{out_dir.name}_metadata")
+    metadata_dir = workspace.metadata
     metadata_dir.mkdir(parents=True, exist_ok=True)
+    (metadata_dir / f"{brief['brief_id']}.json").write_text(
+        json.dumps(scenario_sidecar(brief, packs), ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return out
+
+
+def scenario_sidecar(brief: dict, packs: dict[int, dict]) -> dict:
+    """Metadata ngoài prompt; thuần từ brief và fact pack để lắp lại được."""
     metadata = {
+        "level": brief.get("level", "M1"),
+        "expected_tool_calls": {
+            f"call_{call['call_index']}": call.get("expected_tool_calls", [])
+            for call in brief["calls"]
+        },
         "scenario_id": brief["brief_id"],
         "case_number": brief.get("case_number"),
         "customer_id": brief.get("customer_id"),
@@ -273,6 +306,10 @@ def run(
         },
         "teencode_levels": {
             f"call_{call['call_index']}": call.get("teencode_level", "light" if call.get("input_mode") == "chat_teencode" else "none")
+            for call in brief["calls"]
+        },
+        "text_styles": {
+            f"call_{call['call_index']}": call.get("text_style", "standard")
             for call in brief["calls"]
         },
         "story_hints": {
@@ -292,10 +329,7 @@ def run(
             "resolved": packs[brief["order_lifecycle"]["exchange_in_call"]]["order_lifecycle"],
             "limitation": "ID đơn chỉ thuộc replay offline; runner thật phải bind lại ID từ call 1 trước call 2.",
         }
-    (metadata_dir / f"{brief['brief_id']}.json").write_text(
-        json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    return out
+    return metadata
 
 
 def main() -> None:

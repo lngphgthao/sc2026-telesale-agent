@@ -1,0 +1,115 @@
+{
+  "brief_id": "SC-008",
+  "level": "M2",
+  "case_number": 8,
+  "case_ids": [
+    "B02",
+    "B03",
+    "B06",
+    "B07",
+    "H16"
+  ],
+  "persona_id": "khach_hoi_nhieu_khong_mua",
+  "customer_id": "C010",
+  "customer_name": "Đức",
+  "honorific": "anh",
+  "channel": "hotline",
+  "hard_case_tags": [
+    "version_conflict"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "channel_identity": "0993186032",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "DT-OLD-01",
+        "DT-OLD-02",
+        "DT-OLD-03",
+        "DT-OLD-04",
+        "DT-OLD-05",
+        "LN-01",
+        "LN-02"
+      ],
+      "facts_to_establish": {
+        "purchase_date": "2026-06-15",
+        "callback_requested_at": "2026-10-31T09:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-31T09:00"
+        }
+      },
+      "story_hint": "Hỏi quyền đổi trả cho giao dịch ngày 15/06/2026; khách muốn biết quyền của giao dịch cũ có bị thay đổi khi cửa hàng cập nhật chính sách hay không. Khách chưa quyết định và đề nghị gọi lại ngày 31/10/2026 lúc 09:00.",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "callback_at": "2026-10-31T09:00",
+      "customer_id": "C010",
+      "policy_context": {
+        "source": "scenario_fixture",
+        "order_date": "2026-06-15"
+      }
+    },
+    {
+      "call_index": 2,
+      "days_later": 3,
+      "call_date": "2026-10-18",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.đức.146",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN2-41-XAM"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "DT-OLD-01",
+        "DT-OLD-02",
+        "DT-OLD-03",
+        "DT-OLD-04",
+        "DT-OLD-05"
+      ],
+      "facts_to_establish": {
+        "requested_variant_size": 41,
+        "requested_variant_color": "xam"
+      },
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create",
+          "order.update",
+          "schedule.callback",
+          "handoff.transfer"
+        ]
+      },
+      "story_hint": "Khách tiếp tục hỏi về sản phẩm đã trao đổi. Khách muốn hiểu quyền đổi trả của giao dịch ngày 15/06/2026 theo chính sách tại ngày mua. Sau khi hỏi kỹ, khách chưa mua và muốn xem thêm, sẽ tự liên hệ khi quyết định.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "must_carry_over": [
+        "purchase_date"
+      ],
+      "must_not_ask": [
+        "purchase_date"
+      ],
+      "customer_id": "C010",
+      "policy_context": {
+        "source": "scenario_fixture",
+        "order_date": "2026-06-15"
+      }
+    }
+  ]
+}

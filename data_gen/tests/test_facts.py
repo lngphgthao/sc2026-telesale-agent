@@ -187,7 +187,7 @@ def test_reference_tools_loader_does_not_write_bytecode_into_btc(
     directory = tmp_path / "eval"
     directory.mkdir()
     (directory / "mock_tools.py").write_text("marker = True\n", encoding="utf-8")
-    monkeypatch.setattr(facts, "BTC_DIR", tmp_path)
+    monkeypatch.setattr(facts, "EVAL_DIR", directory)
     assert facts.load_mock_tools().marker is True
     assert not (directory / "__pycache__").exists()
 
@@ -201,7 +201,7 @@ def test_fact_pack_uses_each_calls_channel() -> None:
 @pytest.mark.parametrize("scenario_id", ["SC-001", "SC-002"])
 def test_shared_phone_fact_pack_preserves_unresolved_crm(scenario_id: str) -> None:
     """Ground truth người gọi không được ghi đè kết quả CRM dùng chung SĐT."""
-    path = ROOT / "data_gen/briefs" / f"{scenario_id}.json"
+    path = ROOT / "dataset-workspace/briefs" / f"{scenario_id}.json"
     brief = json.loads(path.read_text(encoding="utf-8"))
     for call in brief["calls"]:
         customer = build_fact_pack(brief, call["call_index"])["customer"]

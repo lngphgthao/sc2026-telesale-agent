@@ -10,6 +10,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .reference_data import workspace_sources
 from .config import BTC_DIR, BRIEFS_DIR, OUTPUT_DIR
 from .generation.facts import build_fact_packs
 from .generation.policy_evidence import POLICY_CATALOG
@@ -24,6 +25,7 @@ from .workflow import (
 )
 
 
+@workspace_sources
 def run_audit(workspace: Workspace) -> dict:
     """Đọc brief nguồn, sinh fact pack và giữ nguyên quyết định review."""
     output = workspace.output.resolve()
@@ -32,7 +34,7 @@ def run_audit(workspace: Workspace) -> dict:
             raise ValueError("Output phải tách biệt thư mục brief nguồn và dữ liệu BTC")
     paths = sorted(workspace.briefs.glob("SC-*.json"))
     for path in paths:
-        ensure_unreviewed_output(output, path.stem)
+        ensure_unreviewed_output(workspace, path.stem)
     rows, counts = [], Counter()
     for path in paths:
         source_bytes = path.read_bytes()
@@ -57,7 +59,7 @@ def run_audit(workspace: Workspace) -> dict:
         for finding in findings:
             counts[finding["code"]] += 1
         for index, pack in packs.items():
-            write_json(output / "fact_packs" / f"{path.stem}_c{index}.json", pack)
+            write_json(workspace.packs / f"{path.stem}_c{index}.json", pack)
         rows.append(
             {
                 "id": path.stem,
@@ -103,7 +105,7 @@ def run_audit(workspace: Workspace) -> dict:
         "rows": rows,
         "next_stage": "Reviewer chốt brief nguồn, sau đó sinh scenario/transcript bằng API thật.",
     }
-    write_json(output / "reports/POLICY_AUDIT.json", report)
+    write_json(workspace.reports / "policy-audit.json", report)
     lines = [
         "# Kiểm tra policy offline",
         "",
@@ -121,7 +123,7 @@ def run_audit(workspace: Workspace) -> dict:
             for d in row["discrepancies"]
         ]
         brief_link = Path(
-            os.path.relpath(row["brief_source"], output / "reports")
+            os.path.relpath(row["brief_source"], workspace.reports)
         ).as_posix()
         cells = [
             f"[{row['id']}](<{brief_link}>)",
@@ -137,7 +139,7 @@ def run_audit(workspace: Workspace) -> dict:
             )
             + " |"
         )
-    (output / "reports/POLICY_AUDIT.md").write_text(
+    (workspace.reports / "policy-audit.md").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
     )
     return public_view(report)
@@ -148,10 +150,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Audit policy và dựng fact pack mock offline"
     )
-    parser.add_argument("--briefs", type=Path, default=BRIEFS_DIR)
+    parser.add_argument("--workspace", type=Path)
+    parser.add_argument("--run-id", default="generation")
+    parser.add_argument("--briefs", type=Path)
     parser.add_argument("--output", type=Path, default=OUTPUT_DIR)
     args = parser.parse_args()
-    report = run_audit(Workspace(args.briefs, args.output))
+    from .config import WORKSPACE_DIR
+    root = args.workspace or (WORKSPACE_DIR if args.briefs is None else None)
+    workspace = Workspace(output=args.output, root=root, run_id=args.run_id)
+    report = run_audit(Workspace(args.briefs or workspace.root / "briefs", args.output, workspace.root, args.run_id))
     print(
         json.dumps(
             {

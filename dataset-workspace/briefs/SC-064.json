@@ -1,0 +1,98 @@
+{
+  "brief_id": "SC-064",
+  "level": "M2",
+  "case_number": 64,
+  "case_ids": [
+    "B01",
+    "B02",
+    "B03",
+    "B07"
+  ],
+  "persona_id": "khach_hoi_nhieu_khong_mua",
+  "customer_id": "C002",
+  "customer_name": "Tuấn",
+  "honorific": "anh",
+  "channel": "hotline",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "channel_identity": "0936270107",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN2-38-TRANG"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "SP-SN-02",
+        "LN-01",
+        "LN-02"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN2",
+        "requested_variant_color": "trang",
+        "requested_variant_size": 38,
+        "callback_requested_at": "2026-10-30T16:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-30T16:00"
+        }
+      },
+      "story_hint": "Hỏi tư vấn về SKU-SN-RUN2, nêu nhu cầu và quyết định có mua hay cần thêm thời gian. Khách chưa quyết định và đề nghị gọi lại ngày 30/10/2026 lúc 16:00. Khách chọn size 38, màu trắng.",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "callback_at": "2026-10-30T16:00",
+      "customer_id": "C002"
+    },
+    {
+      "call_index": 2,
+      "days_later": 1,
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "channel_identity": "0936270107",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN2-38-TRANG"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "SP-SN-02"
+      ],
+      "facts_to_establish": {},
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "catalog.search",
+        "args_match": {
+          "sku": "SKU-SN-RUN2"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "story_hint": "Khách hỏi kỹ chất liệu, kích cỡ và cách bảo quản sản phẩm đã xem ở call trước. Khách chỉ đang thu thập thông tin, chưa có nhu cầu đặt hàng và kết thúc bằng việc muốn xem thêm.",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "must_carry_over": [
+        "product_advised",
+        "requested_variant_color",
+        "requested_variant_size"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C002"
+    }
+  ]
+}

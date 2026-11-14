@@ -1,0 +1,103 @@
+{
+  "brief_id": "SC-124",
+  "case_number": 124,
+  "level": "M2",
+  "case_ids": [
+    "B01",
+    "B02",
+    "B03",
+    "B07",
+    "B04"
+  ],
+  "persona_id": "khach_do_du_hoi_nguoi_nha",
+  "customer_id": "NEW:M2-003",
+  "channel": "chat_fanpage",
+  "hard_case_tags": [],
+  "calls": [
+    {
+      "call_index": 1,
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "customer_id": "NEW:M2-003",
+      "products": [
+        {
+          "sku": "SKU-SS-AX40",
+          "qty": 1
+        }
+      ],
+      "policy_chunk_ids": [
+        "VC-01",
+        "VC-03",
+        "KM-01",
+        "KM-03",
+        "KM-04",
+        "LN-01",
+        "LN-02"
+      ],
+      "promo_codes_in_play": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SS-AX40",
+        "callback_requested_at": "2026-10-17T09:00",
+        "phone_provided": "0999900003"
+      },
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "text_style": "unaccented",
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T09:00"
+        }
+      },
+      "story_hint": "Khách đang tìm hiểu Máy lọc không khí Samsung AX40. Muốn hỏi tính phù hợp và điều kiện mua của từng món, chưa đặt hàng. Xin liên hệ lại 2026-10-17T09:00. Khách cung cấp số 0999900003 để shop nối với cuộc gọi hotline sau."
+    },
+    {
+      "call_index": 2,
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_id": "NEW:M2-003",
+      "products": [
+        {
+          "sku": "SKU-SS-AX40",
+          "qty": 1
+        }
+      ],
+      "policy_chunk_ids": [
+        "VC-01",
+        "VC-03",
+        "KM-01",
+        "KM-03",
+        "KM-04"
+      ],
+      "promo_codes_in_play": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SS-AX40",
+        "quantity": 1,
+        "payment": "bank",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 124, đường Kiểm Thử, TP. Hồ Chí Minh"
+      },
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "text_style": "standard",
+      "payment": "bank",
+      "address": "Số 124, đường Kiểm Thử, TP. Hồ Chí Minh",
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0999900003",
+          "payment": "bank",
+          "address": "Số 124, đường Kiểm Thử, TP. Hồ Chí Minh",
+          "on": "2026-10-17",
+          "sku": "SKU-SS-AX40",
+          "qty": 1,
+          "price_vnd": 6490000
+        },
+        "total_match_vnd": 6490000
+      },
+      "story_hint": "Khách đã cân nhắc và muốn đặt Máy lọc không khí Samsung AX40, số lượng 1, chuyển khoản và giao tới Số 124, đường Kiểm Thử, TP. Hồ Chí Minh. Xác nhận lựa chọn và địa chỉ của chính mình; hỏi shop giá cuối và thời gian giao trước khi shop xác nhận đơn."
+    }
+  ]
+}

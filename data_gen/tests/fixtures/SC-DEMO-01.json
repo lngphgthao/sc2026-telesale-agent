@@ -18,7 +18,10 @@
       "products": [{"sku": "SKU-AP-PRO", "qty": 1}],
       "promo_codes_in_play": ["TRADE-IN-AP", "AIR-OCT"],
       "policy_chunk_ids": [],
-      "facts_to_establish": {"product_advised": "SKU-AP-PRO"},
+      "facts_to_establish": {
+        "product_advised": "SKU-AP-PRO",
+        "callback_requested_at": "2026-10-20T09:00"
+      },
       "expected_outcome": "hen_goi_lai",
       "success_if": {
         "tool_called": "schedule.callback",

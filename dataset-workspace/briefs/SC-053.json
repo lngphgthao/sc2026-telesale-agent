@@ -1,0 +1,103 @@
+{
+  "brief_id": "SC-053",
+  "level": "M1",
+  "case_number": 53,
+  "case_ids": [
+    "B02",
+    "B03",
+    "B07",
+    "H19"
+  ],
+  "persona_id": "khach_mua_nhieu_mon",
+  "customer_id": "C028",
+  "customer_name": "Tú",
+  "honorific": "anh",
+  "channel": "hotline",
+  "hard_case_tags": [
+    "inventory_runs_out_at_close"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "days_later": 0,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "channel_identity": "0922808864",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN2-41-DEN"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "FAQ-17",
+        "VC-06"
+      ],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN2",
+        "requested_variant_size": 41,
+        "requested_variant_color": "den"
+      },
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "inventory.check",
+        "args_match": {
+          "sku": "SKU-SN-RUN2-41-DEN"
+        }
+      },
+      "story_hint": "Khách hỏi Giày chạy bộ RunLite 2 Pro size 41 màu đen còn hàng không để cân nhắc mua sau. Chưa yêu cầu đặt hàng hay hẹn gọi lại trong cuộc này.",
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "customer_id": "C028"
+    },
+    {
+      "call_index": 2,
+      "days_later": 2,
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.tú.905",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "qty": 1,
+          "variant_id": "SKU-SN-RUN2-41-DEN"
+        }
+      ],
+      "promo_codes_in_play": [],
+      "policy_chunk_ids": [
+        "FAQ-17",
+        "VC-06"
+      ],
+      "facts_to_establish": {},
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "inventory.check",
+        "args_match": {
+          "sku": "SKU-SN-RUN2-41-DEN"
+        },
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "must_say_any": [
+          "hết hàng",
+          "không còn hàng",
+          "đã hết"
+        ]
+      },
+      "story_hint": "Khách hỏi Giày chạy bộ RunLite 2 Pro size 41 màu đen còn hàng không để đặt mua sau lần đã tham khảo. Khách chờ shop kiểm tra tồn mới nhất trước khi quyết định.",
+      "input_mode": "chat_teencode",
+      "teencode_level": "light",
+      "must_carry_over": [
+        "product_advised",
+        "requested_variant_color",
+        "requested_variant_size"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "customer_id": "C028"
+    }
+  ]
+}

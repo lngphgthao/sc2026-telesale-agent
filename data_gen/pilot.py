@@ -7,19 +7,20 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .config import BRIEFS_DIR, DATA_GEN_DIR, MODEL, OUTPUT_DIR
+from .config import BRIEFS_DIR, DATA_GEN_DIR, MODEL, OUTPUT_DIR, WORKSPACE_DIR
 from .workflow import Workspace, check, generate_one, production_current, public_view, read_json, safe_text, write_json
 
 
-PILOT_CONFIG = DATA_GEN_DIR / "pilot_text.json"
-PILOT_OUTPUT = OUTPUT_DIR / "pilot_text"
+PILOT_CONFIG = WORKSPACE_DIR / "config/pilot.json"
+PILOT_OUTPUT = OUTPUT_DIR.parent / "pilot-text"
 
 
-def run(*, generate: bool = False, output: Path = PILOT_OUTPUT) -> dict:
+def run(*, generate: bool = False, output: Path = PILOT_OUTPUT, workspace_root: Path | None = None) -> dict:
     """Kiểm tra đủ 12 thiết kế, thử API thật khi yêu cầu; lỗi nguồn không được đổi mục tiêu."""
-    config = read_json(PILOT_CONFIG)
-    workspace = Workspace(BRIEFS_DIR, output)
-    report_path = output / "reports/pilot_report.json"
+    config = read_json(workspace_root / "config/pilot.json" if workspace_root else PILOT_CONFIG)
+    root = workspace_root or (WORKSPACE_DIR if output.resolve() == PILOT_OUTPUT.resolve() else None)
+    workspace = Workspace(workspace_root / "briefs" if workspace_root else BRIEFS_DIR, output, root, "pilot")
+    report_path = workspace.reports / "pilot-report.json"
     previous = read_json(report_path) if report_path.exists() else {}
     previous_rows = {row["id"]: row for row in previous.get("rows", [])}
     rows = []
@@ -43,14 +44,14 @@ def run(*, generate: bool = False, output: Path = PILOT_OUTPUT) -> dict:
                 except (RuntimeError, ValueError, OSError, KeyError, TypeError) as error:
                     api_error = safe_text(error)
                     row.update(status="generation_failed", error=api_error)
-        if (output / "scenarios" / f"{scenario_id}.json").exists():
+        if (workspace.scenario_path(scenario_id)).exists():
             row["current_generation"] = production_current(workspace, scenario_id)
             row["artifact_errors"] = check(workspace, scenario_id, render=False)["artifact_errors"]
         rows.append(row)
     transcript_result = previous.get("transcripts", {"status": "not_generated"}) if not generate else {"status": "not_generated"}
     if generate and not api_error and any(row["status"] == "candidate_needs_review" for row in rows):
         from .transcripts.corpus import generate_from_scenarios
-        transcript_result = generate_from_scenarios(output / "scenarios", BRIEFS_DIR, seed=7, output_dir=output)
+        transcript_result = generate_from_scenarios(workspace.scenarios, BRIEFS_DIR, seed=7, output_dir=output, workspace=workspace)
         for scenario_id in config["scenario_ids"]:
             check(workspace, scenario_id)
     runtime = {
@@ -65,7 +66,7 @@ def run(*, generate: bool = False, output: Path = PILOT_OUTPUT) -> dict:
         "human_review": "pending — không tự ghi accepted", "accepted_scenarios": 0,
         "complete": False, "audio_asr": "not_in_scope",
     }
-    write_json(output / "reports/pilot_report.json", report)
+    write_json(workspace.reports / "pilot-report.json", report)
     lines = ["# Pilot text M1", "", "Bản thực thi hiện tại, không phải báo cáo metric agent hoặc acceptance.", "",
              f"Model generation: `{MODEL}`; kế hoạch: {len(rows)} scenario.", "",
              "| Scenario | Trạng thái | Lỗi nguồn/nội dung |", "|---|---|---|"]
@@ -80,7 +81,7 @@ def run(*, generate: bool = False, output: Path = PILOT_OUTPUT) -> dict:
                   "- TTS/ASR không thuộc pilot text."])
     if api_error:
         lines.extend(["", "## Lỗi API thật", "", safe_text(api_error), "", "Batch dừng sau lỗi, không đổi model/provider hoặc báo dry-run thành dữ liệu thật."])
-    (output / "reports/PILOT_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (workspace.reports / "PILOT_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return report
 
 
@@ -92,11 +93,12 @@ def main() -> None:
             stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--generate", action="store_true")
+    parser.add_argument("--workspace", type=Path)
     parser.add_argument("--output", type=Path, default=PILOT_OUTPUT)
     args = parser.parse_args()
     if args.output.resolve() == OUTPUT_DIR.resolve():
         parser.error("Pilot phải dùng output riêng")
-    report = run(generate=args.generate, output=args.output.resolve())
+    report = run(generate=args.generate, output=args.output.resolve(), workspace_root=args.workspace)
     print(json.dumps(public_view(report), ensure_ascii=False, indent=2))
 
 

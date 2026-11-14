@@ -42,6 +42,10 @@ def review_state(
         matches = False
     if not matches or not current:
         return "Duyệt lại", record
+    if record.get("decision") == "accepted" and stage != "design":
+        accepted = workspace.accepted_scenarios if stage == "scenario" else workspace.accepted_transcripts
+        if path.parent != accepted:
+            return "Chờ publish", record
     label = "Đã duyệt" if record.get("decision") == "accepted" else "Cần sửa"
     return label, record
 
@@ -49,7 +53,7 @@ def review_state(
 def write_tracker(workspace: Workspace, report: dict | None = None) -> Path:
     """Sinh snapshot có link và bằng chứng; quyết định vẫn lấy từ ledger."""
     report = status(workspace) if report is None else report
-    path = workspace.output / "reports/REVIEW_TRACKER.md"
+    path = workspace.reports / "REVIEW_TRACKER.md"
     local_time = datetime.now(timezone(timedelta(hours=7)))
     lines = [
         "# Theo dõi review dataset", "",
@@ -90,7 +94,7 @@ def write_tracker(workspace: Workspace, report: dict | None = None) -> Path:
             (sid, "design", brief_path, not row["errors"]),
             (
                 sid, "scenario",
-                workspace.output / "scenarios" / f"{sid}.json",
+                workspace.scenario_path(sid),
                 row["validated"] and row["design_approved"],
             ),
         ]
@@ -99,7 +103,7 @@ def write_tracker(workspace: Workspace, report: dict | None = None) -> Path:
                 identifier = f"{sid}_call_{call['call_index']}"
                 artifacts.append((
                     identifier, "transcript",
-                    workspace.output / "transcripts" / f"{identifier}.json",
+                    workspace.transcript_path(identifier),
                     row["generated"],
                 ))
                 expected_transcripts += 1
@@ -131,7 +135,7 @@ def write_tracker(workspace: Workspace, report: dict | None = None) -> Path:
                 "--stage transcript",
             )
         task = table_text("; ".join(row["errors"]) if row["errors"] else task)
-        card = workspace.output / "reports/cards" / f"{sid}.md"
+        card = workspace.reports / "cards" / f"{sid}.md"
         if card.exists():
             task = link(card, "Mở phiếu") + "<br>" + task
         lines.append("| " + " | ".join([
@@ -171,6 +175,16 @@ def write_tracker(workspace: Workspace, report: dict | None = None) -> Path:
         )) + " |")
     if not decisions:
         lines.extend(["", "Chưa có quyết định review."])
+    migrated = workspace.reports / "migration-tasks.md"
+    if migrated.exists():
+        lines.extend(["", "## Việc còn mở từ kế hoạch trước migration", "",
+                      "Đối chiếu lại trạng thái dịch vụ và quota khi thực hiện. Bản lịch sử được giữ tại "
+                      "[migration-tasks.md](migration-tasks.md).", "",
+                      "- [ ] Người duyệt chốt design/oracle của pilot và brief nguồn.",
+                      "- [ ] Sinh lại candidate stale, kiểm tra và duyệt từng scenario/transcript.",
+                      "- [ ] Kiểm chứng SC-102 với ID đơn runtime và sự kiện nhận hàng có nguồn.",
+                      "- [ ] Chạy full/baseline trong môi trường cô lập, freeze và lưu bằng chứng C.4.",
+                      "- [ ] Bàn giao audio/ASR từ manifest C.1 accepted và xác minh quota bằng file thực."])
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path

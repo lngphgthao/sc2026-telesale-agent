@@ -65,7 +65,7 @@ def read_policy_chunks(chunk_ids: list[str], root: Path = BTC_DIR) -> list[dict]
 
 
 def public_projection(value: object, on: str | None = None,
-                      root: Path = BTC_DIR) -> object:
+                      root: Path = BTC_DIR, *, preserve_fictional_pii: bool = False) -> object:
     """Loại dữ liệu hạn chế trước persistence, CLI, card và prompt."""
     future_codes = []
     if on:
@@ -94,8 +94,9 @@ def public_projection(value: object, on: str | None = None,
             for code in future_codes:
                 item = re.sub(r"(?<!\w)" + re.escape(code) + r"(?!\w)",
                               "[chương trình chưa công bố]", item)
-            item = re.sub(r"(?<!\d)(\d{9,19})(?!\d)",
-                          lambda m: "*" * (len(m[1]) - 4) + m[1][-4:], item)
+            if not preserve_fictional_pii:
+                item = re.sub(r"(?<!\d)(\d{9,19})(?!\d)",
+                              lambda m: "*" * (len(m[1]) - 4) + m[1][-4:], item)
             return item
         return item
 

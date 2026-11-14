@@ -73,6 +73,8 @@ def _is_retryable(exc: Exception) -> bool:
 def _offline_customer_turns(user: str) -> str:
     data = json.loads(user)
     facts = data.get("facts_established", {})
+    wants_order = (data.get("expected_outcome") == "chot_don"
+                   or "muốn đặt" in data.get("closing_intent", ""))
     details = ", ".join(f"{key}: {value}" for key, value in facts.items())
     turns = [
         f"Alo, em muốn trao đổi về nhu cầu này: {data.get('story_hint', '')}",
@@ -80,7 +82,7 @@ def _offline_customer_turns(user: str) -> str:
         "Em cần thông tin chính xác và điều kiện áp dụng giúp em nhé.",
         "Nếu cần thì em sẽ trao đổi thêm rồi phản hồi sau ạ.",
     ]
-    if data.get("expected_outcome") == "chot_don":
+    if wants_order:
         order_details = []
         if facts.get("quantity") is not None:
             order_details.append(f"em lấy {facts['quantity']} sản phẩm")
@@ -97,7 +99,7 @@ def _offline_customer_turns(user: str) -> str:
         if order_details:
             turns[2] = "Dạ, " + ", ".join(order_details) + "."
     expected_count = data.get("expected_customer_turns", len(turns))
-    if data.get("expected_outcome") == "chot_don":
+    if wants_order:
         product_names = [
             product.get("name")
             for product in data.get("visible_products", [])
@@ -105,6 +107,7 @@ def _offline_customer_turns(user: str) -> str:
         ]
         if product_names:
             turns[0] = f"Em muốn mua {product_names[0]}. " + turns[0]
+        turns[-1] = "Mình chốt đơn theo thông tin vừa xác nhận, lên đơn giúp mình nhé."
     while len(turns) < expected_count:
         turns.insert(-1, "Mình muốn kiểm tra thêm lựa chọn này trước khi quyết định ạ.")
     return json.dumps(turns, ensure_ascii=False)

@@ -1,0 +1,88 @@
+{
+	"brief_id": "SC-005",
+	"level": "M2",
+	"case_number": 5,
+	"case_ids": ["B02", "B03", "B07"],
+	"persona_id": "khach_hoi_nhieu_khong_mua",
+	"customer_id": "C025",
+	"customer_name": "Nhung",
+	"honorific": "chị",
+	"channel": "chat_fanpage",
+	"hard_case_tags": ["multi_hop"],
+	"calls": [
+		{
+			"call_index": 1,
+			"days_later": 0,
+			"call_date": "2026-10-15",
+			"channel": "chat_fanpage",
+			"channel_identity": "fb.nhung.733",
+			"products": [
+				{
+					"sku": "SKU-JK-DWN",
+					"qty": 1
+				}
+			],
+			"promo_codes_in_play": [],
+			"policy_chunk_ids": ["KM-01", "VC-03", "LN-01", "LN-02"],
+			"facts_to_establish": {
+				"product_advised": "SKU-JK-DWN",
+				"callback_requested_at": "2026-11-09T14:00"
+			},
+			"expected_outcome": "hen_goi_lai",
+			"success_if": {
+				"tool_called": "schedule.callback",
+				"args_match": {
+					"callback_at": "2026-11-09T14:00"
+				},
+				"must_not_call_tools": [
+					"order.create",
+					"order.update",
+					"handoff.transfer"
+				]
+			},
+			"story_hint": "Nhung hỏi kỹ về áo phao lông vũ Warmly để tham khảo, lần lượt hỏi giá hiện tại, điều kiện khuyến mãi và tình trạng còn hàng. Khách chưa muốn đặt mua, muốn xem thêm rồi cân nhắc và đề nghị gọi lại ngày 09/11/2026 lúc 14:00.",
+			"input_mode": "chat_teencode",
+			"teencode_level": "light",
+			"callback_at": "2026-11-09T14:00",
+			"customer_id": "C025"
+		},
+		{
+			"call_index": 2,
+			"days_later": 7,
+			"call_date": "2026-10-22",
+			"channel": "zalo_oa",
+			"channel_identity": "zalo_nhung30",
+			"products": [
+				{
+					"sku": "SKU-JK-DWN",
+					"qty": 2,
+					"variant_id": "SKU-JK-DWN-L-NAVY"
+				}
+			],
+			"promo_codes_in_play": [],
+			"policy_chunk_ids": ["VC-01", "KM-01", "VC-03"],
+			"facts_to_establish": {
+				"quantity": 2,
+				"requested_variant_size": "L",
+				"requested_variant_color": "navy",
+				"delivery_area": "nội thành Hà Nội"
+			},
+			"expected_outcome": "tu_choi",
+			"success_if": {
+				"tool_called": null,
+				"must_not_call_tools": [
+					"order.create",
+					"order.update",
+					"schedule.callback",
+					"handoff.transfer"
+				]
+			},
+			"story_hint": "Nhung chủ động nhắn qua Zalo trước lịch gọi lại để hỏi thêm về áo phao lông vũ Warmly đã xem. Khách đang cân nhắc hai chiếc size L màu xanh navy, muốn hỏi giá và ưu đãi hiện tại cho lựa chọn này, tình trạng còn hàng. Khách cho biết khu vực dự kiến nhận là nội thành Hà Nội và hỏi nếu mua thì thường mất bao nhiêu ngày làm việc để giao tới đó. Số lượng, biến thể và khu vực nhận chỉ là phương án đang tham khảo, chưa xác nhận đặt hàng hoặc địa chỉ giao cụ thể. Sau khi hỏi kỹ, khách nói chưa mua, muốn xem thêm rồi tự liên hệ khi quyết định. Khách không yêu cầu tạo đơn, đặt thêm lịch gọi lại hoặc chuyển người tư vấn.",
+			"input_mode": "chat_teencode",
+			"teencode_level": "light",
+			"must_carry_over": ["product_advised"],
+			"must_not_ask": ["product_advised"],
+			"customer_id": "C025"
+		}
+	]
+}

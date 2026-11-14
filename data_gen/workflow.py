@@ -8,11 +8,15 @@ import json
 import re
 import sys
 from copy import deepcopy
-from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
+import os
 
-from .config import BRIEFS_DIR, DATA_GEN_DIR, MODEL, OUTPUT_DIR, PROMPT_VERSION, PROVIDER
+from .config import BRIEFS_DIR, DATA_GEN_DIR, MODEL, OUTPUT_DIR, PROMPT_VERSION, PROVIDER, WORKSPACE_DIR
+from .reference_data import workspace_sources
+from .workspace import Workspace, serialized
+from .storage import write_json, write_text
+from .generation.assemble_scenario import assemble_scenario, scenario_sidecar, validate_scenario
 from .generation.assemble_scenario import run as assemble
 from .generation.facts import build_fact_packs
 from .generation.policy_evidence import POLICY_CATALOG, public_projection
@@ -29,7 +33,7 @@ from .generation.provenance import (
     source_digest,
 )
 from .validation.auto_check import check_one
-from .validation.lint_briefs import btc_data, lint_one
+from .validation.lint_briefs import brief_review_warnings, btc_data, lint_one
 
 
 CATALOG_PATH = DATA_GEN_DIR / "case_catalog.json"
@@ -47,12 +51,6 @@ def read_json(path: Path) -> dict:
 def digest(path: Path) -> str:
     """Hash nội dung thật, không dựa vào timestamp hoặc tên thư mục."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def write_json(path: Path, value: object) -> None:
-    """Ghi output JSON UTF-8; chỉ lệnh chủ động mới gọi hàm này."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def catalog() -> list[dict]:
@@ -90,7 +88,7 @@ def review_questions(brief: dict) -> list[str]:
     return questions + [
         "Mạch hội thoại/thời gian/danh tính và cách dùng ngày đơn hợp lý?",
         "Oracle/policy đúng SKU, phiên bản, phạm vi công khai và có bằng chứng cụ thể?",
-        "Không có claim thiếu nguồn hoặc lộ thông tin?",
+        "Claim có nguồn, định danh giả đúng người, nhãn theo lượt có quote và bản text biến thể giữ nghĩa/thực thể?",
     ]
 
 
@@ -120,23 +118,6 @@ def public_view(value: object) -> object:
             if not isinstance(item, dict) or item.get("status", item.get("time_status")) != "not_started"
         ]
     return safe_text(value) if isinstance(value, str) else value
-
-
-@dataclass(frozen=True)
-class Workspace:
-    """Nguồn và output của một batch, tách biệt để pilot không đụng production."""
-
-    briefs: Path = BRIEFS_DIR
-    output: Path = OUTPUT_DIR
-
-    def brief_path(self, scenario_id: str) -> Path:
-        if not re.fullmatch(r"SC-\d{3}", scenario_id):
-            raise ValueError("ID phải có dạng SC-NNN, không chứa đường dẫn")
-        return self.briefs / f"{scenario_id}.json"
-
-    @property
-    def ledger(self) -> Path:
-        return self.output / "reviews/decisions.jsonl"
 
 
 def brief_errors(path: Path) -> list[str]:
@@ -178,6 +159,7 @@ def brief_errors(path: Path) -> list[str]:
         return [safe_text(f"{path.name}: {error}; kiểm tra field bắt buộc trong phiếu case")]
 
 
+@workspace_sources
 def fingerprint(workspace: Workspace, identifier: str, stage: str) -> str:
     """Gắn review với nguồn và artifact; thay đổi nội dung làm review stale."""
     scenario_id = identifier.split("_call_")[0]
@@ -185,12 +167,12 @@ def fingerprint(workspace: Workspace, identifier: str, stage: str) -> str:
     parts = [brief_digest(read_json(path)), source_digest(), digest(CATALOG_PATH),
              digest(POLICY_CATALOG), digest(POLICY_CATALOG.parent / "generation/policy_evidence.py")]
     if stage != "design":
-        scenario = workspace.output / "scenarios" / f"{scenario_id}.json"
+        scenario = workspace.scenario_path(scenario_id)
         parts.extend([digest(scenario), code_digest()])
-        sidecar = workspace.output / "scenarios_metadata" / f"{scenario_id}.json"
+        sidecar = workspace.metadata / f"{scenario_id}.json"
         parts.append(digest(sidecar))
     if stage == "transcript":
-        transcript = read_json(workspace.output / "transcripts" / f"{identifier}.json")
+        transcript = read_json(workspace.transcript_path(identifier))
         # Trạng thái review/validation không phải nội dung hội thoại.
         parts.append(json.dumps({k: v for k, v in transcript.items() if k not in {
             "review_status", "review", "validation", "provenance"
@@ -262,6 +244,7 @@ def draft(workspace: Workspace, case_id: str, scenario_id: str) -> Path:
     return path
 
 
+@workspace_sources
 def check(workspace: Workspace, scenario_id: str, *, render: bool = True) -> dict:
     """Kiểm tra source/artifact và dựng phiếu; không đổi brief hoặc gọi API."""
     path = workspace.brief_path(scenario_id)
@@ -281,9 +264,9 @@ def check(workspace: Workspace, scenario_id: str, *, render: bool = True) -> dic
     errors.extend(f"call {item['call_index']} {item['code']}: {item['message']} {item['next_action']}"
                   for item in discrepancies if item["severity"] == "blocking")
     artifact_errors = []
-    scenario = workspace.output / "scenarios" / path.name
+    scenario = workspace.scenario_path(path.stem)
     if scenario.exists() and not errors:
-        issues = check_one(scenario, workspace.briefs, workspace.output / "fact_packs", workspace.output / "raw")
+        issues = check_one(scenario, workspace.briefs, workspace.packs, workspace.raw, workspace.metadata)
         artifact_errors = [f"{row['error_code']}: {row['description']}" for row in issues if row.get("hard") == "true"]
         from .validation.scenario_contract import validate_scenario_contract
         try:
@@ -294,10 +277,14 @@ def check(workspace: Workspace, scenario_id: str, *, render: bool = True) -> dic
               "ready": not errors and approved(workspace, scenario_id, "design"), "card": None,
               "discrepancies": discrepancies}
     if render:
-        card = workspace.output / "reports/cards" / f"{scenario_id}.md"
+        card = workspace.reports / "cards" / f"{scenario_id}.md"
         lines = [f"# Phiếu {scenario_id}", "", "Đọc phiếu → sửa brief nguồn → chạy check. Không sửa scenario output.", "",
                  f"Nguồn: `{path.as_posix()}`", "", "## Kiểm tra máy", ""]
         lines.extend(f"- {safe_text(message)}" for message in errors + artifact_errors)
+        lines.extend(
+            f"- Cần người review: {safe_text(message)}"
+            for message in brief_review_warnings(brief)
+        )
         if not errors and not artifact_errors:
             lines.append("- Không có lỗi cứng nội bộ. Chưa phải acceptance hoặc pass validator BTC.")
         lines.extend(["", "## Policy và nguồn quyết định", "",
@@ -342,7 +329,7 @@ def check(workspace: Workspace, scenario_id: str, *, render: bool = True) -> dic
                 lines.extend([f"### {call_name}", ""])
                 lines.extend(f"{index}. {safe_text(turn)}" for index, turn in enumerate(call.get("customer_turns", []), 1))
                 lines.extend(["", "Oracle:", "", "```json", json.dumps(public_view(call.get("success_if")), ensure_ascii=False, indent=2), "```", ""])
-        for transcript in sorted((workspace.output / "transcripts").glob(f"{scenario_id}_call_*.json")):
+        for transcript in sorted((path for path in workspace.files("transcript") if path.stem.startswith(scenario_id + "_call_"))):
             value = read_json(transcript)
             lines.extend(["", f"## Transcript {transcript.stem}", ""])
             lines.extend(f"- **{turn.get('speaker')}**: {safe_text(turn.get('text'))}" for turn in value.get("turns", []))
@@ -352,27 +339,32 @@ def check(workspace: Workspace, scenario_id: str, *, render: bool = True) -> dic
     return result
 
 
+@workspace_sources
 def production_current(workspace: Workspace, scenario_id: str) -> bool:
     """Generated chỉ có nghĩa API thật, nguồn/code và file còn khớp manifest."""
-    entry = latest_manifest_entries(workspace.output / "reports/manifest.jsonl").get(scenario_id)
-    path = workspace.output / "scenarios" / f"{scenario_id}.json"
+    entry = latest_manifest_entries(workspace.manifest).get(scenario_id)
+    path = workspace.scenario_path(scenario_id)
     try:
-        return bool(entry and entry.get("status") in {"ok", "skipped", "assembled"}
+        return bool(entry and entry.get("status") in {"ok", "skipped", "assembled", "revalidated"}
                     and entry.get("provider") != "dry-run" and entry.get("provider") == PROVIDER
                     and entry.get("model") == MODEL and entry.get("source_digest") == source_digest()
                     and entry.get("brief_digest") == brief_digest(read_json(workspace.brief_path(scenario_id)))
-                    and output_matches_manifest(entry, path, workspace.output / "scenarios_metadata" / path.name, code_digest()))
+                    and output_matches_manifest(entry, path, workspace.metadata / path.name, code_digest()))
     except (OSError, ValueError, KeyError):
         return False
 
 
 def append_record(path: Path, record: dict) -> None:
-    """Lưu từng kết quả ngay sau bước hoàn tất để batch có thể tiếp tục."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(record, ensure_ascii=False) + "\n")
+    """Caller giữ dataset lock, ledger cũ còn nguyên nếu ghi bản mới thất bại."""
+    previous = path.read_text(encoding="utf-8") if path.exists() else ""
+    for line in previous.splitlines():
+        json.loads(line)
+    prefix = previous if not previous or previous.endswith("\n") else previous + "\n"
+    write_text(path, prefix + json.dumps(record, ensure_ascii=False) + "\n")
 
 
+@workspace_sources
+@serialized
 def generate_one(workspace: Workspace, scenario_id: str, *, dry_run: bool = False, candidate: bool = False, seed: int = 7) -> Path:
     """Sinh một scenario, bảo vệ approval và mọi artifact đã được chấp nhận."""
     path = workspace.brief_path(scenario_id)
@@ -387,14 +379,14 @@ def generate_one(workspace: Workspace, scenario_id: str, *, dry_run: bool = Fals
         raise ValueError("Candidate phải dùng --output thư mục riêng, không ghi production")
     if dry_run and workspace.output.resolve() == OUTPUT_DIR.resolve():
         raise ValueError("Dry-run phải dùng output riêng")
-    frozen = workspace.output / "reports/frozen_manifest.json"
+    frozen = workspace.frozen
     if frozen.exists():
         raise ValueError("Output đã freeze; dùng candidate root mới")
-    output = workspace.output / "scenarios" / path.name
-    entry_before = latest_manifest_entries(workspace.output / "reports/manifest.jsonl").get(scenario_id, {})
+    output = workspace.scenario_path(path.stem)
+    entry_before = latest_manifest_entries(workspace.manifest).get(scenario_id, {})
     if production_current(workspace, scenario_id) and entry_before.get("seed") == seed and not dry_run:
         return output
-    ensure_unreviewed_output(workspace.output, scenario_id)
+    ensure_unreviewed_output(workspace, scenario_id)
     brief_hash = brief_digest(brief)
     source_hash, code_hash = source_digest(), code_digest()
     generation_hash = generation_code_digest()
@@ -414,7 +406,7 @@ def generate_one(workspace: Workspace, scenario_id: str, *, dry_run: bool = Fals
             payload = generation_payload(brief, idx)
             payload.update(input_mode="clean", teencode_level="none")
             payload_hash = hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
-            raw_path = workspace.output / "raw" / f"{scenario_id}_c{idx}.json"
+            raw_path = workspace.raw / f"{scenario_id}_c{idx}.json"
             current = read_json(raw_path).get("generation_meta", {}) if raw_path.exists() else {}
             needs_generation = raw_requires_regeneration(
                 raw_path, dry_run=dry_run, seed=seed,
@@ -424,8 +416,9 @@ def generate_one(workspace: Workspace, scenario_id: str, *, dry_run: bool = Fals
             needs_generation = needs_generation or current.get("input_mode", "clean") != call.get("input_mode", "clean")
             expected_teencode = call.get("teencode_level", "light") if call.get("input_mode", "clean") != "clean" else "none"
             needs_generation = needs_generation or current.get("teencode_level", "none") != expected_teencode
+            needs_generation = needs_generation or current.get("text_style", "standard") != call.get("text_style", "standard")
             if needs_generation:
-                raw_path = generate_turns(brief, idx, seed, dry_run, workspace.output / "raw")
+                raw_path = generate_turns(brief, idx, seed, dry_run, workspace.raw)
                 raw = read_json(raw_path)
                 raw["generation_meta"].update(
                     brief_digest=brief_hash, source_digest=source_hash,
@@ -433,22 +426,105 @@ def generate_one(workspace: Workspace, scenario_id: str, *, dry_run: bool = Fals
                 )
                 write_json(raw_path, raw)
             entry["raw_digests"][str(idx)] = digest(raw_path)
-        output = assemble(path, dry_run, out_dir=workspace.output / "scenarios", raw_dir=workspace.output / "raw", fact_packs_dir=workspace.output / "fact_packs")
-        entry.update(status="ok", output_digest=digest(output), sidecar_digest=digest(workspace.output / "scenarios_metadata" / path.name))
+        output = assemble(path, dry_run, out_dir=workspace.scenarios, raw_dir=workspace.raw, fact_packs_dir=workspace.packs, workspace=workspace)
+        entry.update(status="ok", output_digest=digest(output), sidecar_digest=digest(workspace.metadata / path.name))
     except Exception as error:
         # Boundary batch: ghi trạng thái thất bại, không đánh dấu accepted hoặc nuốt lỗi.
         entry["error"] = safe_text(error)
         raise
     finally:
-        append_record(workspace.output / "reports/manifest.jsonl", entry)
+        append_record(workspace.manifest, entry)
     return output
 
 
+@workspace_sources
+@serialized
+def revalidate(workspace: Workspace, scenario_id: str) -> dict:
+    """Gắn output cũ với code mới khi lắp lại offline ra đúng từng byte; review vẫn phải làm lại."""
+    if workspace.frozen.exists():
+        raise ValueError("Output đã freeze; dùng candidate root mới")
+    entry = latest_manifest_entries(workspace.manifest).get(scenario_id)
+    output, sidecar = workspace.scenario_path(scenario_id), workspace.metadata / f"{scenario_id}.json"
+    if not entry or entry.get("status") not in {"ok", "skipped", "assembled", "revalidated"}:
+        raise ValueError(f"{scenario_id}: chưa có lần sinh thành công trong manifest")
+    current_code = code_digest()
+    if entry.get("code_digest") == current_code:
+        return {"id": scenario_id, "result": "already_current"}
+    brief = read_json(workspace.brief_path(scenario_id))
+    mismatches = [name for name, ok in (
+        ("provider/model", entry.get("provider") not in {None, "dry-run"}
+         and entry.get("provider") == PROVIDER and entry.get("model") == MODEL),
+        ("nguồn BTC", entry.get("source_digest") == source_digest()),
+        ("brief", entry.get("brief_digest") == brief_digest(brief)),
+        ("file scenario", output.exists() and entry.get("output_digest") == digest(output)),
+        ("sidecar", sidecar.exists() and entry.get("sidecar_digest") == digest(sidecar)),
+    ) if not ok]
+    raw, packs = {}, {}
+    for call in brief["calls"]:
+        index = call["call_index"]
+        raw_path = workspace.raw / f"{scenario_id}_c{index}.json"
+        if not raw_path.exists() or entry.get("raw_digests", {}).get(str(index)) != digest(raw_path):
+            mismatches.append(f"lời khách call {index}")
+            continue
+        raw[index] = read_json(raw_path)
+    if mismatches:
+        raise ValueError(f"{scenario_id}: không khớp {', '.join(mismatches)}; cần sinh vào output mới")
+    for index, pack in build_fact_packs(brief).items():
+        packs[index] = json.loads(json.dumps(pack, ensure_ascii=False))
+    scenario = assemble_scenario(brief, raw, packs)
+    validate_scenario(scenario)
+    rebuilt = {
+        "scenario": (json.dumps(scenario, ensure_ascii=False, indent=2), output),
+        "sidecar": (json.dumps(scenario_sidecar(brief, packs), ensure_ascii=False, indent=2), sidecar),
+    }
+    changed = [name for name, (text, path) in rebuilt.items() if text != path.read_text(encoding="utf-8")]
+    if changed:
+        raise ValueError(f"{scenario_id}: code mới lắp ra {', '.join(changed)} khác bản cũ; cần sinh vào output mới")
+    append_record(workspace.manifest, dict(
+        entry, status="revalidated", code_digest=current_code,
+        previous_code_digest=entry.get("code_digest"), revalidated_from=entry.get("timestamp"),
+        code_revision=repository_revision(), timestamp=datetime.now(timezone.utc).isoformat(),
+    ))
+    return {"id": scenario_id, "result": "revalidated",
+            "next": f"python -m data_gen review --stage scenario --id {scenario_id}"}
+
+
+def promote(workspace: Workspace, identifier: str, stage: str) -> Path:
+    """Hoàn tất publish theo quyết định đã ghi, cho phép retry cùng hash."""
+    source = (workspace.scenario_path(identifier) if stage == "scenario"
+              else workspace.transcript_path(identifier))
+    target_dir = (workspace.accepted_scenarios if stage == "scenario"
+                  else workspace.accepted_transcripts)
+    if not approved(workspace, identifier, stage):
+        raise ValueError("Quyết định chưa accepted/current; cần review")
+    if stage == "transcript":
+        transcript = read_json(source)
+        transcript["review_status"] = "accepted"
+        transcript.setdefault("provenance", {})["artifact_status"] = "accepted"
+        write_json(source, transcript)
+    target = target_dir / source.name
+    if source != target:
+        target_dir.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            raise FileExistsError(target)
+        os.replace(source, target)
+    return target
+
+
+@workspace_sources
+@serialized
 def review(workspace: Workspace, identifier: str, stage: str, reviewer: str = "human") -> dict:
     """Hỏi người duyệt; mọi câu trả lời và bằng chứng được gắn vào hash."""
     if not reviewer.strip() or stage not in STAGES:
         raise ValueError("Cần reviewer và stage hợp lệ")
+    if workspace.frozen.exists():
+        if approved(workspace, identifier, stage):
+            return latest_review(workspace, identifier, stage)
+        raise ValueError("Output đã freeze; dùng phiên bản dataset mới để review")
     scenario_id = identifier.split("_call_")[0]
+    if stage != "design" and approved(workspace, identifier, stage):
+        promote(workspace, identifier, stage)
+        return latest_review(workspace, identifier, stage)
     result = check(workspace, scenario_id)
     errors = result["design_errors"] + (result["artifact_errors"] if stage != "design" else [])
     if errors:
@@ -460,7 +536,7 @@ def review(workspace: Workspace, identifier: str, stage: str, reviewer: str = "h
         if not re.fullmatch(r"SC-\d{3}_call_\d+", identifier):
             raise ValueError("Transcript ID phải là SC-NNN_call_n")
         from .transcripts.corpus import transcript_acceptance_errors
-        errors = transcript_acceptance_errors(workspace.output / "transcripts" / f"{identifier}.json", workspace.output / "scenarios", workspace.briefs)
+        errors = transcript_acceptance_errors(workspace.transcript_path(identifier), workspace.scenarios, workspace.briefs, workspace=workspace)
         if errors:
             raise ValueError("; ".join(errors))
     brief = read_json(workspace.brief_path(scenario_id))
@@ -474,13 +550,18 @@ def review(workspace: Workspace, identifier: str, stage: str, reviewer: str = "h
     record = {"id": identifier, "stage": stage, "reviewer": safe_text(reviewer.strip()),
               "decision": decision, "fingerprint": before, "checks": dict(zip(questions, answers)),
               "evidence": evidence, "at": datetime.now(timezone.utc).isoformat()}
-    if stage == "transcript":
-        from .transcripts.corpus import review as review_transcript
-        review_transcript(identifier, decision, reviewer, evidence, directory=workspace.output / "transcripts", scenario_dir=workspace.output / "scenarios", brief_dir=workspace.briefs)
     append_record(workspace.ledger, record)
+    if stage == "transcript" and decision == "rejected":
+        transcript_path = workspace.transcript_path(identifier)
+        transcript = read_json(transcript_path)
+        transcript["review_status"] = "rejected"
+        write_json(transcript_path, transcript)
+    if stage != "design" and decision == "accepted":
+        promote(workspace, identifier, stage)
     return record
 
 
+@workspace_sources
 def status(workspace: Workspace) -> dict:
     """Tính trạng thái hiện hành; không ghi file, không đọc archive làm corpus."""
     rows = []
@@ -496,11 +577,13 @@ def status(workspace: Workspace) -> dict:
         design = approved(workspace, sid, "design") if not errors else False
         generated = production_current(workspace, sid) if not errors else False
         valid = generated and not inspection["artifact_errors"]
-        accepted = valid and design and approved(workspace, sid, "scenario")
+        accepted = (valid and design and approved(workspace, sid, "scenario")
+                    and (workspace.accepted_scenarios / path.name).is_file())
         old_review = latest_review(workspace, sid, "design") or latest_review(workspace, sid, "scenario")
-        stale = bool(old_review and not design) or bool((workspace.output / "scenarios" / path.name).exists() and not generated)
+        stale = bool(old_review and not design) or bool((workspace.scenario_path(path.stem)).exists() and not generated)
         state = "blocked" if errors else "accepted" if accepted else "stale" if stale else "validated" if valid else "generated" if generated else "ready" if design else "draft"
-        next_command = f"check --id {sid}" if errors or stale else f"review --id {sid} --stage scenario" if generated else f"generate --id {sid}" if design else f"review --id {sid} --stage design"
+        output_stale = workspace.scenario_path(sid).exists() and not generated
+        next_command = f"check --id {sid}" if errors or (stale and not output_stale) else f"revalidate --id {sid}" if output_stale else f"review --id {sid} --stage scenario" if generated else f"generate --id {sid}" if design else f"review --id {sid} --stage design"
         rows.append({"id": sid, "state": state, "errors": errors, "next": "python -m data_gen " + next_command,
                      "generated": generated, "validated": valid, "design_approved": design,
                      "policy_discrepancies": inspection["discrepancies"],
@@ -510,11 +593,13 @@ def status(workspace: Workspace) -> dict:
         for key, value in {"planned": True, "generated": generated, "validated": valid, "accepted": accepted, "stale": stale}.items():
             counts[key] += int(value)
     transcripts = {"pending_review": 0, "rejected": 0, "accepted_current": 0, "stale": 0}
-    for path in sorted((workspace.output / "transcripts").glob("*.json")):
+    for path in workspace.files("transcript"):
         item = read_json(path)
         label = item.get("review_status")
         if label == "accepted":
-            if approved(workspace, path.stem, "transcript") and production_current(workspace, item.get("source_scenario_id", "")):
+            if (path.parent == workspace.accepted_transcripts
+                    and approved(workspace, path.stem, "transcript")
+                    and production_current(workspace, item.get("source_scenario_id", ""))):
                 transcripts["accepted_current"] += 1
             else:
                 transcripts["stale"] += 1
@@ -531,7 +616,9 @@ def main(argv: list[str] | None = None) -> None:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Chọn case → Điền brief → Kiểm tra → Sinh → Duyệt")
-    parser.add_argument("--briefs", type=Path, default=BRIEFS_DIR)
+    parser.add_argument("--workspace", type=Path)
+    parser.add_argument("--briefs", type=Path)
+    parser.add_argument("--run-id", default="generation")
     parser.add_argument("--output", type=Path, default=OUTPUT_DIR)
     commands = parser.add_subparsers(dest="command", required=True)
     new = commands.add_parser("draft", help="Tạo brief TODO, không ghi đè")
@@ -544,13 +631,18 @@ def main(argv: list[str] | None = None) -> None:
     generation.add_argument("--dry-run", action="store_true", help="QA offline, không tính accepted")
     generation.add_argument("--candidate", action="store_true", help="Bản nháp API chưa duyệt, bắt buộc --output riêng")
     generation.add_argument("--seed", type=int, default=7)
+    revalidate_parser = commands.add_parser("revalidate", help="Gắn scenario với code mới nếu lắp lại offline giống hệt")
+    revalidate_parser.add_argument("--id", action="append", help="Bỏ trống để chạy mọi scenario trong manifest")
     review_parser = commands.add_parser("review", help="Người trả lời checklist, quyết định theo hash")
     review_parser.add_argument("--id", required=True)
     review_parser.add_argument("--stage", choices=STAGES, required=True)
     status_parser = commands.add_parser("status", help="Trạng thái, coverage và thao tác kế tiếp")
     status_parser.add_argument("--json", action="store_true", help="Report đầy đủ cho script/đối chiếu")
+    manifest_parser = commands.add_parser("manifest", help="Xuất manifest C.1/C.4 và handoff audio")
+    manifest_parser.add_argument("--freeze", action="store_true")
     args = parser.parse_args(argv)
-    workspace = Workspace(args.briefs.resolve(), args.output.resolve())
+    root = args.workspace or (WORKSPACE_DIR if args.briefs is None else None)
+    workspace = Workspace((args.briefs or (args.workspace or WORKSPACE_DIR) / "briefs").resolve(), args.output.resolve(), root.resolve() if root else None, args.run_id)
     report = None
     try:
         if args.command == "draft":
@@ -567,8 +659,21 @@ def main(argv: list[str] | None = None) -> None:
                 raise ValueError("Dry-run cần --output riêng để không ghi đè production")
             for identifier in args.id:
                 print(generate_one(workspace, identifier, dry_run=args.dry_run, candidate=args.candidate, seed=args.seed))
+        elif args.command == "revalidate":
+            results = []
+            for identifier in args.id or sorted(latest_manifest_entries(workspace.manifest)):
+                try:
+                    results.append(revalidate(workspace, identifier))
+                except (OSError, ValueError, KeyError) as error:
+                    results.append({"id": identifier, "result": "failed", "error": safe_text(error)})
+            print(json.dumps(results, ensure_ascii=False, indent=2))
+            if any(item["result"] == "failed" for item in results):
+                raise SystemExit(1)
         elif args.command == "review":
             print(json.dumps(review(workspace, args.id, args.stage), ensure_ascii=False, indent=2))
+        elif args.command == "manifest":
+            from .manifests import build_manifests
+            print(json.dumps(build_manifests(workspace, freeze=args.freeze), ensure_ascii=False, indent=2))
         else:
             report = status(workspace)
             if args.json:

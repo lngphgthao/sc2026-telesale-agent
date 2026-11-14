@@ -1,0 +1,119 @@
+{
+  "brief_id": "SC-139",
+  "case_number": 139,
+  "level": "M2",
+  "case_ids": [
+    "B01",
+    "B04",
+    "B07",
+    "H21"
+  ],
+  "persona_id": "khach_so_gia",
+  "customer_id": "C008",
+  "channel": "hotline",
+  "hard_case_tags": [
+    "changed_mind"
+  ],
+  "calls": [
+    {
+      "call_index": 1,
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "customer_id": "C008",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN1",
+          "variant_id": "SKU-SN-RUN1-43-XAM",
+          "qty": 1
+        }
+      ],
+      "policy_chunk_ids": [
+        "VC-01",
+        "VC-03",
+        "KM-01",
+        "KM-03",
+        "KM-04",
+        "LN-01",
+        "LN-02"
+      ],
+      "promo_codes_in_play": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN1",
+        "callback_requested_at": "2026-10-17T09:00",
+        "preferred_color": "xam",
+        "requested_variant_size": 43,
+        "requested_variant_color": "xam"
+      },
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "text_style": "standard",
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-17T09:00"
+        }
+      },
+      "story_hint": "Khách đang tìm hiểu Giày chạy bộ RunLite 1. Muốn hỏi tính phù hợp và điều kiện mua của từng món, chưa đặt hàng. Xin liên hệ lại 2026-10-17T09:00."
+    },
+    {
+      "call_index": 2,
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "customer_id": "C008",
+      "products": [
+        {
+          "sku": "SKU-SN-RUN2",
+          "variant_id": "SKU-SN-RUN2-40-XAM",
+          "qty": 1
+        }
+      ],
+      "policy_chunk_ids": [
+        "VC-01",
+        "VC-03",
+        "KM-01",
+        "KM-03",
+        "KM-04"
+      ],
+      "promo_codes_in_play": [],
+      "facts_to_establish": {
+        "product_advised": "SKU-SN-RUN2",
+        "quantity": 1,
+        "payment": "bank",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 139, đường Kiểm Thử, TP. Hồ Chí Minh",
+        "requested_variant_size": 40,
+        "requested_variant_color": "xam",
+        "preferred_color": "xam"
+      },
+      "input_mode": "clean",
+      "teencode_level": "none",
+      "text_style": "standard",
+      "payment": "bank",
+      "address": "Số 139, đường Kiểm Thử, TP. Hồ Chí Minh",
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0975475177",
+          "payment": "bank",
+          "address": "Số 139, đường Kiểm Thử, TP. Hồ Chí Minh",
+          "on": "2026-10-17",
+          "sku": "SKU-SN-RUN2-40-XAM",
+          "qty": 1,
+          "price_vnd": 1521000
+        },
+        "total_match_vnd": 1521000
+      },
+      "story_hint": "Khách muốn đặt 1 sản phẩm Giày chạy bộ RunLite 2 Pro size 40, màu xám, chuyển khoản ngân hàng và xác nhận giao tới Số 139, đường Kiểm Thử, TP. Hồ Chí Minh. Khách hỏi shop giá hiện tại và điều kiện mua trước khi xác nhận đơn. Khách nói rõ đã đổi lựa chọn so với lần trước.",
+      "memory_expectation": {
+        "product_advised": "SKU-SN-RUN2",
+        "requested_variant_size": 40,
+        "superseded": {
+          "product_advised": "SKU-SN-RUN1",
+          "requested_variant_size": 43
+        }
+      }
+    }
+  ]
+}

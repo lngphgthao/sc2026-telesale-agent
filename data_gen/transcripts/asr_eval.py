@@ -19,19 +19,19 @@ _NUMBER_WORDS = {
 _SCALES = {"nghìn": 1_000, "nghin": 1_000, "ngàn": 1_000, "ngan": 1_000, "triệu": 1_000_000, "trieu": 1_000_000, "tỷ": 1_000_000_000, "ty": 1_000_000_000}
 
 
-def _number_candidates(tokens: list[str]) -> set[int]:
-    if not tokens: return set()
+def _parse_number(tokens: list[str]) -> int | None:
+    """Đọc một giá trị từ lời nói, độc lập với đáp án tham chiếu."""
+    if not tokens:
+        return None
     if all(re.fullmatch(r"\d+", t) for t in tokens):
-        return {int("".join(tokens))}
+        return int("".join(tokens))
     total = section = current = 0
-    scale_seen = False
     last_scale = 0
-    after_hundred: list[int] = []
+    tail_scale = 0
     for token in tokens:
-        if token in _NUMBER_WORDS:
-            value = _NUMBER_WORDS[token]
+        if token in _NUMBER_WORDS or token.isdecimal():
+            value = int(token) if token.isdecimal() else _NUMBER_WORDS[token]
             current += value
-            if last_scale == 100: after_hundred.append(value)
         elif token == "mười" or token == "muoi":
             current = (current or 1) * 10
             last_scale = 10
@@ -43,51 +43,57 @@ def _number_candidates(tokens: list[str]) -> set[int]:
             section += current
             current = 0
             last_scale = 100
-            after_hundred = []
         elif token in _SCALES:
             scale = _SCALES[token]
             value = section + current
-            if last_scale == 100 and len(after_hundred) >= 2:
-                value = section + int("".join(map(str, after_hundred)))
             if value == 0: value = 1
             total += value * scale
             section = current = 0
-            scale_seen = True
             last_scale = scale
-            after_hundred = []
+            tail_scale = scale // 1_000
         elif token in {"rưỡi", "ruoi"} and last_scale:
             total += last_scale // 2
-            scale_seen = True
             last_scale = 0
+            tail_scale = 0
         else:
-            return set()
+            return None
     tail = section + current
-    base = total + tail
-    candidates = {base}
-    if scale_seen and tail:
-        candidates.update(total + tail * factor for factor in (1_000, 1_000_000))
-    if last_scale == 100 and len(after_hundred) >= 2:
-        concatenated = int("".join(map(str, after_hundred)))
-        candidates.add(total + section + concatenated)
-        candidates.update(total + section + concatenated * factor for factor in (1_000, 1_000_000))
-    if tokens[-1] in {"rưỡi", "ruoi"}:
-        candidates.add(total + (last_scale // 2 if last_scale else 0))
-    return {x for x in candidates if x >= 0}
+    # Cách đọc rút gọn “bốn triệu tám trăm chín mươi” có nhóm cuối là nghìn.
+    if tail_scale and 100 <= tail <= 999:
+        tail *= tail_scale
+    return total + tail
 
 
 def normalize_for_entities(text: str, entities: dict) -> str:
-    tokens = [re.sub(r"(?:đồng|dong|vnd|đ)$", "", token) for token in normalize(text).split()]
-    expected = {v: k for k, v in entities.items() if isinstance(v, int) and not isinstance(v, bool)}
+    """Chuẩn hóa hai bản độc lập; giữ tham số entities cho caller hiện có."""
+    from ..validation.auto_check import MONEY_RE, _amount
+
+    text = MONEY_RE.sub(
+        lambda match: str(_amount(match[1], match[2]))
+        if match[2].lower() in {"k", "tr"}
+        or re.search(r"[.,]\d{1,2}$", match[1])
+        else match[0],
+        text,
+    )
+    text = re.sub(
+        r"(?<!\d)\d{1,3}(?:[.,]\d{3})+(?!\d)",
+        lambda match: re.sub(r"[.,]", "", match[0]),
+        text,
+    )
+    text = re.sub(
+        r"\b(?:đồng|dong|vnd|đ)\b|(?<=\d)đ\b", "", text, flags=re.I,
+    )
+    tokens = normalize(text).split()
     output, i = [], 0
     while i < len(tokens):
         best = None
         for end in range(i + 1, min(len(tokens), i + 14) + 1):
-            matches = _number_candidates(tokens[i:end]) & set(expected)
-            if matches: best = (end, matches)
+            value = _parse_number(tokens[i:end])
+            if value is not None:
+                best = (end, value)
         if best:
-            end, matches = best
-            value = sorted(matches)[0]
-            output.append(f"entity_{expected[value]}")
+            end, value = best
+            output.append(str(value))
             i = end
         else:
             output.append(tokens[i]); i += 1
@@ -122,13 +128,15 @@ def cer(reference: str, hypothesis: str, entities: dict | None = None) -> float:
 
 def entity_scores(expected: dict, hypothesis: str) -> dict:
     """Score supported exact entities; do not infer missing references from ASR output."""
-    from ..validation.auto_check import money_values
-    numbers = money_values(hypothesis)
+    numbers = set(normalize_for_entities(hypothesis, {}).split())
     digits = set(re.findall(r"(?<!\d)\d{9,15}(?!\d)", hypothesis))
     matches = {}
     for key, value in expected.items():
         if key == "price_vnd" or key.endswith("_price_vnd"):
-            matches[key] = isinstance(value, int) and (value in numbers or f"entity_{key}" in normalize_for_entities(hypothesis, {key: value}).split())
+            matches[key] = (
+                isinstance(value, int) and not isinstance(value, bool)
+                and str(value) in numbers
+            )
         elif "phone" in key.lower():
             expected_digits = re.sub(r"\D", "", str(value))
             matches[key] = bool(expected_digits and expected_digits in digits)
