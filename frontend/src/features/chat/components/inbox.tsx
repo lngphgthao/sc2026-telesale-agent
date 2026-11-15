@@ -36,7 +36,7 @@ export function customerName(
 	return item.customer ? personName(item.customer) : unknown;
 }
 
-/** ``channel-icon`` modifier and glyph from the mock, keyed by backend channel. */
+/** Modifier ``channel-icon`` và glyph theo kênh backend. */
 export function channelIcon(ch: string | null): { cls: string; mark: string } {
 	if (ch === "telegram") return { cls: "web", mark: "✈" };
 	if (ch === "hotline") return { cls: "phone", mark: "☎" };

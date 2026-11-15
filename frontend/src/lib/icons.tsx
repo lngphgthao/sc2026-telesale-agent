@@ -1,4 +1,4 @@
-/** SVG sprite from mock_ui; render ``<IconSprite />`` once, then ``<Icon name="…" />`` anywhere. */
+/** Sprite SVG. Render ``<IconSprite />`` một lần, rồi dùng ``<Icon name="…" />``. */
 export type IconName =
 	| "workspace"
 	| "user"

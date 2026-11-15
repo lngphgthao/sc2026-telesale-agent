@@ -85,7 +85,7 @@ function Calls({
 	return format(Number(settled.toFixed(2)));
 }
 
-/** Cột so sánh theo mock. Cột chưa có số giữ chiều cao 0, không vẽ phần trăm giả. */
+/** Cột so sánh baseline. Cột chưa có số giữ chiều cao 0, không vẽ phần trăm giả. */
 function BaselineChart({
 	columns,
 }: {
