@@ -46,10 +46,15 @@ export function Sidebar({
 					<use href="#i-chevron" />
 				</svg>
 			</button>
-			<Link href="/workspace" className="brand" aria-label={copy.home} title={copy.home}>
+			<Link
+				href="/workspace"
+				className="brand"
+				aria-label={copy.home}
+				title={copy.home}
+			>
 				<BrandMark />
 				<div className="brand-text">
-					SC2026<small>{copy.brandSub}</small>
+					Vectoriis<small>{copy.brandSub}</small>
 				</div>
 			</Link>
 			<div className="side-main">
@@ -89,7 +94,12 @@ export function Sidebar({
 				</div>
 				<p
 					className="side-note"
-					style={{ color: "#9aa1dd", fontSize: 12, marginTop: 12, lineHeight: 1.5 }}
+					style={{
+						color: "#9aa1dd",
+						fontSize: 12,
+						marginTop: 12,
+						lineHeight: 1.5,
+					}}
 				>
 					{copy.note}
 				</p>

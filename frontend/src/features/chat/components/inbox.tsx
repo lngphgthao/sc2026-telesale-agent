@@ -29,7 +29,10 @@ export function sessionLabel(
 	return "Resolved";
 }
 
-export function customerName(item: Pick<SessionListItem, "customer">, unknown: string) {
+export function customerName(
+	item: Pick<SessionListItem, "customer">,
+	unknown: string,
+) {
 	return item.customer ? personName(item.customer) : unknown;
 }
 
@@ -44,7 +47,11 @@ export function channelIcon(ch: string | null): { cls: string; mark: string } {
 
 export function StatusTag({ label }: { label: SessionLabel }) {
 	const { t } = useI18n();
-	return <span className={`status s-${label.toLowerCase()}`}>{t.workspace.sessionLabels[label]}</span>;
+	return (
+		<span className={`status s-${label.toLowerCase()}`}>
+			{t.workspace.sessionLabels[label]}
+		</span>
+	);
 }
 
 const INBOX_POLL_MS = 10000;
@@ -58,7 +65,10 @@ const CHANNEL_FILTERS: ChannelFilter[] = [
 	"chat_fanpage",
 	"web_chat",
 ];
-const STATUS_FILTERS: { value: StatusFilter; label: "statusAll" | "statusOpen" | "statusEnded" }[] = [
+const STATUS_FILTERS: {
+	value: StatusFilter;
+	label: "statusAll" | "statusOpen" | "statusEnded";
+}[] = [
 	{ value: "All", label: "statusAll" },
 	{ value: "active", label: "statusOpen" },
 	{ value: "ended", label: "statusEnded" },
@@ -92,13 +102,15 @@ export function Inbox() {
 	useEffect(() => {
 		if (refreshKey) reload();
 	}, [refreshKey, reload]);
-	// Sessions opened but never answered (0 turns) clutter the list; hidden unless asked for.
-	const [showEmpty, setShowEmpty] = useState(false);
-	const emptyCount = sessions.items.filter((x) => x.turn_count === 0).length;
+	// Sessions opened but never answered (0 turns) clutter the list.
 	const filtered = sessions.items.filter(
 		(x) =>
-			(showEmpty || x.turn_count > 0) &&
-			[customerName(x, copy.unknownCustomer), x.session_id, x.last_message_preview]
+			x.turn_count > 0 &&
+			[
+				customerName(x, copy.unknownCustomer),
+				x.session_id,
+				x.last_message_preview,
+			]
 				.join(" ")
 				.toLowerCase()
 				.includes(q.toLowerCase()),
@@ -112,7 +124,6 @@ export function Inbox() {
 			<div className="card-head">
 				<div>
 					<h2>{copy.title}</h2>
-					<div className="mutedline">{copy.sub}</div>
 				</div>
 				<span className="counter">{copy.items(filtered.length)}</span>
 			</div>
@@ -137,42 +148,31 @@ export function Inbox() {
 						</button>
 					</div>
 				)}
-				<div className="chips">
-					{CHANNEL_FILTERS.map((c) => (
-						<button
-							key={c}
-							type="button"
-							className={channelFilter === c ? "chip active" : "chip"}
-							aria-pressed={channelFilter === c}
-							onClick={() => setChannelFilter(c)}
-						>
-							{c === "All" ? copy.all : t.common.channelLabels[c]}
-						</button>
-					))}
-				</div>
-				<div className="chips">
-					{STATUS_FILTERS.map((s) => (
-						<button
-							key={s.value}
-							type="button"
-							className={statusFilter === s.value ? "chip active" : "chip"}
-							aria-pressed={statusFilter === s.value}
-							onClick={() => setStatusFilter(s.value)}
-						>
-							{copy[s.label]}
-						</button>
-					))}
-					{emptyCount > 0 && (
-						<button
-							type="button"
-							className={showEmpty ? "chip active" : "chip"}
-							aria-pressed={showEmpty}
-							title={copy.emptyHint}
-							onClick={() => setShowEmpty((v) => !v)}
-						>
-							{copy.emptyChip(emptyCount)}
-						</button>
-					)}
+				<div className="chips inbox-filters">
+					<select
+						className="catalog-select"
+						value={channelFilter}
+						aria-label={copy.channelFilter}
+						onChange={(e) => setChannelFilter(e.target.value as ChannelFilter)}
+					>
+						{CHANNEL_FILTERS.map((c) => (
+							<option key={c} value={c}>
+								{c === "All" ? copy.all : t.common.channelLabels[c]}
+							</option>
+						))}
+					</select>
+					<select
+						className="catalog-select"
+						value={statusFilter}
+						aria-label={copy.statusFilter}
+						onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+					>
+						{STATUS_FILTERS.map((s) => (
+							<option key={s.value} value={s.value}>
+								{copy[s.label]}
+							</option>
+						))}
+					</select>
 				</div>
 			</div>
 			<div className="interaction-list">

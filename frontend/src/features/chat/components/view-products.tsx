@@ -24,7 +24,11 @@ const STOCK_FULL = 60;
 const PAGE_SIZE = 9;
 const AVAILABILITY: Availability[] = ["In stock", "Low stock", "Out of stock"];
 const SECTIONS: Section[] = ["onSale", "outOfStock", "discontinued"];
-const INDUSTRY_ICON: Record<string, string> = { "gia-dung": "⌂", "thoi-trang": "◇", "me-be": "♡" };
+const INDUSTRY_ICON: Record<string, string> = {
+	"gia-dung": "⌂",
+	"thoi-trang": "◇",
+	"me-be": "♡",
+};
 
 function availability(p: Product): Availability {
 	if (p.stock <= 0) return "Out of stock";
@@ -41,7 +45,11 @@ function industry(p: Pick<Product, "category">) {
 	return (p.category ?? "").split("/")[0];
 }
 
-const STOCK_TONE: Record<Availability, string> = { "In stock": "ok", "Low stock": "low", "Out of stock": "out" };
+const STOCK_TONE: Record<Availability, string> = {
+	"In stock": "ok",
+	"Low stock": "low",
+	"Out of stock": "out",
+};
 
 /** ``gia-dung/noi-chien`` → "Gia dụng · noi-chien" (sub-categories have no translated names). */
 function categoryLabel(value: string, industries: Record<string, string>) {
@@ -55,14 +63,24 @@ function IndustryTag({ product }: { product: Product }) {
 	const key = industry(product);
 	if (!key) return null;
 	return (
-		<span className="tag industry" data-industry={key} title={product.category ?? undefined}>
+		<span
+			className="tag industry"
+			data-industry={key}
+			title={product.category ?? undefined}
+		>
 			{t.products.industries[key] ?? key}
 		</span>
 	);
 }
 
 /** Big stock number + meter; the most important fact for an agent quoting a product. */
-function StockMeter({ product: p, large = false }: { product: Product; large?: boolean }) {
+function StockMeter({
+	product: p,
+	large = false,
+}: {
+	product: Product;
+	large?: boolean;
+}) {
 	const { t } = useI18n();
 	const copy = t.products;
 	const state = availability(p);
@@ -81,14 +99,22 @@ function StockMeter({ product: p, large = false }: { product: Product; large?: b
 				<span>{copy.stockLabel}</span>
 			</div>
 			<div className="stock-bar" aria-hidden="true">
-				<i style={{ width: `${Math.min(100, (p.stock / STOCK_FULL) * 100)}%` }} />
+				<i
+					style={{ width: `${Math.min(100, (p.stock / STOCK_FULL) * 100)}%` }}
+				/>
 			</div>
 			<small>{hint}</small>
 		</div>
 	);
 }
 
-function ProductDetail({ product: p, promos }: { product: Product; promos: Promotion[] }) {
+function ProductDetail({
+	product: p,
+	promos,
+}: {
+	product: Product;
+	promos: Promotion[];
+}) {
 	const { t } = useI18n();
 	const copy = t.products.detail;
 	const linked = promos.filter((x) => promoApplies(x, p));
@@ -107,12 +133,20 @@ function ProductDetail({ product: p, promos }: { product: Product; promos: Promo
 					</small>
 					<div className="catalog-meta">
 						<IndustryTag product={p} />
-						{p.discontinued && <span className="tag amber">{t.products.discontinued}</span>}
-						{p.successor_sku && <span className="tag">{t.products.replacedBy(p.successor_sku)}</span>}
+						{p.discontinued && (
+							<span className="tag amber">{t.products.discontinued}</span>
+						)}
+						{p.successor_sku && (
+							<span className="tag">
+								{t.products.replacedBy(p.successor_sku)}
+							</span>
+						)}
 					</div>
 				</div>
 				<div className="sheet-price">
-					<strong>{p.list_price_vnd != null ? fmtVND(p.list_price_vnd) : "—"}</strong>
+					<strong>
+						{p.list_price_vnd != null ? fmtVND(p.list_price_vnd) : "—"}
+					</strong>
 					<small>{t.products.listPrice}</small>
 				</div>
 			</header>
@@ -123,7 +157,11 @@ function ProductDetail({ product: p, promos }: { product: Product; promos: Promo
 			<div className="sheet-stats">
 				<div>
 					<label>{copy.category}</label>
-					<strong>{p.category ? categoryLabel(p.category, t.products.industries) : "—"}</strong>
+					<strong>
+						{p.category
+							? categoryLabel(p.category, t.products.industries)
+							: "—"}
+					</strong>
 				</div>
 				<div>
 					<label>{copy.brand}</label>
@@ -131,11 +169,15 @@ function ProductDetail({ product: p, promos }: { product: Product; promos: Promo
 				</div>
 				<div>
 					<label>{copy.warranty}</label>
-					<strong>{p.warranty_months != null ? copy.months(p.warranty_months) : "—"}</strong>
+					<strong>
+						{p.warranty_months != null ? copy.months(p.warranty_months) : "—"}
+					</strong>
 				</div>
 				<div>
 					<label>{copy.lifecycle}</label>
-					<strong>{p.discontinued ? t.products.discontinued : copy.active}</strong>
+					<strong>
+						{p.discontinued ? t.products.discontinued : copy.active}
+					</strong>
 				</div>
 			</div>
 			{p.variants.length > 0 && (
@@ -155,9 +197,18 @@ function ProductDetail({ product: p, promos }: { product: Product; promos: Promo
 							<tbody>
 								{p.variants.map((v) => (
 									<tr key={v.variant_sku}>
-										<td>{[v.size, v.color].filter(Boolean).join(" / ") || v.variant_sku}</td>
-										<td className={v.stock > 0 ? "num" : "num is-out"}>{v.stock}</td>
-										<td className="num">{v.price_delta_vnd ? `+${fmtVND(v.price_delta_vnd)}` : "—"}</td>
+										<td>
+											{[v.size, v.color].filter(Boolean).join(" / ") ||
+												v.variant_sku}
+										</td>
+										<td className={v.stock > 0 ? "num" : "num is-out"}>
+											{v.stock}
+										</td>
+										<td className="num">
+											{v.price_delta_vnd
+												? `+${fmtVND(v.price_delta_vnd)}`
+												: "—"}
+										</td>
 									</tr>
 								))}
 							</tbody>
@@ -175,7 +226,9 @@ function ProductDetail({ product: p, promos }: { product: Product; promos: Promo
 									<strong>{x.name}</strong>
 									<small>{x.promo_code}</small>
 								</div>
-								<span className="tag green">{t.promotions.status[x.status]}</span>
+								<span className="tag green">
+									{t.promotions.status[x.status]}
+								</span>
 							</li>
 						))}
 					</ul>
@@ -188,7 +241,15 @@ function ProductDetail({ product: p, promos }: { product: Product; promos: Promo
 	);
 }
 
-function ProductCard({ product: p, offers, onOpen }: { product: Product; offers: number; onOpen: () => void }) {
+function ProductCard({
+	product: p,
+	offers,
+	onOpen,
+}: {
+	product: Product;
+	offers: number;
+	onOpen: () => void;
+}) {
 	const { t } = useI18n();
 	const copy = t.products;
 	const key = industry(p);
@@ -208,18 +269,27 @@ function ProductCard({ product: p, offers, onOpen }: { product: Product; offers:
 			</div>
 			<div className="catalog-meta">
 				<IndustryTag product={p} />
-				{offers > 0 && <span className="tag blue">{copy.activeOffers(offers)}</span>}
-				{p.variants.length > 0 && <span className="tag">{copy.variants(p.variants.length)}</span>}
-				{p.successor_sku && <span className="tag">{copy.replacedBy(p.successor_sku)}</span>}
+				{offers > 0 && (
+					<span className="tag blue">{copy.activeOffers(offers)}</span>
+				)}
+				{p.variants.length > 0 && (
+					<span className="tag">{copy.variants(p.variants.length)}</span>
+				)}
+				{p.successor_sku && (
+					<span className="tag">{copy.replacedBy(p.successor_sku)}</span>
+				)}
 			</div>
 			<div className="card-bottom">
 				<StockMeter product={p} />
 				<div className="catalog-price">
-					{p.list_price_vnd != null ? fmtVND(p.list_price_vnd) : "—"} <small>{copy.listPrice}</small>
+					{p.list_price_vnd != null ? fmtVND(p.list_price_vnd) : "—"}{" "}
+					<small>{copy.listPrice}</small>
 				</div>
 				<div className="card-foot">
 					<small style={{ color: "var(--muted)" }}>
-						{p.warranty_months != null ? copy.warranty(p.warranty_months) : "\u00a0"}
+						{p.warranty_months != null
+							? copy.warranty(p.warranty_months)
+							: "\u00a0"}
 					</small>
 					<button className="btn small" type="button" onClick={onOpen}>
 						{copy.viewDetails}
@@ -247,10 +317,13 @@ function ProductSection({
 	const paged = usePaged(items, PAGE_SIZE, resetKey);
 	return (
 		<>
-			<div className="policy-section-head catalog-section-head" data-section={kind} ref={anchor}>
+			<div
+				className="policy-section-head catalog-section-head"
+				data-section={kind}
+				ref={anchor}
+			>
 				<div>
 					<h2>{copy[kind]}</h2>
-					<p className="sub">{copy[`${kind}Sub`]}</p>
 				</div>
 				<span className="tag">{copy.count(items.length)}</span>
 			</div>
@@ -258,7 +331,12 @@ function ProductSection({
 				{paged.items.map(render)}
 				{!items.length && <div className="empty">{copy.empty}</div>}
 			</div>
-			<Pager page={paged.page} count={paged.count} onChange={paged.setPage} anchor={anchor} />
+			<Pager
+				page={paged.page}
+				count={paged.count}
+				onChange={paged.setPage}
+				anchor={anchor}
+			/>
 		</>
 	);
 }
@@ -270,19 +348,38 @@ export function ProductsView() {
 	const [q, setQ] = useState("");
 	const [cat, setCat] = useState("All");
 	const [av, setAv] = useState<Availability | "All">("All");
-	const data = useApiPage<Product>("/api/products?limit=100", undefined, CATALOG_MAX_AGE_MS);
-	const promos = useApiPage<Promotion>("/api/promotions?limit=100&status=active", undefined, CATALOG_MAX_AGE_MS);
+	const data = useApiPage<Product>(
+		"/api/products?limit=100",
+		undefined,
+		CATALOG_MAX_AGE_MS,
+	);
+	const promos = useApiPage<Promotion>(
+		"/api/promotions?limit=100&status=active",
+		undefined,
+		CATALOG_MAX_AGE_MS,
+	);
 	const cats = useMemo(
-		() => [...new Set(data.items.map((p) => p.category).filter((c): c is string => Boolean(c)))].sort(),
+		() =>
+			[
+				...new Set(
+					data.items
+						.map((p) => p.category)
+						.filter((c): c is string => Boolean(c)),
+				),
+			].sort(),
 		[data.items],
 	);
 	const list = data.items.filter(
 		(p) =>
 			(cat === "All" || p.category === cat) &&
 			(av === "All" || availability(p) === av) &&
-			[p.sku, p.name, p.brand, p.category].join(" ").toLowerCase().includes(q.toLowerCase()),
+			[p.sku, p.name, p.brand, p.category]
+				.join(" ")
+				.toLowerCase()
+				.includes(q.toLowerCase()),
 	);
-	const countBy = (state: Availability) => data.items.filter((p) => availability(p) === state).length;
+	const countBy = (state: Availability) =>
+		data.items.filter((p) => availability(p) === state).length;
 	const resetKey = [q, cat, av].join("|");
 	const open = (p: Product) =>
 		w.openModal({
@@ -304,16 +401,35 @@ export function ProductsView() {
 			<div className="page-head">
 				<div>
 					<h1>{copy.title}</h1>
-					<p className="sub">{copy.sub}</p>
 				</div>
 				<span className="demo-pill">{copy.pill}</span>
 			</div>
 			<Kpis
 				items={[
-					{ label: copy.kpiItems, value: data.items.length, note: copy.kpiItemsNote, icon: "box" },
-					{ label: copy.availability["In stock"], value: countBy("In stock"), note: copy.kpiInStockNote(LOW_STOCK), icon: "check" },
-					{ label: copy.availability["Low stock"], value: countBy("Low stock"), note: copy.kpiLowNote, icon: "clock" },
-					{ label: copy.kpiCategories, value: cats.length, note: copy.kpiCategoriesNote, icon: "layers" },
+					{
+						label: copy.kpiItems,
+						value: data.items.length,
+						note: copy.kpiItemsNote,
+						icon: "box",
+					},
+					{
+						label: copy.availability["In stock"],
+						value: countBy("In stock"),
+						note: copy.kpiInStockNote(LOW_STOCK),
+						icon: "check",
+					},
+					{
+						label: copy.availability["Low stock"],
+						value: countBy("Low stock"),
+						note: copy.kpiLowNote,
+						icon: "clock",
+					},
+					{
+						label: copy.kpiCategories,
+						value: cats.length,
+						note: copy.kpiCategoriesNote,
+						icon: "layers",
+					},
 				]}
 			/>
 			<div className="catalog-toolbar">
@@ -326,7 +442,12 @@ export function ProductsView() {
 						aria-label={copy.searchAria}
 					/>
 				</div>
-				<select className="catalog-select" value={cat} onChange={(e) => setCat(e.target.value)} aria-label={copy.categoryAria}>
+				<select
+					className="catalog-select"
+					value={cat}
+					onChange={(e) => setCat(e.target.value)}
+					aria-label={copy.categoryAria}
+				>
 					<option value="All">{copy.allCategories}</option>
 					{cats.map((c) => (
 						<option key={c} value={c}>
@@ -350,15 +471,29 @@ export function ProductsView() {
 			</div>
 			<DataStatus loading={false} error={data.error} />
 			{data.loading && !data.items.length && <SkeletonCards />}
-			{!data.loading && !data.error && !list.length && <div className="empty">{copy.empty}</div>}
+			{!data.loading && !data.error && !list.length && (
+				<div className="empty">{copy.empty}</div>
+			)}
 			{list.length > 0 &&
 				SECTIONS.map((kind) => {
 					const items = list.filter((p) => section(p) === kind);
 					// An empty "discontinued"/"out of stock" group adds noise; on-sale always shows.
 					if (!items.length && kind !== "onSale") return null;
-					return <ProductSection key={kind} kind={kind} items={items} resetKey={resetKey} render={render} />;
+					return (
+						<ProductSection
+							key={kind}
+							kind={kind}
+							items={items}
+							resetKey={resetKey}
+							render={render}
+						/>
+					);
 				})}
-			<LoadMore hasMore={data.hasMore} loading={data.loading} onClick={() => void data.loadMore()} />
+			<LoadMore
+				hasMore={data.hasMore}
+				loading={data.loading}
+				onClick={() => void data.loadMore()}
+			/>
 		</>
 	);
 }

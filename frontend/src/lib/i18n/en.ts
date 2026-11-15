@@ -54,20 +54,20 @@ export const en = {
 		outcomes,
 	},
 	meta: {
-		rootTitle: "SC2026 · Customer Service Workspace",
+		rootTitle: "Vectoriis · Customer Service Workspace",
 		rootDescription:
 			"AI assistant for product advice, quotes and store policies.",
-		portalTitle: "SC2026 · Choose an account",
+		portalTitle: "Vectoriis · Choose an account",
 		portalDescription:
 			"Account portal for the Sudo Home support team and customers.",
-		loginTitle: "SC2026 · Customer sign-in",
+		loginTitle: "Vectoriis · Customer sign-in",
 		loginDescription:
 			"Demo sign-in with your name and a Facebook, Zalo or phone channel.",
-		customerTitle: "SC2026 · Customer consultation",
+		customerTitle: "Vectoriis · Customer consultation",
 		customerDescription: "Demo consultation over Facebook, Zalo or phone.",
 	},
 	portal: {
-		aria: "SC2026 account portal",
+		aria: "Vectoriis account portal",
 		brandSub: "Customer service",
 		headlineLead: "Customers call back. ",
 		headlineEm: "We still remember.",
@@ -296,7 +296,7 @@ export const en = {
 			pill: "Live data",
 			about: "About this workspace",
 			aboutBody:
-				"Sessions, customers, products, promotions and policies come from the SC2026 backend. Agent-side actions such as replying or changing status are not connected yet and are shown disabled.",
+				"Sessions, customers, products, promotions and policies come from the Vectoriis backend. Agent-side actions such as replying or changing status are not connected yet and are shown disabled.",
 			gotIt: "Got it",
 			logout: "Log out",
 		},
@@ -327,7 +327,6 @@ export const en = {
 			afternoon: "Good afternoon",
 			evening: "Good evening",
 			hello: "Hello",
-			sub: "Keep every conversation connected. Pick up where your customer left off.",
 			backendUnavailable: "Backend unavailable:",
 			kpiOpen: "Open sessions",
 			kpiOpenNote: "Not yet ended, all channels",
@@ -338,10 +337,8 @@ export const en = {
 			kpiEnded: "Ended sessions",
 			kpiEndedNote: "Finalized with memory saved",
 			channelMix: "Channel mix",
-			channelMixSub: (n: number) => `Latest ${n} sessions by channel`,
 			sessionsUnit: "sessions",
 			statusTitle: "Where cases stand",
-			statusSub: (n: number) => `Share of the latest ${n} sessions by status`,
 		},
 		sessionLabels: {
 			Open: "Open",
@@ -351,18 +348,17 @@ export const en = {
 		},
 		inbox: {
 			title: "Interaction inbox",
-			sub: "Sessions from every channel, newest first",
 			items: (n: number) => count(n, "item"),
 			search: "Search customer or message…",
 			customerChip: (id: string) => `Customer ${id} ×`,
 			all: "All",
+			channelFilter: "Filter by channel",
+			statusFilter: "Filter by status",
 			statusAll: "Status",
 			statusOpen: "Open",
 			statusEnded: "Ended",
 			empty: "No interactions match these filters.",
 			noMessage: "No messages yet",
-			emptyChip: (n: number) => `Empty · ${n}`,
-			emptyHint: "Show sessions that were opened but have no messages",
 			turns: (n: number) => count(n, "turn"),
 			unknownCustomer: "Unidentified customer",
 		},
@@ -434,7 +430,6 @@ export const en = {
 			warning: (value: string) => `⚠ Note: ${value}`,
 			recheck: (value: string) => `⚠ Needs re-confirming: ${value}`,
 			title: "Customer context",
-			sub: "The essentials, at a glance",
 			viewProfile: "View profile ↗",
 			noSelection: "No interaction selected.",
 			notIdentified: "Customer not identified",
@@ -466,7 +461,6 @@ export const en = {
 	},
 	customers: {
 		title: "Customers",
-		sub: "Customer profiles from the CRM.",
 		back: "← Back to workspace",
 		search: "Search by name, ID or phone digits…",
 		searchAria: "Search customers",
@@ -527,7 +521,6 @@ export const en = {
 	},
 	products: {
 		title: "Products",
-		sub: "List prices and stock as of the call date. Quotes must still come from the pricing tool.",
 		pill: "Live catalog",
 		availability: {
 			"In stock": "In stock",
@@ -563,13 +556,8 @@ export const en = {
 		} as Record<string, string>,
 		sections: {
 			onSale: "On sale",
-			onSaleSub: "Ready to sell. Stock as of the call date.",
 			outOfStock: "Out of stock",
-			outOfStockSub:
-				"Still in the range but none left: offer a callback or an alternative.",
 			discontinued: "Discontinued",
-			discontinuedSub:
-				"Old models kept for reference and warranty; suggest the successor.",
 			count: (n: number) => count(n, "product"),
 			empty: "No products in this group match the filters.",
 		},
@@ -603,7 +591,6 @@ export const en = {
 	},
 	promotions: {
 		title: "Promotions",
-		sub: "Status as of the call date. Check conditions with the pricing tool before quoting a discount.",
 		pill: "Live promotions",
 		status: { active: "Active", upcoming: "Upcoming", expired: "Expired" },
 		types: promoTypes,
@@ -660,7 +647,6 @@ export const en = {
 	},
 	policies: {
 		title: "Store policies",
-		sub: "A versioned policy library. Current rules are separated from expired versions; internal documents are never shown.",
 		pill: "Live policy library",
 		visibility: {
 			agent: "Staff only",
@@ -686,8 +672,6 @@ export const en = {
 		sortNewest: "Newest effective first",
 		sortOldest: "Oldest effective first",
 		sortTitle: "Policy title A–Z",
-		currentHead: "Current policies",
-		currentHeadSub: "Use these versions for new customer interactions.",
 		currentCount: (n: number) => `${n} current`,
 		noCurrent: "No current policies match this search.",
 		customerHead: "Customer-facing policies",

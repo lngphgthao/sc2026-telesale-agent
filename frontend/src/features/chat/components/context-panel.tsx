@@ -116,7 +116,9 @@ function SessionDetails({ session }: { session: SessionResponse | null }) {
 	const { t } = useI18n();
 	const copy = t.workspace.conversation;
 	if (!session) return null;
-	const outcome = session.outcome ? (t.common.outcomes[session.outcome] ?? session.outcome) : null;
+	const outcome = session.outcome
+		? (t.common.outcomes[session.outcome] ?? session.outcome)
+		: null;
 	return (
 		<>
 			<div className="section-title">
@@ -129,7 +131,11 @@ function SessionDetails({ session }: { session: SessionResponse | null }) {
 				</div>
 				<div>
 					<label>{copy.channel}</label>
-					<strong>{t.common.channelLabels[session.channel ?? ""] ?? session.channel ?? "—"}</strong>
+					<strong>
+						{t.common.channelLabels[session.channel ?? ""] ??
+							session.channel ??
+							"—"}
+					</strong>
 				</div>
 				<div>
 					<label>{copy.callDate}</label>
@@ -199,7 +205,6 @@ export function ContextPanel() {
 			<div className="card-head">
 				<div>
 					<h2>{copy.title}</h2>
-					<div className="mutedline">{copy.sub}</div>
 				</div>
 				{customerId && (
 					<button

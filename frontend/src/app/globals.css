@@ -269,11 +269,6 @@ a.brand:focus-visible {
 	display: block;
 	min-height: 2.9em;
 }
-/* Page subtitles reserve two lines so the KPI row starts at the same height in VI and EN. */
-.page-head .sub {
-	max-width: 88ch;
-	min-height: 3.1em;
-}
 .inbox-tools .chips {
 	flex-wrap: nowrap;
 	overflow-x: auto;
@@ -284,6 +279,10 @@ a.brand:focus-visible {
 }
 .inbox-tools .chip {
 	flex: none;
+}
+.inbox-filters select {
+	flex: 1;
+	padding: 7px 10px;
 }
 .conversation-head {
 	flex-wrap: nowrap;

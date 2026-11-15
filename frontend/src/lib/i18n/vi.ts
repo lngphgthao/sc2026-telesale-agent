@@ -31,21 +31,21 @@ export const vi: Messages = {
 		},
 	},
 	meta: {
-		rootTitle: "SC2026 · Không gian chăm sóc khách hàng",
+		rootTitle: "Vectoriis · Không gian chăm sóc khách hàng",
 		rootDescription:
 			"Trợ lý AI tư vấn sản phẩm, báo giá và chính sách bán hàng.",
-		portalTitle: "SC2026 · Chọn tài khoản",
+		portalTitle: "Vectoriis · Chọn tài khoản",
 		portalDescription:
 			"Cổng tài khoản cho đội ngũ chăm sóc khách và khách hàng Sudo Home.",
-		loginTitle: "SC2026 · Đăng nhập khách hàng",
+		loginTitle: "Vectoriis · Đăng nhập khách hàng",
 		loginDescription:
 			"Đăng nhập demo bằng tên và kênh Facebook, Zalo hoặc số điện thoại.",
-		customerTitle: "SC2026 · Tư vấn khách hàng",
+		customerTitle: "Vectoriis · Tư vấn khách hàng",
 		customerDescription:
 			"Phiên tư vấn demo qua Facebook, Zalo hoặc điện thoại.",
 	},
 	portal: {
-		aria: "Cổng tài khoản SC2026",
+		aria: "Cổng tài khoản Vectoriis",
 		brandSub: "Chăm sóc khách hàng",
 		headlineLead: "Khách gọi lại, ",
 		headlineEm: "shop vẫn nhớ.",
@@ -277,7 +277,7 @@ export const vi: Messages = {
 			pill: "Dữ liệu thật",
 			about: "Giới thiệu không gian làm việc",
 			aboutBody:
-				"Phiên hội thoại, khách hàng, sản phẩm, khuyến mãi và chính sách đều lấy trực tiếp từ backend SC2026. Các thao tác phía nhân viên như trả lời khách hay đổi trạng thái chưa được kết nối nên đang tạm khóa.",
+				"Phiên hội thoại, khách hàng, sản phẩm, khuyến mãi và chính sách đều lấy trực tiếp từ backend Vectoriis. Các thao tác phía nhân viên như trả lời khách hay đổi trạng thái chưa được kết nối nên đang tạm khóa.",
 			gotIt: "Đã hiểu",
 			logout: "Đăng xuất",
 		},
@@ -308,7 +308,6 @@ export const vi: Messages = {
 			afternoon: "Chào buổi chiều",
 			evening: "Chào buổi tối",
 			hello: "Xin chào",
-			sub: "Nắm trọn mạch trò chuyện, tiếp lời đúng chỗ khách đã dừng.",
 			backendUnavailable: "Không kết nối được máy chủ:",
 			kpiOpen: "Phiên đang mở",
 			kpiOpenNote: "Chưa kết thúc, tính mọi kênh",
@@ -319,10 +318,8 @@ export const vi: Messages = {
 			kpiEnded: "Phiên đã kết thúc",
 			kpiEndedNote: "Đã chốt phiên và lưu bộ nhớ",
 			channelMix: "Phân bổ theo kênh",
-			channelMixSub: (n) => `${n} phiên gần nhất, chia theo kênh`,
 			sessionsUnit: "phiên",
 			statusTitle: "Tình hình xử lý",
-			statusSub: (n) => `Tỷ lệ trạng thái của ${n} phiên gần nhất`,
 		},
 		sessionLabels: {
 			Open: "Đang mở",
@@ -332,18 +329,17 @@ export const vi: Messages = {
 		},
 		inbox: {
 			title: "Hộp thư hội thoại",
-			sub: "Phiên từ mọi kênh, mới nhất ở trên",
 			items: (n) => `${n} mục`,
 			search: "Tìm khách hoặc nội dung tin nhắn…",
 			customerChip: (id) => `Khách ${id} ×`,
 			all: "Tất cả",
-			statusAll: "Mọi trạng thái",
+			channelFilter: "Lọc theo kênh",
+			statusFilter: "Lọc theo trạng thái",
+			statusAll: "Trạng thái",
 			statusOpen: "Đang mở",
 			statusEnded: "Đã kết thúc",
 			empty: "Không có hội thoại nào khớp bộ lọc.",
 			noMessage: "Chưa có tin nhắn",
-			emptyChip: (n) => `Phiên trống · ${n}`,
-			emptyHint: "Hiện các phiên đã mở nhưng chưa có tin nhắn",
 			turns: (n) => `${n} lượt`,
 			unknownCustomer: "Khách chưa nhận diện",
 		},
@@ -416,7 +412,6 @@ export const vi: Messages = {
 			warning: (value) => `⚠ Lưu ý: ${value}`,
 			recheck: (value) => `⚠ Cần xác nhận lại: ${value}`,
 			title: "Thông tin khách",
-			sub: "Những điều cần nắm, gói gọn",
 			viewProfile: "Xem hồ sơ ↗",
 			noSelection: "Chưa chọn hội thoại.",
 			notIdentified: "Chưa nhận diện được khách",
@@ -448,7 +443,6 @@ export const vi: Messages = {
 	},
 	customers: {
 		title: "Khách hàng",
-		sub: "Hồ sơ khách hàng từ CRM.",
 		back: "← Về trang tổng quan",
 		search: "Tìm theo tên, mã khách hoặc số điện thoại…",
 		searchAria: "Tìm khách hàng",
@@ -508,7 +502,6 @@ export const vi: Messages = {
 	},
 	products: {
 		title: "Sản phẩm",
-		sub: "Giá niêm yết và tồn kho tại ngày gọi. Khi báo giá cho khách vẫn phải dùng công cụ tính giá.",
 		pill: "Danh mục trực tiếp",
 		availability: {
 			"In stock": "Còn hàng",
@@ -524,9 +517,9 @@ export const vi: Messages = {
 		search: "Tìm tên, SKU hoặc thương hiệu…",
 		searchAria: "Tìm sản phẩm",
 		categoryAria: "Nhóm hàng",
-		allCategories: "Mọi nhóm hàng",
+		allCategories: "Nhóm hàng",
 		availabilityAria: "Tình trạng hàng",
-		allAvailability: "Mọi tình trạng",
+		allAvailability: "Tình trạng",
 		empty: "Không có sản phẩm nào khớp bộ lọc.",
 		discontinued: "Ngừng bán",
 		listPrice: "giá niêm yết",
@@ -544,13 +537,8 @@ export const vi: Messages = {
 		},
 		sections: {
 			onSale: "Đang bán",
-			onSaleSub: "Có thể bán ngay; tồn kho tính tại ngày gọi.",
 			outOfStock: "Hết hàng",
-			outOfStockSub:
-				"Vẫn kinh doanh nhưng tạm hết: hẹn báo lại hoặc gợi ý mẫu khác.",
 			discontinued: "Ngừng bán",
-			discontinuedSub:
-				"Mẫu cũ giữ lại để tra cứu và bảo hành; gợi ý mẫu thay thế.",
 			count: (n) => `${n} sản phẩm`,
 			empty: "Không có sản phẩm nào trong nhóm này khớp bộ lọc.",
 		},
@@ -584,7 +572,6 @@ export const vi: Messages = {
 	},
 	promotions: {
 		title: "Khuyến mãi",
-		sub: "Trạng thái tính tại ngày gọi. Kiểm tra điều kiện bằng công cụ tính giá trước khi báo giảm giá cho khách.",
 		pill: "Khuyến mãi trực tiếp",
 		status: {
 			active: "Đang chạy",
@@ -608,9 +595,9 @@ export const vi: Messages = {
 		search: "Tìm tên, mã hoặc sản phẩm…",
 		searchAria: "Tìm khuyến mãi",
 		statusAria: "Trạng thái",
-		allStatuses: "Mọi trạng thái",
+		allStatuses: "Trạng thái",
 		typeAria: "Loại ưu đãi",
-		allTypes: "Mọi loại ưu đãi",
+		allTypes: "Loại ưu đãi",
 		empty: "Không có khuyến mãi nào khớp bộ lọc.",
 		code: (code) => `Mã ${code}`,
 		validFrom: "Bắt đầu",
@@ -653,7 +640,6 @@ export const vi: Messages = {
 	},
 	policies: {
 		title: "Chính sách cửa hàng",
-		sub: "Thư viện chính sách theo phiên bản. Quy định hiện hành tách riêng khỏi bản đã hết hiệu lực; tài liệu nội bộ không bao giờ hiển thị.",
 		pill: "Thư viện trực tiếp",
 		visibility: {
 			agent: "Nội bộ nhân viên",
@@ -679,8 +665,6 @@ export const vi: Messages = {
 		sortNewest: "Hiệu lực mới nhất trước",
 		sortOldest: "Hiệu lực cũ nhất trước",
 		sortTitle: "Tên chính sách A–Z",
-		currentHead: "Chính sách hiện hành",
-		currentHeadSub: "Dùng các phiên bản này cho hội thoại mới với khách.",
 		currentCount: (n) => `${n} hiện hành`,
 		noCurrent: "Không có chính sách hiện hành nào khớp tìm kiếm.",
 		customerHead: "Chính sách cho khách hàng",

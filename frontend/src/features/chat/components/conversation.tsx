@@ -136,16 +136,6 @@ export function Conversation() {
 				</div>
 				<div className="head-actions">
 					{label && <StatusTag label={label} />}
-					<button
-						className="iconbtn info-toggle"
-						type="button"
-						title={w.contextOpen ? copy.hideContext : copy.showContext}
-						aria-label={w.contextOpen ? copy.hideContext : copy.showContext}
-						aria-pressed={w.contextOpen}
-						onClick={w.toggleContext}
-					>
-						<Icon name="info" />
-					</button>
 					{s && s.status !== "ended" && (
 						<button
 							className="btn small"
@@ -156,6 +146,16 @@ export function Conversation() {
 							{ending ? copy.saving : copy.endSession}
 						</button>
 					)}
+					<button
+						className="iconbtn info-toggle"
+						type="button"
+						title={w.contextOpen ? copy.hideContext : copy.showContext}
+						aria-label={w.contextOpen ? copy.hideContext : copy.showContext}
+						aria-pressed={w.contextOpen}
+						onClick={w.toggleContext}
+					>
+						<Icon name="info" />
+					</button>
 				</div>
 			</div>
 			<div className="context-strip">

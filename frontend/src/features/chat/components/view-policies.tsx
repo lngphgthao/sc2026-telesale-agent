@@ -286,7 +286,6 @@ export function PoliciesView() {
 			<div className="page-head">
 				<div>
 					<h1>{copy.title}</h1>
-					<p className="sub">{copy.sub}</p>
 				</div>
 				<span className="demo-pill">{copy.pill}</span>
 			</div>
