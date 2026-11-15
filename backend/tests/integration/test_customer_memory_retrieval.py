@@ -148,10 +148,13 @@ def test_call_brief_restores_committed_facts_and_recent_episode(tmp_path, monkey
         assert brief["memory_sources"]["profile_facts"]["preferred_category"][
             "session_id"
         ] == "OLD-1"
-        assert brief["products_advised"] == [{"sku": "SKU-AP-X", "name": "AirPure X"}]
+        assert brief["products_advised"] == [{
+            "sku": "SKU-AP-X",
+            "name": "AirPure X",
+            "price_quoted_vnd": 4_500_000,
+            "promo_code": "OLD10",
+        }]
         assert brief["stale_warnings"]
-        assert "price_quoted_vnd" not in str(brief["products_advised"])
-        assert "OLD10" not in str(brief["products_advised"])
     finally:
         store.close()
 

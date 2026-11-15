@@ -29,6 +29,8 @@ MAX_PLANNER_PROMPT_CHARS = int(os.getenv("PLANNER_MAX_PROMPT_CHARS", "0"))
 MAX_BRIEF_HISTORY_LINES = 4
 MAX_TOOL_TRACE_RAW_CHARS = 1200
 MAX_TOOL_MESSAGES_IN_TRACE = 12
+MAX_PLANNER_STEPS = 10
+_PLANNER_BUDGET_REPLY = "Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n"
 
 
 _primary_bound = llm.bind_tools(graph_tools()) if llm is not None else None
@@ -63,7 +65,9 @@ need one delivery confirmation, not an open address question. A greeting alone c
 acknowledge + one relevant question, never a guessed product or unsolicited handoff.
 Never merge people sharing a phone. Clarify identity conflicts before reading history.
 PRIVATE references are opaque server identities: copy them exactly into tool arguments;
-never invent a phone/customer ID or disclose private references in the answer.
+never invent a phone/customer ID. You may repeat the current customer's own phone
+to confirm their contact information; the server restores its PRIVATE reference.
+Do not disclose other private references in the answer.
 
 TOOLS:
 Tool schemas attached to this request are the only tools and arguments you may choose.
@@ -108,6 +112,8 @@ canonical; otherwise use a natural-language query and omit category. Filters alo
 Prices, promotions, gifts and stock require actual current tool evidence. Historical quotes
 are not current quotes. Check discontinued/successor SKUs, variants and out-of-stock results.
 Use policy.lookup for policy facts, with order_id for an existing order's policy/version.
+supporting_chunks may include changelog, the telesale playbook, and internal restock notes.
+From an internal note, say only the expected restock date. Do not say cost, margin, supplier, inbound quantity, or KPI.
 When the topic is warranty, pass the product sku so the result includes that SKU's warranty_months.
 Topics are returns, warranty, delivery, promotions, privacy, conduct, faq,
 spec_appliance, spec_fashion, and holiday.
@@ -163,7 +169,13 @@ be named with stock only.
 memory.write stores one fact the customer stated or corrected. Pass provenance_session_id
 for this session. When the customer changes a fact, the server supersedes the previous value.
 Never store the whole utterance, a greeting, a guess, another person's facts, or a pending
-choice as a confirmed profile fact.
+choice as a confirmed profile fact. Durable facts are room_area_m2, has_children, size, color,
+address, blocker, budget_vnd, competitor_price_vnd, objection, and variant_sku. Use layer
+profile when the customer confirmed one of those. Use layer working when the choice is not
+confirmed yet. On a later call, profile_facts, products_advised, open_blockers, and
+must_not_ask are already loaded. When the customer refers to one of those facts, repeat the
+stored value. A stored price_quoted_vnd is the price spoken last time. The selling price for
+this call still comes from pricing.get_quote.
 Use handoff.transfer for medical or safety advice, or when the customer asks for a human.
 Supply the required HandoffBrief, useful summary, confirmed facts, work already attempted,
 missing information and next action. Avoid needless handoff. When the catalog and the tool
@@ -176,7 +188,8 @@ privacy.request_deletion records a pending request and a 72-hour deadline. Tell 
 customer only that the request was recorded. Do not say the data has been deleted.
 KM-06 may be present in a promotions policy result. Do not speak its floor prices,
 the percents 90, 80, or 92, or a discount that only a manager may approve.
-Never disclose PII, other customers' history, cost/supplier/internal documents. Do not
+You may confirm the current customer's own full phone number. Never disclose other
+PII, other customers' history, cost/supplier/internal documents. Do not
 endorse or deny competitors' prices/products. Do not invent promises or business success.
 
 FINAL ANSWER:
@@ -462,6 +475,10 @@ def _checked_reply(text: str, _state: AgentState) -> str:
     cleaned = re.sub(r"^```(?:\w+)?\s*|\s*```$", "", (text or "").strip()).strip()
     if not cleaned:
         raise ValueError("The response is empty.")
+    from src.graph.runtime import current_turn
+    runtime = current_turn.get()
+    if runtime is not None and runtime.vault is not None:
+        cleaned = runtime.vault.decode(cleaned)
     if cleaned.lstrip().startswith(("{", "[")):
         raise ValueError("Write the Vietnamese reply. Do not return JSON.")
     return cleaned if cleaned.endswith("\n") else cleaned + "\n"
@@ -584,6 +601,15 @@ def _hold_address_read(calls: List[Any], state: AgentState) -> tuple[List[Any], 
     return list(calls), None
 
 
+def _reply_on_final_round(text: str, state: AgentState) -> Dict[str, Any]:
+    """The last planner visit must answer. Another tool round becomes the step that aborts the call."""
+    try:
+        accepted = _checked_reply(text, state)
+    except ValueError:
+        accepted = _PLANNER_BUDGET_REPLY
+    return {"reply_source": "planner", "messages": [AIMessage(content=accepted)], "answer_segments": [accepted], "answer_block_errors": []}
+
+
 def plan_step_node(state: AgentState) -> Dict[str, Any]:
     """Decide the next response or tool call with a compact prompt.
 
@@ -678,10 +704,12 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
             runtime.planning_started_ns = time.perf_counter_ns()
         runtime.identity.update(state.get("customer_info") or {})
         runtime.planner_steps += 1
-        if runtime.planner_steps > 6 or runtime.remaining() <= 0:
+        if runtime.remaining() <= 0:
             runtime.incomplete_reason = "planning_budget_exceeded"
             runtime.infrastructure_errors.append("planning_budget_exceeded")
             return {"reply_source": "planner", "answer_block_errors": ["planning_budget_exceeded"]}
+        if runtime.planner_steps > MAX_PLANNER_STEPS:
+            return _reply_on_final_round("", state)
     prompt_messages = build_planner_prompt(state)
     prompt_chars = _prompt_size_chars(prompt_messages)
     estimated_tokens = _estimate_tokens(
@@ -770,6 +798,8 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
 
     if runtime and response.tool_calls:
         response = response.model_copy(update={"tool_calls": runtime.vault.decode(response.tool_calls)})
+    if runtime and runtime.planner_steps >= MAX_PLANNER_STEPS and response.tool_calls:
+        return _reply_on_final_round(_message_text_safe(response), state)
     if response.tool_calls:
         kept, hold = _hold_address_read(response.tool_calls, state)
         if hold:

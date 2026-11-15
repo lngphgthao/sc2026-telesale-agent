@@ -188,7 +188,7 @@ def test_ingest_product_document_drops_live_price_and_stock():
 
 def test_policy_catalog_copies_visibility_and_keeps_section_ids():
     from src.memory.semantic_rag.policy_catalog import point_id, policy_documents
-    root = Path(__file__).resolve().parents[3] / "data" / "policy"
+    root = Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "policy"
     documents = policy_documents(root)
     stems = {item["meta"]["policy_id"] for item in documents}
     assert "policy-code-rag-review" not in stems

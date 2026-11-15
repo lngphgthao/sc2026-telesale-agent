@@ -18,7 +18,7 @@ from src.tools.shared_rules import (
     shift_callback,
 )
 
-_MOCK_PATH = Path(__file__).resolve().parents[3] / "data" / "eval_btc" / "mock_tools.py"
+_MOCK_PATH = Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "eval" / "mock_tools.py"
 
 
 def _reference_tools():

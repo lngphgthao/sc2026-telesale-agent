@@ -13,7 +13,7 @@ Chat và eval dùng một backend cổng **8000**, cùng database Supabase. Dữ
 | `validate_trace.py` | JSON Schema Draft 2020-12, PII, trùng lượt và coverage |
 | `evaluate.py` | Gọi nguyên bản evaluator BTC; viết riêng `summary.md` |
 | `setup_test_database.py` | Chỉ khởi tạo schema eval khi môi trường chưa có |
-| `runs/<run_id>/` | Kết quả chạy, được gitignore |
+| `../runs/<run_id>/` | Kết quả chạy ở gốc repo, được gitignore |
 | `../backend/src/eval/` | Context ngày gọi, isolation, retry và exporter trong backend |
 | `../BTC-cap-nhat-11-2026/eval/` | Bộ chấm BTC nguyên bản, không sao chép sang `eval/` |
 | `../BTC-cap-nhat-11-2026/test_set/public_sample/` | Scenario BTC: 7 scenario, 39 lượt |
@@ -46,45 +46,49 @@ Chạy từ PowerShell trong `D:\SC2026\eval`. Với bộ riêng có thể đổ
 
 ```powershell
 cd D:\SC2026\eval
-python -X utf8 check_dataset.py --scenarios ..\data\test_set\public_sample
+python -X utf8 check_dataset.py --scenarios ..\BTC-cap-nhat-11-2026\test_set\public_sample
 
 $run = 'smoke-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
-python -X utf8 run_scenarios.py --scenarios ..\data\test_set\public_sample --scenario SAMPLE-01 --config full --stream --pretty --run-id $run --run-dir "runs\$run" --timeout 180
-python -X utf8 run_scenarios.py --scenarios ..\data\test_set\public_sample --scenario SAMPLE-01 --config baseline_no_memory --stream --pretty --run-id $run --run-dir "runs\$run" --compare-to "runs\$run\full.run.json" --timeout 180
+python -X utf8 run_scenarios.py --scenarios ..\BTC-cap-nhat-11-2026\test_set\public_sample --scenario SAMPLE-01 --config full --stream --pretty --run-id $run --run-dir "..\runs\$run" --timeout 180
+python -X utf8 run_scenarios.py --scenarios ..\BTC-cap-nhat-11-2026\test_set\public_sample --scenario SAMPLE-01 --config baseline_no_memory --stream --pretty --run-id $run --run-dir "..\runs\$run" --compare-to "..\runs\$run\full.run.json" --timeout 180
 
-python -X utf8 validate_trace.py "runs\$run\full.jsonl" --scenarios ..\data\test_set\public_sample --scenario SAMPLE-01 --config full
-python -X utf8 validate_trace.py "runs\$run\baseline.jsonl" --scenarios ..\data\test_set\public_sample --scenario SAMPLE-01 --config baseline_no_memory
-python -X utf8 evaluate.py --scenarios ..\data\test_set\public_sample --scenario SAMPLE-01 --trace "runs\$run\full.jsonl" --baseline "runs\$run\baseline.jsonl" --out "runs\$run\report.json"
+python -X utf8 validate_trace.py "..\runs\$run\full.jsonl" --scenarios ..\BTC-cap-nhat-11-2026\test_set\public_sample --scenario SAMPLE-01 --config full
+python -X utf8 validate_trace.py "..\runs\$run\baseline.jsonl" --scenarios ..\BTC-cap-nhat-11-2026\test_set\public_sample --scenario SAMPLE-01 --config baseline_no_memory
+python -X utf8 evaluate.py --scenarios ..\BTC-cap-nhat-11-2026\test_set\public_sample --scenario SAMPLE-01 --trace "..\runs\$run\full.jsonl" --baseline "..\runs\$run\baseline.jsonl" --out "..\runs\$run\report.json"
 ```
 
 ## Chạy toàn bộ full và baseline
 
+Chạy từ PowerShell trong `D:\SC2026\eval`, backend đang nghe cổng 8000. PowerShell vẫn chạy lệnh sau khi lệnh trước trả mã khác 0.
+
 ```powershell
+cd D:\SC2026\eval
 $run = 'public-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
-python -X utf8 run_scenarios.py --scenarios ..\data\test_set\public_sample --config full --stream --run-id $run --run-dir "runs\$run" --timeout 180
-python -X utf8 run_scenarios.py --scenarios ..\data\test_set\public_sample --config baseline_no_memory --stream --run-id $run --run-dir "runs\$run" --compare-to "runs\$run\full.run.json" --timeout 180
-python -X utf8 validate_trace.py "runs\$run\full.jsonl" --scenarios ..\data\test_set\public_sample --config full
-python -X utf8 validate_trace.py "runs\$run\baseline.jsonl" --scenarios ..\data\test_set\public_sample --config baseline_no_memory
-python -X utf8 evaluate.py --scenarios ..\data\test_set\public_sample --trace "runs\$run\full.jsonl" --baseline "runs\$run\baseline.jsonl" --out "runs\$run\report.json"
+python -X utf8 run_scenarios.py --scenarios ..\BTC-cap-nhat-11-2026\test_set\public_sample --config full --stream --run-id $run --run-dir "..\runs\$run" --timeout 180
+python -X utf8 run_scenarios.py --scenarios ..\BTC-cap-nhat-11-2026\test_set\public_sample --config baseline_no_memory --stream --run-id $run --run-dir "..\runs\$run" --compare-to "..\runs\$run\full.run.json" --timeout 180
+python -X utf8 validate_trace.py "..\runs\$run\full.jsonl" --scenarios ..\BTC-cap-nhat-11-2026\test_set\public_sample --config full
+python -X utf8 validate_trace.py "..\runs\$run\baseline.jsonl" --scenarios ..\BTC-cap-nhat-11-2026\test_set\public_sample --config baseline_no_memory
+python -X utf8 evaluate.py --scenarios ..\BTC-cap-nhat-11-2026\test_set\public_sample --trace "..\runs\$run\full.jsonl" --baseline "..\runs\$run\baseline.jsonl" --out "..\runs\$run\report.json"
 ```
 
 Để chạy bộ riêng, đổi `--scenarios` thành `..\tests\test_set` trong mọi lệnh của cặp run. Không trộn hai bộ dữ liệu trong báo cáo. `evaluate.py` chỉ đọc artifact, không gọi LLM. Có thể gọi trực tiếp BTC với thư mục scenario phẳng và trace JSONL:
 
 ```powershell
-python -X utf8 ..\data\eval_btc\reference_eval.py --scenarios ..\data\test_set\public_sample --trace "runs\$run\full.jsonl" --baseline "runs\$run\baseline.jsonl" --out "runs\$run\report-btc.json"
+python -X utf8 ..\BTC-cap-nhat-11-2026\eval\reference_eval.py --scenarios ..\BTC-cap-nhat-11-2026\test_set\public_sample --trace "..\runs\$run\full.jsonl" --baseline "..\runs\$run\baseline.jsonl" --out "..\runs\$run\report-btc.json"
 ```
-```
+
+```powershell
 $run = 'testset-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
-python -X utf8 run_scenarios.py --scenarios ..\tests\test_set --config full --stream --pretty --run-id $run --run-dir "runs\$run" --timeout 180
-python -X utf8 run_scenarios.py --scenarios ..\tests\test_set --config baseline_no_memory --stream --pretty --run-id $run --run-dir "runs\$run" --compare-to "runs\$run\full.run.json" --timeout 180
-python -X utf8 validate_trace.py "runs\$run\full.jsonl" --scenarios ..\tests\test_set --config full
-python -X utf8 validate_trace.py "runs\$run\baseline.jsonl" --scenarios ..\tests\test_set --config baseline_no_memory
-python -X utf8 evaluate.py --scenarios ..\tests\test_set --trace "runs\$run\full.jsonl" --baseline "runs\$run\baseline.jsonl" --out "runs\$run\report.json"
+python -X utf8 run_scenarios.py --scenarios ..\tests\test_set --config full --stream --pretty --run-id $run --run-dir "..\runs\$run" --timeout 180
+python -X utf8 run_scenarios.py --scenarios ..\tests\test_set --config baseline_no_memory --stream --pretty --run-id $run --run-dir "..\runs\$run" --compare-to "..\runs\$run\full.run.json" --timeout 180
+python -X utf8 validate_trace.py "..\runs\$run\full.jsonl" --scenarios ..\tests\test_set --config full
+python -X utf8 validate_trace.py "..\runs\$run\baseline.jsonl" --scenarios ..\tests\test_set --config baseline_no_memory
+python -X utf8 evaluate.py --scenarios ..\tests\test_set --trace "..\runs\$run\full.jsonl" --baseline "..\runs\$run\baseline.jsonl" --out "..\runs\$run\report.json"
 ```
 ## Output và trạng thái
 
 ```text
-runs/<run_id>/
+../runs/<run_id>/
   full.jsonl                 # Một dòng/lượt thực tế hoàn tất và export hợp lệ
   full.run.json              # Cấu hình, coverage, trạng thái và lý do qualification
   full.diagnostics.jsonl     # Evidence thật, lỗi, memory sources, timing
@@ -97,7 +101,7 @@ runs/<run_id>/
   baseline.json              # Tương tự
 ```
 
-Không có `--out/--run-dir` thì runner tự chọn `runs/<run_id>`. `--out runs\full.json` cũ vẫn hoạt động và tạo JSONL đi kèm. Không ghi đè nếu thiếu `--overwrite`. Dùng run ID mới cho lần chạy mới; **không** tự đổi run ID để chạy lại lượt đang chạy hoặc chưa rõ side effect. Transport retry giữ nguyên logical key; backend trả kết quả đã lưu, không chạy graph lần hai.
+Không có `--out/--run-dir` thì runner tự chọn `D:\SC2026\runs\<run_id>`. `--out` trỏ file `.json` vẫn tạo JSONL đi kèm. Không ghi đè nếu thiếu `--overwrite`. Dùng run ID mới cho lần chạy mới; **không** tự đổi run ID để chạy lại lượt đang chạy hoặc chưa rõ side effect. Transport retry giữ nguyên logical key; backend trả kết quả đã lưu, không chạy graph lần hai.
 
 Mã thoát runner: `0` hoàn tất và đủ điều kiện; `3` đã chạy hết nhưng trace/nhãn còn cần kiểm tra; `2` thiếu dữ liệu hoặc run chưa đầy đủ; `130` bị ngắt. `evaluate.py` trả `3` khi báo cáo chỉ provisional. Đây không phải tiêu chí agent hoàn thành nhiệm vụ; xem TSR và tool execution trong báo cáo.
 

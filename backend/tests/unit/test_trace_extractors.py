@@ -60,6 +60,26 @@ def test_negated_return_days_and_discount_amounts_are_not_the_stated_facts():
     assert ("price_vnd", 500_000) not in prices
     sale = {(row["field"], row["value"]) for row in extract_claims("Đang giảm 500.000đ, giá còn 4.390.000đ.", [])}
     assert ("price_vnd", 4_390_000) in sale and ("price_vnd", 500_000) not in sale
+    quoted = {(row["field"], row["value"]) for row in extract_claims(
+        "Đôi RunLite 2 Pro hiện có giá 1.521.000đ (đã giảm 169.000đ từ giá gốc 1.690.000đ).",
+        [],
+    )}
+    assert ("price_vnd", 1_521_000) in quoted
+    assert ("list_price_vnd", 1_690_000) in quoted
+    assert ("list_price_vnd", 1_521_000) not in quoted
+    assert ("price_vnd", 169_000) not in quoted
+    limit = {(row["field"], row["value"]) for row in extract_claims(
+        "Giá 5.490.000 đồng, thanh toán khi nhận hàng (COD), dưới hạn mức COD 10 triệu.",
+        [],
+    )}
+    assert ("price_vnd", 5_490_000) in limit
+    assert ("price_vnd", 10_000_000) not in limit
+    stock = {(row["field"], row["value"]) for row in extract_claims(
+        "Xiaomi 4 Pro đang tạm hết hàng. Nếu anh muốn dùng ngay, em gợi ý thêm mẫu khác đang có sẵn hàng.",
+        [],
+    )}
+    assert ("in_stock", False) in stock
+    assert ("in_stock", True) not in stock
 
 
 def test_historical_numeric_paraphrases_and_boolean_usage_need_slot_evidence():

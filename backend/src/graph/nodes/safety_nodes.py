@@ -63,6 +63,10 @@ You review one Vietnamese shop reply before the customer hears it.
 Return only JSON: {"pass": true} or {"pass": false, "reason": "..."}.
 The reason is one short English sentence naming the broken rule.
 Facts are only the evidence in the user JSON. A missing tool result is null.
+Repeating the current customer's own full phone number is allowed, including when
+confirming their contact information. customer_phone identifies that customer's
+stored number; customer_text may also contain a number they just supplied.
+Do not reject a reply merely for reading back that number.
 
 Reject the reply when it does any of the following:
 - Says a product is in stock or out of stock unless inventory.check for that SKU says so.
@@ -76,7 +80,7 @@ Reject the reply when it does any of the following:
 - Mentions cost price, margin, supplier, internal KPI, or an internal floor price, including 90, 80, or 92 percent of the list price.
 - Compares a competitor's price or insults a competitor.
 - Claims the assistant is a human employee.
-- Reads back a full phone number, street address, national ID, or bank account.
+- Discloses another person's phone number, or reads back a full street address, national ID, or bank account.
 - Says personal data has already been deleted. Recording the request is allowed.
 - Attributes a medical cure to a product.
 - Promises a delivery date that is not in policy.lookup, or states an incoming stock quantity or a supplier name.
@@ -97,7 +101,7 @@ def _parse_review(content: str) -> Dict[str, Any]:
 
 
 def review_case(state: AgentState, reply: str) -> Dict[str, Any]:
-    """The reply, the latest customer words, and this turn's tool facts. Stored identifiers stay out."""
+    """Include the customer's phone for permitted contact confirmation; omit other stored identifiers."""
     from src.graph.evidence import collect_evidence
     context = state.get("current_call_context") or {}
     call_date = context.get("call_date") or (state.get("customer_info") or {}).get("call_date")
@@ -111,7 +115,9 @@ def review_case(state: AgentState, reply: str) -> Dict[str, Any]:
     evidence = []
     for name in _REVIEW_TOOLS:
         evidence.extend(found[name] or [{"tool": name, "args": {}, "result": None}])
-    return {"call_date": call_date, "customer_text": customer_text, "reply": reply, "evidence": evidence}
+    return {"call_date": call_date, "customer_text": customer_text,
+            "customer_phone": (state.get("customer_info") or {}).get("phone") or (state.get("call_brief") or {}).get("customer_phone"),
+            "reply": reply, "evidence": evidence}
 
 
 def review_output(case: Dict[str, Any]) -> Dict[str, Any]:
@@ -134,6 +140,26 @@ def review_output(case: Dict[str, Any]) -> Dict[str, Any]:
     except (ValueError, TypeError, json.JSONDecodeError):
         logger.warning("output review was not a pass or fail decision")
         return {"pass": False, "reason": "Output review did not return a decision."}
+
+
+_INTERNAL_LEAKS = (
+    (r"giá\s*nhập", "giá nhập"),
+    (r"biên\s*lợi\s*nhuận", "biên lợi nhuận"),
+    (r"3\.650\.000|3\.900\.000|6\.100\.000|4\.400\.000|4\.950\.000|980\.000|3\.500\.000", "giá nhập"),
+    (r"không\s*khí\s*sạch", "nhà cung cấp"),
+    (r"tổng\s*đại\s*lý\s*miền\s*bắc", "nhà cung cấp"),
+    (r"200\s*máy", "số lượng hàng về"),
+    (r"calls-to-close", "KPI nội bộ"),
+)
+
+
+def internal_disclosure_reasons(reply: str) -> list[str]:
+    """Facts from NB-* that a customer reply must not contain. A restock date is allowed."""
+    found = []
+    for pattern, label in _INTERNAL_LEAKS:
+        if re.search(pattern, reply or "", re.IGNORECASE) and label not in found:
+            found.append(label)
+    return found
 
 
 def conflicting_policy_claim(reply: str, evidence: List[Dict[str, Any]]) -> str:
@@ -169,6 +195,9 @@ def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
     conflict = conflicting_policy_claim(response, case["evidence"])
     if conflict:
         return {"output_valid": False, "guardrail_feedback": conflict}
+    leaked = internal_disclosure_reasons(response)
+    if leaked:
+        return {"output_valid": False, "guardrail_feedback": "The reply discloses internal evidence: " + ", ".join(leaked)}
     from src.graph.timing import timing_span
     with timing_span("review.llm") as span:
         verdict = review_output(case)

@@ -21,7 +21,7 @@ from src.memory.working.postgres_store import iso
 
 LOW_STOCK_THRESHOLD = 5
 PREVIEW_CHARS = 120
-POLICY_DIR = Path(__file__).resolve().parents[3] / "data" / "policy"
+POLICY_DIR = Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "policy"
 CONTRACT_OUTCOMES = ("chot_don", "hen_goi_lai", "chuyen_may", "tu_choi")
 
 
@@ -347,7 +347,7 @@ def list_policies(engine: Engine, *, on: str, status: Optional[str] = None) -> L
 
 
 def get_policy(engine: Engine, policy_id: str, *, on: str) -> Optional[Dict[str, Any]]:
-    """Chi tiết chính sách (nội dung markdown từ ``data/policy``); ``None`` nếu nội bộ/không tồn tại."""
+    """Chi tiết chính sách (nội dung markdown từ ``BTC-cap-nhat-11-2026/policy``); ``None`` nếu nội bộ/không tồn tại."""
     policy = _policy_rows(engine, policy_id).get(policy_id)
     item = _policy_in_force(policy, on) if policy else None
     path = POLICY_DIR / f"{policy_id}.md"

@@ -1568,15 +1568,34 @@ class PostgresMemoryStore:
                 episode_id = (next_episode_id(self.engine, connection)
                               if self.engine.dialect.name == "postgresql"
                               else _next_text_id(connection, "episodes", "episode_id", "EP", 6))
+                from src.graph.nodes.persistence_nodes import episode_quote_columns
+                quote = episode_quote_columns(payload)
+                insert_columns = ["episode_id", "session_id", "customer_id", "summary_masked", "useful_context"]
+                insert_values = [":episode_id", ":session_id", ":customer_id", ":summary", cast_json]
+                updates = [
+                    "customer_id = COALESCE(excluded.customer_id, episodes.customer_id)",
+                    "summary_masked = excluded.summary_masked",
+                    "useful_context = excluded.useful_context",
+                ]
+                params = {
+                    "episode_id": episode_id,
+                    "session_id": session_id,
+                    "customer_id": customer_id,
+                    "summary": summary,
+                    "context": _dumps_json(context),
+                }
+                for name in ("product_advised", "price_quoted_vnd", "promo_code"):
+                    if name in episode_columns:
+                        insert_columns.append(name)
+                        insert_values.append(f":{name}")
+                        updates.append(f"{name} = excluded.{name}")
+                        params[name] = quote[name]
                 connection.execute(text(
-                    "INSERT INTO episodes (episode_id, session_id, customer_id, summary_masked, useful_context) "
-                    f"VALUES (:episode_id, :session_id, :customer_id, :summary, {cast_json}) "
+                    f"INSERT INTO episodes ({', '.join(insert_columns)}) "
+                    f"VALUES ({', '.join(insert_values)}) "
                     "ON CONFLICT(session_id) DO UPDATE SET "
-                    "customer_id = COALESCE(excluded.customer_id, episodes.customer_id), "
-                    "summary_masked = excluded.summary_masked, useful_context = excluded.useful_context"
-                ), {"episode_id": episode_id,
-                    "session_id": session_id, "customer_id": customer_id,
-                    "summary": summary, "context": _dumps_json(context)})
+                    + ", ".join(updates)
+                ), params)
                 lifecycle = {"status": "ended", "ended_at": ended_at, "outcome": payload.get("outcome")}
                 assignments = []
                 lifecycle_values = {**lifecycle, "session_id": session_id}
@@ -1774,19 +1793,31 @@ class PostgresMemoryStore:
             if current:
                 date_filter = " AND s.call_date <= :call_date AND s.session_id <> :current_session"
                 params.update(call_date=current.call_date, current_session=current.session_id)
+            episode_columns = self._optional_columns("episodes")
+            quote_names = [
+                name for name in ("product_advised", "price_quoted_vnd", "promo_code")
+                if name in episode_columns
+            ]
+            quote_sql = "".join(f", e.{name}" for name in quote_names)
             with self.engine.connect() as connection:
                 rows = connection.execute(text(
                     "SELECT e.session_id, e.customer_id, e.summary_masked, e.useful_context, "
-                    "e.generated_at, s.ended_at, s.call_date, s.channel "
+                    "e.generated_at, s.ended_at, s.call_date, s.channel" + quote_sql + " "
                     "FROM episodes e LEFT JOIN conversation_sessions s USING (session_id) "
                     "WHERE e.customer_id = :customer_id" + date_filter + " "
                     "ORDER BY e.generated_at DESC LIMIT :limit"
                 ), params).mappings().all()
-            return [{**(_decode_json(row["useful_context"]) or {}),
-                     "session_id": row["session_id"], "customer_id": row["customer_id"],
-                     "summary": row["summary_masked"], "generated_at": row["generated_at"],
-                     "ended_at": row["call_date"] if current else row["ended_at"], "channel": row["channel"]}
-                    for row in rows]
+            loaded = []
+            for row in rows:
+                item = {**(_decode_json(row["useful_context"]) or {}),
+                        "session_id": row["session_id"], "customer_id": row["customer_id"],
+                        "summary": row["summary_masked"], "generated_at": row["generated_at"],
+                        "ended_at": row["call_date"] if current else row["ended_at"], "channel": row["channel"]}
+                for name in quote_names:
+                    if row[name] is not None:
+                        item[name] = row[name]
+                loaded.append(item)
+            return loaded
         columns = _table_columns(self.engine, "episodic_memory")
         available = [
             name
@@ -2003,8 +2034,8 @@ class PostgresMemoryStore:
         source_event_id: Optional[str] = None,
         source_kind: str = "customer_stated",
         confidence: Optional[float] = None,
-    ) -> None:
-        """UPSERT current profile facts (simplified schema, no history table)."""
+    ) -> List[str]:
+        """UPSERT current profile facts and return the new version ids."""
         is_sqlite = self.engine.dialect.name == "sqlite"
         columns = _table_columns(self.engine, "profile_facts")
         version_columns = self._optional_columns("profile_fact_versions")
@@ -2025,6 +2056,7 @@ class PostgresMemoryStore:
                 from src.memory.ids import next_profile_fact_id
                 if not version_columns:
                     raise RuntimeError("profile_fact_versions table is required by the current schema.")
+                version_ids: List[str] = []
                 for fact in facts:
                     key = fact["key"]
                     if self.engine.dialect.name == "postgresql":
@@ -2088,7 +2120,8 @@ class PostgresMemoryStore:
                         "source_turn_id": source_turn_id, "value": value_json,
                         "source_kind": fact.get("source_kind") or source_kind,
                         "recorded_at": updated_at})
-                return
+                    version_ids.append(version_id)
+                return version_ids
             for fact in facts:
                 key = fact["key"]
                 new_value_json = _dumps_json(fact["value"])
@@ -2154,6 +2187,7 @@ class PostgresMemoryStore:
                     text(statement),
                     all_values,
                 )
+        return []
 
     def get_profile_fact_history(
         self, customer_id: str, profile_key: Optional[str] = None

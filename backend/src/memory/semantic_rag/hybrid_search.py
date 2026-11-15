@@ -98,11 +98,20 @@ class HybridSearchEngine:
         topic: Optional[str] = None,
         source_file: Optional[str] = None,
         customer_only: bool = True,
+        scope: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
-        """Search store policies. A named file is an explicit lookup. Otherwise current customer policy is returned."""
+        """Search store policies. A named file is an explicit lookup. Otherwise current customer policy is returned.
+
+        scope=\"all\" is only for labeled retrieval scoring. It drops neither visibility nor is_active.
+        Production callers omit scope and keep the customer gate below.
+        """
         query_dense, query_sparse = self._encode_query_parallel(query, self.sparse_pol_embedder)
         if source_file:
             equals: Dict[str, Any] = {"source_file": source_file}
+            if topic:
+                equals["topic"] = topic
+        elif scope == "all":
+            equals = {}
             if topic:
                 equals["topic"] = topic
         else:

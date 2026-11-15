@@ -104,6 +104,24 @@ def _number_value(raw: str, unit: str | None) -> int | float:
     return int(value) if value == int(value) else value
 
 
+def _last_term(prefix: str, term: str) -> int:
+    last = -1
+    for found in re.finditer(rf"\b{re.escape(term)}\b", prefix):
+        last = found.start()
+    return last
+
+
+def _spoken_price_field(prefix: str) -> str | None:
+    """The price word closest to this number decides list price versus selling price."""
+    list_at = max((_last_term(prefix, term) for term in ("gia niem yet", "gia goc", "gia ban le")), default=-1)
+    price_at = max((_last_term(prefix, term) for term in ("gia", "tong cong", "thanh toan")), default=-1)
+    if list_at < 0 and price_at < 0:
+        return None
+    if list_at >= price_at:
+        return "list_price_vnd"
+    return "price_vnd"
+
+
 def extract_claims(agent_text: str, tool_calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Extract verifiable spoken claims; tool outputs are context, never labels by themselves."""
     out: list[dict[str, Any]] = []
@@ -153,24 +171,24 @@ def extract_claims(agent_text: str, tool_calls: list[dict[str, Any]]) -> list[di
         if re.search(r"\b(mien phi ship|mien phi giao hang|freeship|free ship)\b", norm):
             add("freeship", not bool(re.search(r"khong mien phi|khong freeship", norm)), sentence)
         if re.search(r"\b(con hang|san hang|co san|het hang|khong con hang|ton kho)\b", norm):
-            add("in_stock", not bool(re.search(r"het hang|khong con hang|khong co san|chua co san", norm)), sentence)
+            if not re.search(r"goi y them|mau khac", norm):
+                add("in_stock", not bool(re.search(r"het hang|khong con hang|khong co san|chua co san", norm)), sentence)
         if re.search(r"\b(gia|tong cong|thanh toan)\b", norm):
             for match in _NUMBER.finditer(sentence):
                 unit = (match.group(2) or "").lower()
                 context = _norm(sentence[max(0, match.start() - 30):match.end() + 15])
                 prefix = _norm(sentence[:match.start()])
-                price_at = max((found.start() for term in (r"\bgia\b", r"\btong cong\b", r"\bthanh toan\b") for found in re.finditer(term, prefix)), default=-1)
-                discount_at = max((found.start() for found in re.finditer(r"\bgiam\b", prefix)), default=-1)
-                other_at = max(prefix.rfind(term) for term in ("ngan sach", "phi doi", "phi giao", "phi ship"))
-                if price_at < 0 or other_at > price_at or discount_at > price_at:
+                field = _spoken_price_field(prefix)
+                cue_at = max(_last_term(prefix, term) for term in ("gia niem yet", "gia goc", "gia ban le", "gia", "tong cong", "thanh toan"))
+                discount_at = _last_term(prefix, "giam")
+                other_at = max(_last_term(prefix, term) for term in ("ngan sach", "phi doi", "phi giao", "phi ship", "han muc"))
+                if field is None or other_at > cue_at or discount_at > cue_at:
                     continue
                 if unit and _norm(unit) in {"trieu", "tr", "nghin", "ngan", "k", "dong", "vnd"}:
-                    field = "list_price_vnd" if re.search(r"gia niem yet|gia goc|gia ban le", norm) else "price_vnd"
                     add(field, _number_value(match.group(1), unit), sentence)
-                elif not unit and re.search(r"\b(gia|gia ban|gia tien|tong cong|thanh toan)\b", context):
+                elif not unit and re.search(r"\b(gia|gia ban|gia tien|gia goc|gia niem yet|tong cong|thanh toan)\b", context):
                     amount = _number_value(match.group(1), None)
                     if amount >= 1_000:
-                        field = "list_price_vnd" if re.search(r"gia niem yet|gia goc|gia ban le", norm) else "price_vnd"
                         add(field, amount, sentence)
                 elif "m2" in context or "met vuong" in context:
                     add("room_area_m2", _number_value(match.group(1), unit), sentence)

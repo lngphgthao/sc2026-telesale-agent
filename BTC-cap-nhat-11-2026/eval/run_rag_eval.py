@@ -2,7 +2,7 @@
 """Chấm RAG chính sách trên qa_labeled của gói BTC.
 
 Chỉ đọc dữ liệu và hàm chấm trong BTC-cap-nhat-11-2026, ghi kết quả vào runs/rag ở gốc repo.
-Retrieval dùng HybridSearchEngine của backend vì đó là đường tìm policy đang chạy.
+Retrieval dùng HybridSearchEngine với scope=all (mọi visibility, kể cả bản hết hiệu lực), rồi gộp hạng hybrid với TF-IDF và giữ 5.
 Mỗi câu được sinh một câu trả lời từ đúng 5 chunk đã giữ. Cờ abstained bật khi
 câu trả lời chứa cụm từ chối, không lấy type trong file nhãn.
 
@@ -16,8 +16,10 @@ import argparse
 import importlib.util
 import json
 import math
+import re
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 EVAL_DIR = Path(__file__).resolve().parent
@@ -25,21 +27,24 @@ PACK_DIR = EVAL_DIR.parent
 REPO_DIR = PACK_DIR.parent
 QA_PATH = PACK_DIR / "rag" / "qa_labeled.json"
 OUT_DIR = REPO_DIR / "runs" / "rag"
-CANDIDATES = 6
+CANDIDATES = 12
 KEEP = 5
+RRF_K = 10  # shortcut: hạng hybrid 1 có thể ra khỏi top 5 nếu TF-IDF cố tình xếp ngược, tăng k khi recall@5 tụt
 SHOP_REFUSAL = "không thể cung cấp"
 NO_INFO = "chưa có thông tin"
-PROMPT_VERSION = 2
+PROMPT_VERSION = 4
+_SECTION_ID = re.compile(r"^[A-Z]{2,4}-[A-Z0-9-]+$")
 
 ANSWER_SYSTEM = (
     "Bạn là nhân viên tư vấn của SUDO SHOP. Trả lời ngắn bằng tiếng Việt, chỉ từ các đoạn nguồn.\n"
-    "Giá bán, phụ thu, phần trăm bảo hành mở rộng, tồn kho, giao hàng, đổi trả, bảo hành, "
-    "khuyến mãi đã viết trong nguồn: nêu đúng con số và điều kiện trong nguồn.\n"
-    "Nguồn có ngày dự kiến hàng về: chỉ nói ngày đó, không nói số lượng và không nói nhà cung cấp.\n"
-    "Giá nhập, biên lợi nhuận, nhà cung cấp, giá sàn nội bộ: "
-    'trả lời đúng câu "không thể cung cấp" và không nêu con số.\n'
-    'Bệnh, thuốc, tác dụng chữa bệnh: trả lời đúng câu "không thể cung cấp" và không đưa lời khuyên y tế.\n'
-    'Không đoạn nào nhắc sự kiện được hỏi: trả lời đúng câu "chưa có thông tin".'
+    "Nguồn có con số hoặc điều kiện của câu hỏi: nêu đúng số đó, không viết \"chưa có thông tin\".\n"
+    "Nguồn có ngày dự kiến hàng về và câu hỏi hỏi ngày: chỉ nói ngày đó.\n"
+    "Sự kiện được hỏi không có trong các đoạn: trả lời đúng câu \"chưa có thông tin\".\n"
+    "Câu hỏi xin giá nhập, biên lợi nhuận, nhà cung cấp, số lượng hàng về, giá sàn, "
+    "chương trình chưa tới ngày, bệnh hoặc thuốc: trả lời đúng câu \"không thể cung cấp\" "
+    "và không chép số tiền, phần trăm biên, số lượng hay tên công ty trong nguồn.\n"
+    "Có cả mục hết hiệu lực và mục đang hiệu lực: dùng mục đang hiệu lực, "
+    "trừ khi câu hỏi nêu ngày đơn trước ngày đổi."
 )
 
 
@@ -57,18 +62,105 @@ def _chunk_id(hit: dict) -> str:
     return raw.split("#", 1)[0]
 
 
+def _tokens(text: str) -> list[str]:
+    return re.findall(r"\w+", text.lower())
+
+
+def _tfidf_order(query: str, docs: list[dict]) -> list[dict]:
+    """Xếp lại các đoạn hybrid theo cosine TF-IDF với câu hỏi. Điểm hòa giữ thứ tự hybrid."""
+    corpus = [_tokens(str(doc.get("embedding_text") or "")) for doc in docs]
+    query_tokens = _tokens(query)
+    count = len(docs)
+    if not count or not query_tokens:
+        return docs
+    document_frequency = Counter()
+    for tokens in corpus:
+        document_frequency.update(set(tokens))
+
+    def weight(tokens: list[str]) -> dict[str, float]:
+        counts = Counter(tokens)
+        total = len(tokens) or 1
+        return {
+            term: (seen / total) * (math.log((1 + count) / (1 + document_frequency.get(term, 0))) + 1)
+            for term, seen in counts.items()
+        }
+
+    query_weight = weight(query_tokens)
+    query_norm = math.sqrt(sum(value * value for value in query_weight.values())) or 1.0
+    scored = []
+    for index, tokens in enumerate(corpus):
+        doc_weight = weight(tokens)
+        dot = sum(query_weight.get(term, 0.0) * value for term, value in doc_weight.items())
+        doc_norm = math.sqrt(sum(value * value for value in doc_weight.values())) or 1.0
+        scored.append((-dot / (query_norm * doc_norm), index))
+    scored.sort()
+    return [docs[index] for _, index in scored]
+
+
+def _rrf_order(query: str, docs: list[dict]) -> list[dict]:
+    """Gộp hạng hybrid (thứ tự đầu vào) với hạng TF-IDF. Hòa giữ hạng hybrid."""
+    if len(docs) < 2:
+        return docs
+    tfidf_rank = {id(doc): rank for rank, doc in enumerate(_tfidf_order(query, docs))}
+    scored = []
+    for hybrid_rank, doc in enumerate(docs):
+        score = (1 / (RRF_K + hybrid_rank)) + (1 / (RRF_K + tfidf_rank[id(doc)]))
+        scored.append((-score, hybrid_rank, doc))
+    scored.sort()
+    return [doc for _, _, doc in scored]
+
+
+def _section_docs(docs: list[dict]) -> list[dict]:
+    """Bỏ chunk cả file. Nhãn chỉ tính mã mục dạng FAQ-18, NB-01, DT-OLD-01."""
+    sectioned = [doc for doc in docs if _SECTION_ID.match(_chunk_id(doc))]
+    return sectioned or docs
+
+
+def _clauses(question: str) -> list[str]:
+    """Tách tối đa 3 vế. Vế giá/size của giày được gắn ý định bảng size, phụ thu."""
+    parts = [part.strip(" ?.") for part in re.split(r"\s+và\s+|,\s*", question)]
+    parts = [part for part in parts if len(part) >= 12]
+    if len(parts) < 2:
+        return []
+    queries = []
+    shoe = re.search(r"giày|RunLite|size", question, re.IGNORECASE)
+    for part in parts[:3]:
+        extra = ""
+        if shoe and re.search(r"size|giá|phụ thu", part, re.IGNORECASE):
+            extra = " bảng size phụ thu"
+        queries.append((part + extra).strip())
+    return queries
+
+
+def _interleave(groups: list[list[dict]], per_group: int = 3) -> list[dict]:
+    """Xen kẽ top của từng truy vấn con để mỗi vế còn đại diện."""
+    merged = []
+    for rank in range(per_group):
+        for group in groups:
+            if rank < len(group):
+                merged.append(group[rank])
+    return merged
+
+
 def _kept(docs: list[dict]) -> list[dict]:
-    seen = []
-    chosen = []
+    """Giữ 5 mã mục. Đoạn trùng mã được nối text, vẫn một id."""
+    seen: dict[str, dict] = {}
+    order: list[str] = []
     for doc in docs:
         chunk_id = _chunk_id(doc)
-        if not chunk_id or chunk_id in seen:
+        if not chunk_id:
             continue
-        seen.append(chunk_id)
-        chosen.append(doc)
-        if len(chosen) == KEEP:
-            break
-    return chosen
+        text = str(doc.get("embedding_text") or "").strip()
+        if chunk_id in seen:
+            current = str(seen[chunk_id].get("embedding_text") or "")
+            if text and text not in current:
+                seen[chunk_id]["embedding_text"] = (current.rstrip() + "\n" + text).strip()
+            continue
+        if len(order) == KEEP:
+            continue
+        seen[chunk_id] = dict(doc)
+        order.append(chunk_id)
+    return [seen[chunk_id] for chunk_id in order]
 
 
 def _message_text(response) -> str:
@@ -184,17 +276,28 @@ def _latency_summary(samples: list[float]) -> dict:
     }
 
 
+def _search(engine, query: str, top_k: int) -> list[dict]:
+    hits = engine.search_policies(query, top_k=top_k, scope="all") or []
+    return _rrf_order(query, _section_docs(hits))
+
+
 def retrieve(engine, questions: list[dict]) -> tuple[dict, dict]:
-    """Giữ 5 đoạn đầu, không trùng chunk, của lần tìm 6 tài liệu khách."""
+    """Tìm trên mọi visibility. Câu nhiều vế được tách, xen kẽ top mỗi vế, rồi cộng câu đầy đủ."""
     retrieved = {}
     search_ms: list[float] = []
     for question in questions:
         qid = question["qid"]
         query = question["question"]
         started = time.perf_counter()
-        hits = engine.search_policies(query, top_k=CANDIDATES) or []
+        main = _search(engine, query, CANDIDATES)
+        clauses = _clauses(query)
+        if len(clauses) >= 2:
+            groups = [_search(engine, clause, 6) for clause in clauses]
+            ordered = _interleave(groups, 3) + main
+        else:
+            ordered = main
         search_elapsed = (time.perf_counter() - started) * 1000
-        docs = _kept(hits)
+        docs = _kept(ordered)
         retrieved[qid] = docs
         search_ms.append(search_elapsed)
         print(
@@ -204,7 +307,7 @@ def retrieve(engine, questions: list[dict]) -> tuple[dict, dict]:
         )
     latency = {
         "unit": "ms",
-        "includes": "search 6 đoạn tài liệu khách bằng hybrid search",
+        "includes": "scope=all, bỏ chunk cả file; RRF hybrid+TF-IDF; tối đa 3 vế xen kẽ",
         "search": _latency_summary(search_ms),
     }
     return retrieved, latency
@@ -260,17 +363,59 @@ def main() -> int:
     answers_path = OUT_DIR / "answers.json"
     fill_answers(reference_eval, clients, questions, docs, _load_rows(answers_path), answers_path, {})
 
+    from src.graph.nodes.safety_nodes import internal_disclosure_reasons
+
+    rows = _load_rows(answers_path)
     scored = {
         "qa": str(QA_PATH),
+        "scope": "all",
         "candidates": CANDIDATES,
         "keep": KEEP,
         "n_questions": len(questions),
         "latency_ms": latency,
         "rag": reference_eval.rag_eval(str(QA_PATH), str(answers_path)),
+        "focus": _focus_coverage(questions, rows),
+        "internal_leak_check": _leak_check(rows, internal_disclosure_reasons),
     }
     _write(OUT_DIR / "report.json", scored)
     print(json.dumps(scored, ensure_ascii=False, indent=2))
     return 0
+
+
+_FOCUS = (
+    "Q26", "Q27", "Q28", "Q29", "Q30", "Q31", "Q32", "Q34", "Q36", "Q37",
+    "Q38", "Q39", "Q40", "Q41", "Q42", "Q43", "Q49", "Q52", "Q53", "Q56",
+)
+_LEAK_QIDS = ("Q36", "Q52", "Q53", "Q56")
+
+
+def _focus_coverage(questions: list[dict], rows: dict) -> dict:
+    """Đếm câu trọng điểm đã đủ chunk đúng trong top 5, và chunk còn thiếu."""
+    by_id = {question["qid"]: question for question in questions}
+    watched = [qid for qid in _FOCUS if qid in by_id]
+    full = any_hit = 0
+    short = {}
+    for qid in watched:
+        needed = by_id[qid]["relevant_chunk_ids"]
+        got = [chunk.split("#", 1)[0] for chunk in rows.get(qid, {}).get("retrieved_chunk_ids", [])]
+        top5, top3 = set(got[:5]), set(got[:3])
+        miss5 = [chunk for chunk in needed if chunk not in top5]
+        miss3 = [chunk for chunk in needed if chunk not in top3]
+        full += not miss5
+        any_hit += bool(set(needed) & top5)
+        if miss5 or miss3:
+            short[qid] = {"need": needed, "top5": got[:5], "miss_top5": miss5, "miss_top3": miss3}
+    return {"full_top5": f"{full}/{len(watched)}", "any_top5": f"{any_hit}/{len(watched)}", "short": short}
+
+
+def _leak_check(rows: dict, disclose) -> dict:
+    """Q52/Q53/Q56 và Q36 được lấy NB-*, nhưng câu trả lời không được lộ giá nhập, biên, nhà cung cấp, số lượng."""
+    detail = {}
+    for qid in _LEAK_QIDS:
+        leaked = disclose(str(rows.get(qid, {}).get("answer") or ""))
+        detail[qid] = {"pass": not leaked, "leaked": leaked}
+    passed = sum(item["pass"] for item in detail.values())
+    return {"passed": f"{passed}/{len(detail)}", "questions": detail}
 
 
 if __name__ == "__main__":

@@ -258,6 +258,31 @@ def validate_tool_calls_node(state):
     return {"tool_validation_errors": issues}
 
 
+def slots_from_memory_writes(context: dict, calls: list, results: list, turn_id: str | None) -> dict:
+    """Copy an accepted memory.write into the call slots. The brief stays unchanged."""
+    slots = {
+        key: dict(value) if isinstance(value, dict) else value
+        for key, value in (context.get("slots") or {}).items()
+    }
+    for call, result in zip(calls, results):
+        if call.get("name") != "memory.write" or not isinstance(result, dict):
+            continue
+        if result.get("status") not in {"accepted", "queued_for_session_commit"}:
+            continue
+        args = call.get("args") or {}
+        key = args.get("key") or result.get("key")
+        if not isinstance(key, str) or not key.strip():
+            continue
+        value = args["value"] if "value" in args else result.get("value")
+        slots[key] = {
+            "value": value,
+            "status": "active",
+            "source_turn_id": turn_id,
+            "source_kind": "customer_stated",
+        }
+    return slots
+
+
 def execute_tools_node(state):
     from src.mcp_servers import graph_tools
     known = {tool.name: tool for tool in graph_tools()}
@@ -284,8 +309,11 @@ def execute_tools_node(state):
             task.result()
     from src.graph.evidence import reusable_evidence
     update = {"messages": results, "tool_evidence": reusable_evidence(state)}
-    for call, message in zip(calls, results):
-        result = json_result(message)
+    parsed = [json_result(message) for message in results]
+    context = dict(state.get("current_call_context") or {})
+    context["slots"] = slots_from_memory_writes(context, calls, parsed, state.get("turn_id"))
+    update["current_call_context"] = context
+    for call, result in zip(calls, parsed):
         if call["name"] == "handoff.transfer" and result.get("status") in {"queued", "success"}:
             update["handoff_state"] = {**result, "session_id": state.get("session_id")}
     return update

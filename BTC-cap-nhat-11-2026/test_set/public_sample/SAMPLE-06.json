@@ -72,7 +72,9 @@
         "in_stock": true,
         "restock_date": "2026-10-19",
         "freeship": true,
-        "promo_NAM-SHIP0_active": true
+        "promo_NAM-SHIP0_active": true,
+        "promo_XM-COMBO_active": true,
+        "gift_sku": "SKU-XM-FLT"
       }
     }
   }

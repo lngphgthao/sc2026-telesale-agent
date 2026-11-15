@@ -39,7 +39,7 @@ def test_record_ids_start_at_one_on_empty_tables():
 
 def test_seed_keeps_standardized_historical_session_ids():
     project_root = Path(__file__).resolve().parents[3]
-    seed_text = (project_root / "data/catalog/crm_seed.json").read_text(encoding="utf-8")
+    seed_text = (project_root / "BTC-cap-nhat-11-2026/catalog/crm_seed.json").read_text(encoding="utf-8")
     assert '"session_id": "S000001"' in seed_text
     assert '"session_id": "S000002"' in seed_text
     assert '"session_id": "S000003"' in seed_text

@@ -132,7 +132,22 @@ def next_tool_call_id(engine: Engine, connection=None) -> str:
 
 
 def next_episode_id(engine: Engine, connection=None) -> str:
-    return _labeled_id(engine, "episode_id_seq", "EP", 6, connection)
+    """Next EP id. Seed rows are ahead of episode_id_seq, so skip an id already stored."""
+    def allocate(conn: Connection) -> str:
+        for _ in range(1000):
+            episode_id = _labeled_id(engine, "episode_id_seq", "EP", 6, conn)
+            taken = conn.execute(
+                text("SELECT 1 FROM episodes WHERE episode_id = :episode_id"),
+                {"episode_id": episode_id},
+            ).first()
+            if taken is None:
+                return episode_id
+        raise RuntimeError("episode_id_seq did not pass existing episode ids")
+
+    if connection is not None:
+        return allocate(connection)
+    with engine.begin() as own:
+        return allocate(own)
 
 
 def next_profile_fact_id(engine: Engine, connection=None) -> str:

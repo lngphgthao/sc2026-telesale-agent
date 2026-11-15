@@ -156,7 +156,7 @@ def run(args) -> int:
     if explicit_out:
         target = explicit_out.resolve()
     else:
-        directory = getattr(args, "run_dir", None) or ROOT / "eval" / "runs" / args.run_id
+        directory = getattr(args, "run_dir", None) or ROOT / "runs" / args.run_id
         target = Path(directory).resolve() / ("full.jsonl" if args.config == "full" else "baseline.jsonl")
     if target.suffix.lower() not in {".json", ".jsonl"}:
         raise ValueError("--out must use .json or .jsonl")

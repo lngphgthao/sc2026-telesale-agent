@@ -217,6 +217,7 @@ def test_memory_write_provenance_then_commit_and_read_back(tmp_path, monkeypatch
     monkeypatch.setattr(
         persistence_nodes, "get_profile_store", lambda: ReadableProfileStore()
     )
+    monkeypatch.setattr(persistence_nodes, "summarize_session", lambda events: None)
     persistence_nodes.persist_call_node(state)
 
     # 4) Read back in a later turn/session — not just the queue message.

@@ -121,7 +121,7 @@ def _get_call_brief_validator() -> Draft202012Validator:
     """Load and cache the canonical CallBrief JSON Schema."""
     schema_path = (
         Path(__file__).resolve().parents[4]
-        / "data"
+        / "BTC-cap-nhat-11-2026"
         / "schemas"
         / "call_brief.schema.json"
     )
@@ -162,7 +162,7 @@ def _validate_call_brief_schema(
 
     raise ValueError(
         f"Generated CallBrief does not match "
-        f"data/schemas/call_brief.schema.json: {details}"
+        f"BTC-cap-nhat-11-2026/schemas/call_brief.schema.json: {details}"
     )
 
 def _get_last_message_text(state: AgentState) -> str:
@@ -1160,6 +1160,27 @@ def _snapshot_has_prior_facts(snapshot: Dict[str, Any]) -> bool:
     ))
 
 
+def _apply_episode_quote_columns(episode: Dict[str, Any]) -> None:
+    """Copy the episode row's sku, price, and promo onto the products array."""
+    sku = episode.get("product_advised")
+    if not isinstance(sku, str) or not sku:
+        return
+    products = episode.get("products_advised")
+    if not isinstance(products, list):
+        products = []
+        episode["products_advised"] = products
+    match = next((item for item in products if isinstance(item, dict) and item.get("sku") == sku), None)
+    if match is None:
+        match = {"sku": sku}
+        products.append(match)
+    price = episode.get("price_quoted_vnd")
+    if price is not None and match.get("price_quoted_vnd") is None:
+        match["price_quoted_vnd"] = price
+    promo = episode.get("promo_code")
+    if isinstance(promo, str) and promo and not match.get("promo_code"):
+        match["promo_code"] = promo
+
+
 def _promo_codes(product: Dict[str, Any]) -> List[str]:
     codes = []
     code = product.get("promo_code")
@@ -1177,8 +1198,9 @@ def _promo_codes(product: Dict[str, Any]) -> List[str]:
 
 def _carryover_facts(products: List[Dict[str, Any]], blockers: List[Any], profile: Dict[str, Any] | None) -> Dict[str, Any]:
     """Names the scorer counts, taken from the saved episode and profile."""
+    from src.memory.profile_keys import DURABLE_PROFILE_KEYS
     facts: Dict[str, Any] = {}
-    for key in ("room_area_m2", "blocker", "budget_vnd", "has_children", "size", "color"):
+    for key in DURABLE_PROFILE_KEYS:
         if isinstance(profile, dict) and profile.get(key) not in (None, "", []):
             facts[key] = profile[key]
     skus: List[Any] = []
@@ -1192,6 +1214,8 @@ def _carryover_facts(products: List[Dict[str, Any]], blockers: List[Any], profil
                 skus.append(value)
         if product.get("price_quoted_vnd") is not None:
             prices.append(product["price_quoted_vnd"])
+        if product.get("variant_sku") and "variant_sku" not in facts:
+            facts["variant_sku"] = product["variant_sku"]
         for code in _promo_codes(product):
             if code not in promos:
                 promos.append(code)
@@ -1493,26 +1517,10 @@ def _build_call_brief_node(state: AgentState) -> Dict[str, Any]:
         latest_open_brief = state.get("call_brief") or {}
     if (latest_open_brief.get("session_id") == session_id and latest_open_brief.get("customer_id") == customer_id
             and customer_id and not state.get("needs_identity") and latest_open_brief.get("memory_status") not in {"partial", "error"}):
-        from copy import deepcopy
-        brief = deepcopy(latest_open_brief)
-        context = state.get("current_call_context") or {}
-        brief["current_need"] = customer_info.get("_input_text") or _get_last_message_text(state)
-        brief["current_session_history"] = current_session_history
-        brief["latency_ms"] = max(0, int((time.perf_counter() - started_at) * 1000))
-        update = refresh_call_brief_node({**state, "call_brief": brief})
-        return {**update, "customer_info": customer_info, "call_brief_latency_ms": brief["latency_ms"],
+        return {"call_brief": latest_open_brief, "customer_info": customer_info,
+                "call_brief_latency_ms": latest_open_brief.get("latency_ms"),
                 "facts_available_for_trace": state.get("facts_available_for_trace") or {},
                 "historical_call_brief": state.get("historical_call_brief")}
-
-    snapshot = take_call_brief_snapshot(customer_id)
-    if (snapshot and snapshot.get("customer_id") == customer_id and customer_id and not state.get("needs_identity")
-            and _snapshot_has_prior_facts(snapshot)):
-        try:
-            return _assemble_precomputed_brief(
-                state, snapshot, customer_info, started_at, session_id, customer_id, current_session_history,
-            )
-        except Exception:
-            logger.warning("precomputed call brief unusable for %s", customer_id, exc_info=True)
 
     memory_pool = None
     profile_future = episode_future = None
@@ -1534,6 +1542,8 @@ def _build_call_brief_node(state: AgentState) -> Dict[str, Any]:
             key: fact["value"]
             for key, fact in profile_facts_with_provenance.items()
         }
+        from src.memory.mem0_outbox import merge_mem0_profile
+        profile_facts = merge_mem0_profile(customer_id, profile_facts)
     except Exception as error:
         logger.warning(
             "Call Brief profile-memory read failed for customer %s: %s",
@@ -1566,6 +1576,9 @@ def _build_call_brief_node(state: AgentState) -> Dict[str, Any]:
     if memory_pool:
         memory_pool.shutdown(wait=True)
 
+    for episode in episodes:
+        _apply_episode_quote_columns(episode)
+
     def _as_text_list(value):
         if not isinstance(value, list):
             return []
@@ -1593,7 +1606,7 @@ def _build_call_brief_node(state: AgentState) -> Dict[str, Any]:
                      if item.get("session_id") and item.get("session_id") != session_id}.values())
 
     def _historical_product_summaries(items, include_price=False):
-        keys = ("sku", "name", "price_quoted_vnd", "quoted_on") if include_price else ("sku", "name")
+        keys = ("sku", "name", "price_quoted_vnd", "promo_code", "quoted_on") if include_price else ("sku", "name", "price_quoted_vnd", "promo_code")
         summaries = []
         for item in items if isinstance(items, list) else []:
             if not isinstance(item, dict):
@@ -1727,6 +1740,8 @@ def _build_call_brief_node(state: AgentState) -> Dict[str, Any]:
             )
             if product.get("price_quoted_vnd") is not None:
                 historical_prices.append(product["price_quoted_vnd"])
+            if product.get("variant_sku") and "variant_sku" not in facts_available_for_trace:
+                facts_available_for_trace["variant_sku"] = product["variant_sku"]
             for code in _promo_codes(product):
                 facts_available_for_trace.setdefault("promo_code", [])
                 if code not in facts_available_for_trace["promo_code"]:
@@ -1745,7 +1760,7 @@ def _build_call_brief_node(state: AgentState) -> Dict[str, Any]:
     if historical_orders:
         facts_available_for_trace["order"] = historical_orders
 
-    verifications = _verify_advised_products(products_advised, current_context.get("call_date") or customer_info.get("call_date"), customer_info.get("phone"))
+    verifications: Dict[str, Any] = {}
     other_channels = _other_open_channels(customer_id, session_id, customer_info.get("channel"))
     if other_channels:
         note = "Open session on " + ", ".join(other_channels) + "."
@@ -1760,12 +1775,13 @@ def _build_call_brief_node(state: AgentState) -> Dict[str, Any]:
             effective_profile[key] = fact["value"]
         else:
             effective_profile.pop(key, None)
-    for key in ("product_advised", "price_quoted_vnd", "room_area_m2", "blocker", "promo_code"):
+    from src.memory.profile_keys import DURABLE_PROFILE_KEYS
+    for key in ("product_advised", "price_quoted_vnd", "promo_code", *DURABLE_PROFILE_KEYS):
         value = facts_available_for_trace.get(key)
         if value not in (None, "", []):
             effective_profile.setdefault(key, value)
     must_not_ask = sorted(set(must_not_ask) | {
-        key for key in ("product_advised", "price_quoted_vnd", "room_area_m2", "blocker", "promo_code")
+        key for key in ("product_advised", "price_quoted_vnd", "promo_code", *DURABLE_PROFILE_KEYS)
         if effective_profile.get(key) not in (None, "", [])
     })
     brief = CallBrief(

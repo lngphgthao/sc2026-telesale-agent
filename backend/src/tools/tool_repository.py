@@ -3173,12 +3173,23 @@ def _memory_norm(text: Any) -> str:
 
 
 def _memory_utterance() -> str:
+    """Every customer sentence in this call, so evidence is not limited to the latest turn."""
     from src.graph.runtime import current_turn
     runtime = current_turn.get()
     if runtime is None:
         return ""
+    parts: List[str] = []
+    for message in (runtime.state or {}).get("messages") or []:
+        if getattr(message, "type", None) != "human":
+            continue
+        content = getattr(message, "content", "")
+        if isinstance(content, str) and content.strip():
+            parts.append(content)
     context = (runtime.state or {}).get("current_call_context") or {}
-    return str(context.get("original_text") or runtime.customer_text or "")
+    for extra in (context.get("original_text"), runtime.customer_text):
+        if isinstance(extra, str) and extra.strip() and extra not in parts:
+            parts.append(extra)
+    return "\n".join(parts)
 
 
 def _memory_ids() -> Dict[str, Any]:
@@ -3395,7 +3406,7 @@ def policy_lookup(topic: str, order_id: str | None = None, sku: str | None = Non
             return {"status": "blocked", "error": "order_identity_mismatch"}
         effective = str(row["order_date"])[:10]
     filename, version = _policy_document(topic, effective)
-    document = (_POLICY_ROOT / "data/policy" / filename).read_text(encoding="utf-8")
+    document = (_POLICY_ROOT / "BTC-cap-nhat-11-2026" / "policy" / filename).read_text(encoding="utf-8")
     sections = []
     for match in re.finditer(r"^## \[([^]]+)\]([^\n]*)\n(.*?)(?=^## |\Z)", document, re.M | re.S):
         if topic == "privacy" and match[1] != "QT-06":
@@ -3417,7 +3428,8 @@ def policy_lookup(topic: str, order_id: str | None = None, sku: str | None = Non
     if topic == "warranty" and isinstance(sku, str) and sku.strip():
         facts = {**facts, "sku": sku.strip(), "warranty_months": _warranty_months(sku.strip(), effective)}
     return {"status": "success", "topic": topic, "effective_on": effective, "version": version,
-            "order_id": order_id, "source": source, "facts": facts, "sections": sections}
+            "order_id": order_id, "source": source, "facts": facts, "sections": sections,
+            "supporting_chunks": _agent_supporting_chunks(topic)}
 
 
 _POLICY_QUERY = {
@@ -3427,6 +3439,34 @@ _POLICY_QUERY = {
     "faq": "câu hỏi thường gặp", "spec_appliance": "thông số gia dụng",
     "spec_fashion": "thông số thời trang mẹ bé", "holiday": "lịch nghỉ giờ làm việc",
 }
+
+
+def _agent_supporting_chunks(topic: str) -> list[dict]:
+    """Changelog, playbook, and NB notes for the agent. The dated policy file stays the spoken source.
+
+    Active documents only. An expired returns file is chosen by order date, not by this search.
+    """
+    try:
+        hits = _get_catalog_engine().search_policies(_POLICY_QUERY[topic], top_k=8, customer_only=False) or []
+    except Exception:
+        return []
+    kept = []
+    seen = set()
+    for hit in hits:
+        section_id = str(hit.get("chunk_id") or "").split("#", 1)[0]
+        if not section_id.startswith(("NB-", "CL-", "PB-")) or section_id in seen:
+            continue
+        text_value = " ".join(str(hit.get("embedding_text") or "").split())
+        if not text_value:
+            continue
+        seen.add(section_id)
+        kept.append({
+            "id": section_id,
+            "visibility": "internal" if section_id.startswith("NB-") else "agent",
+            "text": text_value,
+            "disclose": ["restock_date"] if section_id == "NB-02" else [],
+        })
+    return kept
 
 
 def _policy_hit_visible(hit: Dict[str, Any], filename: str, topic: str) -> bool:

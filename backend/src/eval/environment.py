@@ -219,8 +219,9 @@ def verify_database(engine) -> dict:
 
 def reference_digest() -> str:
     digest = hashlib.sha256()
+    pack = ROOT / "BTC-cap-nhat-11-2026"
     for directory in ("catalog", "policy"):
-        for path in sorted((ROOT / "data" / directory).glob("*")):
+        for path in sorted((pack / directory).glob("*")):
             if path.is_file():
                 digest.update(path.relative_to(ROOT).as_posix().encode())
                 digest.update(path.read_bytes())

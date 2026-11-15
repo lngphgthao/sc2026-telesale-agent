@@ -32,6 +32,18 @@ def runtime():
         current_turn.reset(token)
 
 
+def test_customer_reply_restores_the_name_the_log_still_hides(runtime):
+    import logging
+    from src.graph.privacy import PrivacyLogFilter
+    runtime.vault.learn({"name": "Hạnh", "honorific": "chị"})
+    token = runtime.vault.ref("Hạnh")
+    reply = planner._checked_reply(f"Dạ chị {token}, giày RunLite hiện có 2 phiên bản ạ.", {})
+    assert "Hạnh" in reply and "[PRIVATE_" not in reply
+    record = logging.LogRecord("t", logging.INFO, "", 0, reply, (), None)
+    PrivacyLogFilter().filter(record)
+    assert "Hạnh" not in record.msg and "[PRIVATE_" in record.msg
+
+
 @pytest.mark.parametrize("utterance,expected", [
     ("Alo, cô là Loan đây em ơi, hôm nay cô gọi tìm áo", "Loan"),
     ("Chào em, chị Nguyễn Thị Hồng đây, khách mua hàng trước", "Nguyễn Thị Hồng"),
@@ -74,6 +86,24 @@ def test_identity_restoration_drops_superseded_customer_and_clears_attempts():
     result = _restore_identity_from_events(events)
     assert result["customer_id"] is None and result["customer_info_patch"]["name"] == "Hoa"
     assert result["identity_attempts"] == 0 and result["missing_identity_fields"] == []
+
+
+def test_last_planner_step_answers_instead_of_scheduling_another_tool(runtime, monkeypatch):
+    runtime.planner_steps = planner.MAX_PLANNER_STEPS - 1
+    monkeypatch.setattr(planner, "planner_llm", Mock(invoke=lambda _: AIMessage(
+        content="", tool_calls=[{"name": "catalog.search", "args": {}, "id": "call-1", "type": "tool_call"}])))
+    result = planner.plan_step_node(state())
+    assert not result["messages"][0].tool_calls
+    assert result["messages"][0].content == "Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n"
+    assert runtime.infrastructure_errors == [] and runtime.incomplete_reason is None
+
+
+def test_planner_step_after_the_cap_finishes_without_stopping_the_call(runtime):
+    runtime.planner_steps = planner.MAX_PLANNER_STEPS
+    result = planner.plan_step_node(state())
+    assert result["messages"][0].content.endswith("\n")
+    assert runtime.planner_steps == planner.MAX_PLANNER_STEPS + 1
+    assert runtime.infrastructure_errors == [] and runtime.incomplete_reason is None
 
 
 def test_cached_quote_passes_both_renderer_and_guardrail(runtime, monkeypatch):
@@ -357,12 +387,28 @@ def test_returning_reply_uses_spoken_facts_and_does_not_invent_a_size(runtime):
     assert value["current_call_context"]["interested_sku"] == "SKU-AP-X"
 
 
+def _quoted_events(reply, sku, name, price, promo):
+    return [{
+        "turn_number": 1,
+        "payload": {
+            "messages": [{"type": "ai", "data": {"content": reply}}],
+            "tool_calls": [
+                {"id": "c", "name": "catalog.search", "args": {}},
+                {"id": "q", "name": "pricing.get_quote", "args": {"sku": sku}},
+            ],
+            "tool_results": [
+                {"name": "catalog.search", "tool_call_id": "c", "result": {"items": [{"sku": sku, "name": name}]}},
+                {"name": "pricing.get_quote", "tool_call_id": "q", "result": {
+                    "final_price_vnd": price, "applied_promos": [promo],
+                }},
+            ],
+            "current_call_context": {"original_text": reply},
+        },
+    }]
+
+
 def test_stock_mentions_are_not_stored_as_quoted_products(monkeypatch):
-    monkeypatch.setattr(
-        persistence_nodes,
-        "advise_products",
-        lambda reply, candidates: {"SKU-AP-X"} if "4.890.000" in reply else set(),
-    )
+    monkeypatch.setattr(persistence_nodes, "advise_products", lambda reply, candidates: set())
     events = [{
         "payload": {
             "messages": [{"type": "ai", "data": {"content": "Máy lọc không khí AirPure X hiện còn hàng.\nMáy lọc không khí AirPure Y hiện còn hàng."}}],
@@ -382,8 +428,145 @@ def test_stock_mentions_are_not_stored_as_quoted_products(monkeypatch):
     }]
     episode = persistence_nodes._episode_from_events(events, {"call_brief": {}})
     assert episode["products_advised"] == []
-    events[0]["payload"]["messages"][0]["data"]["content"] = "Dạ, Máy lọc không khí AirPure X giá 4.890.000 đồng ạ."
-    events[0]["payload"]["tool_calls"][1]["args"]["sku"] = "SKU-AP-X"
-    events[0]["payload"]["tool_results"][1]["result"] = {"final_price_vnd": 4890000, "applied_promos": []}
+    cases = [
+        ("Dạ, Giày chạy bộ RunLite 2 Pro giá 1.521.000 đồng, mã RUN-10 ạ.", "SKU-SN-RUN2", "Giày chạy bộ RunLite 2 Pro", 1521000, "RUN-10"),
+        ("Dạ, Máy lọc không khí AirPure X giá 4.890.000 đồng, mã GIFT-FILTER ạ.", "SKU-AP-X", "Máy lọc không khí AirPure X", 4890000, "GIFT-FILTER"),
+    ]
+    for reply, sku, name, price, promo in cases:
+        episode = persistence_nodes._episode_from_events(_quoted_events(reply, sku, name, price, promo), {"call_brief": {}})
+        product = episode["products_advised"][0]
+        assert product["sku"] == sku
+        assert product["name"] == name
+        assert product["price_quoted_vnd"] == price
+        assert product["promo_code"] == promo
+        assert persistence_nodes.episode_quote_columns(episode) == {
+            "product_advised": sku,
+            "price_quoted_vnd": price,
+            "promo_code": promo,
+        }
+
+
+def test_save_episode_writes_quote_columns(tmp_path):
+    from tests.target_schema import new_sqlite_store
+    store = new_sqlite_store(f"sqlite+pysqlite:///{tmp_path / 'quote.sqlite3'}")
+    try:
+        store.ensure_session(session_id="S1", customer_id="C1", channel="chat_fanpage")
+        store.save_episode(
+            session_id="S1",
+            customer_id="C1",
+            ended_at="2026-11-15T00:00:00+00:00",
+            payload={
+                "summary": "Đã báo RunLite 2 Pro.",
+                "outcome": "khac",
+                "products_advised": [{
+                    "sku": "SKU-SN-RUN2",
+                    "name": "Giày chạy bộ RunLite 2 Pro",
+                    "price_quoted_vnd": 1521000,
+                    "promo_code": "RUN-10",
+                }],
+            },
+        )
+        with store.engine.connect() as connection:
+            row = connection.execute(text(
+                "SELECT product_advised, price_quoted_vnd, promo_code FROM episodes"
+            )).one()
+        assert tuple(row) == ("SKU-SN-RUN2", 1521000, "RUN-10")
+    finally:
+        store.close()
+
+
+def test_guardrail_refusal_sets_tu_choi():
+    def episode(action, handoff=False):
+        events = [{"payload": {"messages": [], "tool_calls": [], "tool_results": [], "status": {"intake_action": action}}}]
+        return persistence_nodes._episode_from_events(events, {"call_brief": {}, "is_handoff": handoff})
+    assert episode("refuse_restricted")["outcome"] == "tu_choi"
+    assert episode("handoff_medical", handoff=True)["outcome"] == "tu_choi"
+    assert episode("handoff_human", handoff=True)["outcome"] == "chuyen_may"
+    quoted = _quoted_events(
+        "Dạ, Giày chạy bộ RunLite 2 Pro giá 1.521.000 đồng ạ.",
+        "SKU-SN-RUN2", "Giày chạy bộ RunLite 2 Pro", 1521000, "RUN-10",
+    )
+    assert persistence_nodes._episode_from_events(quoted, {"call_brief": {}})["outcome"] == "khac"
+
+
+def test_session_summary_uses_model_text_and_keeps_template_on_failure(monkeypatch):
+    events = _quoted_events(
+        "Dạ, Giày chạy bộ RunLite 2 Pro giá 1.521.000 đồng, mã RUN-10 ạ.",
+        "SKU-SN-RUN2", "Giày chạy bộ RunLite 2 Pro", 1521000, "RUN-10",
+    )
+    transcript = persistence_nodes._session_transcript(events)
+    assert "RunLite 2 Pro" in transcript
+    assert "1521000" in transcript or "1.521.000" in transcript
+    assert "RUN-10" in transcript
     episode = persistence_nodes._episode_from_events(events, {"call_brief": {}})
-    assert episode["products_advised"] == [{"sku": "SKU-AP-X", "name": "Máy lọc không khí AirPure X", "price_quoted_vnd": 4890000, "applied_promos": []}]
+    template = episode["summary"]
+    real_summary = persistence_nodes.summarize_session
+    monkeypatch.setattr(persistence_nodes, "summarize_session", lambda rows: "Đã báo RunLite 2 Pro giá 1.521.000 mã RUN-10.")
+    persistence_nodes.apply_session_summary(episode, events)
+    assert episode["summary"] == "Đã báo RunLite 2 Pro giá 1.521.000 mã RUN-10."
+
+    class Down:
+        def invoke(self, messages):
+            raise RuntimeError("quota")
+
+    monkeypatch.setattr(persistence_nodes, "summarize_session", real_summary)
+    monkeypatch.setattr("src.config.deepseek_llm", Down())
+    assert persistence_nodes.summarize_session(events) is None
+    failed = {"summary": template}
+    persistence_nodes.apply_session_summary(failed, events)
+    assert failed["summary"] == template
+
+
+def test_call_brief_keeps_quote_columns_without_reading_the_summary(monkeypatch):
+    episode = {
+        "session_id": "S-OLD",
+        "ended_at": "2026-10-15T10:00:00+00:00",
+        "channel": "chat_fanpage",
+        "summary": "Phiên kết thúc với kết quả: khac.",
+        "outcome": "khac",
+        "products_advised": [{"sku": "SKU-SN-RUN2", "name": "Giày chạy bộ RunLite 2 Pro"}],
+        "product_advised": "SKU-SN-RUN2",
+        "price_quoted_vnd": 1521000,
+        "promo_code": "RUN-10",
+        "open_blockers": [],
+        "open_questions": [],
+    }
+
+    class Store:
+        def get_session_events(self, *args, **kwargs):
+            return []
+
+        def get_recent_episodes(self, customer_id, limit=5):
+            return [episode]
+
+        def save_call_brief(self, **kwargs):
+            return 1
+
+    class Profile:
+        def get_profile_facts_with_provenance(self, customer_id):
+            return {}
+
+    monkeypatch.setattr(input_nodes, "get_postgres_memory_store", lambda: Store())
+    monkeypatch.setattr(input_nodes, "get_profile_store", lambda: Profile())
+    monkeypatch.setattr(input_nodes, "_other_open_channels", lambda *args: [])
+    result = input_nodes.build_call_brief_node({
+        "customer_id": "C-QUOTE",
+        "session_id": "S-NEW",
+        "needs_identity": False,
+        "customer_info": {"phone": "0900000001", "name": "Hoa", "honorific": "chị", "call_date": "2026-10-17"},
+        "messages": [],
+        "current_call_context": {"call_date": "2026-10-17", "slots": {}},
+    })
+    brief = result["call_brief"]
+    product = brief["products_advised"][0]
+    assert product["sku"] == "SKU-SN-RUN2"
+    assert product["price_quoted_vnd"] == 1521000
+    assert product["promo_code"] == "RUN-10"
+    assert brief["profile_facts"]["price_quoted_vnd"] == [1521000]
+    assert "RUN-10" in brief["profile_facts"]["promo_code"]
+    assert "SKU-SN-RUN2" in brief["profile_facts"]["product_advised"]
+    assert "product_advised" in brief["must_not_ask"]
+    summary = brief["last_session"]["summary"]
+    assert "1521000" not in summary
+    assert "RUN-10" not in summary
+    assert "SKU-SN-RUN2" not in summary

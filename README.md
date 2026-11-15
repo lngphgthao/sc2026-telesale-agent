@@ -237,3 +237,8 @@ Không chạy các script này trong CI nếu chưa cấu hình secret tương �
 `data/` giữ dữ liệu tham chiếu, chính sách, schema, ASR và evaluation ở các đường dẫn được code sử dụng. `generated/scenario-dataset/` giữ các scenario, transcript và artifacts đã sinh. Không đưa secret, cơ sở dữ liệu local, cache Qdrant/BM25 hoặc output chạy thử vào Git. Xem `.gitignore` để biết các mẫu bị bỏ qua.
 
 Evaluation runner, private schemas on the existing Supabase database, and trace commands: [eval/README.md](eval/README.md).
+
+
+$env:PYTHONPATH="backend"
+python -m src.services.telegram_adapter --check
+python -m src.services.telegram_adapter

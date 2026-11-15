@@ -121,7 +121,7 @@ def append_trace(row: dict[str, Any], *, path: str | None = None, memory_expecte
     target = (
         Path(configured_path)
         if configured_path
-        else Path(__file__).resolve().parents[3] / "eval" / "runs" / "trace.jsonl"
+        else Path(__file__).resolve().parents[3] / "runs" / "trace.jsonl"
     )
     if target.suffix.lower() not in {".json", ".jsonl"}:
         raise ValueError("Trace output must use .json or .jsonl")

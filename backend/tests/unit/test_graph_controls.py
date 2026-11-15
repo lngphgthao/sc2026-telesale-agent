@@ -917,7 +917,7 @@ def test_output_review_parses_a_decision_and_builds_the_case():
     assert later_reason is None and later[0]["name"] == "memory.read"
     from src.graph.builder import route_after_output_guardrail
     assert route_after_output_guardrail({"output_valid": False, "guardrail_feedback": "planning_budget_exceeded"}) == "safe_fallback"
-    assert "0901234567" not in json.dumps(case)
+    assert case["customer_phone"] == "0901234567"
     assert [item["tool"] for item in case["evidence"]] == ["pricing.get_quote", "pricing.quote_order", "inventory.check", "order.create", "policy.lookup"]
     assert all(item["result"] is None for item in case["evidence"])
 
