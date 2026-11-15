@@ -111,9 +111,12 @@ def route_after_plan(state: AgentState) -> Literal["tools", "output_guardrail"]:
 
 def route_after_output_guardrail(
     state: AgentState,
-) -> Literal["finalize_reply", "retry_node", "safe_fallback"]:
+) -> Literal["finalize_reply", "retry_node", "safe_fallback", "validate_tool_calls"]:
     """A sentence already sent to the customer is the reply. Do not speak a second one."""
-    if "planning_budget_exceeded" in str(state.get("guardrail_feedback") or ""):
+    if state.get("lookup_repair_pending"):
+        return "validate_tool_calls"
+    feedback = str(state.get("guardrail_feedback", ""))
+    if "planning_budget_exceeded" in feedback or feedback == "lookup_repair_exhausted":
         return "safe_fallback"
     if state.get("output_valid", False):
         return "finalize_reply"
@@ -170,7 +173,8 @@ def build_graph(checkpointer=None):
     workflow.add_conditional_edges(
         "output_guardrail",
         route_after_output_guardrail,
-        {"finalize_reply": "finalize_reply", "retry_node": "retry_node", "safe_fallback": "safe_fallback"},
+        {"finalize_reply": "finalize_reply", "retry_node": "retry_node", "safe_fallback": "safe_fallback",
+         "validate_tool_calls": "validate_tool_calls"},
     )
     workflow.add_conditional_edges(
         "retry_node",

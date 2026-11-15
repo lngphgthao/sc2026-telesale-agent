@@ -449,32 +449,35 @@ def _seed_customer_history(store):
         ))
 
 
-def test_customer_profile_is_masked_and_hides_channel_ids(client, store):
+def test_staff_customer_profile_shows_contact_but_session_stays_masked(client, store):
     _seed_customer_history(store)
 
     body = client.get("/api/customers/C001").json()
 
     assert body["phone_masked"] == "******5678"
+    assert (body["phone"], body["zalo_id"], body["fb_id"]) == ("0912345678", "zalo_secret_id", "fb.secret")
     assert sorted(body["linked_channels"]) == ["chat_fanpage", "hotline", "zalo_oa"]
     assert body["profile_facts"] == [
         {"key": "budget_vnd", "value": 15000000, "status": "active", "valid_until": None,
          "updated_at": "2026-10-15T09:02:00+00:00"},
     ]
-    raw = json.dumps(body)
+    session = client.get("/api/sessions/S000030").json()
+    assert session["customer"]["phone_masked"] == "******5678"
+    raw = json.dumps(session)
     assert "zalo_secret_id" not in raw and "fb.secret" not in raw and "0912345678" not in raw
     assert client.get("/api/customers/C404").json()["error"]["code"] == "CUSTOMER_NOT_FOUND"
 
 
-def test_customer_directory_searches_and_pages_with_masked_phone(client, store):
+def test_customer_directory_searches_and_pages_with_staff_contact(client, store):
     _seed_customer(store, "C001", "0912345678", name="Lan")
-    _seed_customer(store, "C002", "0987654321", name="Minh")
+    _seed_customer(store, "C002", "0987654321", name="Minh", zalo_id="zalo.minh")
     store.ensure_session(session_id="S000050", customer_id="C002", channel="zalo_oa")
 
     body = client.get("/api/customers").json()
     assert [item["customer_id"] for item in body["data"]] == ["C001", "C002"]
     minh = body["data"][1]
     assert (minh["session_count"], minh["phone_masked"], minh["status"]) == (1, "******4321", "active")
-    assert "0987654321" not in json.dumps(body)
+    assert (minh["phone"], minh["zalo_id"], minh["fb_id"]) == ("0987654321", "zalo.minh", None)
 
     assert [c["customer_id"] for c in client.get("/api/customers", params={"query": "minh"}).json()["data"]] == ["C002"]
     assert [c["customer_id"] for c in client.get("/api/customers", params={"query": "5678"}).json()["data"]] == ["C001"]

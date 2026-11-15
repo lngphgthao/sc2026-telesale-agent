@@ -185,7 +185,8 @@ def test_nested_pii_is_masked_and_valid_jsonl_rejects_raw_phone(tmp_path):
     cleaned = prepare_trace(row)
     assert "0901234567" not in json.dumps(cleaned, ensure_ascii=False)
     clean_path = tmp_path / "clean.jsonl"
-    clean_path.write_text(json.dumps(cleaned, ensure_ascii=False) + "\n", encoding="utf-8")
+    closing = {**cleaned, "turn": 2, "customer_text": ""}
+    clean_path.write_text("\n".join(json.dumps(item, ensure_ascii=False) for item in (cleaned, closing)) + "\n", encoding="utf-8")
     accepted = inspect_trace(clean_path, {"S": {"calls": {"call_1": {"customer_turns": [cleaned["customer_text"]]}}}}, "full")
     assert accepted["schema_valid"] and accepted["complete"]
 

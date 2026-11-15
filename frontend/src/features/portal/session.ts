@@ -11,23 +11,22 @@ function isChannel(value: unknown): value is CustomerChannel {
 	);
 }
 
+export type LoginError = "channel" | "missing" | "phone";
+
+/** Trả mã lỗi; câu hiển thị lấy từ ``t.login.errors`` theo ngôn ngữ đang chọn. */
 export function validateCustomerLogin(input: {
 	channel: CustomerChannel | null;
 	name: string;
 	identity: string;
-}): string | null {
-	if (!input.channel) return "Vui lòng chọn kênh liên hệ.";
+}): LoginError | null {
+	if (!input.channel) return "channel";
 	const name = input.name.trim();
 	const identity = input.identity.trim();
-	if (!name || !identity) {
-		return "Vui lòng nhập đầy đủ họ tên và thông tin định danh.";
-	}
+	if (!name || !identity) return "missing";
 	if (input.channel === "Phone") {
 		const digits = identity.replace(/\D/g, "");
 		const looksLikePhone = /^\+?[\d\s().-]+$/.test(identity);
-		if (!looksLikePhone || digits.length < 9 || digits.length > 15) {
-			return "Vui lòng nhập số điện thoại hợp lệ (9–15 chữ số).";
-		}
+		if (!looksLikePhone || digits.length < 9 || digits.length > 15) return "phone";
 	}
 	return null;
 }

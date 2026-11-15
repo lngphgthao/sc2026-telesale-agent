@@ -45,17 +45,20 @@ def status(x_sc2026_eval_token: str | None = Header(default=None)):
     ensure_evaluation_checkpointer()
     from src.api.main import APPLICATION_SHA256, application_source_sha256
     from src.graph.builder import graph, GRAPH_RECURSION_LIMIT
+    from src.graph.nodes.planner import MAX_PLANNER_STEPS
     from src.config import deepseek_llm, llm, groq_llm, PROVIDER_ORDER
     from src.eval.environment import runtime_reference_digest
+    from src.knowledge_gap.store import GapStore
     return {
         "protocol": 1, "environment": marker, "isolated_storage": True, "storage_mode": "shared_database_private_schema",
         "application_sha256": APPLICATION_SHA256,
         "source_tree_matches_runtime": APPLICATION_SHA256 == application_source_sha256(),
         "reference_runtime_sha256": runtime_reference_digest(get_postgres_memory_store().engine),
+        "knowledge_gap_sha256": GapStore().snapshot(),
         "runtime_environment": {"host": platform.node(), "platform": platform.platform(),
                                 "python": platform.python_version(), "processor": platform.processor(), "cpu_count": os.cpu_count()},
         "execution": {"graph_recursion_limit": GRAPH_RECURSION_LIMIT, "response_mode": "buffered_or_verified_segments",
-                      "answer_protocol": "guarded_buffered_v2", "max_planner_rounds": 6, "max_observed_tools": 16,
+                      "answer_protocol": "guarded_buffered_v2", "max_planner_rounds": MAX_PLANNER_STEPS, "max_observed_tools": 16,
                       "provider_retry_limit": 1, "input_token_budget": int(os.getenv("LLM_MAX_INPUT_TOKENS", "0")),
                       "prompt_char_limit": int(os.getenv("PLANNER_MAX_PROMPT_CHARS", "0")),
                       "rate_limits": {provider: {key: int(os.getenv(f"LLM_{provider}_{key}", "0")) for key in ("RPM", "TPM")} for provider in ("DEEPSEEK", "GEMINI", "GROQ")},

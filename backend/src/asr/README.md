@@ -1,6 +1,166 @@
 # ASR: từ audio đến hypothesis JSON
 
-Module `backend/src/asr` nhận file ghi âm, chạy `zipformer_30m_rnnt` trên CPU bằng trọng số local, chuẩn hóa văn bản, trích xuất entity và lịch gọi lại. Kết quả là object Python và file JSON để tầng agent sử dụng. Module chưa cung cấp HTTP endpoint; agent chủ động gọi hàm hoặc CLI.
+## Cài đặt bằng một lệnh
+
+Chạy từ gốc repo bằng `python scripts/setup_asr.py --with-vad`. Script dùng hoặc tạo
+`.venv`, cài `backend/requirements.txt`, kiểm tra FFmpeg và tải model offline,
+streaming cùng Silero VAD vào `.models/`. Bỏ `--with-vad` nếu chỉ dùng cách tách
+đoạn mặc định `silence`; dùng `--skip-pip` khi chạy lại mà không cần cài gói.
+Thêm `--with-qwen` vào cùng lệnh để cài `llama-server` qua WinGet trên Windows
+(nếu chưa có) và tải Qwen3-0.6B Q8 vào `.models/qwen3-0.6b/`.
+Thêm `--with-diarization` để tải hai trọng số tách giọng của sherpa-onnx.
+Script in các đường dẫn cần đặt trong `.env`; nó không ghi đè `.env` đang có.
+Nhận diện SKU cần `SUPABASE_DATABASE_URL` và bảng `public.products` đã được nạp.
+Danh mục được giữ trong bộ nhớ tối đa 5 phút; nếu không tải hoặc làm mới được,
+ASR báo lỗi thay vì dùng danh mục cũ. CLI tự đọc `.env` ở gốc repo.
+FFmpeg cần được cài và có trong `PATH` trước khi chạy lệnh này.
+
+## Hai đường nhận audio
+
+- `audio/`: xử lý file ghi âm bằng `OfflineRecognizer`; API `POST /api/transcriptions` nhận toàn bộ file rồi trả bản phiên âm cuối.
+- `streaming/`: nhận PCM float32 mono 16 kHz qua `WS /api/transcriptions/stream`, dùng model Zipformer streaming riêng và trả `partial` trong lúc nói, `final` khi nhận lệnh `stop`. Mỗi kết nối có một stream riêng, tối đa 120 giây.
+- `pipeline.finalize_segments` ở thư mục ASR gốc dùng chung cho bản cuối của hai đường: giữ `raw_text`, sửa từ và số trong `text`, trích entity và callback. Chữ `partial` chỉ hiển thị, không ghi hypothesis hay gửi chat.
+
+## Luồng ASR đã chọn
+
+File audio/video: FFmpeg → mono 16 kHz → phân đoạn → Zipformer Beam 4 →
+chuẩn hóa từ/số và Qwen tùy chọn → trích entity theo ngữ cảnh → kết quả có
+`raw_text` và `text`. Mặc định giải mã `modified_beam_search`, `max_active_paths=4`;
+không bật hotwords. Đệm 160 ms chỉ mở rộng audio cho decoder và dừng tại giữa
+khoảng nghỉ với đoạn bên cạnh, không thay timestamp người nói. Dùng
+`--decoding-method greedy_search`, `--max-active-paths N`,
+`--decode-padding-seconds 0` để so cấu hình; biến môi trường tương ứng là
+`ASR_DECODING_METHOD`, `ASR_MAX_ACTIVE_PATHS`, `ASR_DECODE_PADDING_SECONDS`.
+
+Micro dùng OnlineRecognizer có trạng thái, cùng cấu hình Beam 4. Không cắt file
+hoặc chạy diarization mỗi chunk; đệm file 160 ms không áp dụng cho micro. Chữ
+partial là ASR trực tiếp, chỉ bản final mới chạy chuẩn hóa/Qwen/entity. API tải
+file và micro vẫn là đầu vào một khách hàng, không bật diarization.
+
+## Tách người nói cho CLI audio/video
+
+Cài `python scripts/setup_asr.py --with-diarization` (thêm `--skip-pip` nếu đã có
+onnxruntime/scipy). Setup tải Reverb segmentation, ERes2Net và Silero VAD; kiểm tra
+SHA256, lưu trọng số ngoài Git trong `.models/`. **Reverb có giấy phép phi thương
+mại**, bản LICENSE được giữ cạnh checkpoint. Nếu `.env` từng trỏ segmentation cũ,
+đổi `ASR_DIARIZATION_SEGMENTATION_MODEL` sang
+`.models/speaker-diarization/sherpa-onnx-reverb-diarization-v1/model.onnx` rồi khởi
+động lại backend. Không cần PyTorch/SpeechBrain cho cấu hình được chọn.
+
+Bật bằng `--diarization`. Luồng mới: Reverb xác định vùng có lời/chồng lời → Silero
+lọc vùng có tiếng nói, giữ timeline → cửa sổ embedding tối đa 3 giây → ERes2Net →
+phân cụm hai giọng → dùng đoạn >=1,5 giây, ít chồng lời làm centroid có trọng số.
+Đoạn ngắn chỉ được gán khi cosine >=0,25 và chênh hai cụm >=0,08; nếu thiếu căn cứ
+thì `speaker_id=null`. Không đủ hai đoạn sạch thì không cưỡng ép nhãn hai giọng.
+Các ngưỡng này là cấu hình thử TTS, chưa được hiệu chỉnh trên audio người thật.
+
+Các cửa sổ liên tiếp cùng giọng rõ, cách nhau <=0,35 giây được nối **trước** ASR
+để tránh cắt ngang từ. Không nối hai cửa sổ chưa rõ giọng. Sau khi nhận dạng mới
+ánh xạ giọng sang A/C theo lời thoại. Hai cụm có một vai rõ có thể suy vai đối diện;
+bằng chứng mâu thuẫn hoặc cụm giọng chưa rõ giữ `speaker=null`. `speaker_id` chỉ có
+ý nghĩa trong một file, không phải danh tính. `--single-speaker-customer` khai báo
+file một giọng khách, dùng một cụm. Không lấy nhãn từ ground truth/sidecar.
+
+Kết quả có `diarization_method=reverb_eres2net_vad_clean`, `diarization_spans`
+giữ các cửa sổ giọng gốc, `asr_segments` giữ đoạn đã thực sự giải mã, còn
+`decode_start`/`decode_end` ghi khoảng audio có đệm. `processing_phases_seconds`
+ghi thời gian nạp model diarization, segmentation, VAD, embedding, clustering và
+ASR. Model segmentation/embedding được giữ trong bộ nhớ theo đường dẫn/cấu hình;
+đổi trọng số cần khởi động lại tiến trình. `asr_time_seconds` vẫn đo toàn bước tách
+và giải mã, không gồm FFmpeg, nạp Zipformer hoặc hậu xử lý.
+
+Các cờ `--diarization-threshold`, `--diarization-min-duration-on/off` chỉ giữ để
+lệnh cũ không lỗi; recipe mới dùng các thiết lập vùng lời cố định đã thử, không
+điều chỉnh bằng các cờ native này. Khi không phát hiện vùng lời nào mới chuyển
+về silence/Silero và ghi `fallback_silence`; thiếu model phải báo lỗi.
+
+Ví dụ PowerShell:
+
+```powershell
+$env:PYTHONPATH="backend"
+.\.venv\Scripts\python.exe -m src.asr 'D:\recordings\call-001.mp4' --call-id call-001 --model-dir .models\zipformer-30m-rnnt --output-dir 'D:\asr-results' --diarization
+```
+
+CLI nhận audio hoặc video có tiếng. Nếu file có nhiều luồng audio, phải chọn
+`--audio-stream-index N`. Lệnh chấm `reference_eval.py` chỉ đọc hypothesis sau khi
+CLI đã tạo, không mở audio hay tự tách giọng. Điểm đúng vai theo midpoint không
+chứng minh mọi ranh giới đều đúng; cần kiểm thử thêm audio người thật và nói chồng.
+
+## Entity theo ngữ cảnh
+
+Sau chuẩn hóa/Qwen, entity được trích cả từ `text` và bằng chứng còn trong
+`raw_text`. Tên sản phẩm đọc từ catalog Supabase, không dùng giá catalog để điền
+vào lời khách. Lưu `entity_relation_evidence` theo lượt, nguồn văn bản, vị trí,
+loại tiền và SKU. Giá của sản phẩm được hỏi được liên kết với câu trả lời ngay
+sau đó; tên model rõ trong câu trả lời có ưu tiên hơn model của câu hỏi.
+Giá đối thủ/ngân sách/tổng hợp khác không trộn bằng tần suất xuất hiện.
+Câu khách hỏi tồn kho/miễn phí không trở thành khẳng định của agent. SĐT/mã đơn
+mâu thuẫn giữ chưa rõ; ngày thiếu năm không được tự lấy năm từ dữ liệu chấm.
+`raw_text` và các file tham chiếu không bị viết lại.
+
+## Bước sửa tùy chọn bằng Qwen
+
+Sau khi quy tắc và ITN tạo `text`, `corrections/engine.py` so khớp tên sản phẩm
+trong catalog Supabase theo **tên** và ngành hàng. Nếu văn bản đã có tên đầy đủ,
+giữ kết quả quy tắc. Với đoạn chưa rõ nhưng có ứng viên, Qwen chỉ được chọn một
+trong tối đa năm tên hoặc trả `UNKNOWN`; code mới tra SKU tương ứng, kiểm tra
+đoạn được nhắc, rồi thay đúng đoạn trong `text`. Thuật ngữ `size`, `upper`, `form`
+chỉ được xét với mẫu và ngữ cảnh giới hạn. Khi model thiếu, quá hạn, trả sai
+định dạng hoặc thiếu bằng chứng, giữ `text` trước Qwen. `raw_text` và
+`raw_full_text` không thay đổi. Quyết định Qwen được ghi trong
+`turn.asr_corrections` của hypothesis, gồm cả `qwen_duration_ms` cho lần gọi;
+API chỉ trả bản `text` cuối.
+
+Thiết lập local từ gốc repo bằng một lệnh:
+
+```powershell
+python scripts/setup_asr.py --with-qwen
+```
+
+Trên Windows, script dùng WinGet cho `llama.cpp` nếu thiếu. Model Qwen được
+khóa theo revision và SHA256; trọng số ở `.models/`, ngoài Git. Backend tự bật
+Qwen khi thấy trọng số và `llama-server` (`ASR_QWEN_ENABLED=auto`). Lần gọi đầu
+có thể chờ tối đa `ASR_QWEN_STARTUP_TIMEOUT` (mặc định 20 giây) để nạp model;
+mỗi lần suy luận có thời hạn `ASR_QWEN_TIMEOUT` (mặc định 3 giây). Có thể đặt
+`ASR_QWEN_ENABLED=false` để tắt. Nếu chạy server riêng trên cùng máy, đặt
+`ASR_QWEN_URL=http://127.0.0.1:<port>`; URL không được trỏ ra Internet.
+Docker Compose mặc định chỉ chạy quy tắc cũ vì image backend không chứa
+`llama-server`. Sử dụng Qwen trong container cần cung cấp runtime local cho
+container và model đã tải.
+
+Streaming chỉ gọi bước này sau lệnh `stop`; chữ `partial` vẫn là kết quả trực
+tiếp từ Zipformer. CLI `hypotheses.json` và API file upload đi qua cùng
+`pipeline.finalize_segments`. Bước này chưa được đánh giá trên audio người thật;
+kiểm thử hiện tại xác minh đường đi dữ liệu và các trường hợp giữ nguyên.
+
+Micro dùng bộ chuyển tần số có trạng thái và lọc chống alias khi hạ từ 44,1/48 kHz xuống 16 kHz; phần cuối được gửi trước lệnh `stop`. Âm thanh 16 kHz được chuyển thẳng. Bộ này không khử ồn.
+
+Với file audio, `silence` vẫn là cách tách đoạn mặc định. Để **thử** Silero VAD:
+
+```powershell
+$env:PYTHONPATH='backend'
+.\.venv\Scripts\python.exe -m src.asr.audio.download_vad
+.\.venv\Scripts\python.exe -m src.asr 'D:\recordings\call-001.wav' --call-id call-001-silero --model-dir .models\zipformer-30m-rnnt --output-dir backend\src\asr\outputs\vad_trial --segmentation-method silero --vad-model-path .models\silero-vad\silero_vad.onnx
+```
+
+API file upload cũng có thể dùng VAD khi đặt `ASR_SEGMENTATION_METHOD=silero` và `ASR_VAD_MODEL_PATH=.models/silero-vad/silero_vad.onnx` trong môi trường backend rồi khởi động lại. Nếu thiếu model khi bật Silero, API báo lỗi; không tự đổi sang cách tách khác. Silero dùng cửa sổ 512 mẫu ở 16 kHz, đệm 160 ms mỗi đầu đoạn và gộp các đoạn đệm chồng nhau. Model VAD nằm ngoài Git.
+
+Khi xử lý file, log backend ghi `peak`, `rms`, tỷ lệ mẫu gần clipping và tỷ lệ khung gần im lặng. Đây là số liệu chẩn đoán, không phải điểm chất lượng ASR; âm thanh không bị lọc hay đổi âm lượng. Clipping đo sau bước giải mã PCM, nên không thay thế kiểm tra file gốc.
+
+Thử kỹ thuật trên hai cuộc gọi **TTS** có lời tham chiếu trong `Data_gen_v05`, dùng cùng Zipformer và cách tách từ để tính WER nội bộ: `SC-001_call_1` từ 0,173 (silence) xuống 0,156 (Silero); `SC-003_call_1` đều 0,095. Mẫu này quá nhỏ và là audio tổng hợp, chưa đủ căn cứ bật Silero mặc định cho audio người thật.
+
+Để dùng micro, tải model streaming (khác model offline) từ thư mục gốc repo:
+
+```powershell
+$env:PYTHONPATH='backend'
+.\.venv\Scripts\python.exe -m src.asr.streaming.download_model
+```
+
+Đặt `ASR_STREAM_MODEL_DIR=.models/zipformer-30m-rnnt-streaming` trong `.env` của backend. Trọng số nằm trong `.models/` và không được commit. Khi frontend và backend ở hai máy khác nhau, đặt `ASR_PUBLIC_WS_URL` trong môi trường **frontend** thành URL WebSocket mà trình duyệt truy cập được, ví dụ `wss://api.example.com/api/transcriptions/stream`; đặt `FRONTEND_ORIGIN` của backend theo đúng origin frontend. Nếu đặt `BACKEND_INTERNAL_TOKEN`, cả frontend và backend phải dùng cùng token để tạo/kiểm tra ticket WebSocket ngắn hạn. Với Docker Compose local, URL mặc định là `ws://localhost:8000/api/transcriptions/stream`.
+
+Trình duyệt cần quyền micro và secure context (HTTPS hoặc localhost). Nút `Nói trực tiếp` nằm cạnh `Tải audio`; bấm `Dừng ghi` để chốt và gửi văn bản vào chat. Cả hai API phiên âm đều không tự ghi `hypotheses.json`; CLI vẫn dùng `write_hypothesis` cho lần chạy đánh giá.
+
+Module `backend/src/asr` chạy Zipformer bằng trọng số local, chuẩn hóa văn bản, trích xuất entity và lịch gọi lại. CLI có thể ghi hypothesis JSON để đánh giá; backend cung cấp API phiên âm file và WebSocket cho micro.
 
 ## 1. Cài thư viện và chuẩn bị trọng số
 
@@ -43,6 +203,20 @@ Mô hình: `hynt/Zipformer-30M-RNNT-6000h`, snapshot `ad6f873b5f5b6ed083821253a8
 
 Runtime chỉ đọc file local. Chuyển sang máy khác thì sao chép nội dung thật của bốn file, tránh symlink cache bị đứt. Không cần `bpe.model` hoặc ONNX FP32 cho nhánh này.
 
+### Cài model trên máy mới
+
+Từ thư mục gốc của repository, sau khi cài `backend/requirements.txt`:
+
+```powershell
+cd D:\Sudo\FinalProject\Project\SC2026
+$env:PYTHONPATH='backend'
+.\.venv\Scripts\python.exe -m src.asr.download_model
+```
+
+Lệnh tải đúng bốn file cần thiết của revision đã ghim vào `.models/zipformer-30m-rnnt`, kiểm tra file không rỗng rồi in đường dẫn `ASR_MODEL_DIR`. Thư mục `.models/` bị Git bỏ qua; mỗi máy phải chạy lệnh này hoặc sao chép bốn file model vào đúng thư mục. Nếu đã có sẵn thư mục chứa bốn file, dùng `--from-dir 'đường-dẫn-thư-mục-model'` để sao chép từ đó. `--offline` chỉ dùng được khi Hugging Face cache nhận diện được snapshot của revision này.
+
+Trong file `.env` ở gốc repo, đặt `ASR_MODEL_DIR=.models/zipformer-30m-rnnt` khi khởi động backend từ gốc repo, rồi khởi động lại backend. Nếu chạy backend từ thư mục khác, dùng đường dẫn tuyệt đối mà lệnh setup in ra. Với Docker, mount thư mục `.models` từ host vào `/app/.models` và đặt `ASR_MODEL_DIR=/app/.models/zipformer-30m-rnnt`; image không chứa trọng số.
+
 ## 2. Input
 
 Hàm `transcribe_file` nhận:
@@ -62,13 +236,13 @@ Module không đọc sidecar JSON cạnh audio, `speaker_turns`, metadata TTS ho
 1. `pipeline.transcribe_file`: kiểm tra ID/timestamp, suy ra `call_date` nếu có.
 2. `audio_preprocess.preprocess_audio`: gọi FFmpeg tạo WAV mono 16 kHz PCM 16 bit trong thư mục tạm.
 3. `zipformer_engine.ZipFormerEngine.load_model`: kiểm tra bốn file local, tạo recognizer sherpa-onnx với `greedy_search`, 80 chiều đặc trưng và CPU.
-4. `silence_turns.split_on_silence`: tính RMS theo frame 20 ms, tách theo khoảng lặng, giữ mốc thời gian trên audio gốc. Khoảng lặng không chứng minh thay đổi người nói.
+4. Mặc định `silence_turns.split_on_silence` tách theo khoảng lặng; khi bật diarization, `audio.diarization.diarize` phân cụm giọng trước, sau đó tách khoảng dài trong từng cụm. Một cụm vẫn giữ `speaker_id`; chỉ khi không có cụm mới quay về silence/Silero.
 5. `ZipFormerEngine.transcribe`: giải mã từng đoạn, lấy lời ASR và confidence từ log probability token. Lời gốc được strip và chuyển chữ thường trước chuẩn hóa nghiệp vụ.
-6. `role_inference._assign_pause_roles`: suy luận vai từ dấu hiệu ngôn ngữ và quy tắc khoảng lặng nguồn. Rõ vai thì gán `A`/`C`; thiếu căn cứ giữ `None`, `role_source="unknown"`. Đây chưa phải diarization bằng giọng nói.
+6. Khi bật diarization, sherpa-onnx tách và gom giọng trước khi Zipformer chép lời; sau đó ánh xạ ID giọng sang vai từ dấu hiệu lời nói. Với một giọng chỉ gắn C theo `--single-speaker-customer` nếu nguồn bảo đảm khách nói. Khi tắt hoặc không có cụm, `role_inference._assign_pause_roles` suy luận vai từ ngôn ngữ; vai thiếu căn cứ giữ `None`.
 7. `build_turns.build_dialogue_turns`: sửa từ nghiệp vụ, ITN cho size/model/số và chuẩn hóa số theo ngữ cảnh. Giữ cả `raw_text` và `text` ở cấp đoạn và cấp cuộc.
-8. `entity_extraction.attach_entities`: lấy tiền, SĐT, SKU và thuộc tính được hỗ trợ từ ASR. `entity_primitives` chứa các hàm tiền/SĐT tách riêng; SKU dựa trên `resources/products.json`.
+8. `entity_extraction.attach_entities`: lấy tiền, SĐT, SKU và thuộc tính được hỗ trợ từ ASR. `entity_primitives` chứa các hàm tiền/SĐT tách riêng; SKU đối chiếu danh mục `public.products` trên Supabase (cache 5 phút).
 9. `callback_time.attach_callbacks`: đọc lời ASR gốc, tìm yêu cầu gọi lại, ngày/giờ/buổi và trạng thái xác nhận. Ngày tương đối chỉ giải khi có ngày cuộc gọi; dữ kiện thiếu hoặc nhiều lựa chọn giữ `unresolved`/`null`.
-10. Đóng gói: nếu có ít nhất một đoạn chưa rõ vai, chuyển danh sách sang `speaker_segments`. Khi mọi đoạn có vai A/C, giữ `turns`. Không nhận ra lời thì `is_empty=true` và danh sách rỗng.
+10. Đóng gói: ở chế độ diarization giữ `turns` kể cả khi có vai `null` để script BTC chấm được; ở chế độ thường chuyển sang `speaker_segments` nếu có vai chưa rõ. Không nhận ra lời thì `is_empty=true` và danh sách rỗng.
 11. `pipeline.write_hypothesis`: ghi JSON từng cuộc và cập nhật `hypotheses.json` theo ID. Không chạy TTS, đánh giá WER/CER, ground truth hay agent.
 
 ## 4. Cấu trúc output
@@ -79,10 +253,11 @@ Module không đọc sidecar JSON cạnh audio, `speaker_turns`, metadata TTS ho
 - `raw_text`, `raw_full_text`: lời ASR trước chuẩn hóa nghiệp vụ, hai tên cùng nội dung để tương thích nguồn.
 - `text`, `full_text`: văn bản sau chuẩn hóa, hai tên cùng nội dung.
 - `entities`: entity cấp cuộc gọi, hoặc `{}` khi không tìm thấy.
-- `turns` **hoặc** `speaker_segments`: các đoạn gồm `idx`, `speaker`, `start`, `end`, `raw_text`, `text`, `confidence`, `role_source`, `entities`, và `callback` nếu có. Mốc thời gian tính bằng giây; vai chưa rõ là JSON `null`.
+- `turns` **hoặc** `speaker_segments`: các đoạn gồm `idx`, `speaker`, `start`, `end`, `raw_text`, `text`, `confidence`, `role_source`, `entities`, và `callback` nếu có. Khi diarization thành công, mỗi đoạn có thêm `speaker_id` (chỉ ổn định trong cùng file). Mốc thời gian tính bằng giây; vai chưa rõ là JSON `null`.
+- `diarization_method`: `none`, `reverb_eres2net_vad_clean` hoặc `fallback_silence` cho file audio.
 - `mean_confidence`: trung bình confidence các đoạn; không phải xác suất chính xác của toàn bộ cuộc gọi. Engine dùng giá trị dự phòng 0.85 khi thiếu token probability.
 - `is_empty`, `segmentation_method` (hiện là `"silence"`).
-- `audio_duration_seconds`, `asr_time_seconds`: thời lượng WAV và thời gian giải mã; thời gian ASR không gồm chuyển audio/nạp model.
+- `audio_duration_seconds`, `asr_time_seconds`: thời lượng WAV và thời gian tách đoạn/giọng cùng giải mã; không gồm chuyển audio và lần nạp Zipformer ban đầu.
 - `recorded_at`, `call_date`: chỉ có khi truyền timestamp hợp lệ.
 - `callback`: chỉ có khi phát hiện yêu cầu phù hợp; có thể chứa `date`, `time`, `period` bằng `null` hoặc nhiều `candidates`.
 
@@ -119,7 +294,7 @@ Thay đường dẫn audio và timestamp bằng thông tin ghi âm thật:
 ```powershell
 cd D:\Sudo\FinalProject\Project\SC2026
 $env:PYTHONPATH="backend"
-$modelDir = 'C:\Users\vyx\.cache\huggingface\hub\models--hynt--Zipformer-30M-RNNT-6000h\snapshots\ad6f873b5f5b6ed083821253a88d81afed2505c4'
+$modelDir = (Resolve-Path '.models\zipformer-30m-rnnt').Path
 
 .\.venv\Scripts\python.exe -m src.asr 'D:\recordings\call-001.wav' --call-id call-001 --model-dir $modelDir --output-dir backend\src\asr\outputs\new --recorded-at '2026-11-01T09:30:00+07:00'
 ```
@@ -165,7 +340,7 @@ dialogue = await run_in_threadpool(
 )
 ```
 
-Điều phối số tác vụ CPU và tuần tự hóa ghi JSON theo thư mục. Khi đóng gói, mang các file Python trong `asr`, `resources/products.json`, requirements và bốn file trọng số; đổi đường dẫn input/model/output theo môi trường.
+Điều phối số tác vụ CPU và tuần tự hóa ghi JSON theo thư mục. Khi đóng gói, mang các file Python trong `asr`, requirements và bốn file trọng số; cấu hình kết nối Supabase để trích SKU, rồi đổi đường dẫn input/model/output theo môi trường.
 
 Tầng gọi cần xử lý: thiếu file (`FileNotFoundError`), ID/timestamp sai (`ValueError`), ID trùng (`FileExistsError`), lỗi FFmpeg (`subprocess.CalledProcessError`) và lỗi nạp/suy luận sherpa-onnx.
 
@@ -181,4 +356,4 @@ Kiểm thử bao gồm chuyển stereo 48 kHz sang mono 16 kHz, bỏ qua sidecar
 
 D01 có 21 đoạn, 13 vai unknown, callback ngày/giờ/buổi còn null. D02 có 11 vai unknown; timestamp `2026-11-01T09:30:00+07:00` chỉ là fixture, không phải thời điểm ghi âm thật. Chưa kiểm chứng nhận dạng trên bản ghi âm thật mới.
 
-Các quy tắc chuẩn hóa, suy luận vai và entity giữ giới hạn của nguồn. Một key tiền có thể chỉ giữ một giá trị tổng hợp; lỗi ASR có thể còn trong `text`. Catalog đóng gói là bản sao từ nguồn, cần cập nhật theo danh mục hỗ trợ. Không dùng transcript tham chiếu để sửa kết quả audio mới.
+Các quy tắc chuẩn hóa, suy luận vai và entity giữ giới hạn của nguồn. Một key tiền có thể chỉ giữ một giá trị tổng hợp; lỗi ASR có thể còn trong `text`. Danh mục sản phẩm đọc từ Supabase và cache 5 phút; thiếu kết nối thì bước gắn SKU báo lỗi. Không dùng transcript tham chiếu để sửa kết quả audio mới.

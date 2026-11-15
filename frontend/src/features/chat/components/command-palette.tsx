@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { fetchJson } from "@/lib/api-data";
+import { fetchJson, personName } from "@/lib/api-data";
+import { useI18n } from "@/lib/i18n/provider";
 import { Icon, type IconName } from "@/lib/icons";
 import { toggleTheme } from "@/lib/theme";
 import type { CustomerListItem, Page } from "@/types/api";
@@ -40,6 +41,8 @@ export function CommandPalette({
 	onToggleSidebar: () => void;
 }) {
 	const w = useWorkspace();
+	const { t, locale, setLocale } = useI18n();
+	const copy = t.workspace.palette;
 	const router = useRouter();
 	const [query, setQuery] = useState("");
 	const [selected, setSelected] = useState(0);
@@ -54,18 +57,18 @@ export function CommandPalette({
 
 	const dark = typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
 	const all: Item[] = [
-		...NAV.map(({ key, label, icon }) => ({
-			group: "Go to",
+		...NAV.map(({ key, icon }) => ({
+			group: copy.groupGoTo,
 			icon,
-			label: key === "policies" ? "Store policies" : label,
-			hint: "Page",
+			label: t.workspace.titles[key],
+			hint: copy.hintPage,
 			run: () => w.setView(key),
 		})),
 		...customers.map((c) => ({
-			group: "Customers",
+			group: copy.groupCustomers,
 			icon: "user" as const,
-			label: [c.honorific, c.name].filter(Boolean).join(" ") || c.customer_id,
-			hint: `${c.customer_id} · ${c.session_count} sessions`,
+			label: personName(c),
+			hint: `${c.customer_id} · ${copy.sessions(c.session_count)}`,
 			run: () => {
 				w.setCustomerFilter(c.customer_id);
 				w.setActiveSessionId(null);
@@ -74,26 +77,33 @@ export function CommandPalette({
 			},
 		})),
 		{
-			group: "Actions",
+			group: copy.groupActions,
 			icon: "chevron",
-			label: `${collapsed ? "Expand" : "Collapse"} sidebar`,
-			hint: "Layout",
+			label: collapsed ? copy.expandSidebar : copy.collapseSidebar,
+			hint: copy.hintLayout,
 			run: onToggleSidebar,
 		},
 		{
-			group: "Actions",
+			group: copy.groupActions,
 			icon: dark ? "sun" : "moon",
-			label: dark ? "Switch to light theme" : "Switch to dark theme",
-			hint: "Appearance",
+			label: dark ? copy.lightTheme : copy.darkTheme,
+			hint: copy.hintAppearance,
 			run: toggleTheme,
 		},
-		{ group: "Actions", icon: "logout", label: "Log out", hint: "Account", run: () => router.push("/") },
+		{
+			group: copy.groupActions,
+			icon: "layers",
+			label: copy.switchLanguage,
+			hint: copy.hintLanguage,
+			run: () => setLocale(locale === "vi" ? "en" : "vi"),
+		},
+		{ group: copy.groupActions, icon: "logout", label: copy.logout, hint: copy.hintAccount, run: () => router.push("/") },
 	];
 	// Customers are already filtered by the API; pages and actions filter locally.
 	const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
 	const items = all.filter(
 		(it) =>
-			it.group === "Customers" ||
+			it.group === copy.groupCustomers ||
 			words.every((word) => `${it.label} ${it.hint} ${it.group}`.toLowerCase().includes(word)),
 	);
 	const current = Math.min(selected, Math.max(0, items.length - 1));
@@ -112,13 +122,13 @@ export function CommandPalette({
 				if (e.target === e.currentTarget) onClose();
 			}}
 		>
-			<div className="cmdk-box" role="dialog" aria-modal="true" aria-label="Command palette">
+			<div className="cmdk-box" role="dialog" aria-modal="true" aria-label={copy.aria}>
 				<div className="cmdk-input">
 					<Icon name="search" />
 					<input
 						ref={inputRef}
 						type="text"
-						placeholder="Search pages, customers, actions…"
+						placeholder={copy.placeholder}
 						autoComplete="off"
 						aria-controls="cmdkList"
 						aria-activedescendant={items.length ? `cmdk-${current}` : undefined}
@@ -146,7 +156,7 @@ export function CommandPalette({
 				</div>
 				<ul className="cmdk-list" id="cmdkList" role="listbox">
 					{!items.length && (
-						<li className="cmdk-empty">No matches. Try a customer name or a page.</li>
+						<li className="cmdk-empty">{copy.empty}</li>
 					)}
 					{items.map((it, i) => (
 						<FragmentWithGroup key={`${it.group}-${it.label}-${i}`} show={it.group !== items[i - 1]?.group} group={it.group}>
@@ -172,10 +182,10 @@ export function CommandPalette({
 				<div className="cmdk-foot">
 					<span>
 						<kbd>↑</kbd>
-						<kbd>↓</kbd> to move
+						<kbd>↓</kbd> {copy.move}
 					</span>
 					<span>
-						<kbd>Enter</kbd> to open
+						<kbd>Enter</kbd> {copy.open}
 					</span>
 				</div>
 			</div>

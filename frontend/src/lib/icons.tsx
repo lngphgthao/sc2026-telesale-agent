@@ -23,9 +23,16 @@ export type IconName =
 	| "moon"
 	| "sun"
 	| "plus"
-	| "logout";
+	| "logout"
+	| "info";
 
-export function Icon({ name, className = "ico" }: { name: IconName; className?: string }) {
+export function Icon({
+	name,
+	className = "ico",
+}: {
+	name: IconName;
+	className?: string;
+}) {
 	return (
 		<svg className={className} aria-hidden="true">
 			<use href={`#i-${name}`} />
@@ -60,7 +67,13 @@ export function ThemeIcons() {
 
 export function IconSprite() {
 	return (
-		<svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
+		<svg
+			width="0"
+			height="0"
+			style={{ position: "absolute" }}
+			aria-hidden="true"
+			focusable="false"
+		>
 			<defs>
 				<symbol id="i-workspace" viewBox="0 0 24 24">
 					<rect x="3" y="3" width="7" height="9" rx="2" />
@@ -150,6 +163,10 @@ export function IconSprite() {
 				</symbol>
 				<symbol id="i-logout" viewBox="0 0 24 24">
 					<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9" />
+				</symbol>
+				<symbol id="i-info" viewBox="0 0 24 24">
+					<circle cx="12" cy="12" r="9" />
+					<path d="M12 11v5.5M12 7.6v.1" />
 				</symbol>
 			</defs>
 		</svg>

@@ -231,7 +231,7 @@ def run(args) -> int:
                 raise ValueError("Paired runs must use the same scenario set and unchanged scenario files")
             if bool(previous.get("options", {}).get("stream", False)) != bool(getattr(args, "stream", False)):
                 raise ValueError("Paired runs must use the same streaming mode")
-            for key in ("models", "application_sha256", "execution", "reference_runtime_sha256", "runtime_environment"):
+            for key in ("models", "application_sha256", "execution", "reference_runtime_sha256", "runtime_environment", "knowledge_gap_sha256"):
                 if (previous.get("backend") or {}).get(key) != status.get(key):
                     raise RuntimeError(f"Paired run uses a different {key}")
             if previous.get("backend", {}).get("environment", {}).get("reference_sha256") != status["environment"]["reference_sha256"]:
@@ -306,6 +306,8 @@ def run(args) -> int:
                             append_diagnostic(diagnostics_path, {**logical, "category": "execution", "http_seconds": turn_report["http_seconds"],
                                               "trace_written": turn_report["trace_written"], "evidence": compact_evidence(evidence)}, pii)
                             infra = list(evidence.get("infrastructure_errors") or [])
+                            if status.get("knowledge_gap_sha256") and evidence.get("knowledge_gap_sha256") != status["knowledge_gap_sha256"]:
+                                infra.append("knowledge_supplement_changed_during_run")
                             if evidence.get("graph_completed") is not True:
                                 infra.append("graph_completion_unverified")
                             execution = response.get("execution_status") or {}

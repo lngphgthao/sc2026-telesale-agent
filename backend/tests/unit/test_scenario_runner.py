@@ -29,10 +29,10 @@ SPEC.loader.exec_module(runner)
 
 def test_public_samples_dates_asr_and_operational_allowlist():
     plans = [runner.load_scenario(path, date(2026, 10, 15))
-             for path in sorted((ROOT / "data/test_set/public_sample").glob("*.json"))]
+             for path in sorted((ROOT / "BTC-cap-nhat-11-2026/test_set/public_sample").glob("*.json"))]
     assert len(plans) == 7
     assert [call["call_date"] for call in plans[4]["calls"]] == ["2026-09-25", "2026-10-15"]
-    original = json.loads((ROOT / "data/test_set/public_sample/SAMPLE-06.json").read_text(encoding="utf-8"))
+    original = json.loads((ROOT / "BTC-cap-nhat-11-2026/test_set/public_sample/SAMPLE-06.json").read_text(encoding="utf-8"))
     assert plans[5]["calls"][0]["turns"] == original["calls"]["call_1"]["customer_turns_asr"]
     assert plans[5]["calls"][1]["input_mode"] == "chat_teencode"
     assert plans[5]["calls"][1]["call_date"] == "2026-10-20"
@@ -76,7 +76,7 @@ def test_output_refuses_overwrite_before_calling_backend():
     path = Path(__file__).with_name(f"trace-{uuid4().hex}.jsonl")
     path.write_text("original\n", encoding="utf-8")
     args = argparse.Namespace(out=path, run_id="test", config="full", timeout=1,
-                              transport_retries=0, scenario=None, scenarios=ROOT / "data/test_set/public_sample", overwrite=False)
+                              transport_retries=0, scenario=None, scenarios=ROOT / "BTC-cap-nhat-11-2026/test_set/public_sample", overwrite=False)
     try:
         with pytest.raises(FileExistsError):
             runner.run(args)
@@ -90,7 +90,7 @@ def test_pretty_json_existing_file_is_not_overwritten(tmp_path):
     path = tmp_path / "full.json"
     path.write_text('[{"existing": true}]', encoding="utf-8")
     args = argparse.Namespace(out=path, run_id="test", config="full", timeout=1,
-                              transport_retries=0, scenario=None, scenarios=ROOT / "data/test_set/public_sample", overwrite=False)
+                              transport_retries=0, scenario=None, scenarios=ROOT / "BTC-cap-nhat-11-2026/test_set/public_sample", overwrite=False)
     with pytest.raises(FileExistsError):
         runner.run(args)
     assert json.loads(path.read_text(encoding="utf-8")) == [{"existing": True}]

@@ -1,13 +1,11 @@
 """Extract BTC-style entities from ASR turns without consulting ground truth."""
 from __future__ import annotations
 
-import json
 import re
 import unicodedata
 from collections import Counter
 from datetime import date
-from functools import lru_cache
-from pathlib import Path
+from .catalog import get_products
 from .entity_primitives import extract_entities, MONEY_RE, money_values
 from .build_turns import _parse_vi_number
 
@@ -66,26 +64,51 @@ def _money_role(text: str, start: int) -> tuple[str, int]:
     if not cues:
         return "price_vnd", 0
     role = max(cues)[1]
+    if role == "price_vnd":
+        # In "bên kia giá ...", the generic word "giá" does not turn a
+        # competitor quote into our selling price. Stop at a prior amount or
+        # an explicit change of subject so old context cannot leak forward.
+        contextual = []
+        for candidate, pattern in _ROLES:
+            if candidate in {"price_vnd", "list_price"}:
+                continue
+            for match in pattern.finditer(prefix):
+                tail = prefix[match.end():]
+                if len(tail) <= 40 and not re.search(
+                        r"\d|\b(?:triệu|nghìn|ngàn|đồng|vnd|nhưng|còn|bên em|shop)\b",
+                        tail, re.I):
+                    contextual.append((match.end(), candidate))
+        if contextual:
+            role = max(contextual)[1]
     return ("price_vnd", 1) if role == "list_price" else (role, 3 if role == "price_vnd" else 2)
 
 
-@lru_cache(maxsize=1)
-def _products() -> list[dict]:
-    catalog = Path(__file__).parent / "resources" / "products.json"
-    try:
-        return json.loads(catalog.read_text(encoding="utf-8"))["products"]
-    except (OSError, ValueError, KeyError):
-        return []
-
-
-def _catalog_skus(text: str) -> list[str]:
+def _catalog_skus(text: str, products: tuple[dict[str, str], ...]) -> list[str]:
     plain = unicodedata.normalize("NFD", text.lower())
     plain = "".join(c for c in plain if unicodedata.category(c) != "Mn")
     plain = re.sub(r"[^\w\s]", " ", plain)
     aliases = {
         "SKU-AP-X": r"air\s*pure\s*x|e\s*pia\s*x|\bep\s*x\b",
         "SKU-AP-Y": r"air\s*pure\s*y|e\s*pia\s*y|ai\s*pi\s*y|aipi\s*(?:ghi|y)|aibi|\bepi\b",
+        "SKU-AP-MINI": r"\bairpure\s+mini\b",
+        "SKU-AP-PRO": r"\bairpure\s+pro\b",
         "SKU-WF-RO9": r"karofi\s*(?:9|chin)|(?:ka\s*ro\s*phi|kazo\s*phi|carophy)\s*(?:9|chin|chinh)",
+        "SKU-WF-RO10": r"\bkangaroo\s+(?:ro\s+)?10\s+loi\b",
+        "SKU-FAN-DC1": r"\bpanasonic\s+f\s*409\b",
+        "SKU-FAN-SEN": r"\bsenko\s+ts\s*16\b",
+        "SKU-FAN-TWR": r"\bxiaomi\s+tower\s+fan\b",
+        "SKU-SS-AX40": r"\bsamsung\s+ax\s*40\b",
+        "SKU-AF-4L": r"\block\s*lock\s+4\s*l\b",
+        "SKU-AF-6L": r"\bphilips\s+6\s*2\s*l\b",
+        "SKU-AF-XM": r"\bxiaomi\s+4\s*5\s*l\b",
+        "SKU-MB-PUMP1": r"\bspectra\s+s\s*1\b",
+        "SKU-MB-PUMP2": r"\bmedela\s+swing\s+maxi\b",
+        "SKU-MB-STR1": r"\bjoie\s+pact\b",
+        "SKU-MB-STR2": r"\bcombi\s+sugocal\b",
+        "SKU-MB-STER": r"\bmoaz\s+bebe\b",
+        "SKU-MB-BOT": r"\bpigeon\s+ppsu\s+240\s*ml\b",
+        "SKU-MB-CAR": r"\b(?:ghe\s+ngoi\s+o\s+to\s+(?:cho\s+be\s+)?)chicco\b",
+        "SKU-MB-BAG": r"\bsunmum\s+50\s+tui\b",
         "SKU-SN-RUN1": r"run\s*lite\s*1",
         "SKU-SN-RUN2": r"run\s*lite\s*2\s*pro",
         "SKU-SN-TRK": r"hike\s*pro",
@@ -94,7 +117,7 @@ def _catalog_skus(text: str) -> list[str]:
         "SKU-SN-SOCK": r"tat\s*the\s*thao.*?3\s*doi",
     }
     found = []
-    for product in _products():
+    for product in products:
         sku = product["sku"]
         if "NGỪNG BÁN" in product["name"]:
             continue
@@ -105,7 +128,8 @@ def _catalog_skus(text: str) -> list[str]:
     return found
 
 
-def extract_turn_entities(text: str, raw_text: str | None = None, call_date: str | None = None) -> tuple[dict, dict]:
+def extract_turn_entities(text: str, raw_text: str | None = None, call_date: str | None = None,
+                          *, products: tuple[dict[str, str], ...] | None = None) -> tuple[dict, dict]:
     """Return public entities and price evidence for conversation aggregation."""
     entities = extract_entities(text)
     entities.pop("price_vnd", None)
@@ -123,7 +147,7 @@ def extract_turn_entities(text: str, raw_text: str | None = None, call_date: str
     for role, (value, _) in evidence.items():
         entities[role] = value
 
-    skus = _catalog_skus(text)
+    skus = _catalog_skus(text, products if products is not None else get_products())
     if len(skus) == 1:
         entities["sku"] = skus[0]
     if re.search(r"\bthanh\s+toán\s+(?:khi\s+nhận\s+hàng|cod|cê\s+ô\s+đê)\b", text, re.I):
@@ -186,11 +210,15 @@ def extract_turn_entities(text: str, raw_text: str | None = None, call_date: str
     return entities, evidence
 
 
-def attach_entities(dialogue: dict, call_date: str | None = None) -> None:
+def attach_entities(dialogue: dict, call_date: str | None = None, *,
+                    products: tuple[dict[str, str], ...] | None = None) -> None:
     """Populate turns and pick one supported dialogue value per BTC entity key."""
+    products = products if products is not None else get_products()
     mentions = {}
     for turn in dialogue["turns"]:
-        turn["entities"], evidence = extract_turn_entities(turn["text"], turn.get("raw_text"), call_date)
+        turn["entities"], evidence = extract_turn_entities(
+            turn["text"], turn.get("raw_text"), call_date, products=products
+        )
         for role, (value, score) in evidence.items():
             mentions.setdefault(role, []).append((value, score))
     result = {}
@@ -208,3 +236,9 @@ def attach_entities(dialogue: dict, call_date: str | None = None) -> None:
         if len(values) > 1:
             result.pop(key, None)
     dialogue["entities"] = result
+    from .context_entities import enrich_contextual_entities
+
+    enriched = enrich_contextual_entities(dialogue, products, call_date)
+    dialogue["turns"] = enriched["turns"]
+    dialogue["entities"] = enriched["entities"]
+    dialogue["entity_relation_evidence"] = enriched["entity_relation_evidence"]

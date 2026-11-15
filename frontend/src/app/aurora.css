@@ -5,8 +5,7 @@
 	font-style: normal;
 	font-weight: 400;
 	font-display: swap;
-	src: url(/fonts/be-vietnam-pro-vietnamese-400-normal.woff2)
-		format("woff2");
+	src: url(/fonts/be-vietnam-pro-vietnamese-400-normal.woff2) format("woff2");
 	unicode-range:
 		U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
 		U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329,
@@ -17,12 +16,11 @@
 	font-style: normal;
 	font-weight: 400;
 	font-display: swap;
-	src: url(/fonts/be-vietnam-pro-latin-ext-400-normal.woff2)
-		format("woff2");
+	src: url(/fonts/be-vietnam-pro-latin-ext-400-normal.woff2) format("woff2");
 	unicode-range:
-		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+		U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+		U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
 	font-family: "Be Vietnam Pro";
@@ -32,16 +30,15 @@
 	src: url(/fonts/be-vietnam-pro-latin-400-normal.woff2) format("woff2");
 	unicode-range:
 		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-		U+2212, U+2215, U+FEFF, U+FFFD;
+		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+		U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
 	font-family: "Be Vietnam Pro";
 	font-style: normal;
 	font-weight: 500;
 	font-display: swap;
-	src: url(/fonts/be-vietnam-pro-vietnamese-500-normal.woff2)
-		format("woff2");
+	src: url(/fonts/be-vietnam-pro-vietnamese-500-normal.woff2) format("woff2");
 	unicode-range:
 		U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
 		U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329,
@@ -52,12 +49,11 @@
 	font-style: normal;
 	font-weight: 500;
 	font-display: swap;
-	src: url(/fonts/be-vietnam-pro-latin-ext-500-normal.woff2)
-		format("woff2");
+	src: url(/fonts/be-vietnam-pro-latin-ext-500-normal.woff2) format("woff2");
 	unicode-range:
-		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+		U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+		U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
 	font-family: "Be Vietnam Pro";
@@ -67,16 +63,15 @@
 	src: url(/fonts/be-vietnam-pro-latin-500-normal.woff2) format("woff2");
 	unicode-range:
 		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-		U+2212, U+2215, U+FEFF, U+FFFD;
+		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+		U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
 	font-family: "Be Vietnam Pro";
 	font-style: normal;
 	font-weight: 600;
 	font-display: swap;
-	src: url(/fonts/be-vietnam-pro-vietnamese-600-normal.woff2)
-		format("woff2");
+	src: url(/fonts/be-vietnam-pro-vietnamese-600-normal.woff2) format("woff2");
 	unicode-range:
 		U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
 		U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329,
@@ -87,12 +82,11 @@
 	font-style: normal;
 	font-weight: 600;
 	font-display: swap;
-	src: url(/fonts/be-vietnam-pro-latin-ext-600-normal.woff2)
-		format("woff2");
+	src: url(/fonts/be-vietnam-pro-latin-ext-600-normal.woff2) format("woff2");
 	unicode-range:
-		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+		U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+		U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
 	font-family: "Be Vietnam Pro";
@@ -102,16 +96,15 @@
 	src: url(/fonts/be-vietnam-pro-latin-600-normal.woff2) format("woff2");
 	unicode-range:
 		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-		U+2212, U+2215, U+FEFF, U+FFFD;
+		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+		U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
 	font-family: "Be Vietnam Pro";
 	font-style: normal;
 	font-weight: 700;
 	font-display: swap;
-	src: url(/fonts/be-vietnam-pro-vietnamese-700-normal.woff2)
-		format("woff2");
+	src: url(/fonts/be-vietnam-pro-vietnamese-700-normal.woff2) format("woff2");
 	unicode-range:
 		U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
 		U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329,
@@ -122,12 +115,11 @@
 	font-style: normal;
 	font-weight: 700;
 	font-display: swap;
-	src: url(/fonts/be-vietnam-pro-latin-ext-700-normal.woff2)
-		format("woff2");
+	src: url(/fonts/be-vietnam-pro-latin-ext-700-normal.woff2) format("woff2");
 	unicode-range:
-		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+		U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+		U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
 	font-family: "Be Vietnam Pro";
@@ -137,8 +129,8 @@
 	src: url(/fonts/be-vietnam-pro-latin-700-normal.woff2) format("woff2");
 	unicode-range:
 		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-		U+2212, U+2215, U+FEFF, U+FFFD;
+		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+		U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
 	font-family: "Bricolage Grotesque";
@@ -160,9 +152,9 @@
 	src: url(/fonts/bricolage-grotesque-latin-ext-wght-normal.woff2)
 		format("woff2-variations");
 	unicode-range:
-		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+		U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+		U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
 	font-family: "Bricolage Grotesque";
@@ -173,8 +165,8 @@
 		format("woff2-variations");
 	unicode-range:
 		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-		U+2212, U+2215, U+FEFF, U+FFFD;
+		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+		U+2215, U+FEFF, U+FFFD;
 }
 
 /* ───────── Tokens: "Chàm & Sen" — indigo-dyed cloth, one pink running stitch ───────── */
@@ -221,11 +213,9 @@
 	--r-sm: 10px;
 	--radius: var(--r-lg);
 	--sh-1:
-		0 1px 2px rgba(18, 22, 63, 0.06),
-		0 6px 18px -8px rgba(18, 22, 63, 0.12);
+		0 1px 2px rgba(18, 22, 63, 0.06), 0 6px 18px -8px rgba(18, 22, 63, 0.12);
 	--sh-2:
-		0 2px 4px rgba(18, 22, 63, 0.05),
-		0 28px 56px -24px rgba(18, 22, 63, 0.3);
+		0 2px 4px rgba(18, 22, 63, 0.05), 0 28px 56px -24px rgba(18, 22, 63, 0.3);
 	--shadow: var(--sh-1);
 	--display:
 		"Bricolage Grotesque", "Be Vietnam Pro", ui-sans-serif, system-ui,
@@ -2312,21 +2302,6 @@ h2,
 	min-height: 100vh;
 	background: var(--paper);
 }
-.customer-platform[data-channel="Facebook"] {
-	--platform: #0866ff;
-	--platform-soft: #e5efff;
-	background: #eef1f6;
-}
-.customer-platform[data-channel="Zalo"] {
-	--platform: #0068ff;
-	--platform-soft: #e1eeff;
-	background: #e9f0f9;
-}
-.customer-platform[data-channel="Phone"] {
-	--platform: #0c8f6c;
-	--platform-soft: #ddf4ea;
-	background: #eaf3f0;
-}
 .customer-topbar {
 	min-height: 66px;
 	display: flex;
@@ -2336,16 +2311,6 @@ h2,
 	padding: 12px max(20px, calc((100vw - 1160px) / 2));
 	border-bottom: 1px solid var(--line);
 	background: var(--panel);
-}
-.customer-platform[data-channel="Zalo"] .customer-topbar {
-	color: #fff;
-	background: var(--platform);
-	border-color: var(--platform);
-}
-.customer-platform[data-channel="Phone"] .customer-topbar {
-	color: #fff;
-	background: #0a5c47;
-	border-color: #0a5c47;
 }
 .customer-top-brand {
 	display: flex;
@@ -2371,10 +2336,6 @@ h2,
 	color: var(--muted);
 	font-size: 12.5px;
 }
-.customer-platform[data-channel="Zalo"] .customer-top-brand small,
-.customer-platform[data-channel="Phone"] .customer-top-brand small {
-	color: #d6e7ff;
-}
 .customer-top-actions {
 	display: flex;
 	align-items: center;
@@ -2389,25 +2350,6 @@ h2,
 	background: var(--platform-soft);
 	color: var(--platform);
 	font-weight: 700;
-}
-.customer-platform[data-channel="Zalo"] .platform-action,
-.customer-platform[data-channel="Phone"] .platform-action {
-	background: rgba(255, 255, 255, 0.18);
-	color: #fff;
-}
-.customer-platform[data-channel="Zalo"] .session-tag,
-.customer-platform[data-channel="Phone"] .session-tag {
-	color: #0a3f8c;
-	background: var(--panel);
-}
-.customer-platform[data-channel="Phone"] .session-tag {
-	color: #0a5c47;
-}
-.customer-platform[data-channel="Phone"] .customer-top-actions .btn,
-.customer-platform[data-channel="Zalo"] .customer-top-actions .btn {
-	background: rgba(255, 255, 255, 0.14);
-	color: #fff;
-	border-color: rgba(255, 255, 255, 0.3);
 }
 .customer-shell {
 	max-width: 1160px;
@@ -2634,90 +2576,25 @@ h2,
 .customer-platform[data-channel="Facebook"] .chat-brand {
 	min-height: 70px;
 }
-.customer-platform[data-channel="Facebook"]
-	.chat-turn.customer
-	.turn-bubble {
-	border: 0;
-	border-radius: 20px 20px 5px 20px;
-	color: #fff;
-	background: #0866ff;
-}
-.customer-platform[data-channel="Facebook"]
-	.customer-composer
-	input[type="text"] {
-	border: 0;
-	background: #f0f2f5;
-}
-.customer-platform[data-channel="Zalo"] .customer-top-brand .avatar {
-	border: 2px solid #fff;
-	background: var(--panel);
-}
-.customer-platform[data-channel="Zalo"] .chat-brand {
-	border-bottom: 0;
-}
 .customer-platform[data-channel="Zalo"] .chat-meta strong:after {
 	content: " ✓";
 	color: var(--platform);
 	font-size: 12px;
 }
-.customer-platform[data-channel="Zalo"] .customer-messages {
-	background: #e7eff9;
-}
-.customer-platform[data-channel="Zalo"] .chat-turn .turn-bubble {
-	border-radius: 12px;
-	box-shadow: 0 1px 1px rgba(21, 34, 56, 0.08);
-}
-.customer-platform[data-channel="Zalo"] .chat-turn.customer .turn-bubble {
-	border: 0;
-	border-radius: 12px 12px 3px 12px;
-	background: #d3e7ff;
-	color: #123459;
-}
-.customer-platform[data-channel="Zalo"] .customer-composer {
-	flex-wrap: wrap;
-	border-top: 1px solid #dce5ef;
-}
-.customer-platform[data-channel="Zalo"] .customer-composer:before {
-	content: "Zalo OA · Sudo Home";
-	width: 100%;
-	color: #56708e;
-	font-size: 12px;
-	font-weight: 600;
-}
-.customer-platform[data-channel="Zalo"]
-	.customer-composer
-	input[type="text"] {
-	border-radius: 10px;
-}
-.customer-platform[data-channel="Zalo"] .customer-composer .btn.primary {
-	background: #0068ff;
-	border-radius: 10px;
-}
 .customer-platform[data-channel="Phone"] .chat-brand .avatar:after {
 	content: "☎";
 }
-.customer-platform[data-channel="Phone"] .customer-messages {
-	background: #f3f8f6;
-}
 .customer-platform[data-channel="Facebook"] .chat-brand .avatar:after,
-.customer-platform[data-channel="Facebook"]
-	.customer-top-brand
-	.avatar:after {
+.customer-platform[data-channel="Facebook"] .customer-top-brand .avatar:after {
 	content: "f";
-	color: #0866ff;
 	font-weight: 800;
 }
 .customer-platform[data-channel="Zalo"] .chat-brand .avatar:after,
-.customer-platform[data-channel="Zalo"]
-	.customer-top-brand
-	.avatar:after {
+.customer-platform[data-channel="Zalo"] .customer-top-brand .avatar:after {
 	content: "Z";
-	color: #0068ff;
 	font-weight: 800;
 }
-.customer-platform[data-channel="Phone"]
-	.customer-top-brand
-	.avatar:after {
+.customer-platform[data-channel="Phone"] .customer-top-brand .avatar:after {
 	content: "☎";
 }
 
@@ -3177,25 +3054,19 @@ h2,
 	--tbg: rgba(255, 255, 255, 0.3);
 	--link: #3a45d6;
 	--topbar: rgba(255, 255, 255, 0.6);
-	--fb-a: #cfe3ff;
 	--fb-b: #e6d6ff;
-	--zl-bg: #d9ecff;
-	--zl-chat: rgba(255, 255, 255, 0.35);
 	--grad: linear-gradient(135deg, #4f6bff, #8a5bff);
 	--grad-pop: linear-gradient(135deg, #2db7ff, #4f6bff 45%, #ff5fa2);
 	--sh-1:
-		0 1px 2px rgba(40, 60, 140, 0.06),
-		0 10px 30px -12px rgba(60, 80, 190, 0.22);
+		0 1px 2px rgba(40, 60, 140, 0.06), 0 10px 30px -12px rgba(60, 80, 190, 0.22);
 	--sh-2:
-		0 2px 4px rgba(40, 60, 140, 0.06),
-		0 34px 70px -28px rgba(60, 80, 190, 0.4);
+		0 2px 4px rgba(40, 60, 140, 0.06), 0 34px 70px -28px rgba(60, 80, 190, 0.4);
 	--weave: linear-gradient(transparent, transparent);
 	--focus: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 0 0 5px var(--cham-600);
 	--serif: "Playfair Display", Georgia, serif;
 	color-scheme: light;
 }
-:root[data-theme="dark"],
-.customer-platform[data-channel="Phone"] {
+:root[data-theme="dark"] {
 	color-scheme: dark;
 	--cham-950: #0a0d33;
 	--cham-900: #10154a;
@@ -3234,14 +3105,9 @@ h2,
 	--tbg: rgba(255, 255, 255, 0.03);
 	--link: #a6afff;
 	--topbar: rgba(14, 20, 64, 0.6);
-	--fb-a: #12307f;
 	--fb-b: #3a1c78;
-	--zl-bg: #08183f;
-	--zl-chat: rgba(255, 255, 255, 0.03);
-	--sh-1:
-		0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -14px rgba(0, 0, 0, 0.6);
-	--sh-2:
-		0 2px 4px rgba(0, 0, 0, 0.4), 0 34px 70px -28px rgba(0, 0, 0, 0.85);
+	--sh-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -14px rgba(0, 0, 0, 0.6);
+	--sh-2: 0 2px 4px rgba(0, 0, 0, 0.4), 0 34px 70px -28px rgba(0, 0, 0, 0.85);
 	--focus: 0 0 0 3px var(--paper), 0 0 0 5px var(--cham-600);
 }
 html {
@@ -3704,56 +3570,42 @@ kbd {
 }
 
 /* ───── Customer experience v2 ───── */
+/* All channels share one light/dark surface; each only sets its brand accent. */
 .customer-platform {
+	--platform-ink: #fff;
 	color: var(--ink);
-	background: var(--paper);
+	background:
+		radial-gradient(
+			55% 45% at 6% 0%,
+			color-mix(in srgb, var(--platform) 18%, transparent),
+			transparent 72%
+		),
+		radial-gradient(45% 40% at 96% 6%, var(--fb-b), transparent 72%),
+		var(--paper);
+	background-attachment: fixed;
 	transition: background-color 0.3s;
 }
 .customer-platform[data-channel="Facebook"] {
 	--platform: #0866ff;
 	--platform-soft: #e3eeff;
-	background:
-		radial-gradient(55% 45% at 6% 0%, var(--fb-a), transparent 72%),
-		radial-gradient(45% 40% at 96% 6%, var(--fb-b), transparent 72%),
-		var(--paper);
-	background-attachment: fixed;
-}
-:root[data-theme="dark"] .customer-platform[data-channel="Facebook"] {
-	--platform: #5a9bff;
-	--platform-soft: #14306f;
 }
 .customer-platform[data-channel="Zalo"] {
 	--platform: #0068ff;
 	--platform-soft: #dcebff;
-	background: var(--zl-bg);
 }
+.customer-platform[data-channel="Phone"] {
+	--platform: #0a7f5f;
+	--platform-soft: #dcf3ea;
+}
+:root[data-theme="dark"] .customer-platform[data-channel="Facebook"],
 :root[data-theme="dark"] .customer-platform[data-channel="Zalo"] {
 	--platform: #5a9bff;
 	--platform-soft: #14306f;
 }
-.customer-platform[data-channel="Phone"] {
-	--platform: #22d3a2;
-	--platform-soft: rgba(34, 211, 162, 0.14);
-	background:
-		radial-gradient(70% 55% at 50% -8%, #0f4d3b 0, transparent 70%),
-		radial-gradient(
-			45% 40% at 92% 95%,
-			rgba(54, 76, 190, 0.28),
-			transparent 70%
-		),
-		#06110d;
-	background-attachment: fixed;
-	--paper: #06110d;
-	--panel: #0b1a14;
-	--sunk: #12281f;
-	--line: #1b382c;
-	--line-strong: #2b5644;
-	--ink: #e9f7f0;
-	--muted: #9bc4b2;
-	--faint: #6f9c88;
-	--link: #62e6be;
-	--cham-50: #10281f;
-	--cham-600: #62e6be;
+:root[data-theme="dark"] .customer-platform[data-channel="Phone"] {
+	--platform: #2bd9a8;
+	--platform-soft: rgba(43, 217, 168, 0.16);
+	--platform-ink: #04261c;
 }
 .customer-topbar {
 	position: sticky;
@@ -3762,40 +3614,6 @@ kbd {
 	background: color-mix(in srgb, var(--panel) 80%, transparent);
 	-webkit-backdrop-filter: saturate(1.5) blur(16px);
 	backdrop-filter: saturate(1.5) blur(16px);
-}
-.customer-platform[data-channel="Zalo"] .customer-topbar {
-	background: var(--platform);
-}
-:root[data-theme="dark"]
-	.customer-platform[data-channel="Zalo"]
-	.customer-topbar {
-	background: #0a3a8f;
-	border-color: #0a3a8f;
-}
-.customer-platform[data-channel="Phone"] .customer-topbar {
-	background: rgba(6, 17, 13, 0.6);
-	border-color: var(--line);
-	color: var(--ink);
-}
-.customer-platform[data-channel="Phone"] .customer-top-brand small {
-	color: var(--muted);
-}
-.customer-platform[data-channel="Phone"] .platform-action {
-	background: rgba(255, 255, 255, 0.08);
-	color: var(--ink);
-}
-.customer-platform[data-channel="Phone"] .session-tag {
-	background: rgba(34, 211, 162, 0.16);
-	color: #62e6be;
-}
-.customer-platform[data-channel="Phone"] .session-tag.ended {
-	background: rgba(255, 255, 255, 0.08);
-	color: var(--muted);
-}
-.customer-platform[data-channel="Phone"] .customer-top-actions .btn {
-	background: transparent;
-	color: var(--ink);
-	border-color: var(--line-strong);
 }
 .customer-shell {
 	max-width: 1240px;
@@ -3822,18 +3640,14 @@ kbd {
 	grid-template-columns: minmax(0, 1fr) 320px;
 	gap: 22px;
 }
+/* Fills the viewport below the sticky topbar, leaving room for the footer line. */
 .customer-chat {
-	height: min(760px, calc(100vh - 220px));
+	height: calc(100vh - 160px);
 	min-height: 540px;
 	border-radius: 28px;
 	background: var(--panel);
 	border: 1px solid var(--line);
 	box-shadow: var(--sh-2);
-}
-.customer-platform[data-channel="Phone"] .customer-chat {
-	background: rgba(11, 26, 20, 0.72);
-	-webkit-backdrop-filter: blur(18px);
-	backdrop-filter: blur(18px);
 }
 .chat-brand {
 	padding: 14px 22px;
@@ -3873,14 +3687,6 @@ kbd {
 	background: transparent;
 	scroll-behavior: smooth;
 }
-.customer-platform[data-channel="Facebook"] .customer-messages {
-	background: var(--panel);
-}
-.customer-platform[data-channel="Zalo"] .customer-messages {
-	background:
-		radial-gradient(var(--dot) 1px, transparent 1.3px) 0 0/16px 16px,
-		var(--zl-chat);
-}
 .chat-turn {
 	display: flex;
 	align-items: flex-end;
@@ -3913,14 +3719,11 @@ kbd {
 	height: 30px;
 	border-radius: 50%;
 	background: var(--platform);
-	color: #fff;
+	color: var(--platform-ink);
 	display: grid;
 	place-items: center;
 	font: 700 13px var(--display);
 	flex-shrink: 0;
-}
-.customer-platform[data-channel="Phone"] .turn-avatar {
-	color: #04261c;
 }
 .turn-body {
 	min-width: 0;
@@ -3944,54 +3747,15 @@ kbd {
 }
 .chat-turn.customer .turn-bubble {
 	border-radius: 20px 20px 6px 20px;
-	background: var(--platform-soft);
-	color: var(--ink);
+	background: var(--platform);
+	color: var(--platform-ink);
 }
-.customer-platform[data-channel="Facebook"]
-	.chat-turn.customer
-	.turn-bubble {
-	background: linear-gradient(155deg, #2a83ff, #6a4dff);
-	color: #fff;
-	border: 0;
-}
-.customer-platform[data-channel="Facebook"] .chat-turn .asr-label {
-	color: rgba(255, 255, 255, 0.8);
-}
-.customer-platform[data-channel="Zalo"] .chat-turn .turn-bubble {
-	background: var(--panel);
-	border-radius: 14px 14px 14px 4px;
-	box-shadow: 0 1px 2px rgba(10, 30, 70, 0.1);
-}
-.customer-platform[data-channel="Zalo"] .chat-turn.customer .turn-bubble {
-	background: #cfe4ff;
-	color: #10335c;
-	border-radius: 14px 14px 4px 14px;
-}
-:root[data-theme="dark"]
-	.customer-platform[data-channel="Zalo"]
-	.chat-turn.customer
-	.turn-bubble {
-	background: #1c4aa8;
-	color: #fff;
-}
-.customer-platform[data-channel="Zalo"] .chat-turn .turn-label {
-	display: none;
-}
-.customer-platform[data-channel="Phone"]
-	.chat-turn.customer
-	.turn-bubble {
-	background: rgba(34, 211, 162, 0.17);
-	border: 1px solid rgba(34, 211, 162, 0.3);
-}
-.customer-platform[data-channel="Phone"] .customer-messages {
-	background: transparent;
+.chat-turn.customer .asr-label {
+	color: color-mix(in srgb, var(--platform-ink) 80%, transparent);
 }
 .audio-player {
 	color-scheme: light dark;
 	border-radius: 99px;
-}
-.customer-platform[data-channel="Phone"] .audio-player {
-	color-scheme: dark;
 }
 .typing .turn-bubble {
 	padding: 15px 17px;
@@ -4041,11 +3805,7 @@ kbd {
 	place-items: center;
 	font-size: 52px;
 	background:
-		radial-gradient(
-			120% 100% at 20% 0%,
-			var(--platform-soft),
-			transparent 70%
-		),
+		radial-gradient(120% 100% at 20% 0%, var(--platform-soft), transparent 70%),
 		var(--sunk);
 }
 .rich-body {
@@ -4096,8 +3856,12 @@ kbd {
 	scrollbar-width: none;
 	background: var(--panel);
 }
-.customer-platform[data-channel="Phone"] .quick-replies {
-	background: transparent;
+/* Auto margins center the row but still let it scroll from the first chip when it overflows. */
+.quick-replies > :first-child {
+	margin-left: auto;
+}
+.quick-replies > :last-child {
+	margin-right: auto;
 }
 .quick-replies::-webkit-scrollbar {
 	display: none;
@@ -4121,29 +3885,10 @@ kbd {
 	opacity: 0.4;
 	cursor: not-allowed;
 }
-.customer-platform[data-channel="Zalo"] .quick-replies {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	gap: 8px;
-	padding: 10px 14px 0;
-	border-top: 1px solid var(--line);
-}
-.customer-platform[data-channel="Zalo"] .quick-replies button {
-	border-radius: 10px;
-	border: 1px solid var(--line);
-	background: var(--panel);
-	white-space: normal;
-	padding: 8px 6px;
-	font-size: 12.5px;
-	line-height: 1.3;
-}
 .customer-composer {
 	background: var(--panel);
 	padding: 12px 16px 16px;
 	border-top: 0;
-}
-.customer-platform[data-channel="Phone"] .customer-composer {
-	background: transparent;
 }
 .customer-composer input[type="text"] {
 	background: var(--sunk);
@@ -4155,31 +3900,10 @@ kbd {
 	border-color: var(--platform);
 	background: var(--panel);
 }
-.customer-platform[data-channel="Facebook"]
-	.customer-composer
-	input[type="text"] {
-	background: var(--sunk);
-	border: 1px solid transparent;
-}
-.customer-platform[data-channel="Zalo"] .customer-composer {
-	flex-wrap: nowrap;
-	border-top: 0;
-}
-.customer-platform[data-channel="Zalo"] .customer-composer:before {
-	content: none;
-}
-.customer-platform[data-channel="Zalo"]
-	.customer-composer
-	input[type="text"] {
-	border-radius: 12px;
-}
 .customer-composer .btn.primary {
 	background: var(--platform);
 	border-color: var(--platform);
-	color: #fff;
-}
-.customer-platform[data-channel="Phone"] .customer-composer .btn.primary {
-	color: #04261c;
+	color: var(--platform-ink);
 }
 .customer-composer .btn:disabled,
 .customer-composer input:disabled {
@@ -4189,17 +3913,6 @@ kbd {
 	background: transparent;
 	color: var(--ink);
 	border-color: var(--line-strong);
-}
-.customer-platform[data-channel="Phone"]
-	.customer-composer
-	.btn:not(.primary) {
-	background: transparent;
-	color: var(--ink);
-	border-color: var(--line-strong);
-}
-.customer-platform[data-channel="Phone"] .phone-callout {
-	background: rgba(240, 180, 60, 0.12);
-	color: var(--dong-ink);
 }
 /* call hero (phone only) */
 .call-hero {
@@ -4231,12 +3944,17 @@ kbd {
 	width: 84px;
 	height: 84px;
 	border-radius: 50%;
-	background: linear-gradient(145deg, #2fe0b0, #0b8f6c);
+	background: linear-gradient(
+		145deg,
+		color-mix(in srgb, var(--platform) 60%, #fff),
+		var(--platform)
+	);
 	display: grid;
 	place-items: center;
 	font: 700 26px var(--display);
-	color: #04261c;
-	box-shadow: 0 14px 34px -10px rgba(34, 211, 162, 0.7);
+	color: var(--platform-ink);
+	box-shadow: 0 14px 34px -10px
+		color-mix(in srgb, var(--platform) 70%, transparent);
 }
 .ring {
 	position: absolute;
@@ -4292,7 +4010,10 @@ kbd {
 	width: 3px;
 	height: 100%;
 	border-radius: 3px;
-	background: linear-gradient(var(--platform), #8af5d6);
+	background: linear-gradient(
+		var(--platform),
+		color-mix(in srgb, var(--platform) 35%, #fff)
+	);
 	transform: scaleY(0.12);
 	animation: wave 1.25s ease-in-out infinite;
 	animation-delay: calc(var(--i) * -70ms);
@@ -4319,23 +4040,17 @@ kbd {
 	background: var(--panel);
 	border-color: var(--line);
 }
-.customer-platform[data-channel="Phone"] .demo-card {
-	background: rgba(11, 26, 20, 0.7);
-	-webkit-backdrop-filter: blur(14px);
-	backdrop-filter: blur(14px);
-}
 .demo-card h3 {
 	margin: 2px 0 14px;
+}
+.demo-card .eyebrow {
+	color: var(--platform);
 }
 .demo-product {
 	padding: 12px;
 	border-radius: 18px;
 	border: 1px solid var(--line);
-	background: linear-gradient(
-		135deg,
-		var(--platform-soft),
-		transparent 75%
-	);
+	background: linear-gradient(135deg, var(--platform-soft), transparent 75%);
 }
 .product-art {
 	width: 60px;
@@ -4347,13 +4062,7 @@ kbd {
 .promo-note {
 	color: var(--platform);
 	background: var(--platform-soft);
-	border: 1.5px dashed
-		color-mix(in srgb, var(--platform) 50%, transparent);
-}
-.customer-platform[data-channel="Zalo"] .promo-note,
-.customer-platform[data-channel="Phone"] .promo-note,
-.customer-platform[data-channel="Facebook"] .promo-note {
-	color: var(--platform);
+	border: 1.5px dashed color-mix(in srgb, var(--platform) 50%, transparent);
 }
 .memory-card .eyebrow {
 	display: flex;
@@ -4373,8 +4082,7 @@ kbd {
 }
 @keyframes ping3 {
 	0% {
-		box-shadow: 0 0 0 0
-			color-mix(in srgb, var(--platform) 60%, transparent);
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--platform) 60%, transparent);
 	}
 	100% {
 		box-shadow: 0 0 0 9px transparent;
@@ -4391,15 +4099,73 @@ kbd {
 .memory-card .mem-chips span:before {
 	background: var(--platform);
 }
-.memory-card .mem-chips span.fresh {
-	animation: turnIn 0.35s ease-out;
+.memory-facts {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+}
+.memory-facts > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--line);
+	font-size: 13px;
+}
+.memory-facts > div:last-child {
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+.memory-facts dt {
+	color: var(--muted);
+	flex-shrink: 0;
+}
+.memory-facts dd {
+	margin: 0;
+	font-weight: 600;
+	text-align: right;
+	overflow-wrap: anywhere;
+}
+.memory-subtitle {
+	margin: 14px 0 6px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--muted);
+}
+.memory-past {
+	margin: 0 0 8px;
+	font-size: 13px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+.customer-alert {
+	margin-bottom: 16px;
+	border-radius: 14px;
+}
+.customer-platform .lang-toggle {
+	background: var(--hov);
+	border-color: var(--edge);
+}
+.customer-platform .lang-toggle button:hover,
+.customer-platform .iconbtn:hover {
+	color: var(--platform);
+}
+.customer-platform .lang-toggle button[aria-pressed="true"] {
+	background: var(--platform);
+	color: var(--platform-ink);
+}
+@media (min-width: 851px) {
+	.customer-platform .demo-sidebar {
+		position: sticky;
+		top: 86px;
+	}
 }
 @media (max-width: 850px) {
 	.customer-grid-layout {
 		grid-template-columns: 1fr;
 	}
 	.customer-chat {
-		height: min(680px, calc(100vh - 150px));
+		height: calc(100vh - 130px);
 	}
 }
 @media (max-width: 520px) {
@@ -4414,9 +4180,6 @@ kbd {
 	}
 	.chat-turn {
 		max-width: 94%;
-	}
-	.customer-platform[data-channel="Zalo"] .quick-replies {
-		grid-template-columns: repeat(2, 1fr);
 	}
 	.customer-composer {
 		padding: 10px 12px 12px;
@@ -4480,9 +4243,9 @@ kbd {
 	src: url(/fonts/playfair-display-latin-ext-wght-italic.woff2)
 		format("woff2-variations");
 	unicode-range:
-		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+		U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+		U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
 	font-family: "Playfair Display";
@@ -4493,8 +4256,8 @@ kbd {
 		format("woff2-variations");
 	unicode-range:
 		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-		U+2212, U+2215, U+FEFF, U+FFFD;
+		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+		U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
@@ -4506,8 +4269,7 @@ kbd {
 	--a4: #9fd4ff;
 	--a5: #fff2a8;
 }
-:root[data-theme="dark"],
-.customer-platform[data-channel="Phone"] {
+:root[data-theme="dark"] {
 	--hov: rgba(255, 255, 255, 0.07);
 	--hi: rgba(255, 255, 255, 0.09);
 	--a1: rgba(40, 95, 235, 0.55);
@@ -5265,10 +5027,7 @@ h1 {
 	vertical-align: -1px;
 }
 .eval-stat .ring {
-	background: conic-gradient(
-		var(--rc) calc(var(--v) * 1%),
-		var(--sunk) 0
-	);
+	background: conic-gradient(var(--rc) calc(var(--v) * 1%), var(--sunk) 0);
 }
 
 /* workspace polish */
@@ -5293,11 +5052,7 @@ h1 {
 	box-shadow: 0 2px 8px rgba(40, 60, 140, 0.15);
 }
 .interaction.selected {
-	background: linear-gradient(
-		90deg,
-		rgba(79, 107, 255, 0.16),
-		transparent
-	);
+	background: linear-gradient(90deg, rgba(79, 107, 255, 0.16), transparent);
 	border-left: 3px solid transparent;
 	border-image: linear-gradient(#ff5fa2, #8a5bff) 1;
 }
@@ -5717,53 +5472,17 @@ h1 {
 	background: var(--hov);
 }
 
-/* ───── Customer pages: glass tuning ───── */
-.customer-platform[data-channel="Facebook"] {
-	background:
-		radial-gradient(55% 45% at 6% 0%, var(--fb-a), transparent 72%),
-		radial-gradient(45% 40% at 96% 6%, var(--fb-b), transparent 72%),
-		radial-gradient(
-			50% 40% at 70% 100%,
-			rgba(255, 170, 215, 0.45),
-			transparent 70%
-		),
-		var(--paper);
-	background-attachment: fixed;
-}
-.customer-platform[data-channel="Zalo"] {
-	background:
-		radial-gradient(
-			60% 45% at 85% 0%,
-			rgba(80, 190, 255, 0.5),
-			transparent 70%
-		),
-		radial-gradient(
-			50% 45% at 5% 60%,
-			rgba(150, 160, 255, 0.35),
-			transparent 70%
-		),
-		var(--zl-bg);
-	background-attachment: fixed;
-}
+/* ───── Customer pages: glass tuning (shared by every channel) ───── */
 .customer-chat {
 	border-radius: 32px;
 }
-.customer-platform[data-channel="Facebook"] .customer-messages {
-	background: transparent;
-}
-.customer-platform[data-channel="Facebook"] .customer-composer,
-.customer-platform[data-channel="Zalo"] .customer-composer,
+.customer-composer,
 .quick-replies {
 	background: transparent;
 }
 .customer-composer input[type="text"] {
 	background: var(--hov);
 	border: 1px solid var(--edge);
-}
-.customer-platform[data-channel="Facebook"]
-	.customer-composer
-	input[type="text"] {
-	background: var(--hov);
 }
 .turn-bubble {
 	background: var(--pop);
@@ -5772,27 +5491,9 @@ h1 {
 }
 .chat-turn.customer .turn-bubble {
 	border: 0;
-	background: var(--platform-soft);
-}
-.customer-platform[data-channel="Facebook"]
-	.chat-turn.customer
-	.turn-bubble {
-	box-shadow: 0 14px 26px -14px rgba(90, 76, 255, 0.9);
-}
-.customer-platform[data-channel="Zalo"] .chat-turn .turn-bubble {
-	background: var(--pop);
-}
-.customer-platform[data-channel="Zalo"] .chat-turn.customer .turn-bubble {
-	background: linear-gradient(135deg, #9fd2ff, #c6dcff);
-}
-.customer-platform[data-channel="Phone"] .turn-bubble {
-	background: rgba(255, 255, 255, 0.06);
-	border-color: var(--line);
-}
-.customer-platform[data-channel="Phone"]
-	.chat-turn.customer
-	.turn-bubble {
-	background: rgba(34, 211, 162, 0.16);
+	background: var(--platform);
+	box-shadow: 0 14px 26px -14px
+		color-mix(in srgb, var(--platform) 90%, transparent);
 }
 .rich-card {
 	background: var(--pop);
@@ -5805,57 +5506,31 @@ h1 {
 			rgba(79, 107, 255, 0.25),
 			transparent 70%
 		),
-		linear-gradient(
-			135deg,
-			rgba(255, 95, 162, 0.15),
-			rgba(43, 183, 255, 0.18)
-		);
+		linear-gradient(135deg, rgba(255, 95, 162, 0.15), rgba(43, 183, 255, 0.18));
 }
 .demo-product {
-	background: linear-gradient(
-		135deg,
-		rgba(79, 107, 255, 0.12),
-		rgba(255, 95, 162, 0.1)
-	);
+	background: linear-gradient(135deg, var(--platform-soft), transparent 80%);
 }
 .product-art {
 	background: var(--pop);
 }
 .customer-top-brand .avatar,
-.chat-brand .avatar {
-	background: var(--grad);
-	color: #fff;
+.chat-brand .avatar,
+.turn-avatar {
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--platform) 65%, #fff),
+		var(--platform)
+	);
+	color: var(--platform-ink);
 }
-.customer-platform[data-channel="Zalo"] .customer-top-brand .avatar {
-	background: #fff;
-}
-.customer-platform[data-channel="Facebook"] .chat-brand .avatar:after,
-.customer-platform[data-channel="Facebook"]
-	.customer-top-brand
-	.avatar:after {
-	color: #fff;
-}
-.customer-platform[data-channel="Zalo"] .chat-brand .avatar:after {
-	color: #fff;
-}
-.customer-platform[data-channel="Phone"] .customer-top-brand .avatar {
-	background: linear-gradient(135deg, #2fe0b0, #0b8f6c);
-	color: #04261c;
-}
-.customer-platform[data-channel="Phone"]
-	.customer-top-brand
-	.avatar:after {
-	color: #04261c;
+.turn-avatar {
+	box-shadow: 0 8px 16px -8px
+		color-mix(in srgb, var(--platform) 90%, transparent);
 }
 .platform-action {
 	background: var(--hov);
-}
-.turn-avatar {
-	background: var(--grad);
-	box-shadow: 0 8px 16px -8px rgba(79, 107, 255, 0.9);
-}
-.customer-platform[data-channel="Phone"] .turn-avatar {
-	background: linear-gradient(135deg, #2fe0b0, #0b8f6c);
+	color: var(--platform);
 }
 
 /* ───── Responsive ───── */

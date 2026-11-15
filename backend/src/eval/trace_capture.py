@@ -119,7 +119,9 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
         except Exception as error:
             stored_names = None
             export_errors.append({"field": "tool_database_verification", "type": type(error).__name__})
+    from src.knowledge_gap.store import GapStore
     evidence = {
+        "knowledge_gap_sha256": GapStore().snapshot(),
         "timing_protocol_version": 2,
         "reply_source": state.get("reply_source"),
         "output_review_passed": bool(state.get("output_valid")),

@@ -23,11 +23,41 @@ _VI_TENS_PREFIX = {
 
 # Domain-specific ASR corrections are applied before any hypothesis JSON is written.
 DOMAIN_POSTPROCESSING_RULES = [
+    # Gia dung: only distinctive brand/model phrases, never bare short sounds such as "ep".
+    (r"\b(e\s*pia|e\s*piêu|air\s*peur|air\s*pua)\s+(x|ích)\b", "airpure x"),
+    (r"\b(e\s*pia|e\s*piêu|air\s*peur|air\s*pua)\s+(y|wai)\b", "airpure y"),
+    (r"\b(e\s*pia|e\s*piêu|air\s*peur|air\s*pua)\s+(mini|pro)\b", r"airpure \2"),
+    (r"\b(air\s*pur|air\s*pure)\b", "airpure"),
+    (r"\b(sam\s*sung|xam\s*sung)\b", "samsung"),
+    (r"\bsamsung\s+a\s*(?:ích|x)\s*(?:bốn\s*mươi|40)\b", "samsung ax40"),
+    (r"\b(ca\s*ro\s*phi|ka\s*ro\s*phi)\b", "karofi"),
+    (r"\b(kang\s*ga\s*ru|kăng\s*ga\s*ru)\b", "kangaroo"),
+    (r"\b(săn\s*hao|sun\s*hao)\b", "sunhouse"),
+    (r"\b(pa\s*na\s*so\s*nic|pa\s*na\s*so\s*níc)\b", "panasonic"),
+    (r"\bpanasonic\s+(?:ép|f)\s*(?:bốn\s*không\s*chín|409)\b", "panasonic f-409"),
+    (r"\b(sen\s*co|sen\s*cô)\b", "senko"),
+    (r"\bsenko\s+(?:tê\s*ét|ts)\s*(?:mười\s*sáu|16)\b", "senko ts16"),
+    (r"\b(lóc\s*en\s*lóc|lock\s*and\s*lock)\b", "lock&lock"),
+    (r"\b(phi\s*lip|phi\s*líp)\b", "philips"),
+    (r"\b(tau\s*ờ\s*phen|tower\s*phen)\b", "tower fan"),
+    # Me be: distinctive names; short brand-like sounds need product context.
+    (r"\b(spe(c|k)\s*tra|sờ\s*pec\s*tra)\b", "spectra"),
+    (r"\bspectra\s+(?:sờ|s)\s*(?:một|1)\b", "spectra s1"),
+    (r"\b(mê\s*đê\s*la|me\s*de\s*la)\b", "medela"),
+    (r"\b(swing\s*maxi|suynh\s*mắc\s*xi)\b", "swing maxi"),
+    (r"\b(giôi\s*pắc|joie\s*pack)\b", "joie pact"),
+    (r"\b(com\s*bi\s*su\s*go\s*cal|combi\s*su\s*go\s*can)\b", "combi sugocal"),
+    (r"\b(moaz\s*be\s*be|moa\s*bé\s*bé)\b", "moaz bebe"),
+    (r"\b(pi\s*giôn|pi\s*giơ\s*n)\b", "pigeon"),
+    (r"\bpigeon\s+p\s*p\s*s\s*u\b", "pigeon ppsu"),
+    (r"\b(chic\s*co|chích\s*cô)\b", "chicco"),
+    (r"\b(sun\s*mum|săn\s*măm)\b", "sunmum"),
+    (r"\b(máy\s+hâm\s+sữa)\s+phát\b", r"\1 fatz"),
     (r"\b(sờ ních cờ|sơ ních cờ|sờ ních cơ|sờ níc cờ|sniker|sneker|smiker|smier|sticker|sneakers|snker|sneager|ni cơ|strea)\b", "sneaker"),
     (r"\b(ờ bần|ở bệnh|abran|orbent|ờ bân|ở bên|album|albun|ưu bơn|ờ bon|ơ bờm|ơ bơn|obn|orbalgashix|orbraxic|orbentic)\s+(classic|platic|placi|clát xích|clat xich|clát sic|la sít|cla sít|kla sít|kờ lá sít|abblexis|brazit|xích)\b", "urban classic"),
     (r"\b(ờ bần|ở bệnh|abran|orbent|ờ bân|ở bên|ưu bơn|ờ bon|ơ bờm|ơ bơn|abble|abel|oban|abon|orbol)\b", "urban"),
     (r"\b(clát xích|clat xich|clát sic|la sít|cla sít|kla sít|kờ lá sít)\b", "classic"),
-    (r"\b(hai pờ rô|hài pơ rô|hypro|hike pro|hài pro|hai pro|hydro|hi pro|hack pro|2 pro)\b", "hikepro"),
+    (r"\b(hai pờ rô|hài pơ rô|hypro|hike pro|hài pro|hai pro|hydro|hi pro|hack pro)\b", "hikepro"),
     (r"\b(runlite|run line|runline|rung lai|runglai|dung lai|dung light|dung like|dôn lai|dùn lai|giun light|jun lai|junlaid|junline|jungle|room light|rum lai|sunlight|zoolight|dân lai|run lai|răn lai|run lite|run lịt|du light|run like|du lai|du ligh|giun like|giun lay|rùng lai|rung lách|rùn like|rune|rung lái|rung rai|rôn lai|run lấy)\b", "runlite"),
     (r"\b(runlite\s+\d+)\s+(hai\s+)?(pờ rô|pờ rồ|bờ rô|pô|typro)\b", r"\1 pro"),
     (r"\b(hai\s+)(pờ rô|pờ rồ|bờ rô|pô|typro)\b", "2 pro"),
@@ -35,6 +65,7 @@ DOMAIN_POSTPROCESSING_RULES = [
     (r"\b(của\s+om\s+ly|om\s+ly|omly|oamli|wamly|womi|ông lee|walm le|oam le|quang ly|bom ly|om li|oam li|warm ly|wam ly|gom ly|gom li|goàng ly|womley|oamly|guam ly|guamly|homly|uom li|uom ly|wamele|quăng le|guam le|guamley|quầm ly|gum le|găm ly|walley)\b", "warmly"),
     (r"\b(win b|win brake|win breat|win bếc|win bếch|win break|winbreck|winbread|winbrech|winbrae|guyn bờ rếch|vin brec|vinbrec|winbrex|win brad|quin breat|winfrag|winve)\b", "windbreak"),
     (r"\b(trét kinh|chét kinh|trếch kinh|treing|tricking|jecky|checking|trước king|trích kinh|tracking|traking)\b", "trekking"),
+    (r"\bde\s+eva\b", "đế eva"),
     (r"\b(đế|đến|đề|đĩa)?\s*(deva|de va|depa|dva|dvr|evra|evia|evir|e vê a|a bê a|ê va|e va|dev a|ev a|d ea|davi a)\b", "đế eva"),
     (r"\b(a pờ nít|appernit|upper knit|opper knit)\b", "upper knit"),
     (r"\b(ắp pơ|áp pơ|apple|opper)\s+(knit|nít|lưới)\b", r"upper \1"),
@@ -62,7 +93,7 @@ DOMAIN_POSTPROCESSING_RULES = [
     (r"\b(sai z|sai zờ|sai|xay|xây|xài|xì|xi)\s+(\d+)\b", r"size \1"),
     (r"\b(sai z|sai zờ|sai|xay|xây|xài|xì|xi)\s+(bốn mươi|ba mươi|ba chín|bốn mốt|bốn hai|bốn ba|bốn bốn)\b", r"size \1"),
     (r"\b(đổi|chọn|bảng|tư vấn|hỏi|chuẩn|đúng|hết|tăng|lùi|nhảy|kiểm tra|tồn kho)\s+(sai z|sai zờ|sai|xay|xây|xài)\b", r"\1 size"),
-    (r"\b(sai z|sai zờ|sai)\s+(chuẩn|giày|áo|số|nào)\b", r"size \1"),
+    (r"\b(sai z|sai zờ)\s+(chuẩn|giày|áo|số|nào)\b", r"size \2"),
     (r"\b(si truẩn)\b", "size chuẩn"),
     (r"\b(sai z|sai zờ)\b", "size"),
 ]
@@ -76,6 +107,8 @@ def apply_domain_postprocessing(text: str) -> str:
     # These ZipFormer errors have only been observed around shoe/product terms.
     result = re.sub(r"\b(runlite(?:\s+\d+)?\s+pro|run\s+lai\s+hai\s+pro)(?:pro)?se\b", r"\1 size", result)
     result = re.sub(r"\brunlite\s+(?:hay|hài)\s+pro\b", "runlite 2 pro", result)
+    # An ambiguous HikePro sound after RunLite names the RunLite 2 Pro model.
+    result = re.sub(r"\brunlite\s+hikepro\b", "runlite 2 pro", result)
     result = re.sub(r"\bđế\s+(?:a|avia|e\s+va)\b", "đế eva", result)
     return result
 
@@ -314,9 +347,11 @@ def build_dialogue_turns(
             "text": text,
             "confidence": conf,
         }
-        for key in ("role_source",):
+        for key in ("role_source", "speaker_id", "decode_start", "decode_end"):
             if key in seg:
                 turn[key] = seg[key]
+        if "asr_segments" in seg:
+            turn["asr_segments"] = seg["asr_segments"]
         turns.append(turn)
 
     mean_conf = (

@@ -11,6 +11,12 @@ from src.asr.role_inference import _assign_pause_roles
 from src.asr.audio_preprocess import preprocess_audio
 
 
+@pytest.fixture(autouse=True)
+def offline_catalog(monkeypatch):
+    monkeypatch.setenv("ASR_QWEN_ENABLED", "false")
+    monkeypatch.setattr("src.asr.entity_extraction.get_products", lambda: ())
+
+
 def test_role_without_evidence_stays_unknown():
     segments = [{"text": "ừ được rồi", "start": 0, "end": 1}]
     _assign_pause_roles(segments)
@@ -32,6 +38,10 @@ def test_pipeline_ignores_tts_sidecar_and_anchors_callback(tmp_path, recorded_at
                  "speaker": None, "role_source": "unknown", "confidence": 0.8}]
     with patch("src.asr.pipeline.ZipFormerEngine") as engine:
         engine.return_value.transcribe.return_value = segments
+        engine.return_value.diarization_method = "none"
+        engine.return_value.decoding_method = "modified_beam_search"
+        engine.return_value.max_active_paths = 4
+        engine.return_value.decode_padding_seconds = 0.16
         result = transcribe_file(audio, "new", Path("unused"), recorded_at)
     assert "turns" not in result
     assert result["speaker_segments"][0]["speaker"] is None

@@ -267,7 +267,8 @@ def test_stock_date_gift_window_and_delivery_charges(monkeypatch):
     assert quoted_ship["shipping_fee_vnd"] == 0
     monkeypatch.setattr(tool_repository, "inventory_check", Mock(invoke=lambda args: {"in_stock": True, "qty": 3}))
     rejected = tool_repository._reject_order_if_catalog_disagrees(
-        sku="SKU-SN-RUN2-41-DEN", qty=5, price_vnd=100, customer_phone="0900000000",
+        lines=[{"sku": "SKU-SN-RUN2-41-DEN", "quantity": 5, "unit_price_vnd": 100}],
+        extras=[], customer_phone="0900000000",
         address=None, on="2026-10-20",
     )
     assert rejected["error"] == "insufficient_stock" and rejected["available_qty"] == 3
@@ -918,7 +919,7 @@ def test_output_review_parses_a_decision_and_builds_the_case():
     from src.graph.builder import route_after_output_guardrail
     assert route_after_output_guardrail({"output_valid": False, "guardrail_feedback": "planning_budget_exceeded"}) == "safe_fallback"
     assert case["customer_phone"] == "0901234567"
-    assert [item["tool"] for item in case["evidence"]] == ["pricing.get_quote", "pricing.quote_order", "inventory.check", "order.create", "policy.lookup"]
+    assert [item["tool"] for item in case["evidence"]] == ["pricing.get_quote", "pricing.quote_order", "inventory.check", "order.create", "order.status", "policy.lookup"]
     assert all(item["result"] is None for item in case["evidence"])
 
 

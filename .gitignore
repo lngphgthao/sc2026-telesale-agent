@@ -8,6 +8,8 @@
 # Python environments, bytecode, test caches, and coverage output.
 .venv/
 .conda/
+.models/
+.models.zip
 __pycache__/
 *.py[cod]
 *.so
@@ -49,6 +51,7 @@ yarn-error.log*
 pnpm-debug.log*
 
 # Local editor files and logs.
+.cursor/plans/
 .vscode/
 .idea/
 *.log

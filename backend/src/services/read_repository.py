@@ -41,6 +41,11 @@ def _linked_channels(row: Any) -> List[str]:
     ]
 
 
+def _contact(row: Any) -> Dict[str, Any]:
+    """SĐT/Zalo/Facebook đầy đủ cho view nhân viên; ``CustomerSummary`` của phiên/cổng khách không khai báo nên bị lọc."""
+    return {"phone": row["phone"], "zalo_id": row["zalo_id"], "fb_id": row["fb_id"]}
+
+
 def get_customer(engine: Engine, customer_id: str) -> Optional[Dict[str, Any]]:
     with engine.connect() as connection:
         row = connection.execute(
@@ -57,13 +62,14 @@ def get_customer(engine: Engine, customer_id: str) -> Optional[Dict[str, Any]]:
         "name": row["name"],
         "honorific": row["honorific"],
         "phone_masked": mask_phone(row["phone"]),
+        **_contact(row),
         "region": row["region"],
         "linked_channels": _linked_channels(row),
     }
 
 
 def list_customers(engine: Engine, *, query: Optional[str] = None) -> List[Dict[str, Any]]:
-    """Danh bạ khách theo ``customer_id``; tìm theo tên, mã hoặc chữ số SĐT (chỉ trả SĐT đã che)."""
+    """Danh bạ khách theo ``customer_id``; tìm theo tên, mã hoặc chữ số SĐT."""
     clauses, params = ["1 = 1"], {}
     if query:
         needle = query.strip().lower()
@@ -94,6 +100,7 @@ def list_customers(engine: Engine, *, query: Optional[str] = None) -> List[Dict[
             "name": row["name"],
             "honorific": row["honorific"],
             "phone_masked": mask_phone(row["phone"]),
+            **_contact(row),
             "region": row["region"],
             "status": row["status"],
             "linked_channels": _linked_channels(row),

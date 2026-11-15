@@ -4,6 +4,14 @@ from src.graph.nodes import input_nodes
 
 
 @pytest.fixture(autouse=True)
+def isolate_knowledge_gap_storage(monkeypatch, tmp_path):
+    """Ordinary graph/API tests must never write gaps into the shared cloud ledger."""
+    monkeypatch.setenv("KNOWLEDGE_GAP_BACKEND", "sqlite")
+    monkeypatch.setenv("KNOWLEDGE_GAP_DIR", str(tmp_path / "knowledge_gap"))
+    monkeypatch.setenv("KNOWLEDGE_GAP_POLICY_PATH", str(tmp_path / "knowledge_gap" / "bo-sung.md"))
+
+
+@pytest.fixture(autouse=True)
 def prevent_unmocked_customer_registration(monkeypatch):
     """Unit tests must explicitly mock registration instead of writing to Supabase."""
 

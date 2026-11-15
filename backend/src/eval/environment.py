@@ -222,6 +222,8 @@ def reference_digest() -> str:
     pack = ROOT / "BTC-cap-nhat-11-2026"
     for directory in ("catalog", "policy"):
         for path in sorted((pack / directory).glob("*")):
+            if directory == "policy" and path.name == "bo-sung.md":
+                continue  # Reviewed overlay has its own digest; base BTC fixtures stay fixed.
             if path.is_file():
                 digest.update(path.relative_to(ROOT).as_posix().encode())
                 digest.update(path.read_bytes())

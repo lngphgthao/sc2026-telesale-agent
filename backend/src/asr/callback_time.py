@@ -91,7 +91,7 @@ def attach_callbacks(dialogue: dict, call_date: str | None = None) -> None:
         contextual = bool(previous and previous.get("speaker") == "A" and turn.get("speaker") == "C" and candidates and candidates[-1]["turn_idx"] == previous["idx"])
         callback = extract_callback(turn["raw_text"], call_date, contextual)
         if callback:
-            if contextual and any(item.get("role_source") in {"lexical_inference", "semantic_inference", "silence_alternation"} for item in (previous, turn)):
+            if contextual and any(item.get("role_source") in {"lexical_inference", "semantic_inference", "silence_alternation", "voice_cluster_anchored"} for item in (previous, turn)):
                 callback["confirmation_status"] = "unconfirmed"
             callback["turn_idx"] = turn["idx"]
             turn["callback"] = callback
