@@ -39,52 +39,84 @@ def test_preparation_does_not_exhaust_planning_deadline(monkeypatch):
     assert runtime.remaining() == 0
 
 
-def test_order_reads_basket_from_the_latest_quote_and_writes_both_lines(monkeypatch):
-    from sqlalchemy import create_engine
+def test_order_writes_explicit_lines_and_leaves_split_basket_out(monkeypatch):
+    from sqlalchemy import create_engine, event
     from src.tools import tool_repository
-    runtime = runtime_for()
-    runtime.executed_tools.append({
-        "name": "pricing.get_quote",
-        "args": {"sku": "SKU-CHEAP", "qty": 1, "basket_skus": ["SKU-DEAR"]},
-        "result": {"sku": "SKU-CHEAP", "final_price_vnd": 2445000},
+    engine = create_engine("sqlite+pysqlite://")
+    @event.listens_for(engine, "connect")
+    def attach_public(connection, _record):
+        connection.execute("ATTACH DATABASE ':memory:' AS public")
+    with engine.begin() as connection:
+        connection.execute(text("CREATE TABLE public.customers (customer_id TEXT PRIMARY KEY, phone TEXT)"))
+        connection.execute(text("INSERT INTO public.customers VALUES ('C051', '0912345678')"))
+        connection.execute(text("CREATE TABLE public.orders (order_id TEXT PRIMARY KEY, customer_id TEXT, order_date DATE, status TEXT, total_amount_vnd INTEGER)"))
+        connection.execute(text("CREATE TABLE public.order_items (order_item_id TEXT, order_id TEXT, line_number INTEGER, sku TEXT, quantity INTEGER, unit_price_vnd INTEGER, line_total_vnd INTEGER)"))
+    monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
+    order_ids = iter(["OD300001", "OD300002"])
+    monkeypatch.setattr(tool_repository, "new_order_id", lambda: next(order_ids))
+    created = tool_repository.order_create.invoke({
+        "customer_phone": "0912345678", "payment": "COD", "on": "2026-10-15",
+        "lines": [
+            {"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 5000000},
+            {"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 2500000},
+        ],
     })
-    runtime.state = {"session_id": runtime.session_id, "customer_id": "C051", "messages": []}
-    token = current_turn.set(runtime)
-    engine = None
-    try:
-        assert tool_repository._basket_skus_from_latest_quote("SKU-CHEAP") == ["SKU-DEAR"]
-        seen = []
-        monkeypatch.setattr(tool_repository, "pricing_get_quote", Mock(invoke=lambda args: seen.append(args) or {"sku": args["sku"], "final_price_vnd": 4890000}))
-        engine = create_engine("sqlite+pysqlite://")
-        from sqlalchemy import event
-        @event.listens_for(engine, "connect")
-        def attach_public(connection, _record):
-            connection.execute("ATTACH DATABASE ':memory:' AS public")
-        with engine.begin() as connection:
-            connection.execute(text("CREATE TABLE public.customers (customer_id TEXT PRIMARY KEY, phone TEXT)"))
-            connection.execute(text("INSERT INTO public.customers VALUES ('C051', '0912345678')"))
-            connection.execute(text("CREATE TABLE public.orders (order_id TEXT PRIMARY KEY, customer_id TEXT, order_date DATE, status TEXT, total_amount_vnd INTEGER)"))
-            connection.execute(text("CREATE TABLE public.order_items (order_item_id TEXT, order_id TEXT, line_number INTEGER, sku TEXT, quantity INTEGER, unit_price_vnd INTEGER, line_total_vnd INTEGER)"))
-        monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
-        monkeypatch.setattr(tool_repository, "new_order_id", lambda: "OD300001")
-        result = tool_repository.order_create.invoke({
-            "customer_phone": "0912345678", "sku": "SKU-CHEAP", "qty": 1,
-            "price_vnd": 2445000, "payment": "COD", "on": "2026-10-15",
-        })
-        assert result["status"] == "created"
-        assert seen[0]["basket_skus"] == ["SKU-CHEAP"]
-        with engine.connect() as connection:
-            rows = connection.execute(text("SELECT sku, unit_price_vnd FROM public.order_items ORDER BY line_number")).all()
-            total = connection.execute(text("SELECT total_amount_vnd FROM public.orders")).scalar_one()
-        assert rows == [("SKU-CHEAP", 2445000), ("SKU-DEAR", 4890000)]
-        assert total == 7335000
-        assert result["needs_confirmation_call"] is True
-        assert result["shipping_fee_vnd"] == 0
-        assert result["total_vnd"] == 7335000
-    finally:
-        current_turn.reset(token)
-        if engine is not None:
-            engine.dispose()
+    assert created["status"] == "created"
+    assert created["needs_confirmation_call"] is True
+    split = tool_repository.order_create.invoke({
+        "customer_phone": "0912345678", "sku": "SKU-AP-X", "qty": 1,
+        "price_vnd": 2445000, "payment": "bank", "basket_skus": ["SKU-AP-PRO"], "on": "2026-10-15",
+    })
+    assert split["status"] == "created"
+    with engine.connect() as connection:
+        rows = connection.execute(text("SELECT sku, quantity, unit_price_vnd FROM public.order_items ORDER BY order_item_id")).all()
+    assert rows == [("SKU-AP-PRO", 1, 5000000), ("SKU-AP-PRO", 1, 2500000), ("SKU-AP-X", 1, 2445000)]
+    engine.dispose()
+
+
+def test_quote_order_gives_one_machine_the_second_item_discount(monkeypatch):
+    from src.tools import tool_repository
+    prices = {"SKU-AP-PRO": 7_990_000, "SKU-AP-X": 4_890_000}
+
+    def listed(sku):
+        if sku not in prices:
+            return None
+        return {"sku": sku, "list_price_vnd": prices[sku], "is_air": True}
+
+    def quote(sku, on=None, qty=1, customer_phone=None, address=None, basket_skus=None, exclude=None):
+        excluded = set(exclude or [])
+        base = prices[sku]
+        options = []
+        if sku == "SKU-AP-PRO" and "AIR-OCT" not in excluded:
+            options.append(("AIR-OCT", 300_000))
+        if sku == "SKU-AP-PRO" and "TRADE-IN-AP" not in excluded:
+            options.append(("TRADE-IN-AP", 400_000))
+        best = max(options, default=None, key=lambda item: item[1])
+        applied = [{"promo_code": "NAM-SHIP0", "type": "freeship", "discount_vnd": 0}]
+        final = base
+        if best:
+            applied.insert(0, {"promo_code": best[0], "type": "fixed", "discount_vnd": best[1]})
+            final -= best[1]
+        return {"sku": sku, "list_price_vnd": base, "final_price_vnd": final, "applied_promos": applied}
+
+    monkeypatch.setattr(tool_repository, "_listed_unit", listed)
+    monkeypatch.setattr(tool_repository, "_pricing_quote", quote)
+    monkeypatch.setattr(tool_repository, "_get_supabase", lambda: object())
+    second = {"promo_code": "AIR-2ND-50", "type": "percent_second_item", "discount_percent": 50, "start": "2026-10-05", "end": "2026-11-04"}
+    trade = {"promo_code": "TRADE-IN-AP", "type": "fixed", "discount_vnd": 400_000, "conditions": {"requires_owned_sku": "SKU-AP-X-2024"}, "start": "2026-09-15", "end": "2026-12-14"}
+    monkeypatch.setattr(tool_repository, "_get_all_promotions", lambda _client: [second, trade])
+    tied = tool_repository._quote_order([{"sku": "SKU-AP-PRO", "qty": 2}], on="2026-10-15")
+    assert [(unit["final_price_vnd"], [promo["promo_code"] for promo in unit["applied_promos"]]) for unit in tied["units"]] == [
+        (7_590_000, ["TRADE-IN-AP"]),
+        (3_995_000, ["AIR-2ND-50"]),
+    ]
+    assert tied["total_vnd"] == 11_585_000
+    cheaper = tool_repository._quote_order([{"sku": "SKU-AP-PRO"}, {"sku": "SKU-AP-X"}], on="2026-10-15")
+    assert cheaper["units"][0]["final_price_vnd"] == 7_590_000
+    assert cheaper["units"][1]["final_price_vnd"] == 2_445_000
+    assert cheaper["units"][1]["applied_promos"] == [{"promo_code": "AIR-2ND-50", "type": "percent_second_item", "discount_vnd": 2_445_000}]
+    assert tool_repository._strictly_cheaper(100, [100]) is False
+    assert tool_repository._strictly_cheaper(100, [200]) is True
 
 
 def test_create_rejects_a_discontinued_sku_and_records_a_quoted_promo(monkeypatch):
@@ -291,7 +323,7 @@ def test_catalog_search_uses_the_snapshot_for_the_requested_date(monkeypatch):
         ],
     }
     monkeypatch.setattr(tool_repository, "_get_supabase", lambda: type("Client", (), {"table": lambda _self, name: Query(tables, name)})())
-    monkeypatch.setattr(tool_repository, "_get_catalog_components", Mock(side_effect=RuntimeError("offline")))
+    monkeypatch.setattr(tool_repository, "_get_catalog_engine", Mock(side_effect=RuntimeError("offline")))
     result = tool_repository.catalog_search.invoke({"sku": "SKU-SN-RUN2", "on": "2026-10-20"})
     variant = result["items"][0]["variants"][0]
     assert variant["stock"] == 0
@@ -586,7 +618,7 @@ def test_planner_candidate_waits_for_output_guardrail(monkeypatch):
         result = planner.plan_step_node(state)
     finally:
         current_turn.reset(token)
-    assert result["controlled_answer"] is False
+    assert "controlled_answer" not in result
     assert result["messages"][0].content == "Dạ, mẫu này còn hàng. Mình muốn lấy không ạ?\n"
     assert emitted == []
     assert runtime.first_answer_ns is None and runtime.last_answer_ns is None
@@ -612,8 +644,8 @@ def test_policy_lookup_uses_public_qdrant_text_for_the_selected_file(monkeypatch
             ]
 
     monkeypatch.setattr(
-        "src.tools.tool_repository._get_catalog_components",
-        lambda: (Engine(), None),
+        "src.tools.tool_repository._get_catalog_engine",
+        lambda: Engine(),
     )
     current = policy_lookup.invoke({"topic": "returns", "on": "2026-10-15"})
     section = next(item for item in current["sections"] if item["id"] == "DT-01")
@@ -881,7 +913,7 @@ def test_output_review_parses_a_decision_and_builds_the_case():
     from src.graph.builder import route_after_output_guardrail
     assert route_after_output_guardrail({"output_valid": False, "guardrail_feedback": "planning_budget_exceeded"}) == "safe_fallback"
     assert "0901234567" not in json.dumps(case)
-    assert [item["tool"] for item in case["evidence"]] == ["pricing.get_quote", "inventory.check", "order.create", "policy.lookup"]
+    assert [item["tool"] for item in case["evidence"]] == ["pricing.get_quote", "pricing.quote_order", "inventory.check", "order.create", "policy.lookup"]
     assert all(item["result"] is None for item in case["evidence"])
 
 

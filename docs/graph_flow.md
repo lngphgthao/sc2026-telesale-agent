@@ -18,6 +18,10 @@
 
 Một lượt thông thường đi qua tiếp nhận → chuẩn hóa → nhận diện → tạo brief → lập kế hoạch → gọi tool nếu cần → kiểm tra đầu ra → lưu lượt. Khi thiếu danh tính, graph hỏi bổ sung rồi kết thúc lượt để chờ khách trả lời. Khi đóng phiên, backend tổng hợp episode và cập nhật profile.
 
+Sau đánh giá coverage P1, nhánh giá/tồn kho có cấu trúc được gỡ khỏi graph. `plan_step` dùng model để chọn tool và viết phản hồi. `output_guardrail` review bằng model trước khi phát nội dung. Evidence vẫn được kiểm tra freshness và dùng lại theo session/customer/ngày/điều kiện ở layer hiện có.
+
+`catalog.search` không dùng reranker. Kết quả giữ thứ tự RRF của hybrid search (dense Gemini + sparse BM25S), được hydrate và lọc bằng dữ liệu Supabase, rồi lấy tối đa 5 sản phẩm.
+
 ## 2. Từ HTTP request đến graph
 
 Web gọi API phiên qua Next.js proxy. Telegram worker cũng dùng API phiên. Router chuẩn bị request, còn `graph_runner.py` khôi phục dữ liệu và chạy graph. API chat tương thích cũ cũng gọi `invoke_customer_turn`.

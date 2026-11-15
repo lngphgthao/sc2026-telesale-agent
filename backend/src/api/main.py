@@ -26,7 +26,6 @@ from src.api.routers import (
     transcriptions,
 )
 from src.graph.builder import close_graph_checkpointer, initialize_graph_checkpointer
-from src.memory.semantic_rag.orchestrator import clear_components, warmup_reranker
 from src.graph.nodes.persistence_nodes import close_working_memory_store
 from src.mcp_servers import mount_mcp
 
@@ -78,7 +77,6 @@ async def lifespan(app: FastAPI):
             get_postgres_memory_store().warm_pool()
         except Exception:
             logger.warning("Postgres pool warmup failed", exc_info=True)
-        warmup_reranker()
         from src.config import deepseek_llm, groq_llm, llm
 
         trace_logger.info(
@@ -90,7 +88,6 @@ async def lifespan(app: FastAPI):
         )
         yield
     finally:
-        clear_components()
         close_graph_checkpointer()
         close_working_memory_store()
         app.state.shared_connections = None

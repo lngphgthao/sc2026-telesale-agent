@@ -128,7 +128,8 @@ def cer(reference: str, hypothesis: str, entities: dict | None = None) -> float:
 
 def entity_scores(expected: dict, hypothesis: str) -> dict:
     """Score supported exact entities; do not infer missing references from ASR output."""
-    numbers = set(normalize_for_entities(hypothesis, {}).split())
+    from ..validation.auto_check import money_values
+    numbers = money_values(hypothesis)
     digits = set(re.findall(r"(?<!\d)\d{9,15}(?!\d)", hypothesis))
     matches = {}
     for key, value in expected.items():

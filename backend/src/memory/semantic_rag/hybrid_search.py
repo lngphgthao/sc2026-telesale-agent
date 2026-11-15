@@ -11,6 +11,7 @@ from contextvars import copy_context
 from typing import List, Dict, Any, Optional
 
 from src.config import get_shared_connections
+from src.graph.timing import timed
 from src.services.vector_store import QdrantVectorStore
 from src.services.gemini_embedder import GeminiDenseEmbedder
 from src.services.bm25s_embedder import BM25SparseEmbedder
@@ -56,13 +57,15 @@ class HybridSearchEngine:
         """Encode the query concurrently into dense and sparse vectors."""
         with ThreadPoolExecutor(max_workers=2) as executor:
             future_dense = executor.submit(copy_context().run, self.dense_embedder.embed_text, query)
-            future_sparse = executor.submit(copy_context().run, sparse_embedder.encode_query, query)
+            encode_sparse = timed("embedding.sparse")(sparse_embedder.encode_query)
+            future_sparse = executor.submit(copy_context().run, encode_sparse, query)
 
             query_dense = future_dense.result()
             query_sparse = future_sparse.result()
 
         return query_dense, query_sparse
 
+    @timed("retrieval.products")
     def search_products(
         self,
         query: str,
@@ -86,6 +89,7 @@ class HybridSearchEngine:
             max_price=max_price
         )
 
+    @timed("retrieval.policies")
     def search_policies(
         self,
         query: str,
@@ -93,15 +97,18 @@ class HybridSearchEngine:
         *,
         topic: Optional[str] = None,
         source_file: Optional[str] = None,
+        customer_only: bool = True,
     ) -> List[Dict[str, Any]]:
-        """Search store policies. A named file is an explicit lookup. Otherwise only current customer policy is returned."""
+        """Search store policies. A named file is an explicit lookup. Otherwise current customer policy is returned."""
         query_dense, query_sparse = self._encode_query_parallel(query, self.sparse_pol_embedder)
         if source_file:
             equals: Dict[str, Any] = {"source_file": source_file}
             if topic:
                 equals["topic"] = topic
         else:
-            equals = {"visibility": "customer", "is_active": True}
+            equals = {"is_active": True}
+            if customer_only:
+                equals["visibility"] = "customer"
             if topic:
                 equals["topic"] = topic
 
@@ -113,6 +120,7 @@ class HybridSearchEngine:
             payload_equals=equals,
         )
 
+    @timed("retrieval.product_lookup")
     def get_by_sku(self, sku: str) -> Optional[Dict[str, Any]]:
         """Look up a product in Qdrant by its exact SKU."""
         return self.vector_store.get_by_sku("products", sku)

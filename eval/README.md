@@ -109,6 +109,43 @@ Timing protocol v2: TTFT/Total đo từ middleware nhận request đến nội d
 
 Diagnostics v2 bổ sung `timing_protocol_version`, `correlation_id`, `spans` (parent, thời điểm tương đối, inclusive/exclusive, trạng thái), `marks_ms` và `request_database_metrics`. Các span bao phủ claim/verify eval, session/turn/history, graph/node, lưu latency, capture trace và finish request. Exclusive trừ hợp khoảng con chạy song song, không cộng trùng `planner_ms`/SQL vào node cha. Metrics DB theo graph hiện có được giữ riêng. Log `request_timing` cùng correlation ghi ASGI gửi xong/client disconnect; runner giữ `http_seconds` để đo hoàn tất ở client. Chỉ thu nhãn kỹ thuật và số đo, không ghi nội dung/SQL parameters. Background episode commit được tách khỏi collector request.
 
+### Đo lại sau P1
+
+Khởi động backend mới sau khi sửa code, dùng Supabase local đã khởi tạo schema eval. Giữ model/provider/tham số, dữ liệu, streaming và mức đồng thời như baseline local. Ví dụ bên dưới dùng cổng 8003 để tách tiến trình cũ. Chạy hai bộ tuần tự từ repo root trong PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m uvicorn src.api.main:app --app-dir backend --host 127.0.0.1 --port 8003
+```
+
+Trong terminal khác chạy hai bộ và validate trace.
+
+```powershell
+$stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$publicRun = "p1-local-public-$stamp"
+$privateRun = "p1-local-private-$stamp"
+
+.\.venv\Scripts\python.exe -X utf8 eval/run_scenarios.py --scenarios data/test_set/public_sample --scenario SAMPLE-01 --config full --stream --pretty --run-id $publicRun --run-dir "runs/$publicRun" --backend http://127.0.0.1:8003 --timeout 180 --transport-retries 0
+.\.venv\Scripts\python.exe -X utf8 eval/run_scenarios.py --scenarios tests/test_set --scenario SC-028 --scenario SC-050 --scenario SC-052 --config full --stream --pretty --run-id $privateRun --run-dir "runs/$privateRun" --backend http://127.0.0.1:8003 --timeout 180 --transport-retries 0
+
+.\.venv\Scripts\python.exe -X utf8 eval/validate_trace.py "runs/$publicRun/full.jsonl" --scenarios data/test_set/public_sample --scenario SAMPLE-01 --config full
+.\.venv\Scripts\python.exe -X utf8 eval/validate_trace.py "runs/$privateRun/full.jsonl" --scenarios tests/test_set --scenario SC-028 --scenario SC-050 --scenario SC-052 --config full
+```
+
+`latency_report.py` so sánh hai manifest theo logical turn chung và xuất JSON, không tạo Markdown. Đây là so sánh trước/sau code, khác với `--compare-to` của runner dành cho full/baseline. Ví dụ dùng baseline P0-local đã chạy trong workspace này.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 eval/latency_report.py runs/p0-local-public-20261111-004149/full.run.json "runs/$publicRun/full.run.json" --out "runs/$publicRun/latency-vs-p0.json"
+.\.venv\Scripts\python.exe -X utf8 eval/latency_report.py runs/p0-local-private-20261111-004638/full.run.json "runs/$privateRun/full.run.json" --out "runs/$privateRun/latency-vs-p0.json"
+```
+
+Báo cáo giữ execution incomplete và mẫu chậm trong nhóm ghép cặp, đồng thời ghi lượt chưa chạy, thiếu cặp và lỗi export của từng run. TTFT, Total và Brief chỉ đối chiếu khi timing protocol đồng nhất. Đọc các cờ `comparability` trước khi diễn giải chênh lệch. Hai bộ dữ liệu được báo riêng. Cỡ mẫu 7/28 lượt chỉ dùng chẩn đoán, extractor vẫn cần audit trước nghiệm thu.
+
+Span P1 có `tool.<tên chuẩn>`, `tool.cache_hit`, `tool.replay`, `mcp.call`, `retrieval.*`, `embedding.dense`, `embedding.sparse`, `embedding.http`, `embedding.backoff`, `qdrant.*`, `supabase.read`, `supabase.http` và `supabase.backoff`. Retry hiện thành nhiều span attempt cùng tên, backoff được đo riêng. Lỗi nghiệp vụ của tool cũng đánh dấu span lỗi. Tên/đối số query, nội dung khách và secret không được thêm vào span.
+
+Sau khi gỡ fast path, `output_review_method=llm` ghi reviewer của phản hồi planner. Reporter tiếp tục đọc `fast_path_decisions` và `deterministic_price_stock` trong artifact lịch sử để đối chiếu các run P1 cũ. Run hiện tại đã bỏ phép thử nhánh giá/tồn và các bộ đếm tương ứng.
+
+Catalog search không còn bước rerank: kết quả giữ thứ tự RRF của hybrid search (dense Gemini + sparse BM25S) rồi lọc bằng dữ liệu Supabase. Artifact lịch sử có `reranker_metrics` hoặc span `rerank*` không so trực tiếp được với run hiện tại ở phần retrieval.
+
 Run v1 chỉ đối chiếu các stage có mốc tương đương; không gộp mẫu v1/v2 để kết luận cải thiện KPI. Schema trace BTC giữ nguyên. HTTP end-to-end, hậu xử lý extractor và phần graph chạy sau token cuối ghi riêng. `null` Call Brief giữ nguyên, có lý do trong diagnostics. Giữ mọi lượt hội thoại để chấm BTC; chỉ thống kê latency riêng trong summary bỏ ba lượt warm-up. Dưới 100 lượt phải coi kết luận latency là provisional. Public sample chỉ có 39 lượt/config.
 
 Extractor hiện dùng quy tắc bảo thủ, cần audit các nhãn `questions`, `claims`, `facts_used`. Collector không tự công nhận nhãn chính xác: `qualified_for_metrics=false` kèm lý do. Mask PII trong trace/diagnostics; masking không phải bằng chứng rằng câu trả lời trước khi mask không lộ PII. `report.json` giữ kết quả nguyên bản BTC, có thể chứa kỳ vọng từ dataset; giữ artifact trong thư mục riêng được gitignore.

@@ -161,6 +161,7 @@ def test_planner_routes_answer_and_clarification_to_output_guardrail():
         assert output_guardrail_node({"messages": [message]}) == {
             "output_valid": True,
             "guardrail_feedback": None,
+            "output_review_method": "llm",
         }
 
 
@@ -385,18 +386,19 @@ def test_graph_sends_tool_results_back_to_planner():
     assert ("tools", "plan_step") in edges
     assert ("resolve_identity", "request_identity") in edges
     assert ("resolve_identity", "build_call_brief") in edges
-    assert ("request_identity", "persist_turn") in edges
+    assert ("request_identity", "finalize_reply") in edges
     assert ("plan_step", "output_guardrail") in edges
     assert ("output_guardrail", "retry_node") in edges
     assert ("retry_node", "plan_step") in edges
     assert ("retry_node", "handoff_to_human") in edges
     assert ("retry_node", "safe_fallback") in edges
-    assert ("safe_fallback", "persist_turn") in edges
+    assert ("safe_fallback", "finalize_reply") in edges
     assert ("build_call_brief", "plan_step") in edges
     assert ("build_call_brief", "schedule_deferred_callback") not in edges
     assert ("build_call_brief", "commit_purchase") not in edges
     assert ("build_call_brief", "clarify_before_order") not in edges
-    assert ("handoff_to_human", "persist_turn") in edges
+    assert ("handoff_to_human", "finalize_reply") in edges
+    assert ("finalize_reply", "persist_turn") in edges
     assert ("persist_turn", "__end__") in edges
     assert ("persist_turn", "persist_call") not in edges
 

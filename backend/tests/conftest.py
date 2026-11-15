@@ -20,6 +20,16 @@ def prevent_unmocked_customer_registration(monkeypatch):
     )
 
 
+@pytest.fixture(autouse=True)
+def clear_promotions_cache():
+    """Cache khuyến mãi cấp module không được rò dữ liệu giữa các test."""
+    from src.tools import tool_repository
+
+    tool_repository.clear_promotions_cache()
+    yield
+    tool_repository.clear_promotions_cache()
+
+
 class EmptyApiStore:
     """Store rỗng cho test router: không phiên/lượt nào tồn tại, ghi là no-op."""
 

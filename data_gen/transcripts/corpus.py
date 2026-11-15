@@ -827,7 +827,6 @@ def _generate_from_scenarios(
                     reused += 1
                     continue
                 _archive_stale_transcript(
-                    out, archive_dir / "stale_transcripts"
                 )
                 archived_stale += 1
             resolution = sidecar.get("policy_resolution", {}).get(call_name, {})
@@ -861,9 +860,6 @@ def _generate_from_scenarios(
                 )
                 model = "dry-run" if dry_run else MODEL
                 from ..validation.auto_check import money_values
-
-                known_prices = {
-                    v
                     for k, v in allowed.items()
                     if "price_vnd" in k and isinstance(v, int)
                 }

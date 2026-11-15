@@ -71,11 +71,7 @@ def test_catalog_search_keeps_qdrant_content_and_supabase_price(monkeypatch):
         def search_products(self, query, top_k, category):
             return [{"sku": "SKU-1", "embedding_text": "Giày sneaker Urban Classic."}]
 
-    class FakeReranker:
-        def rerank(self, query, documents, top_n):
-            return documents
-
-    monkeypatch.setattr(tool_repository, "_get_catalog_components", lambda: (FakeEngine(), FakeReranker()))
+    monkeypatch.setattr(tool_repository, "_get_catalog_engine", lambda: FakeEngine())
     monkeypatch.setattr(tool_repository, "_get_supabase", lambda: FakeSupabase({
         "products": [{"sku": "SKU-1", "name": "Giày sneaker Urban Classic", "list_price_vnd": 890000, "stock": 3, "attributes": {}}],
         "product_variants": [],
@@ -98,7 +94,7 @@ def test_catalog_search_loads_qdrant_content_for_exact_sku(monkeypatch):
         def search_products(self, query, top_k, category):
             raise AssertionError("exact sku lookup must not run a broad product search")
 
-    monkeypatch.setattr(tool_repository, "_get_catalog_components", lambda: (FakeEngine(), None))
+    monkeypatch.setattr(tool_repository, "_get_catalog_engine", lambda: FakeEngine())
     monkeypatch.setattr(tool_repository, "_get_supabase", lambda: FakeSupabase({
         "products": [{"sku": "SKU-SN-RUN1", "name": "RunLite", "list_price_vnd": 1161000, "stock": 4, "attributes": {}}],
         "product_variants": [],
@@ -119,15 +115,7 @@ def test_catalog_search_hydrates_semantic_candidates_and_hard_filters(monkeypatc
         def get_by_sku(self, sku):
             return None
 
-    class FakeReranker:
-        def rerank(self, query, documents, top_n):
-            return documents
-
-    monkeypatch.setattr(
-        tool_repository,
-        "_get_catalog_components",
-        lambda: (FakeEngine(), FakeReranker()),
-    )
+    monkeypatch.setattr(tool_repository, "_get_catalog_engine", lambda: FakeEngine())
     monkeypatch.setattr(
         tool_repository,
         "_get_supabase",
@@ -348,6 +336,8 @@ def test_graph_runner_restores_session_messages_and_passes_context(monkeypatch):
             **state,
             "messages": [*state["messages"], AIMessage(content="Answer.")],
             "turn_number": 2,
+            "reply_source": "planner",
+            "output_valid": True,
         }
         yield ("values", final)
 

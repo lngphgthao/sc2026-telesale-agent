@@ -1,18 +1,10 @@
-"""
-tests/test_hybrid_retriever.py
-Test the hybrid retrieval architecture:
-- Dense 768-dimensional embeddings from Gemini.
-- Sparse vectors from bm25s on the local CPU.
-- Both vector types stored in one Qdrant collection.
-- HybridSearchEngine uses RRF fusion.
-"""
+"""Kiểm thử hybrid retrieval với Qdrant in-memory.
 
-import sys
-if sys.stdout and hasattr(sys.stdout, "reconfigure"):
-    try:
-        sys.stdout.reconfigure(encoding="utf-8")
-    except Exception:
-        pass
+- Dense 768 chiều giả lập Gemini.
+- Sparse vector từ bm25s chạy local.
+- Hai loại vector nằm chung một collection Qdrant.
+- HybridSearchEngine dùng RRF fusion.
+"""
 
 from qdrant_client import QdrantClient
 from src.services.vector_store import QdrantVectorStore
@@ -142,9 +134,3 @@ def test_gemini_bm25s_hybrid_search():
         assert "live stock or price data" in str(exc)
     else:
         raise AssertionError("Qdrant must not filter against absent live payload fields.")
-
-    print(" Tất cả các test cho kiến trúc Gemini 768 Dense + BM25S Sparse + Qdrant RRF đều ĐẠT!")
-
-
-if __name__ == "__main__":
-    test_gemini_bm25s_hybrid_search()

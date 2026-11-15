@@ -70,7 +70,7 @@ def load_scenario(path: Path, reference_date: date) -> dict:
 
 
 def reference_date():
-    return date.fromisoformat(json.loads((ROOT / "data/catalog/products.json").read_text(encoding="utf-8"))["reference_date"])
+    return date.fromisoformat(json.loads((ROOT / "data" / "catalog" / "products.json").read_text(encoding="utf-8"))["reference_date"])
 
 
 def scripted_counts(source):

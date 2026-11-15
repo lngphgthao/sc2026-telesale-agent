@@ -53,13 +53,16 @@ class RequestTiming:
             spans = [dict(item) for item in self.spans]
             marks = dict(self.marks)
             database = dict(self.database_metrics)
+        children = {}
+        for span in spans:
+            children.setdefault(span["parent"], []).append(span)
         rows = []
         for item in spans:
             end = item.get("ended_ns", now)
             intervals = sorted(
                 (max(item["started_ns"], child["started_ns"]),
                  min(end, child.get("ended_ns", now)))
-                for child in spans if child["parent"] == item["id"]
+                for child in children.get(item["id"], [])
             )
             covered, last = 0, item["started_ns"]
             for left, right in intervals:
@@ -89,27 +92,28 @@ current_span: ContextVar[int | None] = ContextVar("timing_parent", default=None)
 
 
 @contextmanager
-def timing_span(name: str) -> Iterator[None]:
+def timing_span(name: str) -> Iterator[dict[str, str]]:
     """Chỉ tên stage cố định được truyền vào span, lỗi chỉ lưu tên lớp."""
+    outcome = {"status": "ok"}
     collector = current_timing.get()
     if collector is None:
-        yield
+        yield outcome
         return
     with collector.lock:
         item = {"id": len(collector.spans), "parent": current_span.get(),
                 "name": name, "started_ns": time.perf_counter_ns()}
         collector.spans.append(item)
     token = current_span.set(item["id"])
-    status, error_type = "ok", None
+    error_type = None
     try:
-        yield
+        yield outcome
     except BaseException as error:
-        status, error_type = "error", type(error).__name__
+        outcome["status"], error_type = "error", type(error).__name__
         raise
     finally:
         with collector.lock:
             item["ended_ns"] = time.perf_counter_ns()
-            item["status"] = status
+            item["status"] = "error" if outcome["status"] == "error" else "ok"
             if error_type:
                 item["error_type"] = error_type
         current_span.reset(token)
