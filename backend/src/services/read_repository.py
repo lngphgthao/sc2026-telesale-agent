@@ -7,6 +7,7 @@ SĐT luôn được che, ID Zalo/Facebook chỉ báo là đã liên kết.
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections import Counter
 from pathlib import Path
@@ -214,6 +215,66 @@ def session_stats(engine: Engine, *, call_date: Optional[str] = None) -> Dict[st
         "ended": sum(1 for item in sessions if item["status"] == "ended"),
         "by_outcome": {key: outcomes.get(key, 0) for key in (*CONTRACT_OUTCOMES, "other")},
         "handoff": sum(1 for item in sessions if item["has_handoff"]),
+        "calls_to_close": _calls_to_close(sessions),
+        "latency": _latency_stats(engine, [item["session_id"] for item in sessions]),
+    }
+
+
+def _percentile(values: List[int], percent: float) -> Optional[int]:
+    """Phân vị nearest-rank. Không nội suy, để p50/p95 đúng một mẫu đã đo."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    index = math.ceil(percent / 100 * len(ordered)) - 1
+    return ordered[max(0, min(len(ordered) - 1, index))]
+
+
+def _calls_to_close(sessions: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Số phiên tới lần ``chot_don`` đầu của từng khách. Khách chưa chốt không vào mẫu."""
+    grouped: Dict[str, List[Dict[str, Any]]] = {}
+    for item in sessions:
+        customer_id = (item.get("customer") or {}).get("customer_id")
+        if customer_id:
+            grouped.setdefault(customer_id, []).append(item)
+    counts = []
+    for rows in grouped.values():
+        ordered = sorted(rows, key=lambda row: (row.get("started_at") or "", row["session_id"]))
+        close_at = next((index for index, row in enumerate(ordered) if row.get("outcome") == "chot_don"), None)
+        if close_at is not None:
+            counts.append(close_at + 1)
+    return {
+        "customers": len(counts),
+        "average": round(sum(counts) / len(counts), 2) if counts else None,
+    }
+
+
+def _latency_stats(engine: Engine, session_ids: List[str]) -> Dict[str, Any]:
+    """p50/p95 của ``total_latency_ms`` đã ghi. Lượt không đo không được tính thành 0."""
+    empty = {
+        "samples": 0, "p50_ms": None, "p95_ms": None,
+        "ttft_samples": 0, "ttft_p50_ms": None, "ttft_p95_ms": None,
+    }
+    if not session_ids:
+        return empty
+    params = {f"s{index}": session_id for index, session_id in enumerate(session_ids)}
+    placeholders = ", ".join(f":{key}" for key in params)
+    with engine.connect() as connection:
+        rows = connection.execute(
+            text(
+                "SELECT total_latency_ms, ttft_ms FROM turns "
+                f"WHERE session_id IN ({placeholders})"
+            ),
+            params,
+        ).mappings().all()
+    totals = [int(row["total_latency_ms"]) for row in rows if row["total_latency_ms"] is not None]
+    ttfts = [int(row["ttft_ms"]) for row in rows if row["ttft_ms"] is not None]
+    return {
+        "samples": len(totals),
+        "p50_ms": _percentile(totals, 50),
+        "p95_ms": _percentile(totals, 95),
+        "ttft_samples": len(ttfts),
+        "ttft_p50_ms": _percentile(ttfts, 50),
+        "ttft_p95_ms": _percentile(ttfts, 95),
     }
 
 

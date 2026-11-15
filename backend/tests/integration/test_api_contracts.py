@@ -270,6 +270,11 @@ def test_session_list_and_stats_summarize_turns_without_raw_phone(client, store)
     assert stats == {
         "active": 2, "ended": 1, "handoff": 1,
         "by_outcome": {"chot_don": 0, "hen_goi_lai": 0, "chuyen_may": 1, "tu_choi": 0, "other": 0},
+        "calls_to_close": {"customers": 0, "average": None},
+        "latency": {
+            "samples": 0, "p50_ms": None, "p95_ms": None,
+            "ttft_samples": 0, "ttft_p50_ms": None, "ttft_p95_ms": None,
+        },
     }
     assert client.get("/api/sessions", params={"status": "open"}).status_code == 422
 

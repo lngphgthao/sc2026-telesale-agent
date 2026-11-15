@@ -137,11 +137,31 @@ class OutcomeCounts(BaseModel):
     other: int = 0
 
 
+class CallsToClose(BaseModel):
+    """Trung bình số phiên tới lần chốt đơn đầu. ``customers`` là số khách đã có ``chot_don``."""
+
+    customers: int = 0
+    average: Optional[float] = None
+
+
+class LatencyStats(BaseModel):
+    """Phân vị độ trễ lượt đã lưu. Không phải ngưỡng nghiệm thu."""
+
+    samples: int = 0
+    p50_ms: Optional[int] = None
+    p95_ms: Optional[int] = None
+    ttft_samples: int = 0
+    ttft_p50_ms: Optional[int] = None
+    ttft_p95_ms: Optional[int] = None
+
+
 class SessionStats(BaseModel):
     active: int
     ended: int
     by_outcome: OutcomeCounts
     handoff: int
+    calls_to_close: CallsToClose = Field(default_factory=CallsToClose)
+    latency: LatencyStats = Field(default_factory=LatencyStats)
 
 
 # -- turns --------------------------------------------------------------------
