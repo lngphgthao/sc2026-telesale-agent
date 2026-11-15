@@ -381,26 +381,10 @@ h2,
 .brand-mark {
 	width: 38px;
 	height: 38px;
-	border-radius: 12px;
-	background: var(--panel);
-	display: grid;
-	place-items: center;
 	flex-shrink: 0;
-	box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.45);
-}
-.brand-mark svg {
-	width: 24px;
-	height: 24px;
-	overflow: visible;
-}
-.brand-mark .stitch {
-	fill: none;
-	stroke: var(--cham-800);
-	stroke-width: 3.4;
-	stroke-linecap: round;
-}
-.brand-mark .needle {
-	fill: var(--sen);
+	background: var(--grad);
+	-webkit-mask: url("/favicon/apple-touch-icon.png") center / contain no-repeat;
+	mask: url("/favicon/apple-touch-icon.png") center / contain no-repeat;
 }
 .portal-hero {
 	position: relative;
@@ -1057,6 +1041,22 @@ h2,
 	font-size: 13px;
 	margin-bottom: 20px;
 	line-height: 1.55;
+}
+.commit-alert {
+	margin: 12px 16px 0;
+	background: var(--red-soft);
+	border: 1px solid var(--sen-line);
+	color: var(--sen-ink);
+	border-radius: 12px;
+	padding: 10px 12px;
+	font-size: 13px;
+	line-height: 1.5;
+}
+.commit-alert strong {
+	display: block;
+}
+.commit-alert p {
+	margin: 4px 0 0;
 }
 .banner code {
 	background: rgba(133, 87, 10, 0.1);
@@ -1864,6 +1864,27 @@ h2,
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 18px;
 	margin-bottom: 22px;
+}
+.eval-grid-pair {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin: 0 18px 18px;
+}
+.eval-section h2 {
+	margin: 0 0 6px;
+	font: 600 20px/1.2 var(--display);
+	letter-spacing: -0.02em;
+}
+.eval-lede {
+	margin: 0 0 14px;
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 1.5;
+}
+.eval-compare {
+	margin-bottom: 22px;
+}
+.eval-compare-note {
+	margin: 0 26px 14px;
 }
 .eval-stat {
 	position: relative;
@@ -5244,18 +5265,6 @@ h1 {
 }
 .portal-brand small {
 	color: var(--muted);
-}
-.brand-mark {
-	background: var(--grad);
-	box-shadow:
-		0 12px 24px -10px rgba(79, 107, 255, 0.9),
-		inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-.brand-mark .stitch {
-	stroke: #fff;
-}
-.brand-mark .needle {
-	fill: #ffd84d;
 }
 .portal-headline {
 	color: var(--ink);

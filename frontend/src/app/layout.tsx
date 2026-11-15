@@ -12,7 +12,20 @@ export async function generateMetadata(): Promise<Metadata> {
 		title: meta.rootTitle,
 		description: meta.rootDescription,
 		icons: {
-			icon: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🤖%3C/text%3E%3C/svg%3E",
+			icon: [
+				{ url: "/favicon/favicon.ico" },
+				{
+					url: "/favicon/favicon-32x32.png",
+					sizes: "32x32",
+					type: "image/png",
+				},
+				{
+					url: "/favicon/favicon-16x16.png",
+					sizes: "16x16",
+					type: "image/png",
+				},
+			],
+			apple: "/favicon/apple-touch-icon.png",
 		},
 	};
 }

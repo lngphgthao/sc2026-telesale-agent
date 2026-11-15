@@ -1,6 +1,11 @@
 // Mirrors backend/src/api/schemas.py. JSON stays snake_case.
 
-export type Channel = "hotline" | "chat_fanpage" | "zalo_oa" | "web_chat" | "telegram";
+export type Channel =
+	| "hotline"
+	| "chat_fanpage"
+	| "zalo_oa"
+	| "web_chat"
+	| "telegram";
 export type InputMode = "clean" | "asr_transcript" | "chat_teencode";
 export type IdentityStatus =
 	| "resolved"
@@ -111,6 +116,15 @@ export interface SessionStats {
 	ended: number;
 	by_outcome: Record<SessionOutcome | "other", number>;
 	handoff: number;
+	calls_to_close?: { customers: number; average: number | null };
+	latency?: {
+		samples: number;
+		p50_ms: number | null;
+		p95_ms: number | null;
+		ttft_samples?: number;
+		ttft_p50_ms?: number | null;
+		ttft_p95_ms?: number | null;
+	};
 }
 
 export interface TurnCreateRequest {

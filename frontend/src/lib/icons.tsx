@@ -40,19 +40,9 @@ export function Icon({
 	);
 }
 
-/** Brand stitch-and-needle mark used by the sidebar and the account portal. */
+/** Vectoriis mark. The icon's opaque pixels take the theme gradient; the leaf stays transparent. */
 export function BrandMark() {
-	return (
-		<div className="brand-mark">
-			<svg viewBox="0 0 32 32" aria-hidden="true">
-				<path
-					className="stitch"
-					d="M22.500 10.500C21 8.200 18.800 7 16 7c-3.500 0-5.800 1.800-5.800 4.300 0 5.500 12.400 2.900 12.400 9.300 0 2.700-2.600 4.600-6.400 4.600-3.200 0-5.800-1.300-7.400-3.600"
-				/>
-				<circle className="needle" cx="25" cy="7.500" r="2.300" />
-			</svg>
-		</div>
-	);
+	return <div className="brand-mark" />;
 }
 
 /** Moon/sun pair; aurora.css shows the right one for the current theme via the button id. */

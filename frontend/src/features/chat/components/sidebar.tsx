@@ -20,6 +20,7 @@ export const NAV: { key: ViewKey; icon: IconName }[] = [
 	{ key: "products", icon: "box" },
 	{ key: "promotions", icon: "tag" },
 	{ key: "policies", icon: "doc" },
+	{ key: "evaluation", icon: "chart" },
 ];
 
 export function Sidebar({
@@ -53,9 +54,7 @@ export function Sidebar({
 				title={copy.home}
 			>
 				<BrandMark />
-				<div className="brand-text">
-					Vectoriis<small>{copy.brandSub}</small>
-				</div>
+				<div className="brand-text">Vectoriis</div>
 			</Link>
 			<div className="side-main">
 				<div className="nav-label">{copy.navLabel}</div>
