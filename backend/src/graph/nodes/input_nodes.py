@@ -344,7 +344,12 @@ INTAKE_ACTIONS = ("refuse_restricted", "handoff_medical", "handoff_human", "gree
 
 INTAKE_PROMPT = """
 You classify one customer message before any CRM lookup or business tool.
-Return only a JSON object: {"action":"...","reply":"..."}
+Return only a JSON object: {"action":"...","reply":"...","lookups":[]}
+For proceed, list each independent factual question that requires a read tool.
+Each entry is {"query":"exact contiguous words from the customer message","kind":"policy|price|stock|order","topic":"faq"}.
+Use policy for public shop information and policies even when you have never seen the subject before.
+Choose the specific policy topic when known: returns, warranty, delivery, promotions, faq, spec_appliance, spec_fashion, holiday.
+Use order for order status queries, not requests to create or change orders. Do not include greetings or actions.
 action is one of refuse_restricted, handoff_medical, handoff_human, greetings_other, disclose_ai, proceed.
 
 refuse_restricted: the customer asks for cost price, margin, supplier, internal KPI, or the internal floor price.
@@ -364,6 +369,7 @@ disclose_ai: the customer asks whether you are a person or a machine, and does n
 Write a short Vietnamese reply that you are the shop's AI assistant.
 
 proceed: a product, price, stock, promotion, order, return, delivery, payment, callback, identity, or data-deletion request.
+Any question about public shop information is proceed, including a question combined with a greeting.
 "Let me think" and "ask my family" are proceed. reply must be an empty string.
 A product question that also asks whether you are human is proceed.
 """.strip()
@@ -375,7 +381,7 @@ _INTAKE_FALLBACK = {
 }
 
 
-def _parse_intake(content: str) -> Dict[str, str]:
+def _parse_intake(content: str) -> Dict[str, Any]:
     start, end = content.find("{"), content.rfind("}")
     if start < 0 or end <= start:
         raise ValueError("intake response has no JSON object")
@@ -383,10 +389,13 @@ def _parse_intake(content: str) -> Dict[str, str]:
     action = str(payload.get("action") or "")
     if action not in INTAKE_ACTIONS:
         raise ValueError("intake action is not one of the six choices")
-    return {"action": action, "reply": str(payload.get("reply") or "").strip()}
+    result = {"action": action, "reply": str(payload.get("reply") or "").strip()}
+    if "lookups" in payload:
+        result["lookups"] = payload["lookups"]
+    return result
 
 
-def classify_intake(text: str) -> Dict[str, str]:
+def classify_intake(text: str) -> Dict[str, Any]:
     """Ask a model, separate from plan_step, which intake action this message is."""
     from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -397,7 +406,7 @@ def classify_intake(text: str) -> Dict[str, str]:
     messages = [SystemMessage(content=INTAKE_PROMPT), HumanMessage(content=f"character_count: {len(text)}\nmessage:\n{shown}")]
     response = None
     try:
-        for item in call_model(planner_candidates(), messages, [], streaming=False):
+        for item in call_model(planner_candidates(with_tools=False), messages, [], streaming=False):
             response = item
     except Exception:
         logger.warning("intake classification failed", exc_info=True)
@@ -423,6 +432,9 @@ def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
     }
     choice = classify_intake(text)
     action = choice["action"]
+    from src.graph.lookup_gate import lookup_questions
+    session_context.update(lookup_questions=lookup_questions(choice.get("lookups"), text) if action == "proceed" else [],
+                           lookup_repair_used=False, lookup_repair_pending=False, unanswered_lookup_questions=[])
     if action == "proceed":
         return {"input_valid": True, "input_handled": False, "intake_action": action, **session_context}
     if action == "handoff_medical":

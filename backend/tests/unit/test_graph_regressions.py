@@ -16,6 +16,102 @@ from src.graph.tool_execution import invoke_checked
 from src.memory.working.postgres_store import PostgresMemoryStore
 
 
+@pytest.mark.parametrize("faq", [
+    "tôi ghé thử máy mà không đặt lịch trước được không?",
+    "cửa hàng có khu để khách thử tiếng ồn của máy không?",
+])
+@pytest.mark.parametrize("outcome", ["missing_knowledge", "technical_error", "answered"])
+def test_graph_repairs_only_unchecked_question_before_streaming(runtime, monkeypatch, tmp_path, faq, outcome):
+    from src.graph.builder import build_graph
+    from src.graph import builder
+    from src.knowledge_gap.capture import record_turn
+    from src.knowledge_gap.store import GapStore
+    from langchain_core.messages import messages_to_dict
+
+    warranty = "Máy này bảo hành bao lâu"
+    customer = f"{warranty}, và {faq}"
+    runtime.customer_text = customer
+    emitted = []
+    runtime.on_segment = emitted.append
+    executions = []
+
+    @tool("policy.lookup")
+    def policy_lookup(topic: str, query: str) -> dict:
+        """Look up public policy."""
+        assert not emitted
+        executions.append((topic, query))
+        if topic == "warranty":
+            return {"status": "success", "facts": {"warranty_months": 12}}
+        return {"status": "error" if outcome == "technical_error" else "success",
+                "sections": [{"text": "Khách có thể thử máy tại cửa hàng."}] if outcome == "answered" else []}
+
+    monkeypatch.setattr("src.mcp_servers.graph_tools", lambda: [policy_lookup])
+    monkeypatch.setattr(input_nodes, "classify_intake", lambda _: {
+        "action": "proceed", "reply": "", "lookups": [
+            {"query": warranty, "kind": "policy", "topic": "warranty"},
+            {"query": faq, "kind": "policy"},
+        ],
+    })
+    for node in ("normalize_input_node", "resolve_identity_node", "build_call_brief_node", "refresh_call_brief_node"):
+        monkeypatch.setattr(builder, node, lambda _: {})
+    draft = "Máy bảo hành 12 tháng. Em chưa có thông tin cho ý còn lại."
+    final = ("Máy bảo hành 12 tháng. Anh có thể thử máy tại cửa hàng ạ." if outcome == "answered"
+             else "Máy bảo hành 12 tháng. Em chưa xác minh được ý còn lại ạ.")
+    replies = iter([
+        AIMessage(content="", tool_calls=[{"name": "policy.lookup", "id": "warranty",
+                                          "args": {"topic": "warranty", "query": warranty}}]),
+        AIMessage(content=draft),
+        AIMessage(content=final),
+    ])
+    monkeypatch.setattr(planner, "planner_llm", Mock(stream=lambda _: iter([next(replies)])))
+    monkeypatch.setattr(safety_nodes, "review_output", lambda case: {
+        "pass": True, "unanswered": [] if case["lookup_questions"][1]["lookup_result"]["sections"] else [1],
+    })
+    gaps = GapStore(tmp_path)
+
+    def persist(value):
+        messages = value["messages"]
+        record_turn(value, {"messages": messages_to_dict(messages)}, gaps)
+        return {}
+
+    monkeypatch.setattr(builder, "persist_turn_node", persist)
+    result = build_graph().invoke({**state(), "messages": [HumanMessage(content=customer)]})
+    assert executions == [("warranty", warranty), ("faq", faq)]
+    assert result["output_valid"] and emitted == [final + "\n"]
+    assert all(m.content != draft + "\n" for m in result["messages"])
+    expected = [] if outcome == "answered" else [(faq, outcome)]
+    assert [(gap["question"], gap["kind"]) for gap in gaps.list()] == expected
+
+
+def test_order_question_without_id_asks_and_never_fabricates_lookup(monkeypatch):
+    question = "Đơn hàng của tôi đang ở đâu?"
+    value = {**state(), "messages": [HumanMessage(content=question), AIMessage(content="Em chưa biết ạ.")],
+             "lookup_questions": [{"query": question, "kind": "order", "topic": "faq"}]}
+    monkeypatch.setattr(safety_nodes, "review_output", lambda _: {"pass": True, "unanswered": [0]})
+    result = safety_nodes.output_guardrail_node(value)
+    assert "mã đơn hàng" in result["messages"][0].content
+    assert result["unanswered_lookup_questions"][0]["kind"] == "lookup_missing"
+
+    @tool("order.status")
+    def order_status(order_id: str) -> dict:
+        """Read the current order status."""
+        pytest.fail("A guessed order must never reach the tool")
+
+    assert invoke_checked(order_status, {"order_id": "OD123"}, value)["error"] == "lookup_identifier_required"
+
+
+@pytest.mark.parametrize("query,expected", [
+    ("AirPure X giá bao nhiêu?", {"sku": "SKU-AP-X"}),
+    ("AirPure X bản 2024 giá bao nhiêu?", {"sku": "SKU-AP-X-2024"}),
+    ("AirPure giá bao nhiêu?", None),
+    ("AirPure X và AirPure Y giá bao nhiêu?", None),
+])
+def test_lookup_requires_unambiguous_catalog_model(query, expected):
+    from src.graph.lookup_gate import lookup_args
+
+    assert lookup_args({"query": query, "kind": "price"}, state()) == expected
+
+
 def state():
     return {"session_id": "S000801", "turn_id": "S000801-T002", "customer_id": "C051",
             "customer_info": {"phone": "0901234567", "name": "Loan", "call_date": "2026-10-15"},

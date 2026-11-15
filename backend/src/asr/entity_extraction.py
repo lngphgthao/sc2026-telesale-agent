@@ -64,6 +64,22 @@ def _money_role(text: str, start: int) -> tuple[str, int]:
     if not cues:
         return "price_vnd", 0
     role = max(cues)[1]
+    if role == "price_vnd":
+        # In "bên kia giá ...", the generic word "giá" does not turn a
+        # competitor quote into our selling price. Stop at a prior amount or
+        # an explicit change of subject so old context cannot leak forward.
+        contextual = []
+        for candidate, pattern in _ROLES:
+            if candidate in {"price_vnd", "list_price"}:
+                continue
+            for match in pattern.finditer(prefix):
+                tail = prefix[match.end():]
+                if len(tail) <= 40 and not re.search(
+                        r"\d|\b(?:triệu|nghìn|ngàn|đồng|vnd|nhưng|còn|bên em|shop)\b",
+                        tail, re.I):
+                    contextual.append((match.end(), candidate))
+        if contextual:
+            role = max(contextual)[1]
     return ("price_vnd", 1) if role == "list_price" else (role, 3 if role == "price_vnd" else 2)
 
 
@@ -220,3 +236,9 @@ def attach_entities(dialogue: dict, call_date: str | None = None, *,
         if len(values) > 1:
             result.pop(key, None)
     dialogue["entities"] = result
+    from .context_entities import enrich_contextual_entities
+
+    enriched = enrich_contextual_entities(dialogue, products, call_date)
+    dialogue["turns"] = enriched["turns"]
+    dialogue["entities"] = enriched["entities"]
+    dialogue["entity_relation_evidence"] = enriched["entity_relation_evidence"]

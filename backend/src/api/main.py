@@ -21,6 +21,7 @@ from src.api.routers import (
     customers,
     evaluation,
     health,
+    knowledge_gaps,
     products,
     sessions,
     transcriptions,
@@ -129,6 +130,7 @@ app.include_router(transcriptions.router, tags=["Transcriptions"], **_api)
 app.include_router(transcriptions.stream_router, prefix="/api", tags=["Transcriptions"])
 app.include_router(chat.router, prefix="/api", tags=["Chat"])
 app.include_router(evaluation.router, prefix="/api/eval", tags=["Evaluation"])
+app.include_router(knowledge_gaps.router, tags=["Knowledge Gaps"], **_api)
 mount_mcp(app)
 
 

@@ -3173,13 +3173,14 @@ def _warranty_months(sku: str, effective: str) -> Optional[int]:
 
 class PolicyLookupInput(BaseModel):
     topic: str = Field(description="returns, warranty, delivery, promotions, privacy, conduct, faq, spec_appliance, spec_fashion, or holiday")
+    query: str | None = Field(default=None, description="Customer's specific public policy question, used to retrieve reviewed supplements")
     order_id: str | None = Field(default=None, description="For an existing order, apply its purchase-date policy")
     sku: str | None = Field(default=None, description="For warranty, the product SKU whose warranty_months to return")
     on: str | None = None
 
 
 @tool("policy.lookup", args_schema=PolicyLookupInput)
-def policy_lookup(topic: str, order_id: str | None = None, sku: str | None = None, on: str | None = None):
+def policy_lookup(topic: str, order_id: str | None = None, sku: str | None = None, on: str | None = None, query: str | None = None):
     """Retrieve public shop policy evidence, using the order date when appropriate."""
     if topic not in {"returns", "warranty", "delivery", "promotions", "privacy", "conduct", "faq", "spec_appliance", "spec_fashion", "holiday"}:
         return {"status": "invalid_input", "error": "unknown_policy_topic"}
@@ -3217,8 +3218,16 @@ def policy_lookup(topic: str, order_id: str | None = None, sku: str | None = Non
         facts = {**facts, **milestone_facts}
     if topic == "warranty" and isinstance(sku, str) and sku.strip():
         facts = {**facts, "sku": sku.strip(), "warranty_months": _warranty_months(sku.strip(), effective)}
+    from src.knowledge_gap.store import GapStore
+    from src.graph.runtime import current_turn
+    runtime = current_turn.get()
+    supplements = GapStore()
+    # The query comes from the actual question, never evaluator success_if/expected_answer.
+    question = query or (runtime.customer_text if runtime else "")
+    sections = sections + supplements.search(question, topic, sku=sku, on=effective)
     return {"status": "success", "topic": topic, "effective_on": effective, "version": version,
-            "order_id": order_id, "source": source, "facts": facts, "sections": sections}
+            "order_id": order_id, "source": source, "facts": facts, "sections": sections,
+            "knowledge_gap_sha256": supplements.snapshot()}
 
 
 _POLICY_QUERY = {

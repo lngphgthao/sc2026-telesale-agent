@@ -163,7 +163,7 @@ def make_report(scenarios_path, trace_path, baseline_path, selected=None):
         reference_hash = left.get("environment", {}).get("reference_sha256")
         pair_verified = pair_verified and bool(reference_hash) and reference_hash == right.get("environment", {}).get("reference_sha256")
         pair_verified = pair_verified and full_manifest.get("options", {}).get("stream", False) == base_manifest.get("options", {}).get("stream", False)
-        for key in ("reference_runtime_sha256", "runtime_environment"):
+        for key in ("reference_runtime_sha256", "runtime_environment", "knowledge_gap_sha256"):
             if key in left or key in right:
                 pair_verified = pair_verified and bool(left.get(key)) and left.get(key) == right.get(key)
     if not pair_verified:

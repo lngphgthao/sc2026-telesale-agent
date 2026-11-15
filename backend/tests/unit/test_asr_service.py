@@ -16,8 +16,9 @@ def _dialogue(key):
 def test_transcribe_maps_dialogue_to_transcript(monkeypatch, tmp_path, key):
     seen = {}
 
-    def fake_transcribe_file(audio, call_id, model_dir):
+    def fake_transcribe_file(audio, call_id, model_dir, **options):
         seen.update(audio=audio, model_dir=model_dir)
+        assert options["diarization"] is False
         return _dialogue(key)
 
     monkeypatch.setenv("ASR_MODEL_DIR", str(tmp_path))
@@ -27,7 +28,8 @@ def test_transcribe_maps_dialogue_to_transcript(monkeypatch, tmp_path, key):
 
     assert transcript == asr_service.Transcript(
         text="em muốn mua size 42",
-        segments=[{"start_ms": 250, "end_ms": 1500, "text": "em muốn mua size 42"}],
+        segments=[{"start_ms": 250, "end_ms": 1500, "text": "em muốn mua size 42",
+                   "speaker": "C", "role_source": "declared_customer_upload"}],
         duration_ms=2500,
         model="zipformer-30m-rnnt",
     )
@@ -41,7 +43,7 @@ def test_transcribe_requires_model_dir(monkeypatch):
 
 
 def test_transcribe_wraps_missing_weights(monkeypatch, tmp_path):
-    def missing(*_args):
+    def missing(*_args, **_kwargs):
         raise FileNotFoundError(tmp_path / "encoder.onnx")
 
     monkeypatch.setenv("ASR_MODEL_DIR", str(tmp_path))

@@ -47,6 +47,10 @@ class AgentState(TypedDict, total=False):
     reply_source: Optional[str]
     output_valid: bool
     guardrail_feedback: Optional[str]
+    lookup_questions: List[Dict[str, Any]]
+    lookup_repair_used: bool
+    lookup_repair_pending: bool
+    unanswered_lookup_questions: List[Dict[str, Any]]
 
     # Control flow
     is_handoff: bool

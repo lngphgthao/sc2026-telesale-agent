@@ -53,6 +53,10 @@ def collect_evidence(state):
     budget = _active_budget(state)
     entries = {}
     for entry in state.get("tool_evidence") or []:
+        if entry.get("name") == "policy.lookup":
+            from src.knowledge_gap.store import GapStore
+            if (entry.get("result") or {}).get("knowledge_gap_sha256") != GapStore().snapshot():
+                continue
         if entry.get("session_id") != state.get("session_id") or entry.get("customer_id") != state.get("customer_id") or entry.get("on") != on:
             continue
         ttl = float(os.getenv("GRAPH_EVIDENCE_TTL_SECONDS", "300"))

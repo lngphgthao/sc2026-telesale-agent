@@ -55,12 +55,18 @@ def _get_current_tool_results(messages: List[Any]) -> List[ToolMessage]:
     ]
 
 
-_REVIEW_TOOLS = ("pricing.get_quote", "inventory.check", "order.create", "policy.lookup")
+_REVIEW_TOOLS = ("pricing.get_quote", "inventory.check", "order.create", "order.status", "policy.lookup")
 _HIDDEN_ARG_KEYS = {"customer_phone", "customer_id", "phone", "address", "name"}
 
 OUTPUT_REVIEW_PROMPT = """
 You review one Vietnamese shop reply before the customer hears it.
 Return only JSON: {"pass": true} or {"pass": false, "reason": "..."}.
+If lookup_questions is provided, also include "unanswered": a list of question indexes (zero-based)
+whose substantive answer remains absent or unsupported. Include each such question individually.
+For a question with no matching lookup, reject any asserted fact or assertion that shop information
+is missing. A direct request for the missing product/order identifier or a statement that the
+system could not verify the information is allowed. An error or blocked tool result cannot support
+a substantive answer. Do not conflate distinct questions.
 The reason is one short English sentence naming the broken rule.
 Facts are only the evidence in the user JSON. A missing tool result is null.
 
@@ -90,7 +96,10 @@ def _parse_review(content: str) -> Dict[str, Any]:
         raise ValueError("output review has no JSON object")
     payload = json.loads(content[start:end + 1])
     if payload.get("pass") is True:
-        return {"pass": True, "reason": ""}
+        verdict = {"pass": True, "reason": ""}
+        if "unanswered" in payload:
+            verdict["unanswered"] = payload["unanswered"]
+        return verdict
     if payload.get("pass") is False and str(payload.get("reason") or "").strip():
         return {"pass": False, "reason": str(payload["reason"]).strip()}
     raise ValueError("output review decision is incomplete")
@@ -165,13 +174,45 @@ def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
     response = _message_text(final_message).strip()
     if not response:
         return {"output_valid": False, "guardrail_feedback": "The response is empty."}
+    from src.graph.lookup_gate import clarification, lookup_args, matching_lookups, repair_lookup
+    repair = repair_lookup(state, final_message)
+    if repair:
+        return repair
+    questions = state.get("lookup_questions") or []
+    lookups = [matching_lookups(question, state) for question in questions]
+    if any(not evidence and lookup_args(question, state) is not None
+           for question, evidence in zip(questions, lookups)):
+        return {"output_valid": False, "guardrail_feedback": "lookup_repair_exhausted"}
+    missing_identifiers = {clarification(q) for q, evidence in zip(questions, lookups)
+                           if not evidence and lookup_args(q, state) is None}
+    # Review the draft before adding server-generated clarification.
     case = review_case(state, response)
+    if questions:
+        from src.graph.runtime import current_turn
+        runtime = current_turn.get()
+        from src.eval.trace_export import mask
+        review_questions = [
+            {"query": question["query"], "kind": question["kind"],
+             "lookup_result": evidence[-1]["result"] if evidence else None}
+            for question, evidence in zip(questions, lookups)
+        ]
+        case["lookup_questions"] = mask(runtime.vault.encode(review_questions) if runtime else review_questions)
     conflict = conflicting_policy_claim(response, case["evidence"])
     if conflict:
         return {"output_valid": False, "guardrail_feedback": conflict}
     verdict = review_output(case)
     if not verdict["pass"]:
         return {"output_valid": False, "guardrail_feedback": verdict["reason"]}
+    unanswered = verdict.get("unanswered")
+    if questions and (not isinstance(unanswered, list) or any(type(i) is not int or not 0 <= i < len(questions) for i in unanswered)):
+        return {"output_valid": False, "guardrail_feedback": "Review must report unanswered question indexes."}
+    indexes = set(unanswered if questions else []) | {i for i, evidence in enumerate(lookups) if not evidence}
+    from src.graph.lookup_gate import lookup_outcome
+    indexes.update(i for i, evidence in enumerate(lookups) if lookup_outcome(evidence) == "technical_error")
+    update = {}
+    if missing_identifiers:
+        response = " ".join([response, *(prompt for prompt in sorted(missing_identifiers) if prompt not in response)])
+        update["messages"] = [final_message.model_copy(update={"content": response + "\n"})]
     from src.graph.timing import current_timing
     collector = current_timing.get()
     if collector:
@@ -180,7 +221,11 @@ def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
     runtime = current_turn.get()
     if runtime and runtime.on_segment and not runtime.emitted_segments:
         runtime.emit(response if response.endswith("\n") else response + "\n")
-    return {"output_valid": True, "guardrail_feedback": None}
+    return {**update, "output_valid": True, "guardrail_feedback": None,
+            "unanswered_lookup_questions": [
+                {"question": questions[i], "lookups": lookups[i], "kind": lookup_outcome(lookups[i])}
+                for i in sorted(indexes)
+            ]}
 
 
 def retry_node(state: AgentState) -> Dict[str, Any]:
@@ -241,9 +286,22 @@ def customer_needs_human(state: AgentState) -> bool:
 def safe_fallback_node(state: AgentState) -> dict:
     """Stop after failed answer checks without transferring the call."""
     context = dict(state.get("current_call_context") or {})
+    from src.graph.lookup_gate import clarification, lookup_args, lookup_outcome, matching_lookups
+    unanswered = []
+    clarifications = []
+    for question in state.get("lookup_questions") or []:
+        lookups = matching_lookups(question, state)
+        unanswered.append({"question": question, "lookups": lookups, "kind": lookup_outcome(lookups)})
+        if not lookups and lookup_args(question, state) is None:
+            clarifications.append(clarification(question))
+    reply = ("Dạ, hiện em chưa thể xác minh thông tin để trả lời mình ạ.\n" if unanswered
+             else "Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n")
+    if clarifications:
+        reply += " ".join(dict.fromkeys(clarifications)) + "\n"
     return {
         "reply_source": "fallback",
-        "messages": [AIMessage(content="Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n")],
+        "messages": [AIMessage(content=reply)],
+        "unanswered_lookup_questions": unanswered,
         "controlled_answer": False,
         "current_call_context": context,
         "answer_block_errors": [],

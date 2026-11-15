@@ -174,6 +174,12 @@ def persist_turn_node(state: AgentState) -> Dict[str, Any]:
         payload=payload,
         channel=(state.get("customer_info") or {}).get("channel") or "web_chat",
     )
+    try:
+        from src.knowledge_gap.capture import record_turn
+        record_turn({**state, "turn_id": turn_id, "turn_number": turn_number}, payload)
+    except Exception as error:
+        # Feedback storage must not invalidate a completed customer turn.
+        logger.warning("knowledge gap capture failed: %s", type(error).__name__)
     return {
         "session_id": session_id,
         "session_started_at": state.get("session_started_at") or now,
@@ -591,6 +597,11 @@ def persist_call_node(state: AgentState) -> Dict[str, Any]:
         ended_at=ended_at,
         payload=episode,
     )
+    try:
+        from src.knowledge_gap.capture import record_outcome
+        record_outcome(session_id, episode.get("outcome"))
+    except Exception as error:
+        logger.warning("knowledge gap outcome capture failed: %s", type(error).__name__)
 
     profile_updates = _successful_profile_updates(events)
     committed_keys: List[str] = []

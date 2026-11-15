@@ -112,3 +112,9 @@ Diagnostics v2 bổ sung `timing_protocol_version`, `correlation_id`, `spans` (p
 Run v1 chỉ đối chiếu các stage có mốc tương đương; không gộp mẫu v1/v2 để kết luận cải thiện KPI. Schema trace BTC giữ nguyên. HTTP end-to-end, hậu xử lý extractor và phần graph chạy sau token cuối ghi riêng. `null` Call Brief giữ nguyên, có lý do trong diagnostics. Giữ mọi lượt hội thoại để chấm BTC; chỉ thống kê latency riêng trong summary bỏ ba lượt warm-up. Dưới 100 lượt phải coi kết luận latency là provisional. Public sample chỉ có 39 lượt/config.
 
 Extractor hiện dùng quy tắc bảo thủ, cần audit các nhãn `questions`, `claims`, `facts_used`. Collector không tự công nhận nhãn chính xác: `qualified_for_metrics=false` kèm lý do. Mask PII trong trace/diagnostics; masking không phải bằng chứng rằng câu trả lời trước khi mask không lộ PII. `report.json` giữ kết quả nguyên bản BTC, có thể chứa kỳ vọng từ dataset; giữ artifact trong thư mục riêng được gitignore.
+## Knowledge Gap Loop
+
+Vòng cải tiến M1 có hướng dẫn riêng tại [docs/knowledge-gap-loop.md](../docs/knowledge-gap-loop.md).
+Ca gap mới nằm ngoài bộ golden; dùng `python -m src.knowledge_gap compare-rounds`
+để so cùng cấu hình giữa hai vòng. Cặp full/baseline trong mỗi vòng phải dùng
+cùng snapshot phần bổ sung đã duyệt.

@@ -47,11 +47,13 @@ def status(x_sc2026_eval_token: str | None = Header(default=None)):
     from src.graph.builder import graph, GRAPH_RECURSION_LIMIT
     from src.config import deepseek_llm, llm, groq_llm, PROVIDER_ORDER
     from src.eval.environment import runtime_reference_digest
+    from src.knowledge_gap.store import GapStore
     return {
         "protocol": 1, "environment": marker, "isolated_storage": True, "storage_mode": "shared_database_private_schema",
         "application_sha256": APPLICATION_SHA256,
         "source_tree_matches_runtime": APPLICATION_SHA256 == application_source_sha256(),
         "reference_runtime_sha256": runtime_reference_digest(get_postgres_memory_store().engine),
+        "knowledge_gap_sha256": GapStore().snapshot(),
         "runtime_environment": {"host": platform.node(), "platform": platform.platform(),
                                 "python": platform.python_version(), "processor": platform.processor(), "cpu_count": os.cpu_count()},
         "execution": {"graph_recursion_limit": GRAPH_RECURSION_LIMIT, "response_mode": "buffered_or_verified_segments",

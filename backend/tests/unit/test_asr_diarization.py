@@ -57,51 +57,27 @@ def test_undeclared_single_voice_remains_unknown_and_evaluable(monkeypatch):
     assert dialogue["turns"][0]["speaker_id"] == 0
 
 
-def test_diarizer_uses_sherpa_result_and_clamps_to_audio(monkeypatch, tmp_path):
-    segmentation = tmp_path / "seg.onnx"
-    embedding = tmp_path / "emb.onnx"
-    segmentation.write_bytes(b"model")
-    embedding.write_bytes(b"model")
+@pytest.mark.parametrize("num_speakers", [1, 2])
+def test_diarizer_validates_models_and_uses_clean_recipe(monkeypatch, tmp_path, num_speakers):
+    segmentation, embedding, vad = [tmp_path / name for name in ("seg.onnx", "emb.onnx", "vad.onnx")]
+    for path in (segmentation, embedding, vad):
+        path.write_bytes(b"model")
     monkeypatch.setattr(diarization, "model_paths", lambda: (segmentation, embedding))
 
-    class Config:
-        def __init__(self, **kwargs):
-            self.kwargs = kwargs
-            if "num_clusters" in kwargs:
-                assert kwargs["num_clusters"] == 0
-                assert kwargs["threshold"] == 0.65
+    def separate(audio, seg, emb, vad_path, count, threads, timings):
+        assert (seg, emb, vad_path, count, threads) == (segmentation, embedding, vad, num_speakers, 4)
+        timings["embedding"] = 0.01
+        return [{"start": 0.0, "end": 0.6, "speaker_id": 0}]
 
-        def validate(self):
-            return True
-
-    class Result:
-        def sort_by_start_time(self):
-            return [type("Segment", (), {"start": 0.0, "end": 0.6, "speaker": 5})(),
-                    type("Segment", (), {"start": 0.8, "end": 2.0, "speaker": 2})()]
-
-    class Model:
-        sample_rate = 16000
-
-        def __init__(self, config):
-            assert config.validate()
-
-        def process(self, audio):
-            assert len(audio) == 16000
-            return Result()
-
-    import sherpa_onnx
-
-    for name in ("OfflineSpeakerDiarizationConfig", "OfflineSpeakerSegmentationModelConfig",
-                 "OfflineSpeakerSegmentationPyannoteModelConfig", "SpeakerEmbeddingExtractorConfig",
-                 "FastClusteringConfig"):
-        monkeypatch.setattr(sherpa_onnx, name, Config)
-    monkeypatch.setattr(sherpa_onnx, "OfflineSpeakerDiarization", Model)
-    assert diarization.diarize(np.zeros(16000, dtype="float32")) == [
-        {"start": 0.0, "end": 0.6, "speaker_id": 5},
-        {"start": 0.8, "end": 1.0, "speaker_id": 2},
-    ]
+    monkeypatch.setattr("src.asr.audio.clean_diarization.separate", separate)
+    timings = {}
+    assert diarization.diarize(np.zeros(16000, dtype="float32"), num_speakers=num_speakers,
+                              vad_model_path=vad, timings=timings)[0]["speaker_id"] == 0
+    assert timings["embedding"] == 0.01
     with pytest.raises(ValueError, match="16 kHz"):
         diarization.diarize(np.zeros(16000), 44100)
+    with pytest.raises(ValueError, match="one or two"):
+        diarization.diarize(np.zeros(16000), num_speakers=3)
 
 
 def test_zipformer_decodes_each_diarized_span_and_preserves_voice_id(monkeypatch, tmp_path):
@@ -110,10 +86,11 @@ def test_zipformer_decodes_each_diarized_span_and_preserves_voice_id(monkeypatch
     waveform[1600:11200] = 0.2
     waveform[17600:27200] = 0.2
     sf.write(audio, waveform, 16000)
-    monkeypatch.setattr("src.asr.audio.zipformer_engine.diarize", lambda _audio, _sr, **_options: [
-        {"start": 0.0, "end": 0.8, "speaker_id": 2},
-        {"start": 1.0, "end": 1.8, "speaker_id": 1},
-    ])
+    def separate_call(_audio, _sr, **options):
+        assert options["num_speakers"] == 2
+        return [{"start": 0.0, "end": 0.8, "speaker_id": 2},
+                {"start": 1.0, "end": 1.8, "speaker_id": 1}]
+    monkeypatch.setattr("src.asr.audio.zipformer_engine.diarize", separate_call)
     monkeypatch.setattr("src.asr.audio.zipformer_engine.assign_roles", diarization.assign_roles)
 
     class Recognizer:
@@ -135,7 +112,7 @@ def test_zipformer_decodes_each_diarized_span_and_preserves_voice_id(monkeypatch
     results = engine.transcribe(audio)
     assert [r["speaker_id"] for r in results] == [2, 1]
     assert [r["speaker"] for r in results] == ["A", "C"]
-    assert [r["start"] for r in results] == pytest.approx([0.02, 1.02], abs=0.03)
+    assert [r["start"] for r in results] == pytest.approx([0.0, 1.0], abs=0.03)
 
 
 def test_single_voice_cluster_keeps_voice_id_and_declared_customer_role(monkeypatch, tmp_path):
@@ -144,8 +121,10 @@ def test_single_voice_cluster_keeps_voice_id_and_declared_customer_role(monkeypa
     waveform[1600:11200] = 0.2
     waveform[17600:27200] = 0.2
     sf.write(audio, waveform, 16000)
-    monkeypatch.setattr("src.asr.audio.zipformer_engine.diarize", lambda _audio, _sr, **_options: [
-        {"start": 0.0, "end": 2.0, "speaker_id": 0}])
+    def separate_customer(_audio, _sr, **options):
+        assert options["num_speakers"] == 1
+        return [{"start": 0.0, "end": 2.0, "speaker_id": 0}]
+    monkeypatch.setattr("src.asr.audio.zipformer_engine.diarize", separate_customer)
 
     class Recognizer:
         def create_stream(self):
@@ -159,9 +138,9 @@ def test_single_voice_cluster_keeps_voice_id_and_declared_customer_role(monkeypa
                              single_speaker_customer=True)
     engine.recognizer = Recognizer()
     turns = engine.transcribe(audio)
-    assert engine.diarization_method == "sherpa_onnx"
+    assert engine.diarization_method == "reverb_eres2net_vad_clean"
     assert len(turns) == 1
-    assert len(turns[0]["asr_segments"]) == 2
+    assert len(turns[0]["asr_segments"]) == 1
     assert all(turn["speaker_id"] == 0 for turn in turns)
     assert all(turn["speaker"] == "C" for turn in turns)
     assert all(turn["role_source"] == "declared_customer_only" for turn in turns)

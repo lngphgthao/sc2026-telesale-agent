@@ -154,13 +154,19 @@ def invoke_checked(tool, args, state):
     except (ValueError, TypeError) as error:
         return _error("invalid_tool_arguments", detail=str(error), tool=tool.name)
     name = tool.name
+    from src.graph.lookup_gate import missing_lookup_identifier
+    if missing_lookup_identifier(name, args, state):
+        return _error("lookup_identifier_required", tool=name)
     if state.get("needs_identity") and name not in {"catalog.search", "inventory.check", "policy.lookup", "handoff.transfer"}:
         return _error("identity_required", missing=state.get("missing_identity_fields") or ["phone", "name"])
     if runtime and args.get("order_id") and name in {"order.status", "order.update", "policy.lookup"}:
         from src.memory.working.postgres_store import get_postgres_memory_store
         from sqlalchemy import text
-        with get_postgres_memory_store().engine.connect() as connection:
-            owner = connection.execute(text("SELECT customer_id FROM orders WHERE order_id=:id"), {"id": args["order_id"]}).scalar_one_or_none()
+        try:
+            with get_postgres_memory_store().engine.connect() as connection:
+                owner = connection.execute(text("SELECT customer_id FROM orders WHERE order_id=:id"), {"id": args["order_id"]}).scalar_one_or_none()
+        except Exception as error:
+            return _error("order_ownership_verification_failed", tool=name, detail=type(error).__name__)
         if owner != state.get("customer_id"):
             return _error("order_identity_mismatch")
     if runtime and runtime.remaining() <= 0:
@@ -182,7 +188,9 @@ def invoke_checked(tool, args, state):
                     and all(not value or value == prior_args.get(field) or field == "name" and value == prior_result.get("name") for field, value in args.items() if field != "on")):
                 runtime.cache_hits += 1
                 return prior_result
-        if name in READ_TOOLS:
+        if name in READ_TOOLS and not (state.get("lookup_questions") and name in {
+            "policy.lookup", "pricing.get_quote", "inventory.check", "order.status"
+        }):
             from src.graph.evidence import reusable_evidence
             previous = next((entry for entry in reversed(reusable_evidence(state))
                              if entry["name"] == name and invocation_key(name, entry["args"]) == key), None)
@@ -263,7 +271,7 @@ def execute_tools_node(state):
         for task in pending:
             task.result()
     from src.graph.evidence import reusable_evidence
-    update = {"messages": results, "tool_evidence": reusable_evidence(state)}
+    update = {"messages": results, "tool_evidence": reusable_evidence(state), "lookup_repair_pending": False}
     for call, message in zip(calls, results):
         result = json_result(message)
         if call["name"] == "handoff.transfer" and result.get("status") in {"queued", "success"}:

@@ -45,3 +45,26 @@ def test_stream_ticket_expires_and_checks_signature(monkeypatch):
     old = base64.urlsafe_b64encode(f"{expiry - 120}:nonce".encode()).decode().rstrip("=")
     old_sig = hmac.new(b"test-secret", old.encode(), hashlib.sha256).hexdigest()
     assert not _valid_stream_ticket(f"{old}.{old_sig}")
+
+
+def test_streaming_loads_beam_four_and_keeps_stateful_online_model(monkeypatch, tmp_path):
+    import sherpa_onnx
+    for name in recognizer.FILES:
+        (tmp_path / name).write_bytes(b"model")
+    options = {}
+
+    def create(**kwargs):
+        options.update(kwargs)
+        return object()
+
+    monkeypatch.setattr(sherpa_onnx.OnlineRecognizer, "from_transducer", create)
+    monkeypatch.delenv("ASR_DECODING_METHOD", raising=False)
+    monkeypatch.delenv("ASR_MAX_ACTIVE_PATHS", raising=False)
+    recognizer.load_recognizer.cache_clear()
+    try:
+        model = recognizer.load_recognizer(str(tmp_path))
+        assert recognizer.load_recognizer(str(tmp_path)) is model
+        assert options["decoding_method"] == "modified_beam_search"
+        assert options["max_active_paths"] == 4
+    finally:
+        recognizer.load_recognizer.cache_clear()
