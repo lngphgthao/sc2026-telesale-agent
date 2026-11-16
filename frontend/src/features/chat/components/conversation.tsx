@@ -72,6 +72,8 @@ export function Conversation() {
 				has_handoff: turns.items.some((turn) => turn.is_handoff),
 			})
 		: null;
+	const brief = s?.call_brief;
+	const alerts = commitmentAlerts(brief, copy);
 	const icon = channelIcon(s?.channel ?? null);
 	const name = s ? customerName(s, t.workspace.inbox.unknownCustomer) : id;
 	const identity = s?.identity_status
@@ -136,16 +138,6 @@ export function Conversation() {
 				</div>
 				<div className="head-actions">
 					{label && <StatusTag label={label} />}
-					<button
-						className="iconbtn info-toggle"
-						type="button"
-						title={w.contextOpen ? copy.hideContext : copy.showContext}
-						aria-label={w.contextOpen ? copy.hideContext : copy.showContext}
-						aria-pressed={w.contextOpen}
-						onClick={w.toggleContext}
-					>
-						<Icon name="info" />
-					</button>
 					{s && s.status !== "ended" && (
 						<button
 							className="btn small"
@@ -156,6 +148,16 @@ export function Conversation() {
 							{ending ? copy.saving : copy.endSession}
 						</button>
 					)}
+					<button
+						className="iconbtn info-toggle"
+						type="button"
+						title={w.contextOpen ? copy.hideContext : copy.showContext}
+						aria-label={w.contextOpen ? copy.hideContext : copy.showContext}
+						aria-pressed={w.contextOpen}
+						onClick={w.toggleContext}
+					>
+						<Icon name="info" />
+					</button>
 				</div>
 			</div>
 			<div className="context-strip">
@@ -172,6 +174,14 @@ export function Conversation() {
 					<span className={`tag ${identity.cls}`}>{identity.text}</span>
 				)}
 			</div>
+			{alerts.length > 0 && (
+				<div className="commit-alert" role="alert">
+					<strong>{copy.commitTitle}</strong>
+					{alerts.map((alert) => (
+						<p key={alert}>{alert}</p>
+					))}
+				</div>
+			)}
 			<div className="transcript" ref={transcriptRef} aria-live="polite">
 				<div className="date-divider">
 					{s?.call_date ?? "—"} · {id}
@@ -221,21 +231,38 @@ export function Conversation() {
 					</div>
 				))}
 			</div>
-			{label === "Handoff" && (
-				<HandoffComposer
-					key={id}
-					suggestion={s?.call_brief?.suggested_next_action ?? ""}
-				/>
-			)}
+			<CopilotComposer
+				key={id}
+				suggestion={brief?.suggested_next_action ?? ""}
+			/>
 		</section>
 	);
 }
 
+const REVERIFY_WARNING =
+	"Historical prices, stock, promotions, and policies must be re-verified before advising.";
+
+/** Cảnh báo lấy từ Call Brief thật: ưu đãi đã hết hạn, hoặc giá/chính sách cũ chưa được kiểm lại. */
+function commitmentAlerts(
+	brief: SessionResponse["call_brief"],
+	copy: {
+		promoExpired: (code: string, sku: string) => string;
+		reverify: string;
+	},
+) {
+	if (!brief) return [];
+	const alerts = (brief.products_advised ?? [])
+		.filter((item) => item.promo_code && item.promo_still_active === false)
+		.map((item) => copy.promoExpired(item.promo_code as string, item.sku));
+	if ((brief.stale_warnings ?? []).includes(REVERIFY_WARNING))
+		alerts.push(copy.reverify);
+	return alerts;
+}
+
 /**
- * Shown only after a handoff, when a person takes over from the AI agent. Replies are not
- * wired to the backend, so the agent drafts here and copies the text into the customer's channel.
+ * Copilot cho nhân viên. Câu gợi ý lấy từ Call Brief; soạn thảo chỉ sao chép, chưa gửi ra kênh khách.
  */
-function HandoffComposer({ suggestion }: { suggestion: string }) {
+function CopilotComposer({ suggestion }: { suggestion: string }) {
 	const { t } = useI18n();
 	const copy = t.workspace.conversation;
 	const w = useWorkspace();

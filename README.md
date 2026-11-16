@@ -144,7 +144,7 @@ npm install
 npm run dev
 ```
 
-Mở `http://localhost:3000`.
+Mở `http://localhost:3000`. Giao diện giao nộp là app Next trong `frontend/src`. Trang Đánh giá chỉ điền số đã đo từ phiên đã lưu; ô chưa có lần chạy eval giữ nhãn «Chưa đo».
 
 Frontend proxies the `/api/*` resources above through the Next.js route handler `frontend/src/app/api/[...path]/route.ts`, which adds `X-Internal-Token` and streams SSE responses. When running locally, the default backend URL is `http://127.0.0.1:8000`. Set `BACKEND_URL` when the backend runs elsewhere:
 

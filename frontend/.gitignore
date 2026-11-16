@@ -5,3 +5,7 @@ out
 .env.local
 *.log
 .DS_Store
+
+# next dev tạo lại hai file này. Quy tắc repo nằm ở /AGENTS.md.
+AGENTS.md
+CLAUDE.md

@@ -164,20 +164,35 @@ export const AdvicePanel = memo(function AdvicePanel({
 			</div>
 			<div className="demo-card">
 				<h3>{copy.promosTitle}</h3>
-				<div className="promo-note">
-					{promos.length
-						? promos.map((item) => (
-								<div key={`${item.sku}-${item.promo_code}`}>
-									{item.promo_code}
-									{item.promo_still_active === false
-										? copy.promoExpired
-										: item.promo_still_active
-											? copy.promoActive
-											: ""}
+				{promos.length ? (
+					promos.map((item) => {
+						const status =
+							item.promo_still_active === false
+								? copy.promoExpired
+								: item.promo_still_active
+									? copy.promoActive
+									: "";
+						return (
+							<div
+								className="demo-product"
+								key={`${item.sku}-${item.promo_code}`}
+							>
+								<div className="product-art" aria-hidden="true">
+									%
 								</div>
-							))
-						: copy.noPromos}
-				</div>
+								<div>
+									<strong>{item.promo_code}</strong>
+									<small>
+										{item.sku}
+										{status ? ` · ${status}` : ""}
+									</small>
+								</div>
+							</div>
+						);
+					})
+				) : (
+					<div className="promo-note">{copy.noPromos}</div>
+				)}
 			</div>
 		</aside>
 	);
