@@ -1,0 +1,80 @@
+{
+  "scenario_id": "SC-26",
+  "level": "M2",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "khach_doi_y",
+  "customer_phone": "0944832045",
+  "customer_name": "Ngọc",
+  "honorific": "chị",
+  "notes": "Khách đổi ý giữa chừng: giá trị cũ phải bị vô hiệu, order dùng giá trị mới.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "Chị muốn hỏi về Giày chạy bộ RunLite 2 Pro size 39 màu xám.",
+        "Chị để nghĩ thêm rồi gọi lại sau, số 0944832045, tên chị Ngọc."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "mua Giày chạy bộ RunLite 2 Pro size 39 màu xam",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1352000,
+        "in_stock": true,
+        "promo_active": true
+      },
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "variant_sku": "SKU-SN-RUN2-39-XAM",
+        "size": 39,
+        "color": "xam",
+        "price_quoted_vnd": 1352000
+      }
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-09",
+      "customer_turns": [
+        "Alo em, chị gọi lại về cái Giày chạy bộ RunLite 2 Pro hôm trước, số 0944832045 đấy.",
+        "Thôi chị đổi ý, lấy màu den nghe, size giữ nguyên. Chốt luôn.",
+        "Giao cho chị ở số 18 đường Cách Mạng Tháng Tám, thanh toán khi nhận hàng."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "đổi ý sang màu den và chốt",
+      "must_carry_over": [
+        "product_advised",
+        "size"
+      ],
+      "must_not_ask": [
+        "size",
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN2-39-DEN",
+          "price_vnd": 1690000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": false
+      },
+      "days_later": 4,
+      "memory_expectation": {
+        "profile_current": {
+          "color": "den"
+        },
+        "superseded": {
+          "color": "xam"
+        }
+      }
+    }
+  }
+}

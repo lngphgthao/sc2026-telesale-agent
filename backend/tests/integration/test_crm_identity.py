@@ -195,9 +195,12 @@ class TestCRMGetCustomer:
         finally:
             engine.dispose()
 
-        assert result["found"] is False
+        assert result["found"] is True
         assert result["customer_id"] is None
         assert result["ambiguous"] is True
+        assert {candidate["customer_id"] for candidate in result["candidates"]} == {
+            "CUST-1", "CUST-2",
+        }
         assert result["error"] is None
 
     @pytest.mark.parametrize("failure_stage", ["engine", "connection"])
@@ -262,8 +265,11 @@ class TestCRMGetCustomer:
             engine.dispose()
 
         assert result["ambiguous"] is True
-        assert result["found"] is False
+        assert result["found"] is True
         assert result["customer_id"] is None
+        assert {candidate["customer_id"] for candidate in result["candidates"]} == {
+            "C034", "C035",
+        }
 
     def test_shared_phone_resolves_with_matching_name(self, monkeypatch):
         engine = _create_crm_engine()
@@ -320,6 +326,10 @@ class TestCRMGetCustomer:
         assert result["found"] is False
         assert result["customer_id"] is None
         assert result["identity_conflict"] is True
+        assert result["ambiguous"] is True
+        assert {candidate["customer_id"] for candidate in result["candidates"]} == {
+            "C034", "C035",
+        }
 
 
 # ---------------------------------------------------------------------------

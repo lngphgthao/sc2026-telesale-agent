@@ -1,0 +1,27 @@
+{
+  "industry": null,
+  "region": "trung",
+  "split": "golden",
+  "synthetic": false,
+  "simulator": {
+    "persona_id": "khach_da_mua_doi_size",
+    "patience_initial": {
+      "call_1": 4
+    },
+    "rules": "customer_simulator_spec.md §2 (8 quy tắc)",
+    "max_customer_turns": 12,
+    "seeds": 3,
+    "fallback": "customer_turns (kịch bản cố định, chạy offline không cần LLM)"
+  },
+  "calls": {
+    "call_1": {
+      "extra_assertions": [],
+      "slot_changes": null
+    }
+  },
+  "crm_customer": "C032",
+  "tags": [
+    "order_status"
+  ],
+  "key": "order_status_dang_giao"
+}

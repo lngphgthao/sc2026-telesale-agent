@@ -1,0 +1,15 @@
+{
+  "scenario_id": "SC-85",
+  "customer_phone": "0994893949",
+  "customer_name": "Hạnh",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-20",
+      "customer_turns": [
+        "Cái nồi chiên chị mua hôm đầu tháng không lên nguồn, chị nhận từ mùng tám rồi, đổi được không em?",
+        "Vậy chị cần làm gì tiếp?"
+      ]
+    }
+  }
+}

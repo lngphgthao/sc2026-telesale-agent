@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-38",
+  "customer_phone": "0965832824",
+  "customer_name": "Ngọc",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.6595036471",
+      "call_date": "2026-10-02",
+      "customer_turns": [
+        "Alo em, cô định mua máy lọc không khí cho phòng 20 mét vuông, khoảng 6 triệu thôi, nhà có con nhỏ.",
+        "Được r, cô để hỏi chồng r sẽ gọi lại sau nghe.",
+        "số cô là 0965832824, tên ngọc."
+      ]
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.6595036471",
+      "call_date": "2026-10-07",
+      "customer_turns": [
+        "bên mình có hỗ trợ bảo hành tại nhà ở đà lạt không?",
+        "The co de em check them chut nghe."
+      ]
+    }
+  }
+}

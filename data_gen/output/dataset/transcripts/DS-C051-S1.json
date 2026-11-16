@@ -1,0 +1,151 @@
+{
+  "call_id": "DS-C051-S1",
+  "gold_extraction": {
+    "intent": "can_nhac",
+    "product": "SKU-AP-PRO",
+    "price_quoted_vnd": 7990000,
+    "callback_date": "2026-10-10",
+    "decision_maker": "nguoi_nha",
+    "outcome": "hen_goi_lai",
+    "objection": "hoi_y_kien_nguoi_nha",
+    "sentiment": "trung_tính",
+    "commitments": [
+      {
+        "type": "callback",
+        "at": "2026-10-10"
+      }
+    ]
+  },
+  "customer_ref": "DS-C051",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-04",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "industry": "gia-dung",
+  "region": "nam",
+  "hard_case": "thong_tin_mau_thuan",
+  "outcome": "hen_goi_lai",
+  "initiated_by": "customer",
+  "facts_established": {
+    "room_area_m2": 20,
+    "budget_vnd": 9000000,
+    "has_children": false,
+    "product_advised": "SKU-AP-PRO",
+    "price_quoted_vnd": 7990000,
+    "promo_code": null,
+    "promo_expiry": null,
+    "blocker": "can_hoi_nguoi_nha"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo em, cô muốn mua máy lọc hông khí đó.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào cô. Phòng nhà mình khoảng bao nhiêu mét vuông?",
+      "entities": [],
+      "question": {
+        "slot": "room_area_m2",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Khoảng hai mươi mét vuông.",
+      "entities": [],
+      "slots": {
+        "room_area_m2": 20
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ ngân sách mình dự kiến khoảng bao nhiêu?",
+      "entities": [],
+      "question": {
+        "slot": "budget_vnd",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Tầm chín triệu thôi em.",
+      "entities": [],
+      "slots": {
+        "budget_vnd": 9000000
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ nhà mình có trẻ nhỏ không?",
+      "entities": [],
+      "question": {
+        "slot": "has_children",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Hông có trẻ con, chỉ có người lớn thôi.",
+      "entities": [],
+      "slots": {
+        "has_children": false
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em tư vấn mẫu Máy lọc không khí AirPure Pro, giá bảy triệu chín trăm chín mươi nghìn đồng. Mẫu này phù hợp phòng hai mươi mét vuông.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 7990000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ờ được, để cô hỏi ông xã xíu rồi cô gọi lại cho em nha.",
+      "entities": [],
+      "slots": {
+        "blocker": "can_hoi_nguoi_nha"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Vâng. Cho em xin số điện thoại để em lưu thông tin?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số hông chín ba một một năm chín hai một hai.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0931159212"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã ghi nhận, em sẽ liên hệ lại cô sau sáu ngày.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

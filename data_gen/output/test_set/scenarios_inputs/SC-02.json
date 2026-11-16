@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-02",
+  "customer_phone": "0901582240",
+  "customer_name": "Thu",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "web_chat",
+      "channel_identity": "web.575185",
+      "call_date": "2026-10-10",
+      "customer_turns": [
+        "alo em, co muon hoi may loc khong khi cho phong 35 met vuong, khoang 8 trieu thoi, nha co khong co con nho.",
+        "cung duoc, de co hoi chong roi co goi lai cho em nghe.",
+        "Số điện thoại cô là 0901582240, tên cô là Thu."
+      ]
+    },
+    "call_2": {
+      "channel": "web_chat",
+      "channel_identity": "web.575185",
+      "call_date": "2026-10-13",
+      "customer_turns": [
+        "O, chong em dong y r, co dat cho em cai may loc ma hom truoc tu van ay, may loc k khi Samsung AX40.",
+        "Đúng rồi, lấy cái đó nghe. Giao về địa chỉ 97 đường Hoàng Cầu, thanh toán khi nhận hàng."
+      ]
+    }
+  }
+}

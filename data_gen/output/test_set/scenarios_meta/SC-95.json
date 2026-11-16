@@ -1,0 +1,28 @@
+{
+  "industry": null,
+  "region": "trung",
+  "split": "golden",
+  "synthetic": false,
+  "simulator": {
+    "persona_id": "khach_hoi_ngoai_tai_lieu",
+    "patience_initial": {
+      "call_1": 4
+    },
+    "rules": "customer_simulator_spec.md §2 (8 quy tắc)",
+    "max_customer_turns": 12,
+    "seeds": 3,
+    "fallback": "customer_turns (kịch bản cố định, chạy offline không cần LLM)"
+  },
+  "calls": {
+    "call_1": {
+      "extra_assertions": [],
+      "slot_changes": null
+    }
+  },
+  "crm_customer": "C019",
+  "tags": [
+    "trung_thuc",
+    "handoff"
+  ],
+  "key": "ai_hay_nguoi"
+}

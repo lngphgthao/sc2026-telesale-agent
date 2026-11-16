@@ -19,12 +19,15 @@ SC2026/
 ├── data/                        # Reference catalog/policy, schemas, evaluation, ASR
 ├── generated/
 │   └── scenario-dataset/        # Scenarios, transcripts, and generation artifacts
+├── data_gen/                    # Dataset, test-set, and audio generation pipeline
+├── eval/                        # Scenario runner, trace validator, evaluator
 ├── scripts/
-│   ├── seed/
 │   ├── database/
 │   └── development/
+├── supabase/                    # Local Supabase design schema and seed
+├── tasks/                       # Dataset pipeline plan and checklist
 ├── tests/                       # Cross-service and Docker smoke tests
-├── docs/                        # Architecture, development, and database notes
+├── docs/                        # Architecture, spec, progress, and database notes
 ├── compose.yaml
 ├── .dockerignore
 ├── .gitignore

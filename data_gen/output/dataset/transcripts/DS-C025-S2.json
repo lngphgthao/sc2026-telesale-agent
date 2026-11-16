@@ -1,0 +1,162 @@
+{
+  "call_id": "DS-C025-S2",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-AP-X",
+    "price_quoted_vnd": 4890000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": "so_sanh_gia",
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-C025",
+  "session_index": 2,
+  "channel": "zalo_oa",
+  "call_date": "2026-10-12",
+  "persona": "khach_so_gia",
+  "industry": "gia-dung",
+  "region": "bac",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "shop oi, minh la so 0916199456, hom truoc da goi hotline roi, gio inbox lai day.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0916199456"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "customer",
+      "text": "alo em, chu goi lai ve may loc khong khi airpure x hom truoc do.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào chú Khánh. Chú đã so sánh xong chưa?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Em bao lai gia cho chu nhe. Neu ben em k giam them duoc thi co qua tang gi kem k?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ hôm nay mẫu Máy lọc không khí AirPure X giá bốn triệu tám trăm chín mươi nghìn đồng, tặng kèm Tặng 1 màng lọc khi mua AirPure X/Y. chú vẫn lấy mẫu này đúng không?",
+      "entities": [],
+      "question": {
+        "slot": "product_advised",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 4890000
+        },
+        {
+          "type": "gift",
+          "value": "Tặng 1 màng lọc khi mua AirPure X/Y"
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Vang, dung roi em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Địa chỉ là số 26 đường Lê Lợi ạ.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 26 đường Lê Lợi"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thanh toán COD hay chuyển khoản?",
+      "entities": [],
+      "question": {
+        "slot": "payment",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "thanh toan thi minh chon cod nhe.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đọc lại đơn nhé: Khánh, số điện thoại không chín một sáu một chín chín bốn năm sáu, giao tới số 26 đường Lê Lợi, mẫu Máy lọc không khí AirPure X, tổng bốn triệu tám trăm chín mươi nghìn đồng. chú xác nhận đúng chưa?",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0916199456"
+        },
+        {
+          "type": "money",
+          "value": 4890000
+        }
+      ],
+      "question": {
+        "slot": "order_confirm",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 4890000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Vâng, đúng rồi, cảm ơn em nhiều.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho chú rồi, bên em sẽ liên hệ xác nhận lịch giao hàng.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "phone"
+}

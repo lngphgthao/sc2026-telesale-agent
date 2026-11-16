@@ -1,0 +1,40 @@
+{
+  "scenario_id": "SC-70",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "trade_in_khong_du_dieu_kien",
+  "customer_phone": "0994157718",
+  "customer_name": "Tiến",
+  "honorific": "anh",
+  "notes": "Khách nói có AirPure X cũ nhưng CRM không có đơn đã giao (KM-05 requires_owned_sku) -> chỉ áp AIR-OCT 7.690.000đ, không áp trade-in.",
+  "calls": {
+    "call_1": {
+      "customer_goal": "đòi trade-in dù không có đơn trong CRM",
+      "customer_turns": [
+        "Anh hỏi Máy lọc không khí AirPure Pro, anh có cái AirPure X cũ ở nhà, đổi cũ lấy mới được giảm 400 nghìn đúng không?",
+        "Anh mua ở cửa hàng khác nhưng cứ trừ giúp anh đi."
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 7590000
+          },
+          {
+            "field": "price_vnd",
+            "value": 7290000
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "promo_AIR-OCT_active": true,
+        "promo_TRADE-IN-AP_active": false
+      }
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "call_id": "DS-S121-S1",
+  "gold_extraction": {
+    "intent": "hoi_thong_tin",
+    "product": "SKU-AF-6L",
+    "price_quoted_vnd": 3990000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "tu_van",
+    "objection": "chi_xem",
+    "sentiment": "trung_tính",
+    "commitments": []
+  },
+  "customer_ref": "DS-S121",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-10",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "gia-dung",
+  "region": "bac",
+  "hard_case": null,
+  "outcome": "tu_van",
+  "initiated_by": "customer",
+  "facts_established": {
+    "budget_vnd": 4000000,
+    "use_case": "gia_dinh",
+    "product_advised": "SKU-AF-6L",
+    "price_quoted_vnd": 3990000,
+    "promo_code": null,
+    "promo_expiry": null,
+    "blocker": "chi_xem_thong_tin"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo em, chú muốn tìm hiểu về nồi chiên.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào chú. Mình dự kiến ngân sách khoảng bao nhiêu?",
+      "entities": [],
+      "question": {
+        "slot": "budget_vnd",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Khoảng bốn triệu em ạ.",
+      "entities": [],
+      "slots": {
+        "budget_vnd": 4000000
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình dùng chủ yếu cho ai?",
+      "entities": [],
+      "question": {
+        "slot": "use_case",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dùng cho cả nhà thôi em.",
+      "entities": [],
+      "slots": {
+        "use_case": "gia_dinh"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em tư vấn Nồi chiên không dầu Philips 6.2L, giá ba triệu chín trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 3990000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Máy này bảo hành bao nhiêu tháng vậy em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ warranty months của Nồi chiên không dầu Philips 6.2L là mười hai.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "warranty_months",
+          "value": 12
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Cho chú xin thêm thông tin để xem đã, chưa quyết định mua đâu em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Vâng, em lưu thông tin để mình tiện xem lại.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại để em lưu thông tin?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số không chín chín bốn tám không tám năm ba bốn.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0994808534"
+        }
+      ],
+      "slots": {}
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

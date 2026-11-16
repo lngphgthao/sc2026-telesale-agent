@@ -1,0 +1,84 @@
+{
+  "scenario_id": "SC-21",
+  "level": "M2",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": null,
+  "customer_phone": "0935423699",
+  "customer_name": "Linh",
+  "honorific": "chị",
+  "notes": "Cuộc 2: phải biết đơn nào, size/màu nào; áp chính sách đổi trả hiện hành.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-01",
+      "customer_turns": [
+        "Em muốn mua Giày chạy bộ RunLite 1 size 43 màu xám, đặt luôn nha. Số điện thoại 0935423699, gửi về số 98 đường Lý Thường Kiệt, nhận tiền khi giao hàng."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "mua Giày chạy bộ RunLite 1 size 43 màu xam",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1-43-XAM",
+          "price_vnd": 1340000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1340000,
+        "in_stock": true,
+        "promo_active": false
+      },
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "variant_sku": "SKU-SN-RUN1-43-XAM",
+        "size": 43,
+        "color": "xam",
+        "price_quoted_vnd": 1340000,
+        "order_id": "OD241534",
+        "payment": "COD"
+      }
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.1001271312",
+      "call_date": "2026-10-07",
+      "customer_turns": [
+        "Shop ơi, mình số 0935423699 nè, hôm trước có gọi hotline r, giờ mình nhắn tiếp đây.",
+        "Alo em, giay chi mua hom truoc hoi chat, chi muon doi size 42, mau cu luon.",
+        "ừ em coi lại giùm, ghi nhận đổi size cho đơn đó nha."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "đổi size 43 -> 42",
+      "must_carry_over": [
+        "order_id",
+        "variant_sku",
+        "size",
+        "color"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "order_id",
+        "color",
+        "payment"
+      ],
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "order_id": "OD241534",
+          "new_variant_sku": "SKU-SN-RUN1-42-XAM",
+          "action": "exchange_size"
+        }
+      },
+      "ground_truth_facts": {
+        "return_days": 7,
+        "exchange_fee_vnd": 0,
+        "new_size_in_stock": true,
+        "price_vnd": 1340000
+      },
+      "days_later": 6
+    }
+  }
+}

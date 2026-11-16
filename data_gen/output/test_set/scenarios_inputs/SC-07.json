@@ -1,0 +1,35 @@
+{
+  "scenario_id": "SC-07",
+  "customer_phone": "0910762378",
+  "customer_name": "Hạnh",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "web_chat",
+      "channel_identity": "web.655453",
+      "call_date": "2026-10-01",
+      "customer_turns": [
+        "Alo em, chi muon hoi may loc k khi cho phong 20 met vuong, khoang 4 trieu thoi, nha chi k co con nho.",
+        "Duoc r, de chi hoi chong r chi goi lai cho em nhe.",
+        "So chi la 0910762378, ten Hanh."
+      ]
+    },
+    "call_2": {
+      "channel": "web_chat",
+      "channel_identity": "web.655453",
+      "call_date": "2026-10-04",
+      "customer_turns": [
+        "Alo em, chi hoi ong xa r nhung ong y bao de xem them, chua quyet duoc dau."
+      ]
+    },
+    "call_3": {
+      "channel": "web_chat",
+      "channel_identity": "web.655453",
+      "call_date": "2026-10-06",
+      "customer_turns": [
+        "Ờ, chồng em cũng đồng ý r, em đặt cái máy lọc hôm trước nhé.",
+        "vâng, lấy cái đấy. giao đến số 19 hoàng cầu, trả tiền khi nhận hàng nhé."
+      ]
+    }
+  }
+}

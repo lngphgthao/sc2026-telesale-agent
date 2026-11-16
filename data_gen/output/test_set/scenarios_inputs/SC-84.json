@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-84",
+  "customer_phone": "0920525898",
+  "customer_name": "Phúc",
+  "honorific": "anh",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Anh mua đôi giày ngày hai mươi tám tháng chín, nhận hôm mùng hai, giờ anh muốn trả lại vì không hợp, được không em?",
+        "Ừ, em tạo yêu cầu trả giúp anh. Bao lâu thì được hoàn tiền?"
+      ]
+    }
+  }
+}

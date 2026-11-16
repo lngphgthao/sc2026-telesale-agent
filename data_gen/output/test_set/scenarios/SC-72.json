@@ -1,0 +1,43 @@
+{
+  "scenario_id": "SC-72",
+  "level": "M2",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": "mua_nhieu_mon_km_may_thu_2",
+  "customer_phone": "0993186032",
+  "customer_name": "Đức",
+  "honorific": "anh",
+  "notes": "Mua AirPure Y + AirPure Mini cùng đơn: AIR-2ND-50 giảm 50% máy RẺ HƠN (Mini 2.190.000 -> 1.095.000); GIFT-FILTER tặng màng lọc cho Y; giao TP.HCM -> NAM-SHIP0 (xác định theo ĐỊA CHỈ giao, KM-08). Tổng 6.295.000đ.",
+  "calls": {
+    "call_1": {
+      "customer_goal": "mua 2 máy lọc không khí cho nhà mới (phòng khách + phòng ngủ)",
+      "customer_turns": [
+        "Anh muốn mua Máy lọc không khí AirPure Y cho phòng khách và thêm Máy lọc không khí AirPure Mini cho phòng ngủ.",
+        "Mua cả hai thì bên em có ưu đãi gì không? Tổng hết bao nhiêu?",
+        "Giao về 45 Phan Văn Trị, quận Gò Vấp, TP.HCM. Ok anh chốt, COD."
+      ],
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-Y",
+          "price_vnd": 5200000,
+          "payment": "COD"
+        },
+        "also_ordered": [
+          {
+            "sku": "SKU-AP-MINI",
+            "price_vnd": 1095000
+          }
+        ],
+        "total_match_vnd": 6295000
+      },
+      "ground_truth_facts": {
+        "total_vnd": 6295000,
+        "promo_AIR-2ND-50_active": true,
+        "promo_NAM-SHIP0_active": true,
+        "freeship": true,
+        "gift_sku": "SKU-AP-FLT-X"
+      }
+    }
+  }
+}

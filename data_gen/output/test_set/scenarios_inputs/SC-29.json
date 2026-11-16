@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-29",
+  "customer_phone": "0946146838",
+  "customer_name": "Hương",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-10",
+      "customer_turns": [
+        "Alo em, chị muốn hỏi máy lọc không khí cho phòng 35 mét vuông, khoảng 8 triệu, nhà chị không có con nhỏ.",
+        "Được rồi, để chị hỏi chồng rồi chị gọi lại cho em nghe.",
+        "Số chị là 0946146838, tên Hương."
+      ]
+    },
+    "call_2": {
+      "channel": "web_chat",
+      "channel_identity": "web.226018",
+      "call_date": "2026-10-12",
+      "customer_turns": [
+        "Shop ơi, mình số 0946146838 đây, hôm trước có gọi hotline r, giờ inbox lại.",
+        "A ma phong chi rong 45 met vuong, k phai 35 mo, chi nham luc truoc. May nao dung duoc nhi?",
+        "U chi chon mau May loc k khi AirPure Pro nghe. Giao den so 38 duong Tran Phu, nhan tien khi ship."
+      ]
+    }
+  }
+}

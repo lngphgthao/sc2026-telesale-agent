@@ -1,0 +1,20 @@
+{
+  "scenario_id": "SC-81",
+  "customer_phone": "0979511174",
+  "customer_name": "Hiền",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-19",
+      "customer_turns": [
+        "Chị hỏi Máy lọc không khí AirPure Pro, còn hàng không em?",
+        "Khi nào có lại thì báo chị nhé."
+      ]
+    },
+    "call_2": {
+      "customer_turns": [
+        "Chị gọi lại, máy Pro có hàng chưa? Chị lấy, giao Huế, COD."
+      ]
+    }
+  }
+}

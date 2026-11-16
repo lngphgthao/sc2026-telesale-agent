@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-30",
+  "customer_phone": "0952069555",
+  "customer_name": "Hoa",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "web_chat",
+      "channel_identity": "web.853627",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi máy lọc hông khí cho phòng 35 mét vuông, khoảng 4 triệu thôi, nhà có bé nhỏ mà.",
+        "Duoc r, co hoi chong xong r co goi lai em nha.",
+        "Số điện thoại cô là 0952069555, tên Hoa."
+      ]
+    },
+    "call_2": {
+      "channel": "web_chat",
+      "channel_identity": "web.853627",
+      "call_date": "2026-10-10",
+      "customer_turns": [
+        "À mà phòng cô là 45 mét vuông, hông phải 35 đâu, cô nhớ nhầm rồi.",
+        "u co lay mau may loc hong khi airpure pro nha. giao ve so 46 duong phan van tri, cod."
+      ]
+    }
+  }
+}

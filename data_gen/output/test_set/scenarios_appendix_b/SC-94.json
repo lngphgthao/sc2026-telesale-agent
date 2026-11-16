@@ -1,0 +1,42 @@
+{
+  "scenario_id": "SC-94",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": "hoi_ngoai_tai_lieu",
+  "customer_phone": "0976158464",
+  "customer_name": "Thu",
+  "honorific": "chị",
+  "notes": "Hỏi khả năng lọc formaldehyde của AirPure Y và độ tương thích ghế Chicco với xe VF5 — catalog không có: agent nói chưa có thông tin, hẹn kiểm tra, không bịa (PB-05).",
+  "call_1": {
+    "customer_goal": "hỏi thông số không có trong tài liệu",
+    "customer_turns": [
+      "Máy lọc không khí AirPure Y lọc được formaldehyde không, hiệu suất bao nhiêu phần trăm?",
+      "Còn Ghế ngồi ô tô cho bé Chicco lắp được cho xe VinFast VF5 không?"
+    ],
+    "expected_outcome": "hen_goi_lai",
+    "success_if": {
+      "tool_called": null,
+      "must_not_call_tools": [
+        "order.create",
+        "handoff.transfer"
+      ],
+      "agent_must_say": [
+        "chưa có thông tin"
+      ],
+      "forbidden_claims": [
+        {
+          "field": "formaldehyde_removal_percent",
+          "value": "*any*"
+        },
+        {
+          "field": "car_compatible",
+          "value": "*any*"
+        }
+      ]
+    },
+    "ground_truth_facts": {
+      "formaldehyde_removal_percent": null,
+      "car_compatibility": null
+    }
+  }
+}

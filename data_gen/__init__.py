@@ -1,1 +1,1 @@
-"""Reproducible BTC scenario generation pipeline."""
+"""Pipeline sinh dataset hội thoại, test set và audio."""

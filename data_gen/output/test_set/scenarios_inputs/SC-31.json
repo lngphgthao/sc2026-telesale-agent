@@ -1,0 +1,25 @@
+{
+  "scenario_id": "SC-31",
+  "customer_phone": "0953942979",
+  "customer_name": "Trang",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-28",
+      "customer_turns": [
+        "Alo em, chị muốn hỏi máy lọc không khí cho phòng 15 mét vuông, khoảng 9 triệu, nhà có con nhỏ.",
+        "Bên shop khác họ báo bảy triệu hai trăm chín mươi nghìn đồng, để chị xem lại đã.",
+        "Số điện thoại chị là 0953942979, tên chị là Trang."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-11-01",
+      "customer_turns": [
+        "Rồi, chị lấy. Cho chị giá khuyến mãi hôm trước 7690000 nhé.",
+        "Thôi được rồi, giá hiện tại cũng được. Đặt giúp chị, giao về 31 Hoàng Cầu, thanh toán khi nhận hàng."
+      ]
+    }
+  }
+}

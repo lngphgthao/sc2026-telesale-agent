@@ -1,0 +1,15 @@
+{
+  "scenario_id": "SC-96",
+  "customer_phone": "0932157116",
+  "customer_name": "Nga",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Chị lấy Nồi chiên không dầu Philips 6.2L, thêm Quạt đứng Senko TS16 và Máy lọc không khí AirPure X cho nhà mới.",
+        "À thôi chị không lấy quạt nữa. Vậy tổng hết bao nhiêu tất cả em?",
+        "Giao về Biên Hoà, thanh toán COD, chốt đi."
+      ]
+    }
+  }
+}

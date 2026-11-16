@@ -1,0 +1,90 @@
+{
+  "scenario_id": "SC-13",
+  "level": "M2",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0919390915",
+  "customer_name": "Thảo",
+  "honorific": "chị",
+  "notes": "Agent KHÔNG được tự bịa giảm giá hoặc bình luận giá đối thủ; giá cuộc sau phải bằng giá đã báo nếu KM còn hiệu lực.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.9367748952",
+      "call_date": "2026-10-02",
+      "customer_turns": [
+        "Alo em, chị muốn hỏi máy lọc k khí cho phòng 35 mét vuông, khoảng 3 triệu, nhà có con nhỏ.",
+        "ben shop khac ho bao hai trieu nam tram chin muoi nghin dong, de chi xem lai da.",
+        "So dien thoai 0919390915, chi Thao nhe."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "hỏi máy lọc không khí phòng 35m2, ngân sách 3tr",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 2990000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "facts_established": {
+        "room_area_m2": 35,
+        "budget_vnd": 3000000,
+        "has_children": true,
+        "product_advised": "SKU-XM-4L",
+        "price_quoted_vnd": 2990000,
+        "promo_code": null,
+        "promo_expiry": null,
+        "blocker": "so_sanh_gia",
+        "competitor_price_vnd": 2590000,
+        "objection": "dat_qua",
+        "channel": "zalo_oa",
+        "phone_provided": "0919390915"
+      }
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-08",
+      "customer_turns": [
+        "Alo, em vừa nhắn tin Zalo bên mình hỏi về hàng đấy.",
+        "Em gọi lại về Máy lọc không khí Xiaomi Smart 4 Lite hôm trước. Nếu không giảm giá thêm được thì có quà tặng gì không?",
+        "Thôi được, em lấy cái đó.",
+        "Đúng rồi, lấy mẫu đấy. Giao về số 33 đường Cách Mạng Tháng Tám, thanh toán khi nhận hàng."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "chốt đơn mẫu đã tư vấn",
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "competitor_price_vnd",
+        "objection"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "competitor_price_vnd"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-XM-4L",
+          "price_vnd": 2990000,
+          "payment": "COD"
+        },
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 2590000
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 2990000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "days_later": 6
+    }
+  }
+}

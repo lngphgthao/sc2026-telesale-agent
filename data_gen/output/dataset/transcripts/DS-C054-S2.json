@@ -1,0 +1,58 @@
+{
+  "call_id": "DS-C054-S2",
+  "gold_extraction": {
+    "intent": "can_nhac",
+    "product": "SKU-AP-PRO",
+    "price_quoted_vnd": null,
+    "callback_date": "2026-10-19",
+    "decision_maker": "nguoi_nha",
+    "outcome": "hen_goi_lai",
+    "objection": "hoi_y_kien_nguoi_nha",
+    "sentiment": "trung_tính",
+    "commitments": [
+      {
+        "type": "callback",
+        "at": "2026-10-19"
+      }
+    ]
+  },
+  "customer_ref": "DS-C054",
+  "session_index": 2,
+  "channel": "web_chat",
+  "call_date": "2026-11-03",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "industry": "gia-dung",
+  "region": "nam",
+  "hard_case": "doi_khuyen_mai_het_han",
+  "outcome": "hen_goi_lai",
+  "initiated_by": "agent",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Em chào chị Hạnh, hôm trước bên em tư vấn chị mẫu Máy lọc không khí AirPure Pro. Hôm trước mình trao đổi bên web chat. chị đã trao đổi với chồng chưa?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Roi r, chong chi noi de xem them da, chi chua chac lam.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Vâng, em sẽ liên hệ lại sau.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "channel"
+}

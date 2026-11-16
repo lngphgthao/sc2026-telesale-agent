@@ -1,0 +1,73 @@
+{
+  "call_id": "DS-C042-S2",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-SN-RUN1",
+    "price_quoted_vnd": 1340000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-C042",
+  "session_index": 2,
+  "channel": "hotline",
+  "call_date": "2026-10-06",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region": "nam",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "agent",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Em chào chị Hạnh, hôm trước bên em có đơn Giày chạy bộ RunLite 1 cho chị. Em nhớ số liên hệ của chị là không chín hai bảy chín sáu bảy hai sáu tám. Giày dùng có ổn không?",
+      "entities": [],
+      "question": {
+        "slot": "order",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Giày hơi chật, chị muốn đổi size 42 nha.",
+      "entities": [],
+      "slots": {
+        "size": "42"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em kiểm tra tồn size 42 màu xam ngay.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ờ, em coi thử giúp chị với.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ còn hàng, em đã ghi nhận yêu cầu đổi size cho đơn hôm trước.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "phone"
+}

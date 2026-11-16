@@ -1,0 +1,133 @@
+{
+  "call_id": "DS-C044-S1",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-SN-TRK",
+    "price_quoted_vnd": 1990000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-C044",
+  "session_index": 1,
+  "channel": "zalo_oa",
+  "call_date": "2026-10-07",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region": "trung",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": {
+    "product_advised": "SKU-SN-TRK",
+    "variant_sku": "SKU-SN-TRK-41-XAM",
+    "size": 41,
+    "color": "xam",
+    "price_quoted_vnd": 1990000,
+    "order_id": "OD744410",
+    "payment": "COD"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Chao em, anh muon mua doi Giay trekking HikePro.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào anh. anh mang size mấy?",
+      "entities": [],
+      "question": {
+        "slot": "size",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "size 41.",
+      "entities": [],
+      "slots": {
+        "size": "41"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thích màu nào?",
+      "entities": [],
+      "question": {
+        "slot": "color",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Anh thich mau xam.",
+      "entities": [],
+      "slots": {
+        "color": "xam"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ Giày trekking HikePro size 41 màu xam còn hàng, giá một triệu chín trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 1990000
+        },
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Duoc roi em, anh dat luon nghe.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại và địa chỉ giao?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "so dien thoai la 0928898370, dia chi o so 41 duong phan van tri nghe.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0928898370"
+        },
+        {
+          "type": "address",
+          "value": "số 41 đường Phan Văn Trị"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho anh rồi.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

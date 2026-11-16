@@ -1,0 +1,25 @@
+{
+  "scenario_id": "SC-03",
+  "customer_phone": "0901806490",
+  "customer_name": "Dũng",
+  "honorific": "chú",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "Alo em, chú cần máy lọc hông khí cho phòng 25 mét vuông, khoảng 6 triệu thôi, nhà có bé nhỏ mà.",
+        "Được rồi, để chú hỏi vợ đã rồi sẽ gọi lại cho em.",
+        "Số điện thoại chú là 0901806490, tên Dũng."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-10",
+      "customer_turns": [
+        "Dạ, vợ em đồng ý rồi, chú đặt cái máy lọc hôm trước đi.",
+        "Ừ, lấy cái đó luôn nha. Giao về số 3 đường Hoàng Cầu, thanh toán khi nhận hàng."
+      ]
+    }
+  }
+}
