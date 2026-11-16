@@ -113,7 +113,8 @@ def _offline_customer_turns(user: str) -> str:
     return json.dumps(turns, ensure_ascii=False)
 
 
-def complete(system: str, user: str, *, seed: int, temperature: float, dry_run: bool = False) -> str:
+def complete(system: str, user: str, *, seed: int, temperature: float, dry_run: bool = False,
+             max_output_tokens: int = 1200, model: str | None = None) -> str:
     if dry_run:
         return _offline_customer_turns(user)
     api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
@@ -136,12 +137,12 @@ def complete(system: str, user: str, *, seed: int, temperature: float, dry_run: 
         try:
             _wait_between_requests()
             response = client.models.generate_content(
-                model=MODEL,
+                model=model or MODEL,
                 contents=user,
                 config=types.GenerateContentConfig(
                     system_instruction=system,
                     temperature=temperature,
-                    max_output_tokens=1200,
+                    max_output_tokens=max_output_tokens,
                     response_mime_type="application/json",
                     seed=seed,
                 ),

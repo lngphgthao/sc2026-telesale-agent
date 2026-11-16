@@ -119,7 +119,7 @@ class CustomerSimulator(Iterator[str]):
         if type(observation.get("off_topic")) is not bool:
             raise ValueError("Simulator off_topic phải là boolean")
         if observation.get("price_vnd") is not None:
-            from data_gen.validation.auto_check import money_values
+            from src.asr.entity_primitives import money_values
             if (type(observation["price_vnd"]) is not int or not observation.get("price_evidence")
                     or observation["price_vnd"] not in money_values(observation["price_evidence"])):
                 raise ValueError("Simulator giá phải có evidence định lượng")

@@ -38,20 +38,20 @@ Mỗi Rxx được xếp vào một tiêu chí chính để dễ giao việc; nh
 
 ## 3. G1 — Dữ liệu & xử lý tiếng Việt (12%)
 
-| ID  | Ưu tiên | Trạng thái           | Hiện có / bằng chứng                                                                                                            | Xong khi                                                                                                   |
-| --- | ------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| R01 | P0      | Một phần             | [data_gen](../data_gen/README.md); chưa có manifest corpus accepted                                                             | ≥120 transcript cuộc hoàn chỉnh đã review, manifest liên kết file                                          |
-| R02 | P0      | Thiếu bằng chứng     | Quét `data/asr/` và `generated/scenario-dataset/`: 0 audio `.wav/.mp3/.flac/.m4a`                                               | ≥40 cuộc có audio và duration tổng ≥1h, file tồn tại                                                       |
-| R03 | P0      | Một phần             | 32 scenario team có 2–3 calls; chưa đếm khách distinct trong corpus                                                             | ≥30 khách phân biệt có ≥2 cuộc, không chỉ số scenario                                                      |
-| R04 | P0      | Một phần             | Test có nhãn kênh/identity; chưa đủ corpus call+chat                                                                            | ≥10 khách có cả cuộc gọi và chat nối cùng danh tính                                                        |
-| R05 | P0      | Một phần             | Catalog/policy và config hiện có; chưa audit phân bố                                                                            | ≥30 SKU, policy giá/KM/đổi trả/ship, 1 ngành và giọng 2 miền trong dữ liệu                                 |
-| R06 | P0      | Một phần             | 11 nhãn persona trong bộ test team, chưa review corpus                                                                          | ≥3 persona bắt buộc thể hiện đúng hành vi, có phân bố                                                      |
-| R07 | P0      | Một phần             | [ASR runtime](../backend/src/services/asr_service.py) Zipformer; [eval ASR](../data_gen/transcripts/asr_eval.py) faster-whisper | ASR local thực dùng có WER/CER ≥20 file và Entity Accuracy tiền/SĐT, normalization công bố                 |
-| R08 | P0      | Cần xác nhận         | Có entity/ITN/callback parser; lỗi bố cục nguồn **S02**                                                                         | Xác nhận phân cấp ITN; kiểm tiền/SĐT/ngày và đánh giá exact entity A.5; không tự suy BTC đã xác nhận M1/M2 |
-| R09 | P0      | Có mã/chờ kiểm chứng | [input_nodes.py](../backend/src/graph/nodes/input_nodes.py) và normalization                                                    | Bộ ca teencode/không dấu/viết tắt/Việt–Anh có input→output/slot đúng                                       |
-| R10 | P0      | Một phần             | Graph context/state, ASR extraction, persistence                                                                                | Kiểm intent, sản phẩm/size/màu, giá, callback, người quyết định, outcome trên mẫu đã review                |
-| R11 | P0      | Một phần             | [privacy vault](../backend/src/graph/privacy.py), [PII helper](../backend/src/memory/pii.py)                                    | Audit payload model ngoài và log/error/persistence bằng PII synthetic, không lộ dữ liệu khách khác         |
-| R32 | P0      | Thiếu bằng chứng     | Chưa có provenance/consent cho bộ audio đủ quota                                                                                | Synthetic có nguồn; thu thật có đồng ý và ẩn danh; kiểm trước khi dùng/nộp                                 |
+| ID  | Ưu tiên | Trạng thái           | Hiện có / bằng chứng                                                                                            | Xong khi                                                                                                   |
+| --- | ------- | -------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| R01 | P0      | Một phần             | [data_gen](../data_gen/README.md); chưa có manifest corpus accepted                                             | ≥120 transcript cuộc hoàn chỉnh đã review, manifest liên kết file                                          |
+| R02 | P0      | Thiếu bằng chứng     | Quét `data/asr/` và `generated/scenario-dataset/`: 0 audio `.wav/.mp3/.flac/.m4a`                               | ≥40 cuộc có audio và duration tổng ≥1h, file tồn tại                                                       |
+| R03 | P0      | Một phần             | 32 scenario team có 2–3 calls; chưa đếm khách distinct trong corpus                                             | ≥30 khách phân biệt có ≥2 cuộc, không chỉ số scenario                                                      |
+| R04 | P0      | Một phần             | Test có nhãn kênh/identity; chưa đủ corpus call+chat                                                            | ≥10 khách có cả cuộc gọi và chat nối cùng danh tính                                                        |
+| R05 | P0      | Một phần             | Catalog/policy và config hiện có; chưa audit phân bố                                                            | ≥30 SKU, policy giá/KM/đổi trả/ship, 1 ngành và giọng 2 miền trong dữ liệu                                 |
+| R06 | P0      | Một phần             | 11 nhãn persona trong bộ test team, chưa review corpus                                                          | ≥3 persona bắt buộc thể hiện đúng hành vi, có phân bố                                                      |
+| R07 | P0      | Một phần             | [ASR runtime](../backend/src/services/asr_service.py) Zipformer; [sinh audio + chấm ASR](../data_gen/README.md) | ASR local thực dùng có WER/CER ≥20 file và Entity Accuracy tiền/SĐT, normalization công bố                 |
+| R08 | P0      | Cần xác nhận         | Có entity/ITN/callback parser; lỗi bố cục nguồn **S02**                                                         | Xác nhận phân cấp ITN; kiểm tiền/SĐT/ngày và đánh giá exact entity A.5; không tự suy BTC đã xác nhận M1/M2 |
+| R09 | P0      | Có mã/chờ kiểm chứng | [input_nodes.py](../backend/src/graph/nodes/input_nodes.py) và normalization                                    | Bộ ca teencode/không dấu/viết tắt/Việt–Anh có input→output/slot đúng                                       |
+| R10 | P0      | Một phần             | Graph context/state, ASR extraction, persistence                                                                | Kiểm intent, sản phẩm/size/màu, giá, callback, người quyết định, outcome trên mẫu đã review                |
+| R11 | P0      | Một phần             | [privacy vault](../backend/src/graph/privacy.py), [PII helper](../backend/src/memory/pii.py)                    | Audit payload model ngoài và log/error/persistence bằng PII synthetic, không lộ dữ liệu khách khác         |
+| R32 | P0      | Thiếu bằng chứng     | Chưa có provenance/consent cho bộ audio đủ quota                                                                | Synthetic có nguồn; thu thật có đồng ý và ẩn danh; kiểm trước khi dùng/nộp                                 |
 
 S01: cột `a1/a2` dataset được diễn giải trái=M1/phải=M2 theo thứ tự mức và PDF đối chiếu; S02: đoạn ITN nằm lẫn trong ô M2 ở Markdown. Xem [biên bản nguồn S01–S04](spec/requirements.md). Giữ nguyên đề, không lấy lỗi bố cục làm lý do bỏ exact entity A.5.
 
@@ -172,7 +172,7 @@ Ba việc tiếp theo đề xuất: (1) chốt S02 và corpus/audio accepted có
 
 ## Rà soát tính nhất quán brief ngày 2026-11-13
 
-Phạm vi là nguồn thiết kế `dataset-workspace/briefs`, nguồn sinh và validator của pipeline text hiện hành. Các số dưới đây đếm thiết kế, chưa phải corpus accepted hoặc metric nghiệm thu R01/R03/R04/R24. Owner và lịch nghiệm thu nhóm chưa được giao.
+Phạm vi khi ghi mục này là nguồn thiết kế `dataset-workspace/briefs` của pipeline brief cũ. Thư mục đó đã bỏ cùng pipeline. Các số dưới đây đếm thiết kế, chưa phải corpus accepted hoặc metric nghiệm thu R01/R03/R04/R24. Owner và lịch nghiệm thu nhóm chưa được giao.
 
 - Đã chỉnh 120/141 brief theo kế hoạch được người dùng duyệt. Đồng bộ callback giữa facts/oracle/câu chuyện; giữ thời điểm khách yêu cầu riêng với lịch mock đã điều chỉnh ngày nghỉ. Gỡ dữ kiện mua còn sót, diễn biến tồn kho tương lai và các câu lặp.
 - Persona hỏi nhiều không mua kết thúc chưa mua. Bốn case SC-055/067/079/091 có câu hỏi y tế và handoff theo PB-06. Bốn case SC-059/071/083/095 có giao dịch trong scenario ngày 15/02/2026, cách các cuộc hiện tại hơn 240 ngày. SC-100 chỉ nhận quyền sở hữu CRM sau ngày đơn 17/02.
@@ -187,7 +187,7 @@ Bằng chứng local được kiểm lại sau sửa cuối cùng
 - Áp dụng nguồn sinh hai lần trong workspace tạm cho nội dung giống nhau. Phân bố giữ M1 70 brief/145 call/30 khách đa phiên/17 khách đa kênh; hợp M1/M2 141 brief/300 call/60 khách đa phiên/37 khách đa kênh/110 SKU dự kiến. Quota và phân cấp giữ nguyên. Hash nguồn trong `data/` trước/sau giống nhau.
 
 ```powershell
-python -m pytest data_gen/tests/test_brief_consistency.py data_gen/tests/test_validation.py data_gen/tests/test_generation.py data_gen/tests/test_facts.py data_gen/tests/test_m2_pipeline.py data_gen/tests/test_human_workflow.py data_gen/tests/test_transcripts.py data_gen/tests/test_policy_pipeline.py data_gen/tests/test_assembly.py data_gen/tests/test_case_catalog.py -q
+python -m pytest data_gen/tests/test_pipeline.py -q
 ```
 
-Nguồn triển khai và hồi quy ở [design_corpus.py](../data_gen/design_corpus.py), [lint_briefs.py](../data_gen/validation/lint_briefs.py) và [test_brief_consistency.py](../data_gen/tests/test_brief_consistency.py). Phiếu check hiển thị cảnh báo nguồn/ngữ nghĩa để người review đọc tiếp. Chưa gọi API sinh dữ liệu, chưa tái sinh scenario/transcript, chưa ghi acceptance hoặc chạy benchmark. Artifact và approval cũ cần đối chiếu hash, review lại và tái sinh theo workflow sau thay đổi này.
+Đoạn trên là bằng chứng của pipeline brief đã được thay. Pipeline hiện tại nằm ở [data_gen/README.md](../data_gen/README.md). Kiểm tra hồi quy là [test_pipeline.py](../data_gen/tests/test_pipeline.py).

@@ -21,7 +21,7 @@ The frontend owns presentation and browser-side request handling. The FastAPI ro
 - `backend/src/services/`: clients and service adapters.
 - `data/`: reference inputs and schemas. Keep existing benchmark paths stable.
 - `generated/`: generated scenarios, transcripts, and related artifacts.
-- `data_gen/`: scenario and transcript generation pipeline.
+- `data_gen/`: dataset, test-set, and audio generation. ASR scoring uses `backend/src/asr`.
 - `eval/`: scenario runner, trace validation, and evaluation commands.
 - `scripts/`: explicit database and development commands.
 - `backend/tests/`: backend unit and integration tests.

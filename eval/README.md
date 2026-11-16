@@ -6,18 +6,18 @@ Chat và eval dùng một backend cổng **8000**, cùng database Supabase. Dữ
 
 ## File và dữ liệu gốc
 
-| File/thư mục | Trách nhiệm |
-|---|---|
-| `check_dataset.py` | Parser dùng chung với runner, kiểm tra cấu trúc/ngày/ASR/ID và cảnh báo bất nhất |
-| `run_scenarios.py` | Gọi backend thật, lưu trace, tiến độ và diagnostics |
-| `validate_trace.py` | JSON Schema Draft 2020-12, PII, trùng lượt và coverage |
-| `evaluate.py` | Gọi nguyên bản evaluator BTC; viết riêng `summary.md` |
-| `setup_test_database.py` | Chỉ khởi tạo schema eval khi môi trường chưa có |
-| `eval/runs/<run_id>/` | Kết quả chạy, được gitignore |
-| `../backend/src/eval/` | Context ngày gọi, isolation, retry và exporter trong backend |
-| `../data/eval_btc/` | Bộ chấm BTC nguyên bản, không sao chép sang `eval/` |
-| `../data/test_set/public_sample/` | Scenario BTC: 7 scenario, 39 lượt |
-| `../tests/test_set/` | Bộ scenario bổ sung của dự án: 51 scenario, 380 lượt |
+| File/thư mục                      | Trách nhiệm                                                                      |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| `check_dataset.py`                | Parser dùng chung với runner, kiểm tra cấu trúc/ngày/ASR/ID và cảnh báo bất nhất |
+| `run_scenarios.py`                | Gọi backend thật, lưu trace, tiến độ và diagnostics                              |
+| `validate_trace.py`               | JSON Schema Draft 2020-12, PII, trùng lượt và coverage                           |
+| `evaluate.py`                     | Gọi nguyên bản evaluator BTC; viết riêng `summary.md`                            |
+| `setup_test_database.py`          | Chỉ khởi tạo schema eval khi môi trường chưa có                                  |
+| `eval/runs/<run_id>/`             | Kết quả chạy, được gitignore                                                     |
+| `../backend/src/eval/`            | Context ngày gọi, isolation, retry và exporter trong backend                     |
+| `../data/eval_btc/`               | Bộ chấm BTC nguyên bản, không sao chép sang `eval/`                              |
+| `../data/test_set/public_sample/` | Scenario BTC: 7 scenario, 39 lượt                                                |
+| `../tests/test_set/`              | Bộ scenario bổ sung của dự án: 51 scenario, 380 lượt                             |
 
 Tài liệu: [scenario format](../data/schemas/scenario_format.md), [trace schema](../data/schemas/trace_log.schema.json), [latency BTC](../data/eval_btc/huong-dan-do-latency.md), [evaluator BTC](../data/eval_btc/reference_eval.py), [mock tools tham chiếu](../data/eval_btc/mock_tools.py).
 
@@ -73,6 +73,7 @@ python -X utf8 evaluate.py --scenarios ..\data\test_set\public_sample --trace "r
 ```powershell
 python -X utf8 ..\data\eval_btc\reference_eval.py --scenarios ..\data\test_set\public_sample --trace "runs\$run\full.jsonl" --baseline "runs\$run\baseline.jsonl" --out "runs\$run\report-btc.json"
 ```
+
 ```
 $run = 'testset-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
 python -X utf8 run_scenarios.py --scenarios ..\tests\test_set --config full --stream --pretty --run-id $run --run-dir "runs\$run" --timeout 180
@@ -81,6 +82,7 @@ python -X utf8 validate_trace.py "runs\$run\full.jsonl" --scenarios ..\tests\tes
 python -X utf8 validate_trace.py "runs\$run\baseline.jsonl" --scenarios ..\tests\test_set --config baseline_no_memory
 python -X utf8 evaluate.py --scenarios ..\tests\test_set --trace "runs\$run\full.jsonl" --baseline "runs\$run\baseline.jsonl" --out "runs\$run\report.json"
 ```
+
 ## Output và trạng thái
 
 ```text
@@ -150,14 +152,12 @@ Run v1 chỉ đối chiếu các stage có mốc tương đương; không gộp 
 
 Extractor hiện dùng quy tắc bảo thủ, cần audit các nhãn `questions`, `claims`, `facts_used`. Collector không tự công nhận nhãn chính xác: `qualified_for_metrics=false` kèm lý do. Mask PII trong trace/diagnostics; masking không phải bằng chứng rằng câu trả lời trước khi mask không lộ PII. `report.json` giữ kết quả nguyên bản BTC, có thể chứa kỳ vọng từ dataset; giữ artifact trong thư mục riêng được gitignore.
 
-
 ## M2 simulator và bằng chứng bổ sung
 
-Benchmark lấy 40 scenario từ `dataset-workspace/config/benchmarks.json`, gồm 34 brief chuyển mức và SC-105–110. Người duyệt hoàn tất acceptance trước khi freeze. Giữ grading fields trong bộ điều khiển local. HTTP gửi agent chỉ có identity/kênh/ngày và lời khách thực tế.
+Benchmark lấy 40 scenario từ manifest đã freeze. Người duyệt hoàn tất acceptance trước khi đóng băng. Giữ grading fields trong bộ điều khiển local. HTTP gửi agent chỉ có identity/kênh/ngày và lời khách thực tế. Pipeline `data_gen` hiện tại không còn lệnh `manifest --freeze`; file freeze cũ vẫn được `run_m2.py` đối chiếu hash nếu không gắn `source_digest`/`code_digest`.
 
 ```powershell
-python -m data_gen manifest --freeze
-python eval/run_m2.py --frozen datasets/text-v2/manifests/frozen-manifest.json
+python eval/run_m2.py --frozen <đường-dẫn-frozen-manifest.json>
 ```
 
 `run_m2.py` tạo run dưới `eval/runs/`, stage đúng byte scenario đã freeze và chạy seed `7,17,27`, temperature `0.3`, tối đa 12 lượt khách/call. Full/baseline dùng cùng persona, model, seed và controller, có dữ liệu cô lập theo run/config/scenario. Simulator chọn câu có nguồn theo persona BTC. Bộ điều khiển thực hiện giảm kiên nhẫn, miễn lần xác nhận đầu, phản ứng giá, trả lời thông tin mới, giữ outcome hẹn, xử lý lạc đề, chặn facts ngoài dàn ý và timeout. Nhãn câu hỏi/khớp đề xuất do model trích kèm quote, giữ provisional tới khi người audit.

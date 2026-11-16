@@ -19,7 +19,7 @@ SC2026/
 ├── data/                        # Reference catalog/policy, schemas, evaluation, ASR
 ├── generated/
 │   └── scenario-dataset/        # Scenarios, transcripts, and generation artifacts
-├── data_gen/                    # Scenario/transcript generation pipeline
+├── data_gen/                    # Dataset, test-set, and audio generation pipeline
 ├── eval/                        # Scenario runner, trace validator, evaluator
 ├── scripts/
 │   ├── database/
