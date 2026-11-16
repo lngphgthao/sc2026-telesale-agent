@@ -1,0 +1,232 @@
+{
+  "call_id": "DS-S066-S1",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-BDL-MOM",
+    "price_quoted_vnd": 4790000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-S066",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-08",
+  "persona": "khach_quyet_nhanh",
+  "industry": "me-be",
+  "region": "nam",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": {
+    "budget_vnd": 5000000,
+    "use_case": "gia_dinh",
+    "product_advised": "SKU-BDL-MOM",
+    "price_quoted_vnd": 4790000,
+    "promo_code": null,
+    "promo_expiry": null,
+    "blocker": null
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo em, cô muốn hỏi về me be.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào cô. Mình dự kiến ngân sách khoảng bao nhiêu?",
+      "entities": [],
+      "question": {
+        "slot": "budget_vnd",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Khoảng năm triệu nha em.",
+      "entities": [],
+      "slots": {
+        "budget_vnd": 5000000
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình dùng chủ yếu cho ai?",
+      "entities": [],
+      "question": {
+        "slot": "use_case",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dùng cho cả nhà luôn em.",
+      "entities": [],
+      "slots": {
+        "use_case": "gia_dinh"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em tư vấn Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa, giá bốn triệu bảy trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 4790000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Máy này saving đồng là bao nhiêu vậy em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ saving đồng của Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa là một trăm lẻ chín nghìn.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "saving_vnd",
+          "value": 109000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ổn rồi, lấy luôn cái này nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại để em lưu thông tin?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số hông chín bảy hai sáu bảy một bốn bảy năm.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0972671475"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ hôm nay mẫu Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa giá bốn triệu bảy trăm chín mươi nghìn đồng. cô vẫn lấy mẫu này đúng không?",
+      "entities": [],
+      "question": {
+        "slot": "product_advised",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 4790000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ừ, đúng rồi em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Giao địa chỉ số 7 đường Nguyễn Trãi nha.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 7 đường Nguyễn Trãi"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thanh toán COD hay chuyển khoản?",
+      "entities": [],
+      "question": {
+        "slot": "payment",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "COD luôn em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đọc lại đơn nhé: Lan, số điện thoại không chín bảy hai sáu bảy một bốn bảy năm, giao tới số 7 đường Nguyễn Trãi, mẫu Combo Spectra S1 + máy hâm sữa Fatz + 50 túi trữ sữa, tổng bốn triệu bảy trăm chín mươi nghìn đồng. cô xác nhận đúng chưa?",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0972671475"
+        },
+        {
+          "type": "money",
+          "value": 4790000
+        }
+      ],
+      "question": {
+        "slot": "order_confirm",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 4790000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Đúng rồi, cảm ơn em nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho cô rồi, bên em sẽ liên hệ xác nhận lịch giao hàng.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

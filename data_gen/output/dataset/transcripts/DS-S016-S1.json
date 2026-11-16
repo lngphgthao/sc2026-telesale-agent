@@ -1,0 +1,232 @@
+{
+  "call_id": "DS-S016-S1",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-WF-RO10",
+    "price_quoted_vnd": 6890000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-S016",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-02",
+  "persona": "khach_quyet_nhanh",
+  "industry": "gia-dung",
+  "region": "bac",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": {
+    "budget_vnd": 7000000,
+    "use_case": "gia_dinh",
+    "product_advised": "SKU-WF-RO10",
+    "price_quoted_vnd": 6890000,
+    "promo_code": null,
+    "promo_expiry": null,
+    "blocker": null
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo em, anh muốn hỏi về máy lọc nước.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào chú. Mình dự kiến ngân sách khoảng bao nhiêu?",
+      "entities": [],
+      "question": {
+        "slot": "budget_vnd",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Khoảng bảy triệu thôi em.",
+      "entities": [],
+      "slots": {
+        "budget_vnd": 7000000
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình dùng chủ yếu cho ai?",
+      "entities": [],
+      "question": {
+        "slot": "use_case",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dùng cho cả nhà đấy em.",
+      "entities": [],
+      "slots": {
+        "use_case": "gia_dinh"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em tư vấn Máy lọc nước RO Kangaroo 10 lõi, giá sáu triệu tám trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 6890000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Máy này có bao nhiêu stages vậy em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ stages của Máy lọc nước RO Kangaroo 10 lõi là không.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "stages",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ổn đó em, lấy luôn cái này nhé.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại để em lưu thông tin?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số không chín bốn chín tám năm năm sáu tám ba.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0949855683"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ hôm nay mẫu Máy lọc nước RO Kangaroo 10 lõi giá sáu triệu tám trăm chín mươi nghìn đồng. chú vẫn lấy mẫu này đúng không?",
+      "entities": [],
+      "question": {
+        "slot": "product_advised",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 6890000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Đúng rồi em à.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Địa chỉ là số 79 Phan Văn Trị.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 79 đường Phan Văn Trị"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thanh toán COD hay chuyển khoản?",
+      "entities": [],
+      "question": {
+        "slot": "payment",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Thanh toán COD nhé em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đọc lại đơn nhé: Minh, số điện thoại không chín bốn chín tám năm năm sáu tám ba, giao tới số 79 đường Phan Văn Trị, mẫu Máy lọc nước RO Kangaroo 10 lõi, tổng sáu triệu tám trăm chín mươi nghìn đồng. chú xác nhận đúng chưa?",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0949855683"
+        },
+        {
+          "type": "money",
+          "value": 6890000
+        }
+      ],
+      "question": {
+        "slot": "order_confirm",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 6890000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Vâng đúng rồi, cảm ơn em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho chú rồi, bên em sẽ liên hệ xác nhận lịch giao hàng.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

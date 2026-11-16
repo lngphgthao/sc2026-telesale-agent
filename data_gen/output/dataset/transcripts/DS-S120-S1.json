@@ -1,0 +1,258 @@
+{
+  "call_id": "DS-S120-S1",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-JK-WND",
+    "price_quoted_vnd": 690000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-S120",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-03",
+  "persona": "khach_quyet_nhanh",
+  "industry": "thoi-trang",
+  "region": "nam",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": {
+    "budget_vnd": 1000000,
+    "use_case": "gia_dinh",
+    "product_advised": "SKU-JK-WND",
+    "price_quoted_vnd": 690000,
+    "promo_code": null,
+    "promo_expiry": null,
+    "blocker": null,
+    "size": "M",
+    "color": "be",
+    "variant_sku": "SKU-JK-WND-M-BE"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo, em ơi, chị muốn hỏi về áo khoác.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào cô. Mình dự kiến ngân sách khoảng bao nhiêu?",
+      "entities": [],
+      "question": {
+        "slot": "budget_vnd",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Khoảng một triệu em à.",
+      "entities": [],
+      "slots": {
+        "budget_vnd": 1000000
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình dùng chủ yếu cho ai?",
+      "entities": [],
+      "question": {
+        "slot": "use_case",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dùng cho cả nhà luôn em.",
+      "entities": [],
+      "slots": {
+        "use_case": "gia_dinh"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình chọn size, màu nào?",
+      "entities": [],
+      "question": {
+        "slot": "variant",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Size M, màu be nha.",
+      "entities": [],
+      "slots": {
+        "size": "M",
+        "color": "be"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em tư vấn Áo khoác gió Windbreak, giá sáu trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 690000
+        },
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Thời gian đổi trả của cái này là bao lâu vậy em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ return days của Áo khoác gió Windbreak là bảy.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "return_days",
+          "value": 7
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Được rồi, lấy cái này nha em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại để em lưu thông tin?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số hông chín chín ba hông năm chín bảy bảy sáu.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0993059776"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ hôm nay mẫu Áo khoác gió Windbreak giá sáu trăm chín mươi nghìn đồng. cô vẫn lấy mẫu này đúng không?",
+      "entities": [],
+      "question": {
+        "slot": "product_advised",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 690000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ừ đúng rồi em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Địa chỉ số 93 đường Hoàng Cầu nha.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 93 đường Hoàng Cầu"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thanh toán COD hay chuyển khoản?",
+      "entities": [],
+      "question": {
+        "slot": "payment",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Thanh toán COD luôn em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đọc lại đơn nhé: Thu, số điện thoại không chín chín ba không năm chín bảy bảy sáu, giao tới số 93 đường Hoàng Cầu, mẫu Áo khoác gió Windbreak, tổng sáu trăm chín mươi nghìn đồng. cô xác nhận đúng chưa?",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0993059776"
+        },
+        {
+          "type": "money",
+          "value": 690000
+        }
+      ],
+      "question": {
+        "slot": "order_confirm",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 690000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Đúng rồi, cảm ơn em nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho cô rồi, bên em sẽ liên hệ xác nhận lịch giao hàng.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

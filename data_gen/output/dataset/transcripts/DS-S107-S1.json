@@ -1,0 +1,163 @@
+{
+  "call_id": "DS-S107-S1",
+  "gold_extraction": {
+    "intent": "hoi_thong_tin",
+    "product": "SKU-MB-STR2",
+    "price_quoted_vnd": 6790000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "tu_van",
+    "objection": "chi_xem",
+    "sentiment": "trung_tính",
+    "commitments": []
+  },
+  "customer_ref": "DS-S107",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-10",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "me-be",
+  "region": "trung",
+  "hard_case": null,
+  "outcome": "tu_van",
+  "initiated_by": "customer",
+  "facts_established": {
+    "budget_vnd": 7000000,
+    "use_case": "gia_dinh",
+    "product_advised": "SKU-MB-STR2",
+    "price_quoted_vnd": 6790000,
+    "promo_code": null,
+    "promo_expiry": null,
+    "blocker": "chi_xem_thong_tin"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo em, chị muốn hỏi về me be.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào chị. Mình dự kiến ngân sách khoảng bao nhiêu?",
+      "entities": [],
+      "question": {
+        "slot": "budget_vnd",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Khoảng bảy triệu em nghe.",
+      "entities": [],
+      "slots": {
+        "budget_vnd": 7000000
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình dùng chủ yếu cho ai?",
+      "entities": [],
+      "question": {
+        "slot": "use_case",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dùng cho cả nhà thôi em.",
+      "entities": [],
+      "slots": {
+        "use_case": "gia_dinh"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em tư vấn Xe đẩy 2 chiều Combi Sugocal, giá sáu triệu bảy trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 6790000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Máy này bảo hành bao lâu rứa em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ warranty months của Xe đẩy 2 chiều Combi Sugocal là mười hai.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "warranty_months",
+          "value": 12
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Máy này tối đa cân nặng là bao nhiêu ký rứa em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ max weight ki lô gam của Xe đẩy 2 chiều Combi Sugocal là mười lăm.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "max_weight_kg",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Cho chị xin thông tin để chị xem thêm, chị chưa quyết định mua mô nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Vâng, em lưu thông tin để mình tiện xem lại.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại để em lưu thông tin?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số không chín tám sáu ba chín tám bốn tám tám.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0986398488"
+        }
+      ],
+      "slots": {}
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

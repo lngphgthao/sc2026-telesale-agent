@@ -1,0 +1,112 @@
+{
+  "scenario_id": "SC-54",
+  "level": "M2",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "hard_case": null,
+  "customer_phone": "0987866489",
+  "customer_name": "Nhung",
+  "honorific": "cô",
+  "notes": "Khách gọi lần 3: xin lỗi ngắn, không hỏi lại slot đã biết, chốt nhanh.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-03",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi về áo khoác.",
+        "Cô định chi khoảng 2 triệu.",
+        "Dùng cho cả nhà luôn nha em.",
+        "Size L, màu navy đó em.",
+        "Máy này trả hàng được trong bao lâu vậy em?",
+        "Cô để cô suy nghĩ rồi gọi lại sau nha.",
+        "Số điện thoại cô là 0987866489, tên cô Nhung."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "tìm hiểu áo khoác, cần suy nghĩ",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "facts_established": {
+        "budget_vnd": 2000000,
+        "use_case": "gia_dinh",
+        "product_advised": "SKU-JK-DWN",
+        "price_quoted_vnd": 1490000,
+        "promo_code": null,
+        "promo_expiry": null,
+        "blocker": "can_suy_nghi",
+        "size": "L",
+        "color": "navy",
+        "variant_sku": "SKU-JK-DWN-L-NAVY"
+      }
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-09",
+      "customer_turns": [
+        "Chưa chị, em vẫn đang xem xét chút, mai em gọi lại nha."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "vẫn chưa quyết",
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ],
+      "must_not_ask": [
+        "budget_vnd",
+        "use_case",
+        "product_advised",
+        "size",
+        "color"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {},
+      "days_later": 6
+    },
+    "call_3": {
+      "channel": "hotline",
+      "call_date": "2026-10-13",
+      "customer_turns": [
+        "Lần thứ ba rồi đó em, cô hông muốn hỏi lại nữa đâu, chốt luôn đi nha.",
+        "Ờ, nhanh lẹ chút đi em.",
+        "Giao về số 71 đường Hoàng Cầu, cô trả tiền khi nhận hàng."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "đã gọi lần 3, hết kiên nhẫn, đòi chốt ngay",
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ],
+      "must_not_ask": [
+        "budget_vnd",
+        "use_case",
+        "product_advised",
+        "size",
+        "color"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-JK-DWN-L-NAVY",
+          "price_vnd": 1490000
+        },
+        "max_agent_questions": 2
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1490000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "days_later": 4
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario_id": "SC-48",
+  "customer_phone": "0981164613",
+  "customer_name": "Nam",
+  "honorific": "chú",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-15",
+      "customer_turns": [
+        "Cho chú hỏi chính sách đổi trả, chú thấy ghi 14 ngày.",
+        "Đổi size có mất 20 nghìn không em?",
+        "Vậy à, cảm ơn em."
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-33",
+  "customer_phone": "0957108893",
+  "customer_name": "Long",
+  "honorific": "chú",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.6612989466",
+      "call_date": "2026-09-28",
+      "customer_turns": [
+        "alo em, chú muốn hỏi máy lọc hông khí cho phòng 15 mét vuông, khoảng 5 triệu, nhà có con nhỏ.",
+        "Ben shop khac ho bao bon trieu mot tram chin muoi nghin dong, de chu xem lai da.",
+        "So dien thoai cua chu la 0957108893, ten chu la Long."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-03",
+      "customer_turns": [
+        "Alo, chú thấy chú nhắn Zalo hỏi hàng bên em đó.",
+        "Dạ, chú lấy luôn. Cho chú giá khuyến mãi hôm trước 4390000 nha.",
+        "Thôi được, giá giờ cũng ổn rồi, đặt giúp chú đi. Giao về số 70 đường Nguyễn Trãi, COD nha."
+      ]
+    }
+  }
+}

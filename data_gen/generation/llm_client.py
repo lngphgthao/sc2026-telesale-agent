@@ -5,10 +5,13 @@ import os
 import random
 import re
 import time
+import urllib.error
+import urllib.request
 
 from ..config import MODEL
 
 _last_request_at: float | None = None
+_last_openai_at: float | None = None
 
 
 def _wait_between_requests() -> None:
@@ -149,7 +152,11 @@ def complete(system: str, user: str, *, seed: int, temperature: float, dry_run: 
             )
             result = getattr(response, "text", None)
             if not result:
-                raise RuntimeError("Gemini returned an empty response")
+                reason = None
+                candidates = getattr(response, "candidates", None) or []
+                if candidates:
+                    reason = getattr(candidates[0], "finish_reason", None)
+                raise RuntimeError(f"Gemini returned an empty response ({reason})")
             return result.strip()
         except Exception as exc:
             last_error = exc
@@ -158,3 +165,67 @@ def complete(system: str, user: str, *, seed: int, temperature: float, dry_run: 
                 continue
             break
     raise RuntimeError(f"Gemini request failed after {attempts} attempt(s): {last_error}")
+
+
+def _wait_openai() -> None:
+    global _last_openai_at
+    interval = max(0.0, float(os.getenv("OPENAI_MIN_INTERVAL_SECONDS", "0.2")))
+    if _last_openai_at is not None:
+        remaining = interval - (time.monotonic() - _last_openai_at)
+        if remaining > 0:
+            time.sleep(remaining)
+    _last_openai_at = time.monotonic()
+
+
+def complete_openai(system: str, user: str, *, seed: int, temperature: float,
+                    max_output_tokens: int = 1200, model: str | None = None) -> str:
+    """Viết lại lời qua Chat Completions. Eval và embedding không đi qua hàm này."""
+    api_key = os.getenv("OPENAI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("OPENAI_API_KEY is required")
+    chosen = model or os.getenv("OPENAI_MODEL") or "gpt-4.1-mini"
+    base = (os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+    body = {
+        "model": chosen,
+        "temperature": temperature,
+        "max_tokens": max_output_tokens,
+        "seed": seed,
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": system + '\nTrả về JSON object {"lines": ["...", ...]} đúng số dòng.'},
+            {"role": "user", "content": user},
+        ],
+    }
+    payload_bytes = json.dumps(body).encode()
+    last_error: Exception | None = None
+    attempts = 0
+    for attempt in range(3):
+        attempts = attempt + 1
+        request = urllib.request.Request(
+            base + "/chat/completions",
+            data=payload_bytes,
+            headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            _wait_openai()
+            with urllib.request.urlopen(request, timeout=120) as response:
+                payload = json.loads(response.read().decode())
+            content = payload["choices"][0]["message"]["content"]
+            if not content or not str(content).strip():
+                raise RuntimeError("OpenAI returned an empty response")
+            return str(content).strip()
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode(errors="replace")[:300]
+            last_error = RuntimeError(f"HTTP {exc.code}: {detail}")
+            if attempt < 2 and exc.code in {408, 429, 500, 502, 503, 504}:
+                time.sleep(_retry_delay(last_error, attempt))
+                continue
+            break
+        except Exception as exc:
+            last_error = exc
+            if attempt < 2 and _is_retryable(exc):
+                time.sleep(_retry_delay(exc, attempt))
+                continue
+            break
+    raise RuntimeError(f"OpenAI request failed after {attempts} attempt(s): {last_error}")

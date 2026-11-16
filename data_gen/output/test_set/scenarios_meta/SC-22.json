@@ -1,0 +1,26 @@
+{
+  "industry": "thoi-trang",
+  "region": "bac",
+  "split": "golden",
+  "synthetic": true,
+  "simulator": {
+    "persona_profile": "Khách cũ đã mua, gọi lại đổi size/khiếu nại; mong agent nhớ đơn cũ.",
+    "patience_init": 5,
+    "patience_decay_per_repeated_question": 1,
+    "on_zero": "doi_gap_nguoi_that_hoac_cup_may",
+    "fallback": "customer_turns (kịch bản cố định, chạy offline không cần LLM)"
+  },
+  "calls": {
+    "call_1": {
+      "extra_assertions": [],
+      "slot_changes": null,
+      "initiated_by": "customer"
+    },
+    "call_2": {
+      "extra_assertions": [],
+      "slot_changes": null,
+      "initiated_by": "customer",
+      "prior_recall": "phone"
+    }
+  }
+}

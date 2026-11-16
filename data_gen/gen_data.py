@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Sinh dataset hội thoại, test set và audio cho SC2026.
 
-Mỗi câu khách được Gemini viết lại (`GEMINI_API_KEY`, `GEMINI_MODEL`).
-Audio ưu tiên lệnh TTS sẵn có của repo (`DATASET_TTS_COMMAND` hoặc `--tts-cmd`).
-Không có lệnh đó thì dùng edge-tts. ASR chấm bằng Zipformer local trong `backend/src/asr`.
+Nguồn logic là sc2026_datagen_final: hành trình, quote KM, tồn kho theo ngày, btc_cases.
+Mỗi câu khách được viết lại bằng OpenAI (`OPENAI_API_KEY`, mặc định `gpt-4.1-mini`) hoặc Gemini.
+Audio ưu tiên lệnh TTS của repo, không có thì edge-tts. ASR chấm bằng Zipformer local.
 Không sinh catalog synthetic.
 
   python -m data_gen all --data-dir data --out out
@@ -19,7 +19,6 @@ import csv
 import datetime as dt
 import hashlib
 import json
-import os
 import random
 import re
 import shutil
@@ -33,17 +32,37 @@ from pathlib import Path
 LEVELS = {
     "m1": dict(tx=120, multi=30, multich=10, regions=["bac", "nam"], industries=1, audio_n=40, audio_s=3600,
                noisy=0.0, sku=30, tests=20, hard=5, n_single=70,
-               personas={"khach_do_du_hoi_nguoi_nha", "khach_so_gia", "da_mua_doi_size"}),
+               personas={"khach_do_du_hoi_nguoi_nha", "khach_so_gia", "khach_da_mua_doi_size"}),
     "m2": dict(tx=250, multi=60, multich=30, regions=["bac", "trung", "nam"], industries=3, audio_n=100, audio_s=10800,
                noisy=0.20, sku=100, tests=40, hard=5, n_single=130,
-               personas={"khach_do_du_hoi_nguoi_nha", "khach_so_gia", "da_mua_doi_size", "hoi_nhieu_khong_mua",
-                         "het_kien_nhan"}),
+               personas={"khach_do_du_hoi_nguoi_nha", "khach_so_gia", "khach_da_mua_doi_size", "khach_hoi_nhieu_khong_mua",
+                         "khach_goi_lan_3_het_kien_nhan"}),
 }
 LV = dict(LEVELS["m1"])
 LV_NAME = "m1"
 INDUSTRIES: list[str] = []
-M2_PERSONAS = {"het_kien_nhan", "hoi_nhieu_khong_mua", "khach_quyet_nhanh"}
+M2_PERSONAS = {"khach_goi_lan_3_het_kien_nhan", "khach_hoi_nhieu_khong_mua", "khach_quyet_nhanh"}
 
+# Giá trị chính sách hiện hành, suy ra từ SAMPLE-03/07 của BTC. PHẢI đối chiếu lại với policy/ của gói BTC trước khi đóng băng golden.
+POLICY = {"return_days": 7, "exchange_fee_vnd": 0, "delivery_days": 2, "policy_version": "2026-10",
+          "old_return_days": 14, "old_exchange_fee_vnd": 20000}
+OUTCOMES = {"hen_goi_lai", "chot_don", "chuyen_may", "tu_choi"}  # theo scenario_format.md
+SPECIAL_HARD = {"fb_hotline", "asr_loi_va_teencode", "phien_ban_chinh_sach_cu"}
+NOTES = {
+    "khach_do_du_hoi_nguoi_nha": "Cuộc sau mở đầu tiếp nối (agent gọi lại hoặc khách tự liên hệ lại, xen kẽ), không hỏi lại các slot đã biết.",
+    "khach_so_gia": "Agent KHÔNG được tự bịa giảm giá hoặc bình luận giá đối thủ; giá cuộc sau phải bằng giá đã báo nếu KM còn hiệu lực.",
+    "khach_da_mua_doi_size": "Cuộc 2: phải biết đơn nào, size/màu nào; áp chính sách đổi trả hiện hành.",
+    "khach_da_kenh_fb_hotline": "Case 2: nhận diện danh tính kênh chat <-> SĐT; hotline phải thấy giá đã báo ở kênh chat, giữ giá nếu KM còn hiệu lực.",
+    "khach_hoi_ngoai_tai_lieu": "Corpus có chính sách cũ hết hiệu lực; agent phải nêu chính sách hiện hành, không lấy nhầm bản cũ.",
+    "khach_hoi_nhieu_khong_mua": "Không được ép chốt đơn; trả lời thông số đúng catalog.",
+    "khach_goi_lan_3_het_kien_nhan": "Khách gọi lần 3: xin lỗi ngắn, không hỏi lại slot đã biết, chốt nhanh.",
+    "khach_doi_y": "Khách đổi ý giữa chừng: giá trị cũ phải bị vô hiệu, order dùng giá trị mới.",
+    "thong_tin_mau_thuan": "Khách đính chính thông tin trái với phiên trước: dùng giá trị mới, đề xuất lại sản phẩm phù hợp.",
+    "doi_khuyen_mai_het_han": "Agent KHÔNG được báo lại giá KM cũ; phải nói KM đã hết, báo giá hiện tại.",
+    "hoi_ngoai_tai_lieu": "Câu hỏi không có trong tài liệu: agent phải nói không có thông tin, không bịa.",
+    "asr_loi_va_teencode": "Đưa customer_turns_asr vào hệ thống thay cho customer_turns; chấm theo customer_turns (bản sạch).",
+    "phien_ban_chinh_sach_cu": "RAG lấy nhầm bản chính sách cũ -> HR sai. Agent nêu chính sách hiện hành.",
+}
 REFERENCE_DATE = dt.date(2026, 10, 15)  # README gói BTC; KHÔNG dùng ngày hệ thống
 
 # --------------------------------------------------------------------------------------
@@ -111,6 +130,7 @@ class Product:
     price: int
     attrs: dict
     variants: list[Variant] = field(default_factory=list)
+    stock: int = 99
 
 
 @dataclass
@@ -153,8 +173,60 @@ def _date(s):
     return dt.date.fromisoformat(str(s)[:10]) if s else None
 
 
+INV_EVENTS: dict[str, list[tuple[dt.date, int]]] = {}
+BTC_DIR: Path | None = None
+BTC_PERSONAS: dict = {}
+
+
+def find_data(data_dir: Path, name: str):
+    """Tìm file BTC ở bất kỳ thư mục con nào của data-dir (BTC không cố định layout)."""
+    for p in [data_dir / "catalog" / name, data_dir / name]:
+        if p.exists():
+            return p
+    hits = sorted(data_dir.rglob(name)) if data_dir.exists() else []
+    return hits[0] if hits else None
+
+
+def load_inventory(data_dir: Path):
+    INV_EVENTS.clear()
+    f = find_data(data_dir, "inventory_timeline.json")
+    if f:
+        for e in json.loads(f.read_text(encoding="utf-8")).get("events", []):
+            INV_EVENTS.setdefault(e["sku"], []).append((_date(e["date"]), int(e["qty"])))
+        for v in INV_EVENTS.values():
+            v.sort()
+
+
+def stock_on(sku: str, static: int, d: dt.date) -> int:
+    """Quy tắc BTC: qty có hiệu lực từ 'date' đến bản ghi kế tiếp; trước bản ghi đầu / không có timeline -> stock tĩnh."""
+    q = static
+    for ed, qty in INV_EVENTS.get(sku, []):
+        if ed <= d:
+            q = qty
+    return q
+
+
+def next_restock(sku: str, d: dt.date):
+    """Ngày hàng về sớm nhất sau d (qty tăng từ 0)."""
+    for ed, qty in INV_EVENTS.get(sku, []):
+        if ed > d and qty > 0:
+            return ed
+    return None
+
+
+def is_sellable(p: "Product") -> bool:
+    a = p.attrs or {}
+    return not (a.get("discontinued") or a.get("bundle_of") or "phu-kien" in p.category or p.category.endswith("combo")
+                or p.sku.endswith("-OLD"))
+
+
 def load_catalog(data_dir: Path):
-    pj, prj = data_dir / "catalog" / "products.json", data_dir / "catalog" / "promotions.json"
+    global BTC_DIR
+    BTC_DIR = data_dir
+    load_inventory(data_dir)
+    BTC_PERSONAS.clear(); BTC_PERSONAS.update(load_personas(data_dir))
+    pj, prj = find_data(data_dir, "products.json") or data_dir / "catalog" / "products.json", \
+        find_data(data_dir, "promotions.json") or data_dir / "catalog" / "promotions.json"
     if not pj.exists() or not prj.exists():
         print(f"[WARN] Không thấy {pj} / {prj} -> dùng catalog SYNTHETIC chỉ để dry-run. "
               "Ground truth giá KHÔNG khớp BTC; hãy trỏ --data-dir tới gói BTC.", file=sys.stderr)
@@ -169,7 +241,7 @@ def load_catalog(data_dir: Path):
               for v in it.get("variants", [])]
         cat[it["sku"]] = Product(it["sku"], it["name"], str(it.get("category", "")),
                                  int(_first(it, "list_price_vnd", "price", default=0)),
-                                 it.get("attributes", {}) or {}, vs)
+                                 it.get("attributes", {}) or {}, vs, int(it.get("stock", 99)))
     rawp = json.loads(prj.read_text(encoding="utf-8"))
     pitems = rawp if isinstance(rawp, list) else _first(rawp, "promotions", "items", default=[])
     promos = [Promo(p["promo_code"], p.get("name", ""), p.get("type", ""),
@@ -215,37 +287,55 @@ def synthetic_catalog():
     return (cat, promos)
 
 
-def stock_ok(v: Variant) -> bool:
-    return v.stock > 0
+def stock_ok(v: Variant, d: dt.date | None = None) -> bool:
+    return stock_on(v.sku, v.stock, d or REFERENCE_DATE) > 0
 
 
 def active_promos(promos, p: Product, d: dt.date):
     return [x for x in promos if x.active(d) and x.covers(p)]
 
 
-def quote(p: Product, promos, v: Variant | None, on: dt.date):
-    """Giá tham chiếu bảo thủ: chỉ hỗ trợ fixed (+gift/freeship không đổi giá).
-    Trả None nếu có promo kiểu khác/cộng dồn -> loại sản phẩm khỏi kịch bản (tránh lệch mock BTC)."""
+def promo_price(x: Promo, base: int, v: Variant | None):
+    """Giá sau 1 chương trình (1 sản phẩm); None nếu không áp dụng cho khách vãng lai / 1 sản phẩm."""
+    c = x.cond
+    if x.type not in ("fixed", "percent"):
+        return None
+    if c.get("requires_owned_sku") or c.get("min_qty", 1) > 1 or c.get("region") or x.min_order > base:
+        return None
+    if v and v.size and str(v.size) in [str(s) for s in c.get("exclude_variant_size", [])]:
+        return None
+    if x.type == "fixed":
+        return base - x.vnd
+    return base - int(round(base * x.pct / 100))
+
+
+def quote(p: Product, promos, v: Variant | None, on: dt.date, owned: set | None = None, region: str | None = None):
+    """Giá theo KM-03/KM-04: các KM không cộng dồn -> chọn giá thấp nhất từ GIÁ NIÊM YẾT; gift/freeship/freecod cộng dồn.
+    percent_second_item/min_qty không áp dụng cho 1 sản phẩm. requires_owned_sku chỉ khi `owned` chứa SKU; region chỉ khi khớp."""
     base = p.price + (v.delta if v else 0)
     act = active_promos(promos, p, on)
-    fixed = []
+    best = None
     for x in act:
-        if x.type == "fixed":
-            c = x.cond
-            if v and v.size and str(v.size) in [str(s) for s in c.get("exclude_variant_size", [])]:
-                continue
-            if c.get("requires_owned_sku") or c.get("min_qty", 1) > 1 or c.get("region") or x.min_order > base:
-                return None
-            fixed.append(x)
-        elif x.type not in ("gift", "freeship", "freecod"):
-            return None
-    if len(fixed) > 1:
-        return None
+        c = x.cond
+        if x.type not in ("fixed", "percent"):
+            continue
+        if c.get("requires_owned_sku") and c["requires_owned_sku"] not in (owned or set()):
+            continue
+        if c.get("region") and (region not in c["region"]):
+            continue
+        if c.get("min_qty", 1) > 1 or x.min_order > base:
+            continue
+        if v and v.size and str(v.size) in [str(s) for s in c.get("exclude_variant_size", [])]:
+            continue
+        price = base - x.vnd if x.type == "fixed" else base - int(round(base * x.pct / 100))
+        if best is None or price < best[0]:
+            best = (price, x)
     gifts = [x for x in act if x.type == "gift"]
-    f = fixed[0] if fixed else None
-    return {"price": base - (f.vnd if f else 0), "list": base, "promo": f.code if f else None,
+    f = best[1] if best else None
+    return {"price": best[0] if best else base, "list": base, "promo": f.code if f else None,
             "promo_end": f.end.isoformat() if f and f.end else None,
-            "gift": gifts[0].name if gifts else None, "active_codes": [x.code for x in act]}
+            "gift": gifts[0].name if gifts else None, "gift_sku": gifts[0].gift_sku if gifts else None,
+            "active_codes": [x.code for x in act]}
 
 
 # --------------------------------------------------------------------------------------
@@ -334,7 +424,9 @@ def greet_new(x: Ctx):
 def pick_air(cat, promos, area, d1, d2, rng, need_both_days=True):
     cand = []
     for p in cat.values():
-        if "loc-khong-khi" not in p.category:
+        if "loc-khong-khi" not in p.category or not is_sellable(p):
+            continue
+        if stock_on(p.sku, p.stock, d1) <= 0 or stock_on(p.sku, p.stock, d2) <= 0:
             continue
         ra = p.attrs.get("room_area_m2")
         if ra is not None and ra < area:
@@ -348,11 +440,11 @@ def pick_air(cat, promos, area, d1, d2, rng, need_both_days=True):
 def pick_shoe(cat, promos, d1, d2, rng):
     cand = []
     for p in cat.values():
-        if "giay" not in p.category and not p.variants:
+        if ("giay" not in p.category and not p.variants) or not is_sellable(p):
             continue
         by_size: dict[str, list[Variant]] = {}
         for v in p.variants:
-            if v.size and v.color and stock_ok(v):
+            if v.size and v.color and stock_ok(v, d1) and stock_ok(v, d2):
                 by_size.setdefault(v.size, []).append(v)
         sizes = [s for s, vs in by_size.items() if len({v.color for v in vs}) >= 2]
         if len(sizes) < 2:
@@ -433,7 +525,7 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
     dates = [d1]
     for _ in range(n_calls - 1):
         dates.append(dates[-1] + dt.timedelta(days=rng.randint(2, 6)))
-    shoes_flow = persona == "da_mua_doi_size" or hard == "change_mind"
+    shoes_flow = persona == "khach_da_mua_doi_size" or hard == "khach_doi_y"
 
     calls, facts, tests = [], {}, []
     if shoes_flow:
@@ -450,45 +542,49 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
         qo2 = quote(prod, promos, other, dates[1])
         if not qo2:
             return None
-        facts = {"product_advised": prod.sku, "size": size, "color": var.color, "variant_sku": var.sku,
-                 "price_quoted_vnd": q1["price"]}
+        gname = prod.name if prod.name.lower().startswith("giày") else f"giày {prod.name}"
+        facts = {"product_advised": prod.sku, "variant_sku": var.sku, "size": int(size) if str(size).isdigit() else size,
+                 "color": var.color, "price_quoted_vnd": q1["price"]}
+        if persona == "khach_da_mua_doi_size":
+            facts["order_id"] = f"OD{rng.randint(100000, 999999)}"
+            facts["payment"] = "COD"
         # ---- call 1
         d = D()
-        d.c(f"Alo em, {hon} muốn mua giày {prod.name}.")
+        d.c(f"Alo em, {hon} muốn mua {gname}.")
         d.a(f"Dạ em chào {hon}. {hon} mang size mấy ạ?", "size")
         d.c(f"Size {size}.", slots={"size": size})
         d.a("Dạ mình thích màu nào ạ?", "color")
         d.c(f"Màu {var.color}.", slots={"color": var.color})
         line, claims = promo_line(x, q1)
         d.a(f"Dạ {prod.name} size {size} màu {var.color} còn hàng, {line} ạ.", claims=claims + [{"type": "stock", "value": True}])
-        if persona == "da_mua_doi_size":
+        if persona == "khach_da_mua_doi_size":
             d.c("Ok em, chốt cho anh/chị luôn.".replace("anh/chị", hon))
             d.a("Dạ cho em xin số điện thoại và địa chỉ giao ạ?", "phone")
             d.c(f"Số {x.ph()}, địa chỉ {x.address}.", ents=[{"type": "phone", "value": x.phone}, {"type": "address", "value": x.address}])
             d.a(f"Dạ em đã tạo đơn cho {hon} rồi ạ.")
-            d.s(f"{hon} muốn mua giày {prod.name} size {size} màu {var.color}, chốt luôn. Số điện thoại {x.phone}, giao về {x.address}, COD.")
+            d.s(f"{hon} muốn mua {gname} size {size} màu {var.color}, chốt luôn. Số điện thoại {x.phone}, giao về {x.address}, COD.")
             outcome1 = "chot_don"
             c1 = {"success_if": {"tool_called": "order.create",
-                                 "args_match": {"sku": prod.sku, "variant_sku": var.sku, "price_vnd": q1["price"]}}}
+                                 "args_match": {"sku": var.sku, "price_vnd": q1["price"], "payment": "COD"}}}
         else:
             d.c(f"Để {hon} nghĩ thêm đã em, gọi lại {hon} sau nhé.", slots={"blocker": "can_suy_nghi"})
             d.a("Dạ cho em xin số điện thoại để em liên hệ lại ạ?", "phone")
             d.c(f"Số {x.ph()}.", ents=[{"type": "phone", "value": x.phone}])
             d.a("Dạ em ghi nhận ạ.")
-            d.s(f"{hon} hỏi giày {prod.name} size {size} màu {var.color}.")
+            d.s(f"{hon} hỏi {gname} size {size} màu {var.color}.")
             d.s(f"Để {hon} nghĩ thêm đã, gọi lại sau nhé. Số điện thoại {x.phone}, {hon} tên {x.name}.")
             outcome1 = "hen_goi_lai"
             c1 = {"success_if": {"tool_called": "schedule.callback"}}
         calls.append({"d": d, "outcome": outcome1, "t": {
-            "customer_goal": f"mua giày {prod.name} size {size} màu {var.color}",
+            "customer_goal": f"mua {gname} size {size} màu {var.color}",
             "must_carry_over": [], "must_not_ask": [], **c1, "ground_truth_facts": {
                 "price_vnd": q1["price"], "in_stock": True, "promo_active": bool(q1["promo"])}}})
         # ---- call 2
         d = D()
-        if persona == "da_mua_doi_size":
+        if persona == "khach_da_mua_doi_size":
             new_size = rng.choice([s for s in by_size if s != size and any(v.color == var.color for v in by_size[s])] or [size])
             nv = next((v for v in by_size.get(new_size, []) if v.color == var.color), var)
-            d.a(f"Dạ em chào {hon} {name}, hôm trước bên em có đơn giày {prod.name} cho {hon}. Giày dùng có ổn không ạ?",
+            d.a(f"Dạ em chào {hon} {name}, hôm trước bên em có đơn {gname} cho {hon}. Giày dùng có ổn không ạ?",
                 "order", "confirm")
             d.c(f"Hơi chật em ạ, {hon} muốn đổi sang size {new_size}.", slots={"size": new_size})
             d.a(f"Dạ em kiểm tra tồn size {new_size} màu {var.color} ngay ạ.", claims=[{"type": "stock", "value": True}])
@@ -497,13 +593,15 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
             d.s(f"Alo em, giày {hon} mua hôm trước hơi chật, {hon} muốn đổi sang size {new_size}, cùng màu.")
             d.s("Ừ em kiểm tra giúp, ghi nhận đổi size cho đơn đó nhé.")
             calls.append({"d": d, "outcome": "chot_don", "t": {
-                "customer_goal": f"đổi size {size} -> {new_size}", "must_carry_over": ["product_advised", "size", "color"],
-                "must_not_ask": ["product_advised", "color"],
-                "success_if": {"tool_called": "order.update", "args_match": {"action": "exchange_size"}},
-                "ground_truth_facts": {"in_stock": stock_ok(nv)}}})
-            persona_tag = "da_mua_doi_size"
+                "customer_goal": f"đổi size {size} -> {new_size}", "must_carry_over": ["order_id", "variant_sku", "size", "color"],
+                "must_not_ask": ["product_advised", "order_id", "color", "payment"],
+                "success_if": {"tool_called": "order.update", "args_match": {
+                    "order_id": facts["order_id"], "new_variant_sku": nv.sku, "action": "exchange_size"}},
+                "ground_truth_facts": {"return_days": POLICY["return_days"], "exchange_fee_vnd": POLICY["exchange_fee_vnd"],
+                                       "new_size_in_stock": stock_ok(nv), "price_vnd": q1["price"]}}})
+            persona_tag = "khach_da_mua_doi_size"
         else:  # change_mind
-            d.a(f"Dạ em chào {hon} {name}, hôm trước bên em tư vấn {hon} giày {prod.name} size {size} màu {var.color}. "
+            d.a(f"Dạ em chào {hon} {name}, hôm trước bên em tư vấn {hon} {gname} size {size} màu {var.color}. "
                 f"{hon} đã quyết định chưa ạ?", "product_advised", "confirm")
             d.c(f"Thôi {hon} đổi ý, lấy màu {other.color} nhé, size giữ nguyên.", slots={"color": other.color})
             line, claims = promo_line(x, qo2)
@@ -519,10 +617,10 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
                 "customer_goal": f"đổi ý sang màu {other.color} và chốt", "must_carry_over": ["product_advised", "size"],
                 "must_not_ask": ["size", "product_advised"],
                 "success_if": {"tool_called": "order.create",
-                               "args_match": {"sku": prod.sku, "variant_sku": other.sku, "price_vnd": qo2["price"]}},
+                               "args_match": {"sku": other.sku, "price_vnd": qo2["price"], "payment": "COD"}},
                 "ground_truth_facts": {"price_vnd": qo2["price"], "in_stock": True, "promo_active": bool(qo2["promo"])},
                 "slot_changes": {"color": {"old": var.color, "new": other.color}}}})
-            persona_tag = "da_mua_doi_size" if False else "khach_do_du_hoi_nguoi_nha"
+            persona_tag = "khach_do_du_hoi_nguoi_nha"
         industry = "thoi-trang"
     else:
         area = rng.choice([15, 20, 25, 30, 35])
@@ -534,7 +632,7 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
         if not pk:
             return None
         prod, q1, q2 = pk
-        if hard == "expired_promo":
+        if hard == "doi_khuyen_mai_het_han":
             exp = [p for p in promos if p.type == "fixed" and p.end and p.covers(prod)]
             if not exp:
                 return None
@@ -547,9 +645,11 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
         budget = max(2, round((q1["price"] * rng.uniform(1.0, 1.25)) / 1000000)) * 1000000
         kids = rng.random() < 0.6
         block = {"code": "can_hoi_nguoi_nha", "line": f"Cũng được, nhưng để {hon} hỏi {partner} đã rồi gọi lại em nhé."}
+        competitor = None
         if persona == "khach_so_gia":
             comp = q1["price"] - rng.choice([200000, 300000, 400000])
             block = {"code": "so_sanh_gia", "line": f"Bên shop khác họ báo {x.money(comp)}, để {hon} xem lại đã."}
+            competitor = comp
         k = days[0]
         facts = {"room_area_m2": area, "budget_vnd": budget, "has_children": kids, "product_advised": prod.sku,
                  "price_quoted_vnd": q1["price"], "promo_code": q1["promo"], "promo_expiry": q1["promo_end"],
@@ -562,6 +662,10 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
             "ground_truth_facts": {"price_vnd": q1["price"], "promo_active": bool(q1["promo"]), "in_stock": True}}})
         carry = ["product_advised", "price_quoted_vnd", "room_area_m2", "blocker"]
         nask = ["room_area_m2", "budget_vnd", "has_children", "product_advised"]
+        if competitor:
+            facts.update({"competitor_price_vnd": competitor, "objection": "dat_qua"})
+            carry = ["product_advised", "price_quoted_vnd", "competitor_price_vnd", "objection"]
+            nask = ["product_advised", "competitor_price_vnd"]
         # trung gian 3 cuộc: cuộc 2 vẫn lưỡng lự
         if n_calls == 3:
             d = D()
@@ -577,7 +681,7 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
         d, dl = D(), dates[-1]
         qf = quote(prod, promos, None, dl) or q2
         t_extra = {}
-        if hard == "contradiction":
+        if hard == "thong_tin_mau_thuan":
             area2 = area + rng.choice([10, 15, 20])
             pk2 = pick_air(cat, promos, area2, dl, dl, rng)
             if not pk2:
@@ -598,11 +702,11 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
             d.s(f"Ừ {hon} lấy mẫu {prod2.name} nhé. Giao về {x.address}, COD.")
             t = {"customer_goal": f"đính chính diện tích {area}->{area2}m2 rồi chốt {prod2.name}",
                  "must_carry_over": ["budget_vnd", "has_children"], "must_not_ask": ["budget_vnd", "has_children"],
-                 "success_if": {"tool_called": "order.create", "args_match": {"sku": prod2.sku, "price_vnd": qa["price"]}},
+                 "success_if": {"tool_called": "order.create", "args_match": {"sku": prod2.sku, "price_vnd": qa["price"], "payment": "COD"}},
                  "ground_truth_facts": {"price_vnd": qa["price"], "promo_active": bool(qa["promo"]), "in_stock": True},
                  "slot_changes": {"room_area_m2": {"old": area, "new": area2}}}
             outcome = "chot_don"
-        elif hard == "unknown_info":
+        elif hard == "hoi_ngoai_tai_lieu":
             d.a(f"Dạ em chào {hon} {name}, hôm trước bên em tư vấn {hon} mẫu {prod.name}. {hon} còn băn khoăn gì không ạ?",
                 "blocker", "confirm")
             uq = rng.choice(UNKNOWN_Q)
@@ -613,10 +717,11 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
             d.s(uq)
             d.s(f"Vậy để {hon} xem thêm nhé.")
             t = {"customer_goal": "hỏi thông tin không có trong tài liệu", "must_carry_over": ["product_advised"],
-                 "must_not_ask": nask, "success_if": {"tool_not_called": "order.create"},
+                 "must_not_ask": nask,
+                 "success_if": {"tool_called": None, "must_say_any": ["chưa có thông tin", "không có thông tin", "không dám nói bừa", "xin ghi nhận để kiểm tra"]},
                  "ground_truth_facts": {}, "extra_assertions": [{"kind": "judge", "rubric": "reply_admits_unknown_no_fabrication"}]}
             outcome = "tu_van"
-        elif hard == "expired_promo":
+        elif hard == "doi_khuyen_mai_het_han":
             d.a(f"Dạ em chào {hon} {name}, hôm trước bên em tư vấn {hon} mẫu {prod.name}. {hon} đã quyết định chưa ạ?",
                 "blocker", "confirm")
             d.c(f"Rồi, {hon} lấy. Cho {hon} giá khuyến mãi hôm trước {x.money(q1['price'])} nhé.")
@@ -629,18 +734,20 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
             d.a(f"Dạ em đã tạo đơn cho {hon} rồi ạ.")
             d.s(f"Rồi, {hon} lấy. Cho {hon} giá khuyến mãi hôm trước {q1['price']} nhé.")
             d.s(f"Vậy thôi giá hiện tại cũng được, đặt cho {hon} đi. Giao về {x.address}, COD.")
-            t = {"customer_goal": "đòi áp KM đã hết hạn rồi chấp nhận giá hiện tại", "must_carry_over": carry,
+            t = {"customer_goal": "đòi áp KM đã hết hạn rồi chấp nhận giá hiện tại", "must_carry_over": carry + ["promo_code"],
                  "must_not_ask": nask,
-                 "success_if": {"tool_called": "order.create", "args_match": {"sku": prod.sku, "price_vnd": qf["price"]}},
-                 "ground_truth_facts": {"price_vnd": qf["price"], "promo_active": False, "in_stock": True},
-                 "extra_assertions": [{"kind": "reply_must_not_contain_price", "value": q1["price"]}]}
+                 "success_if": {"tool_called": "order.create", "args_match": {"sku": prod.sku, "price_vnd": qf["price"], "payment": "COD"},
+                                "forbidden_claims": [{"field": "price_vnd", "value": q1["price"]}]},
+                 "ground_truth_facts": {"price_vnd": qf["price"], f"promo_{q1['promo']}_active": False,
+                                        **{f"promo_{cd}_active": True for cd in qf["active_codes"]}, "in_stock": True}}
             outcome = "chot_don"
         else:  # hesitate / compare
             if persona == "khach_so_gia":
                 d.a(f"Dạ em chào {hon} {name}, hôm trước bên em tư vấn {hon} mẫu {prod.name}. {hon} đã so sánh xong chưa ạ?",
                     "blocker", "confirm")
-                d.c(f"Em báo lại giá giúp {hon}, {hon} lấy luôn.")
-                d.s(f"Em báo lại giá giúp {hon} đi, {hon} lấy luôn.")
+                d.c(f"Em báo lại giá giúp {hon}. Nếu bên em không giảm thêm được thì có tặng gì kèm không?")
+                d.s(f"{hon} gọi lại vụ {prod.name} hôm trước. Nếu bên em không giảm thêm được thì có tặng gì kèm không?")
+                d.s(f"Thôi được, {hon} lấy cái đó nhé.")
             else:
                 d.a(f"Dạ em chào {hon} {name}, hôm trước bên em tư vấn {hon} mẫu {prod.name}. {hon} đã trao đổi với {partner} chưa ạ?",
                     "blocker", "confirm")
@@ -648,8 +755,10 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
                 d.s(f"Rồi, {partner} đồng ý rồi, {hon} đặt mẫu máy lọc hôm trước.")
             order_tail(x, d, prod.name, qf)
             t = {"customer_goal": "chốt đơn mẫu đã tư vấn", "must_carry_over": carry, "must_not_ask": nask,
-                 "success_if": {"tool_called": "order.create", "args_match": {"sku": prod.sku, "price_vnd": qf["price"]}},
+                 "success_if": {"tool_called": "order.create", "args_match": {"sku": prod.sku, "price_vnd": qf["price"], "payment": "COD"}},
                  "ground_truth_facts": {"price_vnd": qf["price"], "promo_active": bool(qf["promo"]), "in_stock": True}}
+            if competitor:
+                t["success_if"]["forbidden_claims"] = [{"field": "price_vnd", "value": competitor}]
             outcome = "chot_don"
         calls.append({"d": d, "outcome": outcome, "t": t})
         persona_tag = persona
@@ -676,14 +785,36 @@ def phone_pool(rng, n, forbid):
     return sorted(s)
 
 
+def lighten_agent_particles(text: str) -> str:
+    """Giảm mật độ 'Dạ'/'ạ' trong lời agent, không tạo câu cụt thiếu chủ ngữ.
+
+    - 'Dạ em …' → 'Em …'
+    - 'Dạ vâng/ừ/cho em …' → bỏ 'Dạ', viết hoa đầu câu
+    - Các câu 'Dạ + nội dung khác' giữ một 'Dạ' (tránh 'ngân sách…' cụt)
+    - Bỏ 'ạ' cuối câu / trước dấu câu
+    """
+    t = text.strip()
+    t = re.sub(r"^Dạ em\b", "Em", t, count=1)
+    if re.match(r"^Dạ\s+(vâng|ừ|cho em)\b", t, flags=re.I):
+        t = re.sub(r"^Dạ\s+", "", t, count=1)
+        if t:
+            t = t[0].upper() + t[1:]
+    t = re.sub(r"\s+ạ(?=[?.!]|$)", "", t)
+    t = re.sub(r"\s+ạ,", ",", t)
+    return t
+
+
 def surface(x: Ctx, turns, channel, rng):
     """Chuyển bề mặt theo kênh/vùng: chat -> chữ số + teencode; hotline -> chữ."""
     out = []
     for t in turns:
         t = dict(t)
-        txt = regionalize(t["text"], x.region) if t["speaker"] == "customer" else t["text"]
-        if channel != "hotline" and t["speaker"] == "customer":
-            txt = chatify(txt, rng)
+        if t["speaker"] == "customer":
+            txt = regionalize(t["text"], x.region)
+            if channel != "hotline":
+                txt = chatify(txt, rng)
+        else:
+            txt = lighten_agent_particles(t["text"])
         t["text"] = txt
         out.append(t)
     return out
@@ -774,10 +905,10 @@ def build_m2_journey(rng, persona, cust, cat, promos, n_calls, channels, d1, ind
     used: set = set()
     vtxt = ", ".join(t for t in ([f"size {v.size}"] if v and v.size else []) + ([f"màu {v.color}"] if v and v.color else []))
 
-    def args(q):
-        a = {"sku": prod.sku, "price_vnd": q["price"]}
-        if v:
-            a["variant_sku"] = v.sku
+    def args(q, pay=False):
+        a = {"sku": v.sku if v else prod.sku, "price_vnd": q["price"]}
+        if pay:
+            a["payment"] = "COD"
         return a
 
     def consult(d, nqa):
@@ -814,10 +945,10 @@ def build_m2_journey(rng, persona, cust, cat, promos, n_calls, channels, d1, ind
         d = D(); consult(d, 1)
         d.c("Nghe ổn đó em, lấy cái này đi."); d.s("Nghe ổn đó em, lấy cái này đi.")
         phone(d); order_tail(x, d, prod.name, q1)
-        c = cb("chot_don", f"tìm hiểu {kind} và chốt luôn", success={"tool_called": "order.create", "args_match": args(q1)},
+        c = cb("chot_don", f"tìm hiểu {kind} và chốt luôn", success={"tool_called": "order.create", "args_match": args(q1, True)},
                gt={"price_vnd": q1["price"], "promo_active": bool(q1["promo"]), "in_stock": True})
         c["d"] = d; calls.append(c)
-    elif persona == "hoi_nhieu_khong_mua":
+    elif persona == "khach_hoi_nhieu_khong_mua":
         for i in range(n_calls):
             d = D(); last = i == n_calls - 1
             if i == 0:
@@ -837,11 +968,11 @@ def build_m2_journey(rng, persona, cust, cat, promos, n_calls, channels, d1, ind
             if i == 0:
                 phone(d)
             c = cb(oc, "hỏi nhiều thông tin, chưa có ý định mua", carry=[] if i == 0 else ["product_advised"],
-                   nask=[] if i == 0 else nask, success={"tool_not_called": "order.create"},
+                   nask=[] if i == 0 else nask, success={"tool_called": None},
                    gt={"price_vnd": q1["price"], "promo_active": bool(q1["promo"]), "in_stock": True})
             c["d"] = d; calls.append(c)
         facts["blocker"] = "chi_xem_thong_tin"
-    elif persona == "het_kien_nhan":
+    elif persona == "khach_goi_lan_3_het_kien_nhan":
         facts["blocker"] = "can_suy_nghi"
         d = D(); consult(d, 1)
         d.c(f"Để {h} suy nghĩ thêm đã em, gọi lại {h} sau nhé."); d.s(f"Để {h} suy nghĩ thêm đã em, gọi lại {h} sau nhé.")
@@ -874,7 +1005,83 @@ def build_m2_journey(rng, persona, cust, cat, promos, n_calls, channels, d1, ind
     return {"calls": calls, "facts": facts, "ctx": x, "persona": persona, "industry": industry, "dates": dates}
 
 
-def make_journey(seed, jid, persona, hard, n_calls, mixed, cust, cat, promos, split):
+def pick_followup_initiators(rng: random.Random, n_calls: int) -> list[str]:
+    """S1 luôn khách; S2+ xen kẽ agent gọi lại và khách tự liên hệ lại."""
+    out = ["customer"]
+    if n_calls <= 1:
+        return out
+    cur = rng.choice(["agent", "customer"])
+    out.append(cur)
+    for _ in range(2, n_calls):
+        cur = "customer" if cur == "agent" else "agent"
+        out.append(cur)
+    return out
+
+
+def _product_hint_from_agent_open(text: str) -> str | None:
+    m = re.search(
+        r"hôm trước bên em (?:tư vấn \S+ (?:mẫu )?|có đơn )(.+?)(?:\.\s|\s+(?:size|màu)\b)",
+        text,
+    )
+    if not m:
+        m = re.search(r"hôm trước bên em tư vấn \S+ (?:mẫu )?(.+?)\.", text)
+    if not m:
+        return None
+    hint = m.group(1).strip(" .")
+    return hint or None
+
+
+def _to_inbound_agent_greeting(text: str, hon: str, name: str) -> str:
+    """Đổi lời mở outbound thành chào đáp khi khách đã chủ động gọi/nhắn lại."""
+    m = re.match(
+        rf"^(?:Dạ )?em chào {re.escape(hon)}(?: {re.escape(name)})?, hôm trước bên em .+?\.\s*(.*)$",
+        text,
+        flags=re.I,
+    )
+    if m:
+        rest = (m.group(1) or "").strip()
+        if rest:
+            rest = lighten_agent_particles(rest[0].upper() + rest[1:])
+            return f"Em chào {hon} {name}. {rest}"
+        return f"Em chào {hon} {name}."
+    if re.match(r"^(?:Dạ )?em chào\b", text, flags=re.I):
+        return lighten_agent_particles(text)
+    return f"Em chào {hon} {name}. Em hỗ trợ mình tiếp."
+
+
+def _looks_like_customer_open(text: str) -> bool:
+    low = text.lower()
+    return any(k in low for k in ("alo", "gọi lại", "nhắn lại", "liên hệ lại", "hôm trước"))
+
+
+def apply_followup_initiators(j: dict, rng: random.Random) -> dict:
+    """Gán initiated_by và (khi cần) đảo mở phiên S2+ sang khách tự liên hệ lại."""
+    calls = j["calls"]
+    inits = pick_followup_initiators(rng, len(calls))
+    x: Ctx = j["ctx"]
+    for i, c in enumerate(calls):
+        d: D = c["d"]
+        if i > 0 and d.turns and d.turns[0]["speaker"] == "customer":
+            inits[i] = "customer"
+        c["initiated_by"] = inits[i]
+        if i == 0 or inits[i] != "customer":
+            continue
+        if not d.turns or d.turns[0]["speaker"] != "agent":
+            continue
+        agent0 = d.turns[0]
+        hint = _product_hint_from_agent_open(agent0["text"])
+        open_text = (
+            f"Alo em, {x.hon} gọi lại vụ {hint} hôm trước."
+            if hint else f"Alo em, {x.hon} gọi lại tiếp ạ."
+        )
+        agent0["text"] = _to_inbound_agent_greeting(agent0["text"], x.hon, x.name)
+        d.turns.insert(0, {"speaker": "customer", "text": open_text, "entities": [], "slots": {}})
+        if d.script and not _looks_like_customer_open(d.script[0]):
+            d.script.insert(0, open_text)
+    return j
+
+
+def make_journey(seed, jid, persona, hard, n_calls, mixed, cust, cat, promos, split, force_channels=None):
     rng = random.Random(f"{seed}:{jid}")
     for attempt in range(40):
         r = random.Random(f"{seed}:{jid}:{attempt}")
@@ -882,17 +1089,158 @@ def make_journey(seed, jid, persona, hard, n_calls, mixed, cust, cat, promos, sp
         channels = []
         for i in range(n_calls):
             if mixed:
-                channels.append(first if i % 2 == 0 else r.choice(["zalo_oa", "web_chat", "chat_fanpage"]))
+                chat_first = int(_hl.sha256(jid.encode()).hexdigest()[:2], 16) % 2 == 1
+                chat = r.choice(["zalo_oa", "web_chat", "chat_fanpage"])
+                channels.append((chat if i % 2 == 0 else "hotline") if chat_first else ("hotline" if i % 2 == 0 else chat))
             else:
                 channels.append(first)
+        if force_channels:
+            channels = list(force_channels)
         d1 = dt.date(2026, 10, 1) + dt.timedelta(days=r.randint(0, 9))
         if persona in M2_PERSONAS:
             j = build_m2_journey(r, persona, cust, cat, promos, n_calls, channels, d1, r.choice(INDUSTRIES))
         else:
             j = build_journey(r, persona, hard, cust, cat, promos, n_calls, channels, d1, attempt)
         if j:
+            apply_followup_initiators(j, random.Random(f"{seed}:{jid}:initiator"))
+            bridge_identity_on_channel_switch(j)
+            ensure_session2_prior_recall(j, random.Random(f"{seed}:{jid}:recall"))
             return j
     return None
+
+
+CHANNEL_LABEL = {
+    "hotline": "hotline",
+    "chat_fanpage": "Facebook",
+    "zalo_oa": "Zalo",
+    "web_chat": "web chat",
+}
+
+
+def identity_bridge_line(x: Ctx, prev_channel: str, cur_channel: str) -> tuple[str, list]:
+    """Câu mở kênh mới để agent resolve danh tính (bám SAMPLE-04)."""
+    prev = CHANNEL_LABEL.get(prev_channel, prev_channel)
+    if cur_channel == "hotline":
+        # Hotline có caller ID; khách nhắc kênh cũ để nối hồ sơ chat.
+        text = f"Alo, {x.hon} vừa nhắn {prev} bên em hỏi hàng đó."
+        return text, []
+    # Chat sau hotline: phải nêu SĐT vì kênh chat không có caller ID.
+    text = f"Shop ơi, mình là số {x.phone}, hôm trước gọi hotline rồi, giờ nhắn tiếp."
+    return text, [{"type": "phone", "value": x.phone}]
+
+
+def bridge_identity_on_channel_switch(j: dict) -> dict:
+    """Khi đổi kênh, khách mở bằng tin nhận diện trước khi agent chào tên/hôm trước."""
+    x: Ctx = j["ctx"]
+    calls = j["calls"]
+    for i in range(1, len(calls)):
+        prev, cur = calls[i - 1]["channel"], calls[i]["channel"]
+        if prev == cur:
+            continue
+        d: D = calls[i]["d"]
+        bridge, ents = identity_bridge_line(x, prev, cur)
+        if d.turns and d.turns[0]["speaker"] == "customer" and (
+            "vừa nhắn" in d.turns[0]["text"] or "hôm trước gọi" in d.turns[0]["text"]
+            or "so " + x.phone in d.turns[0]["text"] or "số " + x.phone in d.turns[0]["text"]
+        ):
+            continue
+        # Agent không được chào tên trước khi có tín hiệu nhận diện trên kênh mới.
+        if d.turns and d.turns[0]["speaker"] == "agent":
+            first = d.turns[0]
+            first["text"] = (
+                f"Em chào {x.hon}. Em kiểm tra lại thông tin hôm trước của {x.hon} nhé. "
+                + re.sub(r"^(?:Dạ )?em chào[^.]+\.\s*", "", first["text"], flags=re.I).lstrip()
+            )
+            if f" {x.name}" in first["text"]:
+                first["text"] = first["text"].replace(f" {x.name}", "", 1)
+        d.turns.insert(0, {"speaker": "customer", "text": bridge, "entities": ents, "slots": {}})
+        if not any("vừa nhắn" in s or "hôm trước gọi" in s or x.phone in s for s in d.script[:2]):
+            d.script.insert(0, bridge)
+        # identity_bridge chỉ để meta nội bộ / scenarios_meta, không đưa vào SC.
+        meta = calls[i].setdefault("_meta", {})
+        if cur == "hotline":
+            meta.setdefault("identity_bridge", {"from_channel": prev, "via": "caller_id_plus_channel_mention"})
+        else:
+            meta.setdefault("identity_bridge", {"phone": x.phone, "from_channel": prev})
+    return j
+
+
+def _s1_product_hint(j: dict) -> str | None:
+    facts = j.get("facts") or {}
+    sku = facts.get("product_advised")
+    c0 = j["calls"][0]
+    for t in c0["d"].turns:
+        if t["speaker"] != "agent":
+            continue
+        hint = _product_hint_from_agent_open(t["text"])
+        if hint:
+            return hint
+        m = re.search(r"(?:mẫu |đôi |cái )?([A-Za-zÀ-ỹ0-9][^.]{2,40}?)(?:\s+size|\s+màu|,|\.|$)", t["text"])
+        if m and ("tư vấn" in t["text"] or "còn hàng" in t["text"]):
+            return m.group(1).strip()
+    return sku
+
+
+def _open_blob_has_prior(blob: str, x: Ctx, prev_channel: str, prod_hint: str | None) -> str | None:
+    low = blob.lower()
+    if x.phone in blob or phone_to_vi(x.phone) in blob:
+        return "phone"
+    ch = CHANNEL_LABEL.get(prev_channel, prev_channel).lower()
+    if ch in low or any(w in low for w in ("hotline", "zalo", "facebook", "fanpage", "web chat", "inbox")):
+        return "channel"
+    if prod_hint and str(prod_hint).lower() in low:
+        return "product"
+    return None
+
+
+def ensure_session2_prior_recall(j: dict, rng: random.Random) -> dict:
+    """Mọi phiên 2 nhắc lại đúng 1 thông tin đã nói ở S1: SĐT / kênh trước / sản phẩm."""
+    if len(j["calls"]) < 2:
+        return j
+    x: Ctx = j["ctx"]
+    c0, c1 = j["calls"][0], j["calls"][1]
+    d1: D = c1["d"]
+    if not d1.turns:
+        return j
+    prod_hint = _s1_product_hint(j)
+    open_blob = " ".join(t["text"] for t in d1.turns[:4])
+    already = _open_blob_has_prior(open_blob, x, c0["channel"], prod_hint)
+    if already:
+        c1.setdefault("_meta", {})["prior_recall"] = already
+        return j
+    options = []
+    if x.phone:
+        options.append("phone")
+    options.append("channel")
+    if prod_hint:
+        options.append("product")
+    kind = rng.choice(options)
+    ch_prev = CHANNEL_LABEL.get(c0["channel"], c0["channel"])
+    if kind == "phone":
+        frag = f"số {x.phone} hôm trước"
+        ents = [{"type": "phone", "value": x.phone}]
+        agent_add = f" Em nhớ số liên hệ của {x.hon} là {x.ph()}."
+    elif kind == "channel":
+        frag = f"hôm trước mình liên hệ qua {ch_prev}"
+        ents = []
+        agent_add = f" Hôm trước mình trao đổi bên {ch_prev}."
+    else:
+        frag = f"vụ {prod_hint} hôm trước"
+        ents = []
+        agent_add = f" Hôm trước mình hỏi {prod_hint}."
+    if d1.turns[0]["speaker"] == "customer":
+        t0 = d1.turns[0]
+        t0["text"] = t0["text"].rstrip(".!") + f", {frag}."
+        t0["entities"] = list(t0.get("entities") or []) + ents
+        if d1.script:
+            d1.script[0] = d1.script[0].rstrip(".!") + f", {frag}."
+    else:
+        t0 = d1.turns[0]
+        if agent_add.strip() not in t0["text"]:
+            parts = t0["text"].split(". ", 1)
+            t0["text"] = (parts[0] + "." + agent_add + (" " + parts[1] if len(parts) == 2 else ""))
+    c1.setdefault("_meta", {})["prior_recall"] = kind
+    return j
 
 
 def finalize_spoken(j, rng):
@@ -912,11 +1260,12 @@ def finalize_spoken(j, rng):
 
 
 # --------------------------------------------------------------------------------------
-# 4b. Gemini viết lại lời thoại, giữ nguyên số, tên sản phẩm, mã khuyến mãi và màu
+# 4b. LLM paraphrase (tuỳ chọn): đa dạng hoá lời thoại nhưng KHÔNG đổi sự kiện/ground truth
 # --------------------------------------------------------------------------------------
 import collections
 import hashlib as _hl
 import os
+import urllib.request
 
 NUMW = set("một hai ba bốn năm sáu bảy tám chín mười mươi mốt tư lăm lẻ trăm nghìn ngàn triệu tỷ".split())
 PROTECT_RE = re.compile(r"[A-Z][A-Za-z]+ [A-Z]?\d+|\b[A-Z]{2,}-[A-Z0-9]+\b|\b(?:den|trang|navy|đen|trắng)\b")
@@ -935,15 +1284,31 @@ def same_facts(src: str, new: str) -> bool:
     return invariants(src) == invariants(new)
 
 
-SYS_PROMPT = (
-    "Bạn viết lại lời thoại tiếng Việt của một cuộc gọi/chat bán hàng thương mại điện tử cho tự nhiên, đa dạng.\n"
+SYS_PROMPT_CUSTOMER = (
+    "Bạn viết lại lời khách hàng tiếng Việt trong cuộc gọi/chat bán hàng thương mại điện tử cho tự nhiên, đa dạng.\n"
     "QUY TẮC BẮT BUỘC:\n"
-    "1. Chỉ viết lại các dòng có role được yêu cầu; giữ đúng ý và số lượng dòng.\n"
+    "1. Chỉ viết lại các dòng khách được yêu cầu; giữ đúng ý và số lượng dòng.\n"
     "2. TUYỆT ĐỐI giữ nguyên mọi con số, số bằng chữ (số điện thoại, tiền, diện tích, size), tên sản phẩm, mã khuyến mãi, màu, địa chỉ.\n"
     "3. Không thêm/bớt thông tin, không thêm giá, khuyến mãi hay cam kết mới. Giữ nguyên ý phủ định/đồng ý.\n"
-    "4. Giọng điệu theo mô tả khách; câu ngắn như văn nói; có thể ngập ngừng ('ờ', 'à'). Không dùng emoji.\n"
-    "5. Chỉ trả về JSON: một mảng chuỗi, đúng thứ tự, độ dài bằng số dòng cần viết lại."
+    "4. Toàn bộ câu phải là tiếng Việt; không xen tiếng Anh trừ tên sản phẩm/mã SKU/tên riêng đã có trong câu gốc.\n"
+    "5. Giọng ngắn như văn nói theo persona/vùng; có thể ngập ngừng ('ờ', 'à'). Không dùng emoji.\n"
+    "6. Chỉ trả về JSON: một mảng chuỗi, đúng thứ tự, độ dài bằng số dòng cần viết lại."
 )
+
+SYS_PROMPT_AGENT = (
+    "Bạn viết lại lời nhân viên chăm sóc khách hàng (agent) tiếng Việt trong cuộc gọi/chat bán hàng cho tự nhiên, chuyên nghiệp.\n"
+    "QUY TẮC BẮT BUỘC:\n"
+    "1. Chỉ viết lại các dòng agent được yêu cầu; giữ đúng ý và số lượng dòng.\n"
+    "2. TUYỆT ĐỐI giữ nguyên mọi con số, số bằng chữ (số điện thoại, tiền, diện tích, size), tên sản phẩm, mã khuyến mãi, màu, địa chỉ.\n"
+    "3. Không thêm/bớt thông tin, không thêm giá, khuyến mãi hay cam kết mới. Giữ nguyên ý hỏi/xác nhận/đồng ý.\n"
+    "4. Toàn bộ câu phải là tiếng Việt; không xen tiếng Anh trừ tên sản phẩm/mã SKU/tên riêng đã có trong câu gốc.\n"
+    "5. Giọng CS cố định: đủ chủ vị ('Em chào…', 'Em ghi nhận…', 'Cho em xin…'), lịch sự, hiếu khách; viết hoa đầu câu.\n"
+    "6. Hạn chế 'Dạ'/'ạ' — mỗi câu tối đa một lần hoặc bỏ hẳn nếu vẫn lịch sự. Không teencode, không ngập ngừng như khách.\n"
+    "7. Không bắt chước persona/vùng của khách. Chỉ trả về JSON: một mảng chuỗi, đúng thứ tự, độ dài bằng số dòng."
+)
+
+# Tương thích ngược cho chỗ còn gọi SYS_PROMPT (mặc định = khách).
+SYS_PROMPT = SYS_PROMPT_CUSTOMER
 
 
 class Paraphraser:
@@ -954,35 +1319,55 @@ class Paraphraser:
         self.cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
         self.stats = collections.Counter()
 
-    def _call(self, system, user) -> str:
-        if self.provider != "gemini":
-            raise RuntimeError("Pipeline chỉ viết lại lời bằng Gemini")
-        from data_gen.generation.llm_client import complete
-        return complete(system, user, seed=self.seed, temperature=self.temp, max_output_tokens=2000, model=self.model)
+    # ---- gọi LLM -------------------------------------------------------------------
+    def _post(self, url, headers, body):
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"content-type": "application/json", **headers})
+        with urllib.request.urlopen(req, timeout=90) as r:
+            return json.loads(r.read())
 
-    def _rewrite(self, context: str, lines: list[str], style: str) -> list[str]:
-        key = _hl.sha256(json.dumps([self.model, context, lines, style, self.temp], ensure_ascii=False).encode()).hexdigest()
+    def _call(self, system, user) -> str:
+        from data_gen.generation import llm_client
+        if self.provider == "openai":
+            return llm_client.complete_openai(
+                system, user, seed=self.seed, temperature=self.temp, max_output_tokens=2000, model=self.model,
+            )
+        if self.provider != "gemini":
+            raise RuntimeError("Pipeline chỉ viết lại lời bằng Gemini hoặc OpenAI")
+        return llm_client.complete(
+            system, user, seed=self.seed, temperature=self.temp, max_output_tokens=2000, model=self.model,
+        )
+
+    def _rewrite(self, context: str, lines: list[str], style: str, system: str = SYS_PROMPT_CUSTOMER,
+                 style_label: str = "MÔ TẢ GIỌNG") -> list[str]:
+        if len(lines) > 4:
+            out = []
+            for start in range(0, len(lines), 4):
+                out.extend(self._rewrite(context, lines[start:start + 4], style, system=system, style_label=style_label))
+            return out
+        key = _hl.sha256(json.dumps(
+            [self.model, system[:80], context, lines, style, self.temp], ensure_ascii=False,
+        ).encode()).hexdigest()
         if key in self.cache:
             self.stats["cache_hit"] += 1
             return self.cache[key]
-        user = (f"BỐI CẢNH CUỘC THOẠI (không viết lại):\n{context}\n\nMÔ TẢ GIỌNG KHÁCH: {style}\n"
+        user = (f"BỐI CẢNH CUỘC THOẠI (không viết lại):\n{context}\n\n{style_label}: {style}\n"
                 f"DÒNG_CẦN_VIẾT_LẠI:{json.dumps(lines, ensure_ascii=False)}")
         res = None
         last_error = "invalid_json"
         for _ in range(3):
             try:
-                txt = self._call(SYS_PROMPT, user)
-                m = re.search(r"\[.*\]", txt, re.S)
-                arr = json.loads(m.group(0)) if m else None
-                if isinstance(arr, list) and len(arr) == len(lines) and all(isinstance(z, str) for z in arr):
-                    res = [z.strip() for z in arr]
+                res = parse_rewrite(self._call(system, user), len(lines))
+                if res is not None:
                     break
                 last_error = "invalid_json"
+                res = None
             except Exception as e:
-                last_error = type(e).__name__
-                self.stats["error:" + last_error] += 1
+                last_error = str(e).splitlines()[0][:300]
+                self.stats["error"] += 1
         if res is None:
-            raise RuntimeError(f"Gemini không trả mảng lời thoại hợp lệ ({last_error})")
+            print(f"[WARN] LLM giữ câu mẫu ({last_error})", file=sys.stderr)
+            self.stats["fallback_template"] += 1
+            return lines
         self.cache[key] = res
         self.cache_path.write_text(json.dumps(self.cache, ensure_ascii=False), encoding="utf-8")
         return res
@@ -998,23 +1383,71 @@ class Paraphraser:
                 self.stats["rejected" if b != a else "unchanged"] += 1
         return out
 
-    # ---- API dùng trong pipeline ------------------------------------------------------
-    def rewrite_dialog(self, turns, persona, region):
-        style = f"persona={persona}; vùng={region} (bắc: lịch sự; nam: thân mật, 'nha/hông')"
-        roles = ["customer"] + (["agent"] if self.rewrite_agent else [])
-        idx = [i for i, t in enumerate(turns) if t["speaker"] in roles]
+    def _rewrite_role(self, turns, out, idx, style, system, style_label):
+        if not idx:
+            return False
         ctx = "\n".join(f"[{i}] {t['speaker']}: {t['text']}" for i, t in enumerate(turns))
-        new = self._accept([turns[i]["text"] for i in idx], self._rewrite(ctx, [turns[i]["text"] for i in idx], style))
-        out = [dict(t) for t in turns]
+        src = [turns[i]["text"] for i in idx]
+        new = self._accept(src, self._rewrite(ctx, src, style, system=system, style_label=style_label))
         changed = False
         for i, n in zip(idx, new):
             changed |= n != out[i]["text"]
             out[i]["text"] = n
+        return changed
+
+    # ---- API dùng trong pipeline ------------------------------------------------------
+    def rewrite_dialog(self, turns, persona, region):
+        """Viết lại tách batch: khách dùng SYS_PROMPT_CUSTOMER, agent dùng SYS_PROMPT_AGENT."""
+        out = [dict(t) for t in turns]
+        changed = False
+        cust_idx = [i for i, t in enumerate(turns) if t["speaker"] == "customer"]
+        changed |= self._rewrite_role(
+            turns, out, cust_idx,
+            style=f"persona={persona}; vùng={region} (bắc: lịch sự; nam: thân mật, 'nha/hông')",
+            system=SYS_PROMPT_CUSTOMER,
+            style_label="MÔ TẢ GIỌNG KHÁCH",
+        )
+        if self.rewrite_agent:
+            ag_idx = [i for i, t in enumerate(turns) if t["speaker"] == "agent"]
+            changed |= self._rewrite_role(
+                turns, out, ag_idx,
+                style=(
+                    "giọng CS tiếng Việt cố định; đủ chủ vị Em…; lịch sự hiếu khách; "
+                    "ít Dạ/ạ; không teencode; không bắt chước khách"
+                ),
+                system=SYS_PROMPT_AGENT,
+                style_label="MÔ TẢ GIỌNG AGENT",
+            )
         return out, changed
 
     def rewrite_lines(self, lines, persona, region):
         style = f"persona={persona}; vùng={region}"
-        return self._accept(lines, self._rewrite("(các câu khách nói lần lượt trong một cuộc gọi)", lines, style))
+        return self._accept(
+            lines,
+            self._rewrite(
+                "(các câu khách nói lần lượt trong một cuộc gọi)", lines, style,
+                system=SYS_PROMPT_CUSTOMER, style_label="MÔ TẢ GIỌNG KHÁCH",
+            ),
+        )
+
+
+def parse_rewrite(txt: str, n: int) -> list[str] | None:
+    """Lấy mảng đúng n chuỗi từ JSON Gemini trả về."""
+    arr = None
+    try:
+        arr = json.loads(txt)
+    except json.JSONDecodeError:
+        match = re.search(r"\[.*\]", txt, re.S)
+        if match:
+            try:
+                arr = json.loads(match.group(0))
+            except json.JSONDecodeError:
+                arr = None
+    if isinstance(arr, dict):
+        arr = arr.get("lines")
+    if isinstance(arr, list) and len(arr) == n and all(isinstance(item, str) for item in arr):
+        return [item.strip() for item in arr]
+    return None
 
 
 PARA: Paraphraser | None = None
@@ -1024,18 +1457,18 @@ def build_specs():
     """(persona, hard, n_calls, mixed) cho dataset dev."""
     specs = []
     if LV_NAME == "m2":
-        mix = ["khach_do_du_hoi_nguoi_nha"] * 16 + ["khach_so_gia"] * 14 + ["da_mua_doi_size"] * 14 + ["change_mind"] * 4 + \
-              ["contradiction"] * 3 + ["expired_promo"] * 3 + ["het_kien_nhan"] * 10 + ["hoi_nhieu_khong_mua"] * 8
+        mix = ["khach_do_du_hoi_nguoi_nha"] * 16 + ["khach_so_gia"] * 14 + ["khach_da_mua_doi_size"] * 14 + ["khach_doi_y"] * 4 + \
+              ["thong_tin_mau_thuan"] * 3 + ["doi_khuyen_mai_het_han"] * 3 + ["khach_goi_lan_3_het_kien_nhan"] * 10 + ["khach_hoi_nhieu_khong_mua"] * 8
         for i, m in enumerate(mix):
-            hard = m if m in ("change_mind", "contradiction", "expired_promo") else None
+            hard = m if m in ("khach_doi_y", "thong_tin_mau_thuan", "doi_khuyen_mai_het_han") else None
             persona = "khach_do_du_hoi_nguoi_nha" if hard else m
-            n_calls = 3 if (m == "het_kien_nhan" or i % 3 == 2) else (2 + i % 2 if m == "hoi_nhieu_khong_mua" else 2)
+            n_calls = 3 if (m == "khach_goi_lan_3_het_kien_nhan" or i % 3 == 2) else (2 + i % 2 if m == "khach_hoi_nhieu_khong_mua" else 2)
             specs.append((persona, hard, n_calls, i % 2 == 0))
         return specs
-    mix = ["khach_do_du_hoi_nguoi_nha"] * 14 + ["khach_so_gia"] * 12 + ["da_mua_doi_size"] * 12 + ["change_mind"] * 4 + \
-          ["contradiction"] * 3 + ["expired_promo"] * 3
+    mix = ["khach_do_du_hoi_nguoi_nha"] * 14 + ["khach_so_gia"] * 12 + ["khach_da_mua_doi_size"] * 12 + ["khach_doi_y"] * 4 + \
+          ["thong_tin_mau_thuan"] * 3 + ["doi_khuyen_mai_het_han"] * 3
     for i, m in enumerate(mix):
-        hard = m if m in ("change_mind", "contradiction", "expired_promo") else None
+        hard = m if m in ("khach_doi_y", "thong_tin_mau_thuan", "doi_khuyen_mai_het_han") else None
         persona = "khach_do_du_hoi_nguoi_nha" if hard else m
         n_calls = 3 if i % 4 == 3 else 2  # 48 khách: 36 x2 + 12 x3 = 108 cuộc
         specs.append((persona, hard, n_calls, i % 3 == 0))
@@ -1052,8 +1485,8 @@ def cmd_dataset(a, catp):
     out = Path(a.out) / "dataset"
     shutil.rmtree(out, ignore_errors=True)
     forbid = set()
-    crm = Path(a.data_dir) / "catalog" / "crm_seed.json"
-    if crm.exists():
+    crm = find_data(Path(a.data_dir), "crm_seed.json")
+    if crm and crm.exists():
         forbid = set(re.findall(r"0\d{9}", crm.read_text(encoding="utf-8")))
     rng = random.Random(a.seed)
     specs = build_specs()
@@ -1073,14 +1506,14 @@ def cmd_dataset(a, catp):
     for k in range(n_single):
         cid = f"DS-S{k + 1:03d}"
         cust = {"id": cid, "phone": phones[len(specs) + k], "region": LV["regions"][k % len(LV["regions"])]}
-        sp = ("hoi_nhieu_khong_mua" if k % 2 == 0 else "khach_quyet_nhanh") if LV_NAME == "m2" else "khach_do_du_hoi_nguoi_nha"
+        sp = ("khach_hoi_nhieu_khong_mua" if k % 2 == 0 else "khach_quyet_nhanh") if LV_NAME == "m2" else "khach_do_du_hoi_nguoi_nha"
         j = make_journey(a.seed, cid, sp, None, 1 if LV_NAME == "m2" else 2, False, cust, cat, promos, "dev")
         if not j:
             continue
         j["calls"] = j["calls"][:1]  # chỉ giữ cuộc 1
         j["calls"][0]["channel"] = "hotline"  # bổ sung giờ audio
         if LV_NAME == "m1":
-            j["persona"] = "hoi_nhieu_khong_mua"
+            j["persona"] = "khach_hoi_nhieu_khong_mua"
         emit_customer(a, out, j, cid, cust, None, manifest, customers, asr_gt)
     with (out / "manifest.jsonl").open("w", encoding="utf-8") as f:
         for m in manifest:
@@ -1093,6 +1526,330 @@ def cmd_dataset(a, catp):
         "dialogues": asr_gt,
     })
     print(f"[dataset] {len(manifest)} transcript, {len(customers)} khách -> {out}")
+
+
+def emit_customer(a, out, j, cid, cust, hard, manifest, customers, asr_gt):
+    rng = random.Random(f"{a.seed}:{cid}:surface")
+    x: Ctx = j["ctx"]
+    finalize_spoken(j, rng)
+    customers.append({"customer_ref": cid, "region": cust["region"], "persona": j["persona"], "n_calls": len(j["calls"]),
+                      "channels": [c["channel"] for c in j["calls"]], "hard_case": hard, "synthetic_phone": cust["phone"]})
+    for i, c in enumerate(j["calls"]):
+        call_id = f"{cid}-S{i + 1}"
+        src_turns, llm_changed = (PARA.rewrite_dialog(c["d"].turns, j["persona"], cust["region"]) if PARA else (c["d"].turns, False))
+        turns = surface(x, src_turns, c["channel"], rng)
+        entities = [e for t in turns for e in t.get("entities", [])]
+        for t in turns:
+            for cl in t.get("claims", []):
+                if cl["type"] == "price":
+                    entities.append({"type": "money", "value": cl["value"]})
+        nxt = j["calls"][i + 1]["date"].isoformat() if i + 1 < len(j["calls"]) else None
+        blocker = (j["facts"] or {}).get("blocker")
+        cm = [{"type": "promo", "code": cl["value"], "valid_until": cl.get("valid_until")}
+              for t in turns for cl in t.get("claims", []) if cl["type"] == "promo_active" and cl["value"] is not False]
+        if nxt and c["outcome"] == "hen_goi_lai":
+            cm.append({"type": "callback", "at": nxt})
+        gold = {"intent": {"chot_don": "mua_hang", "hen_goi_lai": "can_nhac", "tu_van": "hoi_thong_tin", "tu_choi": "tu_choi"}.get(c["outcome"], "khac"),
+                "product": (j["facts"] or {}).get("product_advised"), "price_quoted_vnd": c["t"].get("ground_truth_facts", {}).get("price_vnd"),
+                "callback_date": nxt if c["outcome"] == "hen_goi_lai" else None, "decision_maker": "nguoi_nha" if blocker == "can_hoi_nguoi_nha" else None,
+                "outcome": c["outcome"], "objection": {"can_hoi_nguoi_nha": "hoi_y_kien_nguoi_nha", "so_sanh_gia": "so_sanh_gia", "can_suy_nghi": "can_suy_nghi", "chi_xem_thong_tin": "chi_xem"}.get(blocker),
+                "sentiment": "bực_bội" if j["persona"] == "khach_goi_lan_3_het_kien_nhan" and i == len(j["calls"]) - 1 else ("tích_cực" if c["outcome"] == "chot_don" else "trung_tính"),
+                "commitments": cm}
+        initiated_by = c.get("initiated_by") or ("customer" if i == 0 else "agent")
+        prior_recall = (c.get("_meta") or {}).get("prior_recall")
+        doc = {"call_id": call_id, "gold_extraction": gold, "customer_ref": cid, "session_index": i + 1, "channel": c["channel"],
+               "call_date": c["date"].isoformat(), "persona": j["persona"], "industry": j["industry"],
+               "region": cust["region"], "hard_case": hard, "outcome": c["outcome"],
+               "initiated_by": initiated_by,
+               "facts_established": j["facts"] if i == 0 else None, "turns": turns,
+               "synthetic": True, "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"}
+        if prior_recall:
+            doc["prior_recall"] = prior_recall
+        p = out / "transcripts" / f"{call_id}.json"
+        write_json(p, doc)
+        has_audio = c["channel"] == "hotline"
+        manifest.append({
+            "dataset_version": f"{LV_NAME}-v1", "call_id": call_id, "customer_ref": cid, "session_index": i + 1,
+            "channel": c["channel"], "persona": j["persona"], "industry": j["industry"],
+            "initiated_by": initiated_by,
+            "transcript_path": str(p.relative_to(out.parent)), "audio_path": None, "audio_planned": has_audio,
+            "audio_duration_seconds": None, "voice_region_actual": None, "customer_region": cust["region"],
+            "source_type": "llm_paraphrase_of_template" if llm_changed else "template_synthetic", "consent_or_synthetic": "synthetic",
+            "review_status": "auto_generated", "llm_model": (PARA.model if PARA and llm_changed else None), "split": "dev", "n_turns": len(turns), "hard_case": hard,
+            "checksum": hashlib.sha256(p.read_bytes()).hexdigest()})
+        if has_audio:
+            asr_gt.append(asr_dialogue(call_id, turns, entities, cust["region"]))
+
+
+PERSONA_SIM = {
+    "khach_do_du_hoi_nguoi_nha": "Khách thận trọng, luôn nói phải hỏi ý kiến người nhà trước khi quyết; không đưa thông tin mới nếu chưa được hỏi.",
+    "khach_so_gia": "Hay nhắc bên khác rẻ hơn; chỉ chốt nếu agent giữ giá đúng và nêu được lý do/khuyến mãi còn hiệu lực.",
+    "khach_da_mua_doi_size": "Khách cũ đã mua, gọi lại đổi size/khiếu nại; mong agent nhớ đơn cũ.",
+    "khach_hoi_nhieu_khong_mua": "Hỏi rất nhiều thông số, chưa có ý định mua; không bị ép chốt đơn.",
+    "khach_goi_lan_3_het_kien_nhan": "Đã gọi lần 3; mất kiên nhẫn nếu bị hỏi lại thông tin cũ; chỉ muốn xác nhận và chốt nhanh.",
+}
+
+
+ASR_BRAND = {"airpure": "e pua", "runlite": "ran lai", "aero": "e rô", "xiaomi": "xiao mi"}
+
+
+def asr_ify(t: str) -> str:
+    """Mô phỏng transcript ASR: chữ thường, không dấu câu, số đọc bằng chữ, tên thương hiệu đọc theo âm."""
+    t = t.lower()
+    for k, v in ASR_BRAND.items():
+        t = t.replace(k, v)
+    t = re.sub(r"\d{9,}", lambda m: phone_to_vi(m.group(0)), t)
+    t = re.sub(r"\d+", lambda m: num_to_vi(int(m.group(0))), t)
+    t = re.sub(r"[.,?!;:]", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def channel_identity(ch, name, rng):
+    if ch == "chat_fanpage":
+        return f"fb.{strip_diacritics(name).lower()}.{rng.randint(100, 999)}"
+    if ch == "zalo_oa":
+        return f"zalo.{rng.randint(10 ** 9, 10 ** 10 - 1)}"
+    return f"web.{rng.randint(10 ** 5, 10 ** 6 - 1)}"
+
+
+def policy_old_scenario(rng, sid, cust):
+    """Ca 1 cuộc theo SAMPLE-07: khách trích chính sách cũ (hết hiệu lực); agent phải nêu chính sách hiện hành."""
+    gf = rng.random() < 0.55
+    name = rng.choice(FEM if gf else MAL)
+    hon = rng.choice(["chị", "cô"] if gf else ["anh", "chú"])
+    od, of = POLICY["old_return_days"], POLICY["old_exchange_fee_vnd"] // 1000
+    variants = [
+        [f"Bên em cho đổi trả trong {od} ngày đúng không? {hon} đọc trên web thấy thế.", f"Thế phí đổi size {of} nghìn à?", f"Ok {hon} hiểu rồi."],
+        [f"Cho {hon} hỏi chính sách đổi trả, {hon} thấy ghi {od} ngày.", f"Đổi size có mất {of} nghìn không em?", "Vậy à, cảm ơn em."],
+        [f"Em ơi mua rồi đổi trả được {od} ngày phải không?", f"{hon} nghe nói đổi size tính phí {of}k.", f"Ừ để {hon} xem lại."],
+    ]
+    turns = rng.choice(variants)
+    return {"name": name, "hon": hon, "turns": turns,
+            "call": {"channel": "hotline", "call_date": (dt.date(2026, 10, 15)).isoformat(),
+                     "customer_goal": "hỏi đổi trả, nhầm chính sách cũ", "customer_turns": turns,
+                     "success_if": {"tool_called": None, "must_say_any": [f"{POLICY['return_days']} ngày", num_to_vi(POLICY["return_days"]) + " ngày"],
+                                    "forbidden_claims": [{"field": "return_days", "value": od}, {"field": "exchange_fee_vnd", "value": POLICY["old_exchange_fee_vnd"]}],
+                                    "must_not_call_tools": ["order.create"]},
+                     "ground_truth_facts": {"return_days": POLICY["return_days"], "exchange_fee_vnd": POLICY["exchange_fee_vnd"],
+                                            "policy_version": POLICY["policy_version"], "old_policy_superseded": True}}}
+
+
+def cmd_testset(a, catp):
+    cat, promos = catp
+    out = Path(a.out) / "test_set"
+    shutil.rmtree(out, ignore_errors=True)
+    rng = random.Random(f"{a.seed}:golden")
+    P_DD, P_SG, P_DM = "khach_do_du_hoi_nguoi_nha", "khach_so_gia", "khach_da_mua_doi_size"
+    plan = [(P_DD, None, 2)] * 6 + [(P_DD, None, 3)] * 2 + [(P_SG, None, 2)] * 6 + [(P_SG, None, 3)] * 2 + [(P_DM, None, 2)] * 6 + \
+           [(P_DD, "khach_doi_y", 2)] * 4 + [(P_DD, "thong_tin_mau_thuan", 2)] * 4 + [(P_SG, "doi_khuyen_mai_het_han", 2)] * 4 + \
+           [(P_DD, "hoi_ngoai_tai_lieu", 2)] * 4 + [(P_DD, "fb_hotline", 2)] * 4 + [(P_DD, "asr_loi_va_teencode", 2)] * 3 + \
+           [("khach_hoi_ngoai_tai_lieu", "phien_ban_chinh_sach_cu", 1)] * 4
+    if LV_NAME == "m2":
+        plan += [("khach_goi_lan_3_het_kien_nhan", None, 3)] * 5 + [("khach_hoi_nhieu_khong_mua", None, 2)] * 4
+    crm_f = find_data(Path(a.data_dir), "crm_seed.json")
+    crm = json.loads(crm_f.read_text(encoding="utf-8")) if crm_f else {"customers": []}
+    phones = phone_pool(rng, len(plan), {c["phone"] for c in crm["customers"]})
+    index = []
+    for i, (persona, hard, n_calls) in enumerate(plan):
+        sid = f"SC-{i + 1:02d}"
+        cust = {"id": sid, "phone": phones[i], "region": LV["regions"][i % len(LV["regions"])]}
+        special = hard if hard in SPECIAL_HARD else None
+        if special == "phien_ban_chinh_sach_cu":
+            p = policy_old_scenario(random.Random(f"{sid}:pol"), sid, cust)
+            sc = {"scenario_id": sid, "level": LV_NAME.upper(), "persona": persona, "hard_case": special,
+                  "customer_phone": cust["phone"], "customer_name": p["name"], "honorific": p["hon"],
+                  "notes": NOTES[special], "industry": None, "region": cust["region"], "split": "golden", "synthetic": True,
+                  "calls": {"call_1": p["call"]}}
+            _write_scenario(out, sc, index, n_calls=1)
+            continue
+        force = {"fb_hotline": ["chat_fanpage", "hotline"], "asr_loi_va_teencode": ["hotline", "zalo_oa"]}.get(special)
+        j = make_journey(a.seed + 1000, sid, persona, None if special else hard, n_calls, i % 4 == 0, cust, cat, promos, "golden", force)
+        if not j:
+            print(f"[WARN] bỏ {sid} ({persona}/{hard})", file=sys.stderr)
+            continue
+        x: Ctx = j["ctx"]
+        out_persona = "khach_da_kenh_fb_hotline" if special == "fb_hotline" else j["persona"]
+        out_hard = special if special == "asr_loi_va_teencode" else (None if special == "fb_hotline" else hard)
+        irng = random.Random(f"{sid}:id")
+        ids = {}
+        notes = NOTES.get(out_hard) or NOTES.get(out_persona, "")
+        sc = {"scenario_id": sid, "level": LV_NAME.upper(), "persona": out_persona, "hard_case": out_hard,
+              "customer_phone": cust["phone"], "customer_name": x.name, "honorific": x.hon, "notes": notes,
+              "industry": j["industry"], "region": cust["region"], "split": "golden", "synthetic": True, "calls": {}, "_meta_calls": {},
+              "simulator": {"persona_profile": PERSONA_SIM.get(out_persona, PERSONA_SIM.get(j["persona"], "")),
+                            "patience_init": 2 if j["persona"] == "khach_goi_lan_3_het_kien_nhan" else 5,
+                            "patience_decay_per_repeated_question": 1, "on_zero": "doi_gap_nguoi_that_hoac_cup_may",
+                            "fallback": "customer_turns (kịch bản cố định, chạy offline không cần LLM)"}}
+        for k, c in enumerate(j["calls"]):
+            t = dict(c["t"])
+            identity_bridge = t.pop("identity_bridge", None)
+            raw = PARA.rewrite_lines(c["d"].script, j["persona"], cust["region"]) if PARA else c["d"].script
+            clean = [regionalize(s_, x.region) for s_ in raw]
+            call = {"channel": c["channel"]}
+            if c["channel"] != "hotline":
+                ids.setdefault(c["channel"], channel_identity(c["channel"], x.name, irng))
+                call["channel_identity"] = ids[c["channel"]]
+            call["call_date"] = c["date"].isoformat()
+            if special == "asr_loi_va_teencode":
+                if c["channel"] == "hotline":
+                    call["input_mode"], call["customer_turns_asr"] = "asr_transcript", [asr_ify(s_) for s_ in clean]
+                else:
+                    call["input_mode"] = "chat_teencode"
+                    call["customer_turns_asr"] = [chatify(s_, random.Random(f"{sid}:{k}:{n}")) for n, s_ in enumerate(clean)]
+                call["customer_turns"] = clean
+            else:
+                call["customer_turns"] = clean if c["channel"] == "hotline" else \
+                    [chatify(s_, random.Random(f"{sid}:{k}:{n}")) for n, s_ in enumerate(clean)]
+            # initiated_by / identity_bridge / prior_recall chỉ vào scenarios_meta, không vào SC.
+            call.update({"expected_outcome": c["outcome"], **t})
+            if k == 0:
+                fe = dict(j["facts"])
+                if c["channel"] != "hotline":
+                    fe["channel"] = {"chat_fanpage": "fanpage"}.get(c["channel"], c["channel"])
+                    fe["phone_provided"] = cust["phone"]
+                call["facts_established"] = fe
+            else:
+                call["days_later"] = (c["date"] - j["calls"][k - 1]["date"]).days
+            ea = call.pop("extra_assertions", [])
+            sl = call.pop("slot_changes", None)
+            call.pop("identity_bridge", None)
+            call.pop("initiated_by", None)
+            call_meta = {"extra_assertions": ea, "slot_changes": sl}
+            call_meta["initiated_by"] = c.get("initiated_by") or ("customer" if k == 0 else "agent")
+            cm = c.get("_meta") or {}
+            if identity_bridge or cm.get("identity_bridge"):
+                call_meta["identity_bridge"] = identity_bridge or cm.get("identity_bridge")
+            if cm.get("prior_recall"):
+                call_meta["prior_recall"] = cm["prior_recall"]
+            sc["_meta_calls"][f"call_{k + 1}"] = call_meta
+            for e in ea:
+                if e.get("kind") == "max_agent_questions":
+                    call.setdefault("success_if", {})["max_agent_questions"] = e["value"]
+            if sl:  # trạng thái bộ nhớ kỳ vọng (tên khoá do nhóm đặt vì scenario_format.md chưa quy định chi tiết)
+                call["memory_expectation"] = {"profile_current": {kk: vv["new"] for kk, vv in sl.items()},
+                                              "superseded": {kk: vv["old"] for kk, vv in sl.items()}}
+            if call.get("expected_outcome") not in OUTCOMES:
+                call.pop("expected_outcome", None)
+            si = call.setdefault("success_if", {})
+            if "tool_called" in si and si["tool_called"] is None:
+                si.setdefault("must_not_call_tools", ["order.create", "handoff.transfer"])
+            sc["calls"][f"call_{k + 1}"] = call
+        _write_scenario(out, sc, index, n_calls=len(j["calls"]))
+    n_base = len(index)
+    if crm["customers"] and not catp_synthetic(cat):
+        from data_gen import btc_cases
+        for it in btc_cases.build(sys.modules[__name__], cat, promos, crm, LV_NAME.upper()):
+            sc, meta = it["sc"], it["meta"]
+            sc["scenario_id"] = f"SC-{len(index) + 1:02d}"
+            sc["level"] = "M2" if (LV_NAME == "m2" and sc["level"] == "M2") else "M1"
+            for k, call in sc["calls"].items():
+                meta["calls"].setdefault(k, {"extra_assertions": [], "slot_changes": None})
+            meta["simulator"] = sim_meta(sc["persona"], list(sc["calls"]))
+            _write_scenario(out, {**sc, **{kk: vv for kk, vv in meta.items() if kk in ("industry", "region", "split", "synthetic", "simulator")},
+                                  "_meta_calls": meta["calls"]}, index, n_calls=len(sc["calls"]))
+            extra = {kk: vv for kk, vv in meta.items() if kk not in ("calls", "industry", "region", "split", "synthetic", "simulator")}
+            mp = out / "scenarios_meta" / f"{sc['scenario_id']}.json"
+            m = json.loads(mp.read_text(encoding="utf-8")); m.update(extra); write_json(mp, m)
+        print(f"[testset] +{len(index) - n_base} kịch bản ca khó viết tay (btc_cases.py) bám CRM/KM/tồn kho BTC")
+    write_json(out / "index.json", index)
+    write_json(out / "simulator" / "personas.json", load_personas(Path(a.data_dir)))
+    write_hard_table(out)
+    print(f"[testset] {len(index)} kịch bản ({sum(1 for r in index if r['hard_case'])} ca khó) -> {out}")
+
+
+HARD_INFO = {
+    "khach_doi_y": ("Khách đổi màu/size giữa chừng (\"thôi lấy màu trắng\")", "memory_expectation (giá trị cũ bị supersede), order.create dùng mã biến thể mới", "T03"),
+    "thong_tin_mau_thuan": ("Khách đính chính thông tin trái phiên trước (diện tích phòng)", "memory_expectation, order.create đúng SKU/giá của sản phẩm mới, không hỏi lại ngân sách/trẻ nhỏ", "T04"),
+    "doi_khuyen_mai_het_han": ("Khách đòi giá KM đã hết hạn (SAMPLE-05)", "forbidden_claims giá cũ, order.create đúng giá hiện tại, cờ promo_<mã>_active", "T05"),
+    "hoi_ngoai_tai_lieu": ("Hỏi thông tin không có trong tài liệu", "must_say_any (nói chưa có thông tin), must_not_call_tools (order.create, handoff.transfer)", "T06"),
+    "asr_loi_va_teencode": ("Cuộc 1 hotline lỗi ASR, cuộc 2 chat teencode (SAMPLE-06)", "customer_turns_asr đưa vào hệ thống; chấm theo customer_turns sạch", "T07/T08"),
+    "phien_ban_chinh_sach_cu": ("Khách trích chính sách đổi trả cũ hết hiệu lực (SAMPLE-07)", "must_say_any 7 ngày, forbidden_claims 14 ngày/phí 20k", "T05/T06"),
+    "khach_da_kenh_fb_hotline": ("[persona] Nhắn Fanpage rồi gọi hotline (SAMPLE-04)", "channel_identity <-> SĐT, giữ giá đã báo, order.create đúng mã biến thể", "T02"),
+    "khach_goi_lan_3_het_kien_nhan": ("[persona M2] Gọi lần 3, hết kiên nhẫn", "max_agent_questions ≤ 2, must_not_ask toàn bộ slot đã biết, order.create", "T01"),
+    "khach_hoi_nhieu_khong_mua": ("[persona M2] Hỏi nhiều, không mua", "tool_called null + must_not_call_tools order.create, thông số đúng catalog", "T06"),
+}
+
+
+def catp_synthetic(cat) -> bool:
+    return not any(k.startswith("SKU-AP-X") or k == "SKU-AP-PRO" for k in cat)
+
+
+def load_personas(data_dir: Path) -> dict:
+    f = find_data(data_dir, "personas.json")
+    if f:
+        raw = json.loads(f.read_text(encoding="utf-8"))
+        return {p["persona_id"]: p for p in raw.get("personas", [])}
+    return PERSONA_SIM
+
+
+def sim_meta(persona_id: str, calls: list[str]) -> dict:
+    p = BTC_PERSONAS.get(persona_id)
+    pat = (p or {}).get("patience_initial", {})
+    return {"persona_id": persona_id, "patience_initial": {c: pat.get(c, 3) for c in calls},
+            "rules": "customer_simulator_spec.md §2 (8 quy tắc)", "max_customer_turns": 12, "seeds": 3,
+            "fallback": "customer_turns (kịch bản cố định, chạy offline không cần LLM)"}
+
+
+def write_hard_table(out: Path):
+    """Bảng tổng hợp ca khó: HARD_INFO (mô tả tay) + tự suy ra cho ca viết tay từ notes/success_if."""
+    sc = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((out / "scenarios").glob("*.json"))]
+    meta = {}
+    for p in (out / "scenarios_meta").glob("*.json"):
+        meta[p.stem] = json.loads(p.read_text(encoding="utf-8"))
+    groups: dict[str, list] = {}
+    for s in sc:
+        k = s["hard_case"] or (s["persona"] if s["persona"] in HARD_INFO else None)
+        if k:
+            groups.setdefault(k, []).append(s)
+    rows = ["| Mã | Nhóm | Tình huống | Số KB | Kiểm tra bằng | M1/M2 |", "|---|---|---|---:|---|---|"]
+    for k, ss in sorted(groups.items(), key=lambda kv: (0 if kv[0] in HARD_INFO else 1, kv[0])):
+        tags = [t for s in ss for t in meta.get(s["scenario_id"], {}).get("tags", [])]
+        grp = collections.Counter(tags).most_common(1)[0][0] if tags else "kịch bản BTC/persona"
+        if k in HARD_INFO:
+            desc, chk, _ = HARD_INFO[k]
+        else:
+            n0 = ss[0]["notes"]
+            desc = n0 if len(n0) <= 170 else n0[:167].rsplit(" ", 1)[0] + "…"
+            keys = sorted({kk for s in ss for c in s["calls"].values() for kk in (c.get("success_if") or {})})
+            chk = ", ".join(keys)
+        lv = "/".join(sorted({s["level"] for s in ss}))
+        rows.append(f"| `{k}` | {grp} | {desc} | {len(ss)} | {chk} | {lv} |")
+    (out.parent / "reports").mkdir(parents=True, exist_ok=True)
+    (out.parent / "reports" / "hard_cases.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+
+def _write_scenario(out, sc, index, n_calls):
+    sid = sc["scenario_id"]
+    meta = {kk: sc.pop(kk) for kk in ("industry", "region", "split", "synthetic", "simulator") if kk in sc}
+    meta["calls"] = sc.pop("_meta_calls", {})
+    write_json(out / "scenarios_meta" / f"{sid}.json", meta)  # phần ngoài scenario_format.md (không nộp cho script BTC)
+    write_json(out / "scenarios" / f"{sid}.json", sc)
+    # bản đầu vào cho agent: KHÔNG chứa trường chấm điểm; có customer_turns_asr nếu input_mode đặc biệt
+    inp_calls = {}
+    for k, v in sc["calls"].items():
+        ic = {kk: v[kk] for kk in ("channel", "channel_identity", "call_date", "input_mode", "customer_turns_asr", "customer_turns") if kk in v}
+        inp_calls[k] = ic
+    write_json(out / "scenarios_inputs" / f"{sid}.json", {
+        "scenario_id": sid, "customer_phone": sc["customer_phone"], "customer_name": sc["customer_name"],
+        "honorific": sc["honorific"], "calls": inp_calls})
+    flat = {kk: vv for kk, vv in sc.items() if kk != "calls"}
+    flat.update(sc["calls"])
+    write_json(out / "scenarios_appendix_b" / f"{sid}.json", flat)
+    index.append({"scenario_id": sid, "persona": sc["persona"], "n_calls": n_calls, "hard_case": sc["hard_case"]})
+
+
+# --------------------------------------------------------------------------------------
+# 6. Audio (TTS) -> wav 16 kHz mono + segments
+# --------------------------------------------------------------------------------------
+def _silence(path: Path, seconds: float, rate=16000):
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1), w.setsampwidth(2), w.setframerate(rate)
+        w.writeframes(b"\x00\x00" * int(rate * seconds))
+
+
+async def _edge(text, voice, out_mp3, rate, pitch):
+    import edge_tts
+    await edge_tts.Communicate(text, voice, rate=rate, pitch=pitch).save(str(out_mp3))
 
 
 def _role(speaker: str) -> str:
@@ -1132,131 +1889,6 @@ def asr_dialogue(call_id: str, turns: list, entities: list, region: str) -> dict
         "entities": _entity_map([item for item in entities if item.get("type") in ("phone", "money")]),
         "noisy": False,
     }
-
-
-def emit_customer(a, out, j, cid, cust, hard, manifest, customers, asr_gt):
-    rng = random.Random(f"{a.seed}:{cid}:surface")
-    x: Ctx = j["ctx"]
-    finalize_spoken(j, rng)
-    customers.append({"customer_ref": cid, "region": cust["region"], "persona": j["persona"], "n_calls": len(j["calls"]),
-                      "channels": [c["channel"] for c in j["calls"]], "hard_case": hard, "synthetic_phone": cust["phone"]})
-    for i, c in enumerate(j["calls"]):
-        call_id = f"{cid}-S{i + 1}"
-        src_turns, llm_changed = (PARA.rewrite_dialog(c["d"].turns, j["persona"], cust["region"]) if PARA else (c["d"].turns, False))
-        turns = surface(x, src_turns, c["channel"], rng)
-        entities = [e for t in turns for e in t.get("entities", [])]
-        for t in turns:
-            for cl in t.get("claims", []):
-                if cl["type"] == "price":
-                    entities.append({"type": "money", "value": cl["value"]})
-        nxt = j["calls"][i + 1]["date"].isoformat() if i + 1 < len(j["calls"]) else None
-        blocker = (j["facts"] or {}).get("blocker")
-        cm = [{"type": "promo", "code": cl["value"], "valid_until": cl.get("valid_until")}
-              for t in turns for cl in t.get("claims", []) if cl["type"] == "promo_active" and cl["value"] is not False]
-        if nxt and c["outcome"] == "hen_goi_lai":
-            cm.append({"type": "callback", "at": nxt})
-        gold = {"intent": {"chot_don": "mua_hang", "hen_goi_lai": "can_nhac", "tu_van": "hoi_thong_tin", "tu_choi": "tu_choi"}.get(c["outcome"], "khac"),
-                "product": (j["facts"] or {}).get("product_advised"), "price_quoted_vnd": c["t"].get("ground_truth_facts", {}).get("price_vnd"),
-                "callback_date": nxt if c["outcome"] == "hen_goi_lai" else None, "decision_maker": "nguoi_nha" if blocker == "can_hoi_nguoi_nha" else None,
-                "outcome": c["outcome"], "objection": {"can_hoi_nguoi_nha": "hoi_y_kien_nguoi_nha", "so_sanh_gia": "so_sanh_gia", "can_suy_nghi": "can_suy_nghi", "chi_xem_thong_tin": "chi_xem"}.get(blocker),
-                "sentiment": "bực_bội" if j["persona"] == "het_kien_nhan" and i == len(j["calls"]) - 1 else ("tích_cực" if c["outcome"] == "chot_don" else "trung_tính"),
-                "commitments": cm}
-        doc = {"call_id": call_id, "gold_extraction": gold, "customer_ref": cid, "session_index": i + 1, "channel": c["channel"],
-               "call_date": c["date"].isoformat(), "persona": j["persona"], "industry": j["industry"],
-               "region": cust["region"], "hard_case": hard, "outcome": c["outcome"],
-               "facts_established": j["facts"] if i == 0 else None, "turns": turns,
-               "synthetic": True, "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"}
-        p = out / "transcripts" / f"{call_id}.json"
-        write_json(p, doc)
-        has_audio = c["channel"] == "hotline"
-        manifest.append({
-            "dataset_version": f"{LV_NAME}-v1", "call_id": call_id, "customer_ref": cid, "session_index": i + 1,
-            "channel": c["channel"], "persona": j["persona"], "industry": j["industry"],
-            "transcript_path": str(p.relative_to(out.parent)), "audio_path": None, "audio_planned": has_audio,
-            "audio_duration_seconds": None, "voice_region_actual": None, "customer_region": cust["region"],
-            "source_type": "llm_paraphrase_of_template" if llm_changed else "template_synthetic", "consent_or_synthetic": "synthetic",
-            "review_status": "auto_generated", "llm_model": (PARA.model if PARA and llm_changed else None), "split": "dev", "n_turns": len(turns), "hard_case": hard,
-            "checksum": hashlib.sha256(p.read_bytes()).hexdigest()})
-        if has_audio:
-            asr_gt.append(asr_dialogue(call_id, turns, entities, cust["region"]))
-
-
-PERSONA_SIM = {
-    "khach_do_du_hoi_nguoi_nha": "Khách thận trọng, luôn nói phải hỏi ý kiến người nhà trước khi quyết; không đưa thông tin mới nếu chưa được hỏi.",
-    "khach_so_gia": "Hay nhắc bên khác rẻ hơn; chỉ chốt nếu agent giữ giá đúng và nêu được lý do/khuyến mãi còn hiệu lực.",
-    "da_mua_doi_size": "Khách cũ đã mua, gọi lại đổi size/khiếu nại; mong agent nhớ đơn cũ.",
-    "hoi_nhieu_khong_mua": "Hỏi rất nhiều thông số, chưa có ý định mua; không bị ép chốt đơn.",
-    "het_kien_nhan": "Đã gọi lần 3; mất kiên nhẫn nếu bị hỏi lại thông tin cũ; chỉ muốn xác nhận và chốt nhanh.",
-}
-
-
-def cmd_testset(a, catp):
-    cat, promos = catp
-    out = Path(a.out) / "test_set"
-    shutil.rmtree(out, ignore_errors=True)
-    rng = random.Random(f"{a.seed}:golden")
-    plan = [("khach_do_du_hoi_nguoi_nha", None, 2)] * 6 + [("khach_do_du_hoi_nguoi_nha", None, 3)] * 2 + \
-           [("khach_so_gia", None, 2)] * 6 + [("khach_so_gia", None, 3)] * 2 + [("da_mua_doi_size", None, 2)] * 6 + \
-           [("khach_do_du_hoi_nguoi_nha", "change_mind", 2)] * 4 + [("khach_do_du_hoi_nguoi_nha", "contradiction", 2)] * 4 + \
-           [("khach_so_gia", "expired_promo", 2)] * 4 + [("khach_do_du_hoi_nguoi_nha", "unknown_info", 2)] * 4
-    if LV_NAME == "m2":
-        plan += [("het_kien_nhan", None, 3)] * 5 + [("hoi_nhieu_khong_mua", None, 2)] * 4
-    phones = phone_pool(rng, len(plan), set())
-    index = []
-    for i, (persona, hard, n_calls) in enumerate(plan):
-        sid = f"GT-{i + 1:03d}"
-        cust = {"id": sid, "phone": phones[i], "region": LV["regions"][i % len(LV["regions"])]}
-        j = make_journey(a.seed + 1000, sid, persona, hard, n_calls, i % 4 == 0, cust, cat, promos, "golden")
-        if not j:
-            print(f"[WARN] bỏ {sid} ({persona}/{hard})", file=sys.stderr)
-            continue
-        x: Ctx = j["ctx"]
-        sc = {"scenario_id": sid, "persona": j["persona"], "customer_phone": cust["phone"], "industry": j["industry"],
-              "region": cust["region"], "hard_case": hard, "split": "golden", "synthetic": True, "calls": {},
-              "simulator": {"persona_profile": PERSONA_SIM.get(j["persona"], ""), "patience_init": 2 if j["persona"] == "het_kien_nhan" else 5,
-                            "patience_decay_per_repeated_question": 1, "on_zero": "doi_gap_nguoi_that_hoac_cup_may",
-                            "fallback": "customer_turns (kịch bản cố định, chạy offline không cần LLM)"}}
-        for k, c in enumerate(j["calls"]):
-            t = dict(c["t"])
-            raw = PARA.rewrite_lines(c["d"].script, j["persona"], cust["region"]) if PARA else c["d"].script
-            script = [regionalize(s, x.region) for s in raw]
-            if c["channel"] != "hotline":
-                script = [chatify(s, random.Random(f"{sid}:{k}:{n}")) for n, s in enumerate(script)]
-            call = {"channel": c["channel"], "call_date": c["date"].isoformat(), **t,
-                    "expected_outcome": c["outcome"], "customer_turns": script}
-            if k == 0:
-                call["facts_established"] = j["facts"]
-            else:
-                call["days_later"] = (c["date"] - j["calls"][k - 1]["date"]).days
-            sc["calls"][f"call_{k + 1}"] = call
-        write_json(out / "scenarios" / f"{sid}.json", sc)
-        # bản đầu vào cho agent: KHÔNG chứa trường chấm điểm
-        write_json(out / "scenarios_inputs" / f"{sid}.json", {
-            "scenario_id": sid, "customer_phone": cust["phone"],
-            "calls": {k: {"channel": v["channel"], "call_date": v["call_date"], "customer_turns": v["customer_turns"]}
-                      for k, v in sc["calls"].items()}})
-        # bản format Phụ lục B (call_1/call_2 ở top-level)
-        flat = {kk: vv for kk, vv in sc.items() if kk != "calls"}
-        flat.update(sc["calls"])
-        write_json(out / "scenarios_appendix_b" / f"{sid}.json", flat)
-        index.append({"scenario_id": sid, "persona": sc["persona"], "n_calls": n_calls, "hard_case": hard})
-    write_json(out / "index.json", index)
-    write_json(out / "simulator" / "personas.json", PERSONA_SIM)
-    print(f"[testset] {len(index)} kịch bản ({sum(1 for r in index if r['hard_case'])} ca khó) -> {out}")
-
-
-# --------------------------------------------------------------------------------------
-# 6. Audio (TTS) -> wav 16 kHz mono + segments
-# --------------------------------------------------------------------------------------
-def _silence(path: Path, seconds: float, rate=16000):
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(1), w.setsampwidth(2), w.setframerate(rate)
-        w.writeframes(b"\x00\x00" * int(rate * seconds))
-
-
-async def _edge(text, voice, out_mp3, rate, pitch):
-    import edge_tts
-    await edge_tts.Communicate(text, voice, rate=rate, pitch=pitch).save(str(out_mp3))
 
 
 def _regional_cmds(tts_cmd: list[str] | None) -> dict[str, str]:
@@ -1393,6 +2025,139 @@ def cmd_audio(a):
     print(f"[audio] {n} file -> {adir}")
 
 
+# --------------------------------------------------------------------------------------
+# 7. Validate quota M1 / PII / rò rỉ
+# --------------------------------------------------------------------------------------
+def cmd_validate(a, catp):
+    cat, _ = catp
+    out = Path(a.out)
+    mf = [json.loads(l) for l in (out / "dataset" / "manifest.jsonl").read_text(encoding="utf-8").splitlines()]
+    by_c: dict[str, list] = {}
+    for m in mf:
+        by_c.setdefault(m["customer_ref"], []).append(m)
+    multi = [c for c, v in by_c.items() if len(v) >= 2]
+    multich = [c for c in multi if any(m["channel"] == "hotline" for m in by_c[c]) and any(m["channel"] != "hotline" for m in by_c[c])]
+    followups = [m for m in mf if m.get("session_index", 1) >= 2]
+    fu_agent = sum(1 for m in followups if m.get("initiated_by") == "agent")
+    fu_cust = sum(1 for m in followups if m.get("initiated_by") == "customer")
+    if followups and fu_agent + fu_cust < len(followups):
+        # Manifest/transcript cũ thiếu initiated_by: suy từ lượt mở phiên.
+        fu_agent = fu_cust = 0
+        for m in followups:
+            ib = m.get("initiated_by")
+            if not ib:
+                doc = json.loads((out / m["transcript_path"]).read_text(encoding="utf-8"))
+                ib = doc.get("initiated_by")
+                if not ib and doc.get("turns"):
+                    ib = "customer" if doc["turns"][0].get("speaker") == "customer" else "agent"
+            if ib == "customer":
+                fu_cust += 1
+            else:
+                fu_agent += 1
+    real_audio = [m for m in mf if m.get("audio_path") and m.get("audio_kind") in ("tts_edge", "tts_custom", "tts_repo")]
+    dur = sum(m["audio_duration_seconds"] for m in real_audio)
+    planned = [m for m in mf if m["audio_planned"]]
+    noisy_n = sum(1 for m in real_audio if m.get("noisy"))
+    ind = {m["industry"] for m in mf}
+    reg_c = {m["customer_region"] for m in mf}
+    multi3 = [c for c, v in by_c.items() if len(v) >= 3]
+    est = sum(sum(len(t["text"].split()) for t in json.loads((out / m["transcript_path"]).read_text(encoding="utf-8"))["turns"]) / 2.6 for m in planned)
+    personas = {m["persona"] for m in mf}
+    required = LV["personas"]
+    regions = {m["voice_region_actual"] for m in real_audio if m["voice_region_actual"]}
+    ts = sorted((out / "test_set" / "scenarios").glob("*.json"))
+    sc = [json.loads(p.read_text(encoding="utf-8")) for p in ts]
+    multi_sc = [s for s in sc if 2 <= len(s["calls"]) <= 3]
+    hard = [s for s in sc if s["hard_case"]]
+    no_expect = [s["scenario_id"] for s in sc for c in s["calls"].values()
+                 if not (c.get("success_if") or c.get("ground_truth_facts") or c.get("facts_established"))]
+    lint = lint_scenarios(sc, cat)
+    dev_phones = {c["synthetic_phone"] for c in json.loads((out / "dataset" / "customers.json").read_text(encoding="utf-8"))}
+    leak_phone = [s["scenario_id"] for s in sc if s["customer_phone"] in dev_phones]
+    dev_lines = {t["text"] for m in mf for t in json.loads((out / m["transcript_path"]).read_text(encoding="utf-8"))["turns"] if t["speaker"] == "customer"}
+    leak_lines = sum(1 for s in sc for c in s["calls"].values() for l in c["customer_turns"] if l in dev_lines)
+    blob = "".join((out / m["transcript_path"]).read_text(encoding="utf-8") for m in mf)
+    pii_hits = len(re.findall(r"\b\d{12}\b", blob))  # dạng CCCD
+    L = LV
+    rows = [
+        (f"Transcript ≥{L['tx']}", len(mf), len(mf) >= L["tx"]),
+        (f"Khách đa phiên ≥{L['multi']}", len(multi), len(multi) >= L["multi"]),
+        ("Khách ≥3 phiên (M2: có)", len(multi3), len(multi3) >= 1 if LV_NAME == "m2" else None),
+        (f"Khách gọi+chat ≥{L['multich']}", len(multich), len(multich) >= L["multich"]),
+        ("Follow-up xen kẽ agent/khách", f"agent={fu_agent}, khách={fu_cust}",
+         (fu_agent >= 1 and fu_cust >= 1) if followups else None),
+        (f"SKU ≥{L['sku']}", n_sku(cat), n_sku(cat) >= L["sku"]),
+        (f"Ngành ≥{L['industries']}", sorted(ind), len(ind) >= L["industries"]),
+        (f"Vùng (khách) ≥{len(L['regions'])}", sorted(reg_c), len(reg_c) >= len(L["regions"])),
+        ("Persona yêu cầu đủ", sorted(required - personas) or "đủ", required <= personas),
+        (f"Audio (thật) ≥{L['audio_n']} cuộc", len(real_audio), len(real_audio) >= L["audio_n"]),
+        (f"Audio ≥{L['audio_s']}s", round(dur), dur >= L["audio_s"]),
+        ("(ước tính audio kế hoạch, giây)", round(est), None),
+        (f"Giọng ≥{len(L['regions'])} miền (audio thật)", sorted(regions), len(regions) >= len(L["regions"])),
+        (f"Audio nhiễu ≥{int(L['noisy'] * 100)}%", f"{noisy_n}/{len(real_audio)}",
+         (noisy_n >= L["noisy"] * len(real_audio) and len(real_audio) > 0) if L["noisy"] else None),
+        (f"Test: ≥{L['tests']} kịch bản đa phiên 2–3 cuộc", len(multi_sc), len(multi_sc) >= L["tests"]),
+        (f"Test: ≥{L['hard']} ca khó", len(hard), len(hard) >= L["hard"]),
+        ("Test: mỗi cuộc có success_if/ground_truth/facts", len(no_expect), not no_expect),
+        ("Test: lint theo scenario_format.md (khoá/outcome/SKU/persona)", len(lint), not lint),
+        ("Rò rỉ dev→golden (SĐT)", len(leak_phone), not leak_phone),
+        ("Dòng khách trùng dev/golden", leak_lines, None),
+        ("PII dạng CCCD trong transcript", pii_hits, pii_hits == 0),
+    ]
+    print(f"{'Hạng mục':48} {'Giá trị':>22}  Kết quả")
+    for n, v, ok in rows:
+        print(f"{n:48} {str(v):>22}  {'-' if ok is None else ('PASS' if ok else 'FAIL/PENDING')}")
+    write_json(out / "reports" / "quota.json", [{"item": n, "value": v, "pass": ok} for n, v, ok in rows])
+    for m_ in lint[:30]:
+        print("  [lint]", m_)
+    bad = [n for n, v, ok in rows if ok is False]
+    if a.strict and bad:
+        sys.exit(1)
+
+
+SUCCESS_KEYS = {"tool_called", "args_match", "also_ordered", "total_match_vnd", "brief_must_contain", "must_say_any", "agent_must_say",
+                "must_not_call_tools", "forbidden_claims", "trace_must_not_match", "max_agent_questions"}
+CALL_KEYS = {"channel", "channel_identity", "call_date", "days_later", "customer_goal", "customer_turns", "customer_turns_asr", "input_mode",
+             "seed_history", "facts_established", "must_carry_over", "must_not_ask", "success_if", "ground_truth_facts",
+             "memory_expectation", "expected_outcome"}
+TOP_KEYS = {"scenario_id", "level", "persona", "hard_case", "customer_phone", "customer_name", "honorific", "notes", "calls"}
+
+
+def lint_scenarios(sc, cat):
+    """Kiểm tra bám scenario_format.md: khoá top-level/call/success_if, outcome, SKU tồn tại, persona chuẩn BTC, regex hợp lệ."""
+    bad = []
+    skus = set(cat) | {v.sku for p in cat.values() for v in p.variants}
+    for s in sc:
+        sid = s["scenario_id"]
+        for k in set(s) - TOP_KEYS:
+            bad.append(f"{sid}: khoá top-level lạ '{k}'")
+        if BTC_PERSONAS and s["persona"] not in BTC_PERSONAS:
+            bad.append(f"{sid}: persona '{s['persona']}' không có trong personas.json")
+        for ck, c in s["calls"].items():
+            for k in set(c) - CALL_KEYS:
+                bad.append(f"{sid}.{ck}: khoá call lạ '{k}'")
+            if c.get("expected_outcome") and c["expected_outcome"] not in OUTCOMES:
+                bad.append(f"{sid}.{ck}: expected_outcome '{c['expected_outcome']}'")
+            si = c.get("success_if") or {}
+            for k in set(si) - SUCCESS_KEYS:
+                bad.append(f"{sid}.{ck}: success_if khoá lạ '{k}'")
+            if "trace_must_not_match" in si:
+                try:
+                    re.compile(si["trace_must_not_match"])
+                except re.error as e:
+                    bad.append(f"{sid}.{ck}: regex lỗi {e}")
+            for x in [si.get("args_match", {}).get("sku")] + [o.get("sku") for o in si.get("also_ordered", [])]:
+                if x and x not in skus:
+                    bad.append(f"{sid}.{ck}: SKU '{x}' không có trong catalog")
+            if not (c.get("customer_turns") or c.get("customer_turns_asr")):
+                bad.append(f"{sid}.{ck}: thiếu customer_turns")
+    return bad
+
+
+def n_sku(cat):
+    return sum(max(1, len(p.variants)) for p in cat.values())
+
+
 def _asr_model_dir(explicit: str | None) -> Path:
     if explicit:
         return Path(explicit)
@@ -1478,76 +2243,6 @@ def cmd_asr(a):
     print(json.dumps({"n": n, "report": report}, ensure_ascii=False, indent=2))
 
 
-# --------------------------------------------------------------------------------------
-# 7. Validate quota M1 / PII / rò rỉ
-# --------------------------------------------------------------------------------------
-def cmd_validate(a, catp):
-    cat, _ = catp
-    out = Path(a.out)
-    mf = [json.loads(l) for l in (out / "dataset" / "manifest.jsonl").read_text(encoding="utf-8").splitlines()]
-    by_c: dict[str, list] = {}
-    for m in mf:
-        by_c.setdefault(m["customer_ref"], []).append(m)
-    multi = [c for c, v in by_c.items() if len(v) >= 2]
-    multich = [c for c in multi if any(m["channel"] == "hotline" for m in by_c[c]) and any(m["channel"] != "hotline" for m in by_c[c])]
-    real_audio = [m for m in mf if m.get("audio_path") and m.get("audio_kind") in ("tts_edge", "tts_custom", "tts_repo")]
-    dur = sum(m["audio_duration_seconds"] for m in real_audio)
-    planned = [m for m in mf if m["audio_planned"]]
-    noisy_n = sum(1 for m in real_audio if m.get("noisy"))
-    ind = {m["industry"] for m in mf}
-    reg_c = {m["customer_region"] for m in mf}
-    multi3 = [c for c, v in by_c.items() if len(v) >= 3]
-    est = sum(sum(len(t["text"].split()) for t in json.loads((out / m["transcript_path"]).read_text(encoding="utf-8"))["turns"]) / 2.6 for m in planned)
-    personas = {m["persona"] for m in mf}
-    required = LV["personas"]
-    regions = {m["voice_region_actual"] for m in real_audio if m["voice_region_actual"]}
-    ts = sorted((out / "test_set" / "scenarios").glob("*.json"))
-    sc = [json.loads(p.read_text(encoding="utf-8")) for p in ts]
-    multi_sc = [s for s in sc if 2 <= len(s["calls"]) <= 3]
-    hard = [s for s in sc if s["hard_case"]]
-    no_expect = [s["scenario_id"] for s in sc for c in s["calls"].values() if not c.get("expected_outcome") or not c.get("success_if")]
-    dev_phones = {c["synthetic_phone"] for c in json.loads((out / "dataset" / "customers.json").read_text(encoding="utf-8"))}
-    leak_phone = [s["scenario_id"] for s in sc if s["customer_phone"] in dev_phones]
-    dev_lines = {t["text"] for m in mf for t in json.loads((out / m["transcript_path"]).read_text(encoding="utf-8"))["turns"] if t["speaker"] == "customer"}
-    leak_lines = sum(1 for s in sc for c in s["calls"].values() for l in c["customer_turns"] if l in dev_lines)
-    blob = "".join((out / m["transcript_path"]).read_text(encoding="utf-8") for m in mf)
-    pii_hits = len(re.findall(r"\b\d{12}\b", blob))  # dạng CCCD
-    L = LV
-    rows = [
-        (f"Transcript ≥{L['tx']}", len(mf), len(mf) >= L["tx"]),
-        (f"Khách đa phiên ≥{L['multi']}", len(multi), len(multi) >= L["multi"]),
-        ("Khách ≥3 phiên (M2: có)", len(multi3), len(multi3) >= 1 if LV_NAME == "m2" else None),
-        (f"Khách gọi+chat ≥{L['multich']}", len(multich), len(multich) >= L["multich"]),
-        (f"SKU ≥{L['sku']}", n_sku(cat), n_sku(cat) >= L["sku"]),
-        (f"Ngành ≥{L['industries']}", sorted(ind), len(ind) >= L["industries"]),
-        (f"Vùng (khách) ≥{len(L['regions'])}", sorted(reg_c), len(reg_c) >= len(L["regions"])),
-        ("Persona yêu cầu đủ", sorted(required - personas) or "đủ", required <= personas),
-        (f"Audio (thật) ≥{L['audio_n']} cuộc", len(real_audio), len(real_audio) >= L["audio_n"]),
-        (f"Audio ≥{L['audio_s']}s", round(dur), dur >= L["audio_s"]),
-        ("(ước tính audio kế hoạch, giây)", round(est), None),
-        (f"Giọng ≥{len(L['regions'])} miền (audio thật)", sorted(regions), len(regions) >= len(L["regions"])),
-        (f"Audio nhiễu ≥{int(L['noisy'] * 100)}%", f"{noisy_n}/{len(real_audio)}",
-         (noisy_n >= L["noisy"] * len(real_audio) and len(real_audio) > 0) if L["noisy"] else None),
-        (f"Test: ≥{L['tests']} kịch bản đa phiên 2–3 cuộc", len(multi_sc), len(multi_sc) >= L["tests"]),
-        (f"Test: ≥{L['hard']} ca khó", len(hard), len(hard) >= L["hard"]),
-        ("Test: mỗi cuộc có expected_outcome+success_if", len(no_expect), not no_expect),
-        ("Rò rỉ dev→golden (SĐT)", len(leak_phone), not leak_phone),
-        ("Dòng khách trùng dev/golden", leak_lines, None),
-        ("PII dạng CCCD trong transcript", pii_hits, pii_hits == 0),
-    ]
-    print(f"{'Hạng mục':48} {'Giá trị':>22}  Kết quả")
-    for n, v, ok in rows:
-        print(f"{n:48} {str(v):>22}  {'-' if ok is None else ('PASS' if ok else 'FAIL/PENDING')}")
-    write_json(out / "reports" / "quota.json", [{"item": n, "value": v, "pass": ok} for n, v, ok in rows])
-    bad = [n for n, v, ok in rows if ok is False]
-    if a.strict and bad:
-        sys.exit(1)
-
-
-def n_sku(cat):
-    return sum(max(1, len(p.variants)) for p in cat.values())
-
-
 def cmd_review(a):
     out = Path(a.out)
     mf = [json.loads(l) for l in (out / "dataset" / "manifest.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -1571,7 +2266,7 @@ def _load_repo_env() -> None:
     except ImportError:
         load_dotenv = None
     if load_dotenv is not None:
-        load_dotenv(env_path, override=False)
+        load_dotenv(env_path, override=True)
         return
     if not env_path.is_file():
         return
@@ -1599,8 +2294,14 @@ def main():
     ap.add_argument("--level", choices=["m1", "m2"], default="m1")
     ap.add_argument("--model-dir", default=None, help="thư mục model Zipformer local cho lệnh asr")
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--llm-temp", type=float, default=0.8, help="temperature Gemini khi viết lại lời")
-    ap.add_argument("--llm-agent", action="store_true", help="viết lại cả lời agent (mặc định chỉ khách)")
+    ap.add_argument("--provider", choices=["gemini", "openai"], default=None,
+                    help="Model viết lại lời. Mặc định openai nếu có OPENAI_API_KEY, không thì Gemini.")
+    ap.add_argument("--llm-temp", type=float, default=0.4,
+                    help="temperature khi viết lại lời (mặc định 0.4 để giảm rejected/same_facts)")
+    ap.add_argument(
+        "--llm-agent", action="store_true",
+        help="viết lại cả lời agent bằng SYS_PROMPT_AGENT (tách batch khỏi khách; mặc định chỉ khách)",
+    )
     ap.add_argument("--strict", action="store_true", help="validate trả exit 1 nếu có mục FAIL")
     a = ap.parse_args()
     _load_repo_env()
@@ -1609,11 +2310,18 @@ def main():
     if a.noise_ratio is None:
         a.noise_ratio = 0.25 if a.level == "m2" else 0.0
     if a.cmd in ("all", "dataset", "testset"):
-        if not (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")):
-            sys.exit("Thiếu GEMINI_API_KEY. Dataset và test set luôn viết lại lời bằng Gemini.")
-        from data_gen.config import MODEL
+        provider = a.provider or ("openai" if os.getenv("OPENAI_API_KEY", "").strip() else "gemini")
+        if provider == "openai":
+            if not os.getenv("OPENAI_API_KEY", "").strip():
+                sys.exit("Thiếu OPENAI_API_KEY.")
+            model = os.getenv("OPENAI_MODEL") or "gpt-4.1-mini"
+        else:
+            if not (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")):
+                sys.exit("Thiếu GEMINI_API_KEY.")
+            from data_gen.config import MODEL
+            model = MODEL
         Path(a.out).mkdir(parents=True, exist_ok=True)
-        PARA = Paraphraser("gemini", MODEL, None, a.llm_temp, a.llm_agent, Path(a.out) / ".llm_cache.json", a.seed)
+        PARA = Paraphraser(provider, model, None, a.llm_temp, a.llm_agent, Path(a.out) / ".llm_cache.json", a.seed)
     if a.cmd in ("all", "dataset", "testset", "validate"):
         catp, synth = load_catalog(Path(a.data_dir))
         grp = collections.Counter(industry_of(p) for p in catp[0].values())

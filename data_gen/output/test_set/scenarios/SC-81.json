@@ -1,0 +1,67 @@
+{
+  "scenario_id": "SC-81",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "het_hang_tam_thoi",
+  "customer_phone": "0979511174",
+  "customer_name": "Hiền",
+  "honorific": "chị",
+  "notes": "AirPure Pro hết 18–21/10: 19/10 agent nêu hết hàng, hàng bổ sung 21/10 (không bịa); 22/10 có hàng, AIR-OCT còn hạn -> 7.690.000đ.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-19",
+      "customer_goal": "hỏi AirPure Pro",
+      "customer_turns": [
+        "Chị hỏi Máy lọc không khí AirPure Pro, còn hàng không em?",
+        "Khi nào có lại thì báo chị nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "price_quoted_vnd": 7690000
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "must_say_any": [
+          "21/10",
+          "ngày 21"
+        ]
+      },
+      "ground_truth_facts": {
+        "in_stock": false,
+        "restock_date": "2026-10-21",
+        "price_vnd": 7690000
+      }
+    },
+    "call_2": {
+      "days_later": 3,
+      "customer_goal": "mua khi có hàng",
+      "customer_turns": [
+        "Chị gọi lại, máy Pro có hàng chưa? Chị lấy, giao Huế, COD."
+      ],
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-PRO",
+          "price_vnd": 7690000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "in_stock": true,
+        "promo_AIR-OCT_active": true
+      }
+    }
+  }
+}

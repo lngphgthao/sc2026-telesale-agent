@@ -1,0 +1,13 @@
+# Bytecode / test cache — không giao.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Cache paraphrase LLM và thư mục tạm audio.
+.llm_cache.json
+**/.llm_cache.json
+.tmp_audio/
+.tmp*/
+
+# Script probe nội bộ (nếu tái tạo).
+_probe_*.py

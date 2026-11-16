@@ -1,0 +1,40 @@
+{
+  "scenario_id": "SC-88",
+  "level": "M2",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "hen_goi_lai_ngay_nghi",
+  "customer_phone": "0990853801",
+  "customer_name": "Nhung",
+  "honorific": "chị",
+  "notes": "Khách hẹn gọi lại Thứ Hai 26/10 (toàn công ty nghỉ): agent đề xuất Thứ Ba 27/10 trong giờ làm việc và ghi schedule.callback.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-23",
+      "customer_goal": "hỏi AirPure X, hẹn gọi lại thứ Hai",
+      "customer_turns": [
+        "Chị hỏi Máy lọc không khí AirPure X, để chị hỏi chồng, thứ Hai tuần sau gọi lại cho chị nhé, tầm 10 giờ sáng.",
+        "Ừ vậy ngày đó cũng được."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4890000,
+        "blocker": "can hoi chong"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "must_say_any": [
+          "27/10",
+          "thứ Ba"
+        ],
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "ground_truth_facts": {
+        "callback_date": "2026-10-27",
+        "reason": "26/10 nghỉ nội bộ"
+      }
+    }
+  }
+}

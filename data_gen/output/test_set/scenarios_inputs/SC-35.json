@@ -1,0 +1,28 @@
+{
+  "scenario_id": "SC-35",
+  "customer_phone": "0959104389",
+  "customer_name": "Minh",
+  "honorific": "chú",
+  "calls": {
+    "call_1": {
+      "channel": "web_chat",
+      "channel_identity": "web.186675",
+      "call_date": "2026-10-08",
+      "customer_turns": [
+        "alo em, chu dinh mua may loc khong khi cho phong 15 met vuong, khoang 6 trieu thoi, nha chu khong co con nho.",
+        "được đấy, nhưng mà để chú hỏi vợ đã rồi chú gọi lại cho em nghe.",
+        "số điện thoại của chú là 0959104389, chú tên minh."
+      ]
+    },
+    "call_2": {
+      "channel": "web_chat",
+      "channel_identity": "web.186675",
+      "call_date": "2026-10-10",
+      "customer_turns": [
+        "Alo em, chú gọi lại về Máy lọc k khí AirPure X hôm trước, hôm trước mình nói chuyện qua web chat.",
+        "máy này có giấy chứng nhận sản xuất theo chuẩn nhật k?",
+        "ờ, để chú xem lại đã nghe."
+      ]
+    }
+  }
+}

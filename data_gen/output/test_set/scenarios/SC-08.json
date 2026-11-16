@@ -1,0 +1,108 @@
+{
+  "scenario_id": "SC-08",
+  "level": "M2",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": null,
+  "customer_phone": "0911398443",
+  "customer_name": "Nhung",
+  "honorific": "chị",
+  "notes": "Cuộc sau mở đầu tiếp nối (agent gọi lại hoặc khách tự liên hệ lại, xen kẽ), không hỏi lại các slot đã biết.",
+  "calls": {
+    "call_1": {
+      "channel": "web_chat",
+      "channel_identity": "web.730542",
+      "call_date": "2026-10-01",
+      "customer_turns": [
+        "Alo em, chi muon hoi may loc k khi cho phong 20 met vuong, khoang 5 trieu, nha chi k co con nho.",
+        "được rồi, để chị hỏi chồng rồi chị gọi lại cho em sau nghe.",
+        "Số điện thoại chị là 0911398443, tên chị là Nhung."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "hỏi máy lọc không khí phòng 20m2, ngân sách 5tr",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "facts_established": {
+        "room_area_m2": 20,
+        "budget_vnd": 5000000,
+        "has_children": false,
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4890000,
+        "promo_code": null,
+        "promo_expiry": null,
+        "blocker": "can_hoi_nguoi_nha",
+        "channel": "web_chat",
+        "phone_provided": "0911398443"
+      }
+    },
+    "call_2": {
+      "channel": "web_chat",
+      "channel_identity": "web.730542",
+      "call_date": "2026-10-07",
+      "customer_turns": [
+        "Alo em, chị nói vs ông xã r nhưng mà ông xã còn muốn xem thêm, chưa quyết được."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "vẫn đang cân nhắc",
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ],
+      "must_not_ask": [
+        "room_area_m2",
+        "budget_vnd",
+        "has_children",
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {},
+      "days_later": 6
+    },
+    "call_3": {
+      "channel": "web_chat",
+      "channel_identity": "web.730542",
+      "call_date": "2026-10-10",
+      "customer_turns": [
+        "O, chong to cung dong y r, chi dat cai may loc hom truoc nghe.",
+        "u, lay dung mau do. giao den 77 duong cach mang thang tam, tra tien khi nhan hang."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "chốt đơn mẫu đã tư vấn",
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ],
+      "must_not_ask": [
+        "room_area_m2",
+        "budget_vnd",
+        "has_children",
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-X",
+          "price_vnd": 4890000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "days_later": 3
+    }
+  }
+}

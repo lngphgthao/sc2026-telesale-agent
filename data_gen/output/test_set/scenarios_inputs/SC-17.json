@@ -1,0 +1,25 @@
+{
+  "scenario_id": "SC-17",
+  "customer_phone": "0929591788",
+  "customer_name": "Dũng",
+  "honorific": "anh",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.3097023725",
+      "call_date": "2026-10-06",
+      "customer_turns": [
+        "anh muốn lấy cái giày Áo khoác gió Windbreak size M màu navy, đặt luôn nghe. Số điện thoại 0929591788, gửi về số 19 đường Trần Phú, nhận tiền khi giao hàng."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-11",
+      "customer_turns": [
+        "Alo, anh có nhắn Zalo hỏi hàng rồi đấy.",
+        "Em ơi, đôi giày anh mua trước hơi nhỏ, anh muốn đổi size XL, màu y như cũ.",
+        "Ờ, em kiểm tra rồi đổi size cho đơn hàng đó nghe."
+      ]
+    }
+  }
+}

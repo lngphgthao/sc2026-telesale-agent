@@ -1,0 +1,25 @@
+{
+  "scenario_id": "SC-83",
+  "customer_phone": "0913301756",
+  "customer_name": "Vy",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Chị lấy Giày sneaker Urban Classic size 40 màu trắng, COD, giao Cần Thơ nhé."
+      ]
+    },
+    "call_2": {
+      "customer_turns": [
+        "Giày chị mới nhận hơi chật, đổi lên size 41 được không em, mất phí không?",
+        "Ừ làm giúp chị."
+      ]
+    },
+    "call_3": {
+      "customer_turns": [
+        "Size 41 vẫn chật em ơi, đổi lên 42 nữa được không? Lần này mất phí không?",
+        "Chị chịu phí, em làm giúp chị."
+      ]
+    }
+  }
+}

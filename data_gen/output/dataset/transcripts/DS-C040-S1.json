@@ -1,0 +1,133 @@
+{
+  "call_id": "DS-C040-S1",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-SN-RUN1",
+    "price_quoted_vnd": 1290000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-C040",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-02",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region": "bac",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": {
+    "product_advised": "SKU-SN-RUN1",
+    "variant_sku": "SKU-SN-RUN1-38-TRANG",
+    "size": 38,
+    "color": "trang",
+    "price_quoted_vnd": 1290000,
+    "order_id": "OD661340",
+    "payment": "COD"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo, em ơi, cô muốn mua đôi Giày chạy bộ RunLite 1.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào cô. cô mang size mấy?",
+      "entities": [],
+      "question": {
+        "slot": "size",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Size 38.",
+      "entities": [],
+      "slots": {
+        "size": "38"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thích màu nào?",
+      "entities": [],
+      "question": {
+        "slot": "color",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Màu trang.",
+      "entities": [],
+      "slots": {
+        "color": "trang"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ Giày chạy bộ RunLite 1 size 38 màu trang còn hàng, giá một triệu hai trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 1290000
+        },
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Được em, cô đặt luôn nhé.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại và địa chỉ giao?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số không chín hai sáu hai ba chín bốn hai bốn, địa chỉ số 69 đường Trần Phú.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0926239424"
+        },
+        {
+          "type": "address",
+          "value": "số 69 đường Trần Phú"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho cô rồi.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

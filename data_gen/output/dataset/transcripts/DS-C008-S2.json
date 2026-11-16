@@ -1,0 +1,147 @@
+{
+  "call_id": "DS-C008-S2",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-AP-PRO",
+    "price_quoted_vnd": 7990000,
+    "callback_date": null,
+    "decision_maker": "nguoi_nha",
+    "outcome": "chot_don",
+    "objection": "hoi_y_kien_nguoi_nha",
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-C008",
+  "session_index": 2,
+  "channel": "web_chat",
+  "call_date": "2026-10-03",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "industry": "gia-dung",
+  "region": "trung",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "alo em, co goi lai ve cai may loc k khi airpure pro hom truoc, hom truoc minh co chat qua web do.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào cô Yến. Cô đã trao đổi với chồng chưa?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dạ rồi, chồng cô đồng ý rồi, cô đặt mẫu đó nghe.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ hôm nay mẫu Máy lọc không khí AirPure Pro giá bảy triệu chín trăm chín mươi nghìn đồng. cô vẫn lấy mẫu này đúng không?",
+      "entities": [],
+      "question": {
+        "slot": "product_advised",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 7990000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Đúng r em ơi.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "địa chỉ là số 84 đường phan văn trị.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 84 đường Phan Văn Trị"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thanh toán COD hay chuyển khoản?",
+      "entities": [],
+      "question": {
+        "slot": "payment",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "thanh toán cod nghe em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đọc lại đơn nhé: Yến, số điện thoại không chín không bốn tám bốn hai năm chín chín, giao tới số 84 đường Phan Văn Trị, mẫu Máy lọc không khí AirPure Pro, tổng bảy triệu chín trăm chín mươi nghìn đồng. cô xác nhận đúng chưa?",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0904842599"
+        },
+        {
+          "type": "money",
+          "value": 7990000
+        }
+      ],
+      "question": {
+        "slot": "order_confirm",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 7990000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "đúng rồi em, cảm ơn em nhiều.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho cô rồi, bên em sẽ liên hệ xác nhận lịch giao hàng.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "channel"
+}

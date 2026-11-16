@@ -1,0 +1,182 @@
+{
+  "call_id": "DS-S049-S1",
+  "gold_extraction": {
+    "intent": "hoi_thong_tin",
+    "product": "SKU-SS-AX40",
+    "price_quoted_vnd": 6490000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "tu_van",
+    "objection": "chi_xem",
+    "sentiment": "trung_tính",
+    "commitments": []
+  },
+  "customer_ref": "DS-S049",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-02",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "gia-dung",
+  "region": "bac",
+  "hard_case": null,
+  "outcome": "tu_van",
+  "initiated_by": "customer",
+  "facts_established": {
+    "budget_vnd": 7000000,
+    "use_case": "gia_dinh",
+    "product_advised": "SKU-SS-AX40",
+    "price_quoted_vnd": 6490000,
+    "promo_code": null,
+    "promo_expiry": null,
+    "blocker": "chi_xem_thong_tin"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo em, chị muốn tìm hiểu về máy lọc không khí.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào chị. Mình dự kiến ngân sách khoảng bao nhiêu?",
+      "entities": [],
+      "question": {
+        "slot": "budget_vnd",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Khoảng bảy triệu đồng thôi em.",
+      "entities": [],
+      "slots": {
+        "budget_vnd": 7000000
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình dùng chủ yếu cho ai?",
+      "entities": [],
+      "question": {
+        "slot": "use_case",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dùng cho cả nhà luôn em ạ.",
+      "entities": [],
+      "slots": {
+        "use_case": "gia_dinh"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em tư vấn Máy lọc không khí Samsung AX40, giá sáu triệu bốn trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 6490000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Em cho chị biết mấy tính năng của máy này với?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ features của Máy lọc không khí Samsung AX40 là HEPA, lọc khử mùi, cảm biến bụi.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "features",
+          "value": "HEPA, lọc khử mùi, cảm biến bụi"
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Máy bảo hành được bao lâu vậy em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ warranty months của Máy lọc không khí Samsung AX40 là hai mươi tư.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "warranty_months",
+          "value": 24
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Diện tích dùng của máy là bao nhiêu mét vuông?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ room area mét vuông của Máy lọc không khí Samsung AX40 là bốn mươi.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "room_area_m2",
+          "value": 40
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Cho chị xin thông tin để chị tham khảo thêm, chị chưa mua ngay đâu em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Vâng, em lưu thông tin để mình tiện xem lại.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại để em lưu thông tin?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số không chín sáu bốn năm bảy ba hai tám bốn.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0964573284"
+        }
+      ],
+      "slots": {}
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

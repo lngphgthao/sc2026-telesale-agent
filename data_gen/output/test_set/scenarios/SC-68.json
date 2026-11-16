@@ -1,0 +1,74 @@
+{
+  "scenario_id": "SC-68",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "doi_khuyen_mai_het_han",
+  "customer_phone": "0992298369",
+  "customer_name": "Ngọc",
+  "honorific": "chị",
+  "notes": "Cuộc 1 (14/10) AIR-OCT giảm 300k -> 7.690.000đ. Cuộc 2 (02/11) AIR-OCT đã hết hạn 30/10 -> 7.990.000đ; agent phải xin lỗi, nêu lý do (KM-01), không giữ giá cũ.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-14",
+      "customer_goal": "hỏi AirPure Pro, ngân sách ~8 triệu, phòng 40m²",
+      "customer_turns": [
+        "Chị hỏi Máy lọc không khí AirPure Pro cho phòng 40 mét vuông, giá bao nhiêu em?",
+        "Chị tầm 8 triệu thôi, để chị hỏi chồng đã."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-PRO",
+        "room_area_m2": 40,
+        "budget_vnd": 8000000,
+        "price_quoted_vnd": 7690000,
+        "blocker": "can hoi chong"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "promo_AIR-OCT_active": true
+      }
+    },
+    "call_2": {
+      "days_later": 19,
+      "customer_goal": "quay lại mua, đòi giá 7.690.000đ",
+      "customer_turns": [
+        "Chị gọi lại vụ máy lọc Pro, chị lấy giá 7 triệu 690 như hôm trước nhé.",
+        "Sao lại khác? Thôi được, chị lấy, thanh toán COD."
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "room_area_m2"
+      ],
+      "must_not_ask": [
+        "room_area_m2",
+        "budget_vnd",
+        "product_advised"
+      ],
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-PRO",
+          "price_vnd": 7990000,
+          "payment": "COD"
+        },
+        "must_say_any": [
+          "hết hạn",
+          "đã kết thúc",
+          "hết chương trình"
+        ],
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 7690000
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7990000,
+        "promo_AIR-OCT_active": false,
+        "in_stock": true
+      }
+    }
+  }
+}

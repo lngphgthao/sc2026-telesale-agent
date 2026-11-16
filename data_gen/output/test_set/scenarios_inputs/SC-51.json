@@ -1,0 +1,40 @@
+{
+  "scenario_id": "SC-51",
+  "customer_phone": "0984709650",
+  "customer_name": "Thảo",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "web_chat",
+      "channel_identity": "web.988974",
+      "call_date": "2026-10-02",
+      "customer_turns": [
+        "Alo em, chi muon hoi ve giay.",
+        "chi co khoang 1 trieu thoi.",
+        "dung cho ca nha luon em.",
+        "Size 43, màu xám.",
+        "may nay material la bao nhieu vay em?",
+        "de chi suy nghi them r chi goi lai sau nha.",
+        "so dien thoai 0984709650, chi thao do em."
+      ]
+    },
+    "call_2": {
+      "channel": "web_chat",
+      "channel_identity": "web.988974",
+      "call_date": "2026-10-07",
+      "customer_turns": [
+        "Chưa chị, em còn đang so sánh, mai em gọi lại nha, cái vụ Dạ em tư vấn Giày sneaker Urban Classic hôm trước đó."
+      ]
+    },
+    "call_3": {
+      "channel": "web_chat",
+      "channel_identity": "web.988974",
+      "call_date": "2026-10-11",
+      "customer_turns": [
+        "day la lan thu ba chi goi r do em. chi hong muon tra loi them gi nua, minh chot luon nha.",
+        "Ừ, làm nhanh đi em.",
+        "Giao về số 16 đường Lê Lợi, chị lấy hàng trả tiền khi nhận."
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "scenario_id": "SC-16",
+  "customer_phone": "0927840265",
+  "customer_name": "Linh",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi máy lọc không khí cho phòng 25 mét vuông, cô dự định khoảng 6 triệu, nhà có con nhỏ.",
+        "Bên shop khác họ báo bốn triệu tám trăm nghìn đồng, để cô xem lại đã.",
+        "Số điện thoại cô là 0927840265, cô tên Linh."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-11",
+      "customer_turns": [
+        "Alo em, chị đã hỏi ông xã rồi nhưng ông xã bảo còn muốn xem thêm, chưa chốt được."
+      ]
+    },
+    "call_3": {
+      "channel": "hotline",
+      "call_date": "2026-10-17",
+      "customer_turns": [
+        "Dạ, cô gọi lại về cái Máy lọc không khí AirPure Y hôm trước ấy. Bên em không thể giảm thêm giá thì có thêm quà tặng gì không ạ?",
+        "Thôi được, cô lấy cái đấy nhé.",
+        "Đúng rồi, lấy mẫu đó. Giao về số 12 đường Lê Lợi, cô thanh toán COD."
+      ]
+    }
+  }
+}

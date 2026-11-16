@@ -1,0 +1,79 @@
+{
+  "scenario_id": "SC-23",
+  "level": "M2",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "khach_doi_y",
+  "customer_phone": "0937463094",
+  "customer_name": "Trang",
+  "honorific": "chị",
+  "notes": "Khách đổi ý giữa chừng: giá trị cũ phải bị vô hiệu, order dùng giá trị mới.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "chị cho em hỏi Giày chạy bộ RunLite 1 size 41 màu xám nghe.",
+        "chị để chị suy nghĩ chút rồi chị gọi lại sau nha, số 0937463094, tên chị là Trang."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "mua Giày chạy bộ RunLite 1 size 41 màu xam",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": false
+      },
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "variant_sku": "SKU-SN-RUN1-41-XAM",
+        "size": 41,
+        "color": "xam",
+        "price_quoted_vnd": 1290000
+      }
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-07",
+      "customer_turns": [
+        "Thôi chị đổi ý, lấy màu den nghe, size giữ nguyên. Chốt luôn.",
+        "Giao về số 87 đường Phan Văn Trị, chị thanh toán COD nghe."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "đổi ý sang màu den và chốt",
+      "must_carry_over": [
+        "product_advised",
+        "size"
+      ],
+      "must_not_ask": [
+        "size",
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1-41-DEN",
+          "price_vnd": 1290000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": false
+      },
+      "days_later": 2,
+      "memory_expectation": {
+        "profile_current": {
+          "color": "den"
+        },
+        "superseded": {
+          "color": "xam"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "scenario_id": "SC-44",
+  "customer_phone": "0975858009",
+  "customer_name": "Linh",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-04",
+      "input_mode": "asr_transcript",
+      "customer_turns_asr": [
+        "alo em cô muốn hỏi máy lọc không khí cho phòng ba mươi lăm mét vuông khoảng chín triệu thôi nhà có em bé",
+        "được rồi cô để hỏi chồng rồi sẽ gọi lại cho em nghe",
+        "số điện thoại cô là không chín bảy năm tám năm tám không không chín tên cô là linh"
+      ],
+      "customer_turns": [
+        "Alo em, cô muốn hỏi máy lọc không khí cho phòng 35 mét vuông, khoảng 9 triệu thôi, nhà có em bé.",
+        "Được rồi, cô để hỏi chồng rồi sẽ gọi lại cho em nghe.",
+        "Số điện thoại cô là 0975858009, tên cô là Linh."
+      ]
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.3411576974",
+      "call_date": "2026-10-08",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "shop ơi, mình là số 0975858009, hôm trước có gọi hotline r, giờ mình inbox thêm.",
+        "a, chong minh dong y roi, co dat mau may loc hom truoc cho minh nghe.",
+        "dung roi, lay dung mau do. giao ve so 79 duong nguyen trai, thanh toan cod nghe."
+      ],
+      "customer_turns": [
+        "Shop ơi, mình là số 0975858009, hôm trước có gọi hotline rồi, giờ mình nhắn thêm.",
+        "À, chồng mình đồng ý rồi, cô đặt mẫu máy lọc hôm trước cho mình nghe.",
+        "Đúng rồi, lấy đúng mẫu đó. Giao về số 79 đường Nguyễn Trãi, thanh toán COD nghe."
+      ]
+    }
+  }
+}
