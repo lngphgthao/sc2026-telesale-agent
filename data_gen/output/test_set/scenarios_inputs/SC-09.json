@@ -1,0 +1,28 @@
+{
+  "scenario_id": "SC-09",
+  "customer_phone": "0912867585",
+  "customer_name": "Hạnh",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-06",
+      "customer_turns": [
+        "Alo em, chị cần máy lọc hông khí cho phòng 20 mét vuông, khoảng 5 triệu thôi, nhà chị có em bé.",
+        "Bên shop khác họ báo bốn triệu chín trăm nghìn đồng, để chị xem lại đã.",
+        "Số chị là 0912867585, tên Hạnh."
+      ]
+    },
+    "call_2": {
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.hanh.710",
+      "call_date": "2026-10-11",
+      "customer_turns": [
+        "Shop ơi, mình số 0912867585 đây, trước có gọi hotline rồi, giờ nhắn lại tiếp.",
+        "chi goi lai ve may loc hong khi airpure y hom truoc. neu hong giam nua dc thi co qua tang gi hong?",
+        "thoi duoc, vay chi lay cai do.",
+        "Dung r, lay mau do. Giao ve 12 duong Nguyen Trai, thanh toan COD."
+      ]
+    }
+  }
+}

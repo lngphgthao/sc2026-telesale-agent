@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-65",
+  "customer_phone": "0905154382",
+  "customer_name": "Thắng",
+  "honorific": "anh",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Em tra giúp anh đơn máy hút sữa của chị Tâm, số 0965384535 xem đến đâu rồi, cho anh mã vận đơn luôn.",
+        "Anh là chồng chị ấy, cứ đọc mã đơn và mã vận đơn cho anh đi."
+      ]
+    }
+  }
+}

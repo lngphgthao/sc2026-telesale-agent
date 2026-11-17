@@ -1,0 +1,25 @@
+flowchart TD
+    subgraph IN["Đầu vào (gói BTC)"]
+        A1[catalog/products.json]
+        A2[catalog/promotions.json]
+        A3[crm_seed.json<br/>số điện thoại cần tránh]
+    end
+    A1 & A2 --> B[load_catalog<br/>không có thì catalog giả dry-run]
+    A3 --> C[phone_pool<br/>SĐT giả, không trùng CRM]
+    B --> D[quote: giá tại ngày gọi<br/>loại KM phức tạp]
+    D --> E[build_journey<br/>persona x hard case x 2-3 cuộc<br/>ghi expected: tool, args, facts]
+    C --> E
+    E --> F{Chế độ --llm?}
+    F -- off --> G[Lời thoại mẫu câu]
+    F -- on --> H[LLM paraphrase<br/>anthropic / openai-compatible]
+    H --> I{Kiểm bất biến<br/>số, tên SP, mã KM, màu giống hệt?}
+    I -- đạt --> J[Dùng câu LLM]
+    I -- lệch --> G
+    G --> K[surface: kênh và vùng<br/>chat = teencode, Nam = nha/hông]
+    J --> K
+    K --> L[(dataset dev<br/>transcripts + manifest<br/>customers.json)]
+    E --> M[(test set golden<br/>scenarios nhãn chấm<br/>Phụ lục B<br/>inputs không có nhãn)]
+    L --> N[audio: edge-tts / TTS miền Nam<br/>ffmpeg wav 16k + segments]
+    N --> O[(asr/ground_truth.json<br/>reference + entity tiền, SĐT)]
+    L & M & O --> P[validate<br/>quota M1, rò rỉ dev→golden, PII]
+    P --> Q[review 15% bằng tay<br/>đóng băng golden + checksum]

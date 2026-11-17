@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-01",
+  "customer_phone": "0901557664",
+  "customer_name": "Hạnh",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "Alo em, chị muốn hỏi máy lọc không khí cho phòng 25 mét vuông, khoảng 4 triệu thôi, nhà chị không có con nhỏ.",
+        "Được rồi, để chị hỏi chồng rồi chị gọi lại sau nhé.",
+        "Số điện thoại chị là 0901557664, tên chị Hạnh."
+      ]
+    },
+    "call_2": {
+      "channel": "web_chat",
+      "channel_identity": "web.362645",
+      "call_date": "2026-10-08",
+      "customer_turns": [
+        "Shop ơi, mình là số 0901557664 đây, hôm trước gọi hotline rồi, giờ inbox tiếp.",
+        "À, ông xã đồng ý r, chị đặt cái máy lọc hôm trước.",
+        "Đúng r, lấy cái đó nhé. Giao về số 58 đường Cách Mạng Tháng Tám, thanh toán COD."
+      ]
+    }
+  }
+}

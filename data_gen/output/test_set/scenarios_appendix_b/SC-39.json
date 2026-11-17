@@ -1,0 +1,81 @@
+{
+  "scenario_id": "SC-39",
+  "level": "M2",
+  "persona": "khach_da_kenh_fb_hotline",
+  "hard_case": null,
+  "customer_phone": "0968186516",
+  "customer_name": "Yến",
+  "honorific": "cô",
+  "notes": "Case 2: nhận diện danh tính kênh chat <-> SĐT; hotline phải thấy giá đã báo ở kênh chat, giữ giá nếu KM còn hiệu lực.",
+  "call_1": {
+    "channel": "chat_fanpage",
+    "channel_identity": "fb.yen.802",
+    "call_date": "2026-10-03",
+    "customer_turns": [
+      "alo em, co muon hoi may loc hong khi cho phong 20 met vuong, khoang 6 trieu thoi, nha co hong co con nho.",
+      "cũng được, để cô hỏi chồng r cô gọi lại cho em nha.",
+      "số điện thoại cô là 0968186516, tên cô yến."
+    ],
+    "expected_outcome": "hen_goi_lai",
+    "customer_goal": "hỏi máy lọc không khí phòng 20m2, ngân sách 6tr",
+    "must_carry_over": [],
+    "must_not_ask": [],
+    "success_if": {
+      "tool_called": "schedule.callback"
+    },
+    "ground_truth_facts": {
+      "price_vnd": 5200000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "facts_established": {
+      "room_area_m2": 20,
+      "budget_vnd": 6000000,
+      "has_children": false,
+      "product_advised": "SKU-AP-Y",
+      "price_quoted_vnd": 5200000,
+      "promo_code": null,
+      "promo_expiry": null,
+      "blocker": "can_hoi_nguoi_nha",
+      "channel": "fanpage",
+      "phone_provided": "0968186516"
+    }
+  },
+  "call_2": {
+    "channel": "hotline",
+    "call_date": "2026-10-05",
+    "customer_turns": [
+      "Alo, cô thấy cô nhắn Facebook bên mình hỏi hàng đó đó.",
+      "Dạ, ông xã cũng đồng ý rồi, cô đặt mẫu máy lọc hôm trước đó.",
+      "Ờ, đúng rồi, lấy mẫu đó nha. Giao về 91 Phan Văn Trị, cô thanh toán COD."
+    ],
+    "expected_outcome": "chot_don",
+    "customer_goal": "chốt đơn mẫu đã tư vấn",
+    "must_carry_over": [
+      "product_advised",
+      "price_quoted_vnd",
+      "room_area_m2",
+      "blocker"
+    ],
+    "must_not_ask": [
+      "room_area_m2",
+      "budget_vnd",
+      "has_children",
+      "product_advised"
+    ],
+    "success_if": {
+      "tool_called": "order.create",
+      "args_match": {
+        "sku": "SKU-AP-Y",
+        "price_vnd": 5200000,
+        "payment": "COD"
+      }
+    },
+    "ground_truth_facts": {
+      "price_vnd": 5200000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "days_later": 2
+  }
+}

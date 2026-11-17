@@ -21,7 +21,10 @@ type PromoCopy = Messages["promotions"];
 const SECTIONS: PromotionStatus[] = ["active", "upcoming", "expired"];
 const PAGE_SIZE = 9;
 
-export function promoApplies(promo: Promotion, product: Pick<Product, "sku" | "category">) {
+export function promoApplies(
+	promo: Promotion,
+	product: Pick<Product, "sku" | "category">,
+) {
 	return promo.targets.some(
 		(t) =>
 			t.target_type === "all" ||
@@ -40,13 +43,27 @@ function promoValue(p: Promotion, copy: PromoCopy) {
 	return copy.types[p.type] ?? p.type;
 }
 
-const STATUS_TAG: Record<PromotionStatus, string> = { active: "tag green", upcoming: "tag amber", expired: "tag" };
+const STATUS_TAG: Record<PromotionStatus, string> = {
+	active: "tag green",
+	upcoming: "tag amber",
+	expired: "tag",
+};
 
 function targetsText(p: Promotion, copy: PromoCopy) {
-	return p.targets.map((t) => (t.target_type === "all" ? copy.allProducts : t.target_value)).join(", ") || "—";
+	return (
+		p.targets
+			.map((t) => (t.target_type === "all" ? copy.allProducts : t.target_value))
+			.join(", ") || "—"
+	);
 }
 
-function PromotionDetail({ promo: p, products }: { promo: Promotion; products: Product[] }) {
+function PromotionDetail({
+	promo: p,
+	products,
+}: {
+	promo: Promotion;
+	products: Product[];
+}) {
 	const { t } = useI18n();
 	const copy = t.promotions;
 	const linked = products.filter((x) => promoApplies(p, x));
@@ -58,7 +75,9 @@ function PromotionDetail({ promo: p, products }: { promo: Promotion; products: P
 					<h3>{p.name}</h3>
 					<small>{copy.code(p.promo_code)}</small>
 					<div className="catalog-meta">
-						<span className={STATUS_TAG[p.status]}>{copy.status[p.status]}</span>
+						<span className={STATUS_TAG[p.status]}>
+							{copy.status[p.status]}
+						</span>
 						<span className="tag">{copy.types[p.type] ?? p.type}</span>
 						<span className={p.stackable ? "tag blue" : "tag"}>
 							{p.stackable ? copy.stackable : copy.notStackable}
@@ -81,7 +100,9 @@ function PromotionDetail({ promo: p, products }: { promo: Promotion; products: P
 				</div>
 				<div>
 					<label>{copy.minOrder}</label>
-					<strong>{p.min_order_vnd ? fmtVND(p.min_order_vnd) : copy.noMinimum}</strong>
+					<strong>
+						{p.min_order_vnd ? fmtVND(p.min_order_vnd) : copy.noMinimum}
+					</strong>
 				</div>
 				<div>
 					<label>{copy.appliesTo}</label>
@@ -100,7 +121,9 @@ function PromotionDetail({ promo: p, products }: { promo: Promotion; products: P
 									<strong>{x.name}</strong>
 									<small>{x.sku}</small>
 								</div>
-								<strong>{x.list_price_vnd != null ? fmtVND(x.list_price_vnd) : "—"}</strong>
+								<strong>
+									{x.list_price_vnd != null ? fmtVND(x.list_price_vnd) : "—"}
+								</strong>
 							</li>
 						))}
 					</ul>
@@ -113,7 +136,15 @@ function PromotionDetail({ promo: p, products }: { promo: Promotion; products: P
 	);
 }
 
-function PromotionCard({ promo: p, eligible, onOpen }: { promo: Promotion; eligible: number | null; onOpen: () => void }) {
+function PromotionCard({
+	promo: p,
+	eligible,
+	onOpen,
+}: {
+	promo: Promotion;
+	eligible: number | null;
+	onOpen: () => void;
+}) {
 	const { t } = useI18n();
 	const copy = t.promotions;
 	const days = daysBetween(p.starts_on, p.ends_on);
@@ -129,7 +160,9 @@ function PromotionCard({ promo: p, eligible, onOpen }: { promo: Promotion; eligi
 			<div className="catalog-meta">
 				<span className={STATUS_TAG[p.status]}>{copy.status[p.status]}</span>
 				<span className="tag">{copy.types[p.type] ?? p.type}</span>
-				<span className={p.stackable ? "tag blue" : "tag"}>{p.stackable ? copy.stackable : copy.notStackable}</span>
+				<span className={p.stackable ? "tag blue" : "tag"}>
+					{p.stackable ? copy.stackable : copy.notStackable}
+				</span>
 			</div>
 			<div className="card-bottom">
 				<div className="promo-value">{promoValue(p, copy)}</div>
@@ -144,7 +177,9 @@ function PromotionCard({ promo: p, eligible, onOpen }: { promo: Promotion; eligi
 					</div>
 					<div>
 						<label>{copy.minOrder}</label>
-						<strong>{p.min_order_vnd ? fmtVND(p.min_order_vnd) : copy.noMinimum}</strong>
+						<strong>
+							{p.min_order_vnd ? fmtVND(p.min_order_vnd) : copy.noMinimum}
+						</strong>
 					</div>
 					<div>
 						<label>{copy.appliesTo}</label>
@@ -153,7 +188,10 @@ function PromotionCard({ promo: p, eligible, onOpen }: { promo: Promotion; eligi
 				</div>
 				<div className="card-foot">
 					<small style={{ color: "var(--muted)" }}>
-						{[days ? copy.duration(days) : null, eligible !== null ? copy.eligibleCount(eligible) : null]
+						{[
+							days ? copy.duration(days) : null,
+							eligible !== null ? copy.eligibleCount(eligible) : null,
+						]
 							.filter(Boolean)
 							.join(" · ")}
 					</small>
@@ -183,7 +221,11 @@ function PromotionSection({
 	const paged = usePaged(items, PAGE_SIZE, resetKey);
 	return (
 		<>
-			<div className="policy-section-head catalog-section-head" data-section={status} ref={anchor}>
+			<div
+				className="policy-section-head catalog-section-head"
+				data-section={status}
+				ref={anchor}
+			>
 				<div>
 					<h2>{copy[status]}</h2>
 					<p className="sub">{copy[`${status}Sub`]}</p>
@@ -194,7 +236,12 @@ function PromotionSection({
 				{paged.items.map(render)}
 				{!items.length && <div className="empty">{copy.empty}</div>}
 			</div>
-			<Pager page={paged.page} count={paged.count} onChange={paged.setPage} anchor={anchor} />
+			<Pager
+				page={paged.page}
+				count={paged.count}
+				onChange={paged.setPage}
+				anchor={anchor}
+			/>
 		</>
 	);
 }
@@ -206,8 +253,16 @@ export function PromotionsView() {
 	const [q, setQ] = useState("");
 	const [st, setSt] = useState<PromotionStatus | "All">("All");
 	const [type, setType] = useState("All");
-	const data = useApiPage<Promotion>("/api/promotions?limit=100", undefined, CATALOG_MAX_AGE_MS);
-	const products = useApiPage<Product>("/api/products?limit=100", undefined, CATALOG_MAX_AGE_MS);
+	const data = useApiPage<Promotion>(
+		"/api/promotions?limit=100",
+		undefined,
+		CATALOG_MAX_AGE_MS,
+	);
+	const products = useApiPage<Product>(
+		"/api/products?limit=100",
+		undefined,
+		CATALOG_MAX_AGE_MS,
+	);
 	const types = [...new Set(data.items.map((p) => p.type))];
 	const list = data.items.filter(
 		(p) =>
@@ -218,12 +273,17 @@ export function PromotionsView() {
 				.toLowerCase()
 				.includes(q.toLowerCase()),
 	);
-	const countBy = (status: PromotionStatus) => data.items.filter((p) => p.status === status).length;
+	const countBy = (status: PromotionStatus) =>
+		data.items.filter((p) => p.status === status).length;
 	const render = (p: Promotion) => (
 		<PromotionCard
 			key={p.promo_code}
 			promo={p}
-			eligible={products.items.length ? products.items.filter((x) => promoApplies(p, x)).length : null}
+			eligible={
+				products.items.length
+					? products.items.filter((x) => promoApplies(p, x)).length
+					: null
+			}
 			onOpen={() =>
 				w.openModal({
 					title: p.name,
@@ -239,16 +299,35 @@ export function PromotionsView() {
 			<div className="page-head">
 				<div>
 					<h1>{copy.title}</h1>
-					<p className="sub">{copy.sub}</p>
 				</div>
 				<span className="demo-pill">{copy.pill}</span>
 			</div>
 			<Kpis
 				items={[
-					{ label: copy.kpiTotal, value: data.items.length, note: copy.kpiTotalNote, icon: "tag" },
-					{ label: copy.status.active, value: countBy("active"), note: copy.kpiActiveNote, icon: "check" },
-					{ label: copy.status.upcoming, value: countBy("upcoming"), note: copy.kpiUpcomingNote, icon: "clock" },
-					{ label: copy.status.expired, value: countBy("expired"), note: copy.kpiExpiredNote, icon: "alert" },
+					{
+						label: copy.kpiTotal,
+						value: data.items.length,
+						note: copy.kpiTotalNote,
+						icon: "tag",
+					},
+					{
+						label: copy.status.active,
+						value: countBy("active"),
+						note: copy.kpiActiveNote,
+						icon: "check",
+					},
+					{
+						label: copy.status.upcoming,
+						value: countBy("upcoming"),
+						note: copy.kpiUpcomingNote,
+						icon: "clock",
+					},
+					{
+						label: copy.status.expired,
+						value: countBy("expired"),
+						note: copy.kpiExpiredNote,
+						icon: "alert",
+					},
 				]}
 			/>
 			<div className="catalog-toolbar">
@@ -272,7 +351,12 @@ export function PromotionsView() {
 					<option value="upcoming">{copy.status.upcoming}</option>
 					<option value="expired">{copy.status.expired}</option>
 				</select>
-				<select className="catalog-select" value={type} onChange={(e) => setType(e.target.value)} aria-label={copy.typeAria}>
+				<select
+					className="catalog-select"
+					value={type}
+					onChange={(e) => setType(e.target.value)}
+					aria-label={copy.typeAria}
+				>
 					<option value="All">{copy.allTypes}</option>
 					{types.map((value) => (
 						<option key={value} value={value}>
@@ -283,7 +367,9 @@ export function PromotionsView() {
 			</div>
 			<DataStatus loading={false} error={data.error} />
 			{data.loading && !data.items.length && <SkeletonCards />}
-			{!data.loading && !data.error && !list.length && <div className="empty">{copy.empty}</div>}
+			{!data.loading && !data.error && !list.length && (
+				<div className="empty">{copy.empty}</div>
+			)}
 			{list.length > 0 &&
 				SECTIONS.map((status) => {
 					const items = list.filter((p) => p.status === status);
@@ -298,7 +384,11 @@ export function PromotionsView() {
 						/>
 					);
 				})}
-			<LoadMore hasMore={data.hasMore} loading={data.loading} onClick={() => void data.loadMore()} />
+			<LoadMore
+				hasMore={data.hasMore}
+				loading={data.loading}
+				onClick={() => void data.loadMore()}
+			/>
 		</>
 	);
 }

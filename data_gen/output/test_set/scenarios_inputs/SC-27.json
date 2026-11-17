@@ -1,0 +1,25 @@
+{
+  "scenario_id": "SC-27",
+  "customer_phone": "0944895815",
+  "customer_name": "Hoa",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-04",
+      "customer_turns": [
+        "Alo em, cô cần máy lọc hông khí cho phòng 15 mét vuông, khoảng 7 triệu thôi, nhà cô hông có trẻ con.",
+        "Được rồi, cô để hỏi chồng rồi sẽ gọi lại cho em.",
+        "Số điện thoại cô là 0944895815, tên Hoa."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-08",
+      "customer_turns": [
+        "À mà phòng cô rộng 25 mét vuông chứ hông phải 15 đâu, chắc cô nhầm hôm trước rồi. Máy nào phù hợp vậy? Số 0944895815 của cô hôm trước đấy.",
+        "Ừ cô lấy mẫu Máy lọc hông khí Samsung AX40 nha. Giao về số 89 đường Lê Lợi, thanh toán khi nhận hàng."
+      ]
+    }
+  }
+}

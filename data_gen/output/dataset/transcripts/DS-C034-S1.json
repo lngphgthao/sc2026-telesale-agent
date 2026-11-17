@@ -1,0 +1,133 @@
+{
+  "call_id": "DS-C034-S1",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-SN-RUN1",
+    "price_quoted_vnd": 1290000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-C034",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-05",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region": "bac",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": {
+    "product_advised": "SKU-SN-RUN1",
+    "variant_sku": "SKU-SN-RUN1-41-DEN",
+    "size": 41,
+    "color": "den",
+    "price_quoted_vnd": 1290000,
+    "order_id": "OD334508",
+    "payment": "COD"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo, em ơi, cô muốn mua Giày chạy bộ RunLite 1.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào cô. cô mang size mấy?",
+      "entities": [],
+      "question": {
+        "slot": "size",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Size 41.",
+      "entities": [],
+      "slots": {
+        "size": "41"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thích màu nào?",
+      "entities": [],
+      "question": {
+        "slot": "color",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Màu den.",
+      "entities": [],
+      "slots": {
+        "color": "den"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ Giày chạy bộ RunLite 1 size 41 màu den còn hàng, giá một triệu hai trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 1290000
+        },
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Được rồi, em giữ cho cô luôn nhé.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại và địa chỉ giao?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số không chín một chín sáu không hai bảy tám không, địa chỉ số 3 đường Lê Lợi.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0919602780"
+        },
+        {
+          "type": "address",
+          "value": "số 3 đường Lê Lợi"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho cô rồi.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

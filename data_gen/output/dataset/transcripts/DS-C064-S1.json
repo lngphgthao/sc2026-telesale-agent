@@ -1,0 +1,153 @@
+{
+  "call_id": "DS-C064-S1",
+  "gold_extraction": {
+    "intent": "can_nhac",
+    "product": "SKU-MB-PUMP1",
+    "price_quoted_vnd": 4290000,
+    "callback_date": "2026-10-11",
+    "decision_maker": null,
+    "outcome": "hen_goi_lai",
+    "objection": "can_suy_nghi",
+    "sentiment": "trung_tính",
+    "commitments": [
+      {
+        "type": "callback",
+        "at": "2026-10-11"
+      }
+    ]
+  },
+  "customer_ref": "DS-C064",
+  "session_index": 1,
+  "channel": "zalo_oa",
+  "call_date": "2026-10-08",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "industry": "me-be",
+  "region": "bac",
+  "hard_case": null,
+  "outcome": "hen_goi_lai",
+  "initiated_by": "customer",
+  "facts_established": {
+    "budget_vnd": 5000000,
+    "use_case": "gia_dinh",
+    "product_advised": "SKU-MB-PUMP1",
+    "price_quoted_vnd": 4290000,
+    "promo_code": null,
+    "promo_expiry": null,
+    "blocker": "can_suy_nghi"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "alo em, chi muon tim hieu ve me be.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào chị. Mình dự kiến ngân sách khoảng bao nhiêu?",
+      "entities": [],
+      "question": {
+        "slot": "budget_vnd",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "khoảng tầm năm triệu đồng em ạ.",
+      "entities": [],
+      "slots": {
+        "budget_vnd": 5000000
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình dùng chủ yếu cho ai?",
+      "entities": [],
+      "question": {
+        "slot": "use_case",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "dùng cho cả nhà luôn em.",
+      "entities": [],
+      "slots": {
+        "use_case": "gia_dinh"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em tư vấn Máy hút sữa điện đôi Spectra S1, giá bốn triệu hai trăm chín mươi nghìn đồng, tặng kèm Tặng túi trữ sữa khi mua Spectra S1.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 4290000
+        },
+        {
+          "type": "gift",
+          "value": "Tặng túi trữ sữa khi mua Spectra S1"
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "may nay bao hanh bn thang vay em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ warranty months của Máy hút sữa điện đôi Spectra S1 là mười hai.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "warranty_months",
+          "value": 12
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Chi de suy nghi them chut r chi goi lai sau nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại để em lưu thông tin?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "so 0937852223 day em.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0937852223"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em ghi nhận, em sẽ liên hệ lại chị.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

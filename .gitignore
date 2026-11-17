@@ -64,6 +64,9 @@ reports/
 *.dump.md
 
 *.pdf
-generated/
+.write.lock
 AGENTS.md
+# !/AGENTS.md
 graphify-out/
+supabase/.branches
+supabase/.temp

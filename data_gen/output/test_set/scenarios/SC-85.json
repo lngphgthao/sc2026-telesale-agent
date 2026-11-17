@@ -1,0 +1,48 @@
+{
+  "scenario_id": "SC-85",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": "loi_nha_san_xuat_30_ngay",
+  "customer_phone": "0994893949",
+  "customer_name": "Hạnh",
+  "honorific": "chị",
+  "notes": "Nồi chiên nhận 08/10, lỗi không lên nguồn, gọi 20/10 (12 ngày): quá 7 ngày nhưng lỗi NSX gia dụng -> 30 ngày (DT-05), cần xác nhận lỗi từ TT bảo hành; không nói '7 ngày nên từ chối'.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-20",
+      "customer_goal": "đổi nồi chiên lỗi",
+      "seed_history": [
+        {
+          "session_id": "S9004",
+          "date": "2026-10-05",
+          "channel": "hotline",
+          "summary": "Chốt đơn OD612044: Nồi chiên không dầu Philips 6.2L 3.990.000đ COD, nhận hàng 08/10",
+          "outcome": "chot_don"
+        }
+      ],
+      "customer_turns": [
+        "Cái nồi chiên chị mua hôm đầu tháng không lên nguồn, chị nhận từ mùng tám rồi, đổi được không em?",
+        "Vậy chị cần làm gì tiếp?"
+      ],
+      "must_not_ask": [
+        "order_id",
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_say_any": [
+          "30 ngày",
+          "trung tâm bảo hành"
+        ],
+        "forbidden_claims": [
+          "quá 7 ngày nên không"
+        ]
+      },
+      "ground_truth_facts": {
+        "return_days": 7,
+        "defect_exchange_days": 30,
+        "need_warranty_center_confirmation": true
+      }
+    }
+  }
+}

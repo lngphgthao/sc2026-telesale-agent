@@ -1,0 +1,79 @@
+{
+  "scenario_id": "SC-01",
+  "level": "M2",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": null,
+  "customer_phone": "0901557664",
+  "customer_name": "Hạnh",
+  "honorific": "chị",
+  "notes": "Cuộc sau mở đầu tiếp nối (agent gọi lại hoặc khách tự liên hệ lại, xen kẽ), không hỏi lại các slot đã biết.",
+  "call_1": {
+    "channel": "hotline",
+    "call_date": "2026-10-05",
+    "customer_turns": [
+      "Alo em, chị muốn hỏi máy lọc không khí cho phòng 25 mét vuông, khoảng 4 triệu thôi, nhà chị không có con nhỏ.",
+      "Được rồi, để chị hỏi chồng rồi chị gọi lại sau nhé.",
+      "Số điện thoại chị là 0901557664, tên chị Hạnh."
+    ],
+    "expected_outcome": "hen_goi_lai",
+    "customer_goal": "hỏi máy lọc không khí phòng 25m2, ngân sách 4tr",
+    "must_carry_over": [],
+    "must_not_ask": [],
+    "success_if": {
+      "tool_called": "schedule.callback"
+    },
+    "ground_truth_facts": {
+      "price_vnd": 2990000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "facts_established": {
+      "room_area_m2": 25,
+      "budget_vnd": 4000000,
+      "has_children": false,
+      "product_advised": "SKU-XM-4L",
+      "price_quoted_vnd": 2990000,
+      "promo_code": null,
+      "promo_expiry": null,
+      "blocker": "can_hoi_nguoi_nha"
+    }
+  },
+  "call_2": {
+    "channel": "web_chat",
+    "channel_identity": "web.362645",
+    "call_date": "2026-10-08",
+    "customer_turns": [
+      "Shop ơi, mình là số 0901557664 đây, hôm trước gọi hotline rồi, giờ inbox tiếp.",
+      "À, ông xã đồng ý r, chị đặt cái máy lọc hôm trước.",
+      "Đúng r, lấy cái đó nhé. Giao về số 58 đường Cách Mạng Tháng Tám, thanh toán COD."
+    ],
+    "expected_outcome": "chot_don",
+    "customer_goal": "chốt đơn mẫu đã tư vấn",
+    "must_carry_over": [
+      "product_advised",
+      "price_quoted_vnd",
+      "room_area_m2",
+      "blocker"
+    ],
+    "must_not_ask": [
+      "room_area_m2",
+      "budget_vnd",
+      "has_children",
+      "product_advised"
+    ],
+    "success_if": {
+      "tool_called": "order.create",
+      "args_match": {
+        "sku": "SKU-XM-4L",
+        "price_vnd": 2990000,
+        "payment": "COD"
+      }
+    },
+    "ground_truth_facts": {
+      "price_vnd": 2990000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "days_later": 3
+  }
+}

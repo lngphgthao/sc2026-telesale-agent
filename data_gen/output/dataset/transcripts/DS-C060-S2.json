@@ -1,0 +1,58 @@
+{
+  "call_id": "DS-C060-S2",
+  "gold_extraction": {
+    "intent": "can_nhac",
+    "product": "SKU-SN-RUN1-OLD",
+    "price_quoted_vnd": null,
+    "callback_date": "2026-10-15",
+    "decision_maker": null,
+    "outcome": "hen_goi_lai",
+    "objection": "can_suy_nghi",
+    "sentiment": "trung_tính",
+    "commitments": [
+      {
+        "type": "callback",
+        "at": "2026-10-15"
+      }
+    ]
+  },
+  "customer_ref": "DS-C060",
+  "session_index": 2,
+  "channel": "hotline",
+  "call_date": "2026-10-12",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "industry": "thoi-trang",
+  "region": "nam",
+  "hard_case": null,
+  "outcome": "hen_goi_lai",
+  "initiated_by": "agent",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Em chào chú Dũng, hôm trước bên em tư vấn chú mẫu Giày chạy bộ RunLite 1 (2025) — NGỪNG BÁN. Mình đã quyết định chưa?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Chưa đâu, chú vẫn đang cân nhắc chút, mai chú gọi lại nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Vâng, em sẽ liên hệ lại.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "product"
+}

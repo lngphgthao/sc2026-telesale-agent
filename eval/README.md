@@ -6,18 +6,18 @@ Chat và eval dùng một backend cổng **8000**, cùng database Supabase. Dữ
 
 ## File và dữ liệu gốc
 
-| File/thư mục | Trách nhiệm |
-|---|---|
-| `check_dataset.py` | Parser dùng chung với runner, kiểm tra cấu trúc/ngày/ASR/ID và cảnh báo bất nhất |
-| `run_scenarios.py` | Gọi backend thật, lưu trace, tiến độ và diagnostics |
-| `validate_trace.py` | JSON Schema Draft 2020-12, PII, trùng lượt và coverage |
-| `evaluate.py` | Gọi nguyên bản evaluator BTC; viết riêng `summary.md` |
-| `setup_test_database.py` | Chỉ khởi tạo schema eval khi môi trường chưa có |
-| `../runs/<run_id>/` | Kết quả chạy ở gốc repo, được gitignore |
-| `../backend/src/eval/` | Context ngày gọi, isolation, retry và exporter trong backend |
-| `../BTC-cap-nhat-11-2026/eval/` | Bộ chấm BTC nguyên bản, không sao chép sang `eval/` |
-| `../BTC-cap-nhat-11-2026/test_set/public_sample/` | Scenario BTC: 7 scenario, 39 lượt |
-| `../tests/test_set/` | Bộ scenario bổ sung của dự án: 51 scenario, 380 lượt |
+| File/thư mục                                      | Trách nhiệm                                                                      |
+| ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `check_dataset.py`                                | Parser dùng chung với runner, kiểm tra cấu trúc/ngày/ASR/ID và cảnh báo bất nhất |
+| `run_scenarios.py`                                | Gọi backend thật, lưu trace, tiến độ và diagnostics                              |
+| `validate_trace.py`                               | JSON Schema Draft 2020-12, PII, trùng lượt và coverage                           |
+| `evaluate.py`                                     | Gọi nguyên bản evaluator BTC; viết riêng `summary.md`                            |
+| `setup_test_database.py`                          | Chỉ khởi tạo schema eval khi môi trường chưa có                                  |
+| `../runs/<run_id>/`                               | Kết quả chạy ở gốc repo, được gitignore                                          |
+| `../backend/src/eval/`                            | Context ngày gọi, isolation, retry và exporter trong backend                     |
+| `../BTC-cap-nhat-11-2026/eval/`                   | Bộ chấm BTC nguyên bản, không sao chép sang `eval/`                              |
+| `../BTC-cap-nhat-11-2026/test_set/public_sample/` | Scenario BTC: 7 scenario, 39 lượt                                                |
+| `../tests/test_set/`                              | Bộ scenario bổ sung của dự án: 51 scenario, 380 lượt                             |
 
 Tài liệu: [scenario format](../BTC-cap-nhat-11-2026/schemas/scenario_format.md), [trace schema](../BTC-cap-nhat-11-2026/schemas/trace_log.schema.json), [latency BTC](../BTC-cap-nhat-11-2026/eval/huong-dan-do-latency.md), [evaluator BTC](../BTC-cap-nhat-11-2026/eval/reference_eval.py), [mock tools tham chiếu](../BTC-cap-nhat-11-2026/eval/mock_tools.py).
 
@@ -85,6 +85,7 @@ python -X utf8 validate_trace.py "..\runs\$run\full.jsonl" --scenarios ..\tests\
 python -X utf8 validate_trace.py "..\runs\$run\baseline.jsonl" --scenarios ..\tests\test_set --config baseline_no_memory
 python -X utf8 evaluate.py --scenarios ..\tests\test_set --trace "..\runs\$run\full.jsonl" --baseline "..\runs\$run\baseline.jsonl" --out "..\runs\$run\report.json"
 ```
+
 ## Output và trạng thái
 
 ```text
@@ -153,6 +154,7 @@ Catalog search không còn bước rerank: kết quả giữ thứ tự RRF củ
 Run v1 chỉ đối chiếu các stage có mốc tương đương; không gộp mẫu v1/v2 để kết luận cải thiện KPI. Schema trace BTC giữ nguyên. HTTP end-to-end, hậu xử lý extractor và phần graph chạy sau token cuối ghi riêng. `null` Call Brief giữ nguyên, có lý do trong diagnostics. Giữ mọi lượt hội thoại để chấm BTC; chỉ thống kê latency riêng trong summary bỏ ba lượt warm-up. Dưới 100 lượt phải coi kết luận latency là provisional. Public sample chỉ có 39 lượt/config.
 
 Extractor hiện dùng quy tắc bảo thủ, cần audit các nhãn `questions`, `claims`, `facts_used`. Collector không tự công nhận nhãn chính xác: `qualified_for_metrics=false` kèm lý do. Mask PII trong trace/diagnostics; masking không phải bằng chứng rằng câu trả lời trước khi mask không lộ PII. `report.json` giữ kết quả nguyên bản BTC, có thể chứa kỳ vọng từ dataset; giữ artifact trong thư mục riêng được gitignore.
+
 ## Knowledge Gap Loop
 
 Vòng cải tiến M1 có hướng dẫn riêng tại [docs/knowledge-gap-loop.md](../docs/knowledge-gap-loop.md).

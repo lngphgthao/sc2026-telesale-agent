@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-71",
+  "customer_phone": "0925877188",
+  "customer_name": "Huy",
+  "honorific": "anh",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Anh muốn mua Giày chạy bộ RunLite 1 size 43 màu đen, nghe nói đang giảm 10% đúng không em?",
+        "Sao size 43 lại không được giảm? Thôi được, anh lấy, COD nhé."
+      ]
+    }
+  }
+}

@@ -1,0 +1,2323 @@
+[
+  {
+    "customer_ref": "DS-C001",
+    "region": "bac",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "web_chat",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0900297875"
+  },
+  {
+    "customer_ref": "DS-C002",
+    "region": "trung",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "zalo_oa",
+      "zalo_oa"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0900668179"
+  },
+  {
+    "customer_ref": "DS-C003",
+    "region": "nam",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 3,
+    "channels": [
+      "zalo_oa",
+      "hotline",
+      "web_chat"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0900875475"
+  },
+  {
+    "customer_ref": "DS-C004",
+    "region": "bac",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0903304284"
+  },
+  {
+    "customer_ref": "DS-C005",
+    "region": "trung",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "zalo_oa"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0903703826"
+  },
+  {
+    "customer_ref": "DS-C006",
+    "region": "nam",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0904571784"
+  },
+  {
+    "customer_ref": "DS-C007",
+    "region": "bac",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "chat_fanpage"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0904751688"
+  },
+  {
+    "customer_ref": "DS-C008",
+    "region": "trung",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "web_chat",
+      "web_chat"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0904842599"
+  },
+  {
+    "customer_ref": "DS-C009",
+    "region": "nam",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "chat_fanpage",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0904907418"
+  },
+  {
+    "customer_ref": "DS-C010",
+    "region": "bac",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0905258983"
+  },
+  {
+    "customer_ref": "DS-C011",
+    "region": "trung",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "web_chat"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0905538488"
+  },
+  {
+    "customer_ref": "DS-C012",
+    "region": "nam",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 3,
+    "channels": [
+      "web_chat",
+      "web_chat",
+      "web_chat"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0906866953"
+  },
+  {
+    "customer_ref": "DS-C013",
+    "region": "bac",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "chat_fanpage"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0907370283"
+  },
+  {
+    "customer_ref": "DS-C014",
+    "region": "trung",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "web_chat",
+      "web_chat"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0908394906"
+  },
+  {
+    "customer_ref": "DS-C015",
+    "region": "nam",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 3,
+    "channels": [
+      "chat_fanpage",
+      "hotline",
+      "zalo_oa"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0908565178"
+  },
+  {
+    "customer_ref": "DS-C016",
+    "region": "bac",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0909048801"
+  },
+  {
+    "customer_ref": "DS-C017",
+    "region": "trung",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "channels": [
+      "zalo_oa",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0909114170"
+  },
+  {
+    "customer_ref": "DS-C018",
+    "region": "nam",
+    "persona": "khach_so_gia",
+    "n_calls": 3,
+    "channels": [
+      "web_chat",
+      "web_chat",
+      "web_chat"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0909342692"
+  },
+  {
+    "customer_ref": "DS-C019",
+    "region": "bac",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "web_chat"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0910626148"
+  },
+  {
+    "customer_ref": "DS-C020",
+    "region": "trung",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0910646001"
+  },
+  {
+    "customer_ref": "DS-C021",
+    "region": "nam",
+    "persona": "khach_so_gia",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "zalo_oa",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0912840019"
+  },
+  {
+    "customer_ref": "DS-C022",
+    "region": "bac",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0913627010"
+  },
+  {
+    "customer_ref": "DS-C023",
+    "region": "trung",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "chat_fanpage"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0914136334"
+  },
+  {
+    "customer_ref": "DS-C024",
+    "region": "nam",
+    "persona": "khach_so_gia",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0915881399"
+  },
+  {
+    "customer_ref": "DS-C025",
+    "region": "bac",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "zalo_oa"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0916199456"
+  },
+  {
+    "customer_ref": "DS-C026",
+    "region": "trung",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0916632337"
+  },
+  {
+    "customer_ref": "DS-C027",
+    "region": "nam",
+    "persona": "khach_so_gia",
+    "n_calls": 3,
+    "channels": [
+      "web_chat",
+      "hotline",
+      "web_chat"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0917758881"
+  },
+  {
+    "customer_ref": "DS-C028",
+    "region": "bac",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0917784864"
+  },
+  {
+    "customer_ref": "DS-C029",
+    "region": "trung",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "chat_fanpage"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0917799229"
+  },
+  {
+    "customer_ref": "DS-C030",
+    "region": "nam",
+    "persona": "khach_so_gia",
+    "n_calls": 3,
+    "channels": [
+      "zalo_oa",
+      "zalo_oa",
+      "zalo_oa"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0917967720"
+  },
+  {
+    "customer_ref": "DS-C031",
+    "region": "bac",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "zalo_oa",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0918051543"
+  },
+  {
+    "customer_ref": "DS-C032",
+    "region": "trung",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "zalo_oa",
+      "zalo_oa"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0918603208"
+  },
+  {
+    "customer_ref": "DS-C033",
+    "region": "nam",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "chat_fanpage"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0919489394"
+  },
+  {
+    "customer_ref": "DS-C034",
+    "region": "bac",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0919602780"
+  },
+  {
+    "customer_ref": "DS-C035",
+    "region": "trung",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "zalo_oa"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0921052185"
+  },
+  {
+    "customer_ref": "DS-C036",
+    "region": "nam",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "zalo_oa",
+      "zalo_oa"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0921458421"
+  },
+  {
+    "customer_ref": "DS-C037",
+    "region": "bac",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "chat_fanpage",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0922328385"
+  },
+  {
+    "customer_ref": "DS-C038",
+    "region": "trung",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0922697804"
+  },
+  {
+    "customer_ref": "DS-C039",
+    "region": "nam",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "zalo_oa",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0924484526"
+  },
+  {
+    "customer_ref": "DS-C040",
+    "region": "bac",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0926239424"
+  },
+  {
+    "customer_ref": "DS-C041",
+    "region": "trung",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "web_chat",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0926407942"
+  },
+  {
+    "customer_ref": "DS-C042",
+    "region": "nam",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0927967268"
+  },
+  {
+    "customer_ref": "DS-C043",
+    "region": "bac",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "web_chat",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0928195391"
+  },
+  {
+    "customer_ref": "DS-C044",
+    "region": "trung",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "channels": [
+      "zalo_oa",
+      "zalo_oa"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0928898370"
+  },
+  {
+    "customer_ref": "DS-C045",
+    "region": "nam",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "web_chat",
+      "hotline"
+    ],
+    "hard_case": "khach_doi_y",
+    "synthetic_phone": "0929004422"
+  },
+  {
+    "customer_ref": "DS-C046",
+    "region": "bac",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "zalo_oa",
+      "zalo_oa"
+    ],
+    "hard_case": "khach_doi_y",
+    "synthetic_phone": "0929837252"
+  },
+  {
+    "customer_ref": "DS-C047",
+    "region": "trung",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "zalo_oa",
+      "hotline"
+    ],
+    "hard_case": "khach_doi_y",
+    "synthetic_phone": "0929841622"
+  },
+  {
+    "customer_ref": "DS-C048",
+    "region": "nam",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": "khach_doi_y",
+    "synthetic_phone": "0930132059"
+  },
+  {
+    "customer_ref": "DS-C049",
+    "region": "bac",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "web_chat",
+      "hotline"
+    ],
+    "hard_case": "thong_tin_mau_thuan",
+    "synthetic_phone": "0930175682"
+  },
+  {
+    "customer_ref": "DS-C050",
+    "region": "trung",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "zalo_oa",
+      "zalo_oa"
+    ],
+    "hard_case": "thong_tin_mau_thuan",
+    "synthetic_phone": "0930411895"
+  },
+  {
+    "customer_ref": "DS-C051",
+    "region": "nam",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "zalo_oa",
+      "hotline"
+    ],
+    "hard_case": "thong_tin_mau_thuan",
+    "synthetic_phone": "0931159212"
+  },
+  {
+    "customer_ref": "DS-C052",
+    "region": "bac",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "web_chat",
+      "web_chat"
+    ],
+    "hard_case": "doi_khuyen_mai_het_han",
+    "synthetic_phone": "0933257192"
+  },
+  {
+    "customer_ref": "DS-C053",
+    "region": "trung",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "web_chat"
+    ],
+    "hard_case": "doi_khuyen_mai_het_han",
+    "synthetic_phone": "0933688283"
+  },
+  {
+    "customer_ref": "DS-C054",
+    "region": "nam",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 3,
+    "channels": [
+      "web_chat",
+      "web_chat",
+      "web_chat"
+    ],
+    "hard_case": "doi_khuyen_mai_het_han",
+    "synthetic_phone": "0933800530"
+  },
+  {
+    "customer_ref": "DS-C055",
+    "region": "bac",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "channels": [
+      "zalo_oa",
+      "hotline",
+      "chat_fanpage"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0934146175"
+  },
+  {
+    "customer_ref": "DS-C056",
+    "region": "trung",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0934778768"
+  },
+  {
+    "customer_ref": "DS-C057",
+    "region": "nam",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "chat_fanpage",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0934789713"
+  },
+  {
+    "customer_ref": "DS-C058",
+    "region": "bac",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0935081113"
+  },
+  {
+    "customer_ref": "DS-C059",
+    "region": "trung",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "web_chat",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0935286675"
+  },
+  {
+    "customer_ref": "DS-C060",
+    "region": "nam",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0935401152"
+  },
+  {
+    "customer_ref": "DS-C061",
+    "region": "bac",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "chat_fanpage",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0936360824"
+  },
+  {
+    "customer_ref": "DS-C062",
+    "region": "trung",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "channels": [
+      "web_chat",
+      "web_chat",
+      "web_chat"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0937010875"
+  },
+  {
+    "customer_ref": "DS-C063",
+    "region": "nam",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "web_chat",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0937615610"
+  },
+  {
+    "customer_ref": "DS-C064",
+    "region": "bac",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "channels": [
+      "zalo_oa",
+      "zalo_oa",
+      "zalo_oa"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0937852223"
+  },
+  {
+    "customer_ref": "DS-C065",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "web_chat"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0938581762"
+  },
+  {
+    "customer_ref": "DS-C066",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0939061884"
+  },
+  {
+    "customer_ref": "DS-C067",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 2,
+    "channels": [
+      "hotline",
+      "web_chat"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0939761584"
+  },
+  {
+    "customer_ref": "DS-C068",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0939955156"
+  },
+  {
+    "customer_ref": "DS-C069",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "chat_fanpage",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0941263478"
+  },
+  {
+    "customer_ref": "DS-C070",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 3,
+    "channels": [
+      "hotline",
+      "hotline",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0941465908"
+  },
+  {
+    "customer_ref": "DS-C071",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 2,
+    "channels": [
+      "chat_fanpage",
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0941488181"
+  },
+  {
+    "customer_ref": "DS-C072",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 3,
+    "channels": [
+      "zalo_oa",
+      "zalo_oa",
+      "zalo_oa"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0942163111"
+  },
+  {
+    "customer_ref": "DS-S001",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0942172334"
+  },
+  {
+    "customer_ref": "DS-S002",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0942482960"
+  },
+  {
+    "customer_ref": "DS-S003",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0943163499"
+  },
+  {
+    "customer_ref": "DS-S004",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0943256885"
+  },
+  {
+    "customer_ref": "DS-S005",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0944019018"
+  },
+  {
+    "customer_ref": "DS-S006",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0944201461"
+  },
+  {
+    "customer_ref": "DS-S007",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0945037849"
+  },
+  {
+    "customer_ref": "DS-S008",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0945607874"
+  },
+  {
+    "customer_ref": "DS-S009",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0946028837"
+  },
+  {
+    "customer_ref": "DS-S010",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0946439725"
+  },
+  {
+    "customer_ref": "DS-S011",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0946587306"
+  },
+  {
+    "customer_ref": "DS-S012",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0947285568"
+  },
+  {
+    "customer_ref": "DS-S013",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0947354864"
+  },
+  {
+    "customer_ref": "DS-S014",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0948527220"
+  },
+  {
+    "customer_ref": "DS-S015",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0949145244"
+  },
+  {
+    "customer_ref": "DS-S016",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0949855683"
+  },
+  {
+    "customer_ref": "DS-S017",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0951420381"
+  },
+  {
+    "customer_ref": "DS-S018",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0951478658"
+  },
+  {
+    "customer_ref": "DS-S019",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0951838012"
+  },
+  {
+    "customer_ref": "DS-S020",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0952136295"
+  },
+  {
+    "customer_ref": "DS-S021",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0952807001"
+  },
+  {
+    "customer_ref": "DS-S022",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0953739241"
+  },
+  {
+    "customer_ref": "DS-S023",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0953801291"
+  },
+  {
+    "customer_ref": "DS-S024",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0953845355"
+  },
+  {
+    "customer_ref": "DS-S025",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0954072075"
+  },
+  {
+    "customer_ref": "DS-S026",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0954690598"
+  },
+  {
+    "customer_ref": "DS-S027",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0955521824"
+  },
+  {
+    "customer_ref": "DS-S028",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0955559747"
+  },
+  {
+    "customer_ref": "DS-S029",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0955696327"
+  },
+  {
+    "customer_ref": "DS-S030",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0956464403"
+  },
+  {
+    "customer_ref": "DS-S031",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0956810670"
+  },
+  {
+    "customer_ref": "DS-S032",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0957212835"
+  },
+  {
+    "customer_ref": "DS-S033",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0957652373"
+  },
+  {
+    "customer_ref": "DS-S034",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0957718835"
+  },
+  {
+    "customer_ref": "DS-S035",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0959148335"
+  },
+  {
+    "customer_ref": "DS-S036",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0959450283"
+  },
+  {
+    "customer_ref": "DS-S037",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0960791135"
+  },
+  {
+    "customer_ref": "DS-S038",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0960872438"
+  },
+  {
+    "customer_ref": "DS-S039",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0961642524"
+  },
+  {
+    "customer_ref": "DS-S040",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0961698716"
+  },
+  {
+    "customer_ref": "DS-S041",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0961770775"
+  },
+  {
+    "customer_ref": "DS-S042",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0961795816"
+  },
+  {
+    "customer_ref": "DS-S043",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0962705860"
+  },
+  {
+    "customer_ref": "DS-S044",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0963228088"
+  },
+  {
+    "customer_ref": "DS-S045",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0964089487"
+  },
+  {
+    "customer_ref": "DS-S046",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0964230048"
+  },
+  {
+    "customer_ref": "DS-S047",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0964271051"
+  },
+  {
+    "customer_ref": "DS-S048",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0964506045"
+  },
+  {
+    "customer_ref": "DS-S049",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0964573284"
+  },
+  {
+    "customer_ref": "DS-S050",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0964668631"
+  },
+  {
+    "customer_ref": "DS-S051",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0965470567"
+  },
+  {
+    "customer_ref": "DS-S052",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0965611410"
+  },
+  {
+    "customer_ref": "DS-S053",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0965844093"
+  },
+  {
+    "customer_ref": "DS-S054",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0966539899"
+  },
+  {
+    "customer_ref": "DS-S055",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0967750031"
+  },
+  {
+    "customer_ref": "DS-S056",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0968828112"
+  },
+  {
+    "customer_ref": "DS-S057",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0969256663"
+  },
+  {
+    "customer_ref": "DS-S058",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0969585190"
+  },
+  {
+    "customer_ref": "DS-S059",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0969796156"
+  },
+  {
+    "customer_ref": "DS-S060",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0970412143"
+  },
+  {
+    "customer_ref": "DS-S061",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0970424761"
+  },
+  {
+    "customer_ref": "DS-S062",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0971120984"
+  },
+  {
+    "customer_ref": "DS-S063",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0971164941"
+  },
+  {
+    "customer_ref": "DS-S064",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0971647744"
+  },
+  {
+    "customer_ref": "DS-S065",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0971862107"
+  },
+  {
+    "customer_ref": "DS-S066",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0972671475"
+  },
+  {
+    "customer_ref": "DS-S067",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0972940557"
+  },
+  {
+    "customer_ref": "DS-S068",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0973638560"
+  },
+  {
+    "customer_ref": "DS-S069",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0973927319"
+  },
+  {
+    "customer_ref": "DS-S070",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0974284352"
+  },
+  {
+    "customer_ref": "DS-S071",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0974535813"
+  },
+  {
+    "customer_ref": "DS-S072",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0975364556"
+  },
+  {
+    "customer_ref": "DS-S073",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0976113875"
+  },
+  {
+    "customer_ref": "DS-S074",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0976452912"
+  },
+  {
+    "customer_ref": "DS-S075",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0976709409"
+  },
+  {
+    "customer_ref": "DS-S076",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0976990854"
+  },
+  {
+    "customer_ref": "DS-S077",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0977188413"
+  },
+  {
+    "customer_ref": "DS-S078",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0977647258"
+  },
+  {
+    "customer_ref": "DS-S079",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0978057803"
+  },
+  {
+    "customer_ref": "DS-S080",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0978120617"
+  },
+  {
+    "customer_ref": "DS-S081",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0978809320"
+  },
+  {
+    "customer_ref": "DS-S082",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0979137298"
+  },
+  {
+    "customer_ref": "DS-S083",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0979169797"
+  },
+  {
+    "customer_ref": "DS-S084",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0979188957"
+  },
+  {
+    "customer_ref": "DS-S085",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0979596505"
+  },
+  {
+    "customer_ref": "DS-S086",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0979674521"
+  },
+  {
+    "customer_ref": "DS-S087",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0979678073"
+  },
+  {
+    "customer_ref": "DS-S088",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0979819331"
+  },
+  {
+    "customer_ref": "DS-S089",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0980252016"
+  },
+  {
+    "customer_ref": "DS-S090",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0980258220"
+  },
+  {
+    "customer_ref": "DS-S091",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0980845850"
+  },
+  {
+    "customer_ref": "DS-S092",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0981449766"
+  },
+  {
+    "customer_ref": "DS-S093",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0981518844"
+  },
+  {
+    "customer_ref": "DS-S094",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0981524735"
+  },
+  {
+    "customer_ref": "DS-S095",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0981967273"
+  },
+  {
+    "customer_ref": "DS-S096",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0982226468"
+  },
+  {
+    "customer_ref": "DS-S097",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0982359534"
+  },
+  {
+    "customer_ref": "DS-S098",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0982761166"
+  },
+  {
+    "customer_ref": "DS-S099",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0982993215"
+  },
+  {
+    "customer_ref": "DS-S100",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0983615202"
+  },
+  {
+    "customer_ref": "DS-S101",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0983655062"
+  },
+  {
+    "customer_ref": "DS-S102",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0983695793"
+  },
+  {
+    "customer_ref": "DS-S103",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0984164975"
+  },
+  {
+    "customer_ref": "DS-S104",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0984441930"
+  },
+  {
+    "customer_ref": "DS-S105",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0985386713"
+  },
+  {
+    "customer_ref": "DS-S106",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0985846388"
+  },
+  {
+    "customer_ref": "DS-S107",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0986398488"
+  },
+  {
+    "customer_ref": "DS-S108",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0986987973"
+  },
+  {
+    "customer_ref": "DS-S109",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0987198890"
+  },
+  {
+    "customer_ref": "DS-S110",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0988619307"
+  },
+  {
+    "customer_ref": "DS-S111",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0988766344"
+  },
+  {
+    "customer_ref": "DS-S112",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0989650133"
+  },
+  {
+    "customer_ref": "DS-S113",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0989768469"
+  },
+  {
+    "customer_ref": "DS-S114",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0990727615"
+  },
+  {
+    "customer_ref": "DS-S115",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0990845205"
+  },
+  {
+    "customer_ref": "DS-S116",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0992115327"
+  },
+  {
+    "customer_ref": "DS-S117",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0992352401"
+  },
+  {
+    "customer_ref": "DS-S118",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0992480052"
+  },
+  {
+    "customer_ref": "DS-S119",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0992645154"
+  },
+  {
+    "customer_ref": "DS-S120",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0993059776"
+  },
+  {
+    "customer_ref": "DS-S121",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0994808534"
+  },
+  {
+    "customer_ref": "DS-S122",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0994821416"
+  },
+  {
+    "customer_ref": "DS-S123",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0994866283"
+  },
+  {
+    "customer_ref": "DS-S124",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0996770441"
+  },
+  {
+    "customer_ref": "DS-S125",
+    "region": "trung",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0996898210"
+  },
+  {
+    "customer_ref": "DS-S126",
+    "region": "nam",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0998033463"
+  },
+  {
+    "customer_ref": "DS-S127",
+    "region": "bac",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0998329822"
+  },
+  {
+    "customer_ref": "DS-S128",
+    "region": "trung",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0999439828"
+  },
+  {
+    "customer_ref": "DS-S129",
+    "region": "nam",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0999446135"
+  },
+  {
+    "customer_ref": "DS-S130",
+    "region": "bac",
+    "persona": "khach_quyet_nhanh",
+    "n_calls": 1,
+    "channels": [
+      "hotline"
+    ],
+    "hard_case": null,
+    "synthetic_phone": "0999728379"
+  }
+]

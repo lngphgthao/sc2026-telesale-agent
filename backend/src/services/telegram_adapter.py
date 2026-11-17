@@ -285,6 +285,10 @@ def main() -> None:
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     if not token:
         raise SystemExit("Thiếu TELEGRAM_BOT_TOKEN trong .env.")
+    public_setting = os.getenv("TELEGRAM_PUBLIC", "false").strip().lower()
+    if public_setting not in {"true", "false"}:
+        raise SystemExit("TELEGRAM_PUBLIC chỉ chấp nhận true hoặc false.")
+    public_access = public_setting == "true"
     backend_url = os.getenv("TELEGRAM_BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
     headers = {"X-Internal-Token": os.getenv("BACKEND_INTERNAL_TOKEN", "")}
     state: StateStore | None = None

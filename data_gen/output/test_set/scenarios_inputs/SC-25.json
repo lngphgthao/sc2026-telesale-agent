@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-25",
+  "customer_phone": "0942729215",
+  "customer_name": "Ngọc",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.2876966983",
+      "call_date": "2026-10-03",
+      "customer_turns": [
+        "co hoi giay ao phao long vu warmly size l mau navy day a.",
+        "Co de co suy nghi chut r goi lai sau nhe. So 0942729215, co ten Ngoc."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-06",
+      "customer_turns": [
+        "Alo, cô nhắn tin Zalo bên em hỏi món hàng đấy đấy.",
+        "Alo em ơi, cô gọi lại về đôi giày Áo phao lông vũ Warmly hôm trước ấy.",
+        "Thôi cô đổi ý, lấy màu den nhé, size giữ nguyên. Chốt luôn.",
+        "Giao về số 5 đường Cách Mạng Tháng Tám, cô trả tiền khi nhận hàng."
+      ]
+    }
+  }
+}

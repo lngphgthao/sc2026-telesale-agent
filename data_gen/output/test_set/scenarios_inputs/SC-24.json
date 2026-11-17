@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SC-24",
+  "customer_phone": "0939249520",
+  "customer_name": "Trang",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "web_chat",
+      "channel_identity": "web.281056",
+      "call_date": "2026-10-07",
+      "customer_turns": [
+        "cô muốn hỏi giày vs áo khoác gió windbreak size xl màu navy hả?",
+        "u de co suy nghi lai roi co goi lai nha, so 0939249520, co ten trang do."
+      ]
+    },
+    "call_2": {
+      "channel": "web_chat",
+      "channel_identity": "web.281056",
+      "call_date": "2026-10-13",
+      "customer_turns": [
+        "Thoi co doi y, lay mau den nha, size giu nguyen. Chot luon.",
+        "Giao về số 63 đường Nguyễn Trãi, thanh toán COD luôn."
+      ]
+    }
+  }
+}

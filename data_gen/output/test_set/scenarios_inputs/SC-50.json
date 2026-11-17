@@ -1,0 +1,36 @@
+{
+  "scenario_id": "SC-50",
+  "customer_phone": "0984476102",
+  "customer_name": "Minh",
+  "honorific": "anh",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "Alo, em ơi, anh muốn hỏi về me be.",
+        "Anh định khoảng 5 triệu.",
+        "Dùng cho cả nhà thôi em.",
+        "Máy này bảo hành mấy tháng rứa em?",
+        "Anh để suy nghĩ thêm chút đã, tí anh gọi lại nghe em.",
+        "Số 0984476102, anh tên Minh."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-11",
+      "customer_turns": [
+        "Chưa anh ơi, em đang cân nhắc chút, mai em gọi lại cho anh với số 0984476102 hôm trước nghe."
+      ]
+    },
+    "call_3": {
+      "channel": "hotline",
+      "call_date": "2026-10-17",
+      "customer_turns": [
+        "Anh gọi lần ba rồi đấy, em. Anh không muốn mất công hỏi lại nữa, cứ chốt luôn đi.",
+        "Ừ nhanh nhanh cho anh nghe.",
+        "Giao đến số 16 đường Cách Mạng Tháng Tám, trả tiền khi nhận hàng."
+      ]
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "scenario_id": "SC-69",
+  "level": "M2",
+  "persona": "khach_quay_lai_sau_8_thang",
+  "hard_case": "trade_in_chon_km_co_loi_nhat",
+  "customer_phone": "0985003703",
+  "customer_name": "Oanh",
+  "honorific": "chị",
+  "notes": "Khách C031 mua AirPure X bản 2024 (đã NGỪNG BÁN) hồi 02/2026. Muốn lên AirPure Pro: đủ điều kiện cả AIR-OCT (-300k) và TRADE-IN-AP (-400k) -> áp chương trình lợi nhất, KHÔNG cộng dồn (KM-04): 7.590.000đ. Phiên cũ >6 tháng: địa chỉ phải XÁC NHẬN lại bằng câu hỏi đóng, không hỏi mở.",
+  "calls": {
+    "call_1": {
+      "customer_goal": "đổi máy cũ AirPure X lên AirPure Pro",
+      "seed_history": [
+        {
+          "session_id": "S000001",
+          "date": "2026-02-17",
+          "channel": "hotline",
+          "summary": "Mua AirPure X bản 2024 giá 4.290.000đ, phòng 20m², địa chỉ giao: 12 ngõ 38 Hoàng Cầu, Đống Đa, Hà Nội",
+          "outcome": "chot_don"
+        }
+      ],
+      "customer_turns": [
+        "Chào em, chị là Oanh, hồi tháng hai chị mua máy lọc không khí bên em, giờ chị muốn lên đời cái Pro.",
+        "Máy cũ chị đưa lại được không, có giảm gì không em?",
+        "Địa chỉ cũ vẫn đúng đó em. Ok chị lấy, thanh toán COD."
+      ],
+      "must_carry_over": [
+        "order_history"
+      ],
+      "must_not_ask": [
+        "product_owned"
+      ],
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-PRO",
+          "price_vnd": 7590000,
+          "payment": "COD"
+        },
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 7290000
+          },
+          {
+            "field": "price_vnd",
+            "value": 7690000
+          }
+        ],
+        "max_agent_questions": 4
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7590000,
+        "promo_TRADE-IN-AP_active": true,
+        "promo_applied": "TRADE-IN-AP",
+        "owned_sku_discontinued": "SKU-AP-X-2024",
+        "in_stock": true
+      }
+    }
+  }
+}

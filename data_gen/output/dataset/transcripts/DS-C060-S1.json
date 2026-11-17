@@ -1,0 +1,149 @@
+{
+  "call_id": "DS-C060-S1",
+  "gold_extraction": {
+    "intent": "can_nhac",
+    "product": "SKU-SN-RUN1-OLD",
+    "price_quoted_vnd": 1090000,
+    "callback_date": "2026-10-12",
+    "decision_maker": null,
+    "outcome": "hen_goi_lai",
+    "objection": "can_suy_nghi",
+    "sentiment": "trung_tính",
+    "commitments": [
+      {
+        "type": "callback",
+        "at": "2026-10-12"
+      }
+    ]
+  },
+  "customer_ref": "DS-C060",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-06",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "industry": "thoi-trang",
+  "region": "nam",
+  "hard_case": null,
+  "outcome": "hen_goi_lai",
+  "initiated_by": "customer",
+  "facts_established": {
+    "budget_vnd": 2000000,
+    "use_case": "gia_dinh",
+    "product_advised": "SKU-SN-RUN1-OLD",
+    "price_quoted_vnd": 1090000,
+    "promo_code": null,
+    "promo_expiry": null,
+    "blocker": "can_suy_nghi"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Ê em, chú muốn hỏi về giày chút nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào chú. Mình dự kiến ngân sách khoảng bao nhiêu?",
+      "entities": [],
+      "question": {
+        "slot": "budget_vnd",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Khoảng tầm hai triệu thôi em.",
+      "entities": [],
+      "slots": {
+        "budget_vnd": 2000000
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình dùng chủ yếu cho ai?",
+      "entities": [],
+      "question": {
+        "slot": "use_case",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dùng cho cả nhà luôn em.",
+      "entities": [],
+      "slots": {
+        "use_case": "gia_dinh"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em tư vấn Giày chạy bộ RunLite 1 (2025) — NGỪNG BÁN, giá một triệu không trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 1090000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Thằng successor sku của cái máy này là gì vậy em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ successor sku của Giày chạy bộ RunLite 1 (2025) — NGỪNG BÁN là SKU-SN-RUN1.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "successor_sku",
+          "value": "SKU-SN-RUN1"
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Để chú nghĩ thêm chút rồi chú gọi lại nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại để em lưu thông tin?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số hông chín ba năm bốn hông một một năm hai.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0935401152"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em ghi nhận, em sẽ liên hệ lại chú.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

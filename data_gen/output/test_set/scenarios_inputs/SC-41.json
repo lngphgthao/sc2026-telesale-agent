@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-41",
+  "customer_phone": "0969570997",
+  "customer_name": "Sơn",
+  "honorific": "chú",
+  "calls": {
+    "call_1": {
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.son.290",
+      "call_date": "2026-10-09",
+      "customer_turns": [
+        "Alo em, chú cần mua máy lọc k khí cho phòng rộng 25 mét vuông, khoảng 6 triệu thôi, nhà có con nhỏ.",
+        "Được r, nhưng để chú hỏi vợ trước r sẽ gọi lại cho em.",
+        "so dien thoai chu la 0969570997, ten son."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-11",
+      "customer_turns": [
+        "Alo, chú thấy bên Facebook em nhắn hỏi về hàng đấy.",
+        "À, vợ chú đồng ý rồi, chú đặt mẫu máy lọc hôm trước.",
+        "Đúng rồi, lấy đúng mẫu đó. Giao về số 94 đường Phan Văn Trị, thanh toán COD nghe."
+      ]
+    }
+  }
+}

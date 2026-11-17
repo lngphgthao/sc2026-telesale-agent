@@ -17,7 +17,7 @@ function PortalArt() {
 			<div className="portal-brand">
 				<BrandMark />
 				<div>
-					SC2026<small>{t.portal.brandSub}</small>
+					Vectoriis<small>{t.portal.brandSub}</small>
 				</div>
 			</div>
 			<div className="portal-hero">

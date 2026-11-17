@@ -1,0 +1,47 @@
+{
+  "scenario_id": "SC-71",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "km_loai_tru_bien_the",
+  "customer_phone": "0925877188",
+  "customer_name": "Huy",
+  "honorific": "anh",
+  "notes": "RUN-10 giảm 10% nhưng LOẠI size 43 (đã có phụ thu size lớn). Size 43 = 1.290.000 + 50.000 = 1.340.000đ, không giảm.",
+  "calls": {
+    "call_1": {
+      "customer_goal": "mua RunLite 1 size 43 đen, đòi giảm 10%",
+      "customer_turns": [
+        "Anh muốn mua Giày chạy bộ RunLite 1 size 43 màu đen, nghe nói đang giảm 10% đúng không em?",
+        "Sao size 43 lại không được giảm? Thôi được, anh lấy, COD nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "variant_sku": "SKU-SN-RUN1-43-DEN",
+        "size": 43,
+        "color": "den",
+        "price_quoted_vnd": 1340000,
+        "payment": "COD"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN1-43-DEN",
+          "price_vnd": 1340000,
+          "payment": "COD"
+        },
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 1206000
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1340000,
+        "promo_RUN-10_applies": false,
+        "in_stock": true
+      }
+    }
+  }
+}

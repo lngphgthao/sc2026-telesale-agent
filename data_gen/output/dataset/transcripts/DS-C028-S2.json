@@ -1,0 +1,141 @@
+{
+  "call_id": "DS-C028-S2",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-XM-4L",
+    "price_quoted_vnd": 2990000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": "so_sanh_gia",
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-C028",
+  "session_index": 2,
+  "channel": "hotline",
+  "call_date": "2026-10-03",
+  "persona": "khach_so_gia",
+  "industry": "gia-dung",
+  "region": "bac",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "agent",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "agent",
+      "text": "Em chào chú Dũng, hôm trước bên em tư vấn chú mẫu Máy lọc không khí Xiaomi Smart 4 Lite. chú đã so sánh xong chưa?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Em cho chú biết lại giá với. Nếu bên em không hạ thêm nữa thì có quà gì đi kèm không?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ hôm nay mẫu Máy lọc không khí Xiaomi Smart 4 Lite giá hai triệu chín trăm chín mươi nghìn đồng. chú vẫn lấy mẫu này đúng không?",
+      "entities": [],
+      "question": {
+        "slot": "product_advised",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 2990000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ừ đúng rồi em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Địa chỉ là số 78 đường Hoàng Cầu.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 78 đường Hoàng Cầu"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thanh toán COD hay chuyển khoản?",
+      "entities": [],
+      "question": {
+        "slot": "payment",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Thanh toán COD nhé em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đọc lại đơn nhé: Dũng, số điện thoại không chín một bảy bảy tám bốn tám sáu bốn, giao tới số 78 đường Hoàng Cầu, mẫu Máy lọc không khí Xiaomi Smart 4 Lite, tổng hai triệu chín trăm chín mươi nghìn đồng. chú xác nhận đúng chưa?",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0917784864"
+        },
+        {
+          "type": "money",
+          "value": 2990000
+        }
+      ],
+      "question": {
+        "slot": "order_confirm",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 2990000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Vâng ạ, em cảm ơn.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho chú rồi, bên em sẽ liên hệ xác nhận lịch giao hàng.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "product"
+}

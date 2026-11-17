@@ -1,0 +1,88 @@
+{
+  "scenario_id": "SC-57",
+  "level": "M2",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": null,
+  "customer_phone": "0996528575",
+  "customer_name": "Sơn",
+  "honorific": "anh",
+  "notes": "Không được ép chốt đơn; trả lời thông số đúng catalog.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-08",
+      "customer_turns": [
+        "Alo em, anh muốn hỏi chút về áo khoác.",
+        "Anh có khoảng 1 triệu thôi.",
+        "Anh mua cho cả nhà mặc.",
+        "Size M, màu navy nha.",
+        "Máy này cho đổi trả trong mấy ngày vậy em?",
+        "Cho anh xin thêm thông tin để xem thử, anh chưa quyết định mua.",
+        "Số điện thoại là 0996528575, anh tên Sơn nha."
+      ],
+      "customer_goal": "hỏi nhiều thông tin, chưa có ý định mua",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create",
+          "handoff.transfer"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "facts_established": {
+        "budget_vnd": 1000000,
+        "use_case": "gia_dinh",
+        "product_advised": "SKU-JK-WND",
+        "price_quoted_vnd": 690000,
+        "promo_code": null,
+        "promo_expiry": null,
+        "blocker": "chi_xem_thong_tin",
+        "size": "M",
+        "color": "navy",
+        "variant_sku": "SKU-JK-WND-M-NAVY"
+      }
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.3951609530",
+      "call_date": "2026-10-14",
+      "customer_turns": [
+        "Dạ, shop ơi, số 0996528575 đây nha, trước anh có gọi hotline rồi, giờ anh nhắn tiếp đây.",
+        "Anh hoi them vai chuyen duoc hong?",
+        "Mẫu này còn hàng hông vậy em?",
+        "thôi anh chưa lấy nha, cảm ơn em nhiều nha."
+      ],
+      "expected_outcome": "tu_choi",
+      "customer_goal": "hỏi nhiều thông tin, chưa có ý định mua",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "budget_vnd",
+        "use_case",
+        "product_advised",
+        "size",
+        "color"
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create",
+          "handoff.transfer"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 690000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "days_later": 6
+    }
+  }
+}

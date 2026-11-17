@@ -1,0 +1,28 @@
+{
+  "scenario_id": "SC-13",
+  "customer_phone": "0919390915",
+  "customer_name": "Thảo",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.9367748952",
+      "call_date": "2026-10-02",
+      "customer_turns": [
+        "Alo em, chị muốn hỏi máy lọc k khí cho phòng 35 mét vuông, khoảng 3 triệu, nhà có con nhỏ.",
+        "ben shop khac ho bao hai trieu nam tram chin muoi nghin dong, de chi xem lai da.",
+        "So dien thoai 0919390915, chi Thao nhe."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-08",
+      "customer_turns": [
+        "Alo, em vừa nhắn tin Zalo bên mình hỏi về hàng đấy.",
+        "Em gọi lại về Máy lọc không khí Xiaomi Smart 4 Lite hôm trước. Nếu không giảm giá thêm được thì có quà tặng gì không?",
+        "Thôi được, em lấy cái đó.",
+        "Đúng rồi, lấy mẫu đấy. Giao về số 33 đường Cách Mạng Tháng Tám, thanh toán khi nhận hàng."
+      ]
+    }
+  }
+}

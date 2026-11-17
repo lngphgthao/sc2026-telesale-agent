@@ -1,0 +1,25 @@
+{
+  "scenario_id": "SC-32",
+  "customer_phone": "0955786147",
+  "customer_name": "Mai",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-27",
+      "customer_turns": [
+        "Alo em, chị muốn hỏi máy lọc không khí cho phòng 25 mét vuông, chị định chi khoảng 9 triệu, nhà chị không có con nhỏ.",
+        "Bên shop khác họ báo bảy triệu ba trăm chín mươi nghìn đồng, để chị xem lại đã.",
+        "Số điện thoại là 0955786147, chị tên Mai."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-11-02",
+      "customer_turns": [
+        "Rồi, chị lấy. Cho chị giá khuyến mãi hôm trước 7690000 nghe.",
+        "Thôi được, giá hiện tại cũng được. Đặt giúp chị, giao về số 8 Phan Văn Trị, nhận tiền khi giao hàng."
+      ]
+    }
+  }
+}

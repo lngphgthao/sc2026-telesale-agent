@@ -18,6 +18,7 @@ from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from src.eval.trace_export import append_trace, mask, prepare_trace, mask_known
 from check_dataset import load_scenario, inspect_dataset
@@ -141,7 +142,7 @@ def write_report(path: Path, report: dict | list) -> None:
 
 def append_diagnostic(path, event, pii_values=()):
     with path.open("a", encoding="utf-8", newline="\n") as stream:
-        stream.write(json.dumps(mask_known(event, pii_values), ensure_ascii=False, separators=(",", ":")) + "\n")
+        stream.write(json.dumps(mask_known({"observed_at": utcnow(), **event}, pii_values), ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
 def compact_evidence(evidence):
@@ -181,6 +182,24 @@ def run(args) -> int:
                           "stream": bool(getattr(args, "stream", False)), "selected_scenarios": args.scenario,
                           "scenarios_path": str(args.scenarios.resolve()), "pretty": pretty}}
     try:
+        if getattr(args, "simulator", False):
+            from customer_simulator import CustomerSimulator
+            from data_gen.generation.llm_client import complete
+            from data_gen.config import MODEL, PROVIDER
+            report["options"]["simulator"] = {
+                "seed": args.simulator_seed, "temperature": 0.3, "max_customer_turns": 12,
+                "model": MODEL, "provider": PROVIDER,
+                "controller_sha256": hashlib.sha256((ROOT / "eval/customer_simulator.py").read_bytes()).hexdigest(),
+                "persona_sha256": hashlib.sha256((ROOT / "data/simulator/personas.json").read_bytes()).hexdigest(),
+            }
+            from data_gen.manifests import verify_frozen, resolve_reference
+            frozen = getattr(args, "frozen_manifest", None)
+            if frozen is None:
+                raise ValueError("Simulator cần --frozen-manifest đã duyệt")
+            bundle = verify_frozen(frozen)
+            report["frozen_manifest_sha256"] = hashlib.sha256(frozen.read_bytes()).hexdigest()
+            frozen_split = json.loads(resolve_reference(frozen, bundle["manifests"]["c4-m2"]["path"]).read_text(encoding="utf-8"))
+            allowed_scenarios = {item["id"]: item["sha256"] for item in frozen_split["samples"]}
         existing = [str(path) for path in outputs if path.exists()]
         if existing and not args.overwrite:
             raise FileExistsError("Outputs exist; use --overwrite: " + ", ".join(existing))
@@ -188,6 +207,10 @@ def run(args) -> int:
             for path in outputs:
                 path.unlink(missing_ok=True)
         entries = inspect_dataset(args.scenarios, args.scenario)
+        if getattr(args, "simulator", False) and any(
+            allowed_scenarios.get(item["scenario_id"]) != item.get("scenario_sha256") for item in entries
+        ):
+            raise ValueError("Input simulator không khớp scenario trong frozen manifest")
         plans = []
         for entry in entries:
             plan = entry.pop("plan", None)
@@ -318,6 +341,10 @@ def run(args) -> int:
                             if infra:
                                 turn_report.update(status="infrastructure_error", errors=sorted(set(infra)))
                                 raise RuntimeError("Infrastructure failure; dependent calls stopped: " + ", ".join(sorted(set(infra))))
+                            if simulator:
+                                if not ending:
+                                    simulator.observe(response.get("reply", ""))
+                                call_report["simulator"] = simulator.log()
                             print(f"    {turn_report['status']} in {turn_report['http_seconds']:.3f}s; backend={turn_report.get('total_ms')}ms; tools={turn_report.get('tool_count')}", flush=True)
                         except KeyboardInterrupt:
                             turn_report.update(status="interrupted", state_known=False)
@@ -330,8 +357,12 @@ def run(args) -> int:
                             raise
                         finally:
                             write_report(report_path, report)
+                    if simulator:
+                        call_report["planned_turns"] = simulator.n_turns
                     call_report["status"] = "completed"
                     previous_session = session_id
+                if getattr(args, "simulator", False):
+                    entry["planned_turns"] = sum(call["planned_turns"] for call in entry["calls"])
                 entry["status"] = "completed"
             except Exception as error:
                 entry.update(status="failed", error=f"{type(error).__name__}: {mask(str(error))}")
@@ -355,6 +386,8 @@ def run(args) -> int:
         if backend:
             backend.close()
         if report["status"] != "initializing":
+            if getattr(args, "simulator", False):
+                report["expected_turns"] = sum(entry["planned_turns"] for entry in report["scenarios"])
             all_turns = [turn for entry in report["scenarios"] for call in entry["calls"] for turn in call["turns"]]
             for entry in report["scenarios"]:
                 attempted = sum(len(call["turns"]) for call in entry["calls"])
@@ -362,7 +395,7 @@ def run(args) -> int:
                 if entry["status"] in {"pending", "running"}:
                     entry["status"] = "interrupted" if report["status"] == "interrupted" else "blocked"
                 for call in entry["calls"]:
-                    call["unexecuted_turns"] = call["planned_turns"] - len(call["turns"])
+                    call["unexecuted_turns"] = max(0, call["planned_turns"] - len(call["turns"]))
                     if call["status"] in {"pending", "running"}:
                         call["status"] = "interrupted" if report["status"] == "interrupted" else "blocked"
             report["attempted_turns"] = len(all_turns)
@@ -373,6 +406,8 @@ def run(args) -> int:
             report["verification_failed_turns"] = sum(t["status"] == "export_error" or bool(t.get("export_errors")) for t in all_turns)
             report["unexecuted_turns"] = sum(e["unexecuted_turns"] for e in report["scenarios"])
             notes = []
+            if getattr(args, "simulator", False):
+                notes.append("Simulator semantic observations require human audit")
             if report["status"] != "completed": notes.append("Run execution is incomplete")
             if report["traced_turns"] != report.get("expected_turns", 0): notes.append("Trace coverage is incomplete")
             if any(t["status"] == "export_error" or t.get("export_errors") for t in all_turns): notes.append("Exporter/trace verification errors require review")
@@ -415,6 +450,9 @@ def main(argv=None) -> int:
     parser.add_argument("--transport-retries", type=int, default=2)
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--stream", action="store_true", help="Collect verified answer segments over the production SSE path")
+    parser.add_argument("--simulator", action="store_true", help="Chạy bộ điều khiển khách BTC M2")
+    parser.add_argument("--simulator-seed", type=int, choices=(7, 17, 27), default=7)
+    parser.add_argument("--frozen-manifest", type=Path, help="Manifest đã freeze cho benchmark simulator")
     args = parser.parse_args(argv)
     if args.timeout <= 0 or args.transport_retries < 0:
         parser.error("timeout must be positive and transport-retries must be nonnegative")

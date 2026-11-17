@@ -1,0 +1,231 @@
+{
+  "call_id": "DS-S058-S1",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-SN-SOCK",
+    "price_quoted_vnd": 149000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-S058",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-08",
+  "persona": "khach_quyet_nhanh",
+  "industry": "thoi-trang",
+  "region": "bac",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": {
+    "budget_vnd": 1000000,
+    "use_case": "gia_dinh",
+    "product_advised": "SKU-SN-SOCK",
+    "price_quoted_vnd": 149000,
+    "promo_code": null,
+    "promo_expiry": null,
+    "blocker": null
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo em, anh muốn hỏi về phụ kiện.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào anh. Mình dự kiến ngân sách khoảng bao nhiêu?",
+      "entities": [],
+      "question": {
+        "slot": "budget_vnd",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Khoảng một triệu thôi em.",
+      "entities": [],
+      "slots": {
+        "budget_vnd": 1000000
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình dùng chủ yếu cho ai?",
+      "entities": [],
+      "question": {
+        "slot": "use_case",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dùng cho cả nhà đó em.",
+      "entities": [],
+      "slots": {
+        "use_case": "gia_dinh"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em tư vấn Tất thể thao RunLite (3 đôi), giá một trăm bốn mươi chín nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 149000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Cái này còn hàng không em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ Tất thể thao RunLite (3 đôi) hiện còn hàng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ổn rồi em, lấy mẫu này nhé.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại để em lưu thông tin?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số không chín sáu chín năm tám năm một chín không.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0969585190"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ hôm nay mẫu Tất thể thao RunLite (3 đôi) giá một trăm bốn mươi chín nghìn đồng. anh vẫn lấy mẫu này đúng không?",
+      "entities": [],
+      "question": {
+        "slot": "product_advised",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 149000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Đúng rồi em ạ.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Giao đến địa chỉ số 81, Cách Mạng Tháng Tám.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 81 đường Cách Mạng Tháng Tám"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thanh toán COD hay chuyển khoản?",
+      "entities": [],
+      "question": {
+        "slot": "payment",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Thanh toán COD nhé em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đọc lại đơn nhé: Long, số điện thoại không chín sáu chín năm tám năm một chín không, giao tới số 81 đường Cách Mạng Tháng Tám, mẫu Tất thể thao RunLite (3 đôi), tổng một trăm bốn mươi chín nghìn đồng. anh xác nhận đúng chưa?",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0969585190"
+        },
+        {
+          "type": "money",
+          "value": 149000
+        }
+      ],
+      "question": {
+        "slot": "order_confirm",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 149000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Đúng rồi, cảm ơn em nhiều.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho anh rồi, bên em sẽ liên hệ xác nhận lịch giao hàng.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

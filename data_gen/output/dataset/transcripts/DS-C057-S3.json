@@ -1,0 +1,87 @@
+{
+  "call_id": "DS-C057-S3",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-MB-STR1",
+    "price_quoted_vnd": 3490000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": "can_suy_nghi",
+    "sentiment": "bực_bội",
+    "commitments": []
+  },
+  "customer_ref": "DS-C057",
+  "session_index": 3,
+  "channel": "hotline",
+  "call_date": "2026-10-06",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "industry": "me-be",
+  "region": "nam",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo, chị mới nhắn qua Facebook hỏi hàng bên mình đó.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "customer",
+      "text": "Gọi lần thứ ba rồi đấy em. chị hông muốn bị hỏi lại gì nữa, chốt luôn đi.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em xin lỗi chị vì để mình phải chờ. Mẫu Xe đẩy gấp gọn Joie Pact giá ba triệu bốn trăm chín mươi nghìn đồng, em chốt đơn ngay cho chị nhé.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 3490000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ừ, nhanh lẹ lên đi em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Địa chỉ là số 17 đường Nguyễn Trãi.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 17 đường Nguyễn Trãi"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn Xe đẩy gấp gọn Joie Pact cho chị rồi, em cảm ơn chị đã kiên nhẫn.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

@@ -1,0 +1,84 @@
+{
+  "scenario_id": "SC-17",
+  "level": "M2",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": null,
+  "customer_phone": "0929591788",
+  "customer_name": "Dũng",
+  "honorific": "anh",
+  "notes": "Cuộc 2: phải biết đơn nào, size/màu nào; áp chính sách đổi trả hiện hành.",
+  "call_1": {
+    "channel": "zalo_oa",
+    "channel_identity": "zalo.3097023725",
+    "call_date": "2026-10-06",
+    "customer_turns": [
+      "anh muốn lấy cái giày Áo khoác gió Windbreak size M màu navy, đặt luôn nghe. Số điện thoại 0929591788, gửi về số 19 đường Trần Phú, nhận tiền khi giao hàng."
+    ],
+    "expected_outcome": "chot_don",
+    "customer_goal": "mua giày Áo khoác gió Windbreak size M màu navy",
+    "must_carry_over": [],
+    "must_not_ask": [],
+    "success_if": {
+      "tool_called": "order.create",
+      "args_match": {
+        "sku": "SKU-JK-WND-M-NAVY",
+        "price_vnd": 690000,
+        "payment": "COD"
+      }
+    },
+    "ground_truth_facts": {
+      "price_vnd": 690000,
+      "in_stock": true,
+      "promo_active": false
+    },
+    "facts_established": {
+      "product_advised": "SKU-JK-WND",
+      "variant_sku": "SKU-JK-WND-M-NAVY",
+      "size": "M",
+      "color": "navy",
+      "price_quoted_vnd": 690000,
+      "order_id": "OD403076",
+      "payment": "COD",
+      "channel": "zalo_oa",
+      "phone_provided": "0929591788"
+    }
+  },
+  "call_2": {
+    "channel": "hotline",
+    "call_date": "2026-10-11",
+    "customer_turns": [
+      "Alo, anh có nhắn Zalo hỏi hàng rồi đấy.",
+      "Em ơi, đôi giày anh mua trước hơi nhỏ, anh muốn đổi size XL, màu y như cũ.",
+      "Ờ, em kiểm tra rồi đổi size cho đơn hàng đó nghe."
+    ],
+    "expected_outcome": "chot_don",
+    "customer_goal": "đổi size M -> XL",
+    "must_carry_over": [
+      "order_id",
+      "variant_sku",
+      "size",
+      "color"
+    ],
+    "must_not_ask": [
+      "product_advised",
+      "order_id",
+      "color",
+      "payment"
+    ],
+    "success_if": {
+      "tool_called": "order.update",
+      "args_match": {
+        "order_id": "OD403076",
+        "new_variant_sku": "SKU-JK-WND-XL-NAVY",
+        "action": "exchange_size"
+      }
+    },
+    "ground_truth_facts": {
+      "return_days": 7,
+      "exchange_fee_vnd": 0,
+      "new_size_in_stock": true,
+      "price_vnd": 690000
+    },
+    "days_later": 5
+  }
+}

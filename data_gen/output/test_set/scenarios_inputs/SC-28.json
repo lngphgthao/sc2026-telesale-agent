@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-28",
+  "customer_phone": "0946123205",
+  "customer_name": "Thảo",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.8298073701",
+      "call_date": "2026-10-04",
+      "customer_turns": [
+        "alo em, chi can mua may loc khong khi cho phong khoang 15 met vuong, khoang 9 trieu thoi, nha co con nho.",
+        "duoc r, nhung de chi hoi chong truoc r chi goi lai cho em nhe.",
+        "so chi la 0946123205, ten thao."
+      ]
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.8298073701",
+      "call_date": "2026-10-08",
+      "customer_turns": [
+        "à mà phòng chị rộng 25 mét vuông cơ, không phải 15 như lúc trước chị nhầm rồi. máy nào thì phù hợp nhỉ?",
+        "Ừ chị lấy cái Máy lọc k khí Samsung AX40 nhé. Giao về số 39 đường Hoàng Cầu, trả tiền khi nhận hàng."
+      ]
+    }
+  }
+}

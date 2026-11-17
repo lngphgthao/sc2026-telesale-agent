@@ -1,0 +1,92 @@
+{
+  "call_id": "DS-C055-S3",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-AP-FLT-X",
+    "price_quoted_vnd": 690000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": "can_suy_nghi",
+    "sentiment": "bực_bội",
+    "commitments": []
+  },
+  "customer_ref": "DS-C055",
+  "session_index": 3,
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-15",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "industry": "gia-dung",
+  "region": "bac",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "shop oi, minh so 0934146175, hom truoc goi hotline r, gio minh inbox lai day.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0934146175"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "customer",
+      "text": "Lần thứ ba gọi r đó em. Cô k muốn bị hỏi lại đâu, chốt đơn luôn đi.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em xin lỗi cô vì để mình phải chờ. Mẫu Màng lọc thay thế AirPure X/Y giá sáu trăm chín mươi nghìn đồng, em chốt đơn ngay cho cô nhé.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 690000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "u, lam nhanh cho co nhe.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dia chi la so 21 duong Cach Mang Thang Tam.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 21 đường Cách Mạng Tháng Tám"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn Màng lọc thay thế AirPure X/Y cho cô rồi, em cảm ơn cô đã kiên nhẫn.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

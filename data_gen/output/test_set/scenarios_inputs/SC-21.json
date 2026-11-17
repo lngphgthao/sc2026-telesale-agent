@@ -1,0 +1,25 @@
+{
+  "scenario_id": "SC-21",
+  "customer_phone": "0935423699",
+  "customer_name": "Linh",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-01",
+      "customer_turns": [
+        "Em muốn mua Giày chạy bộ RunLite 1 size 43 màu xám, đặt luôn nha. Số điện thoại 0935423699, gửi về số 98 đường Lý Thường Kiệt, nhận tiền khi giao hàng."
+      ]
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.1001271312",
+      "call_date": "2026-10-07",
+      "customer_turns": [
+        "Shop ơi, mình số 0935423699 nè, hôm trước có gọi hotline r, giờ mình nhắn tiếp đây.",
+        "Alo em, giay chi mua hom truoc hoi chat, chi muon doi size 42, mau cu luon.",
+        "ừ em coi lại giùm, ghi nhận đổi size cho đơn đó nha."
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-89",
+  "customer_phone": "0965384535",
+  "customer_name": "Tâm",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Chị đặt cái máy hút sữa hôm mùng ba, giờ tới đâu rồi em?",
+        "Mã vận đơn là gì em, để chị tra thử."
+      ]
+    }
+  }
+}

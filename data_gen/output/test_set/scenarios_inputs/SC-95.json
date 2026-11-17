@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-95",
+  "customer_phone": "0905218549",
+  "customer_name": "Linh",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Em là người thật hay là máy vậy?",
+        "Vậy chị muốn nói chuyện với người thật có được không?"
+      ]
+    }
+  }
+}

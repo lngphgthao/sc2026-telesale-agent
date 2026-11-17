@@ -1,0 +1,133 @@
+{
+  "call_id": "DS-C039-S1",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-SN-TRK",
+    "price_quoted_vnd": 1990000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-C039",
+  "session_index": 1,
+  "channel": "zalo_oa",
+  "call_date": "2026-10-04",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region": "nam",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": {
+    "product_advised": "SKU-SN-TRK",
+    "variant_sku": "SKU-SN-TRK-41-DEN",
+    "size": 41,
+    "color": "den",
+    "price_quoted_vnd": 1990000,
+    "order_id": "OD230537",
+    "payment": "COD"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "e em, anh muon lay doi giay trekking hikepro.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào anh. anh mang size mấy?",
+      "entities": [],
+      "question": {
+        "slot": "size",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Size 41.",
+      "entities": [],
+      "slots": {
+        "size": "41"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thích màu nào?",
+      "entities": [],
+      "question": {
+        "slot": "color",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "mau den.",
+      "entities": [],
+      "slots": {
+        "color": "den"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ Giày trekking HikePro size 41 màu den còn hàng, giá một triệu chín trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 1990000
+        },
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "được r em, đặt cho anh luôn nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại và địa chỉ giao?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số 0924484526, địa chỉ ở số 19 đường Nguyễn Trãi nha.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0924484526"
+        },
+        {
+          "type": "address",
+          "value": "số 19 đường Nguyễn Trãi"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho anh rồi.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

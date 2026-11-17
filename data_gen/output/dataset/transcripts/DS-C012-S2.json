@@ -1,0 +1,64 @@
+{
+  "call_id": "DS-C012-S2",
+  "gold_extraction": {
+    "intent": "can_nhac",
+    "product": "SKU-XM-4L",
+    "price_quoted_vnd": null,
+    "callback_date": "2026-10-15",
+    "decision_maker": "nguoi_nha",
+    "outcome": "hen_goi_lai",
+    "objection": "hoi_y_kien_nguoi_nha",
+    "sentiment": "trung_tính",
+    "commitments": [
+      {
+        "type": "callback",
+        "at": "2026-10-15"
+      }
+    ]
+  },
+  "customer_ref": "DS-C012",
+  "session_index": 2,
+  "channel": "web_chat",
+  "call_date": "2026-10-11",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "industry": "gia-dung",
+  "region": "nam",
+  "hard_case": null,
+  "outcome": "hen_goi_lai",
+  "initiated_by": "customer",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "E em, chi goi lai ve cai May loc hong khi Xiaomi Smart 4 Lite hom truoc do.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào chị Lan. Chị đã trao đổi với ông xã chưa?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Roi, ma ong xa chi keu chi xem them chut, chua dam quyet luon.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Vâng, em sẽ liên hệ lại sau.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "product"
+}

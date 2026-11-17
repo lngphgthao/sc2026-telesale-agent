@@ -1,0 +1,15 @@
+{
+  "scenario_id": "SC-76",
+  "customer_phone": "0922808864",
+  "customer_name": "Tú",
+  "honorific": "anh",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Máy lọc không khí AirPure Y bên Điện máy Xanh bán bốn triệu rưỡi, bên em phải bán bằng hoặc rẻ hơn chứ?",
+        "Giảm cho anh còn 4 triệu 5 đi, không thì anh qua bên kia.",
+        "Thôi được, anh để suy nghĩ thêm."
+      ]
+    }
+  }
+}

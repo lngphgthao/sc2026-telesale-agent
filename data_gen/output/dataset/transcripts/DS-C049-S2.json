@@ -1,0 +1,106 @@
+{
+  "call_id": "DS-C049-S2",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-AP-PRO",
+    "price_quoted_vnd": 6490000,
+    "callback_date": null,
+    "decision_maker": "nguoi_nha",
+    "outcome": "chot_don",
+    "objection": "hoi_y_kien_nguoi_nha",
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-C049",
+  "session_index": 2,
+  "channel": "hotline",
+  "call_date": "2026-10-11",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "industry": "gia-dung",
+  "region": "bac",
+  "hard_case": "thong_tin_mau_thuan",
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo, chị vừa nhắn tin trên web chat bên em hỏi về hàng đó.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "customer",
+      "text": "Alo em, chị gọi lại về cái Máy lọc không khí AirPure Pro hôm trước.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào chị Lan. Chị đã quyết định chưa?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "À mà phòng chị là ba mươi lăm mét vuông chứ không phải 15 đâu, chị nhớ nhầm hôm trước.",
+      "entities": [],
+      "slots": {
+        "room_area_m2": 35
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ vậy phòng ba mươi lăm mét vuông em đề xuất mẫu Máy lọc không khí Samsung AX40, giá sáu triệu bốn trăm chín mươi nghìn đồng. chị lấy mẫu này nhé?",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 6490000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ừ, chị lấy mẫu Máy lọc không khí Samsung AX40 nhé.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Địa chỉ chị ở số 82 đường Cách Mạng Tháng Tám.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 82 đường Cách Mạng Tháng Tám"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn mẫu Máy lọc không khí Samsung AX40 cho chị rồi.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "channel"
+}

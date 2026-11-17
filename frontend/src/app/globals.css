@@ -1,9 +1,6 @@
-/* Tailwind without preflight: aurora.css ships its own reset and tokens. */
-@layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
+/* Bổ sung cho aurora.css. */
 
-/* Workspace bento shows two live charts (the mock's third, hourly chart has no data source). */
+/* Bento chỉ giữ hai biểu đồ có nguồn dữ liệu. */
 .bento {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -203,7 +200,7 @@ a.brand:focus-visible {
 	background: rgba(255, 255, 255, 0.14);
 }
 
-/* web_chat exists in the backend but not in the mock's channel palette. */
+/* web_chat dùng icon trung tính. */
 .channel-icon.web {
 	background: var(--sunk);
 	color: var(--muted);
@@ -252,7 +249,7 @@ a.brand:focus-visible {
 	margin: 0;
 }
 
-/* Vietnamese labels run longer than the mock's English: keep topbar items on one line. */
+/* Nhãn tiếng Việt dài: giữ mục topbar trên một dòng. */
 .breadcrumb,
 .demo-pill {
 	white-space: nowrap;
@@ -269,11 +266,6 @@ a.brand:focus-visible {
 	display: block;
 	min-height: 2.9em;
 }
-/* Page subtitles reserve two lines so the KPI row starts at the same height in VI and EN. */
-.page-head .sub {
-	max-width: 88ch;
-	min-height: 3.1em;
-}
 .inbox-tools .chips {
 	flex-wrap: nowrap;
 	overflow-x: auto;
@@ -284,6 +276,10 @@ a.brand:focus-visible {
 }
 .inbox-tools .chip {
 	flex: none;
+}
+.inbox-filters select {
+	flex: 1;
+	padding: 7px 10px;
 }
 .conversation-head {
 	flex-wrap: nowrap;
@@ -1164,19 +1160,19 @@ a.brand:focus-visible {
 	}
 }
 
-/* The mock styles links as buttons; Next <Link> renders <a>. */
+/* Next ``<Link>`` render thành ``<a>``. */
 a {
 	color: inherit;
 	text-decoration: none;
 }
-/* Inline <a> ignores the mock's margin-top, so the link overlapped the submit button. */
+/* Link quay lại cần margin-top riêng để không đè nút gửi. */
 a.login-back {
 	display: inline-block;
 	margin-top: 10px;
 	color: var(--link);
 }
 
-/* Inbox rows keep the mock's look on native buttons. */
+/* Hàng inbox là ``<button>`` nhưng giữ kiểu dòng danh sách. */
 .interaction {
 	display: block;
 	width: 100%;

@@ -1,0 +1,25 @@
+{
+  "scenario_id": "SC-22",
+  "customer_phone": "0936814614",
+  "customer_name": "Ngọc",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "web_chat",
+      "channel_identity": "web.979637",
+      "call_date": "2026-10-01",
+      "customer_turns": [
+        "co muon mua Giay sneaker Urban Classic size 41 mau trang, chot luon. So dien thoai 0936814614, giao ve so 43 duong Tran Phu, COD."
+      ]
+    },
+    "call_2": {
+      "channel": "web_chat",
+      "channel_identity": "web.979637",
+      "call_date": "2026-10-07",
+      "customer_turns": [
+        "Alo em, giày cô mua hôm trước hơi chật, cô muốn đổi sang size 42, cùng màu, số 0936814614 hôm trước.",
+        "u em xem lai giup co nhe, ghi lai doi size cho don do luon."
+      ]
+    }
+  }
+}
