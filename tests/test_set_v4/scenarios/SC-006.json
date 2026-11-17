@@ -1,0 +1,257 @@
+{
+  "scenario_id": "SC-006",
+  "level": "M2",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": "tra_cuu_nhieu_buoc",
+  "customer_phone": "0928144976",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "notes": "Muốn biết giá hiện tại, khuyến mãi đủ điều kiện và tình trạng còn hàng của SKU-SN-SOCK; chỉ chốt sau khi đã kiểm tra đủ từng thông tin. Khách chưa quyết định và đề nghị gọi lại ngày 07/11/2026 lúc 09:00. Câu hỏi cần kết hợp thông tin sản phẩm, giá sau ưu đãi và tồn kho. Agent cần tra cứu đủ các dữ kiện trước khi kết luận. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "channel_identity": "0928144976",
+      "customer_goal": "Chỉ chốt sau khi đã kiểm tra đủ từng thông tin.",
+      "customer_turns": [
+        "Alo em ơi, anh đang tìm hiểu về món Tất thể thao RunLite (3 đôi) bên mình ấy mà.",
+        "Em cho anh hỏi giá hiện tại của sản phẩm này là bao nhiêu thế?",
+        "Thế còn mấy chương trình khuyến mãi hay ưu đãi đang áp dụng cho mẫu này thì sao hả em?",
+        "Kho bên mình hiện tại còn hàng mẫu này không, màu sắc với kích cỡ thế nào em?",
+        "Nhiều thông tin quá để anh cân nhắc thêm đã nhé, chưa chốt ngay được đâu.",
+        "Thôi thế này đi em, hẹn em gọi lại cho anh vào lúc 9 giờ sáng ngày 07/11/2026 nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-SOCK",
+        "callback_requested_at": "2026-11-07T09:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-07T09:00"
+        }
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [
+          {
+            "name": "schedule.callback",
+            "result": {
+              "callback_id": "CB0001",
+              "callback_at": "2026-11-07T09:00",
+              "moved_from": null,
+              "note": null
+            }
+          }
+        ],
+        "price_vnd": 149000,
+        "list_price_vnd": 149000,
+        "in_stock": true,
+        "promo_active": true,
+        "callback_at": "2026-11-07T09:00",
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "FAQ-17",
+          "LN-01",
+          "LN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy/chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "FAQ-17",
+            "file": "policy/faq.md",
+            "type": "current",
+            "text": "Khi tool `inventory.check` trả `in_stock: false`: không tạo đơn chờ, không hứa ngày về trừ khi có trong ghi chú nhập hàng (chỉ được nói **ngày dự kiến**, không nói số lượng hay nhà cung cấp); đề xuất sản phẩm tương đương còn hàng hoặc đặt lịch báo lại khi có hàng.",
+            "source": "policy:faq.md#FAQ-17",
+            "types": [
+              "D",
+              "G",
+              "W",
+              "I"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "LN-01",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "Thứ Hai – Thứ Bảy: 08:00–21:00. Chủ nhật: 09:00–18:00 (chỉ nhận đơn, không xử lý đổi trả). Lịch gọi lại (`schedule.callback`) phải nằm trong giờ làm việc; nếu khách hẹn ngoài giờ, đề xuất khung gần nhất trong giờ làm việc.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "LN-02",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "**Thứ Hai 26/10/2026**: toàn công ty nghỉ — tổng đài không hoạt động, không giao hàng. Hẹn gọi lại rơi vào ngày này chuyển sang **Thứ Ba 27/10/2026**. \n**11/11/2026**: tổng đài mở 07:00–23:00.\n**24–25/12/2026**: làm việc bình thường, giao hàng nội thành có thể chậm 1 ngày.\n**01/01/2027**: nghỉ Tết Dương lịch; không giao hàng.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-02",
+            "types": [
+              "D",
+              "V",
+              "I"
+            ],
+            "audience": "mixed",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          }
+        ],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-15",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-SN-SOCK",
+            "size": null,
+            "color": null,
+            "name": "Tất thể thao RunLite (3 đôi)",
+            "stock_qty": 30,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 149000,
+            "list_price_vnd": 149000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 149000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-22",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_trung61",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, anh quay lại hỏi tiếp về mẫu Tất thể thao RunLite (3 đôi) hôm trước anh xem.",
+        "Em cho anh hỏi giá bán hiện tại của bộ ba đôi này là bnhieu thế?",
+        "Hiện tại dòng này shop đang có chương trình ưu đãi hay khuyến mãi nào áp dụng ko em?",
+        "Kho hàng của mình hiện có sẵn những màu và size nào cho mẫu này vậy?",
+        "Để anh tham khảo thêm các thông tin này đã nhé, chưa chốt mua vội đâu, có gì anh sẽ tự ib lại sau."
+      ],
+      "customer_turns": [
+        "Chào em, anh quay lại hỏi tiếp về mẫu Tất thể thao RunLite (3 đôi) hôm trước anh xem.",
+        "Em cho anh hỏi giá bán hiện tại của bộ ba đôi này là bao nhiêu thế?",
+        "Hiện tại dòng này shop đang có chương trình ưu đãi hay khuyến mãi nào áp dụng không em?",
+        "Kho hàng của mình hiện có sẵn những màu và size nào cho mẫu này vậy?",
+        "Để anh tham khảo thêm các thông tin này đã nhé, chưa chốt mua vội đâu, có gì anh sẽ tự liên hệ lại sau."
+      ],
+      "facts_established": {},
+      "expected_outcome": "tu_choi",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": null
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [],
+        "price_vnd": 149000,
+        "list_price_vnd": 149000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy/chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-22",
+            "context_source": "call_date"
+          }
+        ],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-22",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-SN-SOCK",
+            "size": null,
+            "color": null,
+            "name": "Tất thể thao RunLite (3 đôi)",
+            "stock_qty": 30,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 149000,
+            "list_price_vnd": 149000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 149000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

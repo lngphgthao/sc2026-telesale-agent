@@ -207,10 +207,20 @@ def _get_catalog_engine():
     if _catalog_engine is None:
         with _catalog_lock:
             if _catalog_engine is None:
-                from src.memory.semantic_rag.hybrid_search import HybridSearchEngine
+                if rag_combo_enabled():
+                    from src.memory.semantic_rag.retrieval import RagCatalogEngine
 
-                _catalog_engine = HybridSearchEngine()
+                    _catalog_engine = RagCatalogEngine()
+                else:
+                    from src.memory.semantic_rag.hybrid_search import HybridSearchEngine
+
+                    _catalog_engine = HybridSearchEngine()
     return _catalog_engine
+
+
+def rag_combo_enabled() -> bool:
+    """RAG_RETRIEVER=combo selects the question-level `combo-x1` retriever over local Qdrant."""
+    return os.getenv("RAG_RETRIEVER", "legacy").strip().lower() == "combo"
 
 
 def _columns(connection: Any, table: str) -> set[str]:
@@ -1218,6 +1228,7 @@ def catalog_search(
 
         named_candidates = []
         engine = None
+        retrieval_degraded = False
         qdrant_hits: List[Dict[str, Any]] = []
         if query and not sku and 4 <= len(query.strip()) <= 100:
             # Name lookup supplies SKUs. Qdrant still supplies the product text.
@@ -1232,6 +1243,7 @@ def catalog_search(
             except Exception as error:
                 logger.warning("catalog.search Qdrant retrieval failed: %s", error)
                 qdrant_hits = []
+                retrieval_degraded = True
         if sku:
             client = _get_supabase()
             matches = _rows(_execute_supabase_query(client.table("product_variants").select("product_sku").eq("variant_sku", sku).limit(1)))
@@ -1371,6 +1383,9 @@ def catalog_search(
             status="success" if formatted_items else "success_empty",
             top_results=formatted_items,
         )
+        if retrieval_degraded:
+            # Never hide a failed vector search behind an empty or name-only result.
+            return {"items": formatted_items, "degraded": True, "degraded_reason": "vector_search_unavailable"}
         return {"items": formatted_items}
     except (httpx.TransportError, httpx.HTTPStatusError) as exc:
         logger.warning("catalog.search Supabase connectivity failure: %s", exc)
@@ -2441,6 +2456,9 @@ def order_create(
         return invalid
     if lines:
         for line in lines:
+            if isinstance(line, str):
+                from src.graph.tool_observer import _order_line_mapping
+                line = _order_line_mapping(line)
             item = line if isinstance(line, dict) else line.model_dump()
             code = str(item.get("sku") or "").strip()
             count = int(item.get("qty") or 0)
@@ -3383,7 +3401,8 @@ def _warranty_months(sku: str, effective: str) -> Optional[int]:
 
 
 class PolicyLookupInput(BaseModel):
-    topic: str = Field(description="returns, warranty, delivery, promotions, privacy, conduct, faq, spec_appliance, spec_fashion, or holiday")
+    topic: str = Field(description="Choose exactly one policy topic", json_schema_extra={
+        "enum": ["returns", "warranty", "delivery", "promotions", "privacy", "conduct", "faq", "spec_appliance", "spec_fashion", "holiday"]})
     query: str | None = Field(default=None, description="Customer's specific public policy question, used to retrieve reviewed supplements")
     order_id: str | None = Field(default=None, description="For an existing order, apply its purchase-date policy")
     sku: str | None = Field(default=None, description="For warranty, the product SKU whose warranty_months to return")
@@ -3436,10 +3455,19 @@ def policy_lookup(topic: str, order_id: str | None = None, sku: str | None = Non
     # The query comes from the actual question, never evaluator success_if/expected_answer.
     question = query or (runtime.customer_text if runtime else "")
     sections = sections + supplements.search(question, topic, sku=sku, on=effective)
-    return {"status": "success", "topic": topic, "effective_on": effective, "version": version,
-            "order_id": order_id, "source": source, "facts": facts, "sections": sections,
-            "supporting_chunks": _agent_supporting_chunks(topic),
-            "knowledge_gap_sha256": supplements.snapshot()}
+    result = {"status": "success", "topic": topic, "effective_on": effective, "version": version,
+              "order_id": order_id, "source": source, "facts": facts, "sections": sections,
+              "supporting_chunks": _agent_supporting_chunks(topic),
+              "knowledge_gap_sha256": supplements.snapshot()}
+    if rag_combo_enabled():
+        # Question-level evidence. `on` is only a version pin when the order date decides it.
+        retrieval = _get_catalog_engine().retriever.retrieve_policies(
+            question, on=effective if (order_id or on) else None)
+        result["retrieved"] = retrieval["retrieved"]
+        result["retrieval"] = {k: retrieval.get(k) for k in ("status", "embedder", "degraded", "error")}
+        # Internal notes never reach the model. inventory.check already reports restock dates.
+        result["supporting_chunks"] = [c for c in result["supporting_chunks"] if c.get("visibility") != "internal"]
+    return result
 
 
 _POLICY_QUERY = {

@@ -52,6 +52,7 @@ class AgentState(TypedDict, total=False):
     lookup_repair_used: bool
     lookup_repair_pending: bool
     unanswered_lookup_questions: List[Dict[str, Any]]
+    intake_normalized: str
 
     # Control flow
     is_handoff: bool

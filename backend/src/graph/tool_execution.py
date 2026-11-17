@@ -102,9 +102,33 @@ def _error(code, **details):
     return {"status": "blocked", "error": code, **details}
 
 
+def _created_order(state: dict) -> dict | None:
+    """Đơn đã tạo trong hội thoại này. Lượt sau không được insert thêm một đơn."""
+    from langchain_core.messages import ToolMessage
+    found = None
+    for message in state.get("messages") or []:
+        if not isinstance(message, ToolMessage) or message.name != "order.create":
+            continue
+        payload = json_result(message)
+        if isinstance(payload, dict) and payload.get("order_id") and payload.get("status") == "created" and not payload.get("error"):
+            found = payload
+    return found
+
+
 def prepare_args(tool, args, state):
     runtime = current_turn.get()
     args = runtime.vault.decode(args) if runtime else dict(args)
+    def contains_dsml(value):
+        if isinstance(value, str):
+            return "dsml" in value.casefold() and ("<" in value or "｜" in value)
+        if isinstance(value, dict):
+            return any(contains_dsml(item) for item in value.values())
+        if isinstance(value, (list, tuple)):
+            return any(contains_dsml(item) for item in value)
+        return False
+
+    if contains_dsml(args):
+        raise ValueError("Malformed DSML in tool arguments. Resend one tool call with separate JSON fields; do not include tool-call markup in any value.")
     fields = getattr(getattr(tool, "args_schema", None), "model_fields", {})
     identity = state.get("customer_info") or {}
     brief = state.get("call_brief") or {}
@@ -143,6 +167,12 @@ def prepare_args(tool, args, state):
         args["qty"] = 1
     if schema:
         args = schema.model_validate(args).model_dump()
+        # JSON-schema enum hints on string fields also need enforcement at the
+        # execution boundary; direct legacy tool callers keep their error result.
+        for key, specification in schema.model_json_schema().get("properties", {}).items():
+            choices = specification.get("enum")
+            if choices and key in args and args[key] not in choices:
+                raise ValueError(f"{key} must be one of: {', '.join(map(str, choices))}")
     return args
 
 
@@ -226,12 +256,19 @@ def _invoke_checked(tool, args: dict, state: dict) -> object:
         if effect:
             from src.memory.working.postgres_store import get_postgres_memory_store
             store = get_postgres_memory_store()
+            if name == "order.create" and runtime.order_price_mismatch:
+                return runtime.order_price_mismatch
+            prior_order = _created_order(state) or runtime.created_order
+            if name == "order.create" and prior_order:
+                return {**prior_order, "status": "created", "error": None, "replayed": True}
             cached = store.claim_tool_effect(effect_turn_id, key, name)
             if cached is not None:
                 with timing_span("tool.replay"):
                     return cached
             if "idempotency_key" in getattr(tool.args_schema, "model_fields", {}):
-                args["idempotency_key"] = "graph:" + runtime.turn_id + ":" + key
+                # Cùng tham số trong một session phải trúng một đơn, kể cả lượt đóng.
+                scope = runtime.session_id or runtime.turn_id
+                args["idempotency_key"] = "graph:" + scope + ":" + key
         try:
             result = json_result(_call_mcp(tool, args))
         except Exception as error:
@@ -241,6 +278,11 @@ def _invoke_checked(tool, args: dict, state: dict) -> object:
         if store:
             uncertain = isinstance(result, dict) and (result.get("status") == "system_error" or str(result.get("error") or "").startswith("database_write_failed"))
             store.finish_tool_effect(effect_turn_id, key, result, "indeterminate" if uncertain else "completed")
+        if name == "order.create" and isinstance(result, dict):
+            if result.get("order_id") and result.get("status") == "created" and not result.get("error"):
+                runtime.created_order = result
+            elif result.get("error") == "price_mismatch":
+                runtime.order_price_mismatch = result
         cache[key] = result
         return result
 

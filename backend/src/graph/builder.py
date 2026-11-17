@@ -116,7 +116,7 @@ def route_after_output_guardrail(
     if state.get("lookup_repair_pending"):
         return "validate_tool_calls"
     feedback = str(state.get("guardrail_feedback", ""))
-    if "planning_budget_exceeded" in feedback or feedback == "lookup_repair_exhausted":
+    if "planning_budget_exceeded" in feedback or feedback in {"lookup_repair_exhausted", "review_unavailable", "provider_request_invalid"}:
         return "safe_fallback"
     if state.get("output_valid", False):
         return "finalize_reply"

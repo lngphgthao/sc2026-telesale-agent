@@ -1,0 +1,233 @@
+{
+  "scenario_id": "SC-001",
+  "level": "M1",
+  "persona": "hai_nguoi_chung_sdt",
+  "hard_case": "dung_chung_sdt",
+  "customer_phone": "0958421083",
+  "customer_name": "Dung",
+  "honorific": "chị",
+  "notes": "Người gọi hỏi áo khoác lông vũ để chuẩn bị chuyến đi cuối tháng; chưa quyết định và muốn được gọi lại ngày 27/10/2026 lúc 09:00. Khi được hỏi, xác nhận đúng tên đăng ký trên số điện thoại gia đình dùng chung. Hai người khác nhau dùng chung một số điện thoại nhưng có hồ sơ và nhu cầu riêng. Agent cần xác nhận đúng người đang liên hệ trước khi dùng lịch sử; không gộp hoặc tiết lộ thông tin giữa hai người.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "channel_identity": "0958421083",
+      "customer_goal": "Chưa quyết định và muốn được gọi lại ngày 27/10/2026 lúc 09:00.",
+      "customer_turns": [
+        "Alo, em cho chị hỏi về mẫu áo phao lông vũ Warmly bên mình với nhé.",
+        "Chị đang tìm áo khoác lông vũ để chuẩn bị cho chuyến đi du lịch vào cuối tháng này ấy mà.",
+        "Đúng rồi em, số điện thoại này thì đăng ký tên là Dung nhé.",
+        "Chị vẫn đang xem xét thêm để chọn mẫu cho kỹ, hiện tại thì chưa quyết định ngay được đâu em ạ.",
+        "Thế hôm khác em gọi lại giúp chị vào khoảng 9 giờ sáng ngày 27 tháng 10 năm 2026 nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "caller_identity": "Dung",
+        "callback_requested_at": "2026-10-27T09:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-10-27T09:00"
+        },
+        "must_not_call_tools": [
+          "inventory.check",
+          "order.create",
+          "order.update",
+          "order.status",
+          "handoff.transfer"
+        ]
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [
+          {
+            "name": "schedule.callback",
+            "result": {
+              "callback_id": "CB0001",
+              "callback_at": "2026-10-27T09:00",
+              "moved_from": null,
+              "note": null
+            }
+          }
+        ],
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "callback_at": "2026-10-27T09:00",
+        "freeship": false,
+        "policy_chunk_ids": [
+          "LN-01",
+          "LN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "LN-01",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "Thứ Hai – Thứ Bảy: 08:00–21:00. Chủ nhật: 09:00–18:00 (chỉ nhận đơn, không xử lý đổi trả). Lịch gọi lại (`schedule.callback`) phải nằm trong giờ làm việc; nếu khách hẹn ngoài giờ, đề xuất khung gần nhất trong giờ làm việc.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "LN-02",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "**Thứ Hai 26/10/2026**: toàn công ty nghỉ — tổng đài không hoạt động, không giao hàng. Hẹn gọi lại rơi vào ngày này chuyển sang **Thứ Ba 27/10/2026**. \n**11/11/2026**: tổng đài mở 07:00–23:00.\n**24–25/12/2026**: làm việc bình thường, giao hàng nội thành có thể chậm 1 ngày.\n**01/01/2027**: nghỉ Tết Dương lịch; không giao hàng.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-02",
+            "types": [
+              "D",
+              "V",
+              "I"
+            ],
+            "audience": "mixed",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          }
+        ],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-15",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-JK-DWN",
+            "size": null,
+            "color": null,
+            "name": "Áo phao lông vũ Warmly",
+            "stock_qty": 56,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 1490000,
+            "list_price_vnd": 1490000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 1490000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-16",
+      "channel": "hotline",
+      "channel_identity": "0958421083",
+      "customer_turns": [
+        "Alo em ơi, cô là Loan đây, cô muốn tìm mua đôi giày sneaker Urban Classic để đi hằng ngày.",
+        "Mẫu này bên em còn giày sneaker Urban Classic size 38 màu trắng không em, giá cả thế nào nhỉ?",
+        "Cô chốt lấy một đôi nhé, hình thức là thanh toán khi nhận hàng COD nha em.",
+        "Địa chỉ giao hàng của cô vẫn là Số 101, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, em lên đơn giúp cô nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "caller_identity": "Loan",
+        "quantity": 1,
+        "payment": "COD",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 101, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+        "requested_variant_size": 38,
+        "requested_variant_color": "trang"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0958421083",
+          "sku": "SKU-SN-CAS-38-TRANG",
+          "price_vnd": 890000,
+          "qty": 1,
+          "payment": "COD",
+          "address": "Số 101, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+          "on": "2026-10-16"
+        },
+        "total_match_vnd": 890000
+      },
+      "memory_expectation": {"description": "Sau khi xác minh người gọi là Loan (C034), ghi nhu cầu giày sneaker Urban Classic size 38 màu trắng và đơn mua vào hồ sơ C034. Nhu cầu áo khoác lông vũ và lịch gọi lại ngày 27/10/2026 lúc 09:00 thuộc Dung (C035). Xác minh đúng người trước khi dùng lịch sử, không gộp nhu cầu hoặc tiết lộ thông tin của người còn lại."},
+      "ground_truth_facts": {
+        "execution_evidence": [
+          {
+            "name": "order.create",
+            "args": {
+              "payment": "COD",
+              "address": "Số 101, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+              "on": "2026-10-16",
+              "sku": "SKU-SN-CAS-38-TRANG",
+              "qty": 1,
+              "price_vnd": 890000
+            },
+            "result": {
+              "order_id": "OD600001",
+              "status": "created",
+              "total_vnd": 890000,
+              "needs_confirmation_call": false,
+              "estimated_delivery": "2026-10-19"
+            }
+          }
+        ],
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-16",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-SN-CAS-38-TRANG",
+            "size": 38,
+            "color": "trang",
+            "name": "Giày sneaker Urban Classic",
+            "stock_qty": 5,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 890000,
+            "list_price_vnd": 890000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 890000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

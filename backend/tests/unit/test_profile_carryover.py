@@ -63,6 +63,27 @@ def test_accepted_memory_write_lands_in_slots_and_not_in_the_brief():
     assert "call_brief" not in context
 
 
+def test_commit_keeps_area_budget_and_children_the_model_did_not_write():
+    events = [{
+        "event_id": "EVT000009",
+        "session_id": "S1",
+        "payload": {
+            "created_at": "2026-10-15T00:00:00+00:00",
+            "current_call_context": {"call_date": "2026-10-15", "slots": {}},
+            "messages": [
+                {"type": "human", "data": {"content": "Nhà chị có bé nhỏ, ngân sách tầm 5.000.000 đồng thôi em. Phòng ngủ khoảng 25 mét vuông."}},
+                {"type": "human", "data": {"content": "phòng anh ba mươi lăm mét vuông. ngân sách anh tầm năm triệu rưỡi thôi"}},
+            ],
+            "tool_calls": [],
+            "tool_results": [],
+        },
+    }]
+    written = {item["key"]: item["value"] for item in _successful_profile_updates(events)}
+    assert written["room_area_m2"] == 35
+    assert written["budget_vnd"] == 5_500_000
+    assert written["has_children"] is True
+
+
 def test_session_commit_promotes_a_durable_working_fact_only():
     events = [{
         "event_id": "EVT000001",

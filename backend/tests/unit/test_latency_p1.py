@@ -48,16 +48,16 @@ def test_tool_span_records_business_failure_and_hides_arguments(measured_turn):
 
 
 def test_embedding_retry_has_separate_attempt_and_backoff_spans(measured_turn, monkeypatch):
-    from src.services.gemini_embedder import GeminiDenseEmbedder
+    from src.services.openai_embedder import OpenAIDenseEmbedder
 
     _, collector = measured_turn
     failed = Mock(status_code=429, headers={"retry-after": "0"})
     success = Mock(status_code=200)
-    success.json.return_value = {"embedding": {"values": [0.5] * 768}}
-    monkeypatch.setattr("src.services.gemini_embedder.time.sleep", lambda _: None)
+    success.json.return_value = {"data": [{"index": 0, "embedding": [0.5] * 1536}]}
+    monkeypatch.setattr("src.services.openai_embedder.time.sleep", lambda _: None)
     post = Mock(side_effect=[failed, success])
-    monkeypatch.setattr("src.services.gemini_embedder.requests.Session.post", post)
-    GeminiDenseEmbedder(api_key="private-fixture-key").embed_text("private-fixture-text")
+    monkeypatch.setattr("src.services.openai_embedder.requests.Session.post", post)
+    OpenAIDenseEmbedder(api_key="private-fixture-key").embed_text("private-fixture-text")
     spans = collector.snapshot()["spans"]
     attempts = [row for row in spans if row["name"] == "embedding.http"]
     assert [row["status"] for row in attempts] == ["error", "ok"]
@@ -87,13 +87,13 @@ def test_tool_cache_hit_is_distinct_from_execution(measured_turn):
 
 def test_parallel_encoding_keeps_parent_for_dense_and_sparse(measured_turn, monkeypatch):
     from src.memory.semantic_rag.hybrid_search import HybridSearchEngine
-    from src.services.gemini_embedder import GeminiDenseEmbedder
+    from src.services.openai_embedder import OpenAIDenseEmbedder
 
     _, collector = measured_turn
     engine = HybridSearchEngine.__new__(HybridSearchEngine)
-    engine.dense_embedder = GeminiDenseEmbedder(api_key="fixture")
+    engine.dense_embedder = OpenAIDenseEmbedder(api_key="fixture")
     response = Mock(status_code=200)
-    response.json.return_value = {"embedding": {"values": [0.5] * 768}}
+    response.json.return_value = {"data": [{"index": 0, "embedding": [0.5] * 1536}]}
     monkeypatch.setattr(engine.dense_embedder.session, "post", Mock(return_value=response))
     sparse = Mock(encode_query=Mock(return_value={"indices": [], "values": []}))
     with timing_span("retrieval.products"):

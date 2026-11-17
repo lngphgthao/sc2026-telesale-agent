@@ -70,7 +70,7 @@ def test_shared_connections_are_created_once_and_closed(monkeypatch):
     dense_embedder = FakeEmbedder()
     monkeypatch.setattr(config, "MongoStore", lambda: mongo_store)
     monkeypatch.setattr(config, "QdrantVectorStore", lambda: vector_store)
-    monkeypatch.setattr(config, "GeminiDenseEmbedder", lambda: dense_embedder)
+    monkeypatch.setattr(config, "OpenAIDenseEmbedder", lambda: dense_embedder)
     monkeypatch.setattr(config, "_connections", None)
 
     first = config.get_shared_connections()

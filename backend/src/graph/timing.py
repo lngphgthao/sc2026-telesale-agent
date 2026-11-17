@@ -172,7 +172,9 @@ class RequestTimingMiddleware:
             if outcome == "disconnected" and "asgi_send_complete" in collector.marks:
                 outcome = "completed"
             try:
-                logger.info("request_timing %s", json.dumps({"status": outcome, **collector.snapshot()}))
+                snapshot = collector.snapshot()
+                if outcome != "completed":
+                    logger.info("request_timing %s", json.dumps({"status": outcome, **snapshot}))
             finally:
                 current_span.reset(parent_token)
                 current_timing.reset(token)

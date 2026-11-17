@@ -1,7 +1,7 @@
 """
 src/memory/semantic_rag/hybrid_search.py
 Hybrid search logic for the semantic RAG layer:
-1. Embed queries concurrently using Gemini dense embeddings and BM25S sparse vectors.
+1. Embed queries concurrently using OpenAI dense embeddings and BM25S sparse vectors.
 2. Query Qdrant with both vectors and combine results using reciprocal rank fusion (RRF).
 """
 
@@ -13,7 +13,7 @@ from typing import List, Dict, Any, Optional
 from src.config import get_shared_connections
 from src.graph.timing import timed
 from src.services.vector_store import QdrantVectorStore
-from src.services.gemini_embedder import GeminiDenseEmbedder
+from src.services.openai_embedder import OpenAIDenseEmbedder
 from src.services.bm25s_embedder import BM25SparseEmbedder
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -23,7 +23,7 @@ class HybridSearchEngine:
     def __init__(
         self,
         vector_store: Optional[QdrantVectorStore] = None,
-        dense_embedder: Optional[GeminiDenseEmbedder] = None,
+        dense_embedder: Optional[OpenAIDenseEmbedder] = None,
         sparse_prod_embedder: Optional[BM25SparseEmbedder] = None,
         sparse_pol_embedder: Optional[BM25SparseEmbedder] = None,
     ):
@@ -32,6 +32,11 @@ class HybridSearchEngine:
             if vector_store is not None
             else get_shared_connections().vector_store
         )
+        from src.services.bge_embedder import primary_is_bge, shared_bge
+        self.dense_name = "dense"
+        if dense_embedder is None and primary_is_bge():
+            dense_embedder = shared_bge()
+            self.dense_name = shared_bge().vector_name
         self.dense_embedder = (
             dense_embedder
             if dense_embedder is not None
@@ -82,6 +87,7 @@ class HybridSearchEngine:
             collection_name="products",
             query_dense=query_dense,
             query_sparse=query_sparse,
+            dense_name=self.dense_name,
             top_k=top_k,
             category=category,
             in_stock_only=in_stock_only,
@@ -125,6 +131,7 @@ class HybridSearchEngine:
             collection_name="policies",
             query_dense=query_dense,
             query_sparse=query_sparse,
+            dense_name=self.dense_name,
             top_k=top_k,
             payload_equals=equals,
         )

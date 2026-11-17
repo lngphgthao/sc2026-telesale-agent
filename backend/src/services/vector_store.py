@@ -1,6 +1,6 @@
 """
 Qdrant vector database client wrapper for cloud and local deployments.
-Supports dense Gemini embeddings, sparse BM25S vectors, RRF fusion, and
+Supports dense OpenAI embeddings, sparse BM25S vectors, RRF fusion, and
 static metadata filters for product category.
 """
 
@@ -80,7 +80,7 @@ class QdrantVectorStore:
         Dense vectors use Gemini embeddings; sparse vectors use BM25S indices
         and scores.
         """
-        dense_dim = dense_dim or int(os.getenv("GEMINI_EMBEDDING_DIMENSION", "768"))
+        dense_dim = dense_dim or int(os.getenv("OPENAI_EMBEDDING_DIMENSION", "1536"))
         exists = self.client.collection_exists(collection_name)
         if exists and recreate:
             self.client.delete_collection(collection_name)
@@ -193,6 +193,7 @@ class QdrantVectorStore:
         min_price: Optional[int] = None,
         max_price: Optional[int] = None,
         payload_equals: Optional[Dict[str, Any]] = None,
+        dense_name: str = "dense",
     ) -> List[Dict[str, Any]]:
         """Run hybrid RRF search using only static Qdrant metadata filters.
 
@@ -228,7 +229,7 @@ class QdrantVectorStore:
             prefetch=[
                 Prefetch(
                     query=query_dense,
-                    using="dense",
+                    using=dense_name,
                     limit=max(top_k * 5, top_k),
                     filter=query_filter,
                 ),
@@ -244,6 +245,88 @@ class QdrantVectorStore:
             query_filter=query_filter,
         )
 
+        results = []
+        for point in response.points:
+            item = dict(point.payload)
+            item["_score"] = point.score
+            results.append(item)
+        return results
+
+    # ------------------------------------------------------------------
+    # Versioned collections with a dense vector per embedding model.
+    # ------------------------------------------------------------------
+
+    def create_model_collection(self, name: str, dense_dims: Dict[str, int], recreate: bool = False) -> None:
+        """Create a collection with one named dense vector per model plus `sparse`."""
+        if self.client.collection_exists(name):
+            if not recreate:
+                return
+            self.client.delete_collection(name)
+        self.client.create_collection(
+            collection_name=name,
+            vectors_config={
+                vector_name: VectorParams(size=dim, distance=Distance.COSINE)
+                for vector_name, dim in dense_dims.items()
+            },
+            sparse_vectors_config={"sparse": SparseVectorParams(index=SparseIndexParams(on_disk=False))},
+        )
+
+    def ensure_payload_indexes(self, collection: str, keyword=(), boolean=(), integer=()) -> None:
+        existing = self.client.get_collection(collection).payload_schema
+        for names, schema in (
+            (keyword, models.PayloadSchemaType.KEYWORD),
+            (boolean, models.PayloadSchemaType.BOOL),
+            (integer, models.PayloadSchemaType.INTEGER),
+        ):
+            for field_name in names:
+                if field_name not in existing:
+                    self.client.create_payload_index(collection_name=collection, field_name=field_name, field_schema=schema)
+
+    def upsert_points(self, collection: str, points: List[PointStruct], batch: int = 64) -> None:
+        for start in range(0, len(points), batch):
+            self.client.upsert(collection_name=collection, points=points[start:start + batch])
+
+    def resolve_alias(self, alias: str) -> Optional[str]:
+        for item in self.client.get_aliases().aliases:
+            if item.alias_name == alias:
+                return item.collection_name
+        return None
+
+    def swap_alias(self, alias: str, collection: str) -> Optional[str]:
+        """Point `alias` at `collection` atomically; return the collection it used to name."""
+        previous = self.resolve_alias(alias)
+        operations = []
+        if previous:
+            operations.append(models.DeleteAliasOperation(delete_alias=models.DeleteAlias(alias_name=alias)))
+        operations.append(models.CreateAliasOperation(
+            create_alias=models.CreateAlias(collection_name=collection, alias_name=alias)))
+        self.client.update_collection_aliases(change_aliases_operations=operations)
+        return previous
+
+    @timed("qdrant.search")
+    def search_named(
+        self,
+        collection: str,
+        dense_name: str,
+        query_dense: List[float],
+        query_sparse: Dict[str, Any],
+        top_k: int,
+        query_filter: Optional[Filter] = None,
+    ) -> List[Dict[str, Any]]:
+        """Hybrid RRF over one named dense vector and the sparse vector."""
+        prefetch_limit = max(top_k * 5, top_k)
+        prefetch = [Prefetch(query=query_dense, using=dense_name, limit=prefetch_limit, filter=query_filter)]
+        if query_sparse.get("indices"):
+            prefetch.append(Prefetch(
+                query=SparseVector(indices=query_sparse["indices"], values=query_sparse["values"]),
+                using="sparse", limit=prefetch_limit, filter=query_filter))
+        response = self.client.query_points(
+            collection_name=collection,
+            prefetch=prefetch,
+            query=FusionQuery(fusion=Fusion.RRF),
+            limit=top_k,
+            query_filter=query_filter,
+        )
         results = []
         for point in response.points:
             item = dict(point.payload)

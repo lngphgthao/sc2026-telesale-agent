@@ -59,7 +59,7 @@ def extract_questions(agent_text: str) -> list[dict[str, str]]:
             "address": r"dia chi|giao ve dau|nha minh o dau|noi nhan",
             "has_children": r"tre nho|em be|be nho|con nho|co tre",
             "blocker": r"can tro|ban khoan|ly do chua|chong.{0,20}(?:dong y|cho phep)|vo.{0,20}(?:dong y|cho phep)",
-            "product_advised": r"(?:san pham|mau|may|giay).{0,15}nao\b|ten san pham",
+            "product_advised": r"(?:san pham|mau|may|giay)(?!.{0,20}ngay nao).{0,15}nao\b|ten san pham",
             "price_quoted_vnd": r"\bgia\b.{0,40}(?:bao nhieu|dung khong|van|the nao)|bao nhieu tien",
             "warranty_months": r"bao hanh",
             "delivery_days": r"(?:giao|nhan).{0,30}(?:bao lau|may ngay|bao nhieu ngay|khi nao)",
@@ -111,15 +111,29 @@ def _last_term(prefix: str, term: str) -> int:
     return last
 
 
-def _spoken_price_field(prefix: str) -> str | None:
-    """The price word closest to this number decides list price versus selling price."""
-    list_at = max((_last_term(prefix, term) for term in ("gia niem yet", "gia goc", "gia ban le")), default=-1)
-    price_at = max((_last_term(prefix, term) for term in ("gia", "tong cong", "thanh toan")), default=-1)
-    if list_at < 0 and price_at < 0:
-        return None
-    if list_at >= price_at:
-        return "list_price_vnd"
-    return "price_vnd"
+_LIST_PRICE = ("gia niem yet", "gia goc", "gia ban le")
+
+
+def _span_price(span: str) -> tuple[str | None, int]:
+    """Label only the amount attached to this span.
+
+    ``giá gốc`` applies to the next amount, not to every later number in the
+    sentence. ``giá`` inside ``giá gốc`` is not a second selling-price cue.
+    """
+    list_at = max((_last_term(span, term) for term in _LIST_PRICE), default=-1)
+    sale_at = max((_last_term(span, term) for term in ("tong cong", "thanh toan", "xuong con", "con lai")), default=-1)
+    for found in re.finditer(r"\bgia\b", span):
+        if any(span.startswith(term, found.start()) for term in _LIST_PRICE):
+            continue
+        sale_at = max(sale_at, found.start())
+    if re.search(r"(?:xuong con|con)\s*$", span) and not re.search(r"con hang\s*$", span):
+        sale_at = max(sale_at, len(span))
+    if re.search(r"\bban\s*$", span) and not re.search(r"ban le\s*$", span):
+        sale_at = max(sale_at, len(span))
+    cue_at = max(list_at, sale_at)
+    if cue_at < 0:
+        return None, -1
+    return ("list_price_vnd" if list_at > sale_at else "price_vnd"), cue_at
 
 
 def extract_claims(agent_text: str, tool_calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -161,6 +175,8 @@ def extract_claims(agent_text: str, tool_calls: list[dict[str, Any]]) -> list[di
                         add("exchange_fee_vnd", _number_value(match.group(1), match.group(2)), sentence)
         promo_context = bool(re.search(r"\b(khuyen mai|uu dai|giam gia)\b", norm))
         promo_context = promo_context or bool(re.search(r"\b[A-Z0-9]+(?:-[A-Z0-9]+)+\b", sentence) and re.search(r"dang ap dung|con hieu luc|het han|khong ap dung", norm))
+        if re.search(r"khong tu giam gia|giam gia ngoai chuong trinh", norm):
+            promo_context = False
         if promo_context:
             negated = bool(re.search(r"(?:khong|chua) (co|ap dung)|het han|khong con", norm))
             positive = bool(re.search(r"co (khuyen mai|uu dai)|dang ap dung|giam gia", norm)) and not negated
@@ -170,18 +186,21 @@ def extract_claims(agent_text: str, tool_calls: list[dict[str, Any]]) -> list[di
                 add(f"promo_{code}_active", positive and not negated, sentence)
         if re.search(r"\b(mien phi ship|mien phi giao hang|freeship|free ship)\b", norm):
             add("freeship", not bool(re.search(r"khong mien phi|khong freeship", norm)), sentence)
-        if re.search(r"\b(con hang|san hang|co san|het hang|khong con hang|ton kho)\b", norm):
-            if not re.search(r"goi y them|mau khac", norm):
-                add("in_stock", not bool(re.search(r"het hang|khong con hang|khong co san|chua co san", norm)), sentence)
-        if re.search(r"\b(gia|tong cong|thanh toan)\b", norm):
+        other_offer = bool(re.search(r"tham khao them|goi y them|mau khac|neu .{0,80}thi .{0,40}\bco\b", norm)) or (
+            bool(re.search(r"\bcon\b.{0,60}\bthi\b", norm)) and not re.search(r"het hang|khong con hang", norm)
+        )
+        if re.search(r"\b(con hang|san hang|co san|het hang|khong con hang|ton kho)\b", norm) and not other_offer:
+            add("in_stock", not bool(re.search(r"het hang|khong con hang|khong co san|chua co san", norm)), sentence)
+        if not other_offer and re.search(r"\b(gia|gia goc|tong cong|thanh toan|xuong con)\b", norm):
+            previous = 0
             for match in _NUMBER.finditer(sentence):
                 unit = (match.group(2) or "").lower()
                 context = _norm(sentence[max(0, match.start() - 30):match.end() + 15])
-                prefix = _norm(sentence[:match.start()])
-                field = _spoken_price_field(prefix)
-                cue_at = max(_last_term(prefix, term) for term in ("gia niem yet", "gia goc", "gia ban le", "gia", "tong cong", "thanh toan"))
-                discount_at = _last_term(prefix, "giam")
-                other_at = max(_last_term(prefix, term) for term in ("ngan sach", "phi doi", "phi giao", "phi ship", "han muc"))
+                span = _norm(sentence[previous:match.start()])
+                previous = match.end()
+                field, cue_at = _span_price(span)
+                discount_at = _last_term(span, "giam")
+                other_at = max(_last_term(span, term) for term in ("ngan sach", "phi doi", "phi giao", "phi ship", "han muc"))
                 if field is None or other_at > cue_at or discount_at > cue_at:
                     continue
                 if unit and _norm(unit) in {"trieu", "tr", "nghin", "ngan", "k", "dong", "vnd"}:

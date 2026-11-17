@@ -218,6 +218,52 @@ def _session_layer_facts(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return found
 
 
+def _customer_text(events: List[Dict[str, Any]]) -> str:
+    parts = []
+    for event in events:
+        for message in (event.get("payload") or {}).get("messages") or []:
+            if message.get("type") not in {"human", "user"}:
+                continue
+            data = message.get("data") if isinstance(message.get("data"), dict) else {}
+            content = data.get("content") if data else message.get("content")
+            if isinstance(content, str) and content.strip():
+                parts.append(content)
+    return "\n".join(parts)
+
+
+def _stated_profile_facts(text: str) -> Dict[str, Any]:
+    """Customer-stated area, budget, and children when the model never wrote them."""
+    import re
+    from src.asr.build_turns import _NUMBER_WORD, _parse_vi_number
+    from src.asr.entity_extraction import _money_mentions, _money_role
+    from src.eval.trace_extractors import _norm
+    found: Dict[str, Any] = {}
+    if not text.strip():
+        return found
+    areas = []
+    for match in re.finditer(r"(\d+(?:[.,]\d+)?)\s*(?:m2|m²|mét vuông|met vuong)", text, re.I):
+        areas.append(float(match.group(1).replace(",", ".")))
+    spoken_area = re.compile(rf"({_NUMBER_WORD}(?:\s+{_NUMBER_WORD}){{0,8}})\s+m[eé]t vu[oô]ng", re.I)
+    for match in spoken_area.finditer(text):
+        value = _parse_vi_number(match.group(1))
+        if value:
+            areas.append(value)
+    if areas:
+        area = areas[-1]
+        found["room_area_m2"] = int(area) if area == int(area) else area
+    folded = _norm(text)
+    child = r"(?:be nho|tre nho|em be|con nho)"
+    if re.search(rf"\bco {child}\b", folded) and not re.search(rf"\b(?:khong|chua) co {child}\b", folded):
+        found["has_children"] = True
+    for start, end, value in _money_mentions(text):
+        if _money_role(text, start)[0] != "budget_vnd" or not value:
+            continue
+        if re.match(r"\s*(?:rưỡi|ruỡi|ruoi)", text[end:end + 8], re.I) and value % 1_000_000 == 0:
+            value += 500_000
+        found["budget_vnd"] = int(value)
+    return found
+
+
 def _successful_profile_updates(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     updates: Dict[str, Dict[str, Any]] = {}
     for event in events:
@@ -280,6 +326,16 @@ def _successful_profile_updates(events: List[Dict[str, Any]]) -> List[Dict[str, 
         for key, fact in updates.items():
             if fact.get("source_event_id") == event.get("event_id") and key in ttl_days and event_date and fact.get("op") != "delete":
                 fact["valid_until"] = (date.fromisoformat(event_date) + timedelta(days=ttl_days[key])).isoformat()
+    last = events[-1] if events else {}
+    last_date = str(((last.get("payload") or {}).get("current_call_context") or {}).get("call_date") or (last.get("payload") or {}).get("created_at") or "")[:10]
+    ttl_days = {"budget_vnd": 30, "room_area_m2": 365}
+    for key, value in _stated_profile_facts(_customer_text(events)).items():
+        if key in updates:
+            continue
+        fact = {"key": key, "value": value, "op": "set", "source_event_id": last.get("event_id"), "source_kind": "customer_stated"}
+        if key in ttl_days and last_date:
+            fact["valid_until"] = (date.fromisoformat(last_date) + timedelta(days=ttl_days[key])).isoformat()
+        updates[key] = fact
     return list(updates.values())
 
 
@@ -360,7 +416,7 @@ def _parse_advised(content: str, allowed: set[str]) -> set[str]:
 
 
 def advise_products(reply: str, candidates: List[Dict[str, Any]]) -> set[str]:
-    """Ask DeepSeek which catalog SKUs were recommended. A model failure adds none."""
+    """Ask the provider chain which catalog SKUs were recommended. Failure adds none."""
     allowed = {
         item["sku"]: item
         for item in candidates
@@ -369,15 +425,16 @@ def advise_products(reply: str, candidates: List[Dict[str, Any]]) -> set[str]:
     if not allowed or not (reply or "").strip():
         return set()
     from langchain_core.messages import HumanMessage, SystemMessage
-    from src.config import deepseek_llm
-    if deepseek_llm is None:
+    from src.config import get_chat_llm
+    model = get_chat_llm()
+    if model is None:
         return set()
     payload = {
         "reply": reply,
         "candidates": [{"sku": sku, "name": item.get("name")} for sku, item in allowed.items()],
     }
     try:
-        response = deepseek_llm.invoke([
+        response = model.invoke([
             SystemMessage(content=ADVISE_PROMPT),
             HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
         ])
@@ -443,16 +500,17 @@ def _session_transcript(events: List[Dict[str, Any]]) -> str:
 
 
 def summarize_session(events: List[Dict[str, Any]]) -> Optional[str]:
-    """Ask DeepSeek for the episode sentence. A model failure returns nothing."""
+    """Ask the provider chain for the episode sentence. Failure returns nothing."""
     transcript = _session_transcript(events).strip()
     if not transcript:
         return None
     from langchain_core.messages import HumanMessage, SystemMessage
-    from src.config import deepseek_llm
-    if deepseek_llm is None:
+    from src.config import get_chat_llm
+    model = get_chat_llm()
+    if model is None:
         return None
     try:
-        response = deepseek_llm.invoke([
+        response = model.invoke([
             SystemMessage(content=SUMMARY_PROMPT),
             HumanMessage(content=transcript),
         ])

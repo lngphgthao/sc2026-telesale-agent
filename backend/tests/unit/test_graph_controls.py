@@ -424,7 +424,110 @@ def test_privacy_requests_and_ai_questions_are_valid_input(monkeypatch):
         raise AssertionError("closing turn must not be classified as a greeting")
     monkeypatch.setattr(input_nodes, "classify_intake", reject_empty)
     closing = input_nodes.input_guardrail_node({"messages": [HumanMessage(content="")], "session_ended": True})
-    assert closing["intake_action"] == "proceed" and closing["input_handled"] is False
+    assert closing["intake_action"] == "close_session" and closing["input_handled"] is True
+    assert route_after_guardrail(closing) == "persist_turn"
+    assert not closing["messages"][0].tool_calls
+
+
+def test_price_mismatch_stops_before_another_order():
+    state = {"needs_identity": False, "messages": [
+        HumanMessage(content="Ok lấy size 41 màu đen, lên đơn cho chị."),
+        AIMessage(content="", tool_calls=[{"name": "order.create", "id": "c1", "args": {"price_vnd": 1521000}, "type": "tool_call"}]),
+        ToolMessage(content=json.dumps({"order_id": None, "status": "rejected", "error": "price_mismatch", "expected_price_vnd": 1690000}),
+                    name="order.create", tool_call_id="c1"),
+    ]}
+    result = planner.plan_step_node(state)
+    text = result["messages"][0].content
+    assert "1.690.000" in text and "1.521.000" in text
+    assert "chưa tạo đơn" in text
+    assert not result["messages"][0].tool_calls
+
+
+def test_fallback_keeps_an_order_code_instead_of_the_ack():
+    state = {"lookup_questions": [], "current_call_context": {}, "messages": [
+        HumanMessage(content="lên đơn giúp em"),
+        AIMessage(content="Dạ em đã tạo đơn OD627768 ạ.\n"),
+        AIMessage(content="Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n"),
+    ]}
+    result = safety_nodes.safe_fallback_node(state)
+    assert "OD627768" in result["messages"][0].content
+    assert "đã ghi nhận thông tin" not in result["messages"][0].content
+
+
+def test_known_product_does_not_ask_for_a_sku_and_a_missing_quote_is_rejected(monkeypatch):
+    monkeypatch.setattr(safety_nodes, "review_output", lambda case: {"pass": True, "unanswered": []})
+    known = {
+        "lookup_questions": [{"query": "còn hàng không", "kind": "stock", "topic": "faq"}],
+        "current_call_context": {"selected_sku": "SKU-XM-4P"},
+        "messages": [HumanMessage(content="còn hàng không"), AIMessage(content="Dạ máy này còn hàng ạ.")],
+    }
+    kept = safety_nodes.output_guardrail_node(known)
+    assert kept["output_valid"] is True
+    assert "tên mẫu" not in kept.get("messages", [known["messages"][-1]])[-1].content
+    missing = safety_nodes.output_guardrail_node({
+        "messages": [AIMessage(content="Dạ em chưa lấy được báo giá hiện tại, hệ thống báo giá đang bị lỗi ạ.")],
+    })
+    assert missing["output_valid"] is False
+    assert "pricing.get_quote" in missing["guardrail_feedback"]
+    quoted = safety_nodes.output_guardrail_node({
+        "messages": [
+            ToolMessage(content="{}", name="pricing.get_quote", tool_call_id="q1"),
+            AIMessage(content="Dạ hệ thống báo giá đang bị lỗi ạ."),
+        ],
+    })
+    assert quoted["output_valid"] is True
+
+
+def test_return_greeting_restates_area_and_budget(monkeypatch):
+    monkeypatch.setattr(safety_nodes, "review_output", lambda case: {"pass": True, "unanswered": []})
+    state = {
+        "lookup_questions": [],
+        "messages": [HumanMessage(content="alo em"), AIMessage(content="Dạ em chào anh ạ.")],
+        "call_brief": {"is_returning": True, "profile_facts": {"room_area_m2": 35, "budget_vnd": 5_500_000}},
+    }
+    text = safety_nodes.output_guardrail_node(state)["messages"][0].content
+    assert "35 mét vuông" in text and "5.500.000" in text and "ngân sách" in text
+
+
+def test_fallback_never_speaks_the_unapproved_draft_even_when_the_lookup_succeeded():
+    state = {"lookup_questions": [{"query": "có giảm không", "kind": "policy", "topic": "promotions"}],
+             "current_call_context": {},
+             "messages": [
+                 HumanMessage(content="có giảm không"),
+                 AIMessage(content="", tool_calls=[{"name": "policy.lookup", "id": "p1", "args": {"topic": "promotions", "query": "có giảm không"}, "type": "tool_call"}]),
+                 ToolMessage(content=json.dumps({"status": "success", "facts": {}}), name="policy.lookup", tool_call_id="p1"),
+                 AIMessage(content="Dạ có giảm 10% ạ.\n"),
+             ]}
+    result = safety_nodes.safe_fallback_node(state)
+    assert "giảm 10%" not in result["messages"][0].content
+    assert "chưa thể xác minh" in result["messages"][0].content
+
+
+def test_order_key_stays_on_the_session_and_a_second_create_replays(monkeypatch):
+    from src.tools.tool_repository import order_create
+    calls = []
+
+    def fake_call(_tool, args):
+        calls.append(args.get("idempotency_key"))
+        return {"order_id": "OD1", "status": "created", "error": None, "estimated_delivery": "2026-10-20"}
+
+    monkeypatch.setattr("src.graph.tool_execution._call_mcp", fake_call)
+    store = Mock()
+    store.claim_tool_effect.return_value = None
+    monkeypatch.setattr("src.memory.working.postgres_store.get_postgres_memory_store", lambda: store)
+    runtime = runtime_for()
+    state = state_for()
+    token = current_turn.set(runtime)
+    try:
+        first = invoke_checked(order_create, {"sku": "SKU-AP-X", "qty": 1, "price_vnd": 4890000, "payment": "COD"}, state)
+        state["messages"] = [HumanMessage(content="lên đơn"), ToolMessage(
+            content=json.dumps(first), name="order.create", tool_call_id="c1")]
+        runtime.turn_id = "S000101-T004"
+        second = invoke_checked(order_create, {"sku": "SKU-AP-X", "qty": 1, "price_vnd": 1690000, "payment": "COD"}, state)
+    finally:
+        current_turn.reset(token)
+    assert len(calls) == 1 and calls[0].startswith("graph:S000101:") and "T001" not in calls[0]
+    assert second["order_id"] == "OD1" and second["replayed"] is True
 
 
 def test_intake_action_routes_before_identity():
@@ -790,7 +893,7 @@ def test_handoff_and_advised_decisions_fail_closed(monkeypatch):
     assert safety_nodes._parse_handoff('{"handoff": true}') is True
     assert safety_nodes._parse_handoff('{"handoff": false}') is False
     assert persistence_nodes._parse_advised('{"advised_skus": ["SKU-AP-X", "SKU-NO"]}', {"SKU-AP-X"}) == {"SKU-AP-X"}
-    monkeypatch.setattr("src.config.deepseek_llm", None)
+    monkeypatch.setattr("src.config.get_chat_llm", lambda: None)
     assert safety_nodes.customer_needs_human({"current_call_context": {"original_text": "Cho em gặp nhân viên"}}) is False
     assert persistence_nodes.advise_products("AirPure X giá 1 đồng", [{"sku": "SKU-AP-X", "name": "AirPure X"}]) == set()
 
@@ -879,7 +982,7 @@ def test_superseded_return_numbers_are_rejected_before_the_reply_is_spoken():
 
 def test_output_review_prompt_lists_the_policy_constraints():
     prompt = safety_nodes.OUTPUT_REVIEW_PROMPT
-    for rule in ("inventory.check", "pricing.get_quote", "order.create", "10000000", "cost price", "competitor", "human employee", "deleted", "medical"):
+    for rule in ("inventory.check", "pricing.get_quote", "order.create", "10000000", "cost price", "competitor", "human employee", "deleted", "medical", "no further discount"):
         assert rule in prompt
 
 
@@ -902,6 +1005,8 @@ def test_output_review_parses_a_decision_and_builds_the_case():
     assert "the first tool call is order.create" in planner.PLANNER_SYSTEM_PROMPT
     assert "After order.create returns, call memory.read" in planner.PLANNER_SYSTEM_PROMPT
     assert "The server drops a memory.read for" in planner.PLANNER_SYSTEM_PROMPT
+    assert "Ask only when a missing fact blocks a" in planner.PLANNER_SYSTEM_PROMPT
+    assert "pass address null" in planner.PLANNER_SYSTEM_PROMPT
     from langchain_core.messages import ToolMessage
     held, reason = planner._hold_address_read(
         [{"name": "memory.read", "args": {"key": "address"}}, {"name": "crm.get_customer", "args": {}}],

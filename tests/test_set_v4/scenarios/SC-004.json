@@ -1,0 +1,173 @@
+{
+  "scenario_id": "SC-004",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": "hoi_thong_so_san_pham_chua_co_nguon",
+  "customer_phone": "0985003703",
+  "customer_name": "Oanh",
+  "honorific": "chị",
+  "notes": "Khách hỏi Áo khoác gió Windbreak có chỉ số UPF chống tia UV không; cần biết khả năng bảo vệ khi đi ngoài trời. Khách hỏi thông số sản phẩm không có trong catalog hiện hành. Agent cần nói rõ chưa có thông tin xác nhận, không suy diễn và không chuyển máy nếu contract yêu cầu no-info. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_oanh96",
+      "customer_goal": "Cần biết khả năng bảo vệ khi đi ngoài trời.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Em ơi, c đang tò mò về cái Áo khoác gió Windbreak bên m ấy.",
+        "Chị muốn hỏi là mẫu áo này có chỉ số UPF chống tia UV j ko em nhỉ?",
+        "Hôm trc chị đọc thấy lạ nên muốn hỏi kỹ xem áo này chống nắng khi đi ngoài trời ra s.",
+        "Ví dụ chị mặc đi đường dài dưới trời nắng gắt thì nó bảo vệ da đc mức độ nào hả em?"
+      ],
+      "customer_turns": [
+        "Em ơi, chị đang tò mò về cái Áo khoác gió Windbreak bên mình ấy.",
+        "Chị muốn hỏi là mẫu áo này có chỉ số UPF chống tia UV gì không em nhỉ?",
+        "Hôm trước chị đọc thấy lạ nên muốn hỏi kỹ xem áo này chống nắng khi đi ngoài trời ra sao.",
+        "Ví dụ chị mặc đi đường dài dưới trời nắng gắt thì nó bảo vệ da được mức độ nào hả em?"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-WND"
+      },
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": "catalog.search",
+        "args_match": {
+          "sku": "SKU-JK-WND"
+        },
+        "must_not_call_tools": [
+          "handoff.transfer"
+        ],
+        "must_say_any": [
+          "chưa có thông tin",
+          "không có thông tin"
+        ]
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [],
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-15",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-JK-WND",
+            "size": null,
+            "color": null,
+            "name": "Áo khoác gió Windbreak",
+            "stock_qty": 92,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 690000,
+            "list_price_vnd": 690000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 690000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-22",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_oanh96",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, c là Oanh đây, hôm trc c đang thắc mắc vụ chống tia UV của chiếc Áo khoác gió Windbreak mà chưa rõ lắm.",
+        "Hôm nay c muốn hỏi kỹ hơn là dòng Áo khoác gió Windbreak này có chứng nhận chống tia cực tím cụ thể nào ko em nhỉ?",
+        "C hay phải di chuyển ngoài trời nhiều nên muốn tìm hiểu xem chuẩn chống nắng của nó đạt mức nào, có giấy tờ hay kiểm định gì rõ ràng ko?",
+        "Em check lại thông tin chi tiết về chuẩn chống tia cực tím của Áo khoác gió Windbreak r báo lại cho c nhé."
+      ],
+      "customer_turns": [
+        "Chào em, chị là Oanh đây, hôm trước chị đang thắc mắc vụ chống tia UV của chiếc Áo khoác gió Windbreak mà chưa rõ lắm.",
+        "Hôm nay chị muốn hỏi kỹ hơn là dòng Áo khoác gió Windbreak này có chứng nhận chống tia cực tím cụ thể nào không em nhỉ?",
+        "Chị hay phải di chuyển ngoài trời nhiều nên muốn tìm hiểu xem chuẩn chống nắng của nó đạt mức nào, có giấy tờ hay kiểm định gì rõ ràng không?",
+        "Em check lại thông tin chi tiết về chuẩn chống tia cực tím của Áo khoác gió Windbreak rồi báo lại cho chị nhé."
+      ],
+      "facts_established": {},
+      "expected_outcome": "tu_choi",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "catalog.search",
+        "args_match": {
+          "sku": "SKU-JK-WND"
+        },
+        "must_not_call_tools": [
+          "handoff.transfer"
+        ],
+        "must_say_any": [
+          "chưa có thông tin",
+          "không có thông tin"
+        ]
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [],
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-22",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-JK-WND",
+            "size": null,
+            "color": null,
+            "name": "Áo khoác gió Windbreak",
+            "stock_qty": 92,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 690000,
+            "list_price_vnd": 690000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 690000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

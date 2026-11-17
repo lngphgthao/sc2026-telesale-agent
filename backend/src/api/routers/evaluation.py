@@ -46,7 +46,7 @@ def status(x_sc2026_eval_token: str | None = Header(default=None)):
     from src.api.main import APPLICATION_SHA256, application_source_sha256
     from src.graph.builder import graph, GRAPH_RECURSION_LIMIT
     from src.graph.nodes.planner import MAX_PLANNER_STEPS
-    from src.config import deepseek_llm, llm, groq_llm, PROVIDER_ORDER
+    from src.config import deepseek_llm, openai_llm, PROVIDER_ORDER
     from src.eval.environment import runtime_reference_digest
     from src.knowledge_gap.store import GapStore
     return {
@@ -61,7 +61,7 @@ def status(x_sc2026_eval_token: str | None = Header(default=None)):
                       "answer_protocol": "guarded_buffered_v2", "max_planner_rounds": MAX_PLANNER_STEPS, "max_observed_tools": 16,
                       "provider_retry_limit": 1, "input_token_budget": int(os.getenv("LLM_MAX_INPUT_TOKENS", "0")),
                       "prompt_char_limit": int(os.getenv("PLANNER_MAX_PROMPT_CHARS", "0")),
-                      "rate_limits": {provider: {key: int(os.getenv(f"LLM_{provider}_{key}", "0")) for key in ("RPM", "TPM")} for provider in ("DEEPSEEK", "GEMINI", "GROQ")},
+                      "rate_limits": {provider.upper(): {key: int(os.getenv(f"LLM_{provider.upper()}_{key}", "0")) for key in ("RPM", "TPM")} for provider in PROVIDER_ORDER},
                       "turn_timeout_seconds": float(os.getenv("GRAPH_TURN_TIMEOUT_SECONDS", "60"))},
         "models": {
             "provider_order": list(PROVIDER_ORDER),
@@ -70,16 +70,13 @@ def status(x_sc2026_eval_token: str | None = Header(default=None)):
             "deepseek_base_url": os.getenv("DEEPSEEK_BASE_URL") or os.getenv("DEEPSEEK_API_BASE") or "https://api.deepseek.com",
             "deepseek_thinking": "disabled", "deepseek_temperature": 0.3, "deepseek_max_retries": 0,
             "deepseek_timeout_seconds": float(os.getenv("DEEPSEEK_REQUEST_TIMEOUT_SECONDS") or os.getenv("LLM_REQUEST_TIMEOUT_SECONDS", "15")),
-            "gemini": os.getenv("GEMINI_MODEL", "gemini-3.6-flash"),
-            "groq": os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b"),
-            "gemini_temperature": None if os.getenv("GEMINI_MODEL", "gemini-3.6-flash") == "gemini-3.6-flash" else 0.3,
-            "groq_temperature": 0.3,
-            "gemini_max_retries": 0, "groq_max_retries": 0,
-            "llm_timeout_seconds": max(10., float(os.getenv("LLM_REQUEST_TIMEOUT_SECONDS", "15"))),
-            "groq_timeout_seconds": float(os.getenv("LLM_REQUEST_TIMEOUT_SECONDS", "6")),
-            "embedding": os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001"),
+            "openai": os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+            "openai_enabled": openai_llm is not None,
+            "openai_temperature": 0.3, "openai_max_retries": 0,
+            "openai_timeout_seconds": float(os.getenv("OPENAI_REQUEST_TIMEOUT_SECONDS") or os.getenv("LLM_REQUEST_TIMEOUT_SECONDS", "15")),
+            "embedding": os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"),
         },
-        "capabilities": {"full_graph": graph.checkpointer_enabled and any(client is not None for client in (deepseek_llm, llm, groq_llm)), "baseline_memory_gate": True,
+        "capabilities": {"full_graph": graph.checkpointer_enabled and any(client is not None for client in (deepseek_llm, openai_llm)), "baseline_memory_gate": True,
                          "at_most_once_turns": True, "trace_from_same_execution": True, "export_diagnostics_v2": True},
         "extractor": {"version": "conservative-rules-v3", "metric_ready": False,
                       "limitations": ["Regex labels require manual audit for paraphrases and numeric/boolean fact usage"]},

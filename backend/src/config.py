@@ -8,9 +8,9 @@ from typing import Any, Dict, Optional
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_groq import ChatGroq
-from src.services.deepseek_chat import DeepSeekChatOpenAI as ChatOpenAI
+from src.services.api_chat import APIChatOpenAI as ChatOpenAI
 
-from src.services.gemini_embedder import GeminiDenseEmbedder
+from src.services.openai_embedder import OpenAIDenseEmbedder
 from src.services.mongo_store import MongoStore
 from src.services.vector_store import QdrantVectorStore
 
@@ -54,11 +54,33 @@ def _build_deepseek_llm(model_name: str, api_key: Optional[str]):
     )
 
 
-PROVIDER_ORDER = ("deepseek", "gemini", "groq")
+def _build_openai_llm(model_name: str, api_key: Optional[str]):
+    if not api_key:
+        return None
+    # Reuse the wire-safe tool-name adapter; only DeepSeek receives thinking options.
+    return ChatOpenAI(
+        model=model_name, api_key=api_key,
+        base_url=os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1",
+        temperature=0.3, max_retries=0,
+        timeout=float(os.getenv("OPENAI_REQUEST_TIMEOUT_SECONDS") or os.getenv("LLM_REQUEST_TIMEOUT_SECONDS", "15")),
+        stream_usage=True, use_responses_api=False,
+    )
 
 
-def with_provider_fallbacks(deepseek, gemini, groq):
-    clients = [client for client in (deepseek, gemini, groq) if client is not None]
+def parse_provider_order(value: str) -> tuple[str, str]:
+    order = tuple(item.strip().lower() for item in value.split(","))
+    if len(order) != 2 or set(order) != {"openai", "deepseek"}:
+        raise ValueError("LLM_PROVIDER_ORDER must be openai,deepseek or deepseek,openai")
+    return order
+
+
+# Read once at startup so planner, reviews and evaluation metadata stay consistent.
+PROVIDER_ORDER = parse_provider_order(os.getenv("LLM_PROVIDER_ORDER", "openai,deepseek"))
+
+
+def with_provider_fallbacks(deepseek, openai):
+    providers = {"deepseek": deepseek, "openai": openai}
+    clients = [providers[name] for name in PROVIDER_ORDER if providers[name] is not None]
     if not clients:
         return None
     return clients[0].with_fallbacks(clients[1:]) if len(clients) > 1 else clients[0]
@@ -83,19 +105,23 @@ def with_groq_fallback(primary, fallback):
 _primary_model_name = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
 _gemini_api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 
-llm = _build_chat_llm(_primary_model_name, _gemini_api_key)
+# Legacy chat clients stay disabled; OpenAI embeddings use their own client.
+llm = None
 deepseek_llm = _build_deepseek_llm(os.getenv("DEEPSEEK_MODEL", "deepseek-flash"), os.getenv("DEEPSEEK_API_KEY"))
-groq_llm = _build_groq_llm(
-    os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b"),
-    os.getenv("GROQ_API_KEY"),
-)
+openai_llm = _build_openai_llm(os.getenv("OPENAI_MODEL", "gpt-4.1-mini"), os.getenv("OPENAI_API_KEY"))
+groq_llm = None
+
+
+def get_chat_llm():
+    """Use the same provider order for reviews, decisions and memory summaries."""
+    return with_provider_fallbacks(deepseek_llm, openai_llm)
 
 
 @dataclass
 class SharedConnections:
     mongo_store: MongoStore
     vector_store: QdrantVectorStore
-    dense_embedder: GeminiDenseEmbedder
+    dense_embedder: OpenAIDenseEmbedder
 
 
 _connections: Optional[SharedConnections] = None
@@ -111,7 +137,7 @@ def get_shared_connections() -> SharedConnections:
                 _connections = SharedConnections(
                     mongo_store=MongoStore(),
                     vector_store=QdrantVectorStore(),
-                    dense_embedder=GeminiDenseEmbedder(),
+                    dense_embedder=OpenAIDenseEmbedder(),
                 )
     return _connections
 

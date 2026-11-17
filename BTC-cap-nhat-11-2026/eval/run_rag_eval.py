@@ -174,10 +174,10 @@ def _message_text(response) -> str:
 
 
 def _llm_clients():
-    from src.config import deepseek_llm, groq_llm, llm
+    from src.config import deepseek_llm, openai_llm
 
     clients = []
-    for client in (deepseek_llm, llm, groq_llm):
+    for client in (deepseek_llm, openai_llm):
         if client is not None:
             clients.append(client.bind(max_tokens=300))
     if not clients:

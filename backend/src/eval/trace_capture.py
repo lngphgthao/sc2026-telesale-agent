@@ -11,6 +11,38 @@ from src.eval.trace_extractors import extract_claims, extract_facts_used, extrac
 from src.eval.service import digest
 
 
+def memory_writes_from_calls(calls, source: str) -> list:
+    """Facts this turn's memory.write accepted or queued. Not the later profile commit."""
+    writes = []
+    for call in calls or []:
+        if call.get("name") != "memory.write":
+            continue
+        result = call.get("result") if isinstance(call.get("result"), dict) else {}
+        if result.get("status") not in {"accepted", "queued_for_session_commit"}:
+            continue
+        args = call.get("args") or {}
+        key = args.get("key") or result.get("key")
+        if not isinstance(key, str) or not key.strip():
+            continue
+        if "value" in args:
+            value = args["value"]
+        elif "value" in result:
+            value = result["value"]
+        else:
+            continue
+        op = args.get("op") or result.get("op") or "set"
+        if op not in {"set", "supersede", "delete"}:
+            op = "set"
+        writes.append({
+            "key": key,
+            "value": value,
+            "op": op,
+            "customer_id": result.get("customer_id") or args.get("customer_id"),
+            "source": source,
+        })
+    return writes
+
+
 def tool_failures(calls):
     failures = []
     for call in calls:
@@ -57,21 +89,19 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
     brief = state.get("call_brief") or {}
     if current and brief.get("memory_status") in {"partial", "error"}:
         functional_issues.append("Call Brief or authoritative memory reads are incomplete")
-    writes = []
-    if state.get("session_ended"):
-        try:
-            for fact in get_postgres_memory_store().committed_facts_for_session(state["session_id"]):
-                writes.append({key: fact[key] for key in ("key", "value", "customer_id", "op")})
-                writes[-1]["source"] = f"{metadata['call']}#turn{fact['turn']}"
-        except Exception as error:
-            writes = None
-            export_errors.append({"field": "memory_writes", "type": type(error).__name__})
+    writes = memory_writes_from_calls(calls, f"{metadata['call']}#turn{metadata['turn']}")
     total_ms = max(0, (ended_ns - started_ns) // 1_000_000)
     from src.graph.evidence import reusable_evidence
     reused = [entry for entry in reusable_evidence(state) if entry["source_turn_id"] != state.get("turn_id")]
     extraction_calls = calls + [{"name": entry["name"], "args": entry["args"], "result": entry["result"]} for entry in reused]
-    first_ns = runtime.first_answer_ns if runtime and runtime.on_segment and runtime.first_answer_ns else ended_ns
-    ttft_ms = max(0, (first_ns - started_ns) // 1_000_000)
+    # TTFT is the first model token. Publication can be later because the reply
+    # stays buffered until review; that release time is total, not TTFT.
+    token_ns = runtime.first_token_ns if runtime and runtime.first_token_ns else None
+    if token_ns is None and runtime and runtime.first_answer_ns:
+        token_ns = runtime.first_answer_ns
+    if token_ns is None:
+        token_ns = ended_ns
+    ttft_ms = max(0, (token_ns - started_ns) // 1_000_000)
     extraction_started = time.perf_counter_ns()
     fact_calls = calls or _tool_calls(messages)
     labels = {}

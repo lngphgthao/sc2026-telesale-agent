@@ -412,6 +412,7 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
                 yield _sse(item)
         except GeneratorExit:
             logger.debug("Turn stream closed by client before completion.")
+            return
         yield _SSE_DONE
 
     Thread(target=execution_context.run, args=(run_streamed_turn,), daemon=True).start()

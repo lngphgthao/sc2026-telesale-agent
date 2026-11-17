@@ -1,0 +1,53 @@
+{
+  "collections": {
+    "policies": {
+      "collection": "kb_policies_v3",
+      "version": 3,
+      "corpus_sha": "5b1fa68892af6de24a7fe6b754007ddc3d44d7b55fa4adc87df0eca02fedef76",
+      "count": 79,
+      "bm25_dir": "D:\\SC2026\\backend\\data\\rag_index\\bm25\\kb_policies_v3",
+      "chunker_version": "combo-x1.1",
+      "source": "policy-files",
+      "embedding_model": "openai",
+      "previous": "kb_policies_v2",
+      "validation": {
+        "ok": true,
+        "recall@5": 97.8,
+        "n": 46,
+        "degraded": 0,
+        "threshold": 95.0
+      }
+    },
+    "internal": {
+      "collection": "kb_internal_v3",
+      "version": 3,
+      "corpus_sha": "bceba571e2655ea8f1d916e620ee658609f378b862646a1b74217975056344d7",
+      "count": 27,
+      "bm25_dir": "D:\\SC2026\\backend\\data\\rag_index\\bm25\\kb_internal_v3",
+      "chunker_version": "combo-x1.1",
+      "source": "policy-files",
+      "embedding_model": "openai",
+      "previous": "kb_internal_v2",
+      "validation": {
+        "ok": true,
+        "skipped": true
+      }
+    },
+    "products": {
+      "collection": "kb_products_v3",
+      "version": 3,
+      "corpus_sha": "9ee784503fe67a6cce112d727cfd8631dff06866014d1f29e6499fb0918313c1",
+      "count": 44,
+      "bm25_dir": "D:\\SC2026\\backend\\data\\rag_index\\bm25\\kb_products_v3",
+      "chunker_version": "combo-x1.1",
+      "source": "supabase",
+      "embedding_model": "openai",
+      "previous": "kb_products_v2",
+      "validation": {
+        "ok": true,
+        "skipped": true
+      }
+    }
+  },
+  "updated_at": "2026-11-17T22:14:06+0700"
+}

@@ -3,10 +3,11 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 from datetime import datetime
 from typing import Any, Dict, List, Literal, Optional
 
-from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from src.graph.state import AgentState
 from src.tools.tool_repository import HandoffBrief, handoff_transfer
@@ -14,6 +15,37 @@ from src.tools.tool_repository import HandoffBrief, handoff_transfer
 logger = logging.getLogger(__name__)
 
 _MAX_RETRIES = 2
+_PRODUCT_ASK = "Mình cho em xin tên mẫu hoặc mã sản phẩm cần kiểm tra nhé."
+_ACK = "Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n"
+_QUOTE_FAIL = re.compile(
+    r"chua (?:lay|tra|doc) duoc (?:bao gia|gia)|bao gia dang bi loi|chua doc duoc con so"
+)
+
+
+CITE_TAG = re.compile(r"<cite>.*?</cite>", re.IGNORECASE | re.DOTALL)
+# Section codes (KM-04, DT-OLD-01, SP-AIR-01, FAQ-18) and SKUs are internal identifiers.
+SPOKEN_CODE = re.compile(r"\b(?:SKU-[A-Z0-9]+(?:-[A-Z0-9]+)*|[A-Z]{2,4}-(?:[A-Z]{2,4}-)?\d{1,2})\b")
+
+
+def spoken_code_reasons(reply: str) -> str:
+    """Feedback when the reply reads a section code or SKU aloud; empty when clean."""
+    found = sorted(set(SPOKEN_CODE.findall(reply or "")))
+    if not found:
+        return ""
+    return ("The reply says internal codes aloud (" + ", ".join(found[:4]) + "). Refer to products by "
+            "their names and to policies by what they say; never speak a section code or SKU.")
+
+
+def uncited_sections(cited: list, evidence: list) -> list:
+    """Cited section ids that no policy.lookup result in this turn contained."""
+    known = set()
+    for item in evidence or []:
+        result = item.get("result") if isinstance(item, dict) else None
+        if not isinstance(result, dict) or item.get("tool") != "policy.lookup":
+            continue
+        known.update(str(x.get("id")) for x in result.get("retrieved") or [] if isinstance(x, dict))
+        known.update(str(x.get("id")) for x in result.get("sections") or [] if isinstance(x, dict))
+    return sorted(c for c in dict.fromkeys(cited or []) if c not in known)
 
 
 def _message_text(message: AIMessage) -> str:
@@ -31,6 +63,8 @@ def _message_text(message: AIMessage) -> str:
     else:
         text = str(content)
 
+    # The hidden grounding tag is for the server only; the customer never hears it.
+    text = CITE_TAG.sub("", text)
     # Strip code signatures, cryptographic blocks, or internal tool dumps
     text = re.sub(r"```(?:json|signature|metadata)?.*?```", "", text, flags=re.DOTALL)
     # Strip signature lines like [signature: ...] or (signature: ...)
@@ -61,14 +95,23 @@ _HIDDEN_ARG_KEYS = {"customer_phone", "customer_id", "phone", "address", "name"}
 OUTPUT_REVIEW_PROMPT = """
 You review one Vietnamese shop reply before the customer hears it.
 Return only JSON: {"pass": true} or {"pass": false, "reason": "..."}.
-If lookup_questions is provided, also include "unanswered": a list of question indexes (zero-based)
-whose substantive answer remains absent or unsupported. Include each such question individually.
+If lookup_questions is provided, a passing verdict MUST be {"pass": true, "unanswered": [...]}.
+"unanswered" is a list of integer question indexes (zero-based) whose substantive answer remains
+absent or unsupported, or [] when every question is answered. Never omit "unanswered" when
+lookup_questions is provided. Include each unanswered question individually.
 For a question with no matching lookup, reject any asserted fact or assertion that shop information
 is missing. A direct request for the missing product/order identifier or a statement that the
 system could not verify the information is allowed. An error or blocked tool result cannot support
 a substantive answer. Do not conflate distinct questions.
 The reason is one short English sentence naming the broken rule.
 Facts are only the evidence in the user JSON. A missing tool result is null.
+catalog_variants, when present, is live per-size/colour data for a SKU: a reply may state the stock of a
+variant (size and colour) from its "stock", and its price as the quote's final_price_vnd plus that variant's
+price_delta_vnd (list price plus delta when no quote exists is not enough). That is valid support for
+size/colour stock and size surcharge even when inventory.check was run on the parent SKU only.
+Promo COD-0 has type freecod: it waives the COD handling fee and is NOT free shipping. Saying the COD fee
+is free is allowed when COD-0 is in applied_promos. Saying shipping is free (miễn phí vận chuyển/freeship)
+is allowed only when freeship is true; reject it when freeship is false.
 Repeating the current customer's own full phone number is allowed, including when
 confirming their contact information. customer_phone identifies that customer's
 stored number; customer_text may also contain a number they just supplied.
@@ -79,6 +122,7 @@ Reject the reply when it does any of the following:
 - States a price other than list_price_vnd or final_price_vnd from pricing.get_quote for that SKU, or a unit final_price_vnd from pricing.quote_order for that SKU.
 - States a gift, freeship, or promo code that is not in that quote's applied_promos or gifts.
 - Presents an expired, ineligible, or not-yet-started promotion as currently applied.
+- Says there is no promotion or no further discount when pricing.get_quote for that SKU is absent, or when that quote lists applied_promos.
 - Says two stackable-false promotions were both applied to the same product.
 - Says an order was created unless order.create has status created and an order_id.
 - customer_text agrees to buy or asks to place the order, and no order.create result has status created. Reject even when the reply only asks for an address. Reason: Customer agreed without order.create. A price question does not cancel that agreement. A family consultation that has not agreed, or a shipping question with no agreement, is not this case. If an order.create result has status created, do not reject the reply for a missing order.
@@ -109,6 +153,22 @@ def _parse_review(content: str) -> Dict[str, Any]:
     raise ValueError("output review decision is incomplete")
 
 
+def _catalog_variants(evidence: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Per size/colour stock and price delta from this call's catalog.search; same live snapshot as inventory.check."""
+    found: Dict[str, Dict[str, Any]] = {}
+    for entry in evidence:
+        result = entry.get("result")
+        if entry.get("name") != "catalog.search" or not isinstance(result, dict):
+            continue
+        for item in result.get("items") or []:
+            if isinstance(item, dict) and item.get("sku") and item.get("variants"):
+                found[str(item["sku"])] = {
+                    "sku": item["sku"], "list_price_vnd": item.get("price") or item.get("list_price_vnd"),
+                    "variants": [{key: v.get(key) for key in ("variant_sku", "size", "color", "stock", "price_delta_vnd")}
+                                 for v in item["variants"] if isinstance(v, dict)]}
+    return list(found.values())
+
+
 def review_case(state: AgentState, reply: str) -> Dict[str, Any]:
     """Include the customer's phone for permitted contact confirmation; omit other stored identifiers."""
     from src.graph.evidence import collect_evidence
@@ -124,31 +184,64 @@ def review_case(state: AgentState, reply: str) -> Dict[str, Any]:
     evidence = []
     for name in _REVIEW_TOOLS:
         evidence.extend(found[name] or [{"tool": name, "args": {}, "result": None}])
-    return {"call_date": call_date, "customer_text": customer_text,
+    variants = _catalog_variants(collect_evidence(state))
+    case_extra = {"catalog_variants": variants} if variants else {}
+    return {**case_extra, "call_date": call_date, "customer_text": customer_text,
             "customer_phone": (state.get("customer_info") or {}).get("phone") or (state.get("call_brief") or {}).get("customer_phone"),
             "reply": reply, "evidence": evidence}
 
 
+REVIEW_UNAVAILABLE = "review_unavailable"
+
+
+def _valid_unanswered(verdict: Dict[str, Any], count: int) -> bool:
+    unanswered = verdict.get("unanswered")
+    return isinstance(unanswered, list) and all(type(i) is int and 0 <= i < count for i in unanswered)
+
+
 def review_output(case: Dict[str, Any]) -> Dict[str, Any]:
-    """Ask DeepSeek, separate from plan_step, whether this reply may be spoken."""
-    from langchain_core.messages import HumanMessage, SystemMessage
-    from src.config import deepseek_llm
-    if deepseek_llm is None:
-        return {"pass": False, "reason": "Output review is unavailable."}
+    """Ask the provider chain, separate from plan_step, whether this reply may be spoken.
+
+    A pass that omits a valid "unanswered" list is a reviewer format error, not a reply defect:
+    the reviewer is asked once more here instead of sending the planner to rewrite a good reply."""
+    from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+    from src.config import get_chat_llm
+    model = get_chat_llm()
+    if model is None:
+        return {"pass": False, "reason": "Output review is unavailable.", "infra": True}
     messages = [SystemMessage(content=OUTPUT_REVIEW_PROMPT), HumanMessage(content=json.dumps(case, ensure_ascii=False, default=str))]
-    try:
-        response = deepseek_llm.invoke(messages)
-    except Exception:
-        logger.warning("output review failed", exc_info=True)
-        return {"pass": False, "reason": "Output review is unavailable."}
-    content = getattr(response, "content", "")
-    if isinstance(content, list):
-        content = " ".join(str(item.get("text", "")) if isinstance(item, dict) else str(item) for item in content)
-    try:
-        return _parse_review(str(content or ""))
-    except (ValueError, TypeError, json.JSONDecodeError):
-        logger.warning("output review was not a pass or fail decision")
-        return {"pass": False, "reason": "Output review did not return a decision."}
+    count = len(case.get("lookup_questions") or [])
+    verdict: Dict[str, Any] = {}
+    for attempt in range(2 if count else 1):
+        response = None
+        for transport_try in range(2):
+            started = time.monotonic()
+            try:
+                response = model.invoke(messages)
+                break
+            except Exception:
+                logger.warning("output review failed (try %d)", transport_try + 1, exc_info=True)
+                if time.monotonic() - started > 5:
+                    break  # a slow failure is a timeout; a second wait would only double the delay
+        if response is None:
+            return {"pass": False, "reason": "Output review is unavailable.", "infra": True}
+        content = getattr(response, "content", "")
+        if isinstance(content, list):
+            content = " ".join(str(item.get("text", "")) if isinstance(item, dict) else str(item) for item in content)
+        try:
+            verdict = _parse_review(str(content or ""))
+        except (ValueError, TypeError, json.JSONDecodeError):
+            logger.warning("output review was not a pass or fail decision")
+            return {"pass": False, "reason": "Output review did not return a decision.", "infra": True}
+        if not verdict["pass"] or not count or _valid_unanswered(verdict, count):
+            return verdict
+        logger.warning("output review passed without a valid unanswered list (attempt %d): %r", attempt + 1, str(content)[:300])
+        messages = messages + [
+            AIMessage(content=str(content or "")),
+            HumanMessage(content=f'Invalid: lookup_questions has {count} items. Reply again with only JSON '
+                                 f'{{"pass": true, "unanswered": [integer indexes 0..{count - 1}, or empty list]}}.')]
+    verdict.pop("unanswered", None)
+    return verdict
 
 
 _INTERNAL_LEAKS = (
@@ -229,20 +322,49 @@ def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
     leaked = internal_disclosure_reasons(response)
     if leaked:
         return {"output_valid": False, "guardrail_feedback": "The reply discloses internal evidence: " + ", ".join(leaked)}
+    spoken = spoken_code_reasons(response)
+    if spoken:
+        return {"output_valid": False, "guardrail_feedback": spoken}
+    from src.graph.runtime import current_turn as _turn
+    _runtime = _turn.get()
+    unknown = uncited_sections(getattr(_runtime, "citations", None), case["evidence"]) if _runtime else []
+    if unknown:
+        return {"output_valid": False, "guardrail_feedback":
+                "The reply is grounded in sections that were not retrieved this turn (" + ", ".join(unknown[:4])
+                + "). Answer only from policy.lookup evidence."}
+    if _QUOTE_FAIL.search(_fold(response)) and not any(
+        getattr(message, "name", None) == "pricing.get_quote" for message in messages
+    ):
+        return {
+            "output_valid": False,
+            "guardrail_feedback": "Call pricing.get_quote before saying the quote is unavailable. A catalog.search price is not a quote.",
+        }
     from src.graph.timing import timing_span
     with timing_span("review.llm") as span:
         verdict = review_output(case)
         if not verdict["pass"]:
             span["status"] = "error"
     if not verdict["pass"]:
+        if verdict.get("infra"):
+            # The reply was never judged. Rewriting cannot fix a reviewer outage.
+            return {"output_valid": False, "guardrail_feedback": REVIEW_UNAVAILABLE}
         return {"output_valid": False, "guardrail_feedback": verdict["reason"]}
     unanswered = verdict.get("unanswered")
-    if questions and (not isinstance(unanswered, list) or any(type(i) is not int or not 0 <= i < len(questions) for i in unanswered)):
-        return {"output_valid": False, "guardrail_feedback": "Review must report unanswered question indexes."}
+    if questions and not _valid_unanswered(verdict, len(questions)):
+        # The reply already passed; the reviewer only failed the format. Rewriting cannot fix that, so
+        # fall back to the evidence-derived unanswered set below instead of looping the planner.
+        logger.warning("output review gave no valid unanswered list; using evidence-derived set")
+        unanswered = []
     indexes = set(unanswered if questions else []) | {i for i, evidence in enumerate(lookups) if not evidence}
     from src.graph.lookup_gate import lookup_outcome
     indexes.update(i for i, evidence in enumerate(lookups) if lookup_outcome(evidence) == "technical_error")
     update = {}
+    if _product_known(state) or _order_created(state):
+        missing_identifiers.discard(_PRODUCT_ASK)
+    carried = _restore_carried_numbers(state, response)
+    if carried != response:
+        response = carried
+        update["messages"] = [final_message.model_copy(update={"content": response + "\n"})]
     if missing_identifiers:
         response = " ".join([response, *(prompt for prompt in sorted(missing_identifiers) if prompt not in response)])
         update["messages"] = [final_message.model_copy(update={"content": response + "\n"})]
@@ -289,18 +411,19 @@ def _parse_handoff(content: str) -> bool:
 
 
 def customer_needs_human(state: AgentState) -> bool:
-    """Ask DeepSeek after answer retries are exhausted. A model failure stays with the assistant."""
-    from langchain_core.messages import HumanMessage, SystemMessage
-    from src.config import deepseek_llm
+    """Ask the provider chain after answer retries. A model failure stays with the assistant."""
+    from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+    from src.config import get_chat_llm
+    model = get_chat_llm()
     context = state.get("current_call_context") or {}
     case = {
         "customer_text": context.get("original_text") or "",
         "guardrail_feedback": state.get("guardrail_feedback") or "",
     }
-    if deepseek_llm is None:
+    if model is None:
         return False
     try:
-        response = deepseek_llm.invoke([
+        response = model.invoke([
             SystemMessage(content=HANDOFF_DECISION_PROMPT),
             HumanMessage(content=json.dumps(case, ensure_ascii=False)),
         ])
@@ -317,21 +440,99 @@ def customer_needs_human(state: AgentState) -> bool:
         return False
 
 
+def _fold(text: str) -> str:
+    from src.eval.trace_extractors import _norm
+    return _norm(text)
+
+
+def _order_created(state: AgentState) -> bool:
+    from src.graph.runtime import json_result
+    for message in state.get("messages") or []:
+        if getattr(message, "name", None) != "order.create":
+            continue
+        payload = json_result(message)
+        if isinstance(payload, dict) and payload.get("order_id") and payload.get("status") == "created" and not payload.get("error"):
+            return True
+    return False
+
+
+def _order_reply(state: AgentState) -> str:
+    for message in reversed(state.get("messages") or []):
+        if isinstance(message, AIMessage) and not message.tool_calls:
+            text = _message_text(message).strip()
+            if re.search(r"\bOD\d+\b", text):
+                return text if text.endswith("\n") else text + "\n"
+    return ""
+
+
+def _restore_carried_numbers(state: AgentState, response: str) -> str:
+    """Same clauses as _build_suggested_opening, so a return greeting still says the number."""
+    brief = state.get("call_brief") or {}
+    facts = brief.get("profile_facts") if isinstance(brief.get("profile_facts"), dict) else {}
+    humans = [message for message in state.get("messages") or [] if isinstance(message, HumanMessage)]
+    if not brief.get("is_returning") or len(humans) != 1 or not facts:
+        return response
+    missing = []
+    area = facts.get("room_area_m2")
+    budget = facts.get("budget_vnd")
+    folded = _fold(response)
+    if isinstance(area, (int, float)) and not isinstance(area, bool):
+        if not re.search(rf"\b{int(area)}\b.{{0,24}}met vuong", folded):
+            missing.append(f"phòng khoảng {area:g} mét vuông")
+    if isinstance(budget, (int, float)) and not isinstance(budget, bool):
+        shown = f"{int(budget):,}".replace(",", ".")
+        if shown not in response and str(int(budget)) not in response:
+            missing.append("ngân sách khoảng " + shown + " đồng")
+    if not missing:
+        return response
+    return response.rstrip() + " Hôm trước mình có " + ", ".join(missing) + "."
+
+
+def _product_known(state: AgentState) -> bool:
+    context = state.get("current_call_context") or {}
+    if context.get("selected_sku") or context.get("interested_sku"):
+        return True
+    return any(getattr(message, "name", None) in {"catalog.search", "pricing.get_quote", "inventory.check", "order.create"}
+               for message in state.get("messages") or [])
+
+
+def _last_draft(state: AgentState) -> str:
+    for message in reversed(state.get("messages") or []):
+        if isinstance(message, AIMessage) and not message.tool_calls:
+            text = _message_text(message).strip()
+            if text:
+                return text if text.endswith("\n") else text + "\n"
+    return ""
+
+
 def safe_fallback_node(state: AgentState) -> dict:
     """Stop after failed answer checks without transferring the call."""
     context = dict(state.get("current_call_context") or {})
     from src.graph.lookup_gate import clarification, lookup_args, lookup_outcome, matching_lookups
     unanswered = []
     clarifications = []
+    succeeded = False
     for question in state.get("lookup_questions") or []:
         lookups = matching_lookups(question, state)
-        unanswered.append({"question": question, "lookups": lookups, "kind": lookup_outcome(lookups)})
-        if not lookups and lookup_args(question, state) is None:
-            clarifications.append(clarification(question))
-    reply = ("Dạ, hiện em chưa thể xác minh thông tin để trả lời mình ạ.\n" if unanswered
-             else "Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n")
-    if clarifications:
-        reply += " ".join(dict.fromkeys(clarifications)) + "\n"
+        outcome = lookup_outcome(lookups)
+        if outcome in {"lookup_missing", "technical_error"}:
+            unanswered.append({"question": question, "lookups": lookups, "kind": outcome})
+            if not lookups and lookup_args(question, state) is None and not _product_known(state):
+                clarifications.append(clarification(question))
+        else:
+            succeeded = True
+            unanswered.append({"question": question, "lookups": lookups, "kind": outcome})
+    draft = _last_draft(state)
+    ordered = _order_reply(state)
+    if ordered:
+        reply = ordered
+    elif unanswered or succeeded or draft:
+        # The last draft failed (or never got) review, so it is never spoken.
+        reply = "Dạ, hiện em chưa thể xác minh thông tin để trả lời mình ạ.\n"
+        if clarifications:
+            reply += " ".join(dict.fromkeys(clarifications)) + "\n"
+    else:
+        reply = _ACK
     return {
         "reply_source": "fallback",
         "messages": [AIMessage(content=reply)],

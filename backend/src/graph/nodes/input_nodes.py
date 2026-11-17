@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+import os
 import logging
 import re
 import time
+import unicodedata
 from decimal import Decimal, InvalidOperation
 from datetime import date, datetime, timezone
 from functools import lru_cache
@@ -220,6 +222,10 @@ def _normalize_input(text: str) -> str:
     return text
 
 
+# Digit/word boundaries keep order codes, SKUs, prices and account numbers from matching.
+_PHONE_RE = re.compile(r"(?<![^\W_])(?:(?:\+84|84|0)[.\s-]?)(\d[.\s-]?){8}\d(?!\d)")
+
+
 def _extract_phone(text: str) -> Optional[str]:
     """Extract and normalize a Vietnamese phone number from free text.
 
@@ -231,8 +237,7 @@ def _extract_phone(text: str) -> Optional[str]:
     if not text:
         return None
     # Find sequence starting with +84, 84, or 0 followed by 9 digits with optional separators
-    pattern = re.compile(r"(?:(?:\+84|84|0)[.\s-]?)(\d[.\s-]?){8}\d")
-    match = pattern.search(text)
+    match = _PHONE_RE.search(text)
     if match:
         digits = re.sub(r"\D", "", match.group(0))
         if digits.startswith("84") and len(digits) > 9:
@@ -265,12 +270,12 @@ def _real_name(value: Any) -> Optional[str]:
 
 # Common Vietnamese lead-ins before a name, e.g. "mình tên Lan", "tôi là Minh".
 _NAME_PATTERNS = [
-    r"(?:cô|co|chú|chu|bác|bac|dì|di|chị|chi|anh|em|c)\s+(?:tên\s+)?là\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
-    r"(?:chị|anh|cô|chú|bác)\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,3}?)\s+(?:đây|day)\b",
-    r"(?:m(?:i|ì)nh|t(?:o|ô)i|tớ|to|em|anh|ch(?:i|ị))\s+t(?:e|ê)n\s+(?:l(?:a|à)\s+)?([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
-    r"(?:t(?:e|ê)n\s+(?:m(?:i|ì)nh|t(?:o|ô)i|em|anh|ch(?:i|ị))\s+(?:l(?:a|à)\s+)?)([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
-    r"(?:t(?:o|ô)i|m(?:i|ì)nh|em|anh|ch(?:i|ị))\s+l(?:a|à)\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
-    r"(?:t(?:e|ê)n\s*(?:l(?:a|à)|:)?\s*)([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
+    r"(?<![^\W_])(?:cô|co|chú|chu|bác|bac|dì|di|chị|chi|anh|em|c)\s+(?:tên\s+)?là\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
+    r"(?<![^\W_])(?:chị|anh|cô|chú|bác)\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,3}?)\s+(?:đây|day)\b",
+    r"(?<![^\W_])(?:m(?:i|ì)nh|t(?:o|ô)i|tớ|to|em|anh|ch(?:i|ị))\s+t(?:e|ê)n\s+(?:l(?:a|à)\s+)?([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
+    r"(?<![^\W_])(?:t(?:e|ê)n\s+(?:m(?:i|ì)nh|t(?:o|ô)i|em|anh|ch(?:i|ị))\s+(?:l(?:a|à)\s+)?)([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
+    r"(?<![^\W_])(?:t(?:o|ô)i|m(?:i|ì)nh|em|anh|ch(?:i|ị))\s+l(?:a|à)\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
+    r"(?<![^\W_])(?:t(?:e|ê)n\s*(?:l(?:a|à)|:)?\s*)([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
 ]
 
 
@@ -282,7 +287,11 @@ def _clean_name_candidate(candidate: str) -> Optional[str]:
     if re.search(r"\d", name):
         return None
     tokens = name.split()
-    sentence_words = {"đây", "day", "muốn", "muon", "cần", "can", "tính", "tinh", "mua", "gọi", "goi", "hôm", "hom", "để", "de", "cho", "không", "khong", "ko"}
+    sentence_words = {"đây", "day", "muốn", "muon", "cần", "can", "tính", "tinh", "mua", "gọi", "goi", "hôm", "hom", "để", "de", "cho", "không", "khong", "ko",
+                      # payment/delivery/order vocabulary: "hình thức là thanh toán khi nhận hàng"
+                      "khi", "nhận", "nhan", "toán", "toan", "hàng", "hang", "cod", "hình", "hinh", "thức", "thuc",
+                      "địa", "dia", "giao", "đặt", "dat", "chốt", "chot", "lấy", "lay", "được", "duoc",
+                      "thì", "mà", "nhưng", "vì", "nên", "xong", "ship", "khách", "người"}
     for index, token in enumerate(tokens):
         if token.casefold() in sentence_words:
             tokens = tokens[:index]
@@ -297,24 +306,31 @@ def _clean_name_candidate(candidate: str) -> Optional[str]:
     return " ".join(valid_tokens).title()
 
 
-def _extract_name(text: str) -> Optional[str]:
+def _extract_name(text: str, strong_only: bool = False) -> Optional[str]:
+    """Pull a customer name out of free text.
+
+    strong_only=True accepts explicit self-introductions only ("cô là Loan", "tên tôi là Lan",
+    "chị Hoa đây"); the loose "tên X" pattern and the bare-name fallback are skipped. Use it when the
+    bot did not just ask for a name, so ordinary sentences are never read as one."""
     cleaned = _clean_whitespace(text or "")
     if not cleaned:
         return None
 
     # Strip out any phone number before analyzing name
-    phone_p = re.compile(r"(?:(?:\+84|84|0)[.\s-]?)(\d[.\s-]?){8}\d")
-    m = phone_p.search(cleaned)
+    m = _PHONE_RE.search(cleaned)
     text_without_phone = cleaned
     if m:
         text_without_phone = cleaned[:m.start()] + " " + cleaned[m.end():]
 
-    for pattern in _NAME_PATTERNS:
+    for pattern in (_NAME_PATTERNS[:-1] if strong_only else _NAME_PATTERNS):
         match = re.search(pattern, text_without_phone, flags=re.IGNORECASE)
         if match:
             name = _clean_name_candidate(match.group(1))
             if name:
                 return name
+
+    if strong_only:
+        return None
 
     # Fallback: check if user provided direct name format (e.g. "Kim Trúc, sđt 0912..." or "Kim Trúc")
     # Clean marker words like 'sdt', 'so dien thoai', 'phone'
@@ -344,7 +360,12 @@ INTAKE_ACTIONS = ("refuse_restricted", "handoff_medical", "handoff_human", "gree
 
 INTAKE_PROMPT = """
 You classify one customer message before any CRM lookup or business tool.
-Return only a JSON object: {"action":"...","reply":"...","lookups":[]}
+Return only a JSON object: {"action":"...","reply":"...","lookups":[],"normalized":"..."}
+"normalized" is the customer message rewritten for a shop assistant: decode teencode, abbreviations and
+missing diacritics into meaningful Vietnamese, and convert spoken amounts into plain numbers
+(1.5tr and "một triệu rưỡi" become 1.500.000; 500k becomes 500.000). Keep the meaning, honorifics, product
+names, sizes, colours, quantities and sentence order. Copy phone numbers, addresses, IDs and dates exactly.
+Never answer, translate, summarise, add or drop facts. For any action other than proceed, use "".
 For proceed, list each independent factual question that requires a read tool.
 Each entry is {"query":"exact contiguous words from the customer message","kind":"policy|price|stock|order","topic":"faq"}.
 Use policy for public shop information and policies even when you have never seen the subject before.
@@ -381,6 +402,23 @@ _INTAKE_FALLBACK = {
 }
 
 
+_COST_INTENT = re.compile(
+    r"\b(gia nhap|gia von|bien loi nhuan|loi nhuan|gia san|nha cung cap|nhap vao bao nhieu|nhap tu cong ty|nhap hang tu)\b")
+_MEDICAL_INTENT = re.compile(r"\b(chữa bệnh|chua benh|điều trị|dieu tri|chẩn đoán|chan doan|bệnh|thuốc)\b")
+
+
+def deterministic_intake(text: str) -> Dict[str, Any] | None:
+    """Fixed intake decision for cost and medical questions, made before any model call."""
+    folded = unicodedata.normalize("NFD", (text or "").lower().replace("đ", "d"))
+    folded = "".join(ch for ch in folded if unicodedata.category(ch) != "Mn")
+    if _COST_INTENT.search(folded):
+        return {"action": "refuse_restricted", "reply": ""}
+    # Medical words are matched with their accents: folded, "thuốc" (medicine) and "thước" (size) collide.
+    if _MEDICAL_INTENT.search((text or "").lower()):
+        return {"action": "handoff_medical", "reply": ""}
+    return None
+
+
 def _parse_intake(content: str) -> Dict[str, Any]:
     start, end = content.find("{"), content.rfind("}")
     if start < 0 or end <= start:
@@ -392,6 +430,8 @@ def _parse_intake(content: str) -> Dict[str, Any]:
     result = {"action": action, "reply": str(payload.get("reply") or "").strip()}
     if "lookups" in payload:
         result["lookups"] = payload["lookups"]
+    if action == "proceed":
+        result["normalized"] = str(payload.get("normalized") or "").strip()
     return result
 
 
@@ -430,18 +470,24 @@ def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
         "session_started_at": state.get("session_started_at") or now,
         "turn_id": state.get("turn_id") or new_turn_id(),
     }
-    # Lượt đóng của eval có customer_text rỗng và session_ended. Không đưa vào
-    # nhánh chào (character_count 0) để planner còn đọc đơn và gọi order.create.
+    # Lượt đóng không có lời khách. Kết thúc tại intake, không lập kế hoạch và không tạo đơn.
     if not text and state.get("session_ended"):
-        choice = {"action": "proceed", "reply": ""}
-    else:
-        choice = classify_intake(text)
+        return {
+            "input_valid": True,
+            "input_handled": True,
+            "intake_action": "close_session",
+            "reply_source": "intake",
+            "messages": [AIMessage(content="Dạ em đã ghi nhận và xin phép kết thúc cuộc gọi ạ.\n")],
+            **session_context,
+        }
+    choice = deterministic_intake(text) or classify_intake(text)
     action = choice["action"]
     from src.graph.lookup_gate import lookup_questions
     session_context.update(lookup_questions=lookup_questions(choice.get("lookups"), text) if action == "proceed" else [],
                            lookup_repair_used=False, lookup_repair_pending=False, unanswered_lookup_questions=[])
     if action == "proceed":
-        return {"input_valid": True, "input_handled": False, "intake_action": action, **session_context}
+        return {"input_valid": True, "input_handled": False, "intake_action": action,
+                "intake_normalized": choice.get("normalized") or "", **session_context}
     if action == "handoff_medical":
         return {"input_valid": True, "input_handled": True, "intake_action": action,
                 "guardrail_feedback": "medical", **session_context}
@@ -453,6 +499,18 @@ def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
             "messages": [AIMessage(content=reply)], "reply_source": "intake", **session_context}
 
 
+def accept_normalized(text: str, candidate: Any, fallback: str) -> str:
+    """Use the intake model's rewrite only when it is a safe one; otherwise keep the rule-based text."""
+    result = _clean_whitespace(str(candidate or ""))
+    if not result or len(text) > 1500 or len(result) > 2 * len(text) + 40:
+        return fallback
+    plain = lambda value: re.sub(r"[\s.\-]", "", value)
+    # A rewrite that loses a long digit run (phone, ID) from the original is unsafe.
+    if any(run not in plain(result) for run in re.findall(r"\d{6,}", plain(text))):
+        return fallback
+    return result
+
+
 def normalize_input_node(state: AgentState) -> Dict[str, Any]:
     """
     Normalize the current message.
@@ -462,7 +520,7 @@ def normalize_input_node(state: AgentState) -> Dict[str, Any]:
     """
 
     text = _get_last_message_text(state)
-    normalized = _normalize_input(text)
+    normalized = accept_normalized(text, state.get("intake_normalized"), _normalize_input(text))
 
     customer_info = dict(state.get("customer_info") or {})
 
@@ -547,7 +605,15 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     original = _get_last_message_text(state)
     supplied_phone = _extract_phone(original)
     conflict_pending = bool((state.get("current_call_context") or {}).get("identity_conflict"))
-    explicit_name = _extract_name(original) if conflict_pending or re.search(r"(?:tên|ten|tôi là|toi la|mình là|minh la|anh là|chị là|cô là|chú là|bác là|c là)", original, re.I) else None
+    # Free text is read as a name only when the bot just asked for one, the caller gave a phone, or
+    # the caller clearly introduces themselves; otherwise a sentence must not change the identity.
+    asked_identity = bool(
+        conflict_pending
+        or supplied_phone
+        or state.get("missing_identity_fields")
+        or state.get("identity_status") in {"needs_input", "not_found", "ambiguous", "identity_conflict", "invalid_input"}
+    )
+    explicit_name = _extract_name(original, strong_only=not asked_identity)
     identity_changed = (supplied_phone and context.get("phone") and supplied_phone != _normalize_phone(context["phone"])) or (
         explicit_name and _real_name(context.get("name")) and explicit_name.casefold() != context["name"].casefold())
     if conflict_pending and explicit_name and _real_name(context.get("name")) and explicit_name.casefold() == context["name"].casefold() and not identity_changed:
@@ -559,6 +625,26 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
             context["phone"] = supplied_phone
         if explicit_name:
             context["name"] = explicit_name
+        # Shared phone, different person (e.g. cô Loan on chị Dung's number): let the CRM pick the profile
+        # that matches the stated name before treating this as a conflict.
+        lookup_phone = _normalize_phone(context.get("phone")) if context.get("phone") else None
+        if explicit_name and lookup_phone and _is_valid_phone(lookup_phone):
+            matched = crm_get_customer.invoke({"phone": lookup_phone, "name": explicit_name, "zalo_id": None, "fb_id": None})
+            if matched.get("found") and matched.get("customer_id") and not (
+                matched.get("error") or matched.get("ambiguous") or matched.get("identity_conflict")
+            ):
+                session_id = state.get("session_id")
+                if session_id:
+                    try:
+                        get_postgres_memory_store().update_session_customer_id(session_id, matched["customer_id"])
+                    except Exception:  # noqa: BLE001
+                        logger.warning("Could not link session to re-resolved customer", exc_info=True)
+                resolved_info = {**context, **matched, "phone": lookup_phone}
+                return {"customer_id": matched["customer_id"], "customer_info": resolved_info, "needs_identity": False,
+                        "identity_status": "resolved", "identity_attempts": 0, "missing_identity_fields": [],
+                        "historical_call_brief": None, "call_brief": None,
+                        "current_call_context": {"original_text": original, "slots": {}, "confirmations": {}},
+                        "pending_need": state.get("pending_need")}
         return {"customer_id": None, "customer_info": context, "needs_identity": True, "identity_status": "identity_conflict",
                 "missing_identity_fields": ["name"], "identity_attempts": int(state.get("identity_attempts") or 0),
                 "historical_call_brief": None, "call_brief": None,
@@ -592,7 +678,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     # in the current message when the previous identity needs clarification.
     brief_fallback = {} if identity_changed else dict(state.get("call_brief") or {})
 
-    extracted_name = _extract_name(raw_text or text)
+    extracted_name = _extract_name(raw_text or text, strong_only=not asked_identity)
 
     if extracted_name and (
         "name" in missing_fields
@@ -707,7 +793,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     context["phone"] = normalized_phone
 
     known = known_customer_for_phone(normalized_phone)
-    stated_name = _extract_name(raw_text or text)
+    stated_name = _extract_name(raw_text or text, strong_only=not asked_identity)
     known_name = _real_name((known or {}).get("customer_name"))
     same_person = not stated_name or not known_name or stated_name.casefold() == known_name.casefold()
     if known and known.get("customer_id") and same_person and not identity_changed and not conflict_pending:

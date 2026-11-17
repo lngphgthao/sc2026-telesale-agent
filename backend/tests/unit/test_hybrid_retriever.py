@@ -134,3 +134,17 @@ def test_gemini_bm25s_hybrid_search():
         assert "live stock or price data" in str(exc)
     else:
         raise AssertionError("Qdrant must not filter against absent live payload fields.")
+
+
+def test_bge_primary_searches_the_dense_bge_vector(monkeypatch):
+    from types import SimpleNamespace
+    from src.memory.semantic_rag.hybrid_search import HybridSearchEngine
+
+    monkeypatch.setenv("RAG_EMBEDDER", "bge")
+    seen = {}
+    store = SimpleNamespace(hybrid_search_rrf=lambda **kw: seen.update(kw) or [])
+    sparse = SimpleNamespace(encode_query=lambda q: {"indices": [1], "values": [1.0]})
+    engine = HybridSearchEngine(vector_store=store, sparse_prod_embedder=sparse, sparse_pol_embedder=sparse)
+    engine.dense_embedder = SimpleNamespace(embed_text=lambda q: [0.1])
+    engine.search_products("áo phao")
+    assert seen["dense_name"] == "dense_bge"

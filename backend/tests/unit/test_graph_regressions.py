@@ -146,9 +146,34 @@ def test_customer_reply_restores_the_name_the_log_still_hides(runtime):
     ("Chào em, c là Hoa đây", "Hoa"),
     ("Cô tính mua cho cháu mặc đi học", None),
     ("nó thích màu gì", None),
+    ("Cô chốt lấy một đôi nhé, hình thức là thanh toán khi nhận hàng COD nha em.", None),
+    ("hình thức là thanh toán khi nhận hàng COD", None),
+    ("địa chỉ là 12 Lê Lợi", None),
+    ("giao nhanh là được", None),
 ])
 def test_names_are_identity_evidence_not_sentences(utterance, expected):
     assert input_nodes._extract_name(utterance) == expected
+    assert input_nodes._extract_name(utterance, strong_only=True) == expected
+
+
+@pytest.mark.parametrize("utterance,expected", [
+    ("Loan nhé", "Loan"),
+    ("Kim Trúc, sđt 0912345678", "Kim Trúc"),
+    ("tên Loan", "Loan"),
+])
+def test_bare_answers_count_only_when_identity_was_asked(utterance, expected):
+    assert input_nodes._extract_name(utterance) == expected
+    assert input_nodes._extract_name(utterance, strong_only=True) in {None, expected}
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("sđt 0912 345 678", "0912345678"),
+    ("mã đơn DH0912345678", None),
+    ("giá 1.200.000đ", None),
+    ("số 09123456789", None),
+])
+def test_phone_needs_clean_boundaries(text, expected):
+    assert input_nodes._extract_phone(text) == expected
 
 
 def test_supplied_name_is_sent_to_crm_and_channel_identity_is_not_queried_twice(monkeypatch):
@@ -606,7 +631,7 @@ def test_session_summary_uses_model_text_and_keeps_template_on_failure(monkeypat
             raise RuntimeError("quota")
 
     monkeypatch.setattr(persistence_nodes, "summarize_session", real_summary)
-    monkeypatch.setattr("src.config.deepseek_llm", Down())
+    monkeypatch.setattr("src.config.get_chat_llm", lambda: Down())
     assert persistence_nodes.summarize_session(events) is None
     failed = {"summary": template}
     persistence_nodes.apply_session_summary(failed, events)
@@ -666,3 +691,51 @@ def test_call_brief_keeps_quote_columns_without_reading_the_summary(monkeypatch)
     assert "1521000" not in summary
     assert "RUN-10" not in summary
     assert "SKU-SN-RUN2" not in summary
+
+
+def test_review_output_asks_again_when_unanswered_missing(monkeypatch):
+    from types import SimpleNamespace
+    from src.graph.nodes import safety_nodes
+    replies = iter(['{"pass": true}', '{"pass": true, "unanswered": []}'])
+    calls = []
+
+    class Model:
+        def invoke(self, messages):
+            calls.append(len(messages))
+            return SimpleNamespace(content=next(replies))
+
+    monkeypatch.setattr("src.config.get_chat_llm", lambda: Model())
+    verdict = safety_nodes.review_output({"lookup_questions": [{"query": "q"}]})
+    assert verdict == {"pass": True, "reason": "", "unanswered": []}
+    assert calls == [2, 4]
+
+
+def test_accept_normalized_guards_unsafe_rewrites():
+    from src.graph.nodes import input_nodes
+    accept = input_nodes.accept_normalized
+    assert accept("e mún mua ao phao 1.5tr", "tôi muốn mua áo phao giá 1.500.000", "fb") == "tôi muốn mua áo phao giá 1.500.000"
+    assert accept("sdt 0912345678", "gọi số khác", "fb") == "fb"
+    assert accept("hi", "", "fb") == "fb"
+    assert accept("hi", "x" * 200, "fb") == "fb"
+
+
+def test_parse_intake_returns_normalized_only_for_proceed():
+    from src.graph.nodes.input_nodes import _parse_intake
+    assert _parse_intake('{"action":"proceed","reply":"","normalized":"mua áo"}')["normalized"] == "mua áo"
+    assert "normalized" not in _parse_intake('{"action":"greetings_other","reply":"Dạ chào","normalized":"x"}')
+
+
+def test_reviewer_outage_retries_the_review_then_skips_the_planner(monkeypatch):
+    from src.graph.builder import route_after_output_guardrail
+    from src.graph.nodes import safety_nodes
+    calls = []
+
+    class Model:
+        def invoke(self, messages):
+            calls.append(1)
+            raise TimeoutError("handshake timed out")
+
+    monkeypatch.setattr("src.config.get_chat_llm", lambda: Model())
+    verdict = safety_nodes.review_output({"reply": "x"})
+    assert verdict["infra"] and len(calls) == 2
+    assert route_after_output_guardrail({"guardrail_feedback": safety_nodes.REVIEW_UNAVAILABLE}) == "safe_fallback"

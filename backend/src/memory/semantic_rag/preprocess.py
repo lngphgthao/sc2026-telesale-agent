@@ -7,7 +7,7 @@ from src.memory.semantic_rag.ingestion import ingest_product_document
 from src.memory.semantic_rag.payload import sanitize_product_payload
 from src.memory.semantic_rag.policy_catalog import point_id, policy_documents
 from src.services.vector_store import QdrantVectorStore
-from src.services.gemini_embedder import GeminiDenseEmbedder
+from src.services.openai_embedder import OpenAIDenseEmbedder
 from src.services.bm25s_embedder import BM25SparseEmbedder
 
 DATA_ROOT = Path("data")
@@ -71,7 +71,7 @@ def _load_product(path: Path) -> List[Dict[str, Any]]:
 def _index_collection(
     collection_name: str,
     files: List[Path],
-    dense_embedder: GeminiDenseEmbedder,
+    dense_embedder: OpenAIDenseEmbedder,
     sparse_embedder: BM25SparseEmbedder,
     store: QdrantVectorStore,
 ) -> None:
@@ -127,7 +127,7 @@ def index_policies_only() -> None:
     from dotenv import load_dotenv
     load_dotenv()
     store = QdrantVectorStore()
-    dense = GeminiDenseEmbedder()
+    dense = OpenAIDenseEmbedder()
     sparse_pol = BM25SparseEmbedder(index_dir="data/processed/bm25_policies")
     policy_files = [POLICY_ROOT / item["meta"]["source_file"] for item in policy_documents(POLICY_ROOT)]
     try:
@@ -138,7 +138,7 @@ def index_policies_only() -> None:
 
 def main() -> None:
     store = QdrantVectorStore()
-    dense = GeminiDenseEmbedder()
+    dense = OpenAIDenseEmbedder()
     
     sparse_pol = BM25SparseEmbedder(index_dir="data/processed/bm25_policies")
     sparse_prod = BM25SparseEmbedder(index_dir="data/processed/bm25_products")

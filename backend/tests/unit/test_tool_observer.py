@@ -145,3 +145,60 @@ class TestToolObserver:
         assert "run=run-corr-88" in msg
         assert "tool=inventory.check" in msg
         assert "status=success" in msg
+
+    def test_same_read_in_one_turn_runs_once(self):
+        import time
+
+        from src.graph.runtime import TurnRuntime, current_turn
+
+        runtime = TurnRuntime(
+            "S000001", "S000001-T001", "2026-10-15", "goi", time.perf_counter_ns(),
+        )
+        calls = {"n": 0}
+
+        def _invoke(args):
+            calls["n"] += 1
+            return {"sku": args["sku"], "in_stock": True, "qty": 5}
+
+        tool = Mock()
+        tool.name = "inventory.check"
+        tool.args_schema = None
+        tool.invoke = Mock(side_effect=_invoke)
+        wrapped = observe_tool(tool)
+        handle = current_turn.set(runtime)
+        try:
+            first = wrapped.invoke({"sku": "SKU-AP-X", "on": "2026-10-15"})
+            second = wrapped.invoke({"sku": "SKU-AP-X", "on": "2026-10-15"})
+        finally:
+            current_turn.reset(handle)
+        assert first == second and calls["n"] == 1
+        assert len(runtime.executed_tools) == 1 and runtime.cache_hits == 1
+
+    def test_order_line_string_is_recorded_as_an_object(self):
+        import time
+
+        from src.graph.runtime import TurnRuntime, current_turn
+
+        runtime = TurnRuntime(
+            "S000001", "S000001-T001", "2026-10-16", "goi",
+            time.perf_counter_ns(), identity={"phone": "0987654321"},
+        )
+        seen = {}
+
+        def _invoke(args):
+            seen["lines"] = args["lines"]
+            return {"order_id": "OD1", "status": "created"}
+
+        tool = Mock()
+        tool.name = "order.create"
+        tool.args_schema = None
+        tool.invoke = Mock(side_effect=_invoke)
+        wrapped = observe_tool(tool)
+        handle = current_turn.set(runtime)
+        try:
+            wrapped.invoke({"lines": ["sku='SKU-SN-RUN1-41-DEN' qty=1 price_vnd=1161000"], "payment": "COD"})
+        finally:
+            current_turn.reset(handle)
+        expected = [{"sku": "SKU-SN-RUN1-41-DEN", "qty": 1, "price_vnd": 1161000}]
+        assert seen["lines"] == expected
+        assert runtime.executed_tools[-1]["args"]["lines"] == expected

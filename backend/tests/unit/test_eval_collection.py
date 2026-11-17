@@ -10,7 +10,7 @@ import pytest
 from fastapi import HTTPException
 
 from src.eval.service import replay_or_reject
-from src.eval.trace_capture import capture_turn, tool_failures
+from src.eval.trace_capture import capture_turn, memory_writes_from_calls, tool_failures
 from src.eval.trace_export import append_trace, mask_known, prepare_trace
 from src.eval.trace_extractors import extract_claims, extract_questions, extract_facts_used
 
@@ -46,6 +46,21 @@ def test_missing_brief_and_extractor_failure_preserve_actual_execution(monkeypat
     assert evidence["execution_record"]["agent_text"] == "actual answer"
     assert evidence["execution_record"]["questions"] is None
     assert evidence["export_errors"][0]["field"] == "questions"
+
+
+def test_memory_writes_come_from_this_turn():
+    calls = [
+        {"name": "memory.write", "args": {"key": "budget_vnd", "value": 5000000, "op": "set"},
+         "result": {"status": "queued_for_session_commit", "customer_id": "C1"}},
+        {"name": "memory.write", "args": {"key": "competitor_price_vnd", "value": 1, "op": "set"},
+         "result": {"status": "accepted", "customer_id": "C1"}},
+        {"name": "memory.write", "args": {"key": "address", "value": "x"}, "result": {"status": "rejected"}},
+        {"name": "inventory.check", "args": {"sku": "SKU"}, "result": {"in_stock": True}},
+    ]
+    assert memory_writes_from_calls(calls, "call_1#turn2") == [
+        {"key": "budget_vnd", "value": 5000000, "op": "set", "customer_id": "C1", "source": "call_1#turn2"},
+        {"key": "competitor_price_vnd", "value": 1, "op": "set", "customer_id": "C1", "source": "call_1#turn2"},
+    ]
 
 
 def test_business_errors_do_not_become_infrastructure_failures():

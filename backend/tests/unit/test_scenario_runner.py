@@ -289,6 +289,23 @@ def test_capture_uses_actual_api_input_instead_of_internal_retry_feedback():
     assert evidence["customer_input_sha256"] == runner.digest("actual ASR input")
 
 
+def test_capture_uses_first_model_token_not_the_buffered_release():
+    from src.eval.trace_capture import capture_turn
+    from src.graph.runtime import TurnRuntime, current_turn
+    runtime = TurnRuntime("S000001", "S000001-T001", "2026-10-15", "fixture", 10_000_000)
+    runtime.first_token_ns = 12_000_000
+    runtime.first_answer_ns = 15_000_000
+    token = current_turn.set(runtime)
+    try:
+        state = {"messages": [HumanMessage(content="actual ASR input"), AIMessage(content="Actual final answer")],
+                 "session_id": "S000001", "session_ended": False}
+        metadata = {"run_id": "run", "config": "full", "scenario_id": "test", "call": "call_1", "turn": 1}
+        row, _evidence = capture_turn(state, metadata, 10_000_000, 15_000_000, customer_text="actual ASR input")
+    finally:
+        current_turn.reset(token)
+    assert row["latency"] == {"ttft_ms": 2, "total_ms": 5}
+
+
 def test_shared_phone_new_caller_must_not_inherit_previous_persons_memory():
     evidence = {"prior_episode_session_ids": [], "profile_source_session_ids": [], "profile_fact_keys": [],
                 "customer_fingerprint": "caller-two", "identity_resolution": {"status": "resolved", "different_caller_declared": True}}

@@ -60,7 +60,7 @@ Copy-Item .env.example .env
 
 | Biến                         | Mục đích                                                                                                             |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `GEMINI_API_KEY`             | Gemini embedding và sinh câu trả lời                                                                                 |
+| `GEMINI_API_KEY`             | Sinh câu trả lời (Gemini)                                                                                            |
 | `GEMINI_MODEL`               | Model sinh câu trả lời chính                                                                                         |
 | `GROQ_API_KEY`               | Provider fallback                                                                                                    |
 | `GROQ_MODEL`                 | Model Groq (mặc định `qwen/qwen3.8-27b`)                                                                             |
@@ -69,9 +69,9 @@ Copy-Item .env.example .env
 | `MONGODB_DB_NAME`            | Tên database MongoDB                                                                                                 |
 | `QDRANT_URL`                 | URL Qdrant Cloud                                                                                                     |
 | `QDRANT_API_KEY`             | API key Qdrant Cloud                                                                                                 |
-| `GEMINI_EMBEDDING_MODEL`     | Model embedding Gemini                                                                                               |
-| `GEMINI_EMBEDDING_DIMENSION` | Kích thước vector, mặc định `768`                                                                                    |
-| `GEMINI_EMBEDDING_TIMEOUT`   | Timeout embedding giây (optional, mặc định `120`)                                                                    |
+| `OPENAI_EMBEDDING_MODEL`     | Model embedding OpenAI                                                                                               |
+| `OPENAI_EMBEDDING_DIMENSION` | Kích thước vector, mặc định `1536`                                                                                   |
+| `OPENAI_EMBEDDING_TIMEOUT`   | Timeout embedding giây (optional, mặc định `120`)                                                                    |
 | `SUPABASE_DATABASE_URL`      | URL PostgreSQL của Supabase (bắt buộc cho working, episodic và profile facts)                                        |
 | `SUPABASE_POOLER_URL`        | Supavisor pooler `:6543` cho checkpointer runtime (optional, fallback về DATABASE_URL)                               |
 | `SUPABASE_URL`               | Project URL của Supabase, dùng cho catalog, variants, promotions và inventory                                        |
@@ -226,7 +226,6 @@ Smoke test kiểm tra:
 Các script chẩn đoán gọi API thật, cần credential trong `.env` và không thuộc pytest:
 
 ```powershell
-python scripts/development/check_gemini_embedding.py
 python scripts/development/check_groq_models.py
 ```
 

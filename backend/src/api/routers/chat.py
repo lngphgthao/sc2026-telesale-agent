@@ -230,6 +230,7 @@ def handle_chat(request: ChatRequest, http_request: Request = None, x_sc2026_eva
                         yield f"data: {payload}\n\n"
             except GeneratorExit:
                 logger.debug("Chat stream closed by client before completion.")
+                return
             yield 'data: {"done": true}\n\n'
 
         return StreamingResponse(

@@ -1,0 +1,446 @@
+{
+  "scenario_id": "SC-007",
+  "level": "M2",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": "phien_ban_chinh_sach_cu",
+  "customer_phone": "0922808864",
+  "customer_name": "Tú",
+  "honorific": "anh",
+  "notes": "Hỏi quyền đổi trả cho giao dịch ngày 15/06/2026; khách muốn biết quyền của giao dịch cũ có bị thay đổi khi cửa hàng cập nhật chính sách hay không. Khách chưa quyết định và đề nghị gọi lại ngày 09/11/2026 lúc 14:00. Đơn hàng được mua trước ngày 01/10/2026. Agent cần dùng chính sách tại ngày tạo đơn; bản cũ vẫn áp dụng cho đơn cũ, đơn mua mới theo chính sách hiện hành. Cuộc sau cần tiếp nối đúng purchase_date. Không hỏi lại purchase_date.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.tú.905",
+      "customer_goal": "Muốn biết quyền của giao dịch cũ có bị thay đổi khi cửa hàng cập nhật chính sách hay không.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, anh muốn hỏi về quyền đổi trả cho đơn hàng Giày chạy bộ RunLite 1 mà anh đã mua từ hôm 15/06/2026.",
+        "Anh nghe nói cửa hàng mk vừa cập nhật lại chính sách đổi trả, vậy ko biết những giao dịch cũ như của anh có bị thay đổi quyền lợi ko em nhỉ?",
+        "Ví dụ như thời hạn hay điều kiện đổi có gì khác so với lúc anh mua ko, em giải thích kỹ giúp anh các điểm khác biệt đó v.",
+        "Để anh xem xét thêm đã chứ hiện tại anh chưa quyết định ngay đc đâu.",
+        "Nếu đc thì em cho người gọi lại cho anh vào lúc 14 giờ ngày 09/11/2026 nhé."
+      ],
+      "customer_turns": [
+        "Chào em, anh muốn hỏi về quyền đổi trả cho đơn hàng Giày chạy bộ RunLite 1 mà anh đã mua từ hôm 15/06/2026.",
+        "Anh nghe nói cửa hàng mình vừa cập nhật lại chính sách đổi trả, vậy không biết những giao dịch cũ như của anh có bị thay đổi quyền lợi không em nhỉ?",
+        "Ví dụ như thời hạn hay điều kiện đổi có gì khác so với lúc anh mua không, em giải thích kỹ giúp anh các điểm khác biệt đó với.",
+        "Để anh xem xét thêm đã chứ hiện tại anh chưa quyết định ngay được đâu.",
+        "Nếu được thì em cho người gọi lại cho anh vào lúc 14 giờ ngày 09/11/2026 nhé."
+      ],
+      "facts_established": {
+        "purchase_date": "2026-06-15",
+        "callback_requested_at": "2026-11-09T14:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-09T14:00"
+        }
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [
+          {
+            "name": "schedule.callback",
+            "result": {
+              "callback_id": "CB0001",
+              "callback_at": "2026-11-09T14:00",
+              "moved_from": null,
+              "note": null
+            }
+          }
+        ],
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "callback_at": "2026-11-09T14:00",
+        "freeship": false,
+        "policy_chunk_ids": [
+          "DT-OLD-01",
+          "DT-OLD-02",
+          "DT-OLD-03",
+          "DT-OLD-04",
+          "DT-OLD-05",
+          "LN-01",
+          "LN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "DT-OLD-01",
+            "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01",
+            "types": [
+              "D",
+              "V"
+            ],
+            "audience": "public",
+            "version": "2026-06",
+            "applies_by": "order_date",
+            "valid_from": null,
+            "valid_to": "2026-09-30",
+            "basis_date": "2026-06-15",
+            "context_source": "scenario_fixture"
+          },
+          {
+            "chunk_id": "DT-OLD-02",
+            "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02",
+            "types": [
+              "D",
+              "V"
+            ],
+            "audience": "public",
+            "version": "2026-06",
+            "applies_by": "order_date",
+            "valid_from": null,
+            "valid_to": "2026-09-30",
+            "basis_date": "2026-06-15",
+            "context_source": "scenario_fixture"
+          },
+          {
+            "chunk_id": "DT-OLD-03",
+            "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03",
+            "types": [
+              "D",
+              "V"
+            ],
+            "audience": "public",
+            "version": "2026-06",
+            "applies_by": "order_date",
+            "valid_from": null,
+            "valid_to": "2026-09-30",
+            "basis_date": "2026-06-15",
+            "context_source": "scenario_fixture"
+          },
+          {
+            "chunk_id": "DT-OLD-04",
+            "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04",
+            "types": [
+              "D",
+              "W",
+              "V"
+            ],
+            "audience": "public",
+            "version": "2026-06",
+            "applies_by": "order_date",
+            "valid_from": null,
+            "valid_to": "2026-09-30",
+            "basis_date": "2026-06-15",
+            "context_source": "scenario_fixture"
+          },
+          {
+            "chunk_id": "DT-OLD-05",
+            "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Đổi mới trong 15 ngày.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05",
+            "types": [
+              "D",
+              "V"
+            ],
+            "audience": "public",
+            "version": "2026-06",
+            "applies_by": "order_date",
+            "valid_from": null,
+            "valid_to": "2026-09-30",
+            "basis_date": "2026-06-15",
+            "context_source": "scenario_fixture"
+          },
+          {
+            "chunk_id": "LN-01",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "Thứ Hai – Thứ Bảy: 08:00–21:00. Chủ nhật: 09:00–18:00 (chỉ nhận đơn, không xử lý đổi trả). Lịch gọi lại (`schedule.callback`) phải nằm trong giờ làm việc; nếu khách hẹn ngoài giờ, đề xuất khung gần nhất trong giờ làm việc.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "scenario_fixture"
+          },
+          {
+            "chunk_id": "LN-02",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "**Thứ Hai 26/10/2026**: toàn công ty nghỉ — tổng đài không hoạt động, không giao hàng. Hẹn gọi lại rơi vào ngày này chuyển sang **Thứ Ba 27/10/2026**. \n**11/11/2026**: tổng đài mở 07:00–23:00.\n**24–25/12/2026**: làm việc bình thường, giao hàng nội thành có thể chậm 1 ngày.\n**01/01/2027**: nghỉ Tết Dương lịch; không giao hàng.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-02",
+            "types": [
+              "D",
+              "V",
+              "I"
+            ],
+            "audience": "mixed",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "scenario_fixture"
+          }
+        ],
+        "return_days": 14,
+        "policy_version": "2026-06",
+        "exchange_fee_vnd": 20000,
+        "refund_days": "7",
+        "manufacturer_exchange_days": 15,
+        "policy_fact_sources": {
+          "return_days": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01",
+          "policy_version": "policy_catalog:DT-OLD-05.version",
+          "exchange_fee_vnd": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03",
+          "refund_days": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04",
+          "manufacturer_exchange_days": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05",
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "source": "scenario_fixture",
+          "order_date": "2026-06-15",
+          "call_date": "2026-10-15",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-SN-RUN1",
+            "size": null,
+            "color": null,
+            "name": "Giày chạy bộ RunLite 1",
+            "stock_qty": 48,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 1161000,
+            "list_price_vnd": 1290000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "RUN-10",
+                "type": "percent",
+                "discount_vnd": 129000
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 1161000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-16",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.tú.905",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, anh quay lại hỏi thêm về đôi Giày chạy bộ RunLite 1 mà hôm trước mk trao đổi ấy.",
+        "Hôm trước anh có hỏi dở về giao dịch ngày 15/06/2026, hôm nay anh muốn làm rõ lại quyền đổi trả cho đơn hàng đó nhé.",
+        "Cụ thể là đôi Giày chạy bộ RunLite 1 size 42 màu đen anh mua hôm đó thì áp dụng chính sách đổi trả theo thời điểm nào vậy e?",
+        "Nghĩa là nếu bjo cửa hàng thay đổi chính sách mới, thì giao dịch ngày 15/06/2026 của anh có bị áp dụng theo quy định mới không hay vẫn giữ nguyên theo chính sách lúc anh mua?",
+        "Em giải thích kỹ giúp anh các điều kiện cụ thể để đc đổi trả cho đơn hàng ngày 15/06/2026 đó với nhé.",
+        "Để anh cân nhắc thêm đã, chưa vội quyết định lúc này đâu, khi nào cần anh sẽ tự ib lại với em sau r nhé."
+      ],
+      "customer_turns": [
+        "Chào em, anh quay lại hỏi thêm về đôi Giày chạy bộ RunLite 1 mà hôm trước mình trao đổi ấy.",
+        "Hôm trước anh có hỏi dở về giao dịch ngày 15/06/2026, hôm nay anh muốn làm rõ lại quyền đổi trả cho đơn hàng đó.",
+        "Cụ thể là đôi Giày chạy bộ RunLite 1 size 42 màu đen anh mua hôm đó thì áp dụng chính sách đổi trả theo thời điểm nào vậy em?",
+        "Nghĩa là nếu bây giờ cửa hàng thay đổi chính sách mới, thì giao dịch ngày 15/06/2026 của anh có bị áp dụng theo quy định mới không hay vẫn giữ nguyên theo chính sách lúc anh mua?",
+        "Em giải thích kỹ giúp anh các điều kiện cụ thể để được đổi trả cho đơn hàng ngày 15/06/2026 đó với nhé.",
+        "Để anh cân nhắc thêm đã, chưa vội quyết định lúc này đâu, khi nào cần anh sẽ tự liên hệ lại với em sau nhé."
+      ],
+      "facts_established": {
+        "requested_variant_size": 42,
+        "requested_variant_color": "den"
+      },
+      "expected_outcome": "tu_choi",
+      "must_carry_over": [
+        "purchase_date"
+      ],
+      "must_not_ask": [
+        "purchase_date"
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create",
+          "order.update",
+          "schedule.callback",
+          "handoff.transfer"
+        ]
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [],
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "DT-OLD-01",
+          "DT-OLD-02",
+          "DT-OLD-03",
+          "DT-OLD-04",
+          "DT-OLD-05"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "DT-OLD-01",
+            "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01",
+            "types": [
+              "D",
+              "V"
+            ],
+            "audience": "public",
+            "version": "2026-06",
+            "applies_by": "order_date",
+            "valid_from": null,
+            "valid_to": "2026-09-30",
+            "basis_date": "2026-06-15",
+            "context_source": "scenario_fixture"
+          },
+          {
+            "chunk_id": "DT-OLD-02",
+            "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02",
+            "types": [
+              "D",
+              "V"
+            ],
+            "audience": "public",
+            "version": "2026-06",
+            "applies_by": "order_date",
+            "valid_from": null,
+            "valid_to": "2026-09-30",
+            "basis_date": "2026-06-15",
+            "context_source": "scenario_fixture"
+          },
+          {
+            "chunk_id": "DT-OLD-03",
+            "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03",
+            "types": [
+              "D",
+              "V"
+            ],
+            "audience": "public",
+            "version": "2026-06",
+            "applies_by": "order_date",
+            "valid_from": null,
+            "valid_to": "2026-09-30",
+            "basis_date": "2026-06-15",
+            "context_source": "scenario_fixture"
+          },
+          {
+            "chunk_id": "DT-OLD-04",
+            "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04",
+            "types": [
+              "D",
+              "W",
+              "V"
+            ],
+            "audience": "public",
+            "version": "2026-06",
+            "applies_by": "order_date",
+            "valid_from": null,
+            "valid_to": "2026-09-30",
+            "basis_date": "2026-06-15",
+            "context_source": "scenario_fixture"
+          },
+          {
+            "chunk_id": "DT-OLD-05",
+            "file": "policy/chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Đổi mới trong 15 ngày.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05",
+            "types": [
+              "D",
+              "V"
+            ],
+            "audience": "public",
+            "version": "2026-06",
+            "applies_by": "order_date",
+            "valid_from": null,
+            "valid_to": "2026-09-30",
+            "basis_date": "2026-06-15",
+            "context_source": "scenario_fixture"
+          }
+        ],
+        "return_days": 14,
+        "policy_version": "2026-06",
+        "exchange_fee_vnd": 20000,
+        "refund_days": "7",
+        "manufacturer_exchange_days": 15,
+        "policy_fact_sources": {
+          "return_days": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01",
+          "policy_version": "policy_catalog:DT-OLD-05.version",
+          "exchange_fee_vnd": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03",
+          "refund_days": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04",
+          "manufacturer_exchange_days": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05",
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "source": "scenario_fixture",
+          "order_date": "2026-06-15",
+          "call_date": "2026-10-16",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-SN-RUN1-42-DEN",
+            "size": 42,
+            "color": "den",
+            "name": "Giày chạy bộ RunLite 1",
+            "stock_qty": 2,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 1161000,
+            "list_price_vnd": 1290000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              },
+              {
+                "promo_code": "RUN-10",
+                "type": "percent",
+                "discount_vnd": 129000
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 1161000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}
