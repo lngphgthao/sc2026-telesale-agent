@@ -29,7 +29,7 @@ a.brand:focus-visible {
 @media (min-width: 1251px) {
 	.sidebar,
 	.sidebar .brand,
-	.sidebar .nav button,
+	.sidebar .nav a, .sidebar .nav button,
 	.sidebar .sidebar-bottom {
 		transition:
 			padding 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -73,7 +73,7 @@ a.brand:focus-visible {
 		gap: 0;
 		padding: 0 0 0 calc(50% - 19px);
 	}
-	.app.collapsed .nav button {
+	.app.collapsed .nav a, .app.collapsed .nav button {
 		justify-content: flex-start;
 		gap: 0;
 		padding: 13px 0 13px calc(50% - 9.5px);

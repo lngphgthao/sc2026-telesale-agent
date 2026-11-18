@@ -73,8 +73,8 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	const toastTimer = useRef<number | undefined>(undefined);
 	const theme = t.channels[session.channel];
 	const ended = chat.sessionStatus === "ended";
-	const failed = !chat.sessionReady && Boolean(chat.startError);
-	const connecting = !chat.sessionReady && !failed;
+	const failed = chat.sessionInitialized && Boolean(chat.startError);
+	const connecting = !chat.sessionInitialized && !failed;
 
 	/** Errors stay on screen longer than notices; both can be closed. */
 	const notify = (message: string, error = false) => {
@@ -119,7 +119,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 		void chat.sendMessage(text);
 	};
 	const sendAsr = (text: string) => {
-		if (!chat.sessionReady || ended) {
+		if (!chat.sessionInitialized || ended) {
 			notify(copy.notReady);
 			return;
 		}
@@ -135,7 +135,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 			notify(copy.chooseAudio, true);
 			return;
 		}
-		if (!chat.sessionReady) {
+		if (!chat.sessionInitialized) {
 			notify(copy.notReady, true);
 			return;
 		}
@@ -213,7 +213,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 						</div>
 					</header>
 					<div className="customer-shell">
-						{chat.startError && !chat.sessionReady && (
+						{chat.startError && failed && (
 							<div role="alert" className="phone-callout customer-alert">
 								{copy.connectFailed(chat.startError)}{" "}
 								<button
@@ -234,7 +234,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 								busy={
 									chat.loading ||
 									chat.transcribing ||
-									!chat.sessionReady ||
+									!chat.sessionInitialized ||
 									chat.sessionStatus === "ending"
 								}
 								connecting={connecting}

@@ -269,6 +269,12 @@ def _release_turn(key: Tuple[str, str]) -> None:
         _in_flight.discard(key)
 
 
+def session_has_in_flight(session_id: str) -> bool:
+    """True khi process này đang chạy ít nhất một lượt của phiên."""
+    with _in_flight_lock:
+        return any(sid == session_id for sid, _tid in _in_flight)
+
+
 def _turn_result(response: Dict[str, Any], session_id: str, turn_id: str) -> Dict[str, Any]:
     return TurnResult(
         session_id=response.get("session_id") or session_id,

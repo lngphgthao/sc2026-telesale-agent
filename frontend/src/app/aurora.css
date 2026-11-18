@@ -719,8 +719,9 @@ h2,
 	display: grid;
 	gap: 3px;
 }
-.nav button {
+.nav a, .nav button {
 	position: relative;
+	text-decoration: none;
 	border: 0;
 	background: transparent;
 	color: #b6bcec;
@@ -736,16 +737,16 @@ h2,
 		background 0.15s,
 		color 0.15s;
 }
-.nav button:hover {
+.nav a:hover, .nav button:hover {
 	background: rgba(255, 255, 255, 0.07);
 	color: #fff;
 }
-.nav button.active {
+.nav a.active, .nav button.active {
 	background: rgba(255, 255, 255, 0.11);
 	color: #fff;
 	font-weight: 600;
 }
-.nav button.active:after {
+.nav a.active:after, .nav button.active:after {
 	content: "";
 	position: absolute;
 	right: 12px;
@@ -2716,16 +2717,16 @@ h2,
 	}
 	.brand-text,
 	.nav-label,
-	.nav button .nav-text,
+	.nav a .nav-text, .nav button .nav-text,
 	.sidebar-bottom .user-details,
 	.sidebar-bottom .side-note {
 		display: none;
 	}
-	.nav button {
+	.nav a, .nav button {
 		justify-content: center;
 		padding: 13px 5px;
 	}
-	.nav button.active:after {
+	.nav a.active:after, .nav button.active:after {
 		display: none;
 	}
 	.sidebar-bottom {
@@ -2804,7 +2805,7 @@ h2,
 	.sidebar-bottom {
 		display: none;
 	}
-	.nav button {
+	.nav a, .nav button {
 		padding: 10px;
 		border-radius: 10px;
 	}
@@ -2939,7 +2940,7 @@ h2,
 	.customer-grid {
 		grid-template-columns: 1fr;
 	}
-	.nav button {
+	.nav a, .nav button {
 		font-size: 12px;
 		padding: 9px 8px;
 	}
@@ -3237,11 +3238,11 @@ body {
 	.app.collapsed .side-note {
 		display: none;
 	}
-	.app.collapsed .nav button {
+	.app.collapsed .nav a, .app.collapsed .nav button {
 		justify-content: center;
 		padding: 13px 5px;
 	}
-	.app.collapsed .nav button.active:after {
+	.app.collapsed .nav a.active:after, .app.collapsed .nav button.active:after {
 		display: block;
 		right: auto;
 		left: -10px;
@@ -3257,8 +3258,8 @@ body {
 		display: flex;
 		justify-content: center;
 	}
-	.app.collapsed .nav button:hover:before,
-	.app.collapsed .nav button:focus-visible:before {
+	.app.collapsed .nav a:hover:before, .app.collapsed .nav button:hover:before,
+	.app.collapsed .nav a:focus-visible:before, .app.collapsed .nav button:focus-visible:before {
 		content: attr(data-tip);
 		position: absolute;
 		left: calc(100% + 16px);
@@ -3277,8 +3278,8 @@ body {
 	}
 }
 @media (min-width: 851px) and (max-width: 1250px) {
-	.nav button:hover:before,
-	.nav button:focus-visible:before {
+	.nav a:hover:before, .nav button:hover:before,
+	.nav a:focus-visible:before, .nav button:focus-visible:before {
 		content: attr(data-tip);
 		position: absolute;
 		left: calc(100% + 16px);
@@ -4483,22 +4484,22 @@ body:before {
 .nav-label {
 	color: var(--faint);
 }
-.nav button {
+.nav a, .nav button {
 	color: var(--muted);
 	border-radius: 16px;
 }
-.nav button:hover {
+.nav a:hover, .nav button:hover {
 	background: var(--hov);
 	color: var(--ink);
 }
-.nav button.active {
+.nav a.active, .nav button.active {
 	background: var(--grad);
 	color: #fff;
 	box-shadow:
 		0 14px 26px -12px rgba(79, 107, 255, 0.9),
 		inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
-.nav button.active:after {
+.nav a.active:after, .nav button.active:after {
 	background: #fff;
 }
 .sidebar-bottom {

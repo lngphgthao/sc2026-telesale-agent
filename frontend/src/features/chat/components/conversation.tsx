@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
 	DataStatus,
+	LIST_MAX_AGE_MS,
 	postSessionEnd,
 	formatDateTime,
 	avatarTone,
@@ -16,7 +17,8 @@ import { StatusTag, channelIcon, customerName, sessionLabel } from "./inbox";
 import { MessageMarkdown } from "./message-markdown";
 import { useWorkspace } from "./workspace-provider";
 
-const LIVE_POLL_MS = 3000;
+/** Live refresh: đủ nhanh cho inbox vận hành, tránh đúp request với ContextPanel. */
+const LIVE_POLL_MS = 10000;
 
 /** Class màu của nhãn danh tính; chữ nằm ở ``t.workspace.conversation.identity``. */
 export const IDENTITY_TAG_CLASS: Record<IdentityStatus, string> = {
@@ -34,10 +36,15 @@ export function Conversation() {
 	const base = id ? `/api/sessions/${encodeURIComponent(id)}` : null;
 	const [ended, setEnded] = useState(false);
 	const pollMs = ended ? undefined : LIVE_POLL_MS;
-	const session = useApiResource<SessionResponse>(base, pollMs);
+	const session = useApiResource<SessionResponse>(
+		base,
+		pollMs,
+		LIST_MAX_AGE_MS,
+	);
 	const turns = useApiPage<TurnItem>(
 		base ? `${base}/turns?limit=100` : null,
 		pollMs,
+		LIST_MAX_AGE_MS,
 	);
 	const sessionEnded = session.data?.status === "ended";
 	useEffect(() => setEnded(sessionEnded), [sessionEnded]);
@@ -72,7 +79,7 @@ export function Conversation() {
 				has_handoff: turns.items.some((turn) => turn.is_handoff),
 			})
 		: null;
-	const brief = s?.call_brief;
+	const brief = s?.call_brief ?? null;
 	const alerts = commitmentAlerts(brief, copy);
 	const icon = channelIcon(s?.channel ?? null);
 	const name = s ? customerName(s, t.workspace.inbox.unknownCustomer) : id;

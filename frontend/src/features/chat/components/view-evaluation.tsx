@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { DataStatus, useApiResource } from "@/lib/api-data";
+import { DataStatus, LIST_MAX_AGE_MS, useApiResource } from "@/lib/api-data";
 import { useI18n } from "@/lib/i18n/provider";
 import type { SessionStats } from "@/types/api";
 
@@ -150,7 +150,11 @@ function gap(copy: EvalCopy, index: number, label: string, note: string) {
 export function EvaluationView() {
 	const { t } = useI18n();
 	const copy = t.workspace.evaluation;
-	const stats = useApiResource<SessionStats>("/api/sessions/stats");
+	const stats = useApiResource<SessionStats>(
+		"/api/sessions/stats",
+		undefined,
+		LIST_MAX_AGE_MS,
+	);
 	const latency = stats.data?.latency;
 	const calls = stats.data?.calls_to_close;
 	const quality = [

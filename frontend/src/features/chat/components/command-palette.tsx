@@ -1,15 +1,22 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { fetchJson, personName } from "@/lib/api-data";
+import { fetchJson, personName, prefetchUrls, VIEW_PREFETCH_URLS } from "@/lib/api-data";
 import { useI18n } from "@/lib/i18n/provider";
 import { Icon, type IconName } from "@/lib/icons";
 import { toggleTheme } from "@/lib/theme";
 import type { CustomerListItem, Page } from "@/types/api";
 import { NAV } from "./sidebar";
-import { useWorkspace } from "./workspace-provider";
+import { useWorkspace, type ViewKey } from "./workspace-provider";
 
-type Item = { group: string; icon: IconName; label: string; hint: string; run: () => void };
+type Item = {
+	group: string;
+	icon: IconName;
+	label: string;
+	hint: string;
+	run: () => void;
+	prefetch?: () => void;
+};
 
 function useCustomerMatches(query: string) {
 	const [items, setItems] = useState<CustomerListItem[]>([]);
@@ -56,13 +63,18 @@ export function CommandPalette({
 	}, []);
 
 	const dark = typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
+	const goTo = (key: ViewKey) => {
+		prefetchUrls(VIEW_PREFETCH_URLS[key] ?? []);
+		w.setView(key);
+	};
 	const all: Item[] = [
 		...NAV.map(({ key, icon }) => ({
 			group: copy.groupGoTo,
 			icon,
 			label: t.workspace.titles[key],
 			hint: copy.hintPage,
-			run: () => w.setView(key),
+			run: () => goTo(key),
+			prefetch: () => prefetchUrls(VIEW_PREFETCH_URLS[key] ?? []),
 		})),
 		...customers.map((c) => ({
 			group: copy.groupCustomers,
@@ -166,7 +178,10 @@ export function CommandPalette({
 								id={`cmdk-${i}`}
 								aria-selected={i === current}
 								onClick={() => run(i)}
-								onPointerMove={() => i !== current && setSelected(i)}
+								onPointerMove={() => {
+									if (i !== current) setSelected(i);
+									items[i]?.prefetch?.();
+								}}
 							>
 								<span className="cmdk-ico">
 									<Icon name={it.icon} />

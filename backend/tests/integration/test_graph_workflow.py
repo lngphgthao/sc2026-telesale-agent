@@ -753,7 +753,7 @@ def test_ongoing_turn_does_not_write_episode_or_profile(tmp_path, monkeypatch):
     assert store.get_episode("SESSION-ONGOING") is None
 
 
-def test_persist_call_skips_empty_session_and_is_idempotent(tmp_path, monkeypatch):
+def test_persist_call_discards_empty_session_and_is_idempotent(tmp_path, monkeypatch):
     store = _new_sqlite_memory_store(
         f"sqlite+pysqlite:///{tmp_path / 'p2.sqlite3'}"
     )
@@ -768,9 +768,10 @@ def test_persist_call_skips_empty_session_and_is_idempotent(tmp_path, monkeypatc
     assert first["finalized"] is True
     assert first["empty_session"] is True
     assert store.get_episode("SESSION-EMPTY") is None
-    assert persistence_nodes.persist_call_node(state)["empty_session"] is True
-    with store.engine.connect() as connection:
-        assert connection.execute(text("SELECT status FROM conversation_sessions WHERE session_id='SESSION-EMPTY'")).scalar_one() == "ended"
+    assert store.get_session("SESSION-EMPTY") is None
+    second = persistence_nodes.persist_call_node(state)
+    assert second["empty_session"] is True
+    assert second["already_finalized"] is True
 
 
 def test_next_call_waits_until_the_background_commit_finishes(monkeypatch):
