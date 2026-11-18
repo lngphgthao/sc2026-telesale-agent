@@ -204,6 +204,12 @@ def _invoke_checked(tool, args: dict, state: dict) -> object:
         return _error("lookup_identifier_required", tool=name)
     if state.get("needs_identity") and name not in {"catalog.search", "inventory.check", "policy.lookup", "handoff.transfer"}:
         return _error("identity_required", missing=state.get("missing_identity_fields") or ["phone", "name"])
+    from src.graph.tool_gates import bind_policy_order, gate
+    rejected = gate(name, args, state)
+    if rejected:
+        return rejected
+    if name == "policy.lookup":
+        args = bind_policy_order(args, state)
     if runtime and args.get("order_id") and name in {"order.status", "order.update", "policy.lookup"}:
         from src.memory.working.postgres_store import get_postgres_memory_store
         from sqlalchemy import text

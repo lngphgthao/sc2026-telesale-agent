@@ -319,6 +319,10 @@ def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
     conflict = conflicting_policy_claim(response, case["evidence"])
     if conflict:
         return {"output_valid": False, "guardrail_feedback": conflict}
+    from src.graph.claim_check import claim_violation
+    unsupported = claim_violation(response, state)
+    if unsupported:
+        return {"output_valid": False, "guardrail_feedback": unsupported}
     leaked = internal_disclosure_reasons(response)
     if leaked:
         return {"output_valid": False, "guardrail_feedback": "The reply discloses internal evidence: " + ", ".join(leaked)}
@@ -416,6 +420,9 @@ def customer_needs_human(state: AgentState) -> bool:
     from src.config import get_chat_llm
     model = get_chat_llm()
     context = state.get("current_call_context") or {}
+    from src.graph.tool_gates import asks_for_handoff
+    if (context.get("original_text") or "") and not asks_for_handoff(context["original_text"]):
+        return False  # no medical words and no request for a person: the model may not choose a transfer
     case = {
         "customer_text": context.get("original_text") or "",
         "guardrail_feedback": state.get("guardrail_feedback") or "",
@@ -524,6 +531,10 @@ def safe_fallback_node(state: AgentState) -> dict:
             unanswered.append({"question": question, "lookups": lookups, "kind": outcome})
     draft = _last_draft(state)
     ordered = _order_reply(state)
+    from src.graph.claim_check import order_confirmation
+    if not ordered:
+        # The write succeeded even though the draft failed review: say what the tool returned.
+        ordered = order_confirmation(state) or ""
     if ordered:
         reply = ordered
     elif unanswered or succeeded or draft:

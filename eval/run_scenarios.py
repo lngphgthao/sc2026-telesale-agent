@@ -289,6 +289,7 @@ def run(args) -> int:
                         raise ValueError("A new call reused the previous session")
                     call_report["session_id"] = session_id
                     closing = len(call["turns"]) + 1
+                    simulator = None  # only the --simulator mode drives turns from a customer simulator
                     for number, message in list(enumerate(call["turns"], 1)) + [(closing, "")]:
                         metadata = {"run_id": args.run_id, "config": args.config, "scenario_id": sid,
                                     "call": call["call"], "turn": number, "customer_input_mode": call["input_mode"]}

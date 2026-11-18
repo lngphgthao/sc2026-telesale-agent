@@ -54,7 +54,7 @@ class QdrantVectorStore:
         self.path = path or os.getenv("QDRANT_PATH")
 
         if self.url:
-            self.client = QdrantClient(url=self.url, api_key=self.api_key)
+            self.client = QdrantClient(url=self.url, api_key=self.api_key, timeout=int(os.getenv("QDRANT_TIMEOUT", "60")))
         elif self.path:
             self.client = QdrantClient(path=self.path)
         else:
@@ -282,7 +282,7 @@ class QdrantVectorStore:
                 if field_name not in existing:
                     self.client.create_payload_index(collection_name=collection, field_name=field_name, field_schema=schema)
 
-    def upsert_points(self, collection: str, points: List[PointStruct], batch: int = 64) -> None:
+    def upsert_points(self, collection: str, points: List[PointStruct], batch: int = 16) -> None:
         for start in range(0, len(points), batch):
             self.client.upsert(collection_name=collection, points=points[start:start + batch])
 

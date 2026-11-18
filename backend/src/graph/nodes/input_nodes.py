@@ -481,6 +481,10 @@ def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
             **session_context,
         }
     choice = deterministic_intake(text) or classify_intake(text)
+    from src.graph.tool_gates import asks_for_handoff
+    if choice["action"] == "handoff_medical" and not asks_for_handoff(text):
+        # The model read a product question (sun protection, durability, cleaning agents) as medical.
+        choice = {**choice, "action": "proceed", "reply": ""}
     action = choice["action"]
     from src.graph.lookup_gate import lookup_questions
     session_context.update(lookup_questions=lookup_questions(choice.get("lookups"), text) if action == "proceed" else [],
