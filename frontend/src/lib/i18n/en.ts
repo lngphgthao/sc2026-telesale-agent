@@ -94,6 +94,10 @@ export const en = {
 		customerBody:
 			"Sign in with your name and preferred channel to start a private consultation.",
 		customerAction: "Customer sign-in",
+		guestTitle: "Guest (web chat)",
+		guestBody:
+			"Jump straight into chat with no sign-in. Handy for a quick browser demo.",
+		guestAction: "Open guest web chat",
 	},
 	login: {
 		title: "Sign in to get help",
@@ -142,6 +146,16 @@ export const en = {
 			shopName: "Vectoriis",
 			shopSubtitle: "Online · AI assistant",
 			composerPlaceholder: "Type what you'd say…",
+		},
+		Guest: {
+			label: "Guest",
+			identityLabel: "Guest",
+			identityPlaceholder: "",
+			platformName: "Vectoriis · Web chat",
+			platformSubtitle: "Quick chat · No sign-in required",
+			shopName: "Vectoriis",
+			shopSubtitle: "Web chat · Online",
+			composerPlaceholder: "Message the shop…",
 		},
 	},
 	customer: {
@@ -195,8 +209,9 @@ export const en = {
 		micDenied:
 			"Couldn't access the microphone. Allow mic access and try again.",
 		stopAria: "Stop recording and send",
-		stop: "■ Stop",
-		record: "🎙 Record",
+		stop: "Stop",
+		record: "Record",
+		recordAria: "Start recording",
 		recordFinishing: "Finishing…",
 		hearing: (text: string) => `Hearing: ${text}`,
 		connectFailed: (error: string) =>
@@ -204,14 +219,19 @@ export const en = {
 		lookingUp: "Assistant is looking it up",
 		transcribing: "Transcribing your voice",
 		calloutActive:
-			"Tap 🎙 Record to speak and Stop to send. You can also type or upload a recording.",
+			"Tap the mic to speak, Stop to send, or upload an audio file.",
 		calloutIdle: "Tap Start call to talk to the assistant.",
 		noAudio: "Your browser can't play this audio.",
 		asrLabel: "Speech recognition (ASR)",
 		assistantLabel: "Vectoriis assistant",
 		suggestionsAria: "Suggested questions",
 		composerAria: "Write a message",
-		file: "＋ File",
+		feedback: {
+			aria: "Rate this reply",
+			like: "Helpful",
+			dislike: "Not helpful",
+		},
+		file: "Upload audio",
 		inputAria: "Your message",
 		placeholderConnecting: "Connecting…",
 		placeholderStart: "Tap Start call to begin",

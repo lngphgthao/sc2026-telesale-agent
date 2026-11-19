@@ -5,6 +5,7 @@ import { useStreamingAsr } from "@/hooks/use-streaming-asr";
 import { MessageMarkdown } from "@/features/chat/components/message-markdown";
 import type { CustomerChannel } from "@/features/portal/types";
 import { useI18n } from "@/lib/i18n/provider";
+import { Icon } from "@/lib/icons";
 import type { CustomerTurn } from "../types";
 
 const WAVE_BARS = Array.from({ length: 34 }, (_, i) =>
@@ -12,6 +13,7 @@ const WAVE_BARS = Array.from({ length: 34 }, (_, i) =>
 );
 
 type CallState = "connecting" | "failed" | "idle" | "active" | "ended";
+type FeedbackVote = "up" | "down";
 
 function clock(seconds: number) {
 	return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
@@ -137,27 +139,74 @@ function MicButton({
 				onClick={recorder.stop}
 				aria-label={copy.stopAria}
 			>
-				{copy.stop} · {clock(seconds)}
+				<span className="mic-btn-icon" aria-hidden="true">
+					<Icon name="mic" />
+				</span>
+				<span>
+					{copy.stop} · {clock(seconds)}
+				</span>
 			</button>
 		);
 	}
+	const busyLabel =
+		recorder.phase === "connecting"
+			? copy.connectingButton
+			: recorder.phase === "finishing"
+				? copy.recordFinishing
+				: copy.record;
 	return (
 		<button
 			className="btn primary mic-btn"
 			type="button"
 			disabled={disabled || recorder.phase !== "idle"}
 			onClick={() => void recorder.start()}
+			aria-label={copy.recordAria}
 		>
-			{recorder.phase === "connecting"
-				? copy.connectingButton
-				: recorder.phase === "finishing"
-					? copy.recordFinishing
-					: copy.record}
+			<span className="mic-btn-icon" aria-hidden="true">
+				<Icon name="mic" />
+			</span>
+			<span>{busyLabel}</span>
 		</button>
 	);
 }
 
-/** Waiting bubble; the backend only sends the reply when it is complete, so show how long it has been working. */
+function TurnFeedback({
+	turnId,
+	vote,
+	onVote,
+}: {
+	turnId: string;
+	vote: FeedbackVote | undefined;
+	onVote: (id: string, next: FeedbackVote) => void;
+}) {
+	const { t } = useI18n();
+	const copy = t.customer.feedback;
+	return (
+		<div className="turn-feedback" role="group" aria-label={copy.aria}>
+			<button
+				type="button"
+				className={vote === "up" ? "active" : undefined}
+				aria-pressed={vote === "up"}
+				aria-label={copy.like}
+				title={copy.like}
+				onClick={() => onVote(turnId, "up")}
+			>
+				<Icon name="thumbUp" />
+			</button>
+			<button
+				type="button"
+				className={vote === "down" ? "active" : undefined}
+				aria-pressed={vote === "down"}
+				aria-label={copy.dislike}
+				title={copy.dislike}
+				onClick={() => onVote(turnId, "down")}
+			>
+				<Icon name="thumbDown" />
+			</button>
+		</div>
+	);
+}
+
 function TypingTurn({
 	mine = false,
 	label,
@@ -231,6 +280,7 @@ export function ConversationPane({
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [callStarted, setCallStarted] = useState(false);
 	const [hangingUp, setHangingUp] = useState(false);
+	const [feedback, setFeedback] = useState<Record<string, FeedbackVote>>({});
 	const callState: CallState =
 		ended || hangingUp
 			? "ended"
@@ -269,8 +319,19 @@ export function ConversationPane({
 		if (list) list.scrollTop = list.scrollHeight;
 	}, [turns, transcribing]);
 
+	const vote = (turnId: string, next: FeedbackVote) => {
+		setFeedback((prev) => {
+			if (prev[turnId] === next) {
+				const { [turnId]: _, ...rest } = prev;
+				return rest;
+			}
+			return { ...prev, [turnId]: next };
+		});
+	};
+
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
+		if (phone) return;
 		const input = inputRef.current;
 		if (!input) return;
 		const text = input.value.trim();
@@ -363,73 +424,88 @@ export function ConversationPane({
 										<MessageMarkdown text={turn.text} className="asr-text" />
 									)}
 								</div>
+								{!mine && !turn.isError && (
+									<TurnFeedback
+										turnId={turn.id}
+										vote={feedback[turn.id]}
+										onVote={vote}
+									/>
+								)}
 							</div>
 						</article>
 					);
 				})}
 				{transcribing && <TypingTurn mine label={copy.transcribing} />}
 			</div>
-			<div className="quick-replies" aria-label={copy.suggestionsAria}>
-				{copy.quickReplies.map((reply) => (
-					<button
-						key={reply.label}
-						type="button"
-						disabled={closed || busy}
-						onClick={() => onSend(reply.text)}
-					>
-						{reply.label}
-					</button>
-				))}
-			</div>
+			{!phone && (
+				<div className="quick-replies" aria-label={copy.suggestionsAria}>
+					{copy.quickReplies.map((reply) => (
+						<button
+							key={reply.label}
+							type="button"
+							disabled={closed || busy}
+							onClick={() => onSend(reply.text)}
+						>
+							{reply.label}
+						</button>
+					))}
+				</div>
+			)}
 			<form
-				className="customer-composer"
+				className={`customer-composer${phone ? " phone-composer" : ""}`}
 				onSubmit={submit}
 				aria-label={copy.composerAria}
 			>
-				{phone && <MicButton disabled={closed || busy} recorder={recorder} />}
-				{phone && recorder.phase === "idle" && (
-					<label className="upload-button" aria-disabled={closed || busy}>
-						{copy.file}
-						<input
-							type="file"
-							accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm"
-							disabled={closed || busy}
-							onChange={(event) => {
-								const file = event.target.files?.[0];
-								event.target.value = "";
-								if (file) onUpload(file);
-							}}
-						/>
-					</label>
+				{phone && callStarted && !ended && !hangingUp && (
+					<>
+						<MicButton disabled={closed || busy} recorder={recorder} />
+						<label className="upload-button" aria-disabled={closed || busy}>
+							<span className="upload-button-label">{copy.file}</span>
+							<input
+								type="file"
+								accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm"
+								disabled={closed || busy}
+								onChange={(event) => {
+									const file = event.target.files?.[0];
+									event.target.value = "";
+									if (file) onUpload(file);
+								}}
+							/>
+						</label>
+					</>
 				)}
-				<input
-					ref={inputRef}
-					type="text"
-					name="message"
-					disabled={closed}
-					placeholder={
-						connecting
-							? copy.placeholderConnecting
-							: phone && callState === "idle"
-								? copy.placeholderStart
-								: busy
-									? copy.placeholderWaiting
-									: theme.composerPlaceholder
-					}
-					aria-label={copy.inputAria}
-				/>
-				<button className="btn primary" type="submit" disabled={closed || busy}>
-					{copy.send}
-				</button>
 				{!phone && (
-					<button
-						className="btn"
-						type="button"
-						disabled={ended || busy}
-						onClick={onEnd}
-					>
-						{copy.endSession}
-					</button>
+					<>
+						<input
+							ref={inputRef}
+							type="text"
+							name="message"
+							disabled={closed}
+							placeholder={
+								connecting
+									? copy.placeholderConnecting
+									: busy
+										? copy.placeholderWaiting
+										: theme.composerPlaceholder
+							}
+							aria-label={copy.inputAria}
+						/>
+						<button
+							className="btn primary"
+							type="submit"
+							disabled={closed || busy}
+						>
+							{copy.send}
+						</button>
+						<button
+							className="btn"
+							type="button"
+							disabled={ended || busy}
+							onClick={onEnd}
+						>
+							{copy.endSession}
+						</button>
+					</>
 				)}
 			</form>
 		</div>

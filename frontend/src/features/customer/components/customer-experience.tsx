@@ -12,6 +12,7 @@ import {
 import {
 	clearCustomerSession,
 	loadCustomerSession,
+	saveCustomerSession,
 } from "@/features/portal/session";
 import type { CustomerSession } from "@/features/portal/types";
 import { useChatStream } from "@/hooks/use-chat-stream";
@@ -22,21 +23,30 @@ import { formatTurnTime, type CustomerTurn } from "../types";
 import { AdvicePanel } from "./advice-panel";
 import { ConversationPane } from "./conversation-pane";
 
-export function CustomerExperience() {
+export function CustomerExperience({
+	initialSession,
+}: {
+	initialSession?: CustomerSession;
+} = {}) {
 	const { t } = useI18n();
 	const router = useRouter();
 	const [session, setSession] = useState<CustomerSession | null | undefined>(
-		undefined,
+		initialSession ?? undefined,
 	);
 
 	useEffect(() => {
+		if (initialSession) {
+			saveCustomerSession(initialSession);
+			setSession(initialSession);
+			return;
+		}
 		const current = loadCustomerSession();
 		if (!current) {
 			router.replace("/customer/login");
 			return;
 		}
 		setSession(current);
-	}, [router]);
+	}, [router, initialSession]);
 
 	if (!session) {
 		return (

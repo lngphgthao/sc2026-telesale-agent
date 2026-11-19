@@ -18,13 +18,16 @@ export type IconName =
 	| "archive"
 	| "arrow"
 	| "phone"
+	| "mic"
 	| "search"
 	| "chevron"
 	| "moon"
 	| "sun"
 	| "plus"
 	| "logout"
-	| "info";
+	| "info"
+	| "thumbUp"
+	| "thumbDown";
 
 export function Icon({
 	name,
@@ -133,6 +136,16 @@ export function IconSprite() {
 				</symbol>
 				<symbol id="i-phone" viewBox="0 0 24 24">
 					<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+				</symbol>
+				<symbol id="i-mic" viewBox="0 0 24 24">
+					<rect x="9" y="2" width="6" height="12" rx="3" />
+					<path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" />
+				</symbol>
+				<symbol id="i-thumbUp" viewBox="0 0 24 24">
+					<path d="M7 11v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3Zm0 0 4.2-7.2A2 2 0 0 1 13 2.8V7h5.4a2 2 0 0 1 1.95 2.45l-1.2 7A2 2 0 0 1 17.2 18H7" />
+				</symbol>
+				<symbol id="i-thumbDown" viewBox="0 0 24 24">
+					<path d="M17 13V3h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-3Zm0 0-4.2 7.2A2 2 0 0 1 11 21.2V17H5.6a2 2 0 0 1-1.95-2.45l1.2-7A2 2 0 0 1 6.8 6H17" />
 				</symbol>
 				<symbol id="i-search" viewBox="0 0 24 24">
 					<circle cx="11" cy="11" r="7" />

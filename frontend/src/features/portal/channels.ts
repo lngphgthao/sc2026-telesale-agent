@@ -3,7 +3,7 @@ import type { CustomerChannel, CustomerSession } from "./types";
 
 /** Cấu hình kỹ thuật của từng kênh; nhãn và lời hiển thị nằm trong ``t.channels[id]``. */
 export type LoginChannel = {
-	id: CustomerChannel;
+	id: Exclude<CustomerChannel, "Guest">;
 	mark: string;
 	inputType: "text" | "tel";
 	autoComplete: string;
@@ -18,10 +18,12 @@ export const LOGIN_CHANNELS: LoginChannel[] = [
 export function chatChannel(channel: CustomerChannel): Channel {
 	if (channel === "Phone") return "hotline";
 	if (channel === "Zalo") return "zalo_oa";
+	if (channel === "Guest") return "web_chat";
 	return "chat_fanpage";
 }
 
 export function chatIdentity(session: CustomerSession): Identity {
+	if (session.channel === "Guest") return {};
 	if (session.channel === "Phone") return { phone: session.identity };
 	if (session.channel === "Zalo") return { zalo_id: session.identity };
 	return { fb_id: session.identity };

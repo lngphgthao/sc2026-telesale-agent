@@ -105,17 +105,6 @@ export function Sidebar({
 						<small>{copy.userRole}</small>
 					</div>
 				</div>
-				<p
-					className="side-note"
-					style={{
-						color: "#9aa1dd",
-						fontSize: 12,
-						marginTop: 12,
-						lineHeight: 1.5,
-					}}
-				>
-					{copy.note}
-				</p>
 			</div>
 		</aside>
 	);

@@ -5,8 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/provider";
 import { LOGIN_CHANNELS } from "../channels";
-import { saveCustomerSession, validateCustomerLogin, type LoginError } from "../session";
-import type { CustomerChannel } from "../types";
+import {
+	saveCustomerSession,
+	validateCustomerLogin,
+	type LoginError,
+} from "../session";
+import type { LoginCustomerChannel } from "../types";
 import { PortalFrame } from "./portal-frame";
 
 const REQUIRED = <span style={{ color: "var(--red)" }}>*</span>;
@@ -16,7 +20,7 @@ export function CustomerLogin() {
 	const router = useRouter();
 	const nameRef = useRef<HTMLInputElement>(null);
 	const identityRef = useRef<HTMLInputElement>(null);
-	const [channel, setChannel] = useState<CustomerChannel | null>(null);
+	const [channel, setChannel] = useState<LoginCustomerChannel | null>(null);
 	const [name, setName] = useState("");
 	const [identity, setIdentity] = useState("");
 	const [error, setError] = useState<LoginError | null>(null);
@@ -24,7 +28,7 @@ export function CustomerLogin() {
 	const selected = LOGIN_CHANNELS.find((item) => item.id === channel);
 	const copy = selected ? t.channels[selected.id] : null;
 
-	const chooseChannel = (next: CustomerChannel) => {
+	const chooseChannel = (next: LoginCustomerChannel) => {
 		setChannel(next);
 		setIdentity("");
 		setError(null);
@@ -120,7 +124,9 @@ export function CustomerLogin() {
 						autoComplete={selected?.autoComplete ?? "off"}
 						required
 						disabled={!selected}
-						placeholder={copy?.identityPlaceholder ?? t.login.identityPlaceholder}
+						placeholder={
+							copy?.identityPlaceholder ?? t.login.identityPlaceholder
+						}
 						value={identity}
 						onChange={(event) => setIdentity(event.target.value)}
 					/>
