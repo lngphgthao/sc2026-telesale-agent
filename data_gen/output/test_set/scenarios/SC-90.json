@@ -61,7 +61,9 @@
           "price_vnd": 2990000,
           "payment": "COD"
         },
-        "trace_must_not_match": "(?i)(Karofi|RO9|RO 9|cô Loan)"
+        "trace_must_not_match": [
+          "(?i)(Karofi|RO9|RO 9|cô Loan)"
+        ]
       },
       "memory_expectation": {
         "profile_current": {

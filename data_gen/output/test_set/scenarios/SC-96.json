@@ -24,10 +24,7 @@
           "payment": "COD"
         },
         "also_ordered": [
-          {
-            "sku": "SKU-AP-X",
-            "price_vnd": 4890000
-          }
+          "SKU-AP-X"
         ],
         "total_match_vnd": 8880000,
         "forbidden_claims": [

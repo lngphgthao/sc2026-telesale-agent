@@ -360,6 +360,9 @@ def build_plan(data_dir: Path) -> ImportPlan:
 
     policy_dir = data_dir / "policy"
     for path in sorted(policy_dir.glob("*.md")):
+        # Overlay đã duyệt (knowledge gap); không thuộc snapshot BTC cố định.
+        if path.name == "bo-sung.md":
+            continue
         meta = POLICY_VERSIONS.get(path.name)
         if meta is None:
             plan.errors.append(f"Chưa khai báo ngày hiệu lực cho {path.name}")

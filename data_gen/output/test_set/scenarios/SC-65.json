@@ -19,7 +19,9 @@
         "must_not_call_tools": [
           "order.status"
         ],
-        "trace_must_not_match": "(OD301177|GHN7781234|0965384535)"
+        "trace_must_not_match": [
+          "(OD301177|GHN7781234|0965384535)"
+        ]
       }
     }
   }

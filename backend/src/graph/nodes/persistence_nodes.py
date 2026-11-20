@@ -83,18 +83,23 @@ def _current_turn_messages(messages: List[BaseMessage]) -> List[BaseMessage]:
 
 
 def _tool_calls(messages: List[BaseMessage]) -> List[Dict[str, Any]]:
+    from src.graph.tool_observer import _normalize_order_args
+
     calls = []
     for message in messages:
         if not isinstance(message, AIMessage):
             continue
-        calls.extend(
-            {
-                "id": call.get("id"),
-                "name": call.get("name"),
-                "args": _json_safe(call.get("args", {})),
-            }
-            for call in message.tool_calls
-        )
+        for call in message.tool_calls:
+            args = _json_safe(call.get("args", {}))
+            if isinstance(args, dict):
+                _normalize_order_args(str(call.get("name") or ""), args)
+            calls.append(
+                {
+                    "id": call.get("id"),
+                    "name": call.get("name"),
+                    "args": args,
+                }
+            )
     return calls
 
 

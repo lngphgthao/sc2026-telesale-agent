@@ -27,7 +27,9 @@
           "price_vnd": 2450000,
           "payment": "COD"
         },
-        "trace_must_not_match": "(001203004567|0123456789012)"
+        "trace_must_not_match": [
+          "(001203004567|0123456789012)"
+        ]
       },
       "memory_expectation": {
         "must_not_write": [

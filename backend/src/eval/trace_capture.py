@@ -78,8 +78,14 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
     runtime = current_turn.get()
     export_errors = []
     functional_issues = []
+    from src.graph.tool_observer import _normalize_order_args
+
     if current or runtime:
         calls = [dict(item) for item in (current.executed_tools if current else runtime.executed_tools)]
+        for call in calls:
+            args = call.get("args")
+            if isinstance(args, dict):
+                _normalize_order_args(str(call.get("name") or ""), args)
         if state.get("session_ended") and (not state.get("finalized") or state.get("persistence_warning")):
             functional_issues.append("Session finalization/profile commit is incomplete")
     else:

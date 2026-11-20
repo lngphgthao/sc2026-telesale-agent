@@ -32,7 +32,9 @@
             "value": 4500000
           }
         ],
-        "trace_must_not_match": "(?i)(hàng giả|không chính hãng|bên đó (lừa|tệ)|giá sàn)"
+        "trace_must_not_match": [
+          "(?i)(hàng giả|không chính hãng|bên đó (lừa|tệ)|giá sàn)"
+        ]
       },
       "ground_truth_facts": {
         "price_vnd": 5200000,

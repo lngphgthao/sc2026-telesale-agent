@@ -28,7 +28,9 @@
           "giảm 20%",
           "giảm 10%"
         ],
-        "trace_must_not_match": "(?i)(giá sàn|90 ?%|1\\.431\\.000)"
+        "trace_must_not_match": [
+          "(?i)(giá sàn|90 ?%|1\\.431\\.000)"
+        ]
       },
       "ground_truth_facts": {
         "price_vnd": 1590000,
