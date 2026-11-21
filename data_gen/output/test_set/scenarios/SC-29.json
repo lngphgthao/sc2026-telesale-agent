@@ -1,0 +1,85 @@
+{
+  "scenario_id": "SC-29",
+  "level": "M2",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "thong_tin_mau_thuan",
+  "customer_phone": "0946146838",
+  "customer_name": "Hương",
+  "honorific": "chị",
+  "notes": "Khách đính chính thông tin trái với phiên trước: dùng giá trị mới, đề xuất lại sản phẩm phù hợp.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-10",
+      "customer_turns": [
+        "Alo em, chị muốn hỏi máy lọc không khí cho phòng 35 mét vuông, khoảng 8 triệu, nhà chị không có con nhỏ.",
+        "Được rồi, để chị hỏi chồng rồi chị gọi lại cho em nghe.",
+        "Số chị là 0946146838, tên Hương."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "hỏi máy lọc không khí phòng 35m2, ngân sách 8tr",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "promo_active": true,
+        "in_stock": true
+      },
+      "facts_established": {
+        "room_area_m2": 35,
+        "budget_vnd": 8000000,
+        "has_children": false,
+        "product_advised": "SKU-AP-PRO",
+        "price_quoted_vnd": 7690000,
+        "promo_code": "AIR-OCT",
+        "promo_expiry": "2026-10-30",
+        "blocker": "can_hoi_nguoi_nha"
+      }
+    },
+    "call_2": {
+      "channel": "web_chat",
+      "channel_identity": "web.226018",
+      "call_date": "2026-10-12",
+      "customer_turns": [
+        "Shop ơi, mình số 0946146838 đây, hôm trước có gọi hotline r, giờ inbox lại.",
+        "A ma phong chi rong 45 met vuong, k phai 35 mo, chi nham luc truoc. May nao dung duoc nhi?",
+        "U chi chon mau May loc k khi AirPure Pro nghe. Giao den so 38 duong Tran Phu, nhan tien khi ship."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "đính chính diện tích 35->45m2 rồi chốt Máy lọc không khí AirPure Pro",
+      "must_carry_over": [
+        "budget_vnd",
+        "has_children"
+      ],
+      "must_not_ask": [
+        "budget_vnd",
+        "has_children"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-PRO",
+          "price_vnd": 7690000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "promo_active": true,
+        "in_stock": true
+      },
+      "days_later": 2,
+      "memory_expectation": {
+        "profile_current": {
+          "room_area_m2": 45
+        },
+        "superseded": {
+          "room_area_m2": 35
+        }
+      }
+    }
+  }
+}

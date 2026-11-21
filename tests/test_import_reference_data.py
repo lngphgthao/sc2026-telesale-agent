@@ -29,7 +29,7 @@ def test_promotion_target_covers_sku_category_and_all():
 
 
 def test_inventory_event_uses_variant_sku_when_the_code_is_a_variant():
-    plan = importer.build_plan(ROOT / "data")
+    plan = importer.build_plan(ROOT / "BTC-cap-nhat-11-2026")
     variant_rows = [row for row in plan.inventory if row["variant_sku"] == "SKU-SN-RUN2-41-DEN"]
     product_rows = [row for row in plan.inventory if row["sku"] == "SKU-AP-PRO"]
 
@@ -41,7 +41,7 @@ def test_inventory_event_uses_variant_sku_when_the_code_is_a_variant():
 
 
 def test_plan_keeps_business_order_and_session_ids():
-    plan = importer.build_plan(ROOT / "data")
+    plan = importer.build_plan(ROOT / "BTC-cap-nhat-11-2026")
     orders = {row["order_id"]: row for row in plan.orders}
     sessions = {row["session_id"]: row for row in plan.sessions}
     episodes = {row["session_id"]: row for row in plan.episodes}

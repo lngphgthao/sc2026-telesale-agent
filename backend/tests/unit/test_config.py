@@ -2,8 +2,11 @@ from src import config
 
 
 def test_api_lifespan_initializes_and_closes_shared_connections(monkeypatch):
+    from types import SimpleNamespace
+
     from fastapi.testclient import TestClient
     from src.api import main
+    from src.memory.working import postgres_store
 
     lifecycle_calls = []
     monkeypatch.setattr(
@@ -13,13 +16,18 @@ def test_api_lifespan_initializes_and_closes_shared_connections(monkeypatch):
     )
     monkeypatch.setattr(
         main,
-        "clear_components",
-        lambda: lifecycle_calls.append("clear_components"),
+        "initialize_graph_checkpointer",
+        lambda: lifecycle_calls.append("initialize_checkpointer"),
+    )
+    monkeypatch.setattr(
+        postgres_store,
+        "get_postgres_memory_store",
+        lambda: SimpleNamespace(warm_pool=lambda: lifecycle_calls.append("warm_pool")),
     )
     monkeypatch.setattr(
         main,
-        "warmup_reranker",
-        lambda: lifecycle_calls.append("warmup_reranker"),
+        "close_graph_checkpointer",
+        lambda: lifecycle_calls.append("close_checkpointer"),
     )
     monkeypatch.setattr(
         main,
@@ -37,8 +45,9 @@ def test_api_lifespan_initializes_and_closes_shared_connections(monkeypatch):
 
     assert lifecycle_calls == [
         "initialize",
-        "warmup_reranker",
-        "clear_components",
+        "initialize_checkpointer",
+        "warm_pool",
+        "close_checkpointer",
         "close_working_memory_store",
         "close",
     ]
@@ -61,7 +70,7 @@ def test_shared_connections_are_created_once_and_closed(monkeypatch):
     dense_embedder = FakeEmbedder()
     monkeypatch.setattr(config, "MongoStore", lambda: mongo_store)
     monkeypatch.setattr(config, "QdrantVectorStore", lambda: vector_store)
-    monkeypatch.setattr(config, "GeminiDenseEmbedder", lambda: dense_embedder)
+    monkeypatch.setattr(config, "OpenAIDenseEmbedder", lambda: dense_embedder)
     monkeypatch.setattr(config, "_connections", None)
 
     first = config.get_shared_connections()

@@ -1,0 +1,70 @@
+{
+  "call_id": "DS-C015-S2",
+  "gold_extraction": {
+    "intent": "can_nhac",
+    "product": "SKU-AP-X",
+    "price_quoted_vnd": null,
+    "callback_date": "2026-10-07",
+    "decision_maker": "nguoi_nha",
+    "outcome": "hen_goi_lai",
+    "objection": "hoi_y_kien_nguoi_nha",
+    "sentiment": "trung_tính",
+    "commitments": [
+      {
+        "type": "callback",
+        "at": "2026-10-07"
+      }
+    ]
+  },
+  "customer_ref": "DS-C015",
+  "session_index": 2,
+  "channel": "hotline",
+  "call_date": "2026-10-05",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "industry": "gia-dung",
+  "region": "nam",
+  "hard_case": null,
+  "outcome": "hen_goi_lai",
+  "initiated_by": "customer",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo, anh có nhắn tin Facebook bên em về món hàng đó đấy.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "customer",
+      "text": "Alo em, anh gọi lại về cái máy lọc hông khí AirPure X hôm trước.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào anh Nam. Anh đã trao đổi với bà xã chưa?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Rồi rồi, mà bà xã anh còn muốn coi thêm, anh chưa quyết được đâu.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Vâng, em sẽ liên hệ lại sau.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "channel"
+}

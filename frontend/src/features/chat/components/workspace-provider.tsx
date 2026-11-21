@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname, useRouter } from "next/navigation";
 import { readStored, writeStored } from "@/lib/theme";
 
-export type ViewKey = "workspace" | "customers" | "products" | "promotions" | "policies";
+export type ViewKey = "workspace" | "customers" | "products" | "promotions" | "policies" | "evaluation";
 export type ContextTab = "overview" | "journey" | "case";
 /**
  * ``wide`` widens the dialog for detail sheets (customer, product, promotion).
@@ -40,7 +40,7 @@ interface WorkspaceCtx {
 }
 
 const Ctx = createContext<WorkspaceCtx | null>(null);
-const SECTION_VIEWS: ViewKey[] = ["customers", "products", "promotions", "policies"];
+const SECTION_VIEWS: ViewKey[] = ["customers", "products", "promotions", "policies", "evaluation"];
 const CONTEXT_KEY = "sc.context";
 const TOAST_MS = 3200;
 const TOAST_ERROR_MS = 8000;

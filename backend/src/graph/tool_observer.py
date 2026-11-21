@@ -36,6 +36,11 @@ from typing import Any, Callable, Dict, List, Optional, Sequence
 from src.graph.privacy import ensure_privacy_filter
 
 logger = logging.getLogger("src.graph.tool_observer")
+
+_READ_CACHE_TOOLS = {
+    "crm.get_customer", "catalog.search", "pricing.get_quote", "pricing.quote_order",
+    "inventory.check", "order.status", "memory.read", "policy.lookup",
+}
 ensure_privacy_filter(logger)
 
 # ---------------------------------------------------------------------------
@@ -300,6 +305,29 @@ def _persist_tool_call(
         logger.debug("Tool call %s was not written to tool_calls.", tool_name, exc_info=True)
 
 
+def _order_line_mapping(item: Any) -> Any:
+    """Một dòng đơn là object. Model đôi khi ghi thành chuỗi sku='…' qty=1 price_vnd=…."""
+    if not isinstance(item, str):
+        return item
+    try:
+        loaded = json.loads(item)
+    except ValueError:
+        loaded = None
+    if isinstance(loaded, dict):
+        return loaded
+    parsed: Dict[str, Any] = {}
+    for key, quoted, number, bare in re.findall(r"(\w+)=(?:'([^']*)'|(-?\d+)|(\S+))", item):
+        parsed[key] = int(number) if number else (quoted or bare)
+    return parsed or item
+
+
+def _normalize_order_args(tool_name: str, args: Dict[str, Any]) -> None:
+    """Trace và lần gọi tool cùng nhận dòng hàng dạng object, đúng schema order.create."""
+    if tool_name != "order.create" or not isinstance(args.get("lines"), list):
+        return
+    args["lines"] = [_order_line_mapping(item) for item in args["lines"]]
+
+
 def observe_tool(tool_fn: Any) -> Any:
     """Wrap a LangChain @tool so every invocation emits structured logs.
 
@@ -328,6 +356,19 @@ def observe_tool(tool_fn: Any) -> Any:
                 if "on" in fields:
                     raw_args["on"] = evaluation.call_date if evaluation else runtime.call_date
                 input_args = {**input_args, "args": raw_args} if tool_envelope else raw_args
+            _normalize_order_args(tool_name, raw_args)
+            cache_key = None
+            if runtime and tool_name in _READ_CACHE_TOOLS:
+                from src.graph.runtime import invocation_key
+                cache_key = invocation_key(tool_name, raw_args)
+                with runtime.key_lock(cache_key):
+                    if cache_key in runtime.read_results:
+                        runtime.cache_hits += 1
+                        return runtime.read_results[cache_key]
+                    return _record(cache_key, raw_args, evaluation, runtime, input_args, args_rest, kwargs)
+            return _record(None, raw_args, evaluation, runtime, input_args, args_rest, kwargs)
+
+        def _record(cache_key: str | None, raw_args: dict, evaluation: Any, runtime: Any, input_args: Any, args_rest: tuple, kwargs: dict) -> Any:
             captured = {"name": tool_name, "args": raw_args}
             if evaluation:
                 evaluation.executed_tools.append(captured)
@@ -390,6 +431,9 @@ def observe_tool(tool_fn: Any) -> Any:
                         status,
                         duration_ms,
                     )
+                if cache_key is not None and exc is None and runtime:
+                    # shortcut: same-turn cache misses stock just reduced by order.create
+                    runtime.read_results[cache_key] = result
 
         try:
             tool_fn.invoke = _patched_invoke  # type: ignore[attr-defined]
@@ -419,8 +463,8 @@ def log_catalog_search_detail(
     category: Optional[str],
     top_k: int,
     backend: str,
-    candidates_before_rerank: int,
-    candidates_after_rerank: int,
+    candidates_retrieved: int,
+    candidates_unique: int,
     supabase_products: int,
     supabase_variants: int,
     final_items: int,
@@ -432,8 +476,8 @@ def log_catalog_search_detail(
     """Emit a single DEBUG line with full catalog.search execution details.
 
     Called from within ``catalog_search`` implementation to give visibility
-    into query routing, vector search results, Supabase hydration, and
-    reranking outcome — without polluting INFO logs.
+    into query routing, vector search results and Supabase hydration
+    — without polluting INFO logs.
     """
     if _min_level() > logging.DEBUG:
         return
@@ -452,7 +496,7 @@ def log_catalog_search_detail(
     logger.debug(
         "[TOOL][run=%s][tool=catalog.search] DETAIL "
         "query=%s sku=%s cat=%s top_k=%s backend=%s "
-        "candidates_before=%s candidates_after=%s "
+        "candidates_retrieved=%s candidates_unique=%s "
         "supabase_products=%s supabase_variants=%s "
         "final_items=%s duration_ms=%s status=%s "
         "top=[%s]%s",
@@ -462,8 +506,8 @@ def log_catalog_search_detail(
         category or "none",
         top_k,
         backend,
-        candidates_before_rerank,
-        candidates_after_rerank,
+        candidates_retrieved,
+        candidates_unique,
         supabase_products,
         supabase_variants,
         final_items,

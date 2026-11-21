@@ -7,7 +7,7 @@ from copy import deepcopy
 
 from src.graph.runtime import current_turn, invocation_key, json_result
 
-REUSABLE = {"catalog.search", "pricing.get_quote", "inventory.check", "policy.lookup"}
+REUSABLE = {"catalog.search", "pricing.get_quote", "pricing.quote_order", "inventory.check", "policy.lookup"}
 
 
 def dependencies(state):
@@ -53,12 +53,16 @@ def collect_evidence(state):
     budget = _active_budget(state)
     entries = {}
     for entry in state.get("tool_evidence") or []:
+        if entry.get("name") == "policy.lookup":
+            from src.knowledge_gap.store import GapStore
+            if (entry.get("result") or {}).get("knowledge_gap_sha256") != GapStore().snapshot():
+                continue
         if entry.get("session_id") != state.get("session_id") or entry.get("customer_id") != state.get("customer_id") or entry.get("on") != on:
             continue
         ttl = float(os.getenv("GRAPH_EVIDENCE_TTL_SECONDS", "300"))
         if now - entry.get("observed_at", 0) > ttl:
             continue
-        if entry["name"] in {"pricing.get_quote", "inventory.check"} and entry.get("conditions") != conditions:
+        if entry["name"] in {"pricing.get_quote", "pricing.quote_order", "inventory.check"} and entry.get("conditions") != conditions:
             continue
         if not _search_matches_budget(entry["name"], entry.get("args") or {}, budget):
             continue

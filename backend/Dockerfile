@@ -13,14 +13,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-# Pre-install CPU-only PyTorch wheel (~180MB) to prevent pulling ~2.7GB CUDA binaries
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
-
-# Install remaining Python dependencies
+# Install Python dependencies
 COPY backend/requirements.txt ./requirements.txt
 COPY backend/src/asr/requirements.txt ./src/asr/requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
 
 # Stage 2: Lean Production Runner (No compilers or cached build files)
 FROM python:3.11-slim AS runner
@@ -31,9 +28,10 @@ WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-# Copy backend application source and read-only reference data
+# Copy backend application source. ./data (Qdrant, BM25 and RAG manifests) is a
+# compose volume, not baked into the image, so the build works without it.
 COPY backend/src ./backend/src
-COPY data ./data
+RUN mkdir -p /app/data
 
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1

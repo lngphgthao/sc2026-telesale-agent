@@ -1,0 +1,30 @@
+{
+  "industry": "gia-dung",
+  "region": "bac",
+  "split": "golden",
+  "synthetic": true,
+  "simulator": {
+    "persona_profile": "Khách thận trọng, luôn nói phải hỏi ý kiến người nhà trước khi quyết; không đưa thông tin mới nếu chưa được hỏi.",
+    "patience_init": 5,
+    "patience_decay_per_repeated_question": 1,
+    "on_zero": "doi_gap_nguoi_that_hoac_cup_may",
+    "fallback": "customer_turns (kịch bản cố định, chạy offline không cần LLM)"
+  },
+  "calls": {
+    "call_1": {
+      "extra_assertions": [],
+      "slot_changes": null,
+      "initiated_by": "customer"
+    },
+    "call_2": {
+      "extra_assertions": [],
+      "slot_changes": null,
+      "initiated_by": "customer",
+      "identity_bridge": {
+        "phone": "0901557664",
+        "from_channel": "hotline"
+      },
+      "prior_recall": "phone"
+    }
+  }
+}

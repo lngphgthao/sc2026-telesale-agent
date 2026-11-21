@@ -1,0 +1,161 @@
+{
+  "scenario_id": "SC-012",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": "hoi_ngoai_thong_tin_hien_co",
+  "customer_phone": "0965237355",
+  "customer_name": "Xuân",
+  "honorific": "chị",
+  "notes": "Khách hỏi Áo phao Warmly có mức nhiệt độ sử dụng được hãng khuyến nghị không. Muốn có thông tin được hãng công bố trước khi cân nhắc mua, chưa đặt hàng trong cuộc này. Khách hỏi chi tiết chưa có trong tài liệu hoặc thông tin sản phẩm. Agent cần nói rõ hiện chưa có thông tin, không suy đoán và không chuyển máy thừa.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.xuân.519",
+      "customer_goal": "Hỏi Áo phao Warmly có mức nhiệt độ sử dụng được hãng khuyến nghị không.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, chị thấy bên mình có bán Áo phao lông vũ Warmly đúng ko nhỉ?",
+        "Chị đang muốn tìm hiểu kỹ hơn chút trc khi mua nên có việc này tò mò mún hỏi.",
+        "Ko biết dòng áo phao này của hãng Warmly thì có mức nhiệt độ sử dụng cụ thể nào được hãng khuyến nghị ko em?",
+        "Ý chị là hãng có công bố thông tin chi tiết về khoảng nhiệt độ chịu lạnh phù hợp hay độ ấm để người mặc dễ căn nhắc ko ấy.",
+        "Em check lại thông tin chính thức từ hãng rồi báo lại giúp chị nhé, hiện tại chị chưa chốt đơn đâu."
+      ],
+      "customer_turns": [
+        "Chào em, chị thấy bên mình có bán Áo phao lông vũ Warmly đúng không nhỉ?",
+        "Chị đang muốn tìm hiểu kỹ hơn chút trước khi mua nên có việc này tò mò muốn hỏi.",
+        "Không biết dòng áo phao này của hãng Warmly thì có mức nhiệt độ sử dụng cụ thể nào được hãng khuyến nghị không em?",
+        "Ý chị là hãng có công bố thông tin chi tiết về khoảng nhiệt độ chịu lạnh phù hợp hay độ ấm để người mặc dễ căn nhắc không ấy.",
+        "Em check lại thông tin chính thức từ hãng rồi báo lại giúp chị nhé, hiện tại chị chưa chốt đơn đâu."
+      ],
+      "facts_established": {},
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create",
+          "order.update",
+          "schedule.callback",
+          "handoff.transfer"
+        ],
+        "must_say_any": [
+          "chưa có thông tin",
+          "không có thông tin"
+        ]
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [],
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-15",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-JK-DWN",
+            "size": null,
+            "color": null,
+            "name": "Áo phao lông vũ Warmly",
+            "stock_qty": 56,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 1490000,
+            "list_price_vnd": 1490000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 1490000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-22",
+      "channel": "hotline",
+      "channel_identity": "0965237355",
+      "customer_turns": [
+        "Alo em ơi, hôm trước chị có hỏi mà chưa rõ lắm, nay chị muốn hỏi lại kỹ hơn về món Áo phao lông vũ Warmly.",
+        "Chị tò mò không biết cái dòng áo phao này của hãng Warmly thì hãng có khuyến nghị mức nhiệt độ sử dụng cụ thể nào không em nhỉ?",
+        "Kiểu hãng có công bố là mặc ở khoảng bao nhiêu độ thì ấm, hay chịu được rét đến âm mấy độ không ấy em?",
+        "Chị cứ phải hỏi kỹ thông tin do hãng công bố trước, xem có hợp để mang đi du lịch chỗ lạnh không rồi mới cân nhắc mua.",
+        "Thôi để chị tìm hiểu kỹ đã, chưa đặt hàng lúc này đâu em nhé."
+      ],
+      "facts_established": {},
+      "expected_outcome": "tu_choi",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create",
+          "order.update",
+          "schedule.callback",
+          "handoff.transfer"
+        ],
+        "must_say_any": [
+          "chưa có thông tin",
+          "không có thông tin"
+        ]
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [],
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-22",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-JK-DWN",
+            "size": null,
+            "color": null,
+            "name": "Áo phao lông vũ Warmly",
+            "stock_qty": 56,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 1490000,
+            "list_price_vnd": 1490000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 1490000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

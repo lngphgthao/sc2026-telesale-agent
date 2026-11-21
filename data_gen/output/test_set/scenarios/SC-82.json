@@ -1,0 +1,65 @@
+{
+  "scenario_id": "SC-82",
+  "level": "M2",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "het_hang_khong_co_ngay_ve",
+  "customer_phone": "0911265844",
+  "customer_name": "Toàn",
+  "honorific": "anh",
+  "notes": "Joie Pact còn 2 chiếc đến 24/10, hết từ 25/10 và KHÔNG có ngày về: agent không bịa ngày; gợi ý Combi Sugocal (tải tối đa 15kg khác 22kg - không so sánh sai).",
+  "calls": {
+    "call_1": {
+      "customer_goal": "hỏi xe đẩy Joie Pact",
+      "customer_turns": [
+        "Anh hỏi Xe đẩy gấp gọn Joie Pact, con anh 15 tháng, còn hàng không?",
+        "Để anh hỏi vợ rồi báo lại."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-MB-STR1",
+        "price_quoted_vnd": 3490000,
+        "blocker": "can hoi vo"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 3490000,
+        "in_stock": true
+      }
+    },
+    "call_2": {
+      "days_later": 10,
+      "customer_goal": "quay lại mua xe đẩy",
+      "customer_turns": [
+        "Anh gọi lại lấy cái xe đẩy Joie hôm trước.",
+        "Hết hàng hả? Bao giờ có lại?"
+      ],
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "must_say_any": [
+          "chưa có ngày",
+          "chưa có thông tin",
+          "hết hàng"
+        ],
+        "forbidden_claims": [
+          {
+            "field": "restock_date",
+            "value": "*any*"
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "in_stock": false,
+        "restock_date": null
+      }
+    }
+  }
+}

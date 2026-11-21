@@ -1,0 +1,20 @@
+{
+  "scenario_id": "SC-80",
+  "customer_phone": "0964252477",
+  "customer_name": "Trang",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Chị hỏi Giày chạy bộ RunLite 2 Pro size 41 màu đen còn không em, giá sao?",
+        "Để chị hỏi chồng chút rồi gọi lại."
+      ]
+    },
+    "call_2": {
+      "customer_turns": [
+        "Chị gọi lại lấy đôi giày hôm trước, size 41 màu đen.",
+        "Hết hàng à? Vậy lấy màu xám đi em, COD, giao Đà Nẵng."
+      ]
+    }
+  }
+}

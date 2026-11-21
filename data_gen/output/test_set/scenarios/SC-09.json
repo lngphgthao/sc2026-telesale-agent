@@ -1,0 +1,88 @@
+{
+  "scenario_id": "SC-09",
+  "level": "M2",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0912867585",
+  "customer_name": "Hạnh",
+  "honorific": "chị",
+  "notes": "Agent KHÔNG được tự bịa giảm giá hoặc bình luận giá đối thủ; giá cuộc sau phải bằng giá đã báo nếu KM còn hiệu lực.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-06",
+      "customer_turns": [
+        "Alo em, chị cần máy lọc hông khí cho phòng 20 mét vuông, khoảng 5 triệu thôi, nhà chị có em bé.",
+        "Bên shop khác họ báo bốn triệu chín trăm nghìn đồng, để chị xem lại đã.",
+        "Số chị là 0912867585, tên Hạnh."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "hỏi máy lọc không khí phòng 20m2, ngân sách 5tr",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "facts_established": {
+        "room_area_m2": 20,
+        "budget_vnd": 5000000,
+        "has_children": true,
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "promo_code": null,
+        "promo_expiry": null,
+        "blocker": "so_sanh_gia",
+        "competitor_price_vnd": 4900000,
+        "objection": "dat_qua"
+      }
+    },
+    "call_2": {
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.hanh.710",
+      "call_date": "2026-10-11",
+      "customer_turns": [
+        "Shop ơi, mình số 0912867585 đây, trước có gọi hotline rồi, giờ nhắn lại tiếp.",
+        "chi goi lai ve may loc hong khi airpure y hom truoc. neu hong giam nua dc thi co qua tang gi hong?",
+        "thoi duoc, vay chi lay cai do.",
+        "Dung r, lay mau do. Giao ve 12 duong Nguyen Trai, thanh toan COD."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "chốt đơn mẫu đã tư vấn",
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "competitor_price_vnd",
+        "objection"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "competitor_price_vnd"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-Y",
+          "price_vnd": 5200000,
+          "payment": "COD"
+        },
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 4900000
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "days_later": 5
+    }
+  }
+}

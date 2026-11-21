@@ -11,6 +11,38 @@ from src.eval.trace_extractors import extract_claims, extract_facts_used, extrac
 from src.eval.service import digest
 
 
+def memory_writes_from_calls(calls, source: str) -> list:
+    """Facts this turn's memory.write accepted or queued. Not the later profile commit."""
+    writes = []
+    for call in calls or []:
+        if call.get("name") != "memory.write":
+            continue
+        result = call.get("result") if isinstance(call.get("result"), dict) else {}
+        if result.get("status") not in {"accepted", "queued_for_session_commit"}:
+            continue
+        args = call.get("args") or {}
+        key = args.get("key") or result.get("key")
+        if not isinstance(key, str) or not key.strip():
+            continue
+        if "value" in args:
+            value = args["value"]
+        elif "value" in result:
+            value = result["value"]
+        else:
+            continue
+        op = args.get("op") or result.get("op") or "set"
+        if op not in {"set", "supersede", "delete"}:
+            op = "set"
+        writes.append({
+            "key": key,
+            "value": value,
+            "op": op,
+            "customer_id": result.get("customer_id") or args.get("customer_id"),
+            "source": source,
+        })
+    return writes
+
+
 def tool_failures(calls):
     failures = []
     for call in calls:
@@ -46,8 +78,14 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
     runtime = current_turn.get()
     export_errors = []
     functional_issues = []
+    from src.graph.tool_observer import _normalize_order_args
+
     if current or runtime:
         calls = [dict(item) for item in (current.executed_tools if current else runtime.executed_tools)]
+        for call in calls:
+            args = call.get("args")
+            if isinstance(args, dict):
+                _normalize_order_args(str(call.get("name") or ""), args)
         if state.get("session_ended") and (not state.get("finalized") or state.get("persistence_warning")):
             functional_issues.append("Session finalization/profile commit is incomplete")
     else:
@@ -57,24 +95,20 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
     brief = state.get("call_brief") or {}
     if current and brief.get("memory_status") in {"partial", "error"}:
         functional_issues.append("Call Brief or authoritative memory reads are incomplete")
-    writes = []
-    if state.get("session_ended"):
-        try:
-            for fact in get_postgres_memory_store().committed_facts_for_session(state["session_id"]):
-                writes.append({key: fact[key] for key in ("key", "value", "customer_id", "op")})
-                writes[-1]["source"] = f"{metadata['call']}#turn{fact['turn']}"
-        except Exception as error:
-            writes = None
-            export_errors.append({"field": "memory_writes", "type": type(error).__name__})
+    writes = memory_writes_from_calls(calls, f"{metadata['call']}#turn{metadata['turn']}")
     total_ms = max(0, (ended_ns - started_ns) // 1_000_000)
     from src.graph.evidence import reusable_evidence
     reused = [entry for entry in reusable_evidence(state) if entry["source_turn_id"] != state.get("turn_id")]
     extraction_calls = calls + [{"name": entry["name"], "args": entry["args"], "result": entry["result"]} for entry in reused]
-    first_ns = runtime.first_answer_ns if runtime and runtime.on_segment and runtime.first_answer_ns else ended_ns
-    ttft_ms = max(0, (first_ns - started_ns) // 1_000_000)
+    # TTFT is the first model token. Publication can be later because the reply
+    # stays buffered until review; that release time is total, not TTFT.
+    token_ns = runtime.first_token_ns if runtime and runtime.first_token_ns else None
+    if token_ns is None and runtime and runtime.first_answer_ns:
+        token_ns = runtime.first_answer_ns
+    if token_ns is None:
+        token_ns = ended_ns
+    ttft_ms = max(0, (token_ns - started_ns) // 1_000_000)
     extraction_started = time.perf_counter_ns()
-    structured = (state.get("current_call_context") or {}).get("trace_labels") or {}
-    use_structured = bool(state.get("controlled_answer") and structured.get("source") == "rendered_blocks")
     fact_calls = calls or _tool_calls(messages)
     labels = {}
     for field, extractor, arguments in (
@@ -87,10 +121,6 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
         except Exception as error:
             labels[field] = None
             export_errors.append({"field": field, "type": type(error).__name__})
-    if use_structured and labels.get("questions") is not None:
-        labels["questions"] = list(structured.get("questions") or [])
-        if structured.get("claims"):
-            labels["claims"] = list(structured["claims"])
     extractor_ms = (time.perf_counter_ns() - extraction_started) / 1_000_000
     row = {
         **{key: metadata[key] for key in required},
@@ -125,15 +155,18 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
         except Exception as error:
             stored_names = None
             export_errors.append({"field": "tool_database_verification", "type": type(error).__name__})
+    from src.knowledge_gap.store import GapStore
     evidence = {
+        "knowledge_gap_sha256": GapStore().snapshot(),
         "timing_protocol_version": 2,
         "reply_source": state.get("reply_source"),
         "output_review_passed": bool(state.get("output_valid")),
+        "output_review_method": state.get("output_review_method"),
         "graph_completed": True, "session_id": state.get("session_id"),
         "identity_resolution": {"status": state.get("identity_status"),
                                 "resolved": bool(state.get("customer_id")) and state.get("identity_status") == "resolved",
                                 "different_caller_declared": bool(re.search(r"(?:không|ko|khong).{0,8}phải.{0,18}(?:người|nguoi).{0,20}(?:trước|truoc)", customer_text, re.I))},
-        "response_mode": "verified_segments" if runtime and runtime.on_segment and state.get("controlled_answer") else "buffered",
+        "response_mode": "buffered",
         "cache_hits": runtime.cache_hits if runtime else 0,
         "planner_steps": runtime.planner_steps if runtime else None,
         "phase_latency_ms": runtime.phases if runtime else {},
@@ -157,7 +190,7 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
         "functional_issues": functional_issues,
         "export_errors": export_errors,
         "extractor": {"version": "conservative-rules-v3", "metric_ready": False,
-                      "status": "failed" if any(labels[k] is None for k in labels) else "structured_pending_audit" if use_structured else "requires_audit",
+                      "status": "failed" if any(labels[k] is None for k in labels) else "requires_audit",
                       "postprocess_ms": extractor_ms,
                       "warnings": ["Question has no recognized slot"] if any(q["slot"] == "other" for q in labels.get("questions") or []) else []},
         "customer_fingerprint": digest(state["customer_id"]) if state.get("customer_id") else None,

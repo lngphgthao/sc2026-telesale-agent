@@ -10,7 +10,7 @@ import pytest
 from fastapi import HTTPException
 
 from src.eval.service import replay_or_reject
-from src.eval.trace_capture import capture_turn, tool_failures
+from src.eval.trace_capture import capture_turn, memory_writes_from_calls, tool_failures
 from src.eval.trace_export import append_trace, mask_known, prepare_trace
 from src.eval.trace_extractors import extract_claims, extract_questions, extract_facts_used
 
@@ -48,6 +48,21 @@ def test_missing_brief_and_extractor_failure_preserve_actual_execution(monkeypat
     assert evidence["export_errors"][0]["field"] == "questions"
 
 
+def test_memory_writes_come_from_this_turn():
+    calls = [
+        {"name": "memory.write", "args": {"key": "budget_vnd", "value": 5000000, "op": "set"},
+         "result": {"status": "queued_for_session_commit", "customer_id": "C1"}},
+        {"name": "memory.write", "args": {"key": "competitor_price_vnd", "value": 1, "op": "set"},
+         "result": {"status": "accepted", "customer_id": "C1"}},
+        {"name": "memory.write", "args": {"key": "address", "value": "x"}, "result": {"status": "rejected"}},
+        {"name": "inventory.check", "args": {"sku": "SKU"}, "result": {"in_stock": True}},
+    ]
+    assert memory_writes_from_calls(calls, "call_1#turn2") == [
+        {"key": "budget_vnd", "value": 5000000, "op": "set", "customer_id": "C1", "source": "call_1#turn2"},
+        {"key": "competitor_price_vnd", "value": 1, "op": "set", "customer_id": "C1", "source": "call_1#turn2"},
+    ]
+
+
 def test_business_errors_do_not_become_infrastructure_failures():
     calls = [{"name": "order.create", "result": {"status": "rejected", "error": "out_of_stock"}},
              {"name": "inventory.check", "result": {"status": "error", "error": "connection_timeout"}}]
@@ -64,7 +79,10 @@ def test_export_gap_remains_visible_in_coverage(tmp_path):
     result = inspect_trace(path, {"S": {"calls": {"call_1": {"customer_turns": ["first", "second"]}}}}, "full")
     assert len(result["rows"]) == 1
     assert result["schema_valid"] and not result["complete"]
-    assert result["coverage"]["missing_turns"] == [{"scenario_id": "S", "call": "call_1", "turn": 1}]
+    assert result["coverage"]["missing_turns"] == [
+        {"scenario_id": "S", "call": "call_1", "turn": 1},
+        {"scenario_id": "S", "call": "call_1", "turn": 3},
+    ]
 
 
 def test_seed_history_has_no_invented_format_and_duplicate_ids_fail(tmp_path):
@@ -111,15 +129,15 @@ def test_runner_preserves_execution_and_accounts_for_unstarted_scenarios(tmp_pat
           scenario=None, scenarios=folder, overwrite=False, backend="http://localhost:8000", env_file=tmp_path / "absent", compare_to=None)
     result = runner.run(args)
     report = json.loads((tmp_path / "full.run.json").read_text(encoding="utf-8"))
-    assert report["expected_turns"] == 4
+    assert report["expected_turns"] == 6
     if failure == "interrupt":
         assert result == 130 and len(calls) == 1
-        assert report["unexecuted_turns"] == 3 and report["failed_turns"] == 1
+        assert report["unexecuted_turns"] == 5 and report["failed_turns"] == 1
         assert report["scenarios"][1]["status"] == "interrupted"
     else:
-        assert result == 3 and len(calls) == 4
-        assert report["runner_completed"] and report["completed_agent_turns"] == 4
-        assert report["traced_turns"] == 0 and report["failed_turns"] == 4
+        assert result == 3 and len(calls) == 6
+        assert report["runner_completed"] and report["completed_agent_turns"] == 6
+        assert report["traced_turns"] == 0 and report["failed_turns"] == 6
         assert not report["qualified_for_metrics"]
 
 
@@ -182,7 +200,8 @@ def test_nested_pii_is_masked_and_valid_jsonl_rejects_raw_phone(tmp_path):
     cleaned = prepare_trace(row)
     assert "0901234567" not in json.dumps(cleaned, ensure_ascii=False)
     clean_path = tmp_path / "clean.jsonl"
-    clean_path.write_text(json.dumps(cleaned, ensure_ascii=False) + "\n", encoding="utf-8")
+    closing = {**cleaned, "turn": 2, "customer_text": ""}
+    clean_path.write_text("\n".join(json.dumps(item, ensure_ascii=False) for item in (cleaned, closing)) + "\n", encoding="utf-8")
     accepted = inspect_trace(clean_path, {"S": {"calls": {"call_1": {"customer_turns": [cleaned["customer_text"]]}}}}, "full")
     assert accepted["schema_valid"] and accepted["complete"]
 

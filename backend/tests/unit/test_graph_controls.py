@@ -39,52 +39,84 @@ def test_preparation_does_not_exhaust_planning_deadline(monkeypatch):
     assert runtime.remaining() == 0
 
 
-def test_order_reads_basket_from_the_latest_quote_and_writes_both_lines(monkeypatch):
-    from sqlalchemy import create_engine
+def test_order_writes_explicit_lines_and_leaves_split_basket_out(monkeypatch):
+    from sqlalchemy import create_engine, event
     from src.tools import tool_repository
-    runtime = runtime_for()
-    runtime.executed_tools.append({
-        "name": "pricing.get_quote",
-        "args": {"sku": "SKU-CHEAP", "qty": 1, "basket_skus": ["SKU-DEAR"]},
-        "result": {"sku": "SKU-CHEAP", "final_price_vnd": 2445000},
+    engine = create_engine("sqlite+pysqlite://")
+    @event.listens_for(engine, "connect")
+    def attach_public(connection, _record):
+        connection.execute("ATTACH DATABASE ':memory:' AS public")
+    with engine.begin() as connection:
+        connection.execute(text("CREATE TABLE public.customers (customer_id TEXT PRIMARY KEY, phone TEXT)"))
+        connection.execute(text("INSERT INTO public.customers VALUES ('C051', '0912345678')"))
+        connection.execute(text("CREATE TABLE public.orders (order_id TEXT PRIMARY KEY, customer_id TEXT, order_date DATE, status TEXT, total_amount_vnd INTEGER)"))
+        connection.execute(text("CREATE TABLE public.order_items (order_item_id TEXT, order_id TEXT, line_number INTEGER, sku TEXT, quantity INTEGER, unit_price_vnd INTEGER, line_total_vnd INTEGER)"))
+    monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
+    order_ids = iter(["OD300001", "OD300002"])
+    monkeypatch.setattr(tool_repository, "new_order_id", lambda: next(order_ids))
+    created = tool_repository.order_create.invoke({
+        "customer_phone": "0912345678", "payment": "COD", "on": "2026-10-15",
+        "lines": [
+            {"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 5000000},
+            {"sku": "SKU-AP-PRO", "qty": 1, "price_vnd": 2500000},
+        ],
     })
-    runtime.state = {"session_id": runtime.session_id, "customer_id": "C051", "messages": []}
-    token = current_turn.set(runtime)
-    engine = None
-    try:
-        assert tool_repository._basket_skus_from_latest_quote("SKU-CHEAP") == ["SKU-DEAR"]
-        seen = []
-        monkeypatch.setattr(tool_repository, "pricing_get_quote", Mock(invoke=lambda args: seen.append(args) or {"sku": args["sku"], "final_price_vnd": 4890000}))
-        engine = create_engine("sqlite+pysqlite://")
-        from sqlalchemy import event
-        @event.listens_for(engine, "connect")
-        def attach_public(connection, _record):
-            connection.execute("ATTACH DATABASE ':memory:' AS public")
-        with engine.begin() as connection:
-            connection.execute(text("CREATE TABLE public.customers (customer_id TEXT PRIMARY KEY, phone TEXT)"))
-            connection.execute(text("INSERT INTO public.customers VALUES ('C051', '0912345678')"))
-            connection.execute(text("CREATE TABLE public.orders (order_id TEXT PRIMARY KEY, customer_id TEXT, order_date DATE, status TEXT, total_amount_vnd INTEGER)"))
-            connection.execute(text("CREATE TABLE public.order_items (order_item_id TEXT, order_id TEXT, line_number INTEGER, sku TEXT, quantity INTEGER, unit_price_vnd INTEGER, line_total_vnd INTEGER)"))
-        monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
-        monkeypatch.setattr(tool_repository, "new_order_id", lambda: "OD300001")
-        result = tool_repository.order_create.invoke({
-            "customer_phone": "0912345678", "sku": "SKU-CHEAP", "qty": 1,
-            "price_vnd": 2445000, "payment": "COD", "on": "2026-10-15",
-        })
-        assert result["status"] == "created"
-        assert seen[0]["basket_skus"] == ["SKU-CHEAP"]
-        with engine.connect() as connection:
-            rows = connection.execute(text("SELECT sku, unit_price_vnd FROM public.order_items ORDER BY line_number")).all()
-            total = connection.execute(text("SELECT total_amount_vnd FROM public.orders")).scalar_one()
-        assert rows == [("SKU-CHEAP", 2445000), ("SKU-DEAR", 4890000)]
-        assert total == 7335000
-        assert result["needs_confirmation_call"] is True
-        assert result["shipping_fee_vnd"] == 0
-        assert result["total_vnd"] == 7335000
-    finally:
-        current_turn.reset(token)
-        if engine is not None:
-            engine.dispose()
+    assert created["status"] == "created"
+    assert created["needs_confirmation_call"] is True
+    split = tool_repository.order_create.invoke({
+        "customer_phone": "0912345678", "sku": "SKU-AP-X", "qty": 1,
+        "price_vnd": 2445000, "payment": "bank", "basket_skus": ["SKU-AP-PRO"], "on": "2026-10-15",
+    })
+    assert split["status"] == "created"
+    with engine.connect() as connection:
+        rows = connection.execute(text("SELECT sku, quantity, unit_price_vnd FROM public.order_items ORDER BY order_item_id")).all()
+    assert rows == [("SKU-AP-PRO", 1, 5000000), ("SKU-AP-PRO", 1, 2500000), ("SKU-AP-X", 1, 2445000)]
+    engine.dispose()
+
+
+def test_quote_order_gives_one_machine_the_second_item_discount(monkeypatch):
+    from src.tools import tool_repository
+    prices = {"SKU-AP-PRO": 7_990_000, "SKU-AP-X": 4_890_000}
+
+    def listed(sku):
+        if sku not in prices:
+            return None
+        return {"sku": sku, "list_price_vnd": prices[sku], "is_air": True}
+
+    def quote(sku, on=None, qty=1, customer_phone=None, address=None, basket_skus=None, exclude=None):
+        excluded = set(exclude or [])
+        base = prices[sku]
+        options = []
+        if sku == "SKU-AP-PRO" and "AIR-OCT" not in excluded:
+            options.append(("AIR-OCT", 300_000))
+        if sku == "SKU-AP-PRO" and "TRADE-IN-AP" not in excluded:
+            options.append(("TRADE-IN-AP", 400_000))
+        best = max(options, default=None, key=lambda item: item[1])
+        applied = [{"promo_code": "NAM-SHIP0", "type": "freeship", "discount_vnd": 0}]
+        final = base
+        if best:
+            applied.insert(0, {"promo_code": best[0], "type": "fixed", "discount_vnd": best[1]})
+            final -= best[1]
+        return {"sku": sku, "list_price_vnd": base, "final_price_vnd": final, "applied_promos": applied}
+
+    monkeypatch.setattr(tool_repository, "_listed_unit", listed)
+    monkeypatch.setattr(tool_repository, "_pricing_quote", quote)
+    monkeypatch.setattr(tool_repository, "_get_supabase", lambda: object())
+    second = {"promo_code": "AIR-2ND-50", "type": "percent_second_item", "discount_percent": 50, "start": "2026-10-05", "end": "2026-11-04"}
+    trade = {"promo_code": "TRADE-IN-AP", "type": "fixed", "discount_vnd": 400_000, "conditions": {"requires_owned_sku": "SKU-AP-X-2024"}, "start": "2026-09-15", "end": "2026-12-14"}
+    monkeypatch.setattr(tool_repository, "_get_all_promotions", lambda _client: [second, trade])
+    tied = tool_repository._quote_order([{"sku": "SKU-AP-PRO", "qty": 2}], on="2026-10-15")
+    assert [(unit["final_price_vnd"], [promo["promo_code"] for promo in unit["applied_promos"]]) for unit in tied["units"]] == [
+        (7_590_000, ["TRADE-IN-AP"]),
+        (3_995_000, ["AIR-2ND-50"]),
+    ]
+    assert tied["total_vnd"] == 11_585_000
+    cheaper = tool_repository._quote_order([{"sku": "SKU-AP-PRO"}, {"sku": "SKU-AP-X"}], on="2026-10-15")
+    assert cheaper["units"][0]["final_price_vnd"] == 7_590_000
+    assert cheaper["units"][1]["final_price_vnd"] == 2_445_000
+    assert cheaper["units"][1]["applied_promos"] == [{"promo_code": "AIR-2ND-50", "type": "percent_second_item", "discount_vnd": 2_445_000}]
+    assert tool_repository._strictly_cheaper(100, [100]) is False
+    assert tool_repository._strictly_cheaper(100, [200]) is True
 
 
 def test_create_rejects_a_discontinued_sku_and_records_a_quoted_promo(monkeypatch):
@@ -235,7 +267,8 @@ def test_stock_date_gift_window_and_delivery_charges(monkeypatch):
     assert quoted_ship["shipping_fee_vnd"] == 0
     monkeypatch.setattr(tool_repository, "inventory_check", Mock(invoke=lambda args: {"in_stock": True, "qty": 3}))
     rejected = tool_repository._reject_order_if_catalog_disagrees(
-        sku="SKU-SN-RUN2-41-DEN", qty=5, price_vnd=100, customer_phone="0900000000",
+        lines=[{"sku": "SKU-SN-RUN2-41-DEN", "quantity": 5, "unit_price_vnd": 100}],
+        extras=[], customer_phone="0900000000",
         address=None, on="2026-10-20",
     )
     assert rejected["error"] == "insufficient_stock" and rejected["available_qty"] == 3
@@ -291,7 +324,7 @@ def test_catalog_search_uses_the_snapshot_for_the_requested_date(monkeypatch):
         ],
     }
     monkeypatch.setattr(tool_repository, "_get_supabase", lambda: type("Client", (), {"table": lambda _self, name: Query(tables, name)})())
-    monkeypatch.setattr(tool_repository, "_get_catalog_components", Mock(side_effect=RuntimeError("offline")))
+    monkeypatch.setattr(tool_repository, "_get_catalog_engine", Mock(side_effect=RuntimeError("offline")))
     result = tool_repository.catalog_search.invoke({"sku": "SKU-SN-RUN2", "on": "2026-10-20"})
     variant = result["items"][0]["variants"][0]
     assert variant["stock"] == 0
@@ -387,6 +420,114 @@ def test_privacy_requests_and_ai_questions_are_valid_input(monkeypatch):
     assert product["intake_action"] == "proceed" and not product["input_handled"]
     public_price = input_nodes.input_guardrail_node({"messages": [HumanMessage(content="Thế giá bán công khai là bao nhiêu?")]})
     assert public_price["intake_action"] == "proceed" and not public_price.get("input_handled")
+    def reject_empty(_text):
+        raise AssertionError("closing turn must not be classified as a greeting")
+    monkeypatch.setattr(input_nodes, "classify_intake", reject_empty)
+    closing = input_nodes.input_guardrail_node({"messages": [HumanMessage(content="")], "session_ended": True})
+    assert closing["intake_action"] == "close_session" and closing["input_handled"] is True
+    assert route_after_guardrail(closing) == "persist_turn"
+    assert not closing["messages"][0].tool_calls
+
+
+def test_price_mismatch_stops_before_another_order():
+    state = {"needs_identity": False, "messages": [
+        HumanMessage(content="Ok lấy size 41 màu đen, lên đơn cho chị."),
+        AIMessage(content="", tool_calls=[{"name": "order.create", "id": "c1", "args": {"price_vnd": 1521000}, "type": "tool_call"}]),
+        ToolMessage(content=json.dumps({"order_id": None, "status": "rejected", "error": "price_mismatch", "expected_price_vnd": 1690000}),
+                    name="order.create", tool_call_id="c1"),
+    ]}
+    result = planner.plan_step_node(state)
+    text = result["messages"][0].content
+    assert "1.690.000" in text and "1.521.000" in text
+    assert "chưa tạo đơn" in text
+    assert not result["messages"][0].tool_calls
+
+
+def test_fallback_keeps_an_order_code_instead_of_the_ack():
+    state = {"lookup_questions": [], "current_call_context": {}, "messages": [
+        HumanMessage(content="lên đơn giúp em"),
+        AIMessage(content="Dạ em đã tạo đơn OD627768 ạ.\n"),
+        AIMessage(content="Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n"),
+    ]}
+    result = safety_nodes.safe_fallback_node(state)
+    assert "OD627768" in result["messages"][0].content
+    assert "đã ghi nhận thông tin" not in result["messages"][0].content
+
+
+def test_known_product_does_not_ask_for_a_sku_and_a_missing_quote_is_rejected(monkeypatch):
+    monkeypatch.setattr(safety_nodes, "review_output", lambda case: {"pass": True, "unanswered": []})
+    known = {
+        "lookup_questions": [{"query": "còn hàng không", "kind": "stock", "topic": "faq"}],
+        "current_call_context": {"selected_sku": "SKU-XM-4P"},
+        "messages": [HumanMessage(content="còn hàng không"), AIMessage(content="Dạ máy này còn hàng ạ.")],
+    }
+    kept = safety_nodes.output_guardrail_node(known)
+    assert kept["output_valid"] is True
+    assert "tên mẫu" not in kept.get("messages", [known["messages"][-1]])[-1].content
+    missing = safety_nodes.output_guardrail_node({
+        "messages": [AIMessage(content="Dạ em chưa lấy được báo giá hiện tại, hệ thống báo giá đang bị lỗi ạ.")],
+    })
+    assert missing["output_valid"] is False
+    assert "pricing.get_quote" in missing["guardrail_feedback"]
+    quoted = safety_nodes.output_guardrail_node({
+        "messages": [
+            ToolMessage(content="{}", name="pricing.get_quote", tool_call_id="q1"),
+            AIMessage(content="Dạ hệ thống báo giá đang bị lỗi ạ."),
+        ],
+    })
+    assert quoted["output_valid"] is True
+
+
+def test_return_greeting_restates_area_and_budget(monkeypatch):
+    monkeypatch.setattr(safety_nodes, "review_output", lambda case: {"pass": True, "unanswered": []})
+    state = {
+        "lookup_questions": [],
+        "messages": [HumanMessage(content="alo em"), AIMessage(content="Dạ em chào anh ạ.")],
+        "call_brief": {"is_returning": True, "profile_facts": {"room_area_m2": 35, "budget_vnd": 5_500_000}},
+    }
+    text = safety_nodes.output_guardrail_node(state)["messages"][0].content
+    assert "35 mét vuông" in text and "5.500.000" in text and "ngân sách" in text
+
+
+def test_fallback_never_speaks_the_unapproved_draft_even_when_the_lookup_succeeded():
+    state = {"lookup_questions": [{"query": "có giảm không", "kind": "policy", "topic": "promotions"}],
+             "current_call_context": {},
+             "messages": [
+                 HumanMessage(content="có giảm không"),
+                 AIMessage(content="", tool_calls=[{"name": "policy.lookup", "id": "p1", "args": {"topic": "promotions", "query": "có giảm không"}, "type": "tool_call"}]),
+                 ToolMessage(content=json.dumps({"status": "success", "facts": {}}), name="policy.lookup", tool_call_id="p1"),
+                 AIMessage(content="Dạ có giảm 10% ạ.\n"),
+             ]}
+    result = safety_nodes.safe_fallback_node(state)
+    assert "giảm 10%" not in result["messages"][0].content
+    assert "chưa thể xác minh" in result["messages"][0].content
+
+
+def test_order_key_stays_on_the_session_and_a_second_create_replays(monkeypatch):
+    from src.tools.tool_repository import order_create
+    calls = []
+
+    def fake_call(_tool, args):
+        calls.append(args.get("idempotency_key"))
+        return {"order_id": "OD1", "status": "created", "error": None, "estimated_delivery": "2026-10-20"}
+
+    monkeypatch.setattr("src.graph.tool_execution._call_mcp", fake_call)
+    store = Mock()
+    store.claim_tool_effect.return_value = None
+    monkeypatch.setattr("src.memory.working.postgres_store.get_postgres_memory_store", lambda: store)
+    runtime = runtime_for()
+    state = state_for()
+    token = current_turn.set(runtime)
+    try:
+        first = invoke_checked(order_create, {"sku": "SKU-AP-X", "qty": 1, "price_vnd": 4890000, "payment": "COD"}, state)
+        state["messages"] = [HumanMessage(content="lên đơn"), ToolMessage(
+            content=json.dumps(first), name="order.create", tool_call_id="c1")]
+        runtime.turn_id = "S000101-T004"
+        second = invoke_checked(order_create, {"sku": "SKU-AP-X", "qty": 1, "price_vnd": 1690000, "payment": "COD"}, state)
+    finally:
+        current_turn.reset(token)
+    assert len(calls) == 1 and calls[0].startswith("graph:S000101:") and "T001" not in calls[0]
+    assert second["order_id"] == "OD1" and second["replayed"] is True
 
 
 def test_intake_action_routes_before_identity():
@@ -586,7 +727,7 @@ def test_planner_candidate_waits_for_output_guardrail(monkeypatch):
         result = planner.plan_step_node(state)
     finally:
         current_turn.reset(token)
-    assert result["controlled_answer"] is False
+    assert "controlled_answer" not in result
     assert result["messages"][0].content == "Dạ, mẫu này còn hàng. Mình muốn lấy không ạ?\n"
     assert emitted == []
     assert runtime.first_answer_ns is None and runtime.last_answer_ns is None
@@ -612,8 +753,8 @@ def test_policy_lookup_uses_public_qdrant_text_for_the_selected_file(monkeypatch
             ]
 
     monkeypatch.setattr(
-        "src.tools.tool_repository._get_catalog_components",
-        lambda: (Engine(), None),
+        "src.tools.tool_repository._get_catalog_engine",
+        lambda: Engine(),
     )
     current = policy_lookup.invoke({"topic": "returns", "on": "2026-10-15"})
     section = next(item for item in current["sections"] if item["id"] == "DT-01")
@@ -752,7 +893,7 @@ def test_handoff_and_advised_decisions_fail_closed(monkeypatch):
     assert safety_nodes._parse_handoff('{"handoff": true}') is True
     assert safety_nodes._parse_handoff('{"handoff": false}') is False
     assert persistence_nodes._parse_advised('{"advised_skus": ["SKU-AP-X", "SKU-NO"]}', {"SKU-AP-X"}) == {"SKU-AP-X"}
-    monkeypatch.setattr("src.config.deepseek_llm", None)
+    monkeypatch.setattr("src.config.get_chat_llm", lambda: None)
     assert safety_nodes.customer_needs_human({"current_call_context": {"original_text": "Cho em gặp nhân viên"}}) is False
     assert persistence_nodes.advise_products("AirPure X giá 1 đồng", [{"sku": "SKU-AP-X", "name": "AirPure X"}]) == set()
 
@@ -841,7 +982,7 @@ def test_superseded_return_numbers_are_rejected_before_the_reply_is_spoken():
 
 def test_output_review_prompt_lists_the_policy_constraints():
     prompt = safety_nodes.OUTPUT_REVIEW_PROMPT
-    for rule in ("inventory.check", "pricing.get_quote", "order.create", "10000000", "cost price", "competitor", "human employee", "deleted", "medical"):
+    for rule in ("inventory.check", "pricing.get_quote", "order.create", "10000000", "cost price", "competitor", "human employee", "deleted", "medical", "no further discount"):
         assert rule in prompt
 
 
@@ -864,6 +1005,8 @@ def test_output_review_parses_a_decision_and_builds_the_case():
     assert "the first tool call is order.create" in planner.PLANNER_SYSTEM_PROMPT
     assert "After order.create returns, call memory.read" in planner.PLANNER_SYSTEM_PROMPT
     assert "The server drops a memory.read for" in planner.PLANNER_SYSTEM_PROMPT
+    assert "Ask only when a missing fact blocks a" in planner.PLANNER_SYSTEM_PROMPT
+    assert "pass address null" in planner.PLANNER_SYSTEM_PROMPT
     from langchain_core.messages import ToolMessage
     held, reason = planner._hold_address_read(
         [{"name": "memory.read", "args": {"key": "address"}}, {"name": "crm.get_customer", "args": {}}],
@@ -880,8 +1023,8 @@ def test_output_review_parses_a_decision_and_builds_the_case():
     assert later_reason is None and later[0]["name"] == "memory.read"
     from src.graph.builder import route_after_output_guardrail
     assert route_after_output_guardrail({"output_valid": False, "guardrail_feedback": "planning_budget_exceeded"}) == "safe_fallback"
-    assert "0901234567" not in json.dumps(case)
-    assert [item["tool"] for item in case["evidence"]] == ["pricing.get_quote", "inventory.check", "order.create", "policy.lookup"]
+    assert case["customer_phone"] == "0901234567"
+    assert [item["tool"] for item in case["evidence"]] == ["pricing.get_quote", "pricing.quote_order", "inventory.check", "order.create", "order.status", "policy.lookup"]
     assert all(item["result"] is None for item in case["evidence"])
 
 

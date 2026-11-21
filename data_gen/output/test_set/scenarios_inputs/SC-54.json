@@ -1,0 +1,37 @@
+{
+  "scenario_id": "SC-54",
+  "customer_phone": "0987866489",
+  "customer_name": "Nhung",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-03",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi về áo khoác.",
+        "Cô định chi khoảng 2 triệu.",
+        "Dùng cho cả nhà luôn nha em.",
+        "Size L, màu navy đó em.",
+        "Máy này trả hàng được trong bao lâu vậy em?",
+        "Cô để cô suy nghĩ rồi gọi lại sau nha.",
+        "Số điện thoại cô là 0987866489, tên cô Nhung."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-09",
+      "customer_turns": [
+        "Chưa chị, em vẫn đang xem xét chút, mai em gọi lại nha."
+      ]
+    },
+    "call_3": {
+      "channel": "hotline",
+      "call_date": "2026-10-13",
+      "customer_turns": [
+        "Lần thứ ba rồi đó em, cô hông muốn hỏi lại nữa đâu, chốt luôn đi nha.",
+        "Ờ, nhanh lẹ chút đi em.",
+        "Giao về số 71 đường Hoàng Cầu, cô trả tiền khi nhận hàng."
+      ]
+    }
+  }
+}

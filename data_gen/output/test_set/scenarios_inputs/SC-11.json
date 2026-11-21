@@ -1,0 +1,28 @@
+{
+  "scenario_id": "SC-11",
+  "customer_phone": "0916406929",
+  "customer_name": "Nhung",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "web_chat",
+      "channel_identity": "web.546552",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi máy lọc k khí cho phòng khoảng 20 mét vuông, tiền tầm 9 triệu thôi, nhà cô k có con nhỏ.",
+        "Bên shop khác họ báo bảy triệu hai trăm chín mươi nghìn đồng, để cô xem lại đã.",
+        "So dien thoai co la 0916406929, ten Nhung."
+      ]
+    },
+    "call_2": {
+      "channel": "web_chat",
+      "channel_identity": "web.546552",
+      "call_date": "2026-10-09",
+      "customer_turns": [
+        "Co goi lai ve cai May loc khong khi AirPure Pro hom truoc ay. Neu ben em khong giam gia them dc thi co tang kem chi khong? Cai vu tu van may AirPure Pro hom truoc day.",
+        "thôi dc, cô lấy cái đấy nghe.",
+        "đúng r, lấy mẫu đó. giao về số 22 đường nguyễn trãi, cô sẽ thanh toán cod."
+      ]
+    }
+  }
+}

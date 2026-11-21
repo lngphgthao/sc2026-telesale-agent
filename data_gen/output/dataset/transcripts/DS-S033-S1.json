@@ -1,0 +1,189 @@
+{
+  "call_id": "DS-S033-S1",
+  "gold_extraction": {
+    "intent": "hoi_thong_tin",
+    "product": "SKU-SN-RUN1",
+    "price_quoted_vnd": 1290000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "tu_van",
+    "objection": "chi_xem",
+    "sentiment": "trung_tính",
+    "commitments": []
+  },
+  "customer_ref": "DS-S033",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-02",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "thoi-trang",
+  "region": "nam",
+  "hard_case": null,
+  "outcome": "tu_van",
+  "initiated_by": "customer",
+  "facts_established": {
+    "budget_vnd": 2000000,
+    "use_case": "gia_dinh",
+    "product_advised": "SKU-SN-RUN1",
+    "price_quoted_vnd": 1290000,
+    "promo_code": null,
+    "promo_expiry": null,
+    "blocker": "chi_xem_thong_tin",
+    "size": "42",
+    "color": "xam",
+    "variant_sku": "SKU-SN-RUN1-42-XAM"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo em, anh muốn hỏi về giày chút nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào anh. Mình dự kiến ngân sách khoảng bao nhiêu?",
+      "entities": [],
+      "question": {
+        "slot": "budget_vnd",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Khoảng hai triệu em ơi.",
+      "entities": [],
+      "slots": {
+        "budget_vnd": 2000000
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình dùng chủ yếu cho ai?",
+      "entities": [],
+      "question": {
+        "slot": "use_case",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dùng cho cả nhà luôn đó em.",
+      "entities": [],
+      "slots": {
+        "use_case": "gia_dinh"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình chọn size, màu nào?",
+      "entities": [],
+      "question": {
+        "slot": "variant",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Size 42, màu xám nha em.",
+      "entities": [],
+      "slots": {
+        "size": "42",
+        "color": "xam"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em tư vấn Giày chạy bộ RunLite 1, giá một triệu hai trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 1290000
+        },
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ờ, cái material của cái máy này là gì vậy em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ material của Giày chạy bộ RunLite 1 là vải lưới + đế EVA.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "material",
+          "value": "vải lưới + đế EVA"
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Cái return days của máy đó là bao nhiêu vậy?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ return days của Giày chạy bộ RunLite 1 là bảy.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "return_days",
+          "value": 7
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Cho anh xin thông tin coi thử cái, anh chưa định mua liền đâu.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Vâng, em lưu thông tin để mình tiện xem lại.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại để em lưu thông tin?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số hông chín năm bảy sáu năm hai ba bảy ba.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0957652373"
+        }
+      ],
+      "slots": {}
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

@@ -1,0 +1,31 @@
+{
+  "scenario_id": "SC-56",
+  "customer_phone": "0995077277",
+  "customer_name": "Mai",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "Alo, em cho cô hỏi về giày với.",
+        "Cô tính khoảng 2 triệu thôi.",
+        "Dùng cho cả nhà đấy em.",
+        "Size 40, màu xám nghe.",
+        "Chất liệu của máy này là chi rứa em?",
+        "Thời gian đổi trả của máy này là bao lâu thế em?",
+        "Cho chị xin thêm thông tin để tham khảo đã, chưa quyết định mua.",
+        "Số điện thoại 0995077277, chị tên Mai."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-10",
+      "customer_turns": [
+        "Cô hỏi thêm chút được không?",
+        "Mẫu này còn hàng không?",
+        "Thôi cô chưa mua mô, cảm ơn em nghe."
+      ]
+    }
+  }
+}

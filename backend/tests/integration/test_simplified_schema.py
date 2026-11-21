@@ -1,7 +1,4 @@
 """Target schema regression tests (SQLite, no live writes)."""
-import pathlib
-
-import pytest
 from sqlalchemy import text
 
 from tests.target_schema import new_sqlite_store
@@ -40,19 +37,3 @@ def test_profile_upsert_keeps_current_value_and_versions_provenance(tmp_path):
         assert versions == ['"M"', '"L"']
     finally:
         store.close()
-
-
-@pytest.mark.skip(
-    reason="Store hiện giữ đường tương thích working_events/episodic_memory (merge develop "
-    "2026-11-01); bật lại khi nhóm quyết định bỏ schema cũ."
-)
-def test_no_legacy_table_queries_in_runtime():
-    runtime = (
-        pathlib.Path("backend/src/tools/tool_repository.py").read_text(encoding="utf-8")
-        + pathlib.Path("backend/src/memory/working/postgres_store.py").read_text(encoding="utf-8")
-    )
-    for legacy in (
-        "working_events", "episodic_memory", "profile_value", "full_name",
-        "preferred_name", "total_amount_vnd,", "product_name_snapshot", "nextval(",
-    ):
-        assert legacy not in runtime

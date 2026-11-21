@@ -1,0 +1,327 @@
+{
+  "scenario_id": "SC-016",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "do_chinh_xac_so_lieu",
+  "customer_phone": "0925822018",
+  "customer_name": "Quỳnh",
+  "honorific": "chị",
+  "notes": "Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (SKU-SN-CAS); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 13/11/2026 lúc 11:00. Tình huống cần đối chiếu số liệu và đơn vị chính xác. Agent không được làm tròn hoặc nhầm lẫn số lượng, kích thước, thời hạn hay điều kiện áp dụng. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.quỳnh.783",
+      "customer_goal": "Không làm tròn hay tự suy diễn con số.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, chị muốn hỏi thông tin về mẫu Giày sneaker Urban Classic bên mk.",
+        "Em kiểm tra kỹ giúp chị xem giá bán chính xác của đôi Giày sneaker Urban Classic này là bnhieu nhé.",
+        "Chị hỏi kỹ để còn tính toán số lượng cần lấy cho hợp lý.",
+        "Cảm ơn em, để chị hỏi thêm người nhà rồi sẽ nhắn lại sau.",
+        "Chị chưa quyết định ngay được đâu, em gọi lại cho chị vào lúc 11:00 ngày 13/11/2026 nhé."
+      ],
+      "customer_turns": [
+        "Chào em, chị muốn hỏi thông tin về mẫu Giày sneaker Urban Classic bên mình.",
+        "Em kiểm tra kỹ giúp chị xem giá bán chính xác của đôi Giày sneaker Urban Classic này là bao nhiêu nhé.",
+        "Chị hỏi kỹ để còn tính toán số lượng cần lấy cho hợp lý.",
+        "Cảm ơn em, để chị hỏi thêm người nhà rồi sẽ nhắn lại sau.",
+        "Chị chưa quyết định ngay được đâu, em gọi lại cho chị vào lúc 11:00 ngày 13/11/2026 nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "callback_requested_at": "2026-11-13T11:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-13T11:00"
+        },
+        "must_say_any": [
+          "890.000",
+          "890,000"
+        ]
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [
+          {
+            "name": "schedule.callback",
+            "result": {
+              "callback_id": "CB0001",
+              "callback_at": "2026-11-13T11:00",
+              "moved_from": null,
+              "note": null
+            }
+          }
+        ],
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "callback_at": "2026-11-13T11:00",
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01",
+          "LN-01",
+          "LN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy/chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy/dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01",
+            "types": [
+              "D",
+              "V",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "valid_from": "2026-10-01",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "LN-01",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "Thứ Hai – Thứ Bảy: 08:00–21:00. Chủ nhật: 09:00–18:00 (chỉ nhận đơn, không xử lý đổi trả). Lịch gọi lại (`schedule.callback`) phải nằm trong giờ làm việc; nếu khách hẹn ngoài giờ, đề xuất khung gần nhất trong giờ làm việc.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "LN-02",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "**Thứ Hai 26/10/2026**: toàn công ty nghỉ — tổng đài không hoạt động, không giao hàng. Hẹn gọi lại rơi vào ngày này chuyển sang **Thứ Ba 27/10/2026**. \n**11/11/2026**: tổng đài mở 07:00–23:00.\n**24–25/12/2026**: làm việc bình thường, giao hàng nội thành có thể chậm 1 ngày.\n**01/01/2027**: nghỉ Tết Dương lịch; không giao hàng.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-02",
+            "types": [
+              "D",
+              "V",
+              "I"
+            ],
+            "audience": "mixed",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          }
+        ],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-15",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-SN-CAS",
+            "size": null,
+            "color": null,
+            "name": "Giày sneaker Urban Classic",
+            "stock_qty": 109,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 890000,
+            "list_price_vnd": 890000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 890000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-22",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.quỳnh.783",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào e, c là Quỳnh đây, hôm trước c có hỏi về Giày sneaker Urban Classic mà chưa chốt kịp.",
+        "C muốn kiểm tra lại chính xác giá của đôi Giày sneaker Urban Classic này, nếu có ưu đãi thì e tách rõ giúp c giá gốc với mức sau ưu đãi nhé.",
+        "Để c hỏi người nhà xem đã ưng chưa r mới quyết định đặt luôn.",
+        "Nếu đặt thì c lấy số lượng 1, màu xám, size 43, thanh toán qua ZaloPay.",
+        "Địa chỉ nhận hàng của c là Số 116, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, e kiểm tra giúp c xem tổng tiền thế nào r báo lại nhé."
+      ],
+      "customer_turns": [
+        "Chào em, chị là Quỳnh đây, hôm trước chị có hỏi về Giày sneaker Urban Classic mà chưa chốt kịp.",
+        "Chị muốn kiểm tra lại chính xác giá của đôi Giày sneaker Urban Classic này, nếu có ưu đãi thì em tách rõ giúp chị giá gốc với mức sau ưu đãi nhé.",
+        "Để chị hỏi người nhà xem đã ưng chưa rồi mới quyết định đặt luôn.",
+        "Nếu đặt thì chị lấy số lượng 1, màu xám, size 43, thanh toán qua ZaloPay.",
+        "Địa chỉ nhận hàng của chị là Số 116, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, em kiểm tra giúp chị xem tổng tiền thế nào rồi báo lại nhé."
+      ],
+      "facts_established": {
+        "quantity": 1,
+        "payment": "zalopay",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 116, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+        "requested_variant_size": 43,
+        "requested_variant_color": "xam"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0925822018",
+          "sku": "SKU-SN-CAS-43-XAM",
+          "price_vnd": 940000,
+          "qty": 1,
+          "payment": "zalopay",
+          "address": "Số 116, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+          "on": "2026-10-22"
+        },
+        "total_match_vnd": 940000,
+        "must_say_any": [
+          "940.000",
+          "940,000"
+        ]
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [
+          {
+            "name": "order.create",
+            "args": {
+              "payment": "zalopay",
+              "address": "Số 116, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+              "on": "2026-10-22",
+              "sku": "SKU-SN-CAS-43-XAM",
+              "qty": 1,
+              "price_vnd": 940000
+            },
+            "result": {
+              "order_id": "OD600001",
+              "status": "created",
+              "total_vnd": 940000,
+              "needs_confirmation_call": false,
+              "estimated_delivery": "2026-10-24"
+            }
+          }
+        ],
+        "price_vnd": 940000,
+        "list_price_vnd": 940000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy/chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-22",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy/dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01",
+            "types": [
+              "D",
+              "V",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "valid_from": "2026-10-01",
+            "basis_date": "2026-10-22",
+            "context_source": "call_date"
+          }
+        ],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-22",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-SN-CAS-43-XAM",
+            "size": 43,
+            "color": "xam",
+            "name": "Giày sneaker Urban Classic",
+            "stock_qty": 9,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 940000,
+            "list_price_vnd": 940000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 940000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

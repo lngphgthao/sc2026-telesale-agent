@@ -1,0 +1,31 @@
+{
+  "scenario_id": "SC-58",
+  "customer_phone": "0999533759",
+  "customer_name": "Linh",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi về máy lọc nước.",
+        "Cô định chi khoảng 4 triệu.",
+        "Dùng cho cả nhà thôi em.",
+        "Máy này bảo hành mấy tháng vậy em?",
+        "Máy này stages nó có mấy cái thế em?",
+        "Cho cô xin thông tin để cô xem qua đã, cô chưa quyết định mua đâu.",
+        "Số điện thoại cô là 0999533759, tên Linh ạ."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-07",
+      "customer_turns": [
+        "Alo, cô gọi lại về cái Máy lọc nước UF Sunhouse hôm trước ấy, dạ em tư vấn Máy lọc nước UF Sunhouse hôm trước.",
+        "Cho cô hỏi thêm mấy câu được không em?",
+        "Mẫu này còn hàng không?",
+        "Thôi cô chưa định mua đâu, cảm ơn em nhé."
+      ]
+    }
+  }
+}

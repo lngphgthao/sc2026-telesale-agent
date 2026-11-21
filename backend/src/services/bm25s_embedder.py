@@ -11,11 +11,16 @@ import bm25s
 
 
 class BM25SparseEmbedder:
-    def __init__(self, index_dir: Optional[str] = None):
+    def __init__(self, index_dir: Optional[str] = None, strict: bool = False):
+        # strict=True: a missing or unreadable index raises instead of silently
+        # producing empty sparse vectors (a dense-only "hybrid").
         self.retriever = None
         self.vocab = {}
         self.index_dir = index_dir
+        self.strict = strict
 
+        if self.strict and not (self.index_dir and os.path.exists(self.index_dir)):
+            raise FileNotFoundError(f"BM25 index directory not found: {self.index_dir}")
         if self.index_dir and os.path.exists(self.index_dir):
             self.load(self.index_dir)
 
@@ -64,6 +69,8 @@ class BM25SparseEmbedder:
             self.vocab = self.retriever.vocab_dict
             self.index_dir = index_dir
         except Exception as e:
+            if self.strict:
+                raise
             print(f"[BM25SparseEmbedder] Failed to load index from {index_dir}: {e}")
 
     def encode_query(self, query: str) -> Dict[str, Any]:

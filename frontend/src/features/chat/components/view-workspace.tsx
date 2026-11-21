@@ -1,7 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useWorkspace } from "@/features/chat/components/workspace-provider";
-import { INBOX_PAGE_SIZE, Inbox, sessionLabel, type SessionLabel } from "@/features/chat/components/inbox";
+import {
+	INBOX_PAGE_SIZE,
+	Inbox,
+	sessionLabel,
+	type SessionLabel,
+} from "@/features/chat/components/inbox";
 import { Conversation } from "@/features/chat/components/conversation";
 import { ContextPanel } from "@/features/chat/components/context-panel";
 import { Kpis, useApiPage, useApiResource } from "@/lib/api-data";
@@ -48,7 +53,12 @@ function ChannelDonut({ sessions }: { sessions: SessionListItem[] }) {
 	const segments = Object.keys(CHANNEL_COLORS).map((channel) => {
 		const n = sessions.filter((s) => s.channel === channel).length;
 		const frac = total ? n / total : 0;
-		const segment = { channel, n, len: Math.max(0, frac * C - (n ? GAP : 0)), offset };
+		const segment = {
+			channel,
+			n,
+			len: Math.max(0, frac * C - (n ? GAP : 0)),
+			offset,
+		};
 		offset += frac * C;
 		return segment;
 	});
@@ -57,7 +67,6 @@ function ChannelDonut({ sessions }: { sessions: SessionListItem[] }) {
 			<div className="card-head">
 				<div>
 					<h2>{copy.channelMix}</h2>
-					<div className="mutedline">{copy.channelMixSub(total)}</div>
 				</div>
 			</div>
 			<div className="donut-wrap">
@@ -84,7 +93,11 @@ function ChannelDonut({ sessions }: { sessions: SessionListItem[] }) {
 				<ul className="legend">
 					{segments.map((s) => (
 						<li key={s.channel}>
-							<i style={{ "--c": CHANNEL_COLORS[s.channel] } as React.CSSProperties} />
+							<i
+								style={
+									{ "--c": CHANNEL_COLORS[s.channel] } as React.CSSProperties
+								}
+							/>
 							{t.common.channelLabels[s.channel]}
 							<b>{s.n}</b>
 						</li>
@@ -104,7 +117,6 @@ function StatusBars({ sessions }: { sessions: SessionListItem[] }) {
 			<div className="card-head">
 				<div>
 					<h2>{copy.statusTitle}</h2>
-					<div className="mutedline">{copy.statusSub(total)}</div>
 				</div>
 			</div>
 			<div className="sbars">
@@ -116,7 +128,12 @@ function StatusBars({ sessions }: { sessions: SessionListItem[] }) {
 							<span className="trk">
 								<span
 									className="fill"
-									style={{ "--c": STATUS_COLORS[label], width: `${total ? Math.round((n / total) * 100) : 0}%` } as React.CSSProperties}
+									style={
+										{
+											"--c": STATUS_COLORS[label],
+											width: `${total ? Math.round((n / total) * 100) : 0}%`,
+										} as React.CSSProperties
+									}
 								/>
 							</span>
 							<b>{n}</b>
@@ -144,13 +161,13 @@ export function WorkspaceView() {
 		}
 	}, [w.refreshKey, reload, reloadRecent]);
 	const s = stats.data;
-	const count = (value: number | undefined) => (value === undefined ? "—" : String(value).padStart(2, "0"));
+	const count = (value: number | undefined) =>
+		value === undefined ? "—" : String(value).padStart(2, "0");
 	return (
 		<>
 			<div className="page-head">
 				<div>
 					<h1>{copy[greeting]}</h1>
-					<p className="sub">{copy.sub}</p>
 				</div>
 			</div>
 			{stats.error && (
@@ -160,17 +177,39 @@ export function WorkspaceView() {
 			)}
 			<Kpis
 				items={[
-					{ label: copy.kpiOpen, value: count(s?.active), note: copy.kpiOpenNote, icon: "inbox" },
-					{ label: copy.kpiCallbacks, value: count(s?.by_outcome.hen_goi_lai), note: copy.kpiCallbacksNote, icon: "clock" },
-					{ label: copy.kpiHandoffs, value: count(s?.handoff), note: copy.kpiHandoffsNote, icon: "handoff" },
-					{ label: copy.kpiEnded, value: count(s?.ended), note: copy.kpiEndedNote, icon: "check" },
+					{
+						label: copy.kpiOpen,
+						value: count(s?.active),
+						note: copy.kpiOpenNote,
+						icon: "inbox",
+					},
+					{
+						label: copy.kpiCallbacks,
+						value: count(s?.by_outcome.hen_goi_lai),
+						note: copy.kpiCallbacksNote,
+						icon: "clock",
+					},
+					{
+						label: copy.kpiHandoffs,
+						value: count(s?.handoff),
+						note: copy.kpiHandoffsNote,
+						icon: "handoff",
+					},
+					{
+						label: copy.kpiEnded,
+						value: count(s?.ended),
+						note: copy.kpiEndedNote,
+						icon: "check",
+					},
 				]}
 			/>
 			<div className="bento">
 				<ChannelDonut sessions={recent.items} />
 				<StatusBars sessions={recent.items} />
 			</div>
-			<div className={w.contextOpen ? "workspace" : "workspace context-collapsed"}>
+			<div
+				className={w.contextOpen ? "workspace" : "workspace context-collapsed"}
+			>
 				<Inbox />
 				<Conversation />
 				{w.contextOpen && <ContextPanel />}

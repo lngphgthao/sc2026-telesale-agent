@@ -1,0 +1,156 @@
+{
+  "call_id": "DS-C005-S2",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-AP-X",
+    "price_quoted_vnd": 4890000,
+    "callback_date": null,
+    "decision_maker": "nguoi_nha",
+    "outcome": "chot_don",
+    "objection": "hoi_y_kien_nguoi_nha",
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-C005",
+  "session_index": 2,
+  "channel": "zalo_oa",
+  "call_date": "2026-10-06",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "industry": "gia-dung",
+  "region": "trung",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "agent",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Shop ơi, mình là số 0903703826 đây, hôm trước mình có gọi hotline r, giờ mình nhắn tiếp nha.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0903703826"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào cô. Em kiểm tra lại thông tin hôm trước của cô nhé. cô đã trao đổi với ông xã chưa?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "roi, ong xa minh dong y roi, co dat cai mau do luon.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ hôm nay mẫu Máy lọc không khí AirPure X giá bốn triệu tám trăm chín mươi nghìn đồng, tặng kèm Tặng 1 màng lọc khi mua AirPure X/Y. cô vẫn lấy mẫu này đúng không?",
+      "entities": [],
+      "question": {
+        "slot": "product_advised",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 4890000
+        },
+        {
+          "type": "gift",
+          "value": "Tặng 1 màng lọc khi mua AirPure X/Y"
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "đúng r em ơi.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Địa chỉ số 65 đường Lý Thường Kiệt nha.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 65 đường Lý Thường Kiệt"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thanh toán COD hay chuyển khoản?",
+      "entities": [],
+      "question": {
+        "slot": "payment",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Thanh toán COD nghe em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đọc lại đơn nhé: Thu, số điện thoại không chín không ba bảy không ba tám hai sáu, giao tới số 65 đường Lý Thường Kiệt, mẫu Máy lọc không khí AirPure X, tổng bốn triệu tám trăm chín mươi nghìn đồng. cô xác nhận đúng chưa?",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0903703826"
+        },
+        {
+          "type": "money",
+          "value": 4890000
+        }
+      ],
+      "question": {
+        "slot": "order_confirm",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 4890000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "dung roi, cam on em nhieu.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho cô rồi, bên em sẽ liên hệ xác nhận lịch giao hàng.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "phone"
+}

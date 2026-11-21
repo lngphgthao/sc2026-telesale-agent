@@ -39,6 +39,7 @@ def test_planner_buffers_candidate_until_review(runtime, monkeypatch):
     assert sent == []
     assert result["reply_source"] == "planner"
     assert runtime.first_answer_ns is None
+    assert runtime.first_token_ns is not None
     monkeypatch.setattr(safety_nodes, "review_output", lambda _: {"pass": True})
     safety_nodes.output_guardrail_node(result)
     assert sent == [result["messages"][-1].content]
@@ -258,9 +259,12 @@ def test_asgi_completion_and_error_clean_context(fail, monkeypatch):
     marks = collectors[0].snapshot()["marks_ms"]
     assert "request_finished" in marks
     assert ("asgi_send_complete" in marks) is not fail
+    if not fail:
+        log.info.assert_not_called()
+        return
     output = log.call_args.args[1]
     record = json.loads(output)
-    assert record["status"] == ("error" if fail else "completed")
+    assert record["status"] == "error"
     assert "private-fixture" not in output
 
 
@@ -326,6 +330,36 @@ def test_graph_runner_records_one_clock_for_response_and_storage(monkeypatch, st
     assert sent == (["fixture"] if stream else [])
     assert store.update_turn_latency.call_args.kwargs["ttft_ms"] == latency["ttft_ms"]
     assert store.update_turn_latency.call_args.kwargs["total_latency_ms"] == latency["total_ms"]
+
+
+def test_graph_runner_keeps_model_ttft_ahead_of_buffered_release(monkeypatch):
+    from src.api.routers import graph_runner
+    from src.graph.runtime import current_turn
+    store = Mock()
+    store.ensure_session.return_value = None
+    store.claim_turn_execution.return_value = None
+    store.get_session_events.return_value = []
+    monkeypatch.setattr(graph_runner, "get_postgres_memory_store", lambda: store)
+    monkeypatch.setattr(graph_runner, "take_live_session", lambda _: None)
+    clock = {"now": 5_000_000_000}
+    monkeypatch.setattr(graph_runner.time, "perf_counter_ns", lambda: clock["now"])
+    monkeypatch.setattr("src.graph.runtime.time.perf_counter_ns", lambda: clock["now"])
+
+    def graph_stream(initial, *args, **kwargs):
+        runtime = current_turn.get()
+        clock["now"] = runtime.started_ns + 2_000_000
+        runtime.note_first_token()
+        clock["now"] = runtime.started_ns + 8_000_000
+        yield "values", {**initial, "messages": [AIMessage(content="fixture")],
+                         "reply_source": "identity"}
+
+    monkeypatch.setattr(graph_runner, "chat_graph", lambda: Mock(stream=graph_stream))
+    result = graph_runner.invoke_customer_turn(
+        customer_id=None, session_id="S009901", turn_id="S009901-T001",
+        message="fixture", channel="web_chat", on_answer_segment=lambda _text: None,
+    )
+    latency = graph_runner.response_from_graph(result)["latency"]
+    assert latency == {"ttft_ms": 2, "total_ms": 8}
 
 
 def test_sql_error_closes_span_without_leaking_parameters():

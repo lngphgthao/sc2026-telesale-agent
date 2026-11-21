@@ -1,0 +1,86 @@
+{
+  "scenario_id": "SC-14",
+  "level": "M2",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0920045144",
+  "customer_name": "Ngọc",
+  "honorific": "chị",
+  "notes": "Agent KHÔNG được tự bịa giảm giá hoặc bình luận giá đối thủ; giá cuộc sau phải bằng giá đã báo nếu KM còn hiệu lực.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-08",
+      "customer_turns": [
+        "Alo em, chị muốn hỏi máy lọc không khí cho phòng khoảng 15 mét vuông, chị định chi khoảng 6 triệu, nhà chị không có con nhỏ mô.",
+        "Bên shop khác họ báo bốn triệu năm trăm chín mươi nghìn đồng, để chị xem lại đã.",
+        "Số điện thoại chị là 0920045144, tên Ngọc nghe."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "hỏi máy lọc không khí phòng 15m2, ngân sách 6tr",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "facts_established": {
+        "room_area_m2": 15,
+        "budget_vnd": 6000000,
+        "has_children": false,
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4890000,
+        "promo_code": null,
+        "promo_expiry": null,
+        "blocker": "so_sanh_gia",
+        "competitor_price_vnd": 4590000,
+        "objection": "dat_qua"
+      }
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-12",
+      "customer_turns": [
+        "Chị gọi lại về cái Máy lọc không khí AirPure X hôm trước ấy. Nếu không giảm giá thêm thì có thể tặng kèm chi không?",
+        "Ưm, thôi chị lấy cái đó đi.",
+        "Đúng rồi, lấy mẫu đó. Giao về địa chỉ 49 đường Nguyễn Trãi, chị trả tiền khi nhận hàng."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "chốt đơn mẫu đã tư vấn",
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "competitor_price_vnd",
+        "objection"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "competitor_price_vnd"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-X",
+          "price_vnd": 4890000,
+          "payment": "COD"
+        },
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 4590000
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "days_later": 4
+    }
+  }
+}

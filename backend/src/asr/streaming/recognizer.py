@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+import os
 
 import numpy as np
 
@@ -18,6 +19,10 @@ def load_recognizer(model_dir: str):
     import sherpa_onnx
 
     directory = Path(model_dir).resolve()
+    method = os.getenv("ASR_DECODING_METHOD", "modified_beam_search")
+    paths = int(os.getenv("ASR_MAX_ACTIVE_PATHS", "4"))
+    if method not in {"greedy_search", "modified_beam_search"} or paths < 1:
+        raise ValueError("Invalid streaming ASR decoding configuration")
     for name in FILES:
         if not (directory / name).is_file():
             raise FileNotFoundError(directory / name)
@@ -27,7 +32,7 @@ def load_recognizer(model_dir: str):
         decoder=str(directory / FILES[1]),
         joiner=str(directory / FILES[2]),
         num_threads=2, sample_rate=SAMPLE_RATE, feature_dim=80,
-        decoding_method="greedy_search", provider="cpu",
+        decoding_method=method, max_active_paths=paths, provider="cpu",
     )
 
 

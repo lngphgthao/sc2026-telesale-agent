@@ -26,7 +26,10 @@ def transcribe_file(audio: Path, call_id: str, model_dir: Path,
                     diarization_threshold: float = 0.65,
                     diarization_min_duration_on: float = 0.3,
                     diarization_min_duration_off: float = 0.5,
-                    audio_stream_index: int | None = None) -> dict:
+                    audio_stream_index: int | None = None,
+                    decoding_method: str | None = None,
+                    max_active_paths: int | None = None,
+                    decode_padding_seconds: float | None = None) -> dict:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", call_id):
         raise ValueError("call_id must be 1-128 ASCII letters, digits, _ or -")
     call_date = None
@@ -46,7 +49,9 @@ def transcribe_file(audio: Path, call_id: str, model_dir: Path,
                                 single_speaker_customer=single_speaker_customer,
                                 diarization_threshold=diarization_threshold,
                                 diarization_min_duration_on=diarization_min_duration_on,
-                                diarization_min_duration_off=diarization_min_duration_off)
+                                diarization_min_duration_off=diarization_min_duration_off,
+                                decoding_method=decoding_method, max_active_paths=max_active_paths,
+                                decode_padding_seconds=decode_padding_seconds)
         engine.load_model()
         started = time.perf_counter()
         segments = engine.transcribe(processed)
@@ -55,8 +60,15 @@ def transcribe_file(audio: Path, call_id: str, model_dir: Path,
                                  segmentation_method=segmentation_method,
                                  preserve_unknown_turns=diarization)
     dialogue["diarization_method"] = getattr(engine, "diarization_method", "none")
-    if engine.diarization_method == "sherpa_onnx":
+    if engine.diarization_method == "reverb_eres2net_vad_clean":
         dialogue["diarization_spans"] = engine.diarization_spans
+    dialogue["processing_phases_seconds"] = {
+        key: round(value, 4) for key, value in getattr(engine, "processing_phases", {}).items()
+    }
+    dialogue["asr_decoding"] = {
+        "method": engine.decoding_method, "max_active_paths": engine.max_active_paths,
+        "padding_seconds": engine.decode_padding_seconds,
+    }
     return dialogue
 
 

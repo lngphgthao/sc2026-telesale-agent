@@ -16,7 +16,7 @@ export function Topbar({ onOpenPalette }: { onOpenPalette: () => void }) {
 	return (
 		<header className="topbar">
 			<div className="breadcrumb">
-				SC2026 <strong>/ {t.workspace.titles[view]}</strong>
+				Vectoriis <strong>/ {t.workspace.titles[view]}</strong>
 			</div>
 			<button
 				className="cmdk-trigger"
@@ -107,7 +107,11 @@ export function Overlays() {
 									</button>
 								</>
 							) : (
-								<button className="btn primary" type="button" onClick={closeModal}>
+								<button
+									className="btn primary"
+									type="button"
+									onClick={closeModal}
+								>
 									{modal.confirmText ?? t.common.close}
 								</button>
 							)}
@@ -116,9 +120,17 @@ export function Overlays() {
 				</div>
 			)}
 			{toast && (
-				<div className={toast.error ? "toast is-error" : "toast"} role={toast.error ? "alert" : "status"}>
+				<div
+					className={toast.error ? "toast is-error" : "toast"}
+					role={toast.error ? "alert" : "status"}
+				>
 					<span>{toast.message}</span>
-					<button type="button" className="toast-close" aria-label={t.common.close} onClick={dismissToast}>
+					<button
+						type="button"
+						className="toast-close"
+						aria-label={t.common.close}
+						onClick={dismissToast}
+					>
 						×
 					</button>
 				</div>

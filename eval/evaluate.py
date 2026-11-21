@@ -13,7 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-sys.path.insert(0, str(ROOT / "data" / "eval_btc"))
+BTC_EVAL = ROOT / "BTC-cap-nhat-11-2026" / "eval"
+sys.path.insert(0, str(BTC_EVAL))
 import reference_eval as official
 from src.eval.trace_export import prepare_trace, mask
 
@@ -69,7 +70,27 @@ def load_trace(path, scenarios, config):
     return rows, grouped, run_ids
 
 
-def coverage(scenarios, grouped):
+def coverage(scenarios, grouped, manifest=None):
+    if manifest and manifest.get("options", {}).get("simulator"):
+        expected = {(entry["scenario_id"], call["call"]): call
+                    for entry in manifest.get("scenarios", []) for call in entry.get("calls", [])}
+        missing, unexpected = [], []
+        total = 0
+        for sid, scenario in scenarios.items():
+            for name in scenario["calls"]:
+                call = expected.get((sid, name), {})
+                log = call.get("simulator", {})
+                count = log.get("n_turns", 0)
+                total += count
+                observed = {row["turn"] for row in grouped.get((sid, name), [])}
+                required = set(range(1, count + 1))
+                missing.extend({"scenario_id": sid, "call": name, "turn": turn} for turn in sorted(required - observed))
+                unexpected.extend({"scenario_id": sid, "call": name, "turn": turn} for turn in sorted(observed - required))
+                if not count or count > 12 or not log.get("ended_by") or call.get("status") != "completed":
+                    missing.append({"scenario_id": sid, "call": name, "turn": None})
+        return {"complete": not missing and not unexpected, "expected_turns": total,
+                "observed_turns": sum(map(len, grouped.values())), "missing_turns": missing,
+                "unexpected_turns": unexpected, "unknown_script_lengths": [], "protocol": "btc_simulator"}
     missing, unexpected, unknown_scripts = [], [], []
     expected_total = 0
     for sid, scenario in scenarios.items():
@@ -81,8 +102,8 @@ def coverage(scenarios, grouped):
                 if not observed:
                     missing.append({"scenario_id": sid, "call": call, "turn": None})
                 continue
-            expected = set(range(1, len(script) + 1))
-            expected_total += len(script)
+            expected = set(range(1, len(script) + 2))
+            expected_total += len(script) + 1
             missing.extend({"scenario_id": sid, "call": call, "turn": turn} for turn in sorted(expected - observed))
             unexpected.extend({"scenario_id": sid, "call": call, "turn": turn} for turn in sorted(observed - expected))
     return {"complete": not missing and not unexpected and not unknown_scripts,
@@ -153,7 +174,7 @@ def make_report(scenarios_path, trace_path, baseline_path, selected=None):
     versions = {"full": timing_version(full_manifest), "baseline": timing_version(base_manifest)}
     if all(value is not None for value in versions.values()) and versions["full"] != versions["baseline"]:
         reasons.append("Timing protocol versions differ; latency samples must not be pooled or compared as equivalent")
-    full_coverage, base_coverage = coverage(scenarios, full), coverage(scenarios, baseline)
+    full_coverage, base_coverage = coverage(scenarios, full, full_manifest), coverage(scenarios, baseline, base_manifest)
     if not full_coverage["complete"] or not base_coverage["complete"]:
         reasons.append("Trace coverage is incomplete; missing scenarios/turns remain in the denominator")
     pair_verified = False
@@ -163,7 +184,7 @@ def make_report(scenarios_path, trace_path, baseline_path, selected=None):
         reference_hash = left.get("environment", {}).get("reference_sha256")
         pair_verified = pair_verified and bool(reference_hash) and reference_hash == right.get("environment", {}).get("reference_sha256")
         pair_verified = pair_verified and full_manifest.get("options", {}).get("stream", False) == base_manifest.get("options", {}).get("stream", False)
-        for key in ("reference_runtime_sha256", "runtime_environment"):
+        for key in ("reference_runtime_sha256", "runtime_environment", "knowledge_gap_sha256"):
             if key in left or key in right:
                 pair_verified = pair_verified and bool(left.get(key)) and left.get(key) == right.get(key)
     if not pair_verified:
@@ -290,7 +311,7 @@ def main(argv=None):
                 staged.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
                 paths.append(staged)
             raw_path = work / "report.json"
-            command = [sys.executable, "-X", "utf8", str(ROOT / "data/eval_btc/reference_eval.py"),
+            command = [sys.executable, "-X", "utf8", str(BTC_EVAL / "reference_eval.py"),
                        "--scenarios", str(scenario_dir), "--trace", str(paths[0]), "--baseline", str(paths[1]), "--out", str(raw_path)]
             result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=120)
             if result.returncode:

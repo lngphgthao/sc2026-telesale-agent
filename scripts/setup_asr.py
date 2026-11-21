@@ -52,7 +52,7 @@ def main() -> None:
 
     run("-m", "src.asr.download_model")
     run("-m", "src.asr.streaming.download_model")
-    if args.with_vad:
+    if args.with_vad or args.with_diarization:
         run("-m", "src.asr.audio.download_vad")
     if args.with_diarization:
         run("-m", "src.asr.audio.download_diarization")

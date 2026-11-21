@@ -33,14 +33,12 @@ def test_groq_default_model_matches_env_example(monkeypatch):
     import importlib
 
     import src.config as config_module
-    import src.memory.semantic_rag.generator as generator_module
 
     monkeypatch.delenv("GROQ_MODEL", raising=False)
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
     reloaded = importlib.reload(config_module)
     assert reloaded.groq_llm is not None
     assert reloaded.groq_llm.model_name == "qwen/qwen3.8-27b"
-    assert generator_module.RAGGenerator(llm_client=object()).groq_model == "qwen/qwen3.8-27b"
 
 
 def test_pool_connection_error_detection():

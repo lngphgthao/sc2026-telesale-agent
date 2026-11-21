@@ -19,12 +19,15 @@ SC2026/
 ├── data/                        # Reference catalog/policy, schemas, evaluation, ASR
 ├── generated/
 │   └── scenario-dataset/        # Scenarios, transcripts, and generation artifacts
+├── data_gen/                    # Dataset, test-set, and audio generation pipeline
+├── eval/                        # Scenario runner, trace validator, evaluator
 ├── scripts/
-│   ├── seed/
 │   ├── database/
 │   └── development/
+├── supabase/                    # Local Supabase design schema and seed
+├── tasks/                       # Dataset pipeline plan and checklist
 ├── tests/                       # Cross-service and Docker smoke tests
-├── docs/                        # Architecture, development, and database notes
+├── docs/                        # Architecture, spec, progress, and database notes
 ├── compose.yaml
 ├── .dockerignore
 ├── .gitignore
@@ -60,24 +63,22 @@ Copy-Item .env.example .env
 
 | Biến                         | Mục đích                                                                                                             |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `GEMINI_API_KEY`             | Gemini embedding và sinh câu trả lời                                                                                 |
+| `GEMINI_API_KEY`             | Sinh câu trả lời (Gemini)                                                                                            |
 | `GEMINI_MODEL`               | Model sinh câu trả lời chính                                                                                         |
 | `GROQ_API_KEY`               | Provider fallback                                                                                                    |
 | `GROQ_MODEL`                 | Model Groq (mặc định `qwen/qwen3.8-27b`)                                                                             |
 | `USE_GROQ_PRIMARY`           | `true` để dùng Groq làm primary                                                                                      |
-| `GENERATOR_MAX_TOKENS`       | Giới hạn output của generator (optional, mặc định `2048`)                                                            |
 | `MONGODB_URI`                | Kết nối MongoDB Atlas                                                                                                |
 | `MONGODB_DB_NAME`            | Tên database MongoDB                                                                                                 |
 | `QDRANT_URL`                 | URL Qdrant Cloud                                                                                                     |
 | `QDRANT_API_KEY`             | API key Qdrant Cloud                                                                                                 |
-| `GEMINI_EMBEDDING_MODEL`     | Model embedding Gemini                                                                                               |
-| `GEMINI_EMBEDDING_DIMENSION` | Kích thước vector, mặc định `768`                                                                                    |
-| `GEMINI_EMBEDDING_TIMEOUT`   | Timeout embedding giây (optional, mặc định `120`)                                                                    |
+| `OPENAI_EMBEDDING_MODEL`     | Model embedding OpenAI                                                                                               |
+| `OPENAI_EMBEDDING_DIMENSION` | Kích thước vector, mặc định `1536`                                                                                   |
+| `OPENAI_EMBEDDING_TIMEOUT`   | Timeout embedding giây (optional, mặc định `120`)                                                                    |
 | `SUPABASE_DATABASE_URL`      | URL PostgreSQL của Supabase (bắt buộc cho working, episodic và profile facts)                                        |
 | `SUPABASE_POOLER_URL`        | Supavisor pooler `:6543` cho checkpointer runtime (optional, fallback về DATABASE_URL)                               |
 | `SUPABASE_URL`               | Project URL của Supabase, dùng cho catalog, variants, promotions và inventory                                        |
 | `SUPABASE_KEY`               | Supabase API key có quyền đọc các bảng catalog cần thiết                                                             |
-| `HF_RERANKER_MODEL`          | Model CrossEncoder chạy local/offline, mặc định `BAAI/bge-reranker-base`; model phải có sẵn trong cache Hugging Face |
 | `HOST` / `PORT`              | Địa chỉ và port backend                                                                                              |
 
 ## Graph session memory
@@ -143,7 +144,7 @@ npm install
 npm run dev
 ```
 
-Mở `http://localhost:3000`.
+Mở `http://localhost:3000`. Giao diện giao nộp là app Next trong `frontend/src`. Trang Đánh giá chỉ điền số đã đo từ phiên đã lưu; ô chưa có lần chạy eval giữ nhãn «Chưa đo».
 
 Frontend proxies the `/api/*` resources above through the Next.js route handler `frontend/src/app/api/[...path]/route.ts`, which adds `X-Internal-Token` and streams SSE responses. When running locally, the default backend URL is `http://127.0.0.1:8000`. Set `BACKEND_URL` when the backend runs elsewhere:
 
@@ -225,17 +226,21 @@ Smoke test kiểm tra:
 2. Frontend page.
 3. Frontend proxy mở phiên, gửi một lượt và kết thúc phiên qua `/api/sessions`.
 
-Các test gọi API thật có thể cần credential và dịch vụ bên ngoài:
+Các script chẩn đoán gọi API thật, cần credential trong `.env` và không thuộc pytest:
 
 ```powershell
-python backend/tests/integration/test_api_external.py
-python backend/tests/integration/test_pipeline_rag_real.py
+python scripts/development/check_groq_models.py
 ```
 
-Không chạy các test integration này trong CI nếu chưa cấu hình secret tương ứng.
+Không chạy các script này trong CI nếu chưa cấu hình secret tương ứng.
 
 ## Dữ liệu và file local
 
 `data/` giữ dữ liệu tham chiếu, chính sách, schema, ASR và evaluation ở các đường dẫn được code sử dụng. `generated/scenario-dataset/` giữ các scenario, transcript và artifacts đã sinh. Không đưa secret, cơ sở dữ liệu local, cache Qdrant/BM25 hoặc output chạy thử vào Git. Xem `.gitignore` để biết các mẫu bị bỏ qua.
 
 Evaluation runner, private schemas on the existing Supabase database, and trace commands: [eval/README.md](eval/README.md).
+
+
+$env:PYTHONPATH="backend"
+python -m src.services.telegram_adapter --check
+python -m src.services.telegram_adapter

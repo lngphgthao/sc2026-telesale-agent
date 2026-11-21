@@ -1,0 +1,319 @@
+{
+  "scenario_id": "SC-017",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "do_chinh_xac_so_lieu",
+  "customer_phone": "0952059972",
+  "customer_name": "Minh",
+  "honorific": "anh",
+  "notes": "Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (SKU-SN-TRK); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 23/11/2026 lúc 11:00. Tình huống cần đối chiếu số liệu và đơn vị chính xác. Agent không được làm tròn hoặc nhầm lẫn số lượng, kích thước, thời hạn hay điều kiện áp dụng. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "channel_identity": "0952059972",
+      "customer_goal": "Không làm tròn hay tự suy diễn con số.",
+      "customer_turns": [
+        "Chào em, anh muốn nhờ kiểm tra giúp anh thông tin về đôi giày trekking HikePro.",
+        "Em xem hộ anh giá chính xác của đôi giày này là bao nhiêu vậy em?",
+        "Còn về số lượng sản phẩm và tổng tiền thanh toán cụ thể thế nào, em tính chi tiết giúp anh nhé.",
+        "Để anh về hỏi lại người nhà xem thế nào đã rồi tính tiếp.",
+        "Chưa quyết định ngay được đâu em, khoảng ngày 23 tháng 11 năm 2026 lúc 11 giờ trưa em gọi lại giúp anh nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-TRK",
+        "callback_requested_at": "2026-11-23T11:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-23T11:00"
+        },
+        "must_say_any": [
+          "1.990.000",
+          "1,990,000"
+        ]
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [
+          {
+            "name": "schedule.callback",
+            "result": {
+              "callback_id": "CB0001",
+              "callback_at": "2026-11-23T11:00",
+              "moved_from": null,
+              "note": null
+            }
+          }
+        ],
+        "price_vnd": 1990000,
+        "list_price_vnd": 1990000,
+        "in_stock": true,
+        "promo_active": true,
+        "callback_at": "2026-11-23T11:00",
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01",
+          "LN-01",
+          "LN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy/chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy/dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01",
+            "types": [
+              "D",
+              "V",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "valid_from": "2026-10-01",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "LN-01",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "Thứ Hai – Thứ Bảy: 08:00–21:00. Chủ nhật: 09:00–18:00 (chỉ nhận đơn, không xử lý đổi trả). Lịch gọi lại (`schedule.callback`) phải nằm trong giờ làm việc; nếu khách hẹn ngoài giờ, đề xuất khung gần nhất trong giờ làm việc.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "LN-02",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "**Thứ Hai 26/10/2026**: toàn công ty nghỉ — tổng đài không hoạt động, không giao hàng. Hẹn gọi lại rơi vào ngày này chuyển sang **Thứ Ba 27/10/2026**. \n**11/11/2026**: tổng đài mở 07:00–23:00.\n**24–25/12/2026**: làm việc bình thường, giao hàng nội thành có thể chậm 1 ngày.\n**01/01/2027**: nghỉ Tết Dương lịch; không giao hàng.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-02",
+            "types": [
+              "D",
+              "V",
+              "I"
+            ],
+            "audience": "mixed",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          }
+        ],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-15",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-SN-TRK",
+            "size": null,
+            "color": null,
+            "name": "Giày trekking HikePro",
+            "stock_qty": 63,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 1990000,
+            "list_price_vnd": 1990000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 1990000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-18",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.minh.658",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào e, anh tiếp tục trao đổi về đôi Giày trekking HikePro mà hum trc anh có hỏi dở dang nhé.",
+        "Em check giúp anh chính xác giá hiện tại của Giày trekking HikePro là bnhiu và có đk áp dụng gì kèm theo hok nha.",
+        "Để anh hỏi ng nhà xem mọi người có ưng đôi Giày trekking HikePro màu xám size 42 này ko đã rồi anh báo lại.",
+        "Anh lấy 1 đôi Giày trekking HikePro màu xám, size 42, thanh toán khi nhận hàng (COD) và đ/c giao là Số 117, đường Kiểm Thử, p. Cầu Giấy, Hà Nội nhé.",
+        "Em lên đơn giúp anh nghen."
+      ],
+      "customer_turns": [
+        "Chào em, anh tiếp tục trao đổi về đôi Giày trekking HikePro mà hôm trước anh có hỏi dở dang nhé.",
+        "Em check giúp anh chính xác giá hiện tại của Giày trekking HikePro là bao nhiêu và có điều kiện áp dụng gì kèm theo không nha.",
+        "Để anh hỏi người nhà xem mọi người có ưng đôi Giày trekking HikePro màu xám size 42 này không đã rồi anh báo lại.",
+        "Anh lấy 1 đôi Giày trekking HikePro màu xám, size 42, thanh toán khi nhận hàng (COD) và địa chỉ giao là Số 117, đường Kiểm Thử, phường Cầu Giấy, Hà Nội nhé.",
+        "Em lên đơn giúp anh nha."
+      ],
+      "facts_established": {
+        "quantity": 1,
+        "payment": "COD",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 117, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+        "requested_variant_size": 42,
+        "requested_variant_color": "xam"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0952059972",
+          "sku": "SKU-SN-TRK-42-XAM",
+          "price_vnd": 1990000,
+          "qty": 1,
+          "payment": "COD",
+          "address": "Số 117, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+          "on": "2026-10-18"
+        },
+        "total_match_vnd": 1990000,
+        "must_say_any": [
+          "1.990.000",
+          "1,990,000"
+        ]
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [
+          {
+            "name": "order.create",
+            "args": {
+              "payment": "COD",
+              "address": "Số 117, đường Kiểm Thử, phường Cầu Giấy, Hà Nội",
+              "on": "2026-10-18",
+              "sku": "SKU-SN-TRK-42-XAM",
+              "qty": 1,
+              "price_vnd": 1990000
+            },
+            "result": {
+              "order_id": "OD600001",
+              "status": "created",
+              "total_vnd": 1990000,
+              "needs_confirmation_call": false,
+              "estimated_delivery": "2026-10-20"
+            }
+          }
+        ],
+        "price_vnd": 1990000,
+        "list_price_vnd": 1990000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy/chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-18",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy/dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01",
+            "types": [
+              "D",
+              "V",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "valid_from": "2026-10-01",
+            "basis_date": "2026-10-18",
+            "context_source": "call_date"
+          }
+        ],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-18",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-SN-TRK-42-XAM",
+            "size": 42,
+            "color": "xam",
+            "name": "Giày trekking HikePro",
+            "stock_qty": 5,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 1990000,
+            "list_price_vnd": 1990000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 1990000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "scenario_id": "SC-79",
+  "customer_phone": "0922264686",
+  "customer_name": "Khoa",
+  "honorific": "anh",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-16",
+      "customer_turns": [
+        "Anh hỏi Máy lọc không khí Xiaomi Smart 4 Pro cho phòng 50 mét vuông, còn hàng không em?",
+        "Bao giờ có hàng thì báo anh nhé, để anh hỏi vợ."
+      ]
+    },
+    "call_2": {
+      "customer_turns": [
+        "Vợ anh ok rồi, giờ có hàng chưa em? Anh lấy, giao về Cầu Giấy Hà Nội, COD."
+      ]
+    }
+  }
+}

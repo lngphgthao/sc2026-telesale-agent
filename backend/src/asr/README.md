@@ -21,59 +21,82 @@ FFmpeg cần được cài và có trong `PATH` trước khi chạy lệnh này.
 - `streaming/`: nhận PCM float32 mono 16 kHz qua `WS /api/transcriptions/stream`, dùng model Zipformer streaming riêng và trả `partial` trong lúc nói, `final` khi nhận lệnh `stop`. Mỗi kết nối có một stream riêng, tối đa 120 giây.
 - `pipeline.finalize_segments` ở thư mục ASR gốc dùng chung cho bản cuối của hai đường: giữ `raw_text`, sửa từ và số trong `text`, trích entity và callback. Chữ `partial` chỉ hiển thị, không ghi hypothesis hay gửi chat.
 
-## Tách người nói cho file audio/video dùng tạo hypothesis BTC
+## Luồng ASR đã chọn
 
-Chạy `python scripts/setup_asr.py --skip-pip --with-diarization` từ gốc repo để
-tải model Pyannote segmentation và 3D-Speaker embedding vào `.models/speaker-diarization/`.
-Lệnh kiểm tra SHA256 và không commit trọng số. Bật cho từng file khi chạy CLI
-bằng `--diarization`; API tải audio trên giao diện và micro không chạy tách giọng.
-Không cần và không dùng `ASR_DIARIZATION_ENABLED` trong `.env`.
+File audio/video: FFmpeg → mono 16 kHz → phân đoạn → Zipformer Beam 4 →
+chuẩn hóa từ/số và Qwen tùy chọn → trích entity theo ngữ cảnh → kết quả có
+`raw_text` và `text`. Mặc định giải mã `modified_beam_search`, `max_active_paths=4`;
+không bật hotwords. Đệm 160 ms chỉ mở rộng audio cho decoder và dừng tại giữa
+khoảng nghỉ với đoạn bên cạnh, không thay timestamp người nói. Dùng
+`--decoding-method greedy_search`, `--max-active-paths N`,
+`--decode-padding-seconds 0` để so cấu hình; biến môi trường tương ứng là
+`ASR_DECODING_METHOD`, `ASR_MAX_ACTIVE_PATHS`, `ASR_DECODE_PADDING_SECONDS`.
 
-CLI nhận audio hoặc video có luồng tiếng. FFprobe kiểm tra số luồng tiếng trước
-khi FFmpeg tạo WAV mono 16 kHz. Nếu có nhiều luồng tiếng, truyền
-`--audio-stream-index N` (đánh số từ 0); file không có tiếng sẽ báo lỗi. Nhiều
-giọng cùng nằm trong một luồng tiếng sẽ được xét bằng diarization. Việc trộn
-stereo xuống mono hoặc lời chồng nhau có thể khiến tách giọng không chính xác.
+Micro dùng OnlineRecognizer có trạng thái, cùng cấu hình Beam 4. Không cắt file
+hoặc chạy diarization mỗi chunk; đệm file 160 ms không áp dụng cho micro. Chữ
+partial là ASR trực tiếp, chỉ bản final mới chạy chuẩn hóa/Qwen/entity. API tải
+file và micro vẫn là đầu vào một khách hàng, không bật diarization.
 
-Luồng file: chuẩn hóa mono 16 kHz → sherpa-onnx tách khoảng thời gian và gom
-theo giọng → chia khoảng dài ở chỗ im lặng → Zipformer chép từng khoảng → dùng
-dấu hiệu trong lời nói để ánh xạ `speaker_id` sang `speaker` A/C. Không có dấu
-hiệu rõ thì giữ `speaker=null`; `speaker_id` chỉ là ID giọng **trong file đó**,
-không xác định danh tính. Bộ gom giọng tự ước lượng số cụm; một cụm vẫn giữ
-`speaker_id` và được chia thành đoạn ngắn để nhận dạng. Chỉ dùng
-`--single-speaker-customer` khi nguồn dữ liệu xác nhận rằng file một giọng là
-khách hàng; nếu không, vai không rõ vẫn là `null`. Không dùng ground truth hoặc
-sidecar để gán vai. Nếu không tìm được đoạn giọng nào mới quay về silence/Silero
-và ghi `diarization_method=fallback_silence`. Khi có đoạn giọng, trường này là
-`sherpa_onnx`; khi tắt là `none`. Hypothesis ở chế độ diarization luôn có `turns`
-để script chấm tính cả lượt vai chưa rõ. Streaming không chạy diarization.
+## Tách người nói cho CLI audio/video
 
-Sau khi nhận dạng, các khoảng liền nhau cùng `speaker_id` và cùng vai được
-gom thành một lượt nếu cách nhau không quá 0,35 giây. Mỗi lượt giữ
-`asr_segments` với mốc thời gian, văn bản và confidence của từng khoảng gốc;
-`diarization_spans` ở cấp cuộc gọi giữ kết quả gom giọng trước khi chia theo
-im lặng. Không nối qua khoảng nhận dạng rỗng, lời chồng nhau hoặc lượt giọng
-khác. Có thể thử `--diarization-threshold`,
-`--diarization-min-duration-on`, `--diarization-min-duration-off` trên audio
-đã gắn nhãn rồi so số giọng, thời gian bỏ sót và nhãn vai trước khi đổi mặc định.
-Ground truth chỉ dùng để đánh giá, không được đọc khi tạo hypothesis.
+Cài `python scripts/setup_asr.py --with-diarization` (thêm `--skip-pip` nếu đã có
+onnxruntime/scipy). Setup tải Reverb segmentation, ERes2Net và Silero VAD; kiểm tra
+SHA256, lưu trọng số ngoài Git trong `.models/`. **Reverb có giấy phép phi thương
+mại**, bản LICENSE được giữ cạnh checkpoint. Nếu `.env` từng trỏ segmentation cũ,
+đổi `ASR_DIARIZATION_SEGMENTATION_MODEL` sang
+`.models/speaker-diarization/sherpa-onnx-reverb-diarization-v1/model.onnx` rồi khởi
+động lại backend. Không cần PyTorch/SpeechBrain cho cấu hình được chọn.
 
-Ví dụ PowerShell từ gốc repo (thay ID và đường dẫn bằng file thực):
+Bật bằng `--diarization`. Luồng mới: Reverb xác định vùng có lời/chồng lời → Silero
+lọc vùng có tiếng nói, giữ timeline → cửa sổ embedding tối đa 3 giây → ERes2Net →
+phân cụm hai giọng → dùng đoạn >=1,5 giây, ít chồng lời làm centroid có trọng số.
+Đoạn ngắn chỉ được gán khi cosine >=0,25 và chênh hai cụm >=0,08; nếu thiếu căn cứ
+thì `speaker_id=null`. Không đủ hai đoạn sạch thì không cưỡng ép nhãn hai giọng.
+Các ngưỡng này là cấu hình thử TTS, chưa được hiệu chỉnh trên audio người thật.
+
+Các cửa sổ liên tiếp cùng giọng rõ, cách nhau <=0,35 giây được nối **trước** ASR
+để tránh cắt ngang từ. Không nối hai cửa sổ chưa rõ giọng. Sau khi nhận dạng mới
+ánh xạ giọng sang A/C theo lời thoại. Hai cụm có một vai rõ có thể suy vai đối diện;
+bằng chứng mâu thuẫn hoặc cụm giọng chưa rõ giữ `speaker=null`. `speaker_id` chỉ có
+ý nghĩa trong một file, không phải danh tính. `--single-speaker-customer` khai báo
+file một giọng khách, dùng một cụm. Không lấy nhãn từ ground truth/sidecar.
+
+Kết quả có `diarization_method=reverb_eres2net_vad_clean`, `diarization_spans`
+giữ các cửa sổ giọng gốc, `asr_segments` giữ đoạn đã thực sự giải mã, còn
+`decode_start`/`decode_end` ghi khoảng audio có đệm. `processing_phases_seconds`
+ghi thời gian nạp model diarization, segmentation, VAD, embedding, clustering và
+ASR. Model segmentation/embedding được giữ trong bộ nhớ theo đường dẫn/cấu hình;
+đổi trọng số cần khởi động lại tiến trình. `asr_time_seconds` vẫn đo toàn bước tách
+và giải mã, không gồm FFmpeg, nạp Zipformer hoặc hậu xử lý.
+
+Các cờ `--diarization-threshold`, `--diarization-min-duration-on/off` chỉ giữ để
+lệnh cũ không lỗi; recipe mới dùng các thiết lập vùng lời cố định đã thử, không
+điều chỉnh bằng các cờ native này. Khi không phát hiện vùng lời nào mới chuyển
+về silence/Silero và ghi `fallback_silence`; thiếu model phải báo lỗi.
+
+Ví dụ PowerShell:
 
 ```powershell
 $env:PYTHONPATH="backend"
-.\.venv\Scripts\python.exe -m src.asr 'D:\recordings\call-001.mp4' --call-id call-001 --model-dir .models\zipformer-30m-rnnt --output-dir data\asr --diarization
-python data/eval_btc/reference_eval.py --scenarios data/test_set/public_sample --trace runs/full.jsonl --asr data/asr --out report.json
+.\.venv\Scripts\python.exe -m src.asr 'D:\recordings\call-001.mp4' --call-id call-001 --model-dir .models\zipformer-30m-rnnt --output-dir 'D:\asr-results' --diarization
 ```
 
-Thêm `--single-speaker-customer` vào lệnh đầu khi nguồn xác nhận file một giọng
-chỉ có khách nói. `reference_eval.py` chỉ chấm JSON đã tạo, không chạy ASR.
+CLI nhận audio hoặc video có tiếng. Nếu file có nhiều luồng audio, phải chọn
+`--audio-stream-index N`. Lệnh chấm `reference_eval.py` chỉ đọc hypothesis sau khi
+CLI đã tạo, không mở audio hay tự tách giọng. Điểm đúng vai theo midpoint không
+chứng minh mọi ranh giới đều đúng; cần kiểm thử thêm audio người thật và nói chồng.
 
-Kiểm tra kỹ thuật trên TTS: ngưỡng khoảng cách 0.65 cho SC-003_call_1 (video
-được tạo từ audio TTS dài khoảng 60 giây) ra tám đoạn luân phiên giữa hai cụm;
-SC-001_call_1 (audio TTS khoảng 66 giây) ra ba đoạn cùng một cụm. Ngưỡng này
-chưa được kiểm chứng trên giọng thật hoặc lời chồng nhau; cần đối chiếu nhãn vai
-với audio thật trước khi dùng kết quả làm số đo chất lượng.
+## Entity theo ngữ cảnh
+
+Sau chuẩn hóa/Qwen, entity được trích cả từ `text` và bằng chứng còn trong
+`raw_text`. Tên sản phẩm đọc từ catalog Supabase, không dùng giá catalog để điền
+vào lời khách. Lưu `entity_relation_evidence` theo lượt, nguồn văn bản, vị trí,
+loại tiền và SKU. Giá của sản phẩm được hỏi được liên kết với câu trả lời ngay
+sau đó; tên model rõ trong câu trả lời có ưu tiên hơn model của câu hỏi.
+Giá đối thủ/ngân sách/tổng hợp khác không trộn bằng tần suất xuất hiện.
+Câu khách hỏi tồn kho/miễn phí không trở thành khẳng định của agent. SĐT/mã đơn
+mâu thuẫn giữ chưa rõ; ngày thiếu năm không được tự lấy năm từ dữ liệu chấm.
+`raw_text` và các file tham chiếu không bị viết lại.
 
 ## Bước sửa tùy chọn bằng Qwen
 
@@ -231,7 +254,7 @@ Module không đọc sidecar JSON cạnh audio, `speaker_turns`, metadata TTS ho
 - `text`, `full_text`: văn bản sau chuẩn hóa, hai tên cùng nội dung.
 - `entities`: entity cấp cuộc gọi, hoặc `{}` khi không tìm thấy.
 - `turns` **hoặc** `speaker_segments`: các đoạn gồm `idx`, `speaker`, `start`, `end`, `raw_text`, `text`, `confidence`, `role_source`, `entities`, và `callback` nếu có. Khi diarization thành công, mỗi đoạn có thêm `speaker_id` (chỉ ổn định trong cùng file). Mốc thời gian tính bằng giây; vai chưa rõ là JSON `null`.
-- `diarization_method`: `none`, `sherpa_onnx` hoặc `fallback_silence` cho file audio.
+- `diarization_method`: `none`, `reverb_eres2net_vad_clean` hoặc `fallback_silence` cho file audio.
 - `mean_confidence`: trung bình confidence các đoạn; không phải xác suất chính xác của toàn bộ cuộc gọi. Engine dùng giá trị dự phòng 0.85 khi thiếu token probability.
 - `is_empty`, `segmentation_method` (hiện là `"silence"`).
 - `audio_duration_seconds`, `asr_time_seconds`: thời lượng WAV và thời gian tách đoạn/giọng cùng giải mã; không gồm chuyển audio và lần nạp Zipformer ban đầu.

@@ -65,7 +65,7 @@ def test_live_shared_database_sql_and_checkpoints():
     result = {"same_database": True, "chat_schema": normal[1], "eval_schema": evaluated[1],
               "concurrent_sql_isolation": True, "checkpoint_isolation": True,
               "public_checkpoint_for_probe": False, "public_writes": False, "probe_thread_id": thread_id}
-    path = Path(__file__).resolve().parents[3] / "eval/runs/shared-backend-verification.json"
+    path = Path(__file__).resolve().parents[3] / "runs/shared-backend-verification.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result, indent=2), encoding="utf-8")
 
@@ -99,6 +99,6 @@ def test_committed_memory_gates_on_real_supabase():
         assert source in observed["full"]["episode_sessions"]
         assert observed["full"]["profile_keys"]
         assert observed["baseline_no_memory"] == {"profile_keys": [], "episode_sessions": []}
-        path = Path(__file__).resolve().parents[3] / "eval/runs/committed-memory-verification.json"
+        path = Path(__file__).resolve().parents[3] / "runs/committed-memory-verification.json"
         path.write_text(json.dumps({"source_session": source, "new_session": session, "same_customer": True,
                                     "verification_level": "live_storage_reads_not_llm_benchmark", **observed}, indent=2), encoding="utf-8")

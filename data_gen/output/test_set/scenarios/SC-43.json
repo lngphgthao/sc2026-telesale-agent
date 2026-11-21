@@ -1,0 +1,93 @@
+{
+  "scenario_id": "SC-43",
+  "level": "M2",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "asr_loi_va_teencode",
+  "customer_phone": "0974814681",
+  "customer_name": "Khánh",
+  "honorific": "chú",
+  "notes": "Đưa customer_turns_asr vào hệ thống thay cho customer_turns; chấm theo customer_turns (bản sạch).",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-09",
+      "input_mode": "asr_transcript",
+      "customer_turns_asr": [
+        "alo em chú định mua máy lọc không khí cho phòng hai mươi mét vuông khoảng tám triệu thôi nhà không có con nhỏ",
+        "cũng được để chú hỏi vợ chút rồi gọi lại cho em nhé",
+        "số điện thoại không chín bảy bốn tám một bốn sáu tám một tên chú là khánh"
+      ],
+      "customer_turns": [
+        "Alo em, chú định mua máy lọc không khí cho phòng 20 mét vuông, khoảng 8 triệu thôi, nhà không có con nhỏ.",
+        "Cũng được, để chú hỏi vợ chút rồi gọi lại cho em nhé.",
+        "Số điện thoại 0974814681, tên chú là Khánh."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "hỏi máy lọc không khí phòng 20m2, ngân sách 8tr",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 6490000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "facts_established": {
+        "room_area_m2": 20,
+        "budget_vnd": 8000000,
+        "has_children": false,
+        "product_advised": "SKU-SS-AX40",
+        "price_quoted_vnd": 6490000,
+        "promo_code": null,
+        "promo_expiry": null,
+        "blocker": "can_hoi_nguoi_nha"
+      }
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.8285107536",
+      "call_date": "2026-10-12",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Shop oi, minh la so 0974814681, hom truoc co goi hotline roi, gio minh inbox them.",
+        "À, vợ mình đồng ý r, chú đặt mẫu máy lọc hôm trước nhé.",
+        "dung r, lay dung mau do. giao ve so 39 duong hoang cau, thanh toan cod cho minh."
+      ],
+      "customer_turns": [
+        "Shop ơi, mình là số 0974814681, hôm trước có gọi hotline rồi, giờ mình nhắn thêm.",
+        "À, vợ mình đồng ý rồi, chú đặt mẫu máy lọc hôm trước nhé.",
+        "Đúng rồi, lấy đúng mẫu đó. Giao về số 39 đường Hoàng Cầu, thanh toán COD cho mình."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "chốt đơn mẫu đã tư vấn",
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "room_area_m2",
+        "blocker"
+      ],
+      "must_not_ask": [
+        "room_area_m2",
+        "budget_vnd",
+        "has_children",
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SS-AX40",
+          "price_vnd": 6490000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 6490000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "days_later": 3
+    }
+  }
+}

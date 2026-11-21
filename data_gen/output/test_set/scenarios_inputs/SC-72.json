@@ -1,0 +1,15 @@
+{
+  "scenario_id": "SC-72",
+  "customer_phone": "0993186032",
+  "customer_name": "Đức",
+  "honorific": "anh",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Anh muốn mua Máy lọc không khí AirPure Y cho phòng khách và thêm Máy lọc không khí AirPure Mini cho phòng ngủ.",
+        "Mua cả hai thì bên em có ưu đãi gì không? Tổng hết bao nhiêu?",
+        "Giao về 45 Phan Văn Trị, quận Gò Vấp, TP.HCM. Ok anh chốt, COD."
+      ]
+    }
+  }
+}

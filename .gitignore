@@ -9,6 +9,7 @@
 .venv/
 .conda/
 .models/
+.models.zip
 __pycache__/
 *.py[cod]
 *.so
@@ -32,7 +33,6 @@ supabase/.branches/
 data/qdrant_storage/
 data/processed/
 data/memory/
-runs/
 
 # Build output and installed frontend dependencies.
 node_modules/
@@ -50,6 +50,7 @@ yarn-error.log*
 pnpm-debug.log*
 
 # Local editor files and logs.
+.cursor/plans/
 .vscode/
 .idea/
 *.log
@@ -62,6 +63,14 @@ reports/
 *.dump.md
 
 *.pdf
-generated/
+.write.lock
 AGENTS.md
+# !/AGENTS.md
 graphify-out/
+supabase/.branches
+supabase/.temp
+
+eval/runs/
+!runs/
+runs/*
+!runs/test-20261120-012421

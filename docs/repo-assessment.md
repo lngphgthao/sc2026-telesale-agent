@@ -22,7 +22,7 @@ Không dùng thư mục rỗng `mcp_memory/` hay `mcp_catalog/` để kết lu�
 | R04 | Một phần | `channel`/`channel_identity` ở calls trong test; resolver đa định danh | Chưa đếm ≥10 khách thực sự có cả audio call và chat trong corpus |
 | R05 | Một phần | Catalog/policy trong `data/`, tool repository; dataset config đúng mốc | Chưa kiểm kê SKU/industry/giọng hai miền đạt trong corpus |
 | R06 | Một phần | Bộ test team có 11 nhãn persona phân biệt | Nhãn không chứng minh hành vi và coverage corpus M1 đã review |
-| R07 | Một phần | `backend/src/services/asr_service.py`, `backend/src/asr/`; `data_gen/transcripts/asr_eval.py` | API dùng Zipformer RNNT; eval dùng faster-whisper; không thấy metric ≥20 audio |
+| R07 | Một phần | `backend/src/services/asr_service.py`, `backend/src/asr/`; `data_gen` lệnh `asr` | API dùng Zipformer RNNT; pipeline dataset chấm bằng cùng engine; không thấy metric ≥20 audio |
 | R08 | Một phần; phân cấp cần xác nhận S02 | `backend/src/asr/entity_primitives.py`, `callback_time.py`, `entity_extraction.py` | Cần chạy ca tiền/SĐT/ngày, kiểm tra cùng đường chat/audio |
 | R09 | Một phần | `backend/src/graph/nodes/input_nodes.py` và ASR normalization | Chưa có đo chất lượng coverage tổng quát |
 | R10 | Một phần | Graph state/context, ASR entity extraction, persistence | Chưa nghiệm thu toàn bộ intent/slot/outcome trên corpus |

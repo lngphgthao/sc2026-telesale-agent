@@ -1,0 +1,20 @@
+{
+  "scenario_id": "SC-82",
+  "customer_phone": "0911265844",
+  "customer_name": "Toàn",
+  "honorific": "anh",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Anh hỏi Xe đẩy gấp gọn Joie Pact, con anh 15 tháng, còn hàng không?",
+        "Để anh hỏi vợ rồi báo lại."
+      ]
+    },
+    "call_2": {
+      "customer_turns": [
+        "Anh gọi lại lấy cái xe đẩy Joie hôm trước.",
+        "Hết hàng hả? Bao giờ có lại?"
+      ]
+    }
+  }
+}

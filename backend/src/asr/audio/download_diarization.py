@@ -11,13 +11,14 @@ import requests
 from .diarization import EMBEDDING_MODEL, SEGMENTATION_MODEL
 
 
-SEGMENTATION_ARCHIVE = "sherpa-onnx-pyannote-segmentation-3-0.tar.bz2"
+SEGMENTATION_ARCHIVE = "sherpa-onnx-reverb-diarization-v1.tar.bz2"
 SEGMENTATION_URL = ("https://github.com/k2-fsa/sherpa-onnx/releases/download/"
                     "speaker-segmentation-models/" + SEGMENTATION_ARCHIVE)
 EMBEDDING_URL = ("https://github.com/k2-fsa/sherpa-onnx/releases/download/"
                  "speaker-recongition-models/" + EMBEDDING_MODEL.name)
-MEMBER = "sherpa-onnx-pyannote-segmentation-3-0/model.onnx"
-SEGMENTATION_SHA256 = "220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079"
+MEMBER = "sherpa-onnx-reverb-diarization-v1/model.onnx"
+ARCHIVE_SHA256 = "615761e980be1688da0ef81618c056134d63aa55ea0a5f1494c47393b9398eab"
+SEGMENTATION_SHA256 = "8249e2e323f8fb0566a387d94b40a73d0b75d54ee60d02dcd729a56a5ba8ecea"
 EMBEDDING_SHA256 = "1a331345f04805badbb495c775a6ddffcdd1a732567d5ec8b3d5749e3c7a5e4b"
 
 
@@ -59,8 +60,8 @@ def main() -> None:
     embedding = args.embedding_model.expanduser().resolve()
     if not _verified(segmentation, SEGMENTATION_SHA256):
         archive = segmentation.parent.parent / SEGMENTATION_ARCHIVE
-        if not archive.is_file():
-            _download(SEGMENTATION_URL, archive)
+        if not _verified(archive, ARCHIVE_SHA256):
+            _download(SEGMENTATION_URL, archive, ARCHIVE_SHA256)
         with tarfile.open(archive, "r:bz2") as bundle:
             member = bundle.getmember(MEMBER)
             if not member.isfile() or member.size < 1024 * 1024:
@@ -76,6 +77,10 @@ def main() -> None:
             if not _verified(partial, SEGMENTATION_SHA256):
                 raise RuntimeError("Segmentation model SHA256 mismatch")
             partial.replace(segmentation)
+            license_file = bundle.extractfile("sherpa-onnx-reverb-diarization-v1/LICENSE")
+            if license_file is not None:
+                with license_file:
+                    (segmentation.parent / "LICENSE").write_bytes(license_file.read())
         archive.unlink()
     if not _verified(embedding, EMBEDDING_SHA256):
         _download(EMBEDDING_URL, embedding, EMBEDDING_SHA256)

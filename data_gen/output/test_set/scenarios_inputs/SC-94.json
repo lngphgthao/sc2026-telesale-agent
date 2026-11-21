@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-94",
+  "customer_phone": "0976158464",
+  "customer_name": "Thu",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Máy lọc không khí AirPure Y lọc được formaldehyde không, hiệu suất bao nhiêu phần trăm?",
+        "Còn Ghế ngồi ô tô cho bé Chicco lắp được cho xe VinFast VF5 không?"
+      ]
+    }
+  }
+}

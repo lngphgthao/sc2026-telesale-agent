@@ -6,6 +6,8 @@ import logging
 import os
 import re
 import threading
+import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +19,7 @@ logger = logging.getLogger(__name__)
 _lock = threading.Lock()
 _pii_keys = _KEYS
 _secret_keys = {"api_key", "apikey", "token", "secret", "password", "authorization", "access_token", "refresh_token"}
-_schema_path = Path(__file__).resolve().parents[3] / "data" / "schemas" / "trace_log.schema.json"
+_schema_path = Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "schemas" / "trace_log.schema.json"
 with _schema_path.open(encoding="utf-8") as f:
     _schema = json.load(f)
 Draft202012Validator.check_schema(_schema)
@@ -121,7 +123,7 @@ def append_trace(row: dict[str, Any], *, path: str | None = None, memory_expecte
     target = (
         Path(configured_path)
         if configured_path
-        else Path(__file__).resolve().parents[3] / "eval" / "runs" / "trace.jsonl"
+        else Path(__file__).resolve().parents[3] / "runs" / "trace.jsonl"
     )
     if target.suffix.lower() not in {".json", ".jsonl"}:
         raise ValueError("Trace output must use .json or .jsonl")
@@ -160,7 +162,29 @@ def append_trace(row: dict[str, Any], *, path: str | None = None, memory_expecte
 
 
 def _write_readable_trace(path: Path, rows: list[dict]) -> None:
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    # Editors/antivirus can briefly hold the destination open on Windows.
+    # The JSONL above is canonical and already committed; its optional readable
+    # copy must not turn a completed agent turn into an infrastructure failure.
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         prefix=path.name + ".", suffix=".tmp", delete=False) as handle:
+            temporary = Path(handle.name)
+            handle.write(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
+        for attempt in range(5):
+            try:
+                temporary.replace(path)
+                return
+            except PermissionError:
+                if attempt == 4:
+                    raise
+                time.sleep(0.05 * (attempt + 1))
+    except OSError as error:
+        logger.warning("Readable trace copy could not be updated; canonical JSONL is committed: %s", error)
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                logger.warning("Could not remove readable trace temporary file: %s", temporary)
 

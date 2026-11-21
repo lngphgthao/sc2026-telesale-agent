@@ -79,20 +79,16 @@ class ProfileStore:
             facts_by_key[key.strip()] = clean
         fact_list = list(facts_by_key.values())
         if not fact_list:
-            return
+            return []
 
         # Postgres-first: authoritative facts must commit even if vector sync fails.
         updated_at = datetime.now(timezone.utc).isoformat()
-        self._get_postgres_store().save_profile_facts(
+        return self._get_postgres_store().save_profile_facts(
             customer_id=customer_id,
             facts=fact_list,
             session_id=session_id,
             updated_at=updated_at,
         )
-
-        # Only save profile facts in PostgreSQL as authoritative structured facts.
-        # (Qdrant profile sync removed per requirement).
-        return
 
 
 def get_profile_store() -> ProfileStore:

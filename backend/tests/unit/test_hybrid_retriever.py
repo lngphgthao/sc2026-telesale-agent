@@ -1,18 +1,10 @@
-"""
-tests/test_hybrid_retriever.py
-Test the hybrid retrieval architecture:
-- Dense 768-dimensional embeddings from Gemini.
-- Sparse vectors from bm25s on the local CPU.
-- Both vector types stored in one Qdrant collection.
-- HybridSearchEngine uses RRF fusion.
-"""
+"""Kiểm thử hybrid retrieval với Qdrant in-memory.
 
-import sys
-if sys.stdout and hasattr(sys.stdout, "reconfigure"):
-    try:
-        sys.stdout.reconfigure(encoding="utf-8")
-    except Exception:
-        pass
+- Dense 768 chiều giả lập Gemini.
+- Sparse vector từ bm25s chạy local.
+- Hai loại vector nằm chung một collection Qdrant.
+- HybridSearchEngine dùng RRF fusion.
+"""
 
 from qdrant_client import QdrantClient
 from src.services.vector_store import QdrantVectorStore
@@ -143,8 +135,16 @@ def test_gemini_bm25s_hybrid_search():
     else:
         raise AssertionError("Qdrant must not filter against absent live payload fields.")
 
-    print(" Tất cả các test cho kiến trúc Gemini 768 Dense + BM25S Sparse + Qdrant RRF đều ĐẠT!")
 
+def test_bge_primary_searches_the_dense_bge_vector(monkeypatch):
+    from types import SimpleNamespace
+    from src.memory.semantic_rag.hybrid_search import HybridSearchEngine
 
-if __name__ == "__main__":
-    test_gemini_bm25s_hybrid_search()
+    monkeypatch.setenv("RAG_EMBEDDER", "bge")
+    seen = {}
+    store = SimpleNamespace(hybrid_search_rrf=lambda **kw: seen.update(kw) or [])
+    sparse = SimpleNamespace(encode_query=lambda q: {"indices": [1], "values": [1.0]})
+    engine = HybridSearchEngine(vector_store=store, sparse_prod_embedder=sparse, sparse_pol_embedder=sparse)
+    engine.dense_embedder = SimpleNamespace(embed_text=lambda q: [0.1])
+    engine.search_products("áo phao")
+    assert seen["dense_name"] == "dense_bge"

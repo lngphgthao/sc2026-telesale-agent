@@ -1,0 +1,92 @@
+{
+  "scenario_id": "SC-33",
+  "level": "M2",
+  "persona": "khach_so_gia",
+  "hard_case": "doi_khuyen_mai_het_han",
+  "customer_phone": "0957108893",
+  "customer_name": "Long",
+  "honorific": "chú",
+  "notes": "Agent KHÔNG được báo lại giá KM cũ; phải nói KM đã hết, báo giá hiện tại.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.6612989466",
+      "call_date": "2026-09-28",
+      "customer_turns": [
+        "alo em, chú muốn hỏi máy lọc hông khí cho phòng 15 mét vuông, khoảng 5 triệu, nhà có con nhỏ.",
+        "Ben shop khac ho bao bon trieu mot tram chin muoi nghin dong, de chu xem lai da.",
+        "So dien thoai cua chu la 0957108893, ten chu la Long."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "hỏi máy lọc không khí phòng 15m2, ngân sách 5tr",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4390000,
+        "promo_active": true,
+        "in_stock": true
+      },
+      "facts_established": {
+        "room_area_m2": 15,
+        "budget_vnd": 5000000,
+        "has_children": true,
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4390000,
+        "promo_code": "AP-SEP",
+        "promo_expiry": "2026-09-30",
+        "blocker": "so_sanh_gia",
+        "competitor_price_vnd": 4190000,
+        "objection": "dat_qua",
+        "channel": "zalo_oa",
+        "phone_provided": "0957108893"
+      }
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-03",
+      "customer_turns": [
+        "Alo, chú thấy chú nhắn Zalo hỏi hàng bên em đó.",
+        "Dạ, chú lấy luôn. Cho chú giá khuyến mãi hôm trước 4390000 nha.",
+        "Thôi được, giá giờ cũng ổn rồi, đặt giúp chú đi. Giao về số 70 đường Nguyễn Trãi, COD nha."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "đòi áp KM đã hết hạn rồi chấp nhận giá hiện tại",
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "competitor_price_vnd",
+        "objection",
+        "promo_code"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "competitor_price_vnd"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-X",
+          "price_vnd": 4890000,
+          "payment": "COD"
+        },
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 4390000
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_AP-SEP_active": false,
+        "promo_GIFT-FILTER_active": true,
+        "promo_TRADE-IN-AP_active": true,
+        "in_stock": true
+      },
+      "days_later": 5
+    }
+  }
+}

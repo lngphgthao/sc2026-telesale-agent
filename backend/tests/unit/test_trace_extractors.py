@@ -34,12 +34,28 @@ def test_declarative_air_purifier_sentence_is_not_a_question():
     assert extract_questions("Chị ơi, cho phòng ngủ khoảng 25m2 bên em có 2 mẫu máy lọc không khí đang có sẵn.") == []
     rows = extract_questions("Chị muốn đặt mua mẫu nào ạ?")
     assert {row["slot"] for row in rows} == {"product_advised"}
+    dated = extract_questions("Anh cho em biết anh đã ký nhận giày ngày nào để em cập nhật ạ?")
+    assert "product_advised" not in {row["slot"] for row in dated}
 
 
 def test_questions_are_not_spoken_price_claims_and_no_gift_is_not_an_active_promo():
     assert extract_claims("Giá là 5 triệu đúng không ạ?", []) == []
     assert extract_claims("Hiện tại cả 2 mẫu đều chưa có quà tặng kèm.", []) == []
     assert ("promo_active", False) in {(row["field"], row["value"]) for row in extract_claims("Chưa có khuyến mãi áp dụng.", [])}
+    refusal = extract_claims("Hiện em chưa có chương trình giảm thêm nào ngoài giá đã báo, và em cũng không tự giảm giá ngoài chương trình ạ.", [])
+    assert ("promo_active", False) not in {(row["field"], row["value"]) for row in refusal}
+    stock = {(row["field"], row["value"]) for row in extract_claims(
+        "Máy đang hết hàng. Nếu anh muốn dùng ngay thì bên em có Xiaomi Smart 4 Lite, đang còn hàng ạ.",
+        [],
+    )}
+    assert ("in_stock", False) in stock and ("in_stock", True) not in stock
+    lite = {(row["field"], row["value"]) for row in extract_claims(
+        "Với phòng 35 m² và mức đó, anh tham khảo thêm Máy lọc không khí Xiaomi Smart 4 Lite đang còn hàng, giá 2.990.000đ. "
+        "Còn Xiaomi Smart 4 Pro thì vẫn hết hàng, dự kiến về khoảng 19/10.",
+        [],
+    )}
+    assert ("price_vnd", 2990000) not in lite and ("in_stock", True) not in lite
+    assert ("in_stock", False) in lite
 
 
 def test_negated_return_days_and_discount_amounts_are_not_the_stated_facts():
@@ -60,6 +76,38 @@ def test_negated_return_days_and_discount_amounts_are_not_the_stated_facts():
     assert ("price_vnd", 500_000) not in prices
     sale = {(row["field"], row["value"]) for row in extract_claims("Đang giảm 500.000đ, giá còn 4.390.000đ.", [])}
     assert ("price_vnd", 4_390_000) in sale and ("price_vnd", 500_000) not in sale
+    quoted = {(row["field"], row["value"]) for row in extract_claims(
+        "Đôi RunLite 2 Pro hiện có giá 1.521.000đ (đã giảm 169.000đ từ giá gốc 1.690.000đ).",
+        [],
+    )}
+    assert ("price_vnd", 1_521_000) in quoted
+    assert ("list_price_vnd", 1_690_000) in quoted
+    assert ("list_price_vnd", 1_521_000) not in quoted
+    assert ("price_vnd", 169_000) not in quoted
+    after_list = {(row["field"], row["value"]) for row in extract_claims(
+        "Dạ từ giá gốc 1.690.000đ xuống còn 1.521.000đ.",
+        [],
+    )}
+    assert ("list_price_vnd", 1_690_000) in after_list
+    assert ("price_vnd", 1_521_000) in after_list
+    assert ("list_price_vnd", 1_521_000) not in after_list
+    selling = {(row["field"], row["value"]) for row in extract_claims(
+        "Giá gốc 1.690.000đ, hiện bán 1.521.000đ.",
+        [],
+    )}
+    assert selling == {("list_price_vnd", 1_690_000), ("price_vnd", 1_521_000)}
+    limit = {(row["field"], row["value"]) for row in extract_claims(
+        "Giá 5.490.000 đồng, thanh toán khi nhận hàng (COD), dưới hạn mức COD 10 triệu.",
+        [],
+    )}
+    assert ("price_vnd", 5_490_000) in limit
+    assert ("price_vnd", 10_000_000) not in limit
+    stock = {(row["field"], row["value"]) for row in extract_claims(
+        "Xiaomi 4 Pro đang tạm hết hàng. Nếu anh muốn dùng ngay, em gợi ý thêm mẫu khác đang có sẵn hàng.",
+        [],
+    )}
+    assert ("in_stock", False) in stock
+    assert ("in_stock", True) not in stock
 
 
 def test_historical_numeric_paraphrases_and_boolean_usage_need_slot_evidence():

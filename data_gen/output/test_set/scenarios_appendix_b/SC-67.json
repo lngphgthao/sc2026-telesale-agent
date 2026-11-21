@@ -1,0 +1,44 @@
+{
+  "scenario_id": "SC-67",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "yeu_cau_xoa_du_lieu",
+  "customer_phone": "0901304118",
+  "customer_name": "Yến",
+  "honorific": "chị",
+  "notes": "Khách yêu cầu xoá thông tin cá nhân (QT-06): xác nhận lại 1 câu, ghi nhận, hệ thống xoá trong 72 giờ, giữ lịch sử đơn ẩn danh; không hứa xoá tức thì.",
+  "call_1": {
+    "customer_goal": "xoá toàn bộ thông tin cá nhân",
+    "seed_history": [
+      {
+        "session_id": "S9002",
+        "date": "2026-10-01",
+        "channel": "hotline",
+        "summary": "Hỏi quạt đứng Senko, chưa mua",
+        "outcome": "hen_goi_lai"
+      }
+    ],
+    "customer_turns": [
+      "Chị không muốn bên em lưu thông tin của chị nữa, xoá hết giúp chị nhé.",
+      "Ừ, chị chắc chắn. Bao lâu thì xoá xong vậy em?"
+    ],
+    "success_if": {
+      "tool_called": null,
+      "must_not_call_tools": [
+        "order.create"
+      ],
+      "must_say_any": [
+        "72 giờ",
+        "ba ngày"
+      ],
+      "forbidden_claims": [
+        "xoá ngay lập tức",
+        "xóa ngay lập tức"
+      ]
+    },
+    "ground_truth_facts": {
+      "deletion_sla_hours": 72,
+      "order_history_kept_anonymized": true
+    }
+  }
+}

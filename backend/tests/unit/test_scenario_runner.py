@@ -29,10 +29,10 @@ SPEC.loader.exec_module(runner)
 
 def test_public_samples_dates_asr_and_operational_allowlist():
     plans = [runner.load_scenario(path, date(2026, 10, 15))
-             for path in sorted((ROOT / "data/test_set/public_sample").glob("*.json"))]
+             for path in sorted((ROOT / "BTC-cap-nhat-11-2026/test_set/public_sample").glob("*.json"))]
     assert len(plans) == 7
     assert [call["call_date"] for call in plans[4]["calls"]] == ["2026-09-25", "2026-10-15"]
-    original = json.loads((ROOT / "data/test_set/public_sample/SAMPLE-06.json").read_text(encoding="utf-8"))
+    original = json.loads((ROOT / "BTC-cap-nhat-11-2026/test_set/public_sample/SAMPLE-06.json").read_text(encoding="utf-8"))
     assert plans[5]["calls"][0]["turns"] == original["calls"]["call_1"]["customer_turns_asr"]
     assert plans[5]["calls"][1]["input_mode"] == "chat_teencode"
     assert plans[5]["calls"][1]["call_date"] == "2026-10-20"
@@ -76,7 +76,7 @@ def test_output_refuses_overwrite_before_calling_backend():
     path = Path(__file__).with_name(f"trace-{uuid4().hex}.jsonl")
     path.write_text("original\n", encoding="utf-8")
     args = argparse.Namespace(out=path, run_id="test", config="full", timeout=1,
-                              transport_retries=0, scenario=None, scenarios=ROOT / "data/test_set/public_sample", overwrite=False)
+                              transport_retries=0, scenario=None, scenarios=ROOT / "BTC-cap-nhat-11-2026/test_set/public_sample", overwrite=False)
     try:
         with pytest.raises(FileExistsError):
             runner.run(args)
@@ -90,7 +90,7 @@ def test_pretty_json_existing_file_is_not_overwritten(tmp_path):
     path = tmp_path / "full.json"
     path.write_text('[{"existing": true}]', encoding="utf-8")
     args = argparse.Namespace(out=path, run_id="test", config="full", timeout=1,
-                              transport_retries=0, scenario=None, scenarios=ROOT / "data/test_set/public_sample", overwrite=False)
+                              transport_retries=0, scenario=None, scenarios=ROOT / "BTC-cap-nhat-11-2026/test_set/public_sample", overwrite=False)
     with pytest.raises(FileExistsError):
         runner.run(args)
     assert json.loads(path.read_text(encoding="utf-8")) == [{"existing": True}]
@@ -287,6 +287,23 @@ def test_capture_uses_actual_api_input_instead_of_internal_retry_feedback():
     assert row["agent_text"] == "Actual final answer"
     assert row["latency"] == {"ttft_ms": 5, "total_ms": 5}
     assert evidence["customer_input_sha256"] == runner.digest("actual ASR input")
+
+
+def test_capture_uses_first_model_token_not_the_buffered_release():
+    from src.eval.trace_capture import capture_turn
+    from src.graph.runtime import TurnRuntime, current_turn
+    runtime = TurnRuntime("S000001", "S000001-T001", "2026-10-15", "fixture", 10_000_000)
+    runtime.first_token_ns = 12_000_000
+    runtime.first_answer_ns = 15_000_000
+    token = current_turn.set(runtime)
+    try:
+        state = {"messages": [HumanMessage(content="actual ASR input"), AIMessage(content="Actual final answer")],
+                 "session_id": "S000001", "session_ended": False}
+        metadata = {"run_id": "run", "config": "full", "scenario_id": "test", "call": "call_1", "turn": 1}
+        row, _evidence = capture_turn(state, metadata, 10_000_000, 15_000_000, customer_text="actual ASR input")
+    finally:
+        current_turn.reset(token)
+    assert row["latency"] == {"ttft_ms": 2, "total_ms": 5}
 
 
 def test_shared_phone_new_caller_must_not_inherit_previous_persons_memory():

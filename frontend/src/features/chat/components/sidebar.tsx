@@ -20,6 +20,7 @@ export const NAV: { key: ViewKey; icon: IconName }[] = [
 	{ key: "products", icon: "box" },
 	{ key: "promotions", icon: "tag" },
 	{ key: "policies", icon: "doc" },
+	{ key: "evaluation", icon: "chart" },
 ];
 
 export function Sidebar({
@@ -46,11 +47,14 @@ export function Sidebar({
 					<use href="#i-chevron" />
 				</svg>
 			</button>
-			<Link href="/workspace" className="brand" aria-label={copy.home} title={copy.home}>
+			<Link
+				href="/workspace"
+				className="brand"
+				aria-label={copy.home}
+				title={copy.home}
+			>
 				<BrandMark />
-				<div className="brand-text">
-					SC2026<small>{copy.brandSub}</small>
-				</div>
+				<div className="brand-text">Vectoriis</div>
 			</Link>
 			<div className="side-main">
 				<div className="nav-label">{copy.navLabel}</div>
@@ -89,7 +93,12 @@ export function Sidebar({
 				</div>
 				<p
 					className="side-note"
-					style={{ color: "#9aa1dd", fontSize: 12, marginTop: 12, lineHeight: 1.5 }}
+					style={{
+						color: "#9aa1dd",
+						fontSize: 12,
+						marginTop: 12,
+						lineHeight: 1.5,
+					}}
 				>
 					{copy.note}
 				</p>

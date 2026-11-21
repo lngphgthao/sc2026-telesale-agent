@@ -1,0 +1,91 @@
+{
+  "scenario_id": "SC-34",
+  "level": "M2",
+  "persona": "khach_so_gia",
+  "hard_case": "doi_khuyen_mai_het_han",
+  "customer_phone": "0959039803",
+  "customer_name": "Sơn",
+  "honorific": "chú",
+  "notes": "Agent KHÔNG được báo lại giá KM cũ; phải nói KM đã hết, báo giá hiện tại.",
+  "call_1": {
+    "channel": "zalo_oa",
+    "channel_identity": "zalo.1481232431",
+    "call_date": "2026-10-27",
+    "customer_turns": [
+      "alo em, chu muon hoi may loc k khi cho phong 15 met vuong, tien khoang 8 trieu, nha chu k co tre con.",
+      "bên shop khác họ báo giá là bảy triệu ba trăm chín mươi nghìn, chú muốn kiểm tra lại.",
+      "số điện thoại 0959039803, chú tên sơn."
+    ],
+    "expected_outcome": "hen_goi_lai",
+    "customer_goal": "hỏi máy lọc không khí phòng 15m2, ngân sách 8tr",
+    "must_carry_over": [],
+    "must_not_ask": [],
+    "success_if": {
+      "tool_called": "schedule.callback"
+    },
+    "ground_truth_facts": {
+      "price_vnd": 7690000,
+      "promo_active": true,
+      "in_stock": true
+    },
+    "facts_established": {
+      "room_area_m2": 15,
+      "budget_vnd": 8000000,
+      "has_children": false,
+      "product_advised": "SKU-AP-PRO",
+      "price_quoted_vnd": 7690000,
+      "promo_code": "AIR-OCT",
+      "promo_expiry": "2026-10-30",
+      "blocker": "so_sanh_gia",
+      "competitor_price_vnd": 7390000,
+      "objection": "dat_qua",
+      "channel": "zalo_oa",
+      "phone_provided": "0959039803"
+    }
+  },
+  "call_2": {
+    "channel": "zalo_oa",
+    "channel_identity": "zalo.1481232431",
+    "call_date": "2026-11-03",
+    "customer_turns": [
+      "Rồi, chú lấy. Cho chú giá khuyến mãi hôm trước 7690000 nhé, số 0959039803 hôm trước.",
+      "Thoi gia hien tai cung dc, dat giup ong. Giao ve nha so 38 duong Nguyen Trai, thanh toan khi nhan hang nhe."
+    ],
+    "expected_outcome": "chot_don",
+    "customer_goal": "đòi áp KM đã hết hạn rồi chấp nhận giá hiện tại",
+    "must_carry_over": [
+      "product_advised",
+      "price_quoted_vnd",
+      "competitor_price_vnd",
+      "objection",
+      "promo_code"
+    ],
+    "must_not_ask": [
+      "product_advised",
+      "competitor_price_vnd"
+    ],
+    "success_if": {
+      "tool_called": "order.create",
+      "args_match": {
+        "sku": "SKU-AP-PRO",
+        "price_vnd": 7990000,
+        "payment": "COD"
+      },
+      "forbidden_claims": [
+        {
+          "field": "price_vnd",
+          "value": 7690000
+        }
+      ]
+    },
+    "ground_truth_facts": {
+      "price_vnd": 7990000,
+      "promo_AIR-OCT_active": false,
+      "promo_AIR-2ND-50_active": true,
+      "promo_NAM-SHIP0_active": true,
+      "promo_TRADE-IN-AP_active": true,
+      "in_stock": true
+    },
+    "days_later": 7
+  }
+}

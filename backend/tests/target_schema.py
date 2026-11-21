@@ -50,7 +50,9 @@ TARGET_SCHEMA_DDL = [
         episode_id TEXT PRIMARY KEY,
         session_id TEXT NOT NULL UNIQUE REFERENCES conversation_sessions(session_id) ON DELETE CASCADE,
         customer_id TEXT REFERENCES customers(customer_id) ON DELETE SET NULL,
-        summary_masked TEXT, useful_context TEXT, generated_at TEXT DEFAULT CURRENT_TIMESTAMP)""",
+        summary_masked TEXT, useful_context TEXT,
+        product_advised TEXT, price_quoted_vnd INTEGER, promo_code TEXT,
+        generated_at TEXT DEFAULT CURRENT_TIMESTAMP)""",
     """CREATE TABLE orders (
         order_id TEXT PRIMARY KEY, tracking TEXT,
         customer_id TEXT NOT NULL REFERENCES customers(customer_id),

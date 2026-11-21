@@ -1,0 +1,169 @@
+"""Match customer questions to completed reads in the current graph turn."""
+import re
+from uuid import uuid4
+
+from langchain_core.messages import AIMessage, RemoveMessage, ToolMessage
+
+from src.graph.runtime import json_result
+from src.graph.tool_execution import catalog_products, norm
+from src.knowledge_gap.store import RESTRICTED, TOPICS
+
+TOOLS = {
+    "policy": "policy.lookup",
+    "price": "pricing.get_quote",
+    "stock": "inventory.check",
+    "order": "order.status",
+}
+
+
+def lookup_questions(items, customer_text):
+    """Accept only quoted spans of the actual message and supported read intents."""
+    questions = []
+    if not isinstance(items, list):
+        return questions
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        query, kind = item.get("query"), item.get("kind")
+        if not isinstance(query, str) or not query.strip() or query.strip() not in customer_text:
+            continue
+        if not isinstance(kind, str) or kind not in TOOLS or RESTRICTED.search(query):
+            continue
+        topic = item.get("topic")
+        question = {"query": query.strip(), "kind": kind,
+                    "topic": topic if isinstance(topic, str) and topic in TOPICS else "faq"}
+        if question not in questions:
+            questions.append(question)
+    return questions
+
+
+def clarification(question):
+    if question["kind"] == "order":
+        return "Mình cho em xin mã đơn hàng cần kiểm tra nhé."
+    return "Mình cho em xin tên mẫu hoặc mã sản phẩm cần kiểm tra nhé."
+
+
+def missing_lookup_identifier(name, args, state):
+    """Do not let the planner guess a target for an identified business question."""
+    kind = next((kind for kind, tool in TOOLS.items() if tool == name and kind != "policy"), None)
+    questions = [q for q in state.get("lookup_questions") or [] if q["kind"] == kind]
+    if not questions:
+        return False
+    targets = [lookup_args(q, state) for q in questions]
+    return not any(target and all(args.get(key) == value for key, value in target.items()) for target in targets)
+
+
+def lookup_args(question, state):
+    kind, query = question["kind"], question["query"]
+    if kind == "policy":
+        return {"topic": "faq", "query": query}
+    if state.get("needs_identity") and kind in {"price", "order"}:
+        return None
+    if kind == "order":
+        # Order ownership is checked again by the normal tool execution path.
+        ids = set(re.findall(r"\bOD\d+\b", query.upper()))
+        return {"order_id": ids.pop()} if len(ids) == 1 and state.get("customer_id") and not state.get("needs_identity") else None
+    ids = set(re.findall(r"\bSKU-[A-Z0-9-]+\b", query.upper()))
+    if len(ids) == 1:
+        return {"sku": ids.pop()}
+    if len(ids) > 1:
+        return None
+    spoken = norm(query)
+    matches = []
+    for product in catalog_products():
+        brand = norm(product.get("brand") or "")
+        name = norm(product.get("name") or "")
+        name = name.partition(" — ")[0].replace("(", " ").replace(")", " ")
+        name = " ".join(name.split())
+        start = re.search(r"(?<!\w)" + re.escape(brand) + r"(?!\w)", name) if brand else None
+        if not name or not product.get("sku"):
+            continue
+        model = name[start.start():] if start else name
+        for alias in {name, model}:
+            matches.extend((m.start(), m.end(), product["sku"])
+                           for m in re.finditer(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", spoken))
+    # A model mentioned inside a longer name is part of that mention (e.g. a combo).
+    skus = {sku for start, end, sku in matches if not any(
+        left <= start and end <= right and (left, right) != (start, end)
+        for left, right, _ in matches
+    )}
+    if len(skus) == 1:
+        return {"sku": skus.pop()}
+    if skus:
+        return None
+    # A product explicitly selected in the current conversation is valid for a reference
+    # such as "máy này". An unrelated or ambiguous name needs clarification.
+    if re.search(r"\b(?:máy|mẫu|sản phẩm|loại)\s+(?:này|đó|ấy)\b", query, re.I):
+        sku = (state.get("current_call_context") or {}).get("selected_sku")
+        if isinstance(sku, str) and sku:
+            return {"sku": sku}
+    return None
+
+
+def matching_lookups(question, state):
+    messages = state.get("messages", [])
+    start = next((i for i in range(len(messages) - 1, -1, -1) if messages[i].type == "human"), -1)
+    calls = {}
+    for message in messages[start + 1:]:
+        if isinstance(message, AIMessage):
+            calls.update({call["id"]: call for call in message.tool_calls})
+    kind = question["kind"]
+    expected = lookup_args(question, state)
+    matched = []
+    for message in messages[start + 1:]:
+        if not isinstance(message, ToolMessage):
+            continue
+        call = calls.get(message.tool_call_id)
+        if not call or call["name"] != TOOLS[kind] or message.name != call["name"]:
+            continue
+        args = call["args"]
+        if kind == "policy":
+            query = args.get("query")
+            same = isinstance(query, str) and norm(query).strip(" ?.!,") == norm(question["query"]).strip(" ?.!,")
+            same = same and args.get("topic") in {question["topic"], "faq"}
+        else:
+            same = expected and all(args.get(key) == value for key, value in expected.items())
+        if same:
+            matched.append({"name": call["name"], "args": args, "result": json_result(message)})
+    return matched
+
+
+def lookup_outcome(lookups):
+    if not lookups:
+        return "lookup_missing"
+    result = lookups[-1]["result"]
+    if not isinstance(result, dict) or result.get("status") in {"error", "unavailable", "system_error", "blocked", "invalid_input"}:
+        return "technical_error"
+    if str(result.get("error") or "").startswith("database_lookup_failed"):
+        return "technical_error"
+    if lookups[-1]["name"] == "policy.lookup" and result.get("status") != "success":
+        return "technical_error"
+    return "missing_knowledge"
+
+
+def repair_lookup(state, draft):
+    """Queue one batch on the existing validated tool path before any output is emitted."""
+    missing = []
+    for question in state.get("lookup_questions") or []:
+        if not matching_lookups(question, state):
+            missing.append(question)
+    if not missing:
+        return {}
+    if state.get("lookup_repair_used"):
+        return {}
+    calls = []
+    seen = set()
+    for question in missing:
+        args = lookup_args(question, state)
+        if args is not None:
+            name = TOOLS[question["kind"]]
+            key = name, tuple(args.items())
+            if key not in seen:
+                seen.add(key)
+                calls.append({"name": name, "args": args, "id": uuid4().hex})
+    if not calls:
+        return {}
+    messages = [RemoveMessage(id=draft.id)] if draft.id else []
+    messages.append(AIMessage(content="", tool_calls=calls))
+    return {"messages": messages, "lookup_repair_used": True, "lookup_repair_pending": True, "output_valid": False,
+            "guardrail_feedback": "Required lookups are queued. Answer again using their results and ask for any missing product or order identifier."}

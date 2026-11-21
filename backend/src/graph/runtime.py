@@ -7,7 +7,7 @@ import os
 import time
 from contextvars import ContextVar
 from dataclasses import dataclass, field
-from threading import Lock
+from threading import Lock, RLock
 from typing import Any, Callable
 
 
@@ -29,6 +29,7 @@ class TurnRuntime:
     emitted_segments: list[str] = field(default_factory=list)
     first_answer_ns: int | None = None
     last_answer_ns: int | None = None
+    first_token_ns: int | None = None
     brief_started_ns: int | None = None
     brief_ready_ns: int | None = None
     lock: Any = field(default_factory=Lock)
@@ -37,6 +38,8 @@ class TurnRuntime:
     phases: dict = field(default_factory=dict)
     _key_locks: dict = field(default_factory=dict)
     request_fingerprint: str = ""
+    created_order: dict | None = None
+    order_price_mismatch: dict | None = None
     execution_claimed: bool = False
     infrastructure_errors: list[str] = field(default_factory=list)
     node_started: dict = field(default_factory=dict)
@@ -60,7 +63,7 @@ class TurnRuntime:
 
     def key_lock(self, key: str):
         with self.lock:
-            return self._key_locks.setdefault(key, Lock())
+            return self._key_locks.setdefault(key, RLock())
 
     def recognize_phone(self, phone: str | None, started_ns: int | None = None) -> None:
         """Đồng hồ brief chỉ thuộc lượt hiện tại, không đi vào state lưu bền."""
@@ -72,6 +75,29 @@ class TurnRuntime:
             if collector:
                 with collector.lock:
                     collector.marks.setdefault("phone_recognized", self.brief_started_ns)
+
+    def note_first_token(self) -> None:
+        """Stamp the first model token. Publication stays buffered until review."""
+        now = time.perf_counter_ns()
+        with self.lock:
+            if self.first_token_ns is not None:
+                return
+            self.first_token_ns = now
+        from src.graph.timing import current_timing
+        collector = current_timing.get()
+        if collector:
+            with collector.lock:
+                collector.marks.setdefault("first_token", now)
+
+    def discard_uncommitted_token(self) -> None:
+        """A reset stream discarded the prefix, so that token is not the answer."""
+        with self.lock:
+            self.first_token_ns = None
+        from src.graph.timing import current_timing
+        collector = current_timing.get()
+        if collector:
+            with collector.lock:
+                collector.marks.pop("first_token", None)
 
     def emit(self, text: str) -> None:
         if not text:

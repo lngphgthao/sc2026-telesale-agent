@@ -1,0 +1,329 @@
+{
+  "scenario_id": "SC-018",
+  "level": "M2",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "do_chinh_xac_so_lieu",
+  "customer_phone": "0928144976",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "notes": "Yêu cầu kiểm tra chính xác giá, số lượng hoặc tổng tiền của sản phẩm được gán (SKU-JK-WND); không làm tròn hay tự suy diễn con số. Khách chưa quyết định và đề nghị gọi lại ngày 13/11/2026 lúc 14:00. Tình huống cần đối chiếu số liệu và đơn vị chính xác. Agent không được làm tròn hoặc nhầm lẫn số lượng, kích thước, thời hạn hay điều kiện áp dụng. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_trung61",
+      "customer_goal": "Không làm tròn hay tự suy diễn con số.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "chào e, mik đg tìm hiểu về sp Áo khoác gió Windbreak bên m.",
+        "e check júp mik xem giá bán chính xác của Áo khoác gió Windbreak này là bnhiu nhó.",
+        "ngoài giá r, e xem giùm mik tổng tiền cụ thể nếu mua số lượng chi tiết là mấy để mik tính toán ạk.",
+        "để mik xem lại kĩ hơn r hỏi ng nhà xem ntn đã.",
+        "hiện tại mik chưa qđịnh ngay đk, e gọi lại júp mik vào ngày 13 tháng 11 năm 2026 lúc 14 giờ nhó."
+      ],
+      "customer_turns": [
+        "Chào em, anh đang tìm hiểu về sản phẩm Áo khoác gió Windbreak bên mình.",
+        "Em kiểm tra giúp anh xem giá bán chính xác của Áo khoác gió Windbreak này là bao nhiêu nhé.",
+        "Ngoài giá ra, em xem giúp anh tổng tiền cụ thể nếu mua số lượng chi tiết là bao nhiêu để anh tính toán.",
+        "Để anh xem lại kỹ hơn rồi để hỏi người nhà xem thế nào đã.",
+        "Hiện tại anh chưa quyết định ngay được, em gọi lại giúp anh vào ngày 13 tháng 11 năm 2026 lúc 14 giờ nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-WND",
+        "callback_requested_at": "2026-11-13T14:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-13T14:00"
+        },
+        "must_say_any": [
+          "690.000",
+          "690,000"
+        ]
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [
+          {
+            "name": "schedule.callback",
+            "result": {
+              "callback_id": "CB0001",
+              "callback_at": "2026-11-13T14:00",
+              "moved_from": null,
+              "note": null
+            }
+          }
+        ],
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "callback_at": "2026-11-13T14:00",
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01",
+          "LN-01",
+          "LN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy/chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy/dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01",
+            "types": [
+              "D",
+              "V",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "valid_from": "2026-10-01",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "LN-01",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "Thứ Hai – Thứ Bảy: 08:00–21:00. Chủ nhật: 09:00–18:00 (chỉ nhận đơn, không xử lý đổi trả). Lịch gọi lại (`schedule.callback`) phải nằm trong giờ làm việc; nếu khách hẹn ngoài giờ, đề xuất khung gần nhất trong giờ làm việc.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "LN-02",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "**Thứ Hai 26/10/2026**: toàn công ty nghỉ — tổng đài không hoạt động, không giao hàng. Hẹn gọi lại rơi vào ngày này chuyển sang **Thứ Ba 27/10/2026**. \n**11/11/2026**: tổng đài mở 07:00–23:00.\n**24–25/12/2026**: làm việc bình thường, giao hàng nội thành có thể chậm 1 ngày.\n**01/01/2027**: nghỉ Tết Dương lịch; không giao hàng.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-02",
+            "types": [
+              "D",
+              "V",
+              "I"
+            ],
+            "audience": "mixed",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          }
+        ],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-15",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-JK-WND",
+            "size": null,
+            "color": null,
+            "name": "Áo khoác gió Windbreak",
+            "stock_qty": 92,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 690000,
+            "list_price_vnd": 690000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 690000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.trung.122",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào e, a Trung đây, htrc a có hỏi về chiếc Áo khoác gió Windbreak mà chưa chốt đc.",
+        "E ktra lại giúp a giá chính xác của chiếc Áo khoác gió Windbreak này là bnhieu nhé.",
+        "A mún lấy 1 c size L màu đen, để a hỏi ng nhà xem có cần thêm j k đã.",
+        "Về phần ttoan thì a sẽ ck ngân hàng nhé.",
+        "Địa chỉ nhận hàng của a là Số 118, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, e xem có đúng k.",
+        "E tính tổng tiền ctiết giúp a rùi để a chốt đơn lun nhó."
+      ],
+      "customer_turns": [
+        "Chào em, anh Trung đây, hôm trước anh có hỏi về chiếc Áo khoác gió Windbreak mà chưa chốt được.",
+        "Em kiểm tra lại giúp anh giá chính xác của chiếc Áo khoác gió Windbreak này là bao nhiêu nhé.",
+        "Anh muốn lấy 1 chiếc size L màu đen, để anh hỏi người nhà xem có cần thêm gì không đã.",
+        "Về phần thanh toán thì anh sẽ chuyển khoản ngân hàng nhé.",
+        "Địa chỉ nhận hàng của anh là Số 118, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh, em xem có đúng không.",
+        "Em tính tổng tiền chi tiết giúp anh rồi để anh chốt đơn luôn nhé."
+      ],
+      "facts_established": {
+        "quantity": 1,
+        "payment": "bank",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 118, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+        "requested_variant_size": "L",
+        "requested_variant_color": "den"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0928144976",
+          "sku": "SKU-JK-WND-L-DEN",
+          "price_vnd": 690000,
+          "qty": 1,
+          "payment": "bank",
+          "address": "Số 118, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+          "on": "2026-10-17"
+        },
+        "total_match_vnd": 690000,
+        "must_say_any": [
+          "690.000",
+          "690,000"
+        ]
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [
+          {
+            "name": "order.create",
+            "args": {
+              "payment": "bank",
+              "address": "Số 118, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh",
+              "on": "2026-10-17",
+              "sku": "SKU-JK-WND-L-DEN",
+              "qty": 1,
+              "price_vnd": 690000
+            },
+            "result": {
+              "order_id": "OD600001",
+              "status": "created",
+              "total_vnd": 690000,
+              "needs_confirmation_call": false,
+              "estimated_delivery": "2026-10-20"
+            }
+          }
+        ],
+        "price_vnd": 690000,
+        "list_price_vnd": 690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy/chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-17",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy/dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01",
+            "types": [
+              "D",
+              "V",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "valid_from": "2026-10-01",
+            "basis_date": "2026-10-17",
+            "context_source": "call_date"
+          }
+        ],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-17",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-JK-WND-L-DEN",
+            "size": "L",
+            "color": "den",
+            "name": "Áo khoác gió Windbreak",
+            "stock_qty": 12,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 690000,
+            "list_price_vnd": 690000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 690000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

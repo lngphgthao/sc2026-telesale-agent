@@ -347,7 +347,7 @@ def build_dialogue_turns(
             "text": text,
             "confidence": conf,
         }
-        for key in ("role_source", "speaker_id"):
+        for key in ("role_source", "speaker_id", "decode_start", "decode_end"):
             if key in seg:
                 turn[key] = seg[key]
         if "asr_segments" in seg:

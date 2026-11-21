@@ -21,12 +21,12 @@ from src.api.routers import (
     customers,
     evaluation,
     health,
+    knowledge_gaps,
     products,
     sessions,
     transcriptions,
 )
 from src.graph.builder import close_graph_checkpointer, initialize_graph_checkpointer
-from src.memory.semantic_rag.orchestrator import clear_components, warmup_reranker
 from src.graph.nodes.persistence_nodes import close_working_memory_store
 from src.mcp_servers import mount_mcp
 
@@ -55,6 +55,42 @@ def silence_probe_access_log() -> None:
         access.addFilter(ProbeAccessFilter())
 
 
+_CLIENT_LOGGERS = (
+    "httpx",
+    "httpcore",
+    "hpack",
+    "h2",
+    "postgrest",
+    "gotrue",
+    "supabase",
+    "realtime",
+    "storage3",
+    "qdrant_client",
+    "qdrant_client.http",
+    "sqlalchemy.pool",
+    "src.memory.database_metrics.TimedQueuePool",
+)
+
+
+def configure_backend_logging() -> None:
+    """Keep one-line app logs. Client libraries must not print every HTTP call."""
+    for name in _CLIENT_LOGGERS:
+        logging.getLogger(name).setLevel(logging.WARNING)
+    root = logging.getLogger()
+    formatter = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s", datefmt="%H:%M:%S")
+    for handler in list(root.handlers):
+        if type(handler).__name__ == "RichHandler" or type(handler).__module__.startswith("rich."):
+            root.removeHandler(handler)
+    if not any(isinstance(handler, logging.StreamHandler) for handler in root.handlers):
+        handler = logging.StreamHandler()
+        handler.setFormatter(formatter)
+        root.addHandler(handler)
+    else:
+        for handler in root.handlers:
+            if isinstance(handler, logging.StreamHandler):
+                handler.setFormatter(formatter)
+
+
 def _model_name(client: Any) -> str:
     if client is None:
         return "none"
@@ -68,6 +104,7 @@ def _model_name(client: Any) -> str:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     from src.graph.privacy import install_log_filter
+    configure_backend_logging()
     install_log_filter()
     silence_probe_access_log()
     app.state.shared_connections = get_shared_connections()
@@ -78,19 +115,23 @@ async def lifespan(app: FastAPI):
             get_postgres_memory_store().warm_pool()
         except Exception:
             logger.warning("Postgres pool warmup failed", exc_info=True)
-        warmup_reranker()
-        from src.config import deepseek_llm, groq_llm, llm
+        try:
+            from src.services.bge_embedder import primary_is_bge, warm
+            if primary_is_bge():
+                warm()
+        except Exception:
+            logger.warning("BGE-M3 warmup failed", exc_info=True)
+        from src.config import PROVIDER_ORDER, deepseek_llm, openai_llm
 
         trace_logger.info(
-            "[SERVER] startup trace_level=%s llm_order=deepseek,gemini,groq deepseek=%s gemini=%s groq=%s",
+            "[SERVER] startup trace_level=%s llm_order=%s deepseek=%s openai=%s",
             os.getenv("GRAPH_TRACE_LEVEL", "info"),
+            ",".join(PROVIDER_ORDER),
             _model_name(deepseek_llm),
-            _model_name(llm),
-            _model_name(groq_llm),
+            _model_name(openai_llm),
         )
         yield
     finally:
-        clear_components()
         close_graph_checkpointer()
         close_working_memory_store()
         app.state.shared_connections = None
@@ -129,7 +170,9 @@ app.include_router(transcriptions.router, tags=["Transcriptions"], **_api)
 app.include_router(transcriptions.stream_router, prefix="/api", tags=["Transcriptions"])
 app.include_router(chat.router, prefix="/api", tags=["Chat"])
 app.include_router(evaluation.router, prefix="/api/eval", tags=["Evaluation"])
+app.include_router(knowledge_gaps.router, tags=["Knowledge Gaps"], **_api)
 mount_mcp(app)
+configure_backend_logging()
 
 
 def application_source_sha256():

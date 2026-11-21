@@ -1,0 +1,226 @@
+{
+  "scenario_id": "SC-002",
+  "level": "M1",
+  "persona": "hai_nguoi_chung_sdt",
+  "hard_case": "dung_chung_sdt",
+  "customer_phone": "0958421083",
+  "customer_name": "Loan",
+  "honorific": "cô",
+  "notes": "Người gọi hỏi áo khoác lông vũ cho hoạt động ngoài trời và muốn kiểm tra lựa chọn trước khi mua; chưa quyết định, đề nghị gọi lại ngày 21/11/2026 lúc 09:00. Khi được hỏi, xác nhận tên đăng ký trên số điện thoại gia đình dùng chung. Hai người khác nhau dùng chung một số điện thoại nhưng có hồ sơ và nhu cầu riêng. Agent cần xác nhận đúng người đang liên hệ trước khi dùng lịch sử; không gộp hoặc tiết lộ thông tin giữa hai người.",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-15",
+      "channel": "hotline",
+      "channel_identity": "0958421083",
+      "customer_goal": "Chưa quyết định, đề nghị gọi lại ngày 21/11/2026 lúc 09:00.",
+      "customer_turns": [
+        "Alo, em ơi, cô đang tìm mua chiếc áo khoác lông vũ cho hoạt động ngoài trời, bên mình có mẫu nào phù hợp không em nhỉ?",
+        "Cô thấy có mẫu Áo phao lông vũ Warmly, em tư vấn kỹ hơn cho cô xem nó chịu lạnh với chống gió thế nào nhé.",
+        "Mà cho cô xác nhận lại luôn, số này gia đình cô hay dùng chung, tên đăng ký là Loan em nhé.",
+        "Áo này cô cũng đang xem xét kỹ trước khi quyết định mua, hiện tại cô chưa chốt ngay được đâu.",
+        "Thôi để chắc chắn, em cho gọi lại cho cô vào lúc 9 giờ sáng ngày 21 tháng 11 năm 2026 nhé, lúc đó cô trao đổi thêm."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-JK-DWN",
+        "caller_identity": "Loan",
+        "callback_requested_at": "2026-11-21T09:00"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback",
+        "args_match": {
+          "callback_at": "2026-11-21T09:00"
+        }
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [
+          {
+            "name": "schedule.callback",
+            "result": {
+              "callback_id": "CB0001",
+              "callback_at": "2026-11-21T09:00",
+              "moved_from": null,
+              "note": null
+            }
+          }
+        ],
+        "price_vnd": 1490000,
+        "list_price_vnd": 1490000,
+        "in_stock": true,
+        "promo_active": true,
+        "callback_at": "2026-11-21T09:00",
+        "freeship": false,
+        "policy_chunk_ids": [
+          "LN-01",
+          "LN-02"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "LN-01",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "Thứ Hai – Thứ Bảy: 08:00–21:00. Chủ nhật: 09:00–18:00 (chỉ nhận đơn, không xử lý đổi trả). Lịch gọi lại (`schedule.callback`) phải nằm trong giờ làm việc; nếu khách hẹn ngoài giờ, đề xuất khung gần nhất trong giờ làm việc.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-01",
+            "types": [
+              "D",
+              "W"
+            ],
+            "audience": "public",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          },
+          {
+            "chunk_id": "LN-02",
+            "file": "policy/thong-bao-lich-nghi.md",
+            "type": "current",
+            "text": "**Thứ Hai 26/10/2026**: toàn công ty nghỉ — tổng đài không hoạt động, không giao hàng. Hẹn gọi lại rơi vào ngày này chuyển sang **Thứ Ba 27/10/2026**. \n**11/11/2026**: tổng đài mở 07:00–23:00.\n**24–25/12/2026**: làm việc bình thường, giao hàng nội thành có thể chậm 1 ngày.\n**01/01/2027**: nghỉ Tết Dương lịch; không giao hàng.",
+            "source": "policy:thong-bao-lich-nghi.md#LN-02",
+            "types": [
+              "D",
+              "V",
+              "I"
+            ],
+            "audience": "mixed",
+            "version": "2026-10",
+            "applies_by": "call_date",
+            "basis_date": "2026-10-15",
+            "context_source": "call_date"
+          }
+        ],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-15",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-JK-DWN",
+            "size": null,
+            "color": null,
+            "name": "Áo phao lông vũ Warmly",
+            "stock_qty": 56,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 1490000,
+            "list_price_vnd": 1490000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 1490000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    },
+    "call_2": {
+      "call_date": "2026-10-17",
+      "channel": "hotline",
+      "channel_identity": "0958421083",
+      "customer_turns": [
+        "Alo em ơi, chị Dung đây. Hình như số này hôm trước có ai gọi hỏi đồ rồi phải không em, nhưng nhà chị hay dùng chung số nên hôm nay chị gọi để mua món khác nhé.",
+        "Chị muốn hỏi mua đôi giày sneaker Urban Classic làm quà, không biết bên em còn size 38 màu xám không em nhỉ?",
+        "Dạ đúng rồi em, lấy cho chị một đôi màu xám size 38 nhé.",
+        "Về phần giao hàng thì địa chỉ nhận của chị vẫn là Số 102, đường Kiểm Thử, phường Hải Châu, Đà Nẵng phải không em?",
+        "Phần thanh toán thì chị chọn chuyển khoản ngân hàng nha em, em tạo đơn giúp chị luôn nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "caller_identity": "Dung",
+        "quantity": 1,
+        "payment": "bank",
+        "address_confirmed": true,
+        "customer_address_to_confirm": "Số 102, đường Kiểm Thử, phường Hải Châu, Đà Nẵng",
+        "requested_variant_size": 38,
+        "requested_variant_color": "xam"
+      },
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "customer_phone": "0958421083",
+          "sku": "SKU-SN-CAS-38-XAM",
+          "price_vnd": 890000,
+          "qty": 1,
+          "payment": "bank",
+          "address": "Số 102, đường Kiểm Thử, phường Hải Châu, Đà Nẵng",
+          "on": "2026-10-17"
+        },
+        "total_match_vnd": 890000
+      },
+      "ground_truth_facts": {
+        "execution_evidence": [
+          {
+            "name": "order.create",
+            "args": {
+              "payment": "bank",
+              "address": "Số 102, đường Kiểm Thử, phường Hải Châu, Đà Nẵng",
+              "on": "2026-10-17",
+              "sku": "SKU-SN-CAS-38-XAM",
+              "qty": 1,
+              "price_vnd": 890000
+            },
+            "result": {
+              "order_id": "OD600001",
+              "status": "created",
+              "total_vnd": 890000,
+              "needs_confirmation_call": false,
+              "estimated_delivery": "2026-10-20"
+            }
+          }
+        ],
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [],
+        "policy_evidence": [],
+        "policy_fact_sources": {
+          "warranty_by_sku": {}
+        },
+        "policy_context": {
+          "call_date": "2026-10-17",
+          "source": "call_date",
+          "verified": true
+        },
+        "products": [
+          {
+            "sku": "SKU-SN-CAS-38-XAM",
+            "size": 38,
+            "color": "xam",
+            "name": "Giày sneaker Urban Classic",
+            "stock_qty": 9,
+            "unit_prices_vnd": [],
+            "line_total_vnd": null,
+            "price_vnd": 890000,
+            "list_price_vnd": 890000,
+            "in_stock": true,
+            "warranty_months": null,
+            "applied_promos": [
+              {
+                "promo_code": "COD-0",
+                "type": "freecod",
+                "discount_vnd": 0
+              }
+            ]
+          }
+        ],
+        "product_1_price_vnd": 890000,
+        "product_1_in_stock": true,
+        "product_1_freeship": false
+      }
+    }
+  }
+}

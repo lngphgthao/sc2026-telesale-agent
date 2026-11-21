@@ -56,9 +56,12 @@ class SimpleSplitter:
 class MarkdownChunker:
     """Chunks markdown documents for vector indexing with deterministic chunk IDs."""
 
-    def __init__(self, max_chars: int = 800, overlap: int = 50):
+    def __init__(self, max_chars: int = 800, overlap: int = 50, keep_markup: bool = False):
         self.max_chars = max_chars
         self.overlap = overlap
+        # keep_markup=True keeps backticks, asterisks and underscores so identifiers
+        # such as child_safe_lock survive for BM25 and embeddings.
+        self.keep_markup = keep_markup
         
         if _HAS_LANGCHAIN:
             self.splitter = RecursiveCharacterTextSplitter(
@@ -70,11 +73,12 @@ class MarkdownChunker:
             self.splitter = SimpleSplitter(chunk_size=max_chars, chunk_overlap=overlap)
 
     @staticmethod
-    def _clean(text: str) -> str:
+    def _clean(text: str, keep_markup: bool = False) -> str:
         """Strip HTML elements and markdown formatting while maintaining structure."""
         cleaned = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
         cleaned = re.sub(r"<[^>]+>", " ", cleaned)
-        cleaned = re.sub(r"[`*_~]+", "", cleaned)
+        if not keep_markup:
+            cleaned = re.sub(r"[`*_~]+", "", cleaned)
         cleaned = re.sub(r"[ \t]+", " ", cleaned)
         return cleaned.strip()
 
@@ -129,7 +133,7 @@ class MarkdownChunker:
 
     def chunk(self, raw_text: str, meta: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Clean, section, split, and enrich text chunks with metadata."""
-        cleaned = self._clean(raw_text)
+        cleaned = self._clean(raw_text, self.keep_markup)
         sections = self._extract_sections(cleaned)
         file_stem = Path(meta.get("source_path", "unknown")).stem
         chunks: List[Dict[str, Any]] = []
@@ -155,6 +159,7 @@ class MarkdownChunker:
                         "heading": heading,
                         "chunk_index": idx,
                         "chunk_id": section_id or chunk_id,
+                        "parent_id": section_id or chunk_id,
                     },
                 })
 

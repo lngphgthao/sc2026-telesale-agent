@@ -9,8 +9,9 @@ from contextvars import copy_context
 from langchain_core.messages import ToolMessage
 
 from src.graph.runtime import current_turn, invocation_key, json_result
+from src.graph.timing import timed, timing_span
 
-READ_TOOLS = {"crm.get_customer", "catalog.search", "pricing.get_quote", "inventory.check", "order.status", "memory.read", "policy.lookup"}
+READ_TOOLS = {"crm.get_customer", "catalog.search", "pricing.get_quote", "pricing.quote_order", "inventory.check", "order.status", "memory.read", "policy.lookup"}
 WRITE_TOOLS = {"order.create", "order.update", "schedule.callback", "handoff.transfer", "privacy.request_deletion"}
 
 
@@ -24,7 +25,7 @@ def catalog_products():
     global _CATALOG_PRODUCTS
     if _CATALOG_PRODUCTS is None:
         from pathlib import Path
-        path = Path(__file__).resolve().parents[3] / "data" / "catalog" / "products.json"
+        path = Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "catalog" / "products.json"
         try:
             with path.open(encoding="utf-8") as handle:
                 _CATALOG_PRODUCTS = json.load(handle).get("products") or []
@@ -101,9 +102,33 @@ def _error(code, **details):
     return {"status": "blocked", "error": code, **details}
 
 
+def _created_order(state: dict) -> dict | None:
+    """Đơn đã tạo trong hội thoại này. Lượt sau không được insert thêm một đơn."""
+    from langchain_core.messages import ToolMessage
+    found = None
+    for message in state.get("messages") or []:
+        if not isinstance(message, ToolMessage) or message.name != "order.create":
+            continue
+        payload = json_result(message)
+        if isinstance(payload, dict) and payload.get("order_id") and payload.get("status") == "created" and not payload.get("error"):
+            found = payload
+    return found
+
+
 def prepare_args(tool, args, state):
     runtime = current_turn.get()
     args = runtime.vault.decode(args) if runtime else dict(args)
+    def contains_dsml(value):
+        if isinstance(value, str):
+            return "dsml" in value.casefold() and ("<" in value or "｜" in value)
+        if isinstance(value, dict):
+            return any(contains_dsml(item) for item in value.values())
+        if isinstance(value, (list, tuple)):
+            return any(contains_dsml(item) for item in value)
+        return False
+
+    if contains_dsml(args):
+        raise ValueError("Malformed DSML in tool arguments. Resend one tool call with separate JSON fields; do not include tool-call markup in any value.")
     fields = getattr(getattr(tool, "args_schema", None), "model_fields", {})
     identity = state.get("customer_info") or {}
     brief = state.get("call_brief") or {}
@@ -142,10 +167,30 @@ def prepare_args(tool, args, state):
         args["qty"] = 1
     if schema:
         args = schema.model_validate(args).model_dump()
+        # JSON-schema enum hints on string fields also need enforcement at the
+        # execution boundary; direct legacy tool callers keep their error result.
+        for key, specification in schema.model_json_schema().get("properties", {}).items():
+            choices = specification.get("enum")
+            if choices and key in args and args[key] not in choices:
+                raise ValueError(f"{key} must be one of: {', '.join(map(str, choices))}")
     return args
 
 
-def invoke_checked(tool, args, state):
+def invoke_checked(tool, args: dict, state: dict) -> object:
+    """Đo từng tool bằng tên cố định, kể cả lỗi nghiệp vụ và cache hit."""
+    known = READ_TOOLS | WRITE_TOOLS | {"memory.write", "memory.close_episode"}
+    name = tool.name if tool.name in known else "unknown"
+    with timing_span(f"tool.{name}") as span:
+        result = _invoke_checked(tool, args, state)
+        if isinstance(result, dict) and (
+            result.get("error")
+            or result.get("status") in {"blocked", "error", "unavailable", "system_error", "forbidden", "rejected"}
+        ):
+            span["status"] = "error"
+        return result
+
+
+def _invoke_checked(tool, args: dict, state: dict) -> object:
     runtime = current_turn.get()
     if runtime:
         runtime.state = state
@@ -154,13 +199,25 @@ def invoke_checked(tool, args, state):
     except (ValueError, TypeError) as error:
         return _error("invalid_tool_arguments", detail=str(error), tool=tool.name)
     name = tool.name
+    from src.graph.lookup_gate import missing_lookup_identifier
+    if missing_lookup_identifier(name, args, state):
+        return _error("lookup_identifier_required", tool=name)
     if state.get("needs_identity") and name not in {"catalog.search", "inventory.check", "policy.lookup", "handoff.transfer"}:
         return _error("identity_required", missing=state.get("missing_identity_fields") or ["phone", "name"])
+    from src.graph.tool_gates import bind_policy_order, gate
+    rejected = gate(name, args, state)
+    if rejected:
+        return rejected
+    if name == "policy.lookup":
+        args = bind_policy_order(args, state)
     if runtime and args.get("order_id") and name in {"order.status", "order.update", "policy.lookup"}:
         from src.memory.working.postgres_store import get_postgres_memory_store
         from sqlalchemy import text
-        with get_postgres_memory_store().engine.connect() as connection:
-            owner = connection.execute(text("SELECT customer_id FROM orders WHERE order_id=:id"), {"id": args["order_id"]}).scalar_one_or_none()
+        try:
+            with get_postgres_memory_store().engine.connect() as connection:
+                owner = connection.execute(text("SELECT customer_id FROM orders WHERE order_id=:id"), {"id": args["order_id"]}).scalar_one_or_none()
+        except Exception as error:
+            return _error("order_ownership_verification_failed", tool=name, detail=type(error).__name__)
         if owner != state.get("customer_id"):
             return _error("order_identity_mismatch")
     if runtime and runtime.remaining() <= 0:
@@ -181,18 +238,23 @@ def invoke_checked(tool, args, state):
                     and any(args.get(field) for field in ("phone", "zalo_id", "fb_id", "email"))
                     and all(not value or value == prior_args.get(field) or field == "name" and value == prior_result.get("name") for field, value in args.items() if field != "on")):
                 runtime.cache_hits += 1
-                return prior_result
-        if name in READ_TOOLS:
+                with timing_span("tool.cache_hit"):
+                    return prior_result
+        if name in READ_TOOLS and not (state.get("lookup_questions") and name in {
+            "policy.lookup", "pricing.get_quote", "inventory.check", "order.status"
+        }):
             from src.graph.evidence import reusable_evidence
             previous = next((entry for entry in reversed(reusable_evidence(state))
                              if entry["name"] == name and invocation_key(name, entry["args"]) == key), None)
             if previous is not None:
                 runtime.cache_hits += 1
-                return previous["result"]
+                with timing_span("tool.cache_hit"):
+                    return previous["result"]
         cache = runtime.read_results if name in READ_TOOLS else runtime.write_results
         if key in cache:
             runtime.cache_hits += 1
-            return cache[key]
+            with timing_span("tool.cache_hit"):
+                return cache[key]
         if len(runtime.executed_tools) >= 16:
             return _error("tool_budget_exceeded")
         effect = name in WRITE_TOOLS
@@ -200,11 +262,19 @@ def invoke_checked(tool, args, state):
         if effect:
             from src.memory.working.postgres_store import get_postgres_memory_store
             store = get_postgres_memory_store()
+            if name == "order.create" and runtime.order_price_mismatch:
+                return runtime.order_price_mismatch
+            prior_order = _created_order(state) or runtime.created_order
+            if name == "order.create" and prior_order:
+                return {**prior_order, "status": "created", "error": None, "replayed": True}
             cached = store.claim_tool_effect(effect_turn_id, key, name)
             if cached is not None:
-                return cached
+                with timing_span("tool.replay"):
+                    return cached
             if "idempotency_key" in getattr(tool.args_schema, "model_fields", {}):
-                args["idempotency_key"] = "graph:" + runtime.turn_id + ":" + key
+                # Cùng tham số trong một session phải trúng một đơn, kể cả lượt đóng.
+                scope = runtime.session_id or runtime.turn_id
+                args["idempotency_key"] = "graph:" + scope + ":" + key
         try:
             result = json_result(_call_mcp(tool, args))
         except Exception as error:
@@ -214,10 +284,16 @@ def invoke_checked(tool, args, state):
         if store:
             uncertain = isinstance(result, dict) and (result.get("status") == "system_error" or str(result.get("error") or "").startswith("database_write_failed"))
             store.finish_tool_effect(effect_turn_id, key, result, "indeterminate" if uncertain else "completed")
+        if name == "order.create" and isinstance(result, dict):
+            if result.get("order_id") and result.get("status") == "created" and not result.get("error"):
+                runtime.created_order = result
+            elif result.get("error") == "price_mismatch":
+                runtime.order_price_mismatch = result
         cache[key] = result
         return result
 
 
+@timed("mcp.call")
 def _call_mcp(tool, args: dict):
     """Registered shop tools go through their MCP server. A test double stays local."""
     from src.mcp_servers import call_mcp_tool, registered_tool
@@ -228,7 +304,7 @@ def _call_mcp(tool, args: dict):
 
 
 def validate_tool_calls_node(state):
-    """The LLM retains its tool choices; violations return ToolMessages to it."""
+    """Kiểm tra tên tool của planner hoặc đường có cấu trúc trước thực thi."""
     from src.mcp_servers import graph_tools
     known = {tool.name: tool for tool in graph_tools()}
     issues = []
@@ -236,6 +312,31 @@ def validate_tool_calls_node(state):
         if call["name"] not in known:
             issues.append({"id": call["id"], "error": "unknown_tool"})
     return {"tool_validation_errors": issues}
+
+
+def slots_from_memory_writes(context: dict, calls: list, results: list, turn_id: str | None) -> dict:
+    """Copy an accepted memory.write into the call slots. The brief stays unchanged."""
+    slots = {
+        key: dict(value) if isinstance(value, dict) else value
+        for key, value in (context.get("slots") or {}).items()
+    }
+    for call, result in zip(calls, results):
+        if call.get("name") != "memory.write" or not isinstance(result, dict):
+            continue
+        if result.get("status") not in {"accepted", "queued_for_session_commit"}:
+            continue
+        args = call.get("args") or {}
+        key = args.get("key") or result.get("key")
+        if not isinstance(key, str) or not key.strip():
+            continue
+        value = args["value"] if "value" in args else result.get("value")
+        slots[key] = {
+            "value": value,
+            "status": "active",
+            "source_turn_id": turn_id,
+            "source_kind": "customer_stated",
+        }
+    return slots
 
 
 def execute_tools_node(state):
@@ -263,9 +364,12 @@ def execute_tools_node(state):
         for task in pending:
             task.result()
     from src.graph.evidence import reusable_evidence
-    update = {"messages": results, "tool_evidence": reusable_evidence(state)}
-    for call, message in zip(calls, results):
-        result = json_result(message)
+    update = {"messages": results, "tool_evidence": reusable_evidence(state), "lookup_repair_pending": False}
+    parsed = [json_result(message) for message in results]
+    context = dict(state.get("current_call_context") or {})
+    context["slots"] = slots_from_memory_writes(context, calls, parsed, state.get("turn_id"))
+    update["current_call_context"] = context
+    for call, result in zip(calls, parsed):
         if call["name"] == "handoff.transfer" and result.get("status") in {"queued", "success"}:
             update["handoff_state"] = {**result, "session_id": state.get("session_id")}
     return update

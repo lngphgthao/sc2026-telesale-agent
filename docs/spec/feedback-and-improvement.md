@@ -2,6 +2,11 @@
 
 Thiết kế đề xuất cho R26–R28, C.5. Không fine-tune. Đề yêu cầu M1 thu ≥2 nguồn feedback, hiện thực ≥1 cơ chế, so sánh **vòng 0 và vòng 1** trên cùng test giữ nguyên.
 
+Knowledge Gap Loop đã có cơ chế thu gap, duyệt/apply bằng CLI, index phần bổ sung,
+sinh regression và so hai vòng. Xem [hướng dẫn triển khai và chạy](../knowledge-gap-loop.md).
+Các kiểm thử cục bộ xác minh cơ chế; số liệu cải thiện M1 cần chạy agent thật,
+duyệt gap có nguồn thật rồi đối chiếu hai vòng theo hướng dẫn.
+
 ## Lựa chọn tối thiểu
 
 Chọn hai nguồn: **outcome cuộc gọi** và **kết quả evaluator**. Chọn **Knowledge Gap Loop** vì trực tiếp xử lý Case 4 và có regression rõ; không cần làm cả Exemplar Bank để đạt M1. Có thể dùng lượt khách nhắc lại hoặc thumbs khi nhóm chọn, nhưng guardrail retry trong một lượt không tự là feedback loop theo thời gian.

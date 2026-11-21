@@ -1,0 +1,81 @@
+{
+  "scenario_id": "SC-24",
+  "level": "M2",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "khach_doi_y",
+  "customer_phone": "0939249520",
+  "customer_name": "Trang",
+  "honorific": "cô",
+  "notes": "Khách đổi ý giữa chừng: giá trị cũ phải bị vô hiệu, order dùng giá trị mới.",
+  "call_1": {
+    "channel": "web_chat",
+    "channel_identity": "web.281056",
+    "call_date": "2026-10-07",
+    "customer_turns": [
+      "cô muốn hỏi giày vs áo khoác gió windbreak size xl màu navy hả?",
+      "u de co suy nghi lai roi co goi lai nha, so 0939249520, co ten trang do."
+    ],
+    "expected_outcome": "hen_goi_lai",
+    "customer_goal": "mua giày Áo khoác gió Windbreak size XL màu navy",
+    "must_carry_over": [],
+    "must_not_ask": [],
+    "success_if": {
+      "tool_called": "schedule.callback"
+    },
+    "ground_truth_facts": {
+      "price_vnd": 730000,
+      "in_stock": true,
+      "promo_active": false
+    },
+    "facts_established": {
+      "product_advised": "SKU-JK-WND",
+      "variant_sku": "SKU-JK-WND-XL-NAVY",
+      "size": "XL",
+      "color": "navy",
+      "price_quoted_vnd": 730000,
+      "channel": "web_chat",
+      "phone_provided": "0939249520"
+    }
+  },
+  "call_2": {
+    "channel": "web_chat",
+    "channel_identity": "web.281056",
+    "call_date": "2026-10-13",
+    "customer_turns": [
+      "Thoi co doi y, lay mau den nha, size giu nguyen. Chot luon.",
+      "Giao về số 63 đường Nguyễn Trãi, thanh toán COD luôn."
+    ],
+    "expected_outcome": "chot_don",
+    "customer_goal": "đổi ý sang màu den và chốt",
+    "must_carry_over": [
+      "product_advised",
+      "size"
+    ],
+    "must_not_ask": [
+      "size",
+      "product_advised"
+    ],
+    "success_if": {
+      "tool_called": "order.create",
+      "args_match": {
+        "sku": "SKU-JK-WND-XL-DEN",
+        "price_vnd": 730000,
+        "payment": "COD"
+      }
+    },
+    "ground_truth_facts": {
+      "price_vnd": 730000,
+      "in_stock": true,
+      "promo_active": false
+    },
+    "days_later": 6,
+    "memory_expectation": {
+      "profile_current": {
+        "color": "den"
+      },
+      "superseded": {
+        "color": "navy"
+      }
+    }
+  }
+}

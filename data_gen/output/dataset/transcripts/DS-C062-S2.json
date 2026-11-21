@@ -1,0 +1,64 @@
+{
+  "call_id": "DS-C062-S2",
+  "gold_extraction": {
+    "intent": "can_nhac",
+    "product": "SKU-AP-PRO",
+    "price_quoted_vnd": null,
+    "callback_date": "2026-10-16",
+    "decision_maker": null,
+    "outcome": "hen_goi_lai",
+    "objection": "can_suy_nghi",
+    "sentiment": "trung_tính",
+    "commitments": [
+      {
+        "type": "callback",
+        "at": "2026-10-16"
+      }
+    ]
+  },
+  "customer_ref": "DS-C062",
+  "session_index": 2,
+  "channel": "web_chat",
+  "call_date": "2026-10-13",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "industry": "gia-dung",
+  "region": "trung",
+  "hard_case": null,
+  "outcome": "hen_goi_lai",
+  "initiated_by": "customer",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "alo em, chi goi lai ve cai may loc k khi airpure pro hom truoc, hom roi chi co lien he qua web chat.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào chị Thu. Mình đã quyết định chưa?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Chưa, chị vẫn đang so sánh, mai chị gọi lại nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Vâng, em sẽ liên hệ lại.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "channel"
+}

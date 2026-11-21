@@ -2,6 +2,8 @@
 import math
 import json
 import sys
+import os
+from time import perf_counter
 from pathlib import Path
 
 import soundfile as sf
@@ -11,6 +13,7 @@ from .silence_turns import split_on_silence
 from .audio_quality import measure_audio_quality
 from .vad import split_with_silero
 from .diarization import diarize, assign_roles, merge_adjacent_voice_segments
+from .clean_diarization import group_voice_windows
 
 MODEL_REPO = "hynt/Zipformer-30M-RNNT-6000h"
 MODEL_REVISION = "ad6f873b5f5b6ed083821253a88d81afed2505c4"
@@ -29,11 +32,23 @@ class ZipFormerEngine:
                  single_speaker_customer: bool = False,
                  diarization_threshold: float = 0.65,
                  diarization_min_duration_on: float = 0.3,
-                 diarization_min_duration_off: float = 0.5):
+                 diarization_min_duration_off: float = 0.5,
+                 decoding_method: str | None = None,
+                 max_active_paths: int | None = None,
+                 decode_padding_seconds: float | None = None):
         self.model_dir = Path(model_dir).resolve()
         if num_threads < 1:
             raise ValueError("num_threads must be positive")
         self.num_threads = num_threads
+        self.decoding_method = decoding_method or os.getenv("ASR_DECODING_METHOD", "modified_beam_search")
+        self.max_active_paths = int(max_active_paths if max_active_paths is not None
+                                    else os.getenv("ASR_MAX_ACTIVE_PATHS", "4"))
+        self.decode_padding_seconds = float(decode_padding_seconds if decode_padding_seconds is not None
+                                            else os.getenv("ASR_DECODE_PADDING_SECONDS", "0.16"))
+        if (self.decoding_method not in {"greedy_search", "modified_beam_search"}
+                or self.max_active_paths < 1 or not math.isfinite(self.decode_padding_seconds)
+                or not 0 <= self.decode_padding_seconds <= 0.5):
+            raise ValueError("Invalid ASR decoding or padding configuration")
         if segmentation_method not in {"silence", "silero"}:
             raise ValueError("segmentation_method must be silence or silero")
         if segmentation_method == "silero" and vad_model_path is None:
@@ -51,6 +66,7 @@ class ZipFormerEngine:
         self.diarization_min_duration_off = diarization_min_duration_off
         self.diarization_method = "none"
         self.diarization_spans: list[dict] = []
+        self.processing_phases: dict[str, float] = {}
         self.recognizer = None
 
     def load_model(self):
@@ -65,7 +81,7 @@ class ZipFormerEngine:
         self.recognizer = sherpa_onnx.OfflineRecognizer.from_transducer(
             tokens=tokens, encoder=encoder, decoder=decoder, joiner=joiner,
             num_threads=self.num_threads, sample_rate=16000, feature_dim=80,
-            decoding_method="greedy_search", provider="cpu",
+            decoding_method=self.decoding_method, max_active_paths=self.max_active_paths, provider="cpu",
         )
 
     def transcribe(self, audio_path: Path):
@@ -75,36 +91,29 @@ class ZipFormerEngine:
             raise ValueError("ASR requires mono 16 kHz WAV")
         print("ASR audio quality: " + json.dumps(measure_audio_quality(audio, sr)), file=sys.stderr)
         results = []
+        self.processing_phases = {}
         if self.diarization_enabled:
             spans = diarize(audio, sr, cluster_threshold=self.diarization_threshold,
+                            num_speakers=1 if self.single_speaker_customer else 2,
                             min_duration_on=self.diarization_min_duration_on,
-                            min_duration_off=self.diarization_min_duration_off)
+                            min_duration_off=self.diarization_min_duration_off,
+                            num_threads=self.num_threads, vad_model_path=self.vad_model_path,
+                            timings=self.processing_phases)
             self.diarization_spans = [span.copy() for span in spans]
             if not spans:
                 self.diarization_method = "fallback_silence"
                 spans = (split_with_silero(audio, sr, self.vad_model_path)
                          if self.segmentation_method == "silero" else split_on_silence(audio, sr))
             else:
-                self.diarization_method = "sherpa_onnx"
-                # Split long spans within each voice, including a single-voice file.
-                utterances = []
-                for span in spans:
-                    start = max(0, int(span["start"] * sr))
-                    end = min(len(audio), int(span["end"] * sr))
-                    if end <= start:
-                        continue
-                    subspans = split_on_silence(audio[start:end], sr)
-                    if not subspans:
-                        subspans = [{"start": 0.0, "end": (end - start) / sr}]
-                    utterances.extend({"start": start / sr + part["start"],
-                                       "end": start / sr + part["end"],
-                                       "speaker_id": span["speaker_id"]} for part in subspans)
-                spans = sorted(utterances, key=lambda span: span["start"])
+                self.diarization_method = "reverb_eres2net_vad_clean"
+                spans = group_voice_windows(spans)
         else:
             spans = (split_with_silero(audio, sr, self.vad_model_path)
                      if self.segmentation_method == "silero" else split_on_silence(audio, sr))
+        asr_started = perf_counter()
         for utterance_index, span in enumerate(spans):
-            start, end = int(span["start"] * sr), min(int(span["end"] * sr), len(audio))
+            left, right = self.decode_interval(spans, utterance_index, len(audio) / sr)
+            start, end = round(left * sr), min(round(right * sr), len(audio))
             if end - start < 1600:
                 continue
             stream = self.recognizer.create_stream()
@@ -116,8 +125,10 @@ class ZipFormerEngine:
             log_probs = stream.result.ys_log_probs
             confidence = round(math.exp(max(-10.0, min(0.0, sum(log_probs) / len(log_probs)))), 4) if log_probs else 0.85
             results.append({**span, "text": text, "confidence": confidence,
+                            "decode_start": left, "decode_end": right,
                             "utterance_index": utterance_index})
-        if self.diarization_method == "sherpa_onnx":
+        self.processing_phases["asr"] = perf_counter() - asr_started
+        if self.diarization_method == "reverb_eres2net_vad_clean":
             assign_roles(results, single_speaker_customer=self.single_speaker_customer)
             return merge_adjacent_voice_segments(results)
         else:
@@ -125,3 +136,18 @@ class ZipFormerEngine:
             for segment in results:
                 segment.pop("utterance_index", None)
         return results
+
+    def decode_interval(self, spans: list[dict], index: int, duration: float) -> tuple[float, float]:
+        """Expand only the decoder input; speaker timestamps retain their meaning."""
+        span = spans[index]
+        left = max(0.0, span["start"] - self.decode_padding_seconds)
+        right = min(duration, span["end"] + self.decode_padding_seconds)
+        if index and spans[index - 1]["end"] <= span["start"]:
+            left = max(left, (spans[index - 1]["end"] + span["start"]) / 2)
+        elif index:
+            left = span["start"]
+        if index + 1 < len(spans) and span["end"] <= spans[index + 1]["start"]:
+            right = min(right, (span["end"] + spans[index + 1]["start"]) / 2)
+        elif index + 1 < len(spans):
+            right = span["end"]
+        return left, right

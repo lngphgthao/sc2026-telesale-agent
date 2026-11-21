@@ -195,9 +195,12 @@ class TestCRMGetCustomer:
         finally:
             engine.dispose()
 
-        assert result["found"] is False
+        assert result["found"] is True
         assert result["customer_id"] is None
         assert result["ambiguous"] is True
+        assert {candidate["customer_id"] for candidate in result["candidates"]} == {
+            "CUST-1", "CUST-2",
+        }
         assert result["error"] is None
 
     @pytest.mark.parametrize("failure_stage", ["engine", "connection"])
@@ -262,8 +265,11 @@ class TestCRMGetCustomer:
             engine.dispose()
 
         assert result["ambiguous"] is True
-        assert result["found"] is False
+        assert result["found"] is True
         assert result["customer_id"] is None
+        assert {candidate["customer_id"] for candidate in result["candidates"]} == {
+            "C034", "C035",
+        }
 
     def test_shared_phone_resolves_with_matching_name(self, monkeypatch):
         engine = _create_crm_engine()
@@ -320,6 +326,10 @@ class TestCRMGetCustomer:
         assert result["found"] is False
         assert result["customer_id"] is None
         assert result["identity_conflict"] is True
+        assert result["ambiguous"] is True
+        assert {candidate["customer_id"] for candidate in result["candidates"]} == {
+            "C034", "C035",
+        }
 
 
 # ---------------------------------------------------------------------------
@@ -663,16 +673,16 @@ class TestResolveIdentityNode:
 
         assert result["identity_status"] == "invalid_input"
         assert result["needs_identity"] is True
-        assert result["identity_attempts"] == 1
+        # request_identity_node tăng số lần hỏi, resolve chỉ giữ nguyên.
+        assert result["identity_attempts"] == 0
         assert result["missing_identity_fields"] == ["phone"]
 
     @pytest.mark.parametrize(
-        ("crm_result", "expected_status", "expected_attempts", "state_overrides"),
+        ("crm_result", "expected_status", "state_overrides"),
         [
             (
                 {"found": False, "ambiguous": False, "error": None},
                 "not_found",
-                1,
                 {
                     "messages": [HumanMessage(content="0912345678")],
                     "customer_info": {
@@ -684,19 +694,16 @@ class TestResolveIdentityNode:
             (
                 {"ambiguous": True, "found": False, "error": None},
                 "ambiguous",
-                1,
                 {},
             ),
             (
                 {"error": "database_lookup_failed: RuntimeError"},
                 "system_error",
-                1,
                 {},
             ),
             (
                 {"identity_conflict": True, "found": False, "error": None},
                 "identity_conflict",
-                1,
                 {},
             ),
         ],
@@ -706,7 +713,6 @@ class TestResolveIdentityNode:
         monkeypatch,
         crm_result,
         expected_status,
-        expected_attempts,
         state_overrides,
     ):
         self._patch_crm(monkeypatch, crm_result)
@@ -715,7 +721,7 @@ class TestResolveIdentityNode:
         result = resolve_identity_node(self._state(**state_overrides))
 
         assert result["identity_status"] == expected_status
-        assert result["identity_attempts"] == expected_attempts
+        assert result["identity_attempts"] == 0
         assert result["customer_id"] is None
         assert result["needs_identity"] is True
 

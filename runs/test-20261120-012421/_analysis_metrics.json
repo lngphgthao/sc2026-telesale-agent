@@ -1,0 +1,199 @@
+{
+  "ccr": {
+    "value": null,
+    "passed": null,
+    "total": null,
+    "reasons": []
+  },
+  "tsr": {
+    "value": 27.8,
+    "passed": 27,
+    "total": 97,
+    "reasons": [
+      [
+        "không có tool call schedule.callback khớp args_match",
+        25
+      ],
+      [
+        "không có tool call order.create khớp args_match",
+        12
+      ],
+      [
+        "không có tool call order.update khớp args_match",
+        3
+      ]
+    ],
+    "tools": [
+      [
+        "schedule.callback",
+        25
+      ],
+      [
+        "order.create",
+        12
+      ],
+      [
+        "order.update",
+        3
+      ]
+    ],
+    "scen": [
+      [
+        "SC-07",
+        3
+      ],
+      [
+        "SC-08",
+        3
+      ],
+      [
+        "SC-01",
+        2
+      ],
+      [
+        "SC-02",
+        2
+      ],
+      [
+        "SC-04",
+        2
+      ],
+      [
+        "SC-05",
+        2
+      ],
+      [
+        "SC-06",
+        2
+      ],
+      [
+        "SC-11",
+        2
+      ],
+      [
+        "SC-12",
+        2
+      ],
+      [
+        "SC-15",
+        2
+      ],
+      [
+        "SC-16",
+        2
+      ],
+      [
+        "SC-18",
+        2
+      ],
+      [
+        "SC-22",
+        2
+      ],
+      [
+        "SC-24",
+        2
+      ],
+      [
+        "SC-03",
+        1
+      ],
+      [
+        "SC-09",
+        1
+      ],
+      [
+        "SC-10",
+        1
+      ],
+      [
+        "SC-13",
+        1
+      ],
+      [
+        "SC-14",
+        1
+      ],
+      [
+        "SC-17",
+        1
+      ],
+      [
+        "SC-23",
+        1
+      ],
+      [
+        "SC-25",
+        1
+      ],
+      [
+        "SC-26",
+        1
+      ],
+      [
+        "SC-27",
+        1
+      ]
+    ]
+  },
+  "rqr_slots": [
+    [
+      "product_advised",
+      14
+    ],
+    [
+      "size",
+      1
+    ],
+    [
+      "other",
+      1
+    ]
+  ],
+  "rqr_scen": [
+    [
+      "SC-17",
+      2
+    ],
+    [
+      "SC-37",
+      2
+    ],
+    [
+      "SC-50",
+      2
+    ],
+    [
+      "SC-53",
+      2
+    ],
+    [
+      "SC-56",
+      2
+    ],
+    [
+      "SC-13",
+      1
+    ],
+    [
+      "SC-39",
+      1
+    ],
+    [
+      "SC-41",
+      1
+    ],
+    [
+      "SC-42",
+      1
+    ],
+    [
+      "SC-43",
+      1
+    ],
+    [
+      "SC-55",
+      1
+    ]
+  ]
+}

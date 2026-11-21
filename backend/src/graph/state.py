@@ -46,7 +46,13 @@ class AgentState(TypedDict, total=False):
     intake_action: Optional[str]
     reply_source: Optional[str]
     output_valid: bool
+    output_review_method: Optional[str]
     guardrail_feedback: Optional[str]
+    lookup_questions: List[Dict[str, Any]]
+    lookup_repair_used: bool
+    lookup_repair_pending: bool
+    unanswered_lookup_questions: List[Dict[str, Any]]
+    intake_normalized: str
 
     # Control flow
     is_handoff: bool
@@ -58,5 +64,4 @@ class AgentState(TypedDict, total=False):
     tool_validation_errors: List[Dict[str, Any]]
     answer_segments: List[str]
     answer_block_errors: List[str]
-    controlled_answer: bool
     tool_evidence: List[Dict[str, Any]]

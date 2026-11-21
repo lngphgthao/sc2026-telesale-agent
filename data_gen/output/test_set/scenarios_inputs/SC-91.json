@@ -1,0 +1,16 @@
+{
+  "scenario_id": "SC-91",
+  "customer_phone": "0977879432",
+  "customer_name": "Loan",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_loan90",
+      "customer_turns": [
+        "Em ơi hồi tháng ba chị có hỏi nồi chiên Xiaomi 4.5L, giờ chị muốn lấy, giá sao em?",
+        "Ok chị lấy, giao về Quy Nhơn, COD."
+      ]
+    }
+  }
+}

@@ -20,6 +20,28 @@ def test_probe_paths_are_left_out_of_the_access_log():
     assert access_filter.filter(chat) is True
 
 
+def test_backend_logging_drops_rich_wrapping_and_client_chatter():
+    import logging
+    from rich.logging import RichHandler
+    from src.api.main import configure_backend_logging
+
+    root = logging.getLogger()
+    rich = RichHandler()
+    root.addHandler(rich)
+    logging.getLogger("httpx").setLevel(logging.INFO)
+    logging.getLogger("postgrest").setLevel(logging.INFO)
+    try:
+        configure_backend_logging()
+        assert rich not in root.handlers
+        assert not any(type(handler).__name__ == "RichHandler" for handler in root.handlers)
+        assert logging.getLogger("httpx").level == logging.WARNING
+        assert logging.getLogger("postgrest").level == logging.WARNING
+        assert logging.getLogger("supabase").level == logging.WARNING
+    finally:
+        if rich in root.handlers:
+            root.removeHandler(rich)
+
+
 def test_health_endpoint():
     response = TestClient(app).get("/health")
 

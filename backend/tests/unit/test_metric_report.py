@@ -12,7 +12,7 @@ spec.loader.exec_module(reporter)
 
 
 def test_reporter_uses_canonical_btc_evaluator():
-    assert Path(reporter.official.__file__).resolve() == (ROOT / "data/eval_btc/reference_eval.py").resolve()
+    assert Path(reporter.official.__file__).resolve() == (ROOT / "BTC-cap-nhat-11-2026" / "eval" / "reference_eval.py").resolve()
 
 
 def test_timing_version_distinguishes_legacy_and_missing_manifest():
@@ -44,6 +44,10 @@ def fixture_files(tmp_path, full_question="confirm"):
                            facts_used=["budget_vnd"] if config == "full" else [], claims=[{"field": "price_vnd", "value": 1000000, "text": "fixture"}],
                            tool_calls=[{"name": "order.create", "args": {"sku": "SKU-X"}, "result": {"status": "created"}}])
             rows.append(row)
+        for index in (1, 2):
+            rows.append({"run_id": stem, "config": config, "scenario_id": "CONTRACT", "call": f"call_{index}", "turn": 2,
+                         "customer_text": "", "agent_text": "fixture answer", "questions": [], "facts_used": [],
+                         "claims": [], "tool_calls": [], "memory_writes": [], "latency": {"ttft_ms": 10, "total_ms": 20}})
         path = tmp_path / f"{stem}.jsonl"
         path.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
         paths.append(path)
@@ -85,7 +89,11 @@ def test_missing_turns_are_reported_instead_of_removed(tmp_path):
     full.write_text(rows[0] + "\n", encoding="utf-8")
     result = reporter.make_report(scenarios, full, baseline)
     assert not result["coverage"]["full"]["complete"]
-    assert result["coverage"]["full"]["missing_turns"] == [{"scenario_id": "CONTRACT", "call": "call_2", "turn": 1}]
+    assert result["coverage"]["full"]["missing_turns"] == [
+        {"scenario_id": "CONTRACT", "call": "call_1", "turn": 2},
+        {"scenario_id": "CONTRACT", "call": "call_2", "turn": 1},
+        {"scenario_id": "CONTRACT", "call": "call_2", "turn": 2},
+    ]
     assert result["system"]["task_success_rate"]["value"] == 0
 
 

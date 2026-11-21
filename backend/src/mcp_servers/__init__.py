@@ -97,6 +97,7 @@ def _build_servers() -> dict[str, Any]:
         "catalog.search": ("mcp-catalog", False),
         "inventory.check": ("mcp-catalog", False),
         "pricing.get_quote": ("mcp-catalog", False),
+        "pricing.quote_order": ("mcp-catalog", False),
         "memory.read": ("mcp-memory", False),
         "memory.write": ("mcp-memory", True),
         "memory.close_episode": ("mcp-memory", True),

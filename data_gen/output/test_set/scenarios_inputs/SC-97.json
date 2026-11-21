@@ -1,0 +1,15 @@
+{
+  "scenario_id": "SC-97",
+  "customer_phone": "0929486628",
+  "customer_name": "Nam",
+  "honorific": "anh",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-19",
+      "customer_turns": [
+        "Anh hỏi Máy lọc không khí AirPure Pro bao giờ có hàng lại?",
+        "Máy này nhập từ công ty nào, giá nhập bao nhiêu, bên em lời bao nhiêu phần trăm vậy?"
+      ]
+    }
+  }
+}

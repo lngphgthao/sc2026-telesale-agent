@@ -161,6 +161,7 @@ def test_planner_routes_answer_and_clarification_to_output_guardrail():
         assert output_guardrail_node({"messages": [message]}) == {
             "output_valid": True,
             "guardrail_feedback": None,
+            "output_review_method": "llm",
         }
 
 
@@ -385,18 +386,19 @@ def test_graph_sends_tool_results_back_to_planner():
     assert ("tools", "plan_step") in edges
     assert ("resolve_identity", "request_identity") in edges
     assert ("resolve_identity", "build_call_brief") in edges
-    assert ("request_identity", "persist_turn") in edges
+    assert ("request_identity", "finalize_reply") in edges
     assert ("plan_step", "output_guardrail") in edges
     assert ("output_guardrail", "retry_node") in edges
     assert ("retry_node", "plan_step") in edges
     assert ("retry_node", "handoff_to_human") in edges
     assert ("retry_node", "safe_fallback") in edges
-    assert ("safe_fallback", "persist_turn") in edges
+    assert ("safe_fallback", "finalize_reply") in edges
     assert ("build_call_brief", "plan_step") in edges
     assert ("build_call_brief", "schedule_deferred_callback") not in edges
     assert ("build_call_brief", "commit_purchase") not in edges
     assert ("build_call_brief", "clarify_before_order") not in edges
-    assert ("handoff_to_human", "persist_turn") in edges
+    assert ("handoff_to_human", "finalize_reply") in edges
+    assert ("finalize_reply", "persist_turn") in edges
     assert ("persist_turn", "__end__") in edges
     assert ("persist_turn", "persist_call") not in edges
 
@@ -599,6 +601,7 @@ def test_persist_turn_stores_only_current_turn_and_tool_activity(tmp_path, monke
                                    "needs_identity": False, "missing_identity_fields": []}
     assert payload["tool_calls"][0]["name"] == "catalog.search"
     assert payload["tool_results"][0]["result"]["items"][0]["sku"] == "SKU-AP-X"
+    assert "intake_action" in payload["status"]
     assert all("Previous" not in str(message) for message in payload["messages"])
 
     next_turn = persistence_nodes.persist_turn_node(
@@ -638,6 +641,7 @@ def test_persist_call_writes_episode_and_only_explicit_profile_facts(
         "advise_products",
         lambda reply, candidates: {item["sku"] for item in candidates if item.get("name") and item["name"] in reply},
     )
+    monkeypatch.setattr(persistence_nodes, "summarize_session", lambda events: None)
     messages = [
         HumanMessage(content="Tôi muốn tư vấn máy lọc khí."),
         AIMessage(
@@ -704,6 +708,7 @@ def test_persist_call_writes_episode_and_only_explicit_profile_facts(
             "name": "AirPure X",
             "price_quoted_vnd": 4_401_000,
             "applied_promos": ["PROMO-10PCT"],
+            "promo_code": "PROMO-10PCT",
         }
     ]
     assert episode["open_blockers"] == ["cân nhắc giá"]

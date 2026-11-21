@@ -21,7 +21,13 @@ import type { Channel, CustomerListItem } from "@/types/api";
 type Sort = "id" | "name" | "recent" | "sessions";
 type Activity = "All" | "with" | "without";
 
-const CHANNELS: Channel[] = ["hotline", "zalo_oa", "chat_fanpage", "web_chat", "telegram"];
+const CHANNELS: Channel[] = [
+	"hotline",
+	"zalo_oa",
+	"chat_fanpage",
+	"web_chat",
+	"telegram",
+];
 const PAGE_SIZE = 12;
 
 /** ``recent`` đẩy khách chưa có phiên xuống cuối; ``id`` giữ đúng thứ tự API trả về. */
@@ -32,7 +38,8 @@ function sortCustomers(items: CustomerListItem[], sort: Sort) {
 		sort === "name"
 			? (a.name ?? a.customer_id).localeCompare(b.name ?? b.customer_id, "vi")
 			: sort === "sessions"
-				? b.session_count - a.session_count || recent(b).localeCompare(recent(a))
+				? b.session_count - a.session_count ||
+					recent(b).localeCompare(recent(a))
 				: recent(b).localeCompare(recent(a)),
 	);
 }
@@ -56,7 +63,14 @@ export function CustomersView() {
 		`/api/customers?limit=100${query ? `&query=${encodeURIComponent(query)}` : ""}`,
 	);
 	const regions = useMemo(
-		() => [...new Set(data.items.map((c) => c.region).filter((r): r is string => Boolean(r)))].sort(),
+		() =>
+			[
+				...new Set(
+					data.items
+						.map((c) => c.region)
+						.filter((r): r is string => Boolean(r)),
+				),
+			].sort(),
 		[data.items],
 	);
 	const list = sortCustomers(
@@ -64,7 +78,8 @@ export function CustomersView() {
 			(c) =>
 				(region === "All" || c.region === region) &&
 				(channel === "All" || c.linked_channels.includes(channel)) &&
-				(activity === "All" || (activity === "with" ? c.session_count > 0 : c.session_count === 0)),
+				(activity === "All" ||
+					(activity === "with" ? c.session_count > 0 : c.session_count === 0)),
 		),
 		sort,
 	);
@@ -76,7 +91,11 @@ export function CustomersView() {
 	};
 	const regionName = (value: string) => t.common.regions[value] ?? value;
 	const gridRef = useRef<HTMLDivElement>(null);
-	const paged = usePaged(list, PAGE_SIZE, [query, region, channel, activity, sort].join("|"));
+	const paged = usePaged(
+		list,
+		PAGE_SIZE,
+		[query, region, channel, activity, sort].join("|"),
+	);
 	const openDetails = (c: CustomerListItem) =>
 		w.openModal({
 			title: personName(c),
@@ -102,15 +121,23 @@ export function CustomersView() {
 			<div className="page-head">
 				<div>
 					<h1>{copy.title}</h1>
-					<p className="sub">{copy.sub}</p>
 				</div>
-				<button className="btn" type="button" onClick={() => w.setView("workspace")}>
+				<button
+					className="btn"
+					type="button"
+					onClick={() => w.setView("workspace")}
+				>
 					{copy.back}
 				</button>
 			</div>
 			<Kpis
 				items={[
-					{ label: copy.kpiTotal, value: data.items.length, note: copy.kpiTotalNote, icon: "user" },
+					{
+						label: copy.kpiTotal,
+						value: data.items.length,
+						note: copy.kpiTotalNote,
+						icon: "user",
+					},
 					{
 						label: copy.kpiEngaged,
 						value: data.items.filter((c) => c.session_count > 0).length,
@@ -119,7 +146,8 @@ export function CustomersView() {
 					},
 					{
 						label: copy.kpiMulti,
-						value: data.items.filter((c) => c.linked_channels.length > 1).length,
+						value: data.items.filter((c) => c.linked_channels.length > 1)
+							.length,
 						note: copy.kpiMultiNote,
 						icon: "layers",
 					},
@@ -144,7 +172,12 @@ export function CustomersView() {
 						aria-label={copy.searchAria}
 					/>
 				</div>
-				<select className="catalog-select" value={region} onChange={(e) => setRegion(e.target.value)} aria-label={copy.regionAria}>
+				<select
+					className="catalog-select"
+					value={region}
+					onChange={(e) => setRegion(e.target.value)}
+					aria-label={copy.regionAria}
+				>
 					<option value="All">{copy.allRegions}</option>
 					{regions.map((value) => (
 						<option key={value} value={value}>
@@ -175,7 +208,12 @@ export function CustomersView() {
 					<option value="with">{copy.withSessions}</option>
 					<option value="without">{copy.withoutSessions}</option>
 				</select>
-				<select className="catalog-select" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={copy.sortAria}>
+				<select
+					className="catalog-select"
+					value={sort}
+					onChange={(e) => setSort(e.target.value as Sort)}
+					aria-label={copy.sortAria}
+				>
 					<option value="id">{copy.sortId}</option>
 					<option value="name">{copy.sortName}</option>
 					<option value="recent">{copy.sortRecent}</option>
@@ -193,7 +231,9 @@ export function CustomersView() {
 			<DataStatus loading={false} error={data.error} />
 			{data.loading && !data.items.length && <SkeletonCards />}
 			<div className="customer-grid" ref={gridRef}>
-				{!data.loading && !data.error && !list.length && <div className="empty">{copy.empty}</div>}
+				{!data.loading && !data.error && !list.length && (
+					<div className="empty">{copy.empty}</div>
+				)}
 				{paged.items.map((c) => (
 					<div className="customer-card" key={c.customer_id}>
 						<div className="profile-top">
@@ -218,30 +258,52 @@ export function CustomersView() {
 							).map(([channelKey, value]) => (
 								<div key={channelKey}>
 									<span>{t.common.channelLabels[channelKey]}</span>
-									<strong className={value ? undefined : "is-empty"} title={value ?? undefined}>
+									<strong
+										className={value ? undefined : "is-empty"}
+										title={value ?? undefined}
+									>
 										{value || t.common.notAvailable}
 									</strong>
 								</div>
 							))}
 						</div>
 						<div className="card-tags">
-							{c.status === "provisional" && <span className="tag amber">{copy.provisional}</span>}
-							{c.session_count > 1 && <span className="tag green">{copy.returning}</span>}
+							{c.status === "provisional" && (
+								<span className="tag amber">{copy.provisional}</span>
+							)}
+							{c.session_count > 1 && (
+								<span className="tag green">{copy.returning}</span>
+							)}
 							<span className="tag">{copy.sessions(c.session_count)}</span>
 						</div>
 						<div className="card-foot">
 							<small style={{ color: "var(--muted)" }}>
-								{c.last_session_at ? copy.lastContact(formatDateTime(c.last_session_at)) : copy.neverContacted}
+								{c.last_session_at
+									? copy.lastContact(formatDateTime(c.last_session_at))
+									: copy.neverContacted}
 							</small>
-							<button className="btn small" type="button" onClick={() => openDetails(c)}>
+							<button
+								className="btn small"
+								type="button"
+								onClick={() => openDetails(c)}
+							>
 								{copy.details}
 							</button>
 						</div>
 					</div>
 				))}
 			</div>
-			<Pager page={paged.page} count={paged.count} onChange={paged.setPage} anchor={gridRef} />
-			<LoadMore hasMore={data.hasMore} loading={data.loading} onClick={() => void data.loadMore()} />
+			<Pager
+				page={paged.page}
+				count={paged.count}
+				onChange={paged.setPage}
+				anchor={gridRef}
+			/>
+			<LoadMore
+				hasMore={data.hasMore}
+				loading={data.loading}
+				onClick={() => void data.loadMore()}
+			/>
 		</>
 	);
 }

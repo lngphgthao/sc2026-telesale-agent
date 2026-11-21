@@ -15,9 +15,21 @@ _EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
 _ID = re.compile(r"(?<!\d)\d{12}(?!\d)")
 _SECRET = re.compile(r"(?i)\b(api[_-]?key|token|secret|password|authorization)\b\s*[:=]\s*\S+")
 _BANK = re.compile(r"(?i)((?:số tài khoản|so tai khoan|stk|cccd|cmnd)\s*[:\-]?\s*)(\d[\d .-]{5,23}\d)")
+# Phần thân địa chỉ: chữ thường, chấp nhận viết tắt có dấu chấm (TP., P., Q.) mà không dừng ở đó.
+_ADDR_BODY = r"(?:(?<![\wÀ-ỹ])(?:TP|Tp|tp|P|p|Q|q|TX|tx|H|h|X|x)\.|[^.!?\n])"
+_ADDRESS_HEAD = (
+    r"(?:địa chỉ(?:\s+(?:nhận hàng|giao hàng|giao|nhận))?|dia chi|nhận hàng|nhan hang|giao hàng|giao hang|"
+    r"giao về|giao ve|giao tới|giao toi|giao đến|giao den|giao tại|giao tai|ở số|o so)"
+    r"(?:\s+(?:tại|tai|là|la))?"
+)
 _ADDRESS = re.compile(
-    r"(?i)((?:địa chỉ|dia chi|giao về|giao ve|giao tới|giao toi|ở số|o so)"
-    r"\s*[:\-]?\s*)(\d{1,5}[^.!?\n]{3,160})"
+    r"(?i)(?<![\wÀ-ỹ])(" + _ADDRESS_HEAD + r"\s*[:\-]?\s*)"
+    r"((?:số\s*(?:nhà\s*)?|sn\s*|no\.?\s*)?\d{1,5}[A-Za-z]?(?:[/-]\d{1,4}[A-Za-z]?)*" + _ADDR_BODY + r"{3,160})"
+)
+# Địa chỉ đứng một mình, ví dụ "Số 116, đường Kiểm Thử, phường 7, TP. Hồ Chí Minh".
+_ADDRESS_STREET = re.compile(
+    r"(?i)\b(?:số\s*(?:nhà\s*)?|sn\s*)?\d{1,5}[A-Za-z]?(?:[/-]\d{1,4}[A-Za-z]?)*,?\s*"
+    r"(?:đường|duong|phố|pho|ngõ|ngo|ngách|hẻm|hem|ấp|thôn|khu phố)\s+" + _ADDR_BODY + r"{3,160}"
 )
 _KEYS = {
     "phone", "customer_phone", "customer_id", "customer_name", "full_name",
@@ -92,6 +104,7 @@ class PrivacyVault:
         value = _SECRET.sub(r"\1=[SECRET]", value)
         value = _BANK.sub(lambda m: m[1] + self.ref(m[2]), value)
         value = _ADDRESS.sub(lambda m: m[1] + self.ref(m[2]), value)
+        value = _ADDRESS_STREET.sub(lambda m: self.ref(m[0]), value)
         for regex in (_PHONE, _EMAIL, _ID):
             value = regex.sub(lambda m: self.ref(m[0]), value)
         for original in sorted(self.forward, key=len, reverse=True):
@@ -129,7 +142,12 @@ class PrivacyVault:
                     pass
             update = {"content": self.encode(content)}
             if getattr(message, "tool_calls", None):
-                update["tool_calls"] = self.encode(message.tool_calls)
+                # IDs and names are protocol metadata, not customer data. A UUID
+                # can contain 12 digits that accidentally match the CCCD regex.
+                update["tool_calls"] = [
+                    {**call, "args": self.encode(call.get("args", {}))}
+                    for call in message.tool_calls
+                ]
             result.append(message.model_copy(update=update))
         return result
 

@@ -342,7 +342,7 @@ def _invoke_customer_turn_impl(
             "output_valid": False,
             "answer_segments": [],
             "answer_block_errors": [],
-            "controlled_answer": False,
+            "output_review_method": None,
             "reply_source": None,
         }
     else:
@@ -372,7 +372,7 @@ def _invoke_customer_turn_impl(
         "handoff_reason": None,
         "answer_segments": [],
         "answer_block_errors": [],
-        "controlled_answer": False,
+        "output_review_method": None,
         "reply_source": None,
         "handoff_state": events[-1].get("payload", {}).get("handoff_state") if events else None,
         "tool_evidence": events[-1].get("payload", {}).get("tool_evidence", []) if events else [],
@@ -445,12 +445,19 @@ def _invoke_customer_turn_impl(
     if runtime and runtime.emitted_segments:
         if "".join(runtime.emitted_segments) != response_from_graph(final_state)["reply"]:
             raise RuntimeError("Published reply differs from the final transcript")
-    measured_first_ns = runtime.first_answer_ns if runtime and runtime.first_answer_ns else ended_ns
-    ended_ns = (runtime.last_answer_ns if runtime and runtime.on_segment and runtime.last_answer_ns else max(ended_ns, measured_first_ns))
+    if runtime and runtime.on_segment and runtime.last_answer_ns:
+        ended_ns = runtime.last_answer_ns
+    elif runtime and runtime.first_answer_ns:
+        ended_ns = max(ended_ns, runtime.first_answer_ns)
     if runtime and not runtime.on_segment:
-        measured_first_ns = ended_ns
-        runtime.first_answer_ns = ended_ns
         runtime.last_answer_ns = ended_ns
+        if runtime.first_answer_ns is None:
+            runtime.first_answer_ns = ended_ns
+    measured_first_ns = (
+        runtime.first_token_ns if runtime and runtime.first_token_ns
+        else runtime.first_answer_ns if runtime and runtime.first_answer_ns
+        else ended_ns
+    )
     final_state["_latency"] = {"ttft_ms": int(max(0, (measured_first_ns - request_started_ns) // 1_000_000)),
                                "total_ms": int(max(0, (ended_ns - request_started_ns) // 1_000_000))}
     collector = current_timing.get()

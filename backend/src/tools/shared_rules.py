@@ -1,6 +1,6 @@
 """Quy tắc dùng chung cho SĐT, vùng, ngày giao, callback, giá và phí đổi.
 
-Nguồn đối chiếu là ``data/eval_btc/mock_tools.py``. Module này không import file đó.
+Nguồn đối chiếu là ``BTC-cap-nhat-11-2026/eval/mock_tools.py``. Module này không import file đó.
 """
 
 from __future__ import annotations

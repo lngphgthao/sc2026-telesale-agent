@@ -1,0 +1,94 @@
+{
+  "call_id": "DS-C067-S2",
+  "gold_extraction": {
+    "intent": "tu_choi",
+    "product": "SKU-SN-CAS",
+    "price_quoted_vnd": 890000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "tu_choi",
+    "objection": "chi_xem",
+    "sentiment": "trung_tính",
+    "commitments": []
+  },
+  "customer_ref": "DS-C067",
+  "session_index": 2,
+  "channel": "web_chat",
+  "call_date": "2026-10-06",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "thoi-trang",
+  "region": "bac",
+  "hard_case": null,
+  "outcome": "tu_choi",
+  "initiated_by": "customer",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "em oi, minh la so 0939761584, hom truoc da goi hotline roi, gio nhan tiep day.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0939761584"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "customer",
+      "text": "Alo em, chị gọi lại về Giày sneaker Urban Classic hồi trước.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào chị Hoa. Chị cần em hỗ trợ thêm gì?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Cho chị hỏi thêm mấy cái dc không em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "customer",
+      "text": "Cái mẫu này vẫn còn hàng đúng k em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ Giày sneaker Urban Classic hiện còn hàng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "À, chị chưa mua đâu em, cảm ơn em nhiều nhé.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Vâng, khi nào cần mình cứ liên hệ lại em nhé.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "phone"
+}

@@ -100,6 +100,9 @@ CREATE TABLE public.episodes (
     customer_id text REFERENCES public.customers(customer_id) ON DELETE SET NULL,
     summary_masked text,
     useful_context jsonb,
+    product_advised text,
+    price_quoted_vnd bigint,
+    promo_code text,
     generated_at timestamptz NOT NULL DEFAULT now()
 );
 

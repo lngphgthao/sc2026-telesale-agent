@@ -1,0 +1,82 @@
+{
+  "scenario_id": "SC-18",
+  "level": "M2",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": null,
+  "customer_phone": "0931313736",
+  "customer_name": "Yến",
+  "honorific": "chị",
+  "notes": "Cuộc 2: phải biết đơn nào, size/màu nào; áp chính sách đổi trả hiện hành.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-10",
+      "customer_turns": [
+        "chị muốn mua Giày sneaker Urban Classic size 43 màu den, chốt luôn. Số điện thoại 0931313736, giao về số 23 đường Lý Thường Kiệt, COD."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "mua Giày sneaker Urban Classic size 43 màu den",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-CAS-43-DEN",
+          "price_vnd": 940000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 940000,
+        "in_stock": true,
+        "promo_active": false
+      },
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "variant_sku": "SKU-SN-CAS-43-DEN",
+        "size": 43,
+        "color": "den",
+        "price_quoted_vnd": 940000,
+        "order_id": "OD660050",
+        "payment": "COD"
+      }
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-16",
+      "customer_turns": [
+        "Alo em, đôi giày chị lấy hồi trước nó hơi chật, chị muốn đổi size 42, vẫn màu đấy, hôm trước chị gọi qua hotline rồi.",
+        "Ừ em coi lại giúp chị, ghi nhận đổi size cho đơn hàng đó nha."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "đổi size 43 -> 42",
+      "must_carry_over": [
+        "order_id",
+        "variant_sku",
+        "size",
+        "color"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "order_id",
+        "color",
+        "payment"
+      ],
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "order_id": "OD660050",
+          "new_variant_sku": "SKU-SN-CAS-42-DEN",
+          "action": "exchange_size"
+        }
+      },
+      "ground_truth_facts": {
+        "return_days": 7,
+        "exchange_fee_vnd": 0,
+        "new_size_in_stock": true,
+        "price_vnd": 940000
+      },
+      "days_later": 6
+    }
+  }
+}

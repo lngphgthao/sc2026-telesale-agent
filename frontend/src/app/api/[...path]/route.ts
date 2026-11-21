@@ -10,6 +10,7 @@ const ALLOWED_ROOTS = new Set([
   "products",
   "promotions",
   "policies",
+  "knowledge-gaps",
   "transcriptions",
 ]);
 
@@ -64,7 +65,7 @@ async function proxy(request: NextRequest, context: Context, method: "GET" | "PO
   try {
     return new Response(await upstream.arrayBuffer(), {
       status: upstream.status,
-      headers: { "Content-Type": contentType },
+      headers: { "Content-Type": contentType, ...(path[0] === "knowledge-gaps" ? { "Cache-Control": "no-store" } : {}) },
     });
   } catch (error) {
     console.error(`Backend response failed: ${method} /api/${path.join("/")}`, error);

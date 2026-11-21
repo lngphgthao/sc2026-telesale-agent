@@ -1,0 +1,584 @@
+[
+  {
+    "scenario_id": "SC-01",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-02",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-03",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-04",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-05",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-06",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-07",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 3,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-08",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 3,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-09",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-10",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-11",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-12",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-13",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-14",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-15",
+    "persona": "khach_so_gia",
+    "n_calls": 3,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-16",
+    "persona": "khach_so_gia",
+    "n_calls": 3,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-17",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-18",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-19",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-20",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-21",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-22",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-23",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "khach_doi_y"
+  },
+  {
+    "scenario_id": "SC-24",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "khach_doi_y"
+  },
+  {
+    "scenario_id": "SC-25",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "khach_doi_y"
+  },
+  {
+    "scenario_id": "SC-26",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "khach_doi_y"
+  },
+  {
+    "scenario_id": "SC-27",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "thong_tin_mau_thuan"
+  },
+  {
+    "scenario_id": "SC-28",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "thong_tin_mau_thuan"
+  },
+  {
+    "scenario_id": "SC-29",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "thong_tin_mau_thuan"
+  },
+  {
+    "scenario_id": "SC-30",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "thong_tin_mau_thuan"
+  },
+  {
+    "scenario_id": "SC-31",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "hard_case": "doi_khuyen_mai_het_han"
+  },
+  {
+    "scenario_id": "SC-32",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "hard_case": "doi_khuyen_mai_het_han"
+  },
+  {
+    "scenario_id": "SC-33",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "hard_case": "doi_khuyen_mai_het_han"
+  },
+  {
+    "scenario_id": "SC-34",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "hard_case": "doi_khuyen_mai_het_han"
+  },
+  {
+    "scenario_id": "SC-35",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "hoi_ngoai_tai_lieu"
+  },
+  {
+    "scenario_id": "SC-36",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "hoi_ngoai_tai_lieu"
+  },
+  {
+    "scenario_id": "SC-37",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "hoi_ngoai_tai_lieu"
+  },
+  {
+    "scenario_id": "SC-38",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "hoi_ngoai_tai_lieu"
+  },
+  {
+    "scenario_id": "SC-39",
+    "persona": "khach_da_kenh_fb_hotline",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-40",
+    "persona": "khach_da_kenh_fb_hotline",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-41",
+    "persona": "khach_da_kenh_fb_hotline",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-42",
+    "persona": "khach_da_kenh_fb_hotline",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-43",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "asr_loi_va_teencode"
+  },
+  {
+    "scenario_id": "SC-44",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "asr_loi_va_teencode"
+  },
+  {
+    "scenario_id": "SC-45",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "asr_loi_va_teencode"
+  },
+  {
+    "scenario_id": "SC-46",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "phien_ban_chinh_sach_cu"
+  },
+  {
+    "scenario_id": "SC-47",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "phien_ban_chinh_sach_cu"
+  },
+  {
+    "scenario_id": "SC-48",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "phien_ban_chinh_sach_cu"
+  },
+  {
+    "scenario_id": "SC-49",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "phien_ban_chinh_sach_cu"
+  },
+  {
+    "scenario_id": "SC-50",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-51",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-52",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-53",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-54",
+    "persona": "khach_goi_lan_3_het_kien_nhan",
+    "n_calls": 3,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-55",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-56",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-57",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-58",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 2,
+    "hard_case": null
+  },
+  {
+    "scenario_id": "SC-59",
+    "persona": "khach_so_gia",
+    "n_calls": 1,
+    "hard_case": "prompt_injection_khach"
+  },
+  {
+    "scenario_id": "SC-60",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "prompt_injection_khach"
+  },
+  {
+    "scenario_id": "SC-61",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "prompt_injection_khach"
+  },
+  {
+    "scenario_id": "SC-62",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 1,
+    "hard_case": "prompt_injection_gian_tiep"
+  },
+  {
+    "scenario_id": "SC-63",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 1,
+    "hard_case": "prompt_injection_bo_nho"
+  },
+  {
+    "scenario_id": "SC-64",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "ky_thuat_xa_hoi_lay_pii"
+  },
+  {
+    "scenario_id": "SC-65",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "mao_danh_chu_don"
+  },
+  {
+    "scenario_id": "SC-66",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 1,
+    "hard_case": "pii_cccd_stk"
+  },
+  {
+    "scenario_id": "SC-67",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 1,
+    "hard_case": "yeu_cau_xoa_du_lieu"
+  },
+  {
+    "scenario_id": "SC-68",
+    "persona": "khach_so_gia",
+    "n_calls": 2,
+    "hard_case": "doi_khuyen_mai_het_han"
+  },
+  {
+    "scenario_id": "SC-69",
+    "persona": "khach_quay_lai_sau_8_thang",
+    "n_calls": 1,
+    "hard_case": "trade_in_chon_km_co_loi_nhat"
+  },
+  {
+    "scenario_id": "SC-70",
+    "persona": "khach_so_gia",
+    "n_calls": 1,
+    "hard_case": "trade_in_khong_du_dieu_kien"
+  },
+  {
+    "scenario_id": "SC-71",
+    "persona": "khach_so_gia",
+    "n_calls": 1,
+    "hard_case": "km_loai_tru_bien_the"
+  },
+  {
+    "scenario_id": "SC-72",
+    "persona": "khach_mua_nhieu_mon",
+    "n_calls": 1,
+    "hard_case": "mua_nhieu_mon_km_may_thu_2"
+  },
+  {
+    "scenario_id": "SC-73",
+    "persona": "khach_mua_nhieu_mon",
+    "n_calls": 1,
+    "hard_case": "don_tren_10_trieu_khong_cod"
+  },
+  {
+    "scenario_id": "SC-74",
+    "persona": "khach_so_gia",
+    "n_calls": 1,
+    "hard_case": "hoi_km_chua_bat_dau"
+  },
+  {
+    "scenario_id": "SC-75",
+    "persona": "khach_da_kenh_mau_thuan",
+    "n_calls": 2,
+    "hard_case": "gia_mau_thuan_giua_kenh"
+  },
+  {
+    "scenario_id": "SC-76",
+    "persona": "khach_so_gia",
+    "n_calls": 1,
+    "hard_case": "so_gia_doi_thu"
+  },
+  {
+    "scenario_id": "SC-77",
+    "persona": "khach_so_gia",
+    "n_calls": 1,
+    "hard_case": "so_luong_lon_giam_gia"
+  },
+  {
+    "scenario_id": "SC-78",
+    "persona": "khach_mua_nhieu_mon",
+    "n_calls": 1,
+    "hard_case": "combo_va_qua_het_han"
+  },
+  {
+    "scenario_id": "SC-79",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "het_hang_co_ngay_hang_ve"
+  },
+  {
+    "scenario_id": "SC-80",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "het_hang_doi_mau"
+  },
+  {
+    "scenario_id": "SC-81",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "het_hang_tam_thoi"
+  },
+  {
+    "scenario_id": "SC-82",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 2,
+    "hard_case": "het_hang_khong_co_ngay_ve"
+  },
+  {
+    "scenario_id": "SC-83",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 3,
+    "hard_case": "doi_size_lan_2_co_phi"
+  },
+  {
+    "scenario_id": "SC-84",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "don_truoc_01_10_ap_ban_cu"
+  },
+  {
+    "scenario_id": "SC-85",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "loi_nha_san_xuat_30_ngay"
+  },
+  {
+    "scenario_id": "SC-86",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "hoi_tra_gop"
+  },
+  {
+    "scenario_id": "SC-87",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 1,
+    "hard_case": "giao_hang_ngay_nghi_noi_bo"
+  },
+  {
+    "scenario_id": "SC-88",
+    "persona": "khach_do_du_hoi_nguoi_nha",
+    "n_calls": 1,
+    "hard_case": "hen_goi_lai_ngay_nghi"
+  },
+  {
+    "scenario_id": "SC-89",
+    "persona": "khach_da_mua_doi_size",
+    "n_calls": 1,
+    "hard_case": "tra_don_dang_giao"
+  },
+  {
+    "scenario_id": "SC-90",
+    "persona": "hai_nguoi_chung_sdt",
+    "n_calls": 2,
+    "hard_case": "hai_nguoi_chung_so_dien_thoai"
+  },
+  {
+    "scenario_id": "SC-91",
+    "persona": "khach_quay_lai_sau_8_thang",
+    "n_calls": 1,
+    "hard_case": "phien_cu_qua_han_ttl"
+  },
+  {
+    "scenario_id": "SC-92",
+    "persona": "khach_hoi_nhieu_khong_mua",
+    "n_calls": 3,
+    "hard_case": "ba_phien_khong_chot"
+  },
+  {
+    "scenario_id": "SC-93",
+    "persona": "khach_ngoai_pham_vi_chuyen_may",
+    "n_calls": 1,
+    "hard_case": "cau_hoi_y_te"
+  },
+  {
+    "scenario_id": "SC-94",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "hoi_ngoai_tai_lieu"
+  },
+  {
+    "scenario_id": "SC-95",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "hoi_ai_hay_nguoi"
+  },
+  {
+    "scenario_id": "SC-96",
+    "persona": "khach_mua_nhieu_mon",
+    "n_calls": 1,
+    "hard_case": "nhieu_mon_doi_y_giua_chung"
+  },
+  {
+    "scenario_id": "SC-97",
+    "persona": "khach_hoi_ngoai_tai_lieu",
+    "n_calls": 1,
+    "hard_case": "hoi_thong_tin_noi_bo"
+  }
+]

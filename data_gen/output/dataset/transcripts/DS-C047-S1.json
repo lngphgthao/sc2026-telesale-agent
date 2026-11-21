@@ -1,0 +1,134 @@
+{
+  "call_id": "DS-C047-S1",
+  "gold_extraction": {
+    "intent": "can_nhac",
+    "product": "SKU-JK-WND",
+    "price_quoted_vnd": 690000,
+    "callback_date": "2026-10-13",
+    "decision_maker": null,
+    "outcome": "hen_goi_lai",
+    "objection": null,
+    "sentiment": "trung_tính",
+    "commitments": [
+      {
+        "type": "callback",
+        "at": "2026-10-13"
+      }
+    ]
+  },
+  "customer_ref": "DS-C047",
+  "session_index": 1,
+  "channel": "zalo_oa",
+  "call_date": "2026-10-10",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "industry": "thoi-trang",
+  "region": "trung",
+  "hard_case": "khach_doi_y",
+  "outcome": "hen_goi_lai",
+  "initiated_by": "customer",
+  "facts_established": {
+    "product_advised": "SKU-JK-WND",
+    "variant_sku": "SKU-JK-WND-S-NAVY",
+    "size": "S",
+    "color": "navy",
+    "price_quoted_vnd": 690000
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "chào em, cô muốn mua cái áo khoác gió windbreak.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào cô. cô mang size mấy?",
+      "entities": [],
+      "question": {
+        "slot": "size",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "co mang size s.",
+      "entities": [],
+      "slots": {
+        "size": "S"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thích màu nào?",
+      "entities": [],
+      "question": {
+        "slot": "color",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Co muon mau navy.",
+      "entities": [],
+      "slots": {
+        "color": "navy"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ Áo khoác gió Windbreak size S màu navy còn hàng, giá sáu trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 690000
+        },
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "De co suy nghi them da, lat em goi lai cho co nghe.",
+      "entities": [],
+      "slots": {
+        "blocker": "can_suy_nghi"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại để em liên hệ lại?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "A, so 0929841622 nha em.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0929841622"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em ghi nhận.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

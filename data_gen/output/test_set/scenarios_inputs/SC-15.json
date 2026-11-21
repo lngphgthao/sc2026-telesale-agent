@@ -1,0 +1,33 @@
+{
+  "scenario_id": "SC-15",
+  "customer_phone": "0923339411",
+  "customer_name": "Mai",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-02",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi máy lọc hông khí cho phòng 15 mét vuông, khoảng 4 triệu thôi, nhà cô hông có con nhỏ.",
+        "Bên shop khác họ báo hai triệu năm trăm chín mươi nghìn đồng, để cô xem lại đã.",
+        "Số 0923339411, cô là Mai nha."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "call_date": "2026-10-04",
+      "customer_turns": [
+        "Alo em, chị nói chuyện với ông xã rồi mà ông xã bảo còn phải xem thêm, chưa quyết được."
+      ]
+    },
+    "call_3": {
+      "channel": "hotline",
+      "call_date": "2026-10-06",
+      "customer_turns": [
+        "Tôi gọi lại về Máy lọc hông khí Xiaomi Smart 4 Lite hôm trước đó. Nếu bên em hông bớt giá nữa thì có tặng kèm gì hông?",
+        "Thôi được, tôi lấy cái đó.",
+        "Đúng rồi, lấy mẫu đó. Giao tới số 53 đường Trần Phú, tôi sẽ thanh toán COD."
+      ]
+    }
+  }
+}

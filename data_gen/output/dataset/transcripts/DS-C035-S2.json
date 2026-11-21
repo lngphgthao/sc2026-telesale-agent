@@ -1,0 +1,90 @@
+{
+  "call_id": "DS-C035-S2",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-SN-RUN1",
+    "price_quoted_vnd": 1290000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-C035",
+  "session_index": 2,
+  "channel": "zalo_oa",
+  "call_date": "2026-10-14",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region": "trung",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Shop oi, minh la so 0921052185 nay, truoc da goi hotline roi, gio minh inbox tiep nha.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0921052185"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "customer",
+      "text": "Alo em, anh gọi lại về cái Giày chạy bộ RunLite 1 mà anh mua hôm trước.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào anh Bình. Giày dùng có ổn không?",
+      "entities": [],
+      "question": {
+        "slot": "order",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "giay hoi chat r em, anh muon doi sang size 43.",
+      "entities": [],
+      "slots": {
+        "size": "43"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em kiểm tra tồn size 43 màu xam ngay.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ờ, em kiểm tra giúp anh nghe.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ còn hàng, em đã ghi nhận yêu cầu đổi size cho đơn hôm trước.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "phone"
+}

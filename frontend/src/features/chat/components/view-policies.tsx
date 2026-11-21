@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useWorkspace } from "@/features/chat/components/workspace-provider";
+import { KnowledgeGapCard } from "./knowledge-gap-card";
 import {
 	CATALOG_MAX_AGE_MS,
 	DataStatus,
@@ -286,7 +287,6 @@ export function PoliciesView() {
 			<div className="page-head">
 				<div>
 					<h1>{copy.title}</h1>
-					<p className="sub">{copy.sub}</p>
 				</div>
 				<span className="demo-pill">{copy.pill}</span>
 			</div>
@@ -371,6 +371,7 @@ export function PoliciesView() {
 			</div>
 			<div className="customer-grid">
 				{forAgents.map(card)}
+				<KnowledgeGapCard />
 				{!data.loading && !forAgents.length && (
 					<div className="empty">{copy.noAgent}</div>
 				)}

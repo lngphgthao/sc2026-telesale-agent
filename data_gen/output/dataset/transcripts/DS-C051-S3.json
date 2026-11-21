@@ -1,0 +1,110 @@
+{
+  "call_id": "DS-C051-S3",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-AP-PRO",
+    "price_quoted_vnd": 7690000,
+    "callback_date": null,
+    "decision_maker": "nguoi_nha",
+    "outcome": "chot_don",
+    "objection": "hoi_y_kien_nguoi_nha",
+    "sentiment": "tích_cực",
+    "commitments": [
+      {
+        "type": "promo",
+        "code": "AIR-OCT",
+        "valid_until": "2026-10-30"
+      }
+    ]
+  },
+  "customer_ref": "DS-C051",
+  "session_index": 3,
+  "channel": "hotline",
+  "call_date": "2026-10-14",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "industry": "gia-dung",
+  "region": "nam",
+  "hard_case": "thong_tin_mau_thuan",
+  "outcome": "chot_don",
+  "initiated_by": "agent",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo, cô có nhắn Zalo hỏi hàng bên em đó nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào cô. Em kiểm tra lại thông tin hôm trước của cô nhé. cô đã quyết định chưa?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "À mà phòng cô là ba mươi mét vuông chứ hông phải 20 đâu, cô nhớ nhầm hôm trước.",
+      "entities": [],
+      "slots": {
+        "room_area_m2": 30
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ vậy phòng ba mươi mét vuông em đề xuất mẫu Máy lọc không khí AirPure Pro, giá bảy triệu sáu trăm chín mươi nghìn đồng, đang có ưu đãi AIR-OCT. cô lấy mẫu này nhé?",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 7690000
+        },
+        {
+          "type": "promo_active",
+          "value": "AIR-OCT",
+          "valid_until": "2026-10-30"
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ừ cô lấy cái Máy lọc hông khí AirPure Pro đó.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Địa chỉ là số 79 đường Cách Mạng Tháng Tám.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 79 đường Cách Mạng Tháng Tám"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn mẫu Máy lọc không khí AirPure Pro cho cô rồi.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}
