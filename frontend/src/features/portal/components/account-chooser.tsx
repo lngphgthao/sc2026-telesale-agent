@@ -17,14 +17,6 @@ export function AccountChooser() {
 			tone: "staff" as const,
 		},
 		{
-			href: "/customer/guest",
-			title: t.portal.guestTitle,
-			body: t.portal.guestBody,
-			action: t.portal.guestAction,
-			icon: "spark" as const,
-			tone: "guest" as const,
-		},
-		{
 			href: "/customer/login",
 			title: t.portal.customerTitle,
 			body: t.portal.customerBody,
@@ -46,8 +38,14 @@ export function AccountChooser() {
 						className={`account-option ${option.tone}`}
 						onPointerMove={(e) => {
 							const r = e.currentTarget.getBoundingClientRect();
-							e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-							e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+							e.currentTarget.style.setProperty(
+								"--mx",
+								`${e.clientX - r.left}px`,
+							);
+							e.currentTarget.style.setProperty(
+								"--my",
+								`${e.clientY - r.top}px`,
+							);
 						}}
 					>
 						<div className="account-icon">

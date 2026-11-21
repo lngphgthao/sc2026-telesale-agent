@@ -1190,10 +1190,8 @@ a {
 	color: inherit;
 	text-decoration: none;
 }
-/* Link quay lại cần margin-top riêng để không đè nút gửi. */
 a.login-back {
 	display: inline-block;
-	margin-top: 10px;
 	color: var(--link);
 }
 

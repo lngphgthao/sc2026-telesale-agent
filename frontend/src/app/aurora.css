@@ -601,39 +601,58 @@ h2,
 	display: block;
 	animation: viewIn 0.3s ease-out;
 }
+.login-step.active .portal-intro {
+	margin-bottom: 18px;
+}
+.login-step.active .portal-intro h1 {
+	font-size: 26px;
+}
 .login-back {
-	margin-top: 14px;
 	border: 0;
-	padding: 8px 0;
+	padding: 0;
 	background: none;
 	color: var(--link);
 	font-weight: 600;
+	font-size: 13.5px;
 }
 .login-back:hover {
 	text-decoration: underline;
 }
+.login-channel-field {
+	margin: 0 0 14px;
+}
+.login-channel-field .field-label {
+	display: block;
+	margin: 0 0 8px;
+}
 .login-channel-list {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 10px;
-	margin: 0 0 18px;
+	display: flex;
+	gap: 8px;
+	margin: 0;
 }
 .login-channel {
-	min-height: 88px;
-	display: flex;
-	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	height: 40px;
+	display: inline-flex;
+	flex-direction: row;
 	align-items: center;
 	justify-content: center;
-	gap: 9px;
+	gap: 7px;
+	padding: 0 10px;
 	border: 1.5px solid var(--line);
-	border-radius: var(--r-md);
+	border-radius: 999px;
 	background: var(--panel);
 	color: var(--ink);
 	font-weight: 600;
-	font-size: 13px;
+	font-size: 12.5px;
+	line-height: 1;
+	white-space: nowrap;
 	transition:
 		border-color 0.15s,
-		background 0.15s;
+		background 0.15s,
+		box-shadow 0.15s;
 }
 .login-channel:hover {
 	border-color: var(--line-strong);
@@ -645,14 +664,15 @@ h2,
 	box-shadow: 0 0 0 3px var(--cham-100);
 }
 .platform-mark {
-	width: 30px;
-	height: 30px;
+	width: 20px;
+	height: 20px;
+	flex: 0 0 auto;
 	display: grid;
 	place-items: center;
 	border-radius: 50%;
 	background: var(--sunk);
 	font-weight: 700;
-	font-size: 14px;
+	font-size: 11px;
 }
 .login-channel[data-login-channel="Facebook"] .platform-mark {
 	background: #1877f2;
@@ -670,13 +690,45 @@ h2,
 	max-width: none;
 }
 .login-form .field {
-	margin-bottom: 14px;
+	margin-bottom: 12px;
 }
 .login-error {
-	min-height: 20px;
-	margin: 6px 0 10px;
+	min-height: 18px;
+	margin: 2px 0 10px;
 	color: var(--red);
 	font-size: 13px;
+}
+.login-submit {
+	width: 100%;
+	justify-content: center;
+}
+.login-guest-link {
+	display: block;
+	width: 100%;
+	margin-top: 12px;
+	border: 0;
+	padding: 6px 0;
+	background: none;
+	color: var(--muted);
+	font: inherit;
+	font-size: 13.5px;
+	font-weight: 600;
+	text-align: center;
+	cursor: pointer;
+}
+.login-guest-link:hover {
+	color: var(--link);
+	text-decoration: underline;
+}
+.login-foot {
+	margin-top: 18px;
+	display: grid;
+	gap: 8px;
+}
+.login-foot .sub {
+	margin: 0;
+	font-size: 12.5px;
+	color: var(--muted);
 }
 
 /* ───────── App shell ───────── */
@@ -3009,8 +3061,15 @@ h2,
 		gap: 6px;
 	}
 	.login-channel {
+		height: 38px;
+		padding: 0 8px;
 		font-size: 12px;
-		min-height: 78px;
+		gap: 5px;
+	}
+	.platform-mark {
+		width: 18px;
+		height: 18px;
+		font-size: 10px;
 	}
 	.account-option {
 		grid-template-columns: 1fr;
@@ -5387,13 +5446,12 @@ h1 {
 .login-channel {
 	background: var(--hov);
 	border-color: var(--edge);
-	border-radius: 20px;
 }
 .login-channel[aria-pressed="true"],
 .login-channel.selected {
 	background: var(--pop);
 	border-color: var(--cham-600);
-	box-shadow: 0 0 0 4px rgba(101, 116, 255, 0.2);
+	box-shadow: 0 0 0 3px rgba(101, 116, 255, 0.18);
 }
 .portal-shapes {
 	position: absolute;
