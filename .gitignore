@@ -33,7 +33,6 @@ supabase/.branches/
 data/qdrant_storage/
 data/processed/
 data/memory/
-runs/
 
 # Build output and installed frontend dependencies.
 node_modules/
@@ -70,3 +69,8 @@ AGENTS.md
 graphify-out/
 supabase/.branches
 supabase/.temp
+
+eval/runs/
+!runs/
+runs/*
+!runs/test-20261120-012421
