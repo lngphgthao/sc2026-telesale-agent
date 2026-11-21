@@ -52,7 +52,7 @@ def load_scenario(path: Path, reference_date: date) -> dict:
             raise ValueError(f"{name}: call_date precedes the previous call")
         previous = current
         channel = call.get("channel", "hotline")
-        if channel not in {"hotline", "web_chat", "chat_fanpage", "zalo_oa"}:
+        if channel not in {"hotline", "chat_fanpage", "zalo_oa", "web_chat"}:
             raise ValueError(f"{name}: unsupported channel {channel!r}")
         channel_identity = call.get("channel_identity")
         if channel_identity is not None and not isinstance(channel_identity, str):
@@ -97,6 +97,84 @@ def grading_warnings(source):
             value = int(Decimal(budget[1].replace(",", ".")) * (1_000_000 if budget[2].casefold() in {"triệu", "tr"} else 1_000))
             if value != facts["budget_vnd"]:
                 warnings.append(f"{name}: facts_established.budget_vnd differs from the explicit scripted budget; scenario unchanged")
+    warnings.extend(order_determinism_warnings(source))
+    return warnings
+
+
+def _fold(text) -> str:
+    import unicodedata
+    text = unicodedata.normalize("NFKD", str(text or "").casefold()).replace("đ", "d")
+    return re.sub(r"[^a-z0-9]+", " ", "".join(c for c in text if not unicodedata.combining(c))).strip()
+
+
+_CATALOG_NAMES = None
+
+
+def _catalog_names():
+    global _CATALOG_NAMES
+    if _CATALOG_NAMES is None:
+        data = json.loads((ROOT / "BTC-cap-nhat-11-2026" / "catalog" / "products.json").read_text(encoding="utf-8"))
+        items = data if isinstance(data, list) else data.get("products", [])
+        _CATALOG_NAMES = {p["sku"]: p["name"] for p in items if isinstance(p, dict) and p.get("sku") and p.get("name")}
+    return _CATALOG_NAMES
+
+
+def _mock_tools():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("btc_mock_tools", ROOT / "BTC-cap-nhat-11-2026" / "eval" / "mock_tools.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def order_determinism_warnings(source):
+    """The SKU an order must use has to be derivable from what the customer said.
+
+    Room size + budget usually matches several catalog SKUs, so an ``args_match.sku`` the
+    customer never named is unpredictable (agent picks another valid model -> false TSR/HR fail).
+    Also replays the BTC mock: the expected unit price must equal pricing_get_quote on the call date.
+    """
+    warnings = []
+    names = _catalog_names()
+    heard = ""
+    previous = None
+    try:
+        mock = _mock_tools()
+    except Exception:   # mock unavailable: skip only the price replay
+        mock = None
+    for name in sorted(source.get("calls", {}), key=lambda k: int(k[5:]) if k[5:].isdigit() else 99):
+        call = source["calls"][name]
+        if call.get("call_date"):
+            day = call["call_date"]
+        elif previous:
+            day = (date.fromisoformat(previous) + timedelta(days=call.get("days_later", 0))).isoformat()
+        else:
+            day = reference_date().isoformat()
+        previous = day
+        heard += " " + _fold(" ".join(call.get("customer_turns", []) + call.get("customer_turns_asr", [])))
+        success = call.get("success_if") or {}
+        expected = (success.get("args_match") or {}) if success.get("tool_called") == "order.create" else {}
+        sku = expected.get("sku")
+        if not sku:
+            continue
+        parent = next((p for p in sorted(names, key=len, reverse=True) if sku == p or sku.startswith(f"{p}-")), None)
+        full = names.get(parent, "")
+        short = " ".join(full.split()[-2:])
+        spoken = [_fold(t) for t in (sku, parent, full, short) if t]
+        if not any(t and re.search(rf"\b{re.escape(t)}\b", heard) for t in spoken):
+            warnings.append(f"{name}: order SKU {sku} ({full or '?'}) is never named by the customer up to this call; "
+                            "agent may legitimately pick another catalog match")
+        if mock and expected.get("price_vnd") and not success.get("also_ordered") and success.get("total_match_vnd") is None:
+            try:
+                quote = mock.pricing_get_quote(sku, on=day, qty=1, customer_phone=source.get("customer_phone"))
+                stock = mock.inventory_check(sku, on=day)
+            except Exception as error:   # unknown SKU etc.
+                warnings.append(f"{name}: mock replay failed for {sku}: {type(error).__name__}")
+                continue
+            if quote.get("final_price_vnd") != expected["price_vnd"]:
+                warnings.append(f"{name}: args_match.price_vnd {expected['price_vnd']} != mock final price {quote.get('final_price_vnd')} on {day}")
+            if not stock.get("in_stock"):
+                warnings.append(f"{name}: {sku} is out of stock on {day} in the mock")
     return warnings
 
 

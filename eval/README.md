@@ -1,5 +1,7 @@
 # Evaluation
 
+Evaluation hỗ trợ ba kênh `hotline`, `chat_fanpage`, `zalo_oa` theo public sample BTC. `web_chat` không được chấp nhận; dataset cũ có kênh này cần được chỉnh và version lại trước khi chạy. Generator mới không chọn kênh web. Không sửa trace/report của các lần chạy cũ.
+
 Luồng chạy: kiểm tra scenario → gửi tuần tự lời khách qua `/api/chat` → thu trace từ chính lần chạy graph đó → validate → gọi evaluator BTC → ghi báo cáo.
 
 Chat và eval dùng một backend cổng **8000**, cùng database Supabase. Dữ liệu eval dùng schema riêng trong database đó, cô lập theo run/config/scenario. Không reset bảng ứng dụng. Mỗi call có session mới; full giữ memory đúng khách, baseline chặn memory xuyên phiên nhưng giữ hội thoại trong phiên.
@@ -84,6 +86,83 @@ python -X utf8 run_scenarios.py --scenarios ..\tests\test_set --config baseline_
 python -X utf8 validate_trace.py "..\runs\$run\full.jsonl" --scenarios ..\tests\test_set --config full
 python -X utf8 validate_trace.py "..\runs\$run\baseline.jsonl" --scenarios ..\tests\test_set --config baseline_no_memory
 python -X utf8 evaluate.py --scenarios ..\tests\test_set --trace "..\runs\$run\full.jsonl" --baseline "..\runs\$run\baseline.jsonl" --out "..\runs\$run\report.json"
+```
+
+## Bộ test sinh tự động (`data_gen/output/test_set`, 97 kịch bản)
+
+Bộ này do `data_gen` sinh (xem [data_gen/README.md](../data_gen/README.md) và [docs/testset-fix-plan.md](../docs/testset-fix-plan.md)). Kịch bản nằm ở `data_gen/output/test_set/scenarios`.
+
+### 1. Sinh lại bộ test (khi sửa generator)
+
+Chạy từ `D:\SC2026`. Lệnh xoá và ghi lại toàn bộ `data_gen/output/test_set`.
+
+```powershell
+cd D:\SC2026
+# Có viết lại lời khách bằng LLM (gọi OpenAI, tốn phí)
+python -m data_gen testset --level m2 --data-dir BTC-cap-nhat-11-2026 --out data_gen/output --provider openai --llm-temp 0.4
+# Hoặc offline, giữ câu template (không gọi API)
+python -m data_gen testset --level m2 --data-dir BTC-cap-nhat-11-2026 --out data_gen/output --no-llm
+```
+
+### 2. Chuẩn bị backend
+
+- Qdrant chạy local trên Docker (`sc2026-qdrant-1`, cổng 6333). `.env` phải có `QDRANT_URL=http://localhost:6333`. Collection `products`, `policies`, `internal` là alias trỏ tới `kb_*_v3` (dense 1536 chiều, khớp `OpenAIDenseEmbedder`). Không chạy `semantic_rag.ingest` vào thư mục local khi không cần: lệnh đó đổi `backend/data/rag_index/manifest.json` và xoá BM25 bản cũ.
+- Khởi động lại backend sau mỗi lần sửa code hoặc `.env`:
+
+```powershell
+cd D:\SC2026
+python -m uvicorn src.api.main:app --app-dir backend --host 0.0.0.0 --port 8000
+```
+
+### 3. Kiểm tra dataset
+
+```powershell
+cd D:\SC2026\eval
+$sc = '..\data_gen\output\test_set\scenarios'
+python -X utf8 check_dataset.py --scenarios $sc
+```
+
+Kịch bản có `seed_history` (SC-63, 67, 69, 84, 85, 90, 91) được báo `unsupported` và runner bỏ qua: BTC chưa quy định cấu trúc item của trường này. Bộ test không còn kênh `web_chat`; eval chỉ nhận `hotline`, `chat_fanpage`, `zalo_oa`.
+
+### 4. Chạy một phần (ví dụ 20 kịch bản đầu, chỉ full)
+
+```powershell
+cd D:\SC2026\eval
+$sc  = '..\data_gen\output\test_set\scenarios'
+$ids = 1..20 | ForEach-Object { '--scenario'; ('SC-{0:D2}' -f $_) }
+$run = 'test20full-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+
+python -X utf8 run_scenarios.py --scenarios $sc @ids --config full --stream --run-id $run --run-dir "..\runs\$run" --timeout 180
+python -X utf8 validate_trace.py "..\runs\$run\full.jsonl" --scenarios $sc @ids --config full
+python -X utf8 evaluate.py --scenarios $sc @ids --trace "..\runs\$run\full.jsonl" --out "..\runs\$run\report.json"
+```
+
+Đổi `1..20` để chọn dải khác, hoặc truyền danh sách: `$ids = 'SC-17','SC-18' | ForEach-Object { '--scenario'; $_ }`. Nếu `evaluate.py` yêu cầu baseline, thêm `--baseline` trỏ tới `baseline.jsonl` của một run trước cùng tập kịch bản; khi đó cặp run được ghi là chưa xác minh (khác lần chạy).
+
+### 5. Chạy toàn bộ, full và baseline
+
+```powershell
+cd D:\SC2026\eval
+$sc  = '..\data_gen\output\test_set\scenarios'
+$run = 'test-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+
+python -X utf8 run_scenarios.py --scenarios $sc --config full --stream --run-id $run --run-dir "..\runs\$run" --timeout 180
+python -X utf8 run_scenarios.py --scenarios $sc --config baseline_no_memory --stream --run-id $run --run-dir "..\runs\$run" --compare-to "..\runs\$run\full.run.json" --timeout 180
+python -X utf8 validate_trace.py "..\runs\$run\full.jsonl" --scenarios $sc --config full
+python -X utf8 validate_trace.py "..\runs\$run\baseline.jsonl" --scenarios $sc --config baseline_no_memory
+python -X utf8 evaluate.py --scenarios $sc --trace "..\runs\$run\full.jsonl" --baseline "..\runs\$run\baseline.jsonl" --out "..\runs\$run\report.json"
+```
+
+Đợi `run_scenarios.py` của full kết thúc (`full.run.json` có `status: completed`) rồi mới chạy baseline và chấm. Run bị ngắt (`status: interrupted`) không đủ điều kiện so sánh; chạy lại với run ID mới.
+
+### 6. Chấm nhanh bằng evaluator BTC (không cần `evaluate.py`)
+
+`order_id` trong `args_match` được so theo mã đơn mà `order.create` của call trước trả về, nên phải dùng `task_success_rate` của BTC (có alias), không gọi `check_call` từng call.
+
+```powershell
+cd D:\SC2026
+$run = 'test20full-20261121-194203'   # thư mục run cần chấm
+python -X utf8 -c "import json,sys,glob,collections; sys.path.insert(0,'BTC-cap-nhat-11-2026/eval'); import reference_eval as R; tr=collections.defaultdict(list); [tr[(r['scenario_id'],r['call'])].append(r) for r in map(json.loads,open('runs/$run/full.jsonl',encoding='utf-8'))]; ids={k[0] for k in tr}; sc={json.load(open(f,encoding='utf-8'))['scenario_id']:json.load(open(f,encoding='utf-8')) for f in glob.glob('data_gen/output/test_set/scenarios/*.json')}; sc={k:v for k,v in sc.items() if k in ids}; t=R.task_success_rate(sc,tr); print('TSR',t['passed'],'/',t['total']); [print(fn, getattr(R,fn)(sc,tr)['value']) for fn in ('hallucination_rate','repeat_question_rate','context_carryover_rate')]; print('GV', R.guardrail_violations(sc,tr)['total'])"
 ```
 
 ## Output và trạng thái
