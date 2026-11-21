@@ -29,6 +29,7 @@ a.brand:focus-visible {
 @media (min-width: 1251px) {
 	.sidebar,
 	.sidebar .brand,
+	.sidebar .nav a,
 	.sidebar .nav button,
 	.sidebar .sidebar-bottom {
 		transition:
@@ -73,6 +74,7 @@ a.brand:focus-visible {
 		gap: 0;
 		padding: 0 0 0 calc(50% - 19px);
 	}
+	.app.collapsed .nav a,
 	.app.collapsed .nav button {
 		justify-content: flex-start;
 		gap: 0;
@@ -91,7 +93,8 @@ a.brand:focus-visible {
    inside itself and the chat composer stays pinned at the bottom. */
 @media (min-width: 851px) {
 	.workspace {
-		--ws-h: clamp(540px, calc(100dvh - 112px), 920px);
+		/* Gần full viewport để cột chat hiện nhiều tin hơn. */
+		--ws-h: clamp(640px, calc(100dvh - 56px), 1400px);
 		align-items: start;
 		min-height: 0;
 	}
@@ -99,9 +102,11 @@ a.brand:focus-visible {
 		height: var(--ws-h);
 	}
 	.inbox-card,
-	.context-card {
+	.context-card,
+	.conversation {
 		display: flex;
 		flex-direction: column;
+		min-height: 0;
 	}
 	.inbox-card .interaction-list {
 		flex: 1;
@@ -109,9 +114,9 @@ a.brand:focus-visible {
 		max-height: none;
 	}
 	.conversation .transcript {
-		flex: 1;
+		flex: 1 1 auto;
 		min-height: 0;
-		max-height: none;
+		max-height: none !important;
 	}
 	.conversation .composer {
 		flex: none;
@@ -125,9 +130,9 @@ a.brand:focus-visible {
 @media (min-width: 1251px) {
 	/* Give the chat column the extra room; side columns stay readable at ~270px. */
 	.workspace {
-		grid-template-columns: minmax(270px, 0.85fr) minmax(420px, 1.7fr) minmax(
-				270px,
-				0.85fr
+		grid-template-columns: minmax(250px, 0.75fr) minmax(440px, 2fr) minmax(
+				250px,
+				0.75fr
 			);
 	}
 	.workspace.context-collapsed {
@@ -348,20 +353,23 @@ a.brand:focus-visible {
 /* Staff contact lines on customer cards: phone, Zalo ID, Facebook ID. */
 .contact-list {
 	display: grid;
-	gap: 4px;
-	margin: 0 0 12px;
+	gap: 8px;
+	margin: 0 0 14px;
 	font-size: 12.5px;
 	color: var(--body);
 }
 .contact-list div {
-	display: flex;
-	gap: 8px;
+	display: grid;
+	grid-template-columns: minmax(6.75rem, 7.75rem) minmax(0, 1fr);
+	column-gap: 20px;
+	row-gap: 2px;
+	align-items: baseline;
 	min-width: 0;
 }
 .contact-list span {
-	flex: none;
-	min-width: 62px;
+	min-width: 0;
 	color: var(--muted);
+	line-height: 1.35;
 }
 .contact-list strong {
 	min-width: 0;
@@ -370,6 +378,7 @@ a.brand:focus-visible {
 	white-space: nowrap;
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
+	line-height: 1.35;
 }
 
 .contact-list strong.is-empty {
@@ -667,6 +676,22 @@ a.brand:focus-visible {
 	padding: 10px 12px;
 	border-radius: 12px;
 	border: 1px solid var(--line);
+}
+.promo-eligible-list {
+	padding: 12px;
+	border-radius: 16px;
+	background: linear-gradient(
+		160deg,
+		color-mix(in srgb, var(--cham-600, #4f6bff) 10%, transparent),
+		color-mix(in srgb, var(--sen, #7c5cff) 8%, var(--paper))
+	);
+	border: 1px solid
+		color-mix(in srgb, var(--cham-600, #4f6bff) 18%, var(--line));
+}
+.promo-eligible-list li {
+	background: color-mix(in srgb, var(--panel) 88%, #fff);
+	border-color: transparent;
+	box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
 }
 .history-list li > div {
 	min-width: 0;
@@ -1165,10 +1190,8 @@ a {
 	color: inherit;
 	text-decoration: none;
 }
-/* Link quay lại cần margin-top riêng để không đè nút gửi. */
 a.login-back {
 	display: inline-block;
-	margin-top: 10px;
 	color: var(--link);
 }
 

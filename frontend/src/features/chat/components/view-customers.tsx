@@ -5,6 +5,7 @@ import { useWorkspace } from "@/features/chat/components/workspace-provider";
 import {
 	DataStatus,
 	Kpis,
+	LIST_MAX_AGE_MS,
 	LoadMore,
 	Pager,
 	SkeletonCards,
@@ -61,6 +62,8 @@ export function CustomersView() {
 	// shortcut: lọc/sắp xếp phía client trên trang đã tải (tối đa 100 khách); thêm tham số API khi CRM lớn hơn.
 	const data = useApiPage<CustomerListItem>(
 		`/api/customers?limit=100${query ? `&query=${encodeURIComponent(query)}` : ""}`,
+		undefined,
+		LIST_MAX_AGE_MS,
 	);
 	const regions = useMemo(
 		() =>

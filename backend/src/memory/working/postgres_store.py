@@ -63,6 +63,28 @@ def iso(value: Any) -> Optional[str]:
     return str(value)
 
 
+def _as_utc_datetime(value: Any) -> Optional[datetime]:
+    """Đọc timestamp DB (datetime/ISO text) về UTC aware để so sánh idle."""
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        if value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
+    if isinstance(value, date) and not isinstance(value, datetime):
+        return datetime(value.year, value.month, value.day, tzinfo=timezone.utc)
+    text_value = str(value).strip()
+    if not text_value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text_value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
 def _json_default(obj: Any) -> Any:
     if isinstance(obj, uuid.UUID):
         return str(obj)
@@ -1734,6 +1756,94 @@ class PostgresMemoryStore:
                     {**lifecycle_values, "session_id": session_id},
                 )
 
+    def session_has_customer_turns(self, session_id: str) -> bool:
+        """True khi phiên đã có ít nhất một lượt (tin nhắn phía khách)."""
+        if not session_id:
+            return False
+        if self._optional_columns("turns"):
+            with self.engine.connect() as connection:
+                row = connection.execute(
+                    text("SELECT 1 FROM turns WHERE session_id = :session_id LIMIT 1"),
+                    {"session_id": session_id},
+                ).first()
+            return row is not None
+        return bool(self.get_session_events(session_id, limit=1))
+
+    def list_idle_open_sessions(self, *, idle_seconds: int) -> List[Dict[str, Any]]:
+        """Phiên còn mở và không hoạt động quá ``idle_seconds`` (theo turn cuối hoặc started_at)."""
+        if idle_seconds <= 0:
+            return []
+        columns = self._optional_columns("conversation_sessions")
+        has_turns = bool(self._optional_columns("turns"))
+        fields = ["s.session_id", "s.customer_id"]
+        fields.append("s.started_at" if "started_at" in columns else "NULL AS started_at")
+        if "channel" in columns:
+            fields.append("s.channel")
+        where = ["1=1"]
+        if "status" in columns:
+            where.append("COALESCE(s.status, 'active') = 'active'")
+        if "ended_at" in columns:
+            where.append("s.ended_at IS NULL")
+        last_turn = (
+            "(SELECT MAX(t.created_at) FROM turns t WHERE t.session_id = s.session_id)"
+            if has_turns
+            else "NULL"
+        )
+        query = (
+            f"SELECT {', '.join(fields)}, {last_turn} AS last_turn_at "
+            f"FROM conversation_sessions s WHERE {' AND '.join(where)}"
+        )
+        with self.engine.connect() as connection:
+            rows = connection.execute(text(query)).mappings().all()
+        cutoff = datetime.now(timezone.utc) - timedelta(seconds=idle_seconds)
+        idle: List[Dict[str, Any]] = []
+        for row in rows:
+            activity = row.get("last_turn_at") or row.get("started_at")
+            parsed = _as_utc_datetime(activity)
+            if parsed is None or parsed > cutoff:
+                continue
+            idle.append(
+                {
+                    "session_id": row["session_id"],
+                    "customer_id": row.get("customer_id"),
+                    "channel": row.get("channel"),
+                    "last_activity_at": parsed.isoformat(),
+                    "has_customer_turns": row.get("last_turn_at") is not None,
+                }
+            )
+        return idle
+
+    def delete_session(self, session_id: str) -> bool:
+        """Xóa hẳn phiên. Xóa con trước để tương thích schema RESTRICT lẫn CASCADE."""
+        if not session_id or not session_id.strip():
+            raise ValueError("session_id is required to delete a conversation session.")
+        with self.engine.begin() as connection:
+            if self._optional_columns("working_events"):
+                connection.execute(
+                    text("DELETE FROM working_events WHERE session_id = :session_id"),
+                    {"session_id": session_id},
+                )
+            if self._optional_columns("episodic_memory"):
+                connection.execute(
+                    text("DELETE FROM episodic_memory WHERE session_id = :session_id"),
+                    {"session_id": session_id},
+                )
+            if self._optional_columns("episodes"):
+                connection.execute(
+                    text("DELETE FROM episodes WHERE session_id = :session_id"),
+                    {"session_id": session_id},
+                )
+            if self._optional_columns("turns"):
+                connection.execute(
+                    text("DELETE FROM turns WHERE session_id = :session_id"),
+                    {"session_id": session_id},
+                )
+            result = connection.execute(
+                text("DELETE FROM conversation_sessions WHERE session_id = :session_id"),
+                {"session_id": session_id},
+            )
+            return int(result.rowcount or 0) > 0
+
     def finalize_empty_session(
         self,
         *,
@@ -1741,41 +1851,16 @@ class PostgresMemoryStore:
         customer_id: Optional[str],
         ended_at: str,
     ) -> None:
-        """Finalize a session with no turns without creating an empty episode."""
-        columns = _table_columns(self.engine, "conversation_sessions")
-        lifecycle_values = {
-            "status": "ended",
-            "ended_at": ended_at,
-            "finalized_at": ended_at,
-            "updated_at": ended_at,
-        }
-        assignments = []
-        for name, value in lifecycle_values.items():
-            if name not in columns:
-                continue
-            if name in {"ended_at", "finalized_at"}:
-                assignments.append(f"{name} = COALESCE({name}, :{name})")
-            elif name == "status":
-                assignments.append("status = 'ended'")
-            else:
-                assignments.append(f"{name} = :{name}")
-        if customer_id and "customer_id" in columns:
-            assignments.append("customer_id = COALESCE(customer_id, :customer_id)")
-        with self.engine.begin() as connection:
-            result = connection.execute(
-                text(
-                    "UPDATE conversation_sessions SET " + ", ".join(assignments)
-                    + " WHERE session_id = :session_id"
-                    + (" AND (customer_id IS NULL OR customer_id = :customer_id)"
-                       if customer_id else "")
-                ),
-                {**lifecycle_values, "session_id": session_id, "customer_id": customer_id},
+        """Giữ API cũ: phiên trống được xóa hẳn, không để lại row ``ended``."""
+        del customer_id, ended_at
+        if self.session_has_customer_turns(session_id):
+            raise RuntimeError(
+                "Session has customer turns and cannot be discarded as empty."
             )
-            if result.rowcount == 0:
-                raise RuntimeError(
-                    "Empty session could not be finalized: it is missing or belongs "
-                    "to a different customer."
-                )
+        if not self.delete_session(session_id):
+            raise RuntimeError(
+                "Empty session could not be discarded: it is missing or already removed."
+            )
 
     def get_recent_episodes(
         self,

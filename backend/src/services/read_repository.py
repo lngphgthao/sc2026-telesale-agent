@@ -204,19 +204,136 @@ def attach_turn_summaries(engine: Engine, sessions: List[Dict[str, Any]]) -> Lis
 
 
 def session_stats(engine: Engine, *, call_date: Optional[str] = None) -> Dict[str, Any]:
-    sessions = attach_turn_summaries(engine, list_sessions(engine, call_date=call_date))
-    outcomes = Counter(
-        item["outcome"] if item["outcome"] in CONTRACT_OUTCOMES else "other"
-        for item in sessions
-        if item["status"] == "ended"
-    )
+    """Thống kê phiên bằng aggregate SQL; không tải toàn bộ turns để dựng list."""
+    date_sql = " AND call_date = :call_date" if call_date else ""
+    params: Dict[str, Any] = {"call_date": call_date} if call_date else {}
+    with engine.connect() as connection:
+        counts = connection.execute(
+            text(
+                f"""
+                SELECT
+                    SUM(CASE WHEN COALESCE(status, 'active') <> 'ended' THEN 1 ELSE 0 END) AS active,
+                    SUM(CASE WHEN status = 'ended' THEN 1 ELSE 0 END) AS ended
+                FROM conversation_sessions
+                WHERE 1 = 1{date_sql}
+                """
+            ),
+            params,
+        ).mappings().one()
+        outcome_rows = connection.execute(
+            text(
+                f"""
+                SELECT outcome, COUNT(*) AS n
+                FROM conversation_sessions
+                WHERE status = 'ended'{date_sql}
+                GROUP BY outcome
+                """
+            ),
+            params,
+        ).mappings().all()
+        # Chỉ cột cần cho Calls-to-Close; không kèm transcript/turn summary.
+        close_rows = connection.execute(
+            text(
+                f"""
+                SELECT session_id, customer_id, started_at, outcome
+                FROM conversation_sessions
+                WHERE customer_id IS NOT NULL{date_sql}
+                """
+            ),
+            params,
+        ).mappings().all()
+        handoff = _handoff_count(connection, call_date=call_date)
+        latency = _latency_stats_for_date(connection, call_date=call_date)
+
+    outcomes: Counter[str] = Counter()
+    for row in outcome_rows:
+        key = row["outcome"] if row["outcome"] in CONTRACT_OUTCOMES else "other"
+        outcomes[key] += int(row["n"] or 0)
+    close_sessions = [
+        {
+            "session_id": row["session_id"],
+            "started_at": iso(row["started_at"]),
+            "outcome": row["outcome"],
+            "customer": {"customer_id": row["customer_id"]},
+        }
+        for row in close_rows
+    ]
     return {
-        "active": sum(1 for item in sessions if item["status"] != "ended"),
-        "ended": sum(1 for item in sessions if item["status"] == "ended"),
+        "active": int(counts["active"] or 0),
+        "ended": int(counts["ended"] or 0),
         "by_outcome": {key: outcomes.get(key, 0) for key in (*CONTRACT_OUTCOMES, "other")},
-        "handoff": sum(1 for item in sessions if item["has_handoff"]),
-        "calls_to_close": _calls_to_close(sessions),
-        "latency": _latency_stats(engine, [item["session_id"] for item in sessions]),
+        "handoff": handoff,
+        "calls_to_close": _calls_to_close(close_sessions),
+        "latency": latency,
+    }
+
+
+def _handoff_count(connection, *, call_date: Optional[str] = None) -> int:
+    """Đếm phiên handoff: outcome ``chuyen_may`` hoặc turn có ``status.is_handoff``."""
+    date_sql = " AND s.call_date = :call_date" if call_date else ""
+    params: Dict[str, Any] = {"call_date": call_date} if call_date else {}
+    chuyen = connection.execute(
+        text(
+            f"""
+            SELECT session_id FROM conversation_sessions s
+            WHERE s.outcome = 'chuyen_may'{date_sql}
+            """
+        ),
+        params,
+    ).scalars().all()
+    handoff_ids = {str(session_id) for session_id in chuyen}
+    # Lọc thô bằng LIKE rồi xác minh JSON để tránh quét parse mọi turn.
+    turn_rows = connection.execute(
+        text(
+            f"""
+            SELECT t.session_id, t.trace_json
+            FROM turns t
+            JOIN conversation_sessions s ON s.session_id = t.session_id
+            WHERE t.trace_json IS NOT NULL
+              AND CAST(t.trace_json AS TEXT) LIKE '%is_handoff%'{date_sql}
+            """
+        ),
+        params,
+    ).mappings().all()
+    for row in turn_rows:
+        session_id = str(row["session_id"])
+        if session_id in handoff_ids:
+            continue
+        if turn_is_handoff(_json(row["trace_json"])):
+            handoff_ids.add(session_id)
+    return len(handoff_ids)
+
+
+def _latency_stats_for_date(connection, *, call_date: Optional[str] = None) -> Dict[str, Any]:
+    """p50/p95 latency trên turns, lọc theo ``call_date`` phiên nếu có."""
+    empty = {
+        "samples": 0, "p50_ms": None, "p95_ms": None,
+        "ttft_samples": 0, "ttft_p50_ms": None, "ttft_p95_ms": None,
+    }
+    date_sql = " AND s.call_date = :call_date" if call_date else ""
+    params: Dict[str, Any] = {"call_date": call_date} if call_date else {}
+    rows = connection.execute(
+        text(
+            f"""
+            SELECT t.total_latency_ms, t.ttft_ms
+            FROM turns t
+            JOIN conversation_sessions s ON s.session_id = t.session_id
+            WHERE 1 = 1{date_sql}
+            """
+        ),
+        params,
+    ).mappings().all()
+    if not rows:
+        return empty
+    totals = [int(row["total_latency_ms"]) for row in rows if row["total_latency_ms"] is not None]
+    ttfts = [int(row["ttft_ms"]) for row in rows if row["ttft_ms"] is not None]
+    return {
+        "samples": len(totals),
+        "p50_ms": _percentile(totals, 50),
+        "p95_ms": _percentile(totals, 95),
+        "ttft_samples": len(ttfts),
+        "ttft_p50_ms": _percentile(ttfts, 50),
+        "ttft_p95_ms": _percentile(ttfts, 95),
     }
 
 
@@ -249,7 +366,7 @@ def _calls_to_close(sessions: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def _latency_stats(engine: Engine, session_ids: List[str]) -> Dict[str, Any]:
-    """p50/p95 của ``total_latency_ms`` đã ghi. Lượt không đo không được tính thành 0."""
+    """Giữ API cũ cho caller nội bộ; ưu tiên ``_latency_stats_for_date`` ở stats dashboard."""
     empty = {
         "samples": 0, "p50_ms": None, "p95_ms": None,
         "ttft_samples": 0, "ttft_p50_ms": None, "ttft_p95_ms": None,

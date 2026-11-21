@@ -9,7 +9,7 @@ import {
 } from "@/features/chat/components/inbox";
 import { Conversation } from "@/features/chat/components/conversation";
 import { ContextPanel } from "@/features/chat/components/context-panel";
-import { Kpis, useApiPage, useApiResource } from "@/lib/api-data";
+import { Kpis, LIST_MAX_AGE_MS, useApiPage, useApiResource } from "@/lib/api-data";
 import { useI18n } from "@/lib/i18n/provider";
 import type { SessionListItem, SessionStats } from "@/types/api";
 
@@ -150,8 +150,12 @@ export function WorkspaceView() {
 	const copy = t.workspace.home;
 	const w = useWorkspace();
 	const greeting = useGreeting();
-	const stats = useApiResource<SessionStats>("/api/sessions/stats");
-	const recent = useApiPage<SessionListItem>(CHART_SESSIONS_URL, CHART_POLL_MS);
+	const stats = useApiResource<SessionStats>("/api/sessions/stats", undefined, LIST_MAX_AGE_MS);
+	const recent = useApiPage<SessionListItem>(
+		CHART_SESSIONS_URL,
+		CHART_POLL_MS,
+		LIST_MAX_AGE_MS,
+	);
 	const { reload } = stats;
 	const { reload: reloadRecent } = recent;
 	useEffect(() => {

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { prefetchUrls, VIEW_PREFETCH_URLS } from "@/lib/api-data";
 import { useI18n } from "@/lib/i18n/provider";
 import { BrandMark, Icon, type IconName } from "@/lib/icons";
 import { useWorkspace, type ViewKey } from "./workspace-provider";
@@ -23,6 +24,14 @@ export const NAV: { key: ViewKey; icon: IconName }[] = [
 	{ key: "evaluation", icon: "chart" },
 ];
 
+export function viewHref(key: ViewKey) {
+	return key === "workspace" ? "/workspace" : `/${key}`;
+}
+
+function prefetchView(key: ViewKey) {
+	prefetchUrls(VIEW_PREFETCH_URLS[key] ?? []);
+}
+
 export function Sidebar({
 	collapsed,
 	onToggle,
@@ -32,7 +41,7 @@ export function Sidebar({
 }) {
 	const { t } = useI18n();
 	const copy = t.workspace.sidebar;
-	const { view, setView } = useWorkspace();
+	const { view } = useWorkspace();
 	const kbd = useKbdLabel();
 	return (
 		<aside className="sidebar">
@@ -52,6 +61,8 @@ export function Sidebar({
 				className="brand"
 				aria-label={copy.home}
 				title={copy.home}
+				onMouseEnter={() => prefetchView("workspace")}
+				onFocus={() => prefetchView("workspace")}
 			>
 				<BrandMark />
 				<div className="brand-text">Vectoriis</div>
@@ -61,18 +72,21 @@ export function Sidebar({
 				<nav className="nav" aria-label={copy.navLabel}>
 					{NAV.map(({ key, icon }) => {
 						const label = t.workspace.nav[key];
+						const active = view === key;
 						return (
-							<button
+							<Link
 								key={key}
-								type="button"
-								className={view === key ? "active" : undefined}
-								aria-current={view === key ? "page" : undefined}
+								href={viewHref(key)}
+								className={active ? "active" : undefined}
+								aria-current={active ? "page" : undefined}
 								data-tip={label}
-								onClick={() => setView(key)}
+								prefetch
+								onMouseEnter={() => prefetchView(key)}
+								onFocus={() => prefetchView(key)}
 							>
 								<Icon name={icon} />
 								<span className="nav-text">{label}</span>
-							</button>
+							</Link>
 						);
 					})}
 				</nav>
@@ -91,17 +105,6 @@ export function Sidebar({
 						<small>{copy.userRole}</small>
 					</div>
 				</div>
-				<p
-					className="side-note"
-					style={{
-						color: "#9aa1dd",
-						fontSize: 12,
-						marginTop: 12,
-						lineHeight: 1.5,
-					}}
-				>
-					{copy.note}
-				</p>
 			</div>
 		</aside>
 	);

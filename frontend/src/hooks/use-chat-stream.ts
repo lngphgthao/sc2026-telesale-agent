@@ -128,7 +128,8 @@ function mergeBrief(
 	next: CallBriefSummary | null | undefined,
 ): CallBriefSummary | null {
 	if (!next) return previous;
-	if (next.products_advised?.length || !previous?.products_advised?.length) return next;
+	if (next.products_advised?.length || !previous?.products_advised?.length)
+		return next;
 	return { ...next, products_advised: previous.products_advised };
 }
 
@@ -152,8 +153,9 @@ export function useChatStream(connection?: ChatConnection) {
 	// Null on first render so server and client produce identical HTML.
 	const [sessionId, setSessionId] = useState<string | null>(null);
 	const [sessionInitialized, setSessionInitialized] = useState(false);
-	const sessionReady = sessionId !== null;
 	const [sessionStatus, setSessionStatus] = useState<SessionStatus>("active");
+	// Ready to chat: đã khởi tạo UI/danh tính; session backend chỉ tạo khi có tin khách.
+	const sessionReady = sessionInitialized && sessionStatus !== "error";
 	const [endResult, setEndResult] = useState<EndSessionResult | null>(null);
 	const [endError, setEndError] = useState("");
 	const [customer, setCustomer] = useState<CustomerSummary | null>(null);
@@ -191,7 +193,12 @@ export function useChatStream(connection?: ChatConnection) {
 	}, []);
 
 	const startSession = useCallback(
-		async (nextChannel: Channel, nextIdentity: Identity | null) => {
+		async (
+			nextChannel: Channel,
+			nextIdentity: Identity | null,
+			options?: { resetUi?: boolean },
+		) => {
+			const resetUi = options?.resetUi !== false;
 			setStartError("");
 			try {
 				const res = await fetch("/api/sessions", {
@@ -210,8 +217,10 @@ export function useChatStream(connection?: ChatConnection) {
 				setCustomer(session.customer);
 				setIdentityStatus(session.identity_status);
 				setCallBrief(session.call_brief);
-				setMessages([]);
-				setMemoryEvents([]);
+				if (resetUi) {
+					setMessages([]);
+					setMemoryEvents([]);
+				}
 				setSessionStatus("active");
 				setSessionId(session.session_id);
 				writeStoredSession(storageKey, {
@@ -223,7 +232,9 @@ export function useChatStream(connection?: ChatConnection) {
 					void loadMemoryEvents(session.customer.customer_id);
 				return session;
 			} catch (e) {
-				setStartError(e instanceof Error ? e.message : `${textRef.current.openFailed}.`);
+				setStartError(
+					e instanceof Error ? e.message : `${textRef.current.openFailed}.`,
+				);
 				return null;
 			} finally {
 				setSessionInitialized(true);
@@ -232,21 +243,28 @@ export function useChatStream(connection?: ChatConnection) {
 		[loadMemoryEvents, storageKey],
 	);
 
-	// Client-only: restore the current session (brief + transcript) after refresh,
-	// or open one automatically when the caller already knows the identity.
+	// Client-only: khôi phục phiên còn active; không tạo session backend trước tin khách.
 	const initializedKeyRef = useRef<string | null>(null);
 	useEffect(() => {
-		// POST /sessions is not idempotent: StrictMode's double effect must not open two.
+		// StrictMode: tránh khởi tạo trùng theo storageKey.
 		if (initializedKeyRef.current === storageKey) return;
 		initializedKeyRef.current = storageKey;
-		const autoStart = () => {
+		const prepareWithoutSession = () => {
 			const auto = connectionRef.current;
-			if (auto) void startSession(auto.channel, auto.identity);
-			else setSessionInitialized(true);
+			if (auto) {
+				setChannel(auto.channel);
+				setIdentityStatus(null);
+				setCustomer(null);
+				setCallBrief(null);
+				setMessages([]);
+				setSessionId(null);
+				setSessionStatus("active");
+			}
+			setSessionInitialized(true);
 		};
 		const stored = readStoredSession(storageKey);
 		if (!stored) {
-			autoStart();
+			prepareWithoutSession();
 			return;
 		}
 		(async () => {
@@ -256,7 +274,7 @@ export function useChatStream(connection?: ChatConnection) {
 				);
 				if (res.status === 404) {
 					writeStoredSession(storageKey, null);
-					autoStart();
+					prepareWithoutSession();
 					return;
 				}
 				const session = await readJson<SessionResponse>(
@@ -265,7 +283,7 @@ export function useChatStream(connection?: ChatConnection) {
 				);
 				if (session.status === "ended") {
 					writeStoredSession(storageKey, null);
-					autoStart();
+					prepareWithoutSession();
 					return;
 				}
 				setSessionId(session.session_id);
@@ -286,11 +304,13 @@ export function useChatStream(connection?: ChatConnection) {
 				setSessionInitialized(true);
 			} catch (e) {
 				console.error(e);
-				setStartError(e instanceof Error ? e.message : "Không khôi phục được phiên.");
+				setStartError(
+					e instanceof Error ? e.message : "Không khôi phục được phiên.",
+				);
 				setSessionInitialized(true);
 			}
 		})();
-	}, [loadMemoryEvents, startSession, storageKey]);
+	}, [loadMemoryEvents, storageKey]);
 
 	const sendMessage = useCallback(
 		async (
@@ -300,7 +320,7 @@ export function useChatStream(connection?: ChatConnection) {
 			audioUrl?: string,
 		) => {
 			const userMsg = text.trim();
-			if (!userMsg || !sessionId) return;
+			if (!userMsg) return;
 			if (sessionStatus === "ending" || sessionStatus === "ended") return;
 
 			setLastUserMessage(userMsg);
@@ -363,9 +383,24 @@ export function useChatStream(connection?: ChatConnection) {
 				});
 
 			try {
-				const res = await fetch(
-					`/api/sessions/${encodeURIComponent(sessionId)}/turns`,
-					{
+				let activeSessionId = sessionId;
+				let activeCustomerId = customer?.customer_id ?? null;
+				if (!activeSessionId) {
+					const auto = connectionRef.current;
+					const opened = await startSession(
+						auto?.channel ?? channel,
+						auto?.identity ?? null,
+						{ resetUi: false },
+					);
+					if (!opened) {
+						throw new Error(textRef.current.openFailed);
+					}
+					activeSessionId = opened.session_id;
+					activeCustomerId = opened.customer?.customer_id ?? null;
+				}
+
+				const postTurn = (sid: string) =>
+					fetch(`/api/sessions/${encodeURIComponent(sid)}/turns`, {
 						method: "POST",
 						headers: {
 							"Content-Type": "application/json",
@@ -375,12 +410,45 @@ export function useChatStream(connection?: ChatConnection) {
 							turn_id: turnId,
 							message: userMsg,
 							input_mode: inputMode ?? null,
-							customer_id: customer?.customer_id ?? null,
+							customer_id: activeCustomerId,
 							metadata: connectionRef.current?.metadata ?? null,
 						}),
 						signal: controller.signal,
-					},
-				);
+					});
+
+				let res = await postTurn(activeSessionId);
+				if (res.status === 404 || res.status === 409) {
+					const body = await res.json().catch(() => null);
+					const code =
+						body && typeof body === "object" && "error" in body
+							? (body as { error?: { code?: string } }).error?.code
+							: undefined;
+					if (
+						code === "SESSION_ENDED" ||
+						code === "SESSION_NOT_FOUND" ||
+						res.status === 404
+					) {
+						writeStoredSession(storageKey, null);
+						const auto = connectionRef.current;
+						const opened = await startSession(
+							auto?.channel ?? channel,
+							auto?.identity ?? null,
+							{ resetUi: false },
+						);
+						if (!opened) {
+							throw new Error(
+								apiErrorMessage(body, textRef.current.httpError(res.status)),
+							);
+						}
+						activeSessionId = opened.session_id;
+						activeCustomerId = opened.customer?.customer_id ?? null;
+						res = await postTurn(activeSessionId);
+					} else {
+						throw new Error(
+							apiErrorMessage(body, textRef.current.httpError(res.status)),
+						);
+					}
+				}
 
 				if (!res.ok) {
 					const body = await res.json().catch(() => null);
@@ -458,8 +526,7 @@ export function useChatStream(connection?: ChatConnection) {
 				}
 				if (buffer.trim()) processEvent(buffer);
 
-				if (!receivedText)
-					throw new Error(textRef.current.noAnswer);
+				if (!receivedText) throw new Error(textRef.current.noAnswer);
 				await revealDone();
 			} catch (e) {
 				window.clearInterval(reveal);
@@ -480,7 +547,8 @@ export function useChatStream(connection?: ChatConnection) {
 								suggested_next_action: "",
 							},
 				);
-				const errorText = e instanceof Error ? e.message : textRef.current.apiError;
+				const errorText =
+					e instanceof Error ? e.message : textRef.current.apiError;
 				setMessages((prev) =>
 					prev.map((m) =>
 						m.id === assistantId
@@ -499,7 +567,7 @@ export function useChatStream(connection?: ChatConnection) {
 				setLoading(false);
 			}
 		},
-		[customer, sessionId, sessionStatus],
+		[channel, customer, sessionId, sessionStatus, startSession, storageKey],
 	);
 
 	const transcribeAndSend = useCallback(
@@ -554,8 +622,23 @@ export function useChatStream(connection?: ChatConnection) {
 	);
 
 	const endSession = useCallback(async () => {
-		if (!sessionId || sessionStatus === "ending" || sessionStatus === "ended")
-			return null;
+		if (sessionStatus === "ending" || sessionStatus === "ended") return null;
+		if (!sessionId) {
+			// Chưa có tin khách → chưa có session backend; coi như đã kết thúc sạch.
+			const payload: EndSessionResult = {
+				session_id: "",
+				status: "empty_session",
+				outcome: null,
+				episode_written: false,
+				working_events: 0,
+				profile_facts_written: [],
+				persistence_warning: null,
+			};
+			setEndResult(payload);
+			setSessionStatus("ended");
+			writeStoredSession(storageKey, null);
+			return payload;
+		}
 		setSessionStatus("ending");
 		setEndError("");
 		const controller = new AbortController();
@@ -582,8 +665,7 @@ export function useChatStream(connection?: ChatConnection) {
 				void loadMemoryEvents(customer.customer_id);
 			return payload;
 		} catch (e) {
-			const message =
-				e instanceof Error ? e.message : textRef.current.endError;
+			const message = e instanceof Error ? e.message : textRef.current.endError;
 			setEndError(message);
 			setSessionStatus("error");
 			return null;
@@ -600,18 +682,24 @@ export function useChatStream(connection?: ChatConnection) {
 		setEndResult(null);
 		setEndError("");
 		setCallBrief(null);
-		setCustomer(null);
-		setIdentityStatus(null);
-		setChannel("web_chat");
 		setMemoryEvents([]);
 		setSessionId(null);
 		writeStoredSession(storageKey, null);
 		setSessionStatus("active");
 		setLoading(false);
+		setStartError("");
 		const auto = connectionRef.current;
-		if (auto) void startSession(auto.channel, auto.identity);
-		else setSessionInitialized(true);
-	}, [startSession, storageKey]);
+		if (auto) {
+			setChannel(auto.channel);
+			setCustomer(null);
+			setIdentityStatus(null);
+		} else {
+			setCustomer(null);
+			setIdentityStatus(null);
+			setChannel("web_chat");
+		}
+		setSessionInitialized(true);
+	}, [storageKey]);
 
 	const clearChat = useCallback(() => {
 		abortRef.current?.abort();

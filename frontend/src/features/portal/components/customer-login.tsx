@@ -5,8 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/provider";
 import { LOGIN_CHANNELS } from "../channels";
-import { saveCustomerSession, validateCustomerLogin, type LoginError } from "../session";
-import type { CustomerChannel } from "../types";
+import {
+	ensureGuestSession,
+	saveCustomerSession,
+	validateCustomerLogin,
+	type LoginError,
+} from "../session";
+import type { LoginCustomerChannel } from "../types";
 import { PortalFrame } from "./portal-frame";
 
 const REQUIRED = <span style={{ color: "var(--red)" }}>*</span>;
@@ -16,7 +21,7 @@ export function CustomerLogin() {
 	const router = useRouter();
 	const nameRef = useRef<HTMLInputElement>(null);
 	const identityRef = useRef<HTMLInputElement>(null);
-	const [channel, setChannel] = useState<CustomerChannel | null>(null);
+	const [channel, setChannel] = useState<LoginCustomerChannel | null>(null);
 	const [name, setName] = useState("");
 	const [identity, setIdentity] = useState("");
 	const [error, setError] = useState<LoginError | null>(null);
@@ -24,7 +29,7 @@ export function CustomerLogin() {
 	const selected = LOGIN_CHANNELS.find((item) => item.id === channel);
 	const copy = selected ? t.channels[selected.id] : null;
 
-	const chooseChannel = (next: CustomerChannel) => {
+	const chooseChannel = (next: LoginCustomerChannel) => {
 		setChannel(next);
 		setIdentity("");
 		setError(null);
@@ -49,50 +54,53 @@ export function CustomerLogin() {
 		router.push("/customer");
 	};
 
+	const continueAsGuest = () => {
+		ensureGuestSession(t.channels.Guest.label);
+		router.push("/customer");
+	};
+
 	return (
 		<PortalFrame
 			title={t.login.title}
 			subtitle={t.login.subtitle}
 			footnote={
-				<>
+				<div className="login-foot">
 					<Link href="/" className="login-back">
 						{t.login.back}
 					</Link>
-					<p className="sub portal-foot" style={{ marginTop: 8 }}>
-						{t.login.note}
-					</p>
-				</>
+					<p className="sub">{t.login.note}</p>
+				</div>
 			}
 		>
 			<form className="login-form" onSubmit={submit} noValidate>
-				<p
-					className="field-label"
-					id="login-channel-label"
-					style={{ display: "block", marginBottom: 9 }}
-				>
-					{t.login.channel} {REQUIRED}
-				</p>
-				<div
-					className="login-channel-list"
-					role="group"
-					aria-labelledby="login-channel-label"
-				>
-					{LOGIN_CHANNELS.map((item) => {
-						const pressed = channel === item.id;
-						return (
-							<button
-								key={item.id}
-								type="button"
-								className={pressed ? "login-channel selected" : "login-channel"}
-								data-login-channel={item.id}
-								aria-pressed={pressed}
-								onClick={() => chooseChannel(item.id)}
-							>
-								<span className="platform-mark">{item.mark}</span>
-								{t.channels[item.id].label}
-							</button>
-						);
-					})}
+				<div className="login-channel-field">
+					<p className="field-label" id="login-channel-label">
+						{t.login.channel} {REQUIRED}
+					</p>
+					<div
+						className="login-channel-list"
+						role="group"
+						aria-labelledby="login-channel-label"
+					>
+						{LOGIN_CHANNELS.map((item) => {
+							const pressed = channel === item.id;
+							return (
+								<button
+									key={item.id}
+									type="button"
+									className={
+										pressed ? "login-channel selected" : "login-channel"
+									}
+									data-login-channel={item.id}
+									aria-pressed={pressed}
+									onClick={() => chooseChannel(item.id)}
+								>
+									<span className="platform-mark">{item.mark}</span>
+									{t.channels[item.id].label}
+								</button>
+							);
+						})}
+					</div>
 				</div>
 				<div className="field">
 					<label htmlFor="customer-login-name">
@@ -120,7 +128,9 @@ export function CustomerLogin() {
 						autoComplete={selected?.autoComplete ?? "off"}
 						required
 						disabled={!selected}
-						placeholder={copy?.identityPlaceholder ?? t.login.identityPlaceholder}
+						placeholder={
+							copy?.identityPlaceholder ?? t.login.identityPlaceholder
+						}
 						value={identity}
 						onChange={(event) => setIdentity(event.target.value)}
 					/>
@@ -128,8 +138,15 @@ export function CustomerLogin() {
 				<div className="login-error" role="alert">
 					{error ? t.login.errors[error] : ""}
 				</div>
-				<button className="btn primary" type="submit">
+				<button className="btn primary login-submit" type="submit">
 					{t.login.submit}
+				</button>
+				<button
+					type="button"
+					className="login-guest-link"
+					onClick={continueAsGuest}
+				>
+					{t.login.guestAction}
 				</button>
 			</form>
 		</PortalFrame>

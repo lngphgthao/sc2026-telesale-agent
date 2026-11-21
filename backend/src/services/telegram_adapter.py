@@ -252,9 +252,15 @@ class TelegramAdapter:
         call_date = datetime.fromtimestamp(message.date, VN_TIME).date().isoformat()
         if session_id:
             response = self.backend.get(f"/api/sessions/{session_id}")
-            response.raise_for_status()
-            if response.json().get("status") == "ended":
+            if response.status_code == 404:
+                # Phiên trống đã bị xóa (idle discard) hoặc không còn tồn tại.
+                self.state.set_session(chat_id, None)
                 session_id = None
+            else:
+                response.raise_for_status()
+                if response.json().get("status") == "ended":
+                    self.state.set_session(chat_id, None)
+                    session_id = None
         if not session_id:
             result = self.post("/api/sessions", {"channel": "telegram", "call_date": call_date})
             session_id = result["session_id"]

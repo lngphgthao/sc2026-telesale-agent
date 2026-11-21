@@ -776,15 +776,29 @@ def persist_call_node(state: AgentState) -> Dict[str, Any]:
         if existing is not None:
             logger.info("session %s already finalized; skip duplicate end.", session_id)
             return {"finalized": True, "already_finalized": True}
-        # Empty sessions have lifecycle state but no content to summarize.
-        ended_at = datetime.now(timezone.utc).isoformat()
-        store.finalize_empty_session(
-            session_id=session_id,
-            customer_id=customer_id,
-            ended_at=ended_at,
+        # Phiên không có tin khách: xóa hẳn, không giữ row ended/episode trống.
+        if store.session_has_customer_turns(session_id):
+            logger.warning(
+                "session %s has turns but no reconstructable events; keep row for recovery.",
+                session_id,
+            )
+            return {"finalized": False, "already_finalized": False}
+        deleted = store.delete_session(session_id)
+        try:
+            from src.api.routers.graph_runner import forget_live_session
+            forget_live_session(session_id)
+        except Exception:
+            logger.debug("live session cleanup skipped for %s", session_id, exc_info=True)
+        logger.info(
+            "session %s had no customer turns; discarded (%s).",
+            session_id,
+            "deleted" if deleted else "already_absent",
         )
-        logger.info("session %s had no working events; finalized without an episode.", session_id)
-        return {"finalized": True, "already_finalized": False, "empty_session": True}
+        return {
+            "finalized": True,
+            "already_finalized": not deleted,
+            "empty_session": True,
+        }
 
     existing = store.get_episode(session_id)
     current_event_ids = {event.get("event_id") for event in events}

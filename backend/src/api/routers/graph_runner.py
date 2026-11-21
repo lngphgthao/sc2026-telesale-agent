@@ -61,6 +61,14 @@ def take_live_session(session_id: str | None) -> Dict[str, Any] | None:
     return state
 
 
+def forget_live_session(session_id: str | None) -> None:
+    """Bỏ live state trong process khi phiên bị đóng hoặc xóa."""
+    if not session_id:
+        return
+    with _live_lock:
+        _live_sessions.pop(session_id, None)
+
+
 def normalize_channel(channel: Optional[str]) -> str:
     normalized = CHANNEL_ALIASES.get(channel or "web_chat", channel or "web_chat")
     if normalized not in {"hotline", "chat_fanpage", "zalo_oa", "web_chat", "telegram", "other"}:

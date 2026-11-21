@@ -110,6 +110,28 @@ function usePoll<T>(
 /** Catalog data (products, promotions, policies) barely changes; reuse it across page visits. */
 export const CATALOG_MAX_AGE_MS = 5 * 60 * 1000;
 
+/** Lists that change often but still benefit from stale-while-revalidate across nav. */
+export const LIST_MAX_AGE_MS = 45 * 1000;
+
+/** Prefetch URLs for each workspace section so hover/focus warms the GET cache. */
+export const VIEW_PREFETCH_URLS: Record<string, string[]> = {
+	workspace: ["/api/sessions/stats", "/api/sessions?limit=50"],
+	customers: ["/api/customers?limit=100"],
+	products: ["/api/products?limit=100", "/api/promotions?limit=100&status=active"],
+	promotions: ["/api/promotions?limit=100", "/api/products?limit=100"],
+	policies: ["/api/policies?limit=100"],
+	evaluation: ["/api/sessions/stats"],
+};
+
+/** Warm the shared GET cache without affecting UI loading state. */
+export function prefetchUrls(urls: string[], maxAgeMs = LIST_MAX_AGE_MS) {
+	for (const url of urls) {
+		void getCached(url, maxAgeMs).catch(() => {
+			// Prefetch is best-effort; the page fetch will surface errors.
+		});
+	}
+}
+
 /** Loads ``url`` on mount/change from cache first; ``reload`` always goes to the network. */
 function useCachedGet<T>(url: string | null, apply: (body: T | null) => void, maxAgeMs = MOUNT_MAX_AGE_MS) {
 	const applyRef = useRef(apply);
@@ -201,9 +223,13 @@ export function useApiPage<T>(url: string | null, pollMs?: number, maxAgeMs?: nu
 }
 
 /** Single-resource GET; ``null`` URL skips the request. */
-export function useApiResource<T>(url: string | null, pollMs?: number) {
+export function useApiResource<T>(
+	url: string | null,
+	pollMs?: number,
+	maxAgeMs?: number,
+) {
 	const [data, setData] = useState<T | null>(() => peekCached<T>(url) ?? null);
-	const { loading, error, reload } = useCachedGet<T>(url, setData);
+	const { loading, error, reload } = useCachedGet<T>(url, setData, maxAgeMs);
 	usePoll<T>(url, pollMs, setData);
 	return { data, loading, error, reload };
 }
