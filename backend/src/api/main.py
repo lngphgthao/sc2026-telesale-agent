@@ -130,7 +130,12 @@ async def lifespan(app: FastAPI):
             _model_name(deepseek_llm),
             _model_name(openai_llm),
         )
-        yield
+        from src.services.session_idle import start_idle_sweeper, stop_idle_sweeper
+        start_idle_sweeper()
+        try:
+            yield
+        finally:
+            stop_idle_sweeper()
     finally:
         close_graph_checkpointer()
         close_working_memory_store()

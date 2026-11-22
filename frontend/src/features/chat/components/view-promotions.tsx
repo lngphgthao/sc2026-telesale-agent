@@ -114,7 +114,7 @@ function PromotionDetail({
 					{copy.detail.eligible} · {linked.length}
 				</h4>
 				{linked.length ? (
-					<ul className="history-list">
+					<ul className="history-list promo-eligible-list">
 						{linked.map((x) => (
 							<li key={x.sku}>
 								<div>
@@ -300,7 +300,6 @@ export function PromotionsView() {
 				<div>
 					<h1>{copy.title}</h1>
 				</div>
-				<span className="demo-pill">{copy.pill}</span>
 			</div>
 			<Kpis
 				items={[

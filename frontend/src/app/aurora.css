@@ -385,6 +385,11 @@ h2,
 	background: var(--grad);
 	-webkit-mask: url("/favicon/apple-touch-icon.png") center / contain no-repeat;
 	mask: url("/favicon/apple-touch-icon.png") center / contain no-repeat;
+	filter: drop-shadow(0 10px 18px rgba(79, 107, 255, 0.7));
+}
+.brand-text {
+	font: 700 23px/1 var(--display);
+	letter-spacing: -0.035em;
 }
 .portal-hero {
 	position: relative;
@@ -596,39 +601,58 @@ h2,
 	display: block;
 	animation: viewIn 0.3s ease-out;
 }
+.login-step.active .portal-intro {
+	margin-bottom: 18px;
+}
+.login-step.active .portal-intro h1 {
+	font-size: 26px;
+}
 .login-back {
-	margin-top: 14px;
 	border: 0;
-	padding: 8px 0;
+	padding: 0;
 	background: none;
 	color: var(--link);
 	font-weight: 600;
+	font-size: 13.5px;
 }
 .login-back:hover {
 	text-decoration: underline;
 }
+.login-channel-field {
+	margin: 0 0 14px;
+}
+.login-channel-field .field-label {
+	display: block;
+	margin: 0 0 8px;
+}
 .login-channel-list {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 10px;
-	margin: 0 0 18px;
+	display: flex;
+	gap: 8px;
+	margin: 0;
 }
 .login-channel {
-	min-height: 88px;
-	display: flex;
-	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	height: 40px;
+	display: inline-flex;
+	flex-direction: row;
 	align-items: center;
 	justify-content: center;
-	gap: 9px;
+	gap: 7px;
+	padding: 0 10px;
 	border: 1.5px solid var(--line);
-	border-radius: var(--r-md);
+	border-radius: 999px;
 	background: var(--panel);
 	color: var(--ink);
 	font-weight: 600;
-	font-size: 13px;
+	font-size: 12.5px;
+	line-height: 1;
+	white-space: nowrap;
 	transition:
 		border-color 0.15s,
-		background 0.15s;
+		background 0.15s,
+		box-shadow 0.15s;
 }
 .login-channel:hover {
 	border-color: var(--line-strong);
@@ -640,14 +664,15 @@ h2,
 	box-shadow: 0 0 0 3px var(--cham-100);
 }
 .platform-mark {
-	width: 30px;
-	height: 30px;
+	width: 20px;
+	height: 20px;
+	flex: 0 0 auto;
 	display: grid;
 	place-items: center;
 	border-radius: 50%;
 	background: var(--sunk);
 	font-weight: 700;
-	font-size: 14px;
+	font-size: 11px;
 }
 .login-channel[data-login-channel="Facebook"] .platform-mark {
 	background: #1877f2;
@@ -665,13 +690,45 @@ h2,
 	max-width: none;
 }
 .login-form .field {
-	margin-bottom: 14px;
+	margin-bottom: 12px;
 }
 .login-error {
-	min-height: 20px;
-	margin: 6px 0 10px;
+	min-height: 18px;
+	margin: 2px 0 10px;
 	color: var(--red);
 	font-size: 13px;
+}
+.login-submit {
+	width: 100%;
+	justify-content: center;
+}
+.login-guest-link {
+	display: block;
+	width: 100%;
+	margin-top: 12px;
+	border: 0;
+	padding: 6px 0;
+	background: none;
+	color: var(--muted);
+	font: inherit;
+	font-size: 13.5px;
+	font-weight: 600;
+	text-align: center;
+	cursor: pointer;
+}
+.login-guest-link:hover {
+	color: var(--link);
+	text-decoration: underline;
+}
+.login-foot {
+	margin-top: 18px;
+	display: grid;
+	gap: 8px;
+}
+.login-foot .sub {
+	margin: 0;
+	font-size: 12.5px;
+	color: var(--muted);
 }
 
 /* ───────── App shell ───────── */
@@ -719,8 +776,10 @@ h2,
 	display: grid;
 	gap: 3px;
 }
+.nav a,
 .nav button {
 	position: relative;
+	text-decoration: none;
 	border: 0;
 	background: transparent;
 	color: #b6bcec;
@@ -736,15 +795,18 @@ h2,
 		background 0.15s,
 		color 0.15s;
 }
+.nav a:hover,
 .nav button:hover {
 	background: rgba(255, 255, 255, 0.07);
 	color: #fff;
 }
+.nav a.active,
 .nav button.active {
 	background: rgba(255, 255, 255, 0.11);
 	color: #fff;
 	font-weight: 600;
 }
+.nav a.active:after,
 .nav button.active:after {
 	content: "";
 	position: absolute;
@@ -809,11 +871,22 @@ h2,
 	-webkit-backdrop-filter: saturate(1.4) blur(14px);
 	backdrop-filter: saturate(1.4) blur(14px);
 	border-bottom: 1px solid var(--line);
-	display: flex;
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
 	align-items: center;
-	justify-content: space-between;
 	padding: 0 32px;
 	gap: 20px;
+}
+.topbar .breadcrumb {
+	justify-self: start;
+}
+.topbar .cmdk-trigger {
+	justify-self: center;
+	margin-left: 0;
+}
+.topbar .top-actions {
+	justify-self: end;
+	margin-left: 0;
 }
 .breadcrumb {
 	color: var(--muted);
@@ -1131,7 +1204,7 @@ h2,
 		minmax(300px, 0.92fr);
 	gap: 18px;
 	align-items: stretch;
-	min-height: 680px;
+	min-height: 720px;
 }
 .card {
 	background: var(--panel);
@@ -1386,8 +1459,8 @@ h2,
 .transcript {
 	padding: 22px 20px;
 	flex: 1;
-	min-height: 250px;
-	max-height: 440px;
+	min-height: 380px;
+	max-height: 820px;
 	overflow: auto;
 	background:
 		radial-gradient(var(--dot) 1px, transparent 1.3px) 0 0/18px 18px,
@@ -2716,15 +2789,18 @@ h2,
 	}
 	.brand-text,
 	.nav-label,
+	.nav a .nav-text,
 	.nav button .nav-text,
 	.sidebar-bottom .user-details,
 	.sidebar-bottom .side-note {
 		display: none;
 	}
+	.nav a,
 	.nav button {
 		justify-content: center;
 		padding: 13px 5px;
 	}
+	.nav a.active:after,
 	.nav button.active:after {
 		display: none;
 	}
@@ -2739,17 +2815,22 @@ h2,
 	.context-card {
 		grid-column: 1/-1;
 	}
+	/* Giữ một cột khi context full-width — tránh các khối thông tin khách bị tách rời. */
 	.context-body {
 		max-height: none;
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
 	}
 	.context-body > * {
 		min-width: 0;
 	}
 	.context-body .section-title {
-		margin-top: 4px;
+		margin-top: 10px;
+	}
+	.context-body .kv {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 14px 18px;
 	}
 	.portal-card {
 		grid-template-columns: minmax(0, 1fr) minmax(360px, 0.8fr);
@@ -2804,6 +2885,7 @@ h2,
 	.sidebar-bottom {
 		display: none;
 	}
+	.nav a,
 	.nav button {
 		padding: 10px;
 		border-radius: 10px;
@@ -2839,13 +2921,22 @@ h2,
 		max-height: 320px;
 	}
 	.conversation {
-		min-height: 620px;
+		min-height: 720px;
+	}
+	.conversation .transcript {
+		min-height: 420px;
+		max-height: min(70vh, 900px);
 	}
 	.context-card {
 		grid-column: auto;
 	}
 	.context-body {
-		display: block;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.context-body .kv {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 	.customer-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2939,6 +3030,7 @@ h2,
 	.customer-grid {
 		grid-template-columns: 1fr;
 	}
+	.nav a,
 	.nav button {
 		font-size: 12px;
 		padding: 9px 8px;
@@ -2969,8 +3061,15 @@ h2,
 		gap: 6px;
 	}
 	.login-channel {
+		height: 38px;
+		padding: 0 8px;
 		font-size: 12px;
-		min-height: 78px;
+		gap: 5px;
+	}
+	.platform-mark {
+		width: 18px;
+		height: 18px;
+		font-size: 10px;
 	}
 	.account-option {
 		grid-template-columns: 1fr;
@@ -3237,10 +3336,12 @@ body {
 	.app.collapsed .side-note {
 		display: none;
 	}
+	.app.collapsed .nav a,
 	.app.collapsed .nav button {
 		justify-content: center;
 		padding: 13px 5px;
 	}
+	.app.collapsed .nav a.active:after,
 	.app.collapsed .nav button.active:after {
 		display: block;
 		right: auto;
@@ -3257,7 +3358,9 @@ body {
 		display: flex;
 		justify-content: center;
 	}
+	.app.collapsed .nav a:hover:before,
 	.app.collapsed .nav button:hover:before,
+	.app.collapsed .nav a:focus-visible:before,
 	.app.collapsed .nav button:focus-visible:before {
 		content: attr(data-tip);
 		position: absolute;
@@ -3277,7 +3380,9 @@ body {
 	}
 }
 @media (min-width: 851px) and (max-width: 1250px) {
+	.nav a:hover:before,
 	.nav button:hover:before,
+	.nav a:focus-visible:before,
 	.nav button:focus-visible:before {
 		content: attr(data-tip);
 		position: absolute;
@@ -3319,9 +3424,9 @@ body {
 
 /* ───── Topbar: command trigger, theme ───── */
 .cmdk-trigger {
-	flex: 1;
+	width: min(400px, 42vw);
 	max-width: 400px;
-	margin-left: auto;
+	margin-left: 0;
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -3618,6 +3723,10 @@ kbd {
 	--platform: #0a7f5f;
 	--platform-soft: #dcf3ea;
 }
+.customer-platform[data-channel="Guest"] {
+	--platform: #4f6bff;
+	--platform-soft: #e8ecff;
+}
 :root[data-theme="dark"] .customer-platform[data-channel="Facebook"],
 :root[data-theme="dark"] .customer-platform[data-channel="Zalo"] {
 	--platform: #5a9bff;
@@ -3627,6 +3736,10 @@ kbd {
 	--platform: #2bd9a8;
 	--platform-soft: rgba(43, 217, 168, 0.16);
 	--platform-ink: #04261c;
+}
+:root[data-theme="dark"] .customer-platform[data-channel="Guest"] {
+	--platform: #8aa0ff;
+	--platform-soft: #1a2458;
 }
 .customer-topbar {
 	position: sticky;
@@ -4223,8 +4336,7 @@ kbd {
 		padding-top: 8vh;
 	}
 	.cmdk-trigger {
-		flex: none;
-		margin-left: auto;
+		width: auto;
 		padding: 8px 10px;
 	}
 	.cmdk-trigger span,
@@ -4234,8 +4346,7 @@ kbd {
 }
 @media (max-width: 850px) {
 	.cmdk-trigger {
-		flex: none;
-		margin-left: auto;
+		width: auto;
 	}
 	.cmdk-trigger span,
 	.cmdk-trigger kbd {
@@ -4483,14 +4594,17 @@ body:before {
 .nav-label {
 	color: var(--faint);
 }
+.nav a,
 .nav button {
 	color: var(--muted);
 	border-radius: 16px;
 }
+.nav a:hover,
 .nav button:hover {
 	background: var(--hov);
 	color: var(--ink);
 }
+.nav a.active,
 .nav button.active {
 	background: var(--grad);
 	color: #fff;
@@ -4498,6 +4612,7 @@ body:before {
 		0 14px 26px -12px rgba(79, 107, 255, 0.9),
 		inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
+.nav a.active:after,
 .nav button.active:after {
 	background: #fff;
 }
@@ -5331,13 +5446,12 @@ h1 {
 .login-channel {
 	background: var(--hov);
 	border-color: var(--edge);
-	border-radius: 20px;
 }
 .login-channel[aria-pressed="true"],
 .login-channel.selected {
 	background: var(--pop);
 	border-color: var(--cham-600);
-	box-shadow: 0 0 0 4px rgba(101, 116, 255, 0.2);
+	box-shadow: 0 0 0 3px rgba(101, 116, 255, 0.18);
 }
 .portal-shapes {
 	position: absolute;
@@ -5627,4 +5741,87 @@ h1 {
 	.donut-center strong {
 		font-size: 26px;
 	}
+}
+
+/* Customer phone: mic + upload only; message feedback */
+.customer-composer.phone-composer {
+	justify-content: center;
+	gap: 12px;
+	padding: 16px;
+}
+.mic-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 52px;
+	padding: 12px 22px;
+	border-radius: 999px;
+	font-weight: 700;
+	font-size: 15px;
+	box-shadow: 0 14px 28px -14px
+		color-mix(in srgb, var(--platform) 85%, transparent);
+}
+.mic-btn-icon {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.22);
+}
+.mic-btn-icon .ico {
+	width: 18px;
+	height: 18px;
+}
+.mic-btn.mic-recording {
+	animation: micPulse 1.4s ease-in-out infinite;
+}
+@keyframes micPulse {
+	0%,
+	100% {
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--red, #e5484d) 35%, transparent);
+	}
+	50% {
+		box-shadow: 0 0 0 10px transparent;
+	}
+}
+.customer-composer.phone-composer .upload-button {
+	min-height: 52px;
+	padding: 12px 18px;
+	font-size: 14px;
+}
+.turn-feedback {
+	display: inline-flex;
+	gap: 6px;
+	margin-top: 6px;
+}
+.turn-feedback button {
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border-radius: 999px;
+	border: 1px solid var(--line-strong);
+	background: var(--panel);
+	color: var(--muted);
+	cursor: pointer;
+}
+.turn-feedback button .ico {
+	width: 14px;
+	height: 14px;
+}
+.turn-feedback button:hover {
+	color: var(--ink);
+	border-color: var(--cham-600, #4f6bff);
+}
+.turn-feedback button.active {
+	color: #fff;
+	background: var(--grad, linear-gradient(135deg, #4f6bff, #7c5cff));
+	border-color: transparent;
+	box-shadow: 0 8px 16px -10px rgba(79, 107, 255, 0.85);
+}
+.account-option.guest .account-icon {
+	background: var(--grad, linear-gradient(135deg, #4f6bff, #7c5cff));
 }

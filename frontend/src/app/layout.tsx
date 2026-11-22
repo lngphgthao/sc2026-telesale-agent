@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: meta.rootDescription,
 		icons: {
 			icon: [
-				{ url: "/favicon/favicon.ico" },
+				{ url: "/favicon/favicon.svg", type: "image/svg+xml" },
 				{
 					url: "/favicon/favicon-32x32.png",
 					sizes: "32x32",
@@ -24,13 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
 					sizes: "16x16",
 					type: "image/png",
 				},
+				{ url: "/favicon/favicon.ico" },
 			],
 			apple: "/favicon/apple-touch-icon.png",
 		},
 	};
 }
 
-export const viewport: Viewport = { themeColor: "#12163f" };
+export const viewport: Viewport = { themeColor: "#4f6bff" };
 
 /** Faces used above the fold (body 400/600, display headings); other weights load on demand. */
 const PRELOAD_FONTS = [

@@ -29,7 +29,6 @@ export function Topbar({ onOpenPalette }: { onOpenPalette: () => void }) {
 				<kbd>{kbd}</kbd>
 			</button>
 			<div className="top-actions">
-				<span className="demo-pill">{copy.pill}</span>
 				<LanguageToggle />
 				<button
 					className="iconbtn"

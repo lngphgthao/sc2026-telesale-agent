@@ -5,11 +5,15 @@ import { useStreamingAsr } from "@/hooks/use-streaming-asr";
 import { MessageMarkdown } from "@/features/chat/components/message-markdown";
 import type { CustomerChannel } from "@/features/portal/types";
 import { useI18n } from "@/lib/i18n/provider";
+import { Icon } from "@/lib/icons";
 import type { CustomerTurn } from "../types";
 
-const WAVE_BARS = Array.from({ length: 34 }, (_, i) => (0.35 + Math.abs(Math.sin(i * 1.7)) * 0.65).toFixed(2));
+const WAVE_BARS = Array.from({ length: 34 }, (_, i) =>
+	(0.35 + Math.abs(Math.sin(i * 1.7)) * 0.65).toFixed(2),
+);
 
 type CallState = "connecting" | "failed" | "idle" | "active" | "ended";
+type FeedbackVote = "up" | "down";
 
 function clock(seconds: number) {
 	return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
@@ -22,7 +26,10 @@ function useElapsed(running: boolean) {
 		if (!running) return;
 		const start = Date.now();
 		setSeconds(0);
-		const timer = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
+		const timer = window.setInterval(
+			() => setSeconds(Math.floor((Date.now() - start) / 1000)),
+			1000,
+		);
 		return () => window.clearInterval(timer);
 	}, [running]);
 	return seconds;
@@ -31,12 +38,15 @@ function useElapsed(running: boolean) {
 function CallHero({
 	state,
 	busy,
+	recording,
 	onStart,
 	onStop,
 	onRestart,
 }: {
 	state: CallState;
 	busy: boolean;
+	/** Mic is capturing; wave/rings only run in this state. */
+	recording: boolean;
 	onStart: () => void;
 	onStop: () => void;
 	onRestart: () => void;
@@ -47,8 +57,18 @@ function CallHero({
 	const seconds = useElapsed(live);
 	// The full hero only greets the caller; during/after a call the transcript needs the room.
 	const compact = live || state === "ended";
+	const status =
+		live && recording
+			? copy.callStatus.recording
+			: live && busy
+				? copy.replying
+				: copy.callStatus[state];
+	const statusTone =
+		live && recording ? " recording" : live && busy ? " replying" : "";
 	return (
-		<div className={`call-hero${live ? "" : " paused"}${compact ? " compact" : ""}`}>
+		<div
+			className={`call-hero${recording ? "" : " paused"}${compact ? " compact" : ""}`}
+		>
 			<div className="call-avatar">
 				<span className="ring" />
 				<span className="ring r2" />
@@ -57,8 +77,8 @@ function CallHero({
 			</div>
 			<div className="call-info">
 				<strong>{copy.assistantName}</strong>
-				<span className="call-status" role="status">
-					{live && busy ? copy.replying : copy.callStatus[state]}
+				<span className={`call-status${statusTone}`} role="status">
+					{status}
 				</span>
 				{compact && <span className="call-timer">{clock(seconds)}</span>}
 			</div>
@@ -68,7 +88,12 @@ function CallHero({
 				))}
 			</div>
 			{(state === "idle" || state === "connecting") && (
-				<button className="btn primary call-toggle" type="button" disabled={state === "connecting"} onClick={onStart}>
+				<button
+					className="btn primary call-toggle"
+					type="button"
+					disabled={state === "connecting"}
+					onClick={onStart}
+				>
 					{state === "connecting" ? copy.connectingButton : copy.startCall}
 				</button>
 			)}
@@ -84,7 +109,11 @@ function CallHero({
 				</button>
 			)}
 			{(state === "ended" || state === "failed") && (
-				<button className="btn primary call-toggle" type="button" onClick={onRestart}>
+				<button
+					className="btn primary call-toggle"
+					type="button"
+					onClick={onRestart}
+				>
 					{state === "ended" ? copy.callAgain : copy.reconnect}
 				</button>
 			)}
@@ -92,33 +121,105 @@ function CallHero({
 	);
 }
 
-function MicButton({ disabled, recorder }: { disabled: boolean; recorder: ReturnType<typeof useStreamingAsr> }) {
+function MicButton({
+	disabled,
+	recorder,
+}: {
+	disabled: boolean;
+	recorder: ReturnType<typeof useStreamingAsr>;
+}) {
 	const { t } = useI18n();
 	const copy = t.customer;
 	const seconds = useElapsed(recorder.phase === "recording");
 	if (recorder.phase === "recording") {
 		return (
-			<button className="btn danger mic-recording" type="button" onClick={recorder.stop} aria-label={copy.stopAria}>
-				{copy.stop} · {clock(seconds)}
+			<button
+				className="btn danger mic-btn mic-recording"
+				type="button"
+				onClick={recorder.stop}
+				aria-label={copy.stopAria}
+			>
+				<span className="mic-btn-icon" aria-hidden="true">
+					<Icon name="mic" />
+				</span>
+				<span>
+					{copy.stop} · {clock(seconds)}
+				</span>
 			</button>
 		);
 	}
+	const busyLabel =
+		recorder.phase === "connecting"
+			? copy.connectingButton
+			: recorder.phase === "finishing"
+				? copy.recordFinishing
+				: copy.record;
 	return (
-		<button className="btn" type="button" disabled={disabled || recorder.phase !== "idle"} onClick={() => void recorder.start()}>
-			{recorder.phase === "connecting"
-				? copy.connectingButton
-				: recorder.phase === "finishing"
-					? copy.recordFinishing
-					: copy.record}
+		<button
+			className="btn primary mic-btn"
+			type="button"
+			disabled={disabled || recorder.phase !== "idle"}
+			onClick={() => void recorder.start()}
+			aria-label={copy.recordAria}
+		>
+			<span className="mic-btn-icon" aria-hidden="true">
+				<Icon name="mic" />
+			</span>
+			<span>{busyLabel}</span>
 		</button>
 	);
 }
 
-/** Waiting bubble; the backend only sends the reply when it is complete, so show how long it has been working. */
-function TypingTurn({ mine = false, label }: { mine?: boolean; label: string }) {
+function TurnFeedback({
+	turnId,
+	vote,
+	onVote,
+}: {
+	turnId: string;
+	vote: FeedbackVote | undefined;
+	onVote: (id: string, next: FeedbackVote) => void;
+}) {
+	const { t } = useI18n();
+	const copy = t.customer.feedback;
+	return (
+		<div className="turn-feedback" role="group" aria-label={copy.aria}>
+			<button
+				type="button"
+				className={vote === "up" ? "active" : undefined}
+				aria-pressed={vote === "up"}
+				aria-label={copy.like}
+				title={copy.like}
+				onClick={() => onVote(turnId, "up")}
+			>
+				<Icon name="thumbUp" />
+			</button>
+			<button
+				type="button"
+				className={vote === "down" ? "active" : undefined}
+				aria-pressed={vote === "down"}
+				aria-label={copy.dislike}
+				title={copy.dislike}
+				onClick={() => onVote(turnId, "down")}
+			>
+				<Icon name="thumbDown" />
+			</button>
+		</div>
+	);
+}
+
+function TypingTurn({
+	mine = false,
+	label,
+}: {
+	mine?: boolean;
+	label: string;
+}) {
 	const seconds = useElapsed(true);
 	return (
-		<article className={`chat-turn ${mine ? "customer" : "bot"} typing`} aria-label={label}>
+		<article
+			className={`chat-turn ${mine ? "customer" : "bot"} typing`}
+			aria-label={label}
+		>
 			{!mine && (
 				<div className="turn-avatar" aria-hidden="true">
 					S
@@ -179,6 +280,7 @@ export function ConversationPane({
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [callStarted, setCallStarted] = useState(false);
 	const [hangingUp, setHangingUp] = useState(false);
+	const [feedback, setFeedback] = useState<Record<string, FeedbackVote>>({});
 	const callState: CallState =
 		ended || hangingUp
 			? "ended"
@@ -196,7 +298,10 @@ export function ConversationPane({
 	};
 	// Phone input only opens once the call is running; other channels are always open.
 	const closed = ended || hangingUp || (phone && !callStarted);
-	const recorder = useStreamingAsr({ onFinal: onStreamFinal, onError: onNotify });
+	const recorder = useStreamingAsr({
+		onFinal: onStreamFinal,
+		onError: onNotify,
+	});
 	const { cancel } = recorder;
 	useEffect(() => {
 		if (ended) cancel();
@@ -214,8 +319,19 @@ export function ConversationPane({
 		if (list) list.scrollTop = list.scrollHeight;
 	}, [turns, transcribing]);
 
+	const vote = (turnId: string, next: FeedbackVote) => {
+		setFeedback((prev) => {
+			if (prev[turnId] === next) {
+				const { [turnId]: _, ...rest } = prev;
+				return rest;
+			}
+			return { ...prev, [turnId]: next };
+		});
+	};
+
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
+		if (phone) return;
 		const input = inputRef.current;
 		if (!input) return;
 		const text = input.value.trim();
@@ -240,25 +356,39 @@ export function ConversationPane({
 				<CallHero
 					state={callState}
 					busy={busy}
+					recording={recorder.phase === "recording"}
 					onStart={() => setCallStarted(true)}
 					onStop={stopCall}
 					onRestart={restart}
 				/>
 			)}
-			{phone && !turns.length && (callState === "idle" || callState === "active") && (
-				<div className="phone-callout">{callState === "active" ? copy.calloutActive : copy.calloutIdle}</div>
-			)}
+			{phone &&
+				!turns.length &&
+				(callState === "idle" || callState === "active") && (
+					<div className="phone-callout">
+						{callState === "active" ? copy.calloutActive : copy.calloutIdle}
+					</div>
+				)}
 			{phone && recorder.phase !== "idle" && recorder.partial && (
 				<div className="phone-callout" role="status">
 					{copy.hearing(recorder.partial)}
 				</div>
 			)}
-			<div className="customer-messages" ref={listRef} aria-live="polite" aria-relevant="additions">
+			<div
+				className="customer-messages"
+				ref={listRef}
+				aria-live="polite"
+				aria-relevant="additions"
+			>
 				{turns.map((turn) => {
-					if (turn.pending) return <TypingTurn key={turn.id} label={copy.lookingUp} />;
+					if (turn.pending)
+						return <TypingTurn key={turn.id} label={copy.lookingUp} />;
 					const mine = turn.from === "customer";
 					return (
-						<article key={turn.id} className={`chat-turn ${mine ? "customer" : "bot"} fresh`}>
+						<article
+							key={turn.id}
+							className={`chat-turn ${mine ? "customer" : "bot"} fresh`}
+						>
 							{!mine && (
 								<div className="turn-avatar" aria-hidden="true">
 									S
@@ -268,74 +398,114 @@ export function ConversationPane({
 								<div className="turn-label">
 									{mine ? customerName : copy.assistantLabel} · {turn.time}
 								</div>
-								<div className="turn-bubble" style={turn.isError ? { color: "var(--red)" } : undefined}>
+								<div
+									className="turn-bubble"
+									style={turn.isError ? { color: "var(--red)" } : undefined}
+								>
 									{turn.audioUrl && (
-										<audio className="audio-player" controls preload="metadata" src={turn.audioUrl}>
+										<audio
+											className="audio-player"
+											controls
+											preload="metadata"
+											src={turn.audioUrl}
+										>
 											{copy.noAudio}
 										</audio>
 									)}
 									{turn.asr && <div className="asr-label">{copy.asrLabel}</div>}
 									{mine ? (
-										<div className="asr-text" style={{ whiteSpace: "pre-line" }}>
+										<div
+											className="asr-text"
+											style={{ whiteSpace: "pre-line" }}
+										>
 											{turn.text}
 										</div>
 									) : (
 										<MessageMarkdown text={turn.text} className="asr-text" />
 									)}
 								</div>
+								{!mine && !turn.isError && (
+									<TurnFeedback
+										turnId={turn.id}
+										vote={feedback[turn.id]}
+										onVote={vote}
+									/>
+								)}
 							</div>
 						</article>
 					);
 				})}
 				{transcribing && <TypingTurn mine label={copy.transcribing} />}
 			</div>
-			<div className="quick-replies" aria-label={copy.suggestionsAria}>
-				{copy.quickReplies.map((reply) => (
-					<button key={reply.label} type="button" disabled={closed || busy} onClick={() => onSend(reply.text)}>
-						{reply.label}
-					</button>
-				))}
-			</div>
-			<form className="customer-composer" onSubmit={submit} aria-label={copy.composerAria}>
-				{phone && <MicButton disabled={closed || busy} recorder={recorder} />}
-				{phone && recorder.phase === "idle" && (
-					<label className="upload-button" aria-disabled={closed || busy}>
-						{copy.file}
-						<input
-							type="file"
-							accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm"
+			{!phone && (
+				<div className="quick-replies" aria-label={copy.suggestionsAria}>
+					{copy.quickReplies.map((reply) => (
+						<button
+							key={reply.label}
+							type="button"
 							disabled={closed || busy}
-							onChange={(event) => {
-								const file = event.target.files?.[0];
-								event.target.value = "";
-								if (file) onUpload(file);
-							}}
-						/>
-					</label>
+							onClick={() => onSend(reply.text)}
+						>
+							{reply.label}
+						</button>
+					))}
+				</div>
+			)}
+			<form
+				className={`customer-composer${phone ? " phone-composer" : ""}`}
+				onSubmit={submit}
+				aria-label={copy.composerAria}
+			>
+				{phone && callStarted && !ended && !hangingUp && (
+					<>
+						<MicButton disabled={closed || busy} recorder={recorder} />
+						<label className="upload-button" aria-disabled={closed || busy}>
+							<span className="upload-button-label">{copy.file}</span>
+							<input
+								type="file"
+								accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm"
+								disabled={closed || busy}
+								onChange={(event) => {
+									const file = event.target.files?.[0];
+									event.target.value = "";
+									if (file) onUpload(file);
+								}}
+							/>
+						</label>
+					</>
 				)}
-				<input
-					ref={inputRef}
-					type="text"
-					name="message"
-					disabled={closed}
-					placeholder={
-						connecting
-							? copy.placeholderConnecting
-							: phone && callState === "idle"
-								? copy.placeholderStart
-								: busy
-									? copy.placeholderWaiting
-									: theme.composerPlaceholder
-					}
-					aria-label={copy.inputAria}
-				/>
-				<button className="btn primary" type="submit" disabled={closed || busy}>
-					{copy.send}
-				</button>
 				{!phone && (
-					<button className="btn" type="button" disabled={ended || busy} onClick={onEnd}>
-						{copy.endSession}
-					</button>
+					<>
+						<input
+							ref={inputRef}
+							type="text"
+							name="message"
+							disabled={closed}
+							placeholder={
+								connecting
+									? copy.placeholderConnecting
+									: busy
+										? copy.placeholderWaiting
+										: theme.composerPlaceholder
+							}
+							aria-label={copy.inputAria}
+						/>
+						<button
+							className="btn primary"
+							type="submit"
+							disabled={closed || busy}
+						>
+							{copy.send}
+						</button>
+						<button
+							className="btn"
+							type="button"
+							disabled={ended || busy}
+							onClick={onEnd}
+						>
+							{copy.endSession}
+						</button>
+					</>
 				)}
 			</form>
 		</div>

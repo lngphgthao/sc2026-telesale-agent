@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
 	DataStatus,
+	LIST_MAX_AGE_MS,
 	LoadMore,
 	SkeletonRows,
 	formatDateTime,
@@ -97,7 +98,7 @@ export function Inbox() {
 		if (customerFilter) params.set("customer_id", customerFilter);
 		return `/api/sessions?${params}`;
 	}, [statusFilter, channelFilter, customerFilter]);
-	const sessions = useApiPage<SessionListItem>(url, INBOX_POLL_MS);
+	const sessions = useApiPage<SessionListItem>(url, INBOX_POLL_MS, LIST_MAX_AGE_MS);
 	const { reload } = sessions;
 	useEffect(() => {
 		if (refreshKey) reload();

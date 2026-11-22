@@ -14,7 +14,7 @@ export function AccountChooser() {
 			body: t.portal.staffBody,
 			action: t.portal.staffAction,
 			icon: "workspace" as const,
-			customer: false,
+			tone: "staff" as const,
 		},
 		{
 			href: "/customer/login",
@@ -22,7 +22,7 @@ export function AccountChooser() {
 			body: t.portal.customerBody,
 			action: t.portal.customerAction,
 			icon: "user" as const,
-			customer: true,
+			tone: "customer" as const,
 		},
 	];
 	return (
@@ -35,11 +35,17 @@ export function AccountChooser() {
 				{options.map((option) => (
 					<article
 						key={option.href}
-						className={option.customer ? "account-option customer" : "account-option"}
+						className={`account-option ${option.tone}`}
 						onPointerMove={(e) => {
 							const r = e.currentTarget.getBoundingClientRect();
-							e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-							e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+							e.currentTarget.style.setProperty(
+								"--mx",
+								`${e.clientX - r.left}px`,
+							);
+							e.currentTarget.style.setProperty(
+								"--my",
+								`${e.clientY - r.top}px`,
+							);
 						}}
 					>
 						<div className="account-icon">
@@ -47,7 +53,10 @@ export function AccountChooser() {
 						</div>
 						<h2>{option.title}</h2>
 						<p>{option.body}</p>
-						<Link href={option.href} className={option.customer ? "btn" : "btn primary"}>
+						<Link
+							href={option.href}
+							className={option.tone === "staff" ? "btn primary" : "btn"}
+						>
 							{option.action}
 							<Icon name="arrow" />
 						</Link>

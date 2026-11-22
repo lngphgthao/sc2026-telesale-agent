@@ -402,7 +402,6 @@ export function ProductsView() {
 				<div>
 					<h1>{copy.title}</h1>
 				</div>
-				<span className="demo-pill">{copy.pill}</span>
 			</div>
 			<Kpis
 				items={[

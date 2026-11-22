@@ -1,6 +1,7 @@
 "use client";
 import {
 	DataStatus,
+	LIST_MAX_AGE_MS,
 	avatarTone,
 	fmtVND,
 	formatDateTime,
@@ -161,24 +162,37 @@ export function ContextPanel() {
 	const { t } = useI18n();
 	const copy = t.workspace.context;
 	const w = useWorkspace();
+	// Cùng URL session với Conversation: dùng cache chung, không poll riêng.
 	const session = useApiResource<SessionResponse>(
 		w.activeSessionId
 			? `/api/sessions/${encodeURIComponent(w.activeSessionId)}`
 			: null,
+		undefined,
+		LIST_MAX_AGE_MS,
 	);
 	const customerId = session.data?.customer?.customer_id ?? null;
 	const base = customerId
 		? `/api/customers/${encodeURIComponent(customerId)}`
 		: null;
-	const customer = useApiResource<CustomerResponse>(base);
+	const customer = useApiResource<CustomerResponse>(
+		base,
+		undefined,
+		LIST_MAX_AGE_MS,
+	);
 	const memory = useApiPage<MemoryEvent>(
 		base && w.contextTab !== "case" ? `${base}/memory-events?limit=50` : null,
+		undefined,
+		LIST_MAX_AGE_MS,
 	);
 	const orders = useApiPage<Order>(
 		base && w.contextTab === "case" ? `${base}/orders` : null,
+		undefined,
+		LIST_MAX_AGE_MS,
 	);
 	const callbacks = useApiPage<Callback>(
 		base && w.contextTab === "case" ? `${base}/callbacks` : null,
+		undefined,
+		LIST_MAX_AGE_MS,
 	);
 	const c = customer.data;
 	const journey = memory.items.map((event) => ({
