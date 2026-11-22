@@ -5,20 +5,18 @@
   "honorific": "cô",
   "calls": {
     "call_1": {
-      "channel": "web_chat",
-      "channel_identity": "web.979637",
+      "channel": "hotline",
       "call_date": "2026-10-01",
       "customer_turns": [
-        "co muon mua Giay sneaker Urban Classic size 41 mau trang, chot luon. So dien thoai 0936814614, giao ve so 43 duong Tran Phu, COD."
+        "Tôi muốn lấy đôi Giày sneaker Urban Classic size 41 màu trắng, chốt luôn nhé. Số điện thoại 0936814614, giao về số 43 đường Trần Phú, thanh toán khi nhận hàng."
       ]
     },
     "call_2": {
-      "channel": "web_chat",
-      "channel_identity": "web.979637",
-      "call_date": "2026-10-07",
+      "channel": "hotline",
+      "days_later": 6,
       "customer_turns": [
-        "Alo em, giày cô mua hôm trước hơi chật, cô muốn đổi sang size 42, cùng màu, số 0936814614 hôm trước.",
-        "u em xem lai giup co nhe, ghi lai doi size cho don do luon."
+        "Alo em, giày cô lấy hôm trước hơi nhỏ, cô muốn đổi sang size 42, màu cũ, số 0936814614 đấy.",
+        "Ừ em xem lại giúp, ghi nhận đổi size cho đơn hàng đó nhé."
       ]
     }
   }

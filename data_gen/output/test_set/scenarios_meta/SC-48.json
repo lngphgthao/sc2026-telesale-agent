@@ -3,5 +3,7 @@
   "region": "nam",
   "split": "golden",
   "synthetic": true,
-  "calls": {}
+  "calls": {
+    "call_1": {}
+  }
 }

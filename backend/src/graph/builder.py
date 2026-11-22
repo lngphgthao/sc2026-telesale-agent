@@ -21,6 +21,7 @@ from src.graph.nodes.input_nodes import (
 )
 from src.graph.nodes.persistence_nodes import persist_turn_node
 from src.graph.nodes.planner import plan_step_node
+from src.graph.nodes.prefetch import prefetch_node
 from src.graph.nodes.safety_nodes import (
     handoff_to_human_node,
     output_guardrail_node,
@@ -144,6 +145,7 @@ def build_graph(checkpointer=None):
     add_node("request_identity", request_identity_node)
     add_node("build_call_brief", build_call_brief_node)
     add_node("refresh_call_brief", refresh_call_brief_node)
+    add_node("prefetch", prefetch_node)
     add_node("plan_step", plan_step_node)
     add_node("safe_fallback", safe_fallback_node)
     add_node("tools", tool_node)
@@ -163,7 +165,10 @@ def build_graph(checkpointer=None):
     workflow.add_edge("normalize_input", "resolve_identity")
     workflow.add_conditional_edges("resolve_identity", route_after_identity)
     workflow.add_edge("request_identity", "finalize_reply")
-    workflow.add_conditional_edges("build_call_brief", route_after_call_brief)
+    # Deterministic quote/stock prefetch (and a clear-cut order.create) runs before the planner.
+    workflow.add_conditional_edges("build_call_brief", route_after_call_brief,
+                                   {"plan_step": "prefetch", "request_identity": "request_identity"})
+    workflow.add_edge("prefetch", "plan_step")
     workflow.add_edge("safe_fallback", "finalize_reply")
 
     workflow.add_conditional_edges("plan_step", route_after_plan, {"tools": "validate_tool_calls", "output_guardrail": "output_guardrail"})

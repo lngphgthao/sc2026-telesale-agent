@@ -1217,6 +1217,33 @@ class CatalogSearchInput(BaseModel):
     )
 
 
+def _name_phrases(query: str, limit: int = 8) -> List[str]:
+    """The whole query, then shorter runs of its words (the planner often appends 'máy lọc không khí').
+
+    "AirPure X máy lọc không khí" has no product name containing the whole string, but its leading
+    words "AirPure X" do. Longest runs first, runs of one short word are skipped.
+    """
+    words = query.strip().split()
+    phrases = [" ".join(words)] if words else []
+    # Leading runs first, then trailing runs: a name is usually the part the customer said first or last.
+    runs = [words[:size] for size in range(len(words) - 1, 0, -1)] + \
+           [words[-size:] for size in range(len(words) - 1, 0, -1)]
+    for run in runs:
+        phrase = " ".join(run)
+        distinctive = any(_memory_norm(word) not in _GENERIC_NAME_WORDS for word in run)
+        if distinctive and len(phrase) >= 4 and phrase not in phrases:
+            phrases.append(phrase)
+    return phrases[:limit]
+
+
+# Category words shared by many product names; a run made only of these would match the wrong SKU.
+_GENERIC_NAME_WORDS = {
+    "may", "loc", "khong", "khi", "noi", "chien", "dau", "giay", "ao", "quat", "dung", "binh", "sua", "xe",
+    "day", "ghe", "ngoi", "o", "to", "cho", "be", "cua", "cai", "con", "mau", "so", "gio", "hut", "ham",
+    "tiet", "trung", "say", "kho", "dien", "doi", "nuoc", "tru", "gia", "dung",
+}
+
+
 @tool("catalog.search", args_schema=CatalogSearchInput)
 def catalog_search(
     query: Optional[str] = None,
@@ -1240,8 +1267,12 @@ def catalog_search(
             # Name lookup supplies SKUs. Qdrant still supplies the product text.
             name_query = _get_supabase().table("products").select("sku")
             if callable(getattr(name_query, "ilike", None)):
-                literal = query.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-                named_candidates = _rows(_execute_supabase_query(name_query.ilike("name", f"%{literal}%").limit(6)))
+                for phrase in _name_phrases(query):
+                    literal = phrase.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+                    named_candidates = _rows(_execute_supabase_query(
+                        _get_supabase().table("products").select("sku").ilike("name", f"%{literal}%").limit(6)))
+                    if named_candidates:
+                        break
         if not sku:
             try:
                 engine = _get_catalog_engine()
@@ -1270,7 +1301,8 @@ def catalog_search(
             )
         )
         if not candidate_skus:
-            return {"items": []}
+            # An empty list from a broken index is not "no such product"; say so.
+            return {"items": [], "retrieval_degraded": True} if retrieval_degraded else {"items": []}
         if engine is None:
             try:
                 engine = _get_catalog_engine()
@@ -2696,6 +2728,30 @@ def _return_window_days(order_day: str, reason: Optional[str], category: str) ->
     return 7
 
 
+_IN_TRANSIT_STATUSES = {"created", "confirmed", "processing", "shipping", "shipped", "in_transit"}
+
+
+def _effective_order_status(row: Any, on: Optional[str] = None) -> str:
+    """Stored status, or delivered once the call date reaches the computed delivery date.
+
+    order.create stores status=created and nothing advances it. An order placed on an
+    earlier call counts as delivered from its estimated delivery day onward.
+    """
+    stored = str((row or {}).get("status") or "")
+    if stored not in _IN_TRANSIT_STATUSES:
+        return stored
+    order_day = str((row or {}).get("order_date") or "")[:10]
+    today = _parse_iso_date(str(on)[:10]) if on else None
+    if not order_day or today is None:
+        return stored
+    address = (row or {}).get("delivery_address")
+    try:
+        due = date.fromisoformat(compute_estimated_delivery(order_day, address))
+    except ValueError:
+        return stored
+    return "delivered" if today >= due else stored
+
+
 @tool("order.update", args_schema=OrderUpdateInput)
 def order_update(
     order_id: str,
@@ -2742,12 +2798,21 @@ def order_update(
             old_price, line_qty, phone = None, 1, None
             exchange_count = 0
             if action in {"exchange_size", "exchange_product", "return"}:
-                if str(previous_order.get("status") or "") != "delivered":
+                if _effective_order_status(previous_order, on) != "delivered":
                     return {"order_id": clean_order_id, "status": "rejected", "error": "not_delivered", "fee_vnd": 0}
                 line = connection.execute(text(
                     "SELECT unit_price_vnd, quantity FROM order_items "
                     "WHERE order_id=:id AND (sku=:sku OR variant_sku=:sku) LIMIT 1"
                 ), {"id": clean_order_id, "sku": line_sku.strip()}).mappings().first()
+                if line is None:
+                    # The planner may name the parent product (SKU-SN-CAS) for the ordered variant
+                    # (SKU-SN-CAS-43-DEN). Accept it when exactly one line of this order belongs to it.
+                    prefix = line_sku.strip() + "-%"
+                    lines = connection.execute(text(
+                        "SELECT unit_price_vnd, quantity FROM order_items "
+                        "WHERE order_id=:id AND (sku LIKE :prefix OR variant_sku LIKE :prefix)"
+                    ), {"id": clean_order_id, "prefix": prefix}).mappings().all()
+                    line = lines[0] if len(lines) == 1 else None
                 if line is None or line.get("unit_price_vnd") is None:
                     return {"order_id": clean_order_id, "status": "line_not_found", "fee_vnd": 0}
                 category = str((_catalog_by_sku().get(line_sku.strip()) or {}).get("category") or "")
@@ -2759,9 +2824,11 @@ def order_update(
                 line_qty = int(line.get("quantity") or 1)
                 phone = connection.execute(text("SELECT phone FROM customers WHERE customer_id=:id"), {"id": previous_order["customer_id"]}).scalar_one_or_none()
                 if _columns(connection, "order_requests"):
+                    # The same exchange asked again (next turn: "ghi nhận đổi size cho đơn đó") is not a second exchange.
                     exchange_count = int(connection.execute(text(
-                        "SELECT COUNT(*) FROM order_requests WHERE order_id=:id AND action LIKE 'exchange%'"
-                    ), {"id": clean_order_id}).scalar_one() or 0)
+                        "SELECT COUNT(*) FROM order_requests WHERE order_id=:id AND action LIKE 'exchange%' "
+                        "AND COALESCE(new_variant_sku, '') <> COALESCE(:variant, '')"
+                    ), {"id": clean_order_id, "variant": new_variant_sku}).scalar_one() or 0)
         if (engine.dialect.name == "postgresql" or runtime) and action in {"exchange_size", "exchange_product"}:
             from concurrent.futures import ThreadPoolExecutor
             from contextvars import copy_context
@@ -2790,7 +2857,31 @@ def order_update(
             if order_row is None:
                 return {"order_id": clean_order_id, "status": "not_found", "fee_vnd": 0}
             fee_vnd = 0
-            if str(action).startswith("exchange") and _columns(connection, "order_requests"):
+            replayed = False
+            if _columns(connection, "order_requests"):
+                # Idempotent request: same order, action and target (variant or address) returns the
+                # first request instead of filing a second one (and charging the 2nd-exchange fee).
+                same = connection.execute(
+                    text(
+                        "SELECT request_id, status, fee_vnd FROM order_requests "
+                        "WHERE order_id = :order_id AND action = :action "
+                        "AND COALESCE(new_variant_sku, '') = COALESCE(:variant, '') "
+                        "AND COALESCE(new_address, '') = COALESCE(:address, '') "
+                        "ORDER BY request_id LIMIT 1"
+                    ),
+                    {"order_id": clean_order_id, "action": action, "variant": new_variant_sku, "address": address},
+                ).mappings().first()
+                if same is not None:
+                    replayed = True
+                    fee_vnd = int(same.get("fee_vnd") or 0)
+                    if request_status == "pickup_scheduled" and same.get("status") != "pickup_scheduled":
+                        connection.execute(
+                            text("UPDATE order_requests SET status = :status WHERE request_id = :request_id"),
+                            {"status": request_status, "request_id": same["request_id"]},
+                        )
+                    elif same.get("status"):
+                        request_status = str(same["status"])
+            if not replayed and str(action).startswith("exchange") and _columns(connection, "order_requests"):
                 previous = connection.execute(
                     text(
                         "SELECT COUNT(*) FROM order_requests "
@@ -2799,7 +2890,9 @@ def order_update(
                     {"order_id": clean_order_id},
                 ).scalar_one()
                 fee_vnd = 20_000 if old_policy else 0 if int(previous or 0) == 0 else 60_000
-            if _columns(connection, "order_requests"):
+            if replayed:
+                pass
+            elif _columns(connection, "order_requests"):
                 connection.execute(
                     text(
                         "INSERT INTO order_requests ("
@@ -2835,6 +2928,8 @@ def order_update(
                     "fee_vnd": 0,
                 }
         result = {"order_id": clean_order_id, "status": request_status, "fee_vnd": fee_vnd, **price_adjustment}
+        if replayed:
+            result["replayed"] = True
         if request_status == "pickup_scheduled":
             start = _parse_iso_date(on) or date.today()
             result["pickup_from"] = _add_business_days(start, 1).isoformat()
@@ -2882,6 +2977,8 @@ def order_status(
             amount_column = "total_vnd" if "total_vnd" in order_columns else "total_amount_vnd"
             tracking_column = "tracking" if "tracking" in order_columns else "tracking_number"
             selected = "order_id, customer_id, order_date, status"
+            if "delivery_address" in order_columns:
+                selected += ", delivery_address"
             if tracking_column in order_columns:
                 selected += f", {tracking_column}"
             if amount_column in order_columns:
@@ -2940,7 +3037,7 @@ def order_status(
                         "order_id": row["order_id"],
                         "customer_id": row["customer_id"],
                         "order_date": str(row["order_date"]),
-                        "status": row["status"],
+                        "status": _effective_order_status(row, on),
                         "tracking": tracking,
                         "total_vnd": amount,
                         "tracking_number": tracking,
@@ -3211,10 +3308,98 @@ def _memory_utterance() -> str:
         if isinstance(content, str) and content.strip():
             parts.append(content)
     context = (runtime.state or {}).get("current_call_context") or {}
-    for extra in (context.get("original_text"), runtime.customer_text):
+    state = runtime.state or {}
+    for extra in (context.get("original_text"), runtime.customer_text, state.get("intake_normalized"),
+                  state.get("normalized_text")):
         if isinstance(extra, str) and extra.strip() and extra not in parts:
             parts.append(extra)
     return "\n".join(parts)
+
+
+_VI_DIGITS = {"khong": 0, "mot": 1, "hai": 2, "ba": 3, "bon": 4, "tu": 4, "nam": 5, "lam": 5,
+              "sau": 6, "bay": 7, "tam": 8, "chin": 9}
+_VI_SCALES = {"nghin": 1000, "ngan": 1000, "k": 1000, "trieu": 1_000_000, "tr": 1_000_000, "cu": 1_000_000,
+              "ty": 1_000_000_000, "ti": 1_000_000_000}
+_VI_NUMBER_WORDS = set(_VI_DIGITS) | set(_VI_SCALES) | {"muoi", "tram", "linh", "le", "ruoi"}
+
+
+def _memory_tokens(text: str) -> List[str]:
+    """Folded tokens; digit groups such as 5.000.000 or 4,8 become one token."""
+    joined = re.sub(r"(?<=\d)[.,](?=\d{3}\b)", "", _memory_norm(text))
+    return re.findall(r"\d+|[a-z]+", joined)
+
+
+def _parse_vi_number(run: List[str]) -> Optional[int]:
+    """Value of one run of number tokens: 'bay trieu hai tram chin muoi nghin', '7 trieu 690', '25'."""
+    total, group, pending, last_scale = 0, 0, None, None
+    for token in run:
+        if token.isdigit():
+            if last_scale and group == 0 and pending is None and last_scale >= 1000:
+                total += int(token) * (last_scale // 1000 if len(token) <= 3 else 1)
+                last_scale = None
+                continue
+            pending = int(token)
+        elif token in _VI_DIGITS:
+            pending = _VI_DIGITS[token]
+        elif token == "muoi":
+            group += (pending if pending is not None else 1) * 10
+            pending = None
+        elif token == "tram":
+            group += (pending if pending is not None else 1) * 100
+            pending = None
+        elif token in _VI_SCALES:
+            amount = group + (pending or 0)
+            total += (amount or 1) * _VI_SCALES[token]
+            group, pending, last_scale = 0, None, _VI_SCALES[token]
+        elif token == "ruoi" and last_scale:
+            total += last_scale // 2
+    total += group + (pending or 0)
+    return total if run else None
+
+
+def _memory_numbers(tokens: List[str]) -> set:
+    """Every number written in digits or Vietnamese words, plus each bare digit token."""
+    found: set = set()
+    run: List[str] = []
+    for token in tokens + [""]:
+        if token and (token.isdigit() or token in _VI_NUMBER_WORDS):
+            run.append(token)
+            if token.isdigit():
+                found.add(int(token))
+            continue
+        if run and any(item.isdigit() or item in _VI_DIGITS or item in {"muoi", "tram"} for item in run):
+            value = _parse_vi_number(run)
+            if value is not None:
+                found.add(value)
+        run = []
+    return found
+
+
+def _evidence_supported(evidence: str, utterance: str) -> bool:
+    """Exact folded span, or the same words with numbers/dialect spelling rewritten.
+
+    The planner often turns 'năm triệu' into '5.000.000' or 'hông' into 'không'. Accept
+    the span when every number it states was said by the customer and most of its words
+    occur in the customer's text.
+    """
+    span = _memory_norm(evidence)
+    folded = _memory_norm(utterance)
+    if len(span) < 2 or not folded:
+        return False
+    if span in folded:
+        return True
+    span_tokens, utterance_tokens = _memory_tokens(evidence), _memory_tokens(utterance)
+    if not span_tokens:
+        return False
+    span_numbers = {value for value in _memory_numbers(span_tokens) if value}
+    if span_numbers and not span_numbers <= _memory_numbers(utterance_tokens):
+        return False
+    words = [token for token in span_tokens if not token.isdigit() and token not in _VI_NUMBER_WORDS]
+    if len(words) < 2:
+        return False
+    vocabulary = set(utterance_tokens)
+    matched = sum(1 for token in words if token in vocabulary)
+    return matched >= 2 and matched / len(words) >= 0.75
 
 
 def _memory_ids() -> Dict[str, Any]:
@@ -3275,8 +3460,9 @@ def memory_write(
     if layer == "episodic":
         return {"status": "rejected", "error": "episode_closes_at_session_end", "key": key, **ids}
     span = _memory_norm(evidence)
-    utterance = _memory_norm(_memory_utterance())
-    if len(span) < 2 or not utterance or span not in utterance:
+    raw_utterance = _memory_utterance()
+    utterance = _memory_norm(raw_utterance)
+    if not _evidence_supported(evidence, raw_utterance):
         return {"status": "rejected", "error": "memory_requires_customer_evidence", "key": key, **ids}
     if span in _GREETINGS:
         return {"status": "rejected", "error": "memory_rejects_small_talk", "key": key, **ids}

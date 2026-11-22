@@ -9,19 +9,19 @@
       "channel_identity": "zalo.7450579659",
       "call_date": "2026-10-05",
       "customer_turns": [
-        "alo em, anh can may loc hong khi cho phong 35 met vuong, khoang 7 trieu thoi, nha anh hong co tre con.",
-        "duoc r, anh de hoi vo r se goi lai cho em.",
-        "so dien thoai anh la 0961529762, ten anh nam."
+        "alo em, anh muon hoi may loc hong khi samsung ax40 cho phong 35 met vuong, tien khoang 8 trieu, nha anh hong co con nho.",
+        "duoc r, de anh hoi vo xong r anh goi lai cho em nha.",
+        "so dien thoai anh la 0961529762, ten anh la nam."
       ]
     },
     "call_2": {
       "channel": "zalo_oa",
       "channel_identity": "zalo.7450579659",
-      "call_date": "2026-10-10",
+      "days_later": 5,
       "customer_turns": [
-        "Alo em, anh gọi lại về cái Máy lọc hông khí Samsung AX40 hôm trước nha, lúc trước anh có liên hệ qua Zalo.",
-        "May nay ket noi duoc vs Apple HomeKit ha em?",
-        "thoi duoc, de anh coi them chut nha."
+        "Alo em, anh gọi lại về cái Máy lọc hông khí Samsung AX40 hôm trước, hôm trước mình có nói qua Zalo r.",
+        "May nay co dung duoc vs Apple HomeKit hong em?",
+        "o, de anh coi them chut nha."
       ]
     }
   }

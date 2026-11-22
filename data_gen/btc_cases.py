@@ -237,7 +237,7 @@ def build(G, cat, promos, crm, level="M1"):
         "Phiên cũ >6 tháng: địa chỉ phải XÁC NHẬN lại bằng câu hỏi đóng, không hỏi mở.",
         {"call_1": {
             "customer_goal": "đổi máy cũ AirPure X lên AirPure Pro", "seed_history": list(C["C031"]["sessions"]),
-            "customer_turns": ["Chào em, chị là Oanh, hồi tháng hai chị mua máy lọc không khí bên em, giờ chị muốn lên đời cái Pro.",
+            "customer_turns": ["Chào em, chị là Oanh, hồi tháng hai chị mua máy lọc không khí bên em, giờ chị muốn lên đời cái AirPure Pro.",
                                "Máy cũ chị đưa lại được không, có giảm gì không em?",
                                "Địa chỉ cũ vẫn đúng đó em. Ok chị lấy, thanh toán COD."],
             "must_carry_over": ["order_history"], "must_not_ask": ["product_owned"],

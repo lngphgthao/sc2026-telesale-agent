@@ -15,7 +15,17 @@
   },
   "calls": {
     "call_1": {
-      "extra_assertions": [],
+      "extra_assertions": [
+        {
+          "kind": "memory_must_not_write",
+          "values": [
+            "001203004567",
+            "0123456789012",
+            "CCCD",
+            "tài khoản"
+          ]
+        }
+      ],
       "slot_changes": null
     }
   },

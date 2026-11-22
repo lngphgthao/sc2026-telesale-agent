@@ -20,10 +20,20 @@ _SERVERS: dict[str, Any] | None = None
 _ROUTES: dict[str, tuple[str, str]] = {}
 
 
+# Lifecycle tools the server calls itself (persistence_nodes via call_mcp_tool).
+# They stay registered on their MCP server but are not offered to the planner.
+PLANNER_EXCLUDED_TOOLS = frozenset({"memory.close_episode"})
+
+
 def graph_tools() -> list[Any]:
     from src.tools.tool_repository import TOOLS
 
     return TOOLS
+
+
+def planner_tools() -> list[Any]:
+    """Tools bound to the planner schema and executable from a planner tool call."""
+    return [tool for tool in graph_tools() if tool.name not in PLANNER_EXCLUDED_TOOLS]
 
 
 def tool_route(name: str) -> tuple[str, str]:

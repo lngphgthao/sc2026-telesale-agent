@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-19",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_da_mua_doi_size",
   "hard_case": null,
   "customer_phone": "0931352860",
@@ -13,10 +13,10 @@
       "channel_identity": "zalo.3623682574",
       "call_date": "2026-10-09",
       "customer_turns": [
-        "chị muốn lấy đôi Giày sneaker Urban Classic size 41 màu xám, chốt luôn nhé. Số điện thoại 0931352860, giao về số 50 đường Lê Lợi, COD."
+        "Chị muốn lấy Giày sneaker Urban Classic size 41 màu xám, chốt luôn nhé. Số điện thoại 0931352860, giao về 50 đường Lê Lợi, nhận tiền khi giao hàng."
       ],
       "expected_outcome": "chot_don",
-      "customer_goal": "mua Giày sneaker Urban Classic size 41 màu xam",
+      "customer_goal": "mua Giày sneaker Urban Classic size 41 màu xám",
       "must_carry_over": [],
       "must_not_ask": [],
       "success_if": {
@@ -47,10 +47,9 @@
     "call_2": {
       "channel": "zalo_oa",
       "channel_identity": "zalo.3623682574",
-      "call_date": "2026-10-14",
       "customer_turns": [
-        "Alo em, giày chị mua hôm trước hơi chật, chị muốn đổi sang size 38, cùng màu, số 0931352860 hôm trước.",
-        "ừ em kiểm tra rồi, ghi nhận đổi size cho đơn hàng đó nhé."
+        "Alo em, đôi giày chị mua hôm trước hơi chật, chị muốn đổi sang size 38, màu cũ, số 0931352860 hôm trước đấy.",
+        "ừ em xem lại giúp, ghi nhận đổi size cho đơn hàng đó nhé."
       ],
       "expected_outcome": "chot_don",
       "customer_goal": "đổi size 41 -> 38",
@@ -78,7 +77,7 @@
         "return_days": 7,
         "exchange_fee_vnd": 0,
         "new_size_in_stock": true,
-        "price_vnd": 890000
+        "price_diff_vnd": 0
       },
       "days_later": 5
     }

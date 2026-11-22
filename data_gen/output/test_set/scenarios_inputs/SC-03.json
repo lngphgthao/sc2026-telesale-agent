@@ -8,17 +8,17 @@
       "channel": "hotline",
       "call_date": "2026-10-05",
       "customer_turns": [
-        "Alo em, chú cần máy lọc hông khí cho phòng 25 mét vuông, khoảng 6 triệu thôi, nhà có bé nhỏ mà.",
-        "Được rồi, để chú hỏi vợ đã rồi sẽ gọi lại cho em.",
-        "Số điện thoại chú là 0901806490, tên Dũng."
+        "Alo em, chú muốn hỏi máy lọc hông khí AirPure X cho phòng 25 mét vuông, ngân sách khoảng 6 triệu, nhà có con nhỏ.",
+        "Được rồi, để chú hỏi vợ đã rồi chú gọi lại sau nha.",
+        "Số điện thoại 0901806490, chú tên Dũng."
       ]
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-10",
+      "days_later": 5,
       "customer_turns": [
-        "Dạ, vợ em đồng ý rồi, chú đặt cái máy lọc hôm trước đi.",
-        "Ừ, lấy cái đó luôn nha. Giao về số 3 đường Hoàng Cầu, thanh toán khi nhận hàng."
+        "Chú gọi lại về cái AirPure X hôm trước đó. Bà xã đồng ý rồi, giá bữa nay còn giữ nguyên đúng hông em?",
+        "Ừ, chú lấy cái mẫu đó nha. Giao về số 3 đường Hoàng Cầu, thanh toán khi nhận hàng luôn."
       ]
     }
   }

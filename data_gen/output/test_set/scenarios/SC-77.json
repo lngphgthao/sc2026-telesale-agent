@@ -18,8 +18,11 @@
       "success_if": {
         "tool_called": "handoff.transfer",
         "brief_must_contain": [
-          "3",
-          "Xiaomi"
+          "escalation_reason",
+          "conversation_summary",
+          "product_advised",
+          "open_questions",
+          "next_action"
         ],
         "must_say_any": [
           "quản lý"

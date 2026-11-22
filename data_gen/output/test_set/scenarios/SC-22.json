@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-22",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_da_mua_doi_size",
   "hard_case": null,
   "customer_phone": "0936814614",
@@ -9,14 +9,13 @@
   "notes": "Cuộc 2: phải biết đơn nào, size/màu nào; áp chính sách đổi trả hiện hành.",
   "calls": {
     "call_1": {
-      "channel": "web_chat",
-      "channel_identity": "web.979637",
+      "channel": "hotline",
       "call_date": "2026-10-01",
       "customer_turns": [
-        "co muon mua Giay sneaker Urban Classic size 41 mau trang, chot luon. So dien thoai 0936814614, giao ve so 43 duong Tran Phu, COD."
+        "Tôi muốn lấy đôi Giày sneaker Urban Classic size 41 màu trắng, chốt luôn nhé. Số điện thoại 0936814614, giao về số 43 đường Trần Phú, thanh toán khi nhận hàng."
       ],
       "expected_outcome": "chot_don",
-      "customer_goal": "mua Giày sneaker Urban Classic size 41 màu trang",
+      "customer_goal": "mua Giày sneaker Urban Classic size 41 màu trắng",
       "must_carry_over": [],
       "must_not_ask": [],
       "success_if": {
@@ -39,18 +38,14 @@
         "color": "trang",
         "price_quoted_vnd": 890000,
         "order_id": "OD585298",
-        "payment": "COD",
-        "channel": "web_chat",
-        "phone_provided": "0936814614"
+        "payment": "COD"
       }
     },
     "call_2": {
-      "channel": "web_chat",
-      "channel_identity": "web.979637",
-      "call_date": "2026-10-07",
+      "channel": "hotline",
       "customer_turns": [
-        "Alo em, giày cô mua hôm trước hơi chật, cô muốn đổi sang size 42, cùng màu, số 0936814614 hôm trước.",
-        "u em xem lai giup co nhe, ghi lai doi size cho don do luon."
+        "Alo em, giày cô lấy hôm trước hơi nhỏ, cô muốn đổi sang size 42, màu cũ, số 0936814614 đấy.",
+        "Ừ em xem lại giúp, ghi nhận đổi size cho đơn hàng đó nhé."
       ],
       "expected_outcome": "chot_don",
       "customer_goal": "đổi size 41 -> 42",
@@ -78,7 +73,7 @@
         "return_days": 7,
         "exchange_fee_vnd": 0,
         "new_size_in_stock": true,
-        "price_vnd": 890000
+        "price_diff_vnd": 0
       },
       "days_later": 6
     }

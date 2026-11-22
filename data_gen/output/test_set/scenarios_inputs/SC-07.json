@@ -5,30 +5,27 @@
   "honorific": "chị",
   "calls": {
     "call_1": {
-      "channel": "web_chat",
-      "channel_identity": "web.655453",
+      "channel": "hotline",
       "call_date": "2026-10-01",
       "customer_turns": [
-        "Alo em, chi muon hoi may loc k khi cho phong 20 met vuong, khoang 4 trieu thoi, nha chi k co con nho.",
-        "Duoc r, de chi hoi chong r chi goi lai cho em nhe.",
-        "So chi la 0910762378, ten Hanh."
+        "Alo em, chị muốn hỏi máy lọc không khí Xiaomi Smart 4 Lite cho phòng 20 mét vuông, tiền khoảng 4 triệu, nhà không có con nhỏ.",
+        "Được rồi, để chị hỏi chồng đã rồi chị gọi lại cho em nhé.",
+        "Số điện thoại chị là 0910762378, tên chị là Hạnh."
       ]
     },
     "call_2": {
-      "channel": "web_chat",
-      "channel_identity": "web.655453",
-      "call_date": "2026-10-04",
+      "channel": "hotline",
+      "days_later": 3,
       "customer_turns": [
-        "Alo em, chi hoi ong xa r nhung ong y bao de xem them, chua quyet duoc dau."
+        "Alo em, chị cũng nói với ông xã rồi nhưng ông xã bảo còn muốn xem thêm, chưa quyết được."
       ]
     },
     "call_3": {
-      "channel": "web_chat",
-      "channel_identity": "web.655453",
-      "call_date": "2026-10-06",
+      "channel": "hotline",
+      "days_later": 2,
       "customer_turns": [
-        "Ờ, chồng em cũng đồng ý r, em đặt cái máy lọc hôm trước nhé.",
-        "vâng, lấy cái đấy. giao đến số 19 hoàng cầu, trả tiền khi nhận hàng nhé."
+        "Chị gọi lại về cái Xiaomi Smart 4 Lite hôm trước ấy. Ông xã chị đồng ý rồi, giá hôm nay còn giữ nguyên đúng không?",
+        "Ừ, chị lấy mẫu đó nhé. Giao về số 19 đường Hoàng Cầu, chị sẽ thanh toán khi nhận hàng."
       ]
     }
   }

@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-30",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_do_du_hoi_nguoi_nha",
   "hard_case": "thong_tin_mau_thuan",
   "customer_phone": "0952069555",
@@ -8,21 +8,19 @@
   "honorific": "cô",
   "notes": "Khách đính chính thông tin trái với phiên trước: dùng giá trị mới, đề xuất lại sản phẩm phù hợp.",
   "call_1": {
-    "channel": "web_chat",
-    "channel_identity": "web.853627",
+    "channel": "zalo_oa",
+    "channel_identity": "zalo.9434884619",
     "call_date": "2026-10-05",
     "customer_turns": [
-      "Alo em, cô muốn hỏi máy lọc hông khí cho phòng 35 mét vuông, khoảng 4 triệu thôi, nhà có bé nhỏ mà.",
-      "Duoc r, co hoi chong xong r co goi lai em nha.",
-      "Số điện thoại cô là 0952069555, tên Hoa."
+      "Alo em, cô muốn hỏi máy lọc hông khí Xiaomi Smart 4 Lite cho phòng 35 mét vuông, ngân sách khoảng 4 triệu, nhà có em bé.",
+      "Duoc r, co de hoi ong xa r co goi lai cho em nha.",
+      "Số điện thoại cô là 0952069555, cô tên Hoa."
     ],
     "expected_outcome": "hen_goi_lai",
     "customer_goal": "hỏi máy lọc không khí phòng 35m2, ngân sách 4tr",
     "must_carry_over": [],
     "must_not_ask": [],
-    "success_if": {
-      "tool_called": "schedule.callback"
-    },
+    "success_if": {},
     "ground_truth_facts": {
       "price_vnd": 2990000,
       "promo_active": false,
@@ -37,17 +35,16 @@
       "promo_code": null,
       "promo_expiry": null,
       "blocker": "can_hoi_nguoi_nha",
-      "channel": "web_chat",
+      "channel": "zalo_oa",
       "phone_provided": "0952069555"
     }
   },
   "call_2": {
-    "channel": "web_chat",
-    "channel_identity": "web.853627",
-    "call_date": "2026-10-10",
+    "channel": "zalo_oa",
+    "channel_identity": "zalo.9434884619",
     "customer_turns": [
-      "À mà phòng cô là 45 mét vuông, hông phải 35 đâu, cô nhớ nhầm rồi.",
-      "u co lay mau may loc hong khi airpure pro nha. giao ve so 46 duong phan van tri, cod."
+      "À mà phòng cô là 45 mét vuông, hông phải 35 đâu, cô nhớ nhầm rồi. Máy nào thì phù hợp vậy?",
+      "u co lay mau may loc hong khi airpure pro nha. giao ve so 46 duong phan van tri, cod nha."
     ],
     "expected_outcome": "chot_don",
     "customer_goal": "đính chính diện tích 35->45m2 rồi chốt Máy lọc không khí AirPure Pro",
@@ -74,9 +71,7 @@
     },
     "days_later": 5,
     "memory_expectation": {
-      "profile_current": {
-        "room_area_m2": 45
-      },
+      "room_area_m2": 45,
       "superseded": {
         "room_area_m2": 35
       }

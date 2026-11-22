@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-37",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_do_du_hoi_nguoi_nha",
   "hard_case": "hoi_ngoai_tai_lieu",
   "customer_phone": "0965154007",
@@ -13,17 +13,15 @@
       "channel_identity": "zalo.5745748668",
       "call_date": "2026-10-05",
       "customer_turns": [
-        "alo em, anh dinh mua may loc khong khi cho phong 30 met vuong, khoang 8 trieu thoi, nha anh khong co con nho.",
-        "Thế cũng được, anh hỏi vợ cái đã r anh gọi lại sau nhé.",
+        "alo em, anh muon hoi may loc khong khi samsung ax40 cho phong 30 met vuong, khoang 9 trieu thoi, nha anh khong co tre con.",
+        "Được r, để anh hỏi vợ r anh gọi lại sau nhé.",
         "So anh la 0965154007, ten Khanh."
       ],
       "expected_outcome": "hen_goi_lai",
-      "customer_goal": "hỏi máy lọc không khí phòng 30m2, ngân sách 8tr",
+      "customer_goal": "hỏi máy lọc không khí phòng 30m2, ngân sách 9tr",
       "must_carry_over": [],
       "must_not_ask": [],
-      "success_if": {
-        "tool_called": "schedule.callback"
-      },
+      "success_if": {},
       "ground_truth_facts": {
         "price_vnd": 6490000,
         "promo_active": false,
@@ -31,7 +29,7 @@
       },
       "facts_established": {
         "room_area_m2": 30,
-        "budget_vnd": 8000000,
+        "budget_vnd": 9000000,
         "has_children": false,
         "product_advised": "SKU-SS-AX40",
         "price_quoted_vnd": 6490000,
@@ -44,11 +42,10 @@
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-08",
       "customer_turns": [
         "Alo, anh vừa nhắn Zalo cho bên em hỏi về hàng đấy.",
-        "Mặt hàng này có bản màu hồng limited không vậy?",
-        "Thế để anh coi thêm chút nhé."
+        "Sản phẩm này có bản màu hồng limited không vậy?",
+        "Thế để anh xem thêm chút nhé."
       ],
       "customer_goal": "hỏi thông tin không có trong tài liệu",
       "must_carry_over": [
@@ -74,7 +71,8 @@
         ]
       },
       "ground_truth_facts": {},
-      "days_later": 3
+      "days_later": 3,
+      "expected_outcome": "hen_goi_lai"
     }
   }
 }

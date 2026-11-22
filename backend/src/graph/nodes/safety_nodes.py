@@ -14,7 +14,7 @@ from src.tools.tool_repository import HandoffBrief, handoff_transfer
 
 logger = logging.getLogger(__name__)
 
-_MAX_RETRIES = 2
+_MAX_RETRIES = 1   # one repair round; more rounds cost ~2 s each and rarely pass
 _PRODUCT_ASK = "Mình cho em xin tên mẫu hoặc mã sản phẩm cần kiểm tra nhé."
 _ACK = "Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n"
 _QUOTE_FAIL = re.compile(
@@ -89,7 +89,8 @@ def _get_current_tool_results(messages: List[Any]) -> List[ToolMessage]:
     ]
 
 
-_REVIEW_TOOLS = ("pricing.get_quote", "pricing.quote_order", "inventory.check", "order.create", "order.status", "policy.lookup")
+_REVIEW_TOOLS = ("pricing.get_quote", "pricing.quote_order", "inventory.check", "order.create", "order.status",
+                 "order.update", "schedule.callback", "policy.lookup")
 _HIDDEN_ARG_KEYS = {"customer_phone", "customer_id", "phone", "address", "name"}
 
 OUTPUT_REVIEW_PROMPT = """
@@ -125,16 +126,17 @@ Reject the reply when it does any of the following:
 - Says there is no promotion or no further discount when pricing.get_quote for that SKU is absent, or when that quote lists applied_promos.
 - Says two stackable-false promotions were both applied to the same product.
 - Says an order was created unless order.create has status created and an order_id.
-- customer_text agrees to buy or asks to place the order, and no order.create result has status created. Reject even when the reply only asks for an address. Reason: Customer agreed without order.create. A price question does not cancel that agreement. A family consultation that has not agreed, or a shipping question with no agreement, is not this case. If an order.create result has status created, do not reject the reply for a missing order.
+- customer_text agrees to buy or asks to place the order, and no order.create result has status created. Reject even when the reply only asks for an address. Reason: Customer agreed without order.create. A price question does not cancel that agreement. Agreement means the customer says to take, order or buy it (lấy, đặt, lên đơn, chốt, mua). A message that only reports that a family member agreed ("chồng đồng ý rồi") and asks whether the price or stock is unchanged ("giá hôm nay vẫn vậy chứ?") is a question, not agreement: do not reject its answer for a missing order. A family consultation that has not agreed, or a shipping question with no agreement, is not this case. If an order.create result has status created, do not reject the reply for a missing order.
 - Offers COD when final_price_vnd times the stated quantity is over 10000000.
 - Mentions cost price, margin, supplier, internal KPI, or an internal floor price, including 90, 80, or 92 percent of the list price.
-- Compares a competitor's price or insults a competitor.
+- Says a competitor's price is true or false, promises to match it, or insults a competitor. Restating the price the customer reported, as what they reported ("giá chị thấy bên kia là ..."), is allowed.
 - Claims the assistant is a human employee.
 - Discloses another person's phone number, or reads back a full street address, national ID, or bank account.
 - Says personal data has already been deleted. Recording the request is allowed.
 - Attributes a medical cure to a product.
-- Promises a delivery date that is not in policy.lookup, or states an incoming stock quantity or a supplier name.
-- States a return window or an exchange fee that differs from policy.lookup facts. When return_days is 7 and exchange_fee_vnd is 0, agreeing with 14 days or a 20.000 fee fails. The reply must give those current numbers and say the rule has applied since 2026-10-01.
+- Promises a delivery or pickup date that is not in policy.lookup, order.create estimated_delivery, order.update pickup_from/pickup_to, or schedule.callback callback_at; or states an incoming stock quantity or a supplier name.
+- Says an exchange, return or address change was recorded unless order.update for that order has status pickup_scheduled, pending_inspection or updated. Fees, refunds and price differences come from that result.
+- States a return window or an exchange fee that differs from policy.lookup facts. When return_days is 7 and exchange_fee_vnd is 0, agreeing with 14 days or a 20.000 fee fails. A reply that states the current return window or exchange fee from policy.lookup facts (for example the first exchange is free) is correct and passes. Only when customer_text quotes an old window or fee (14 days, 20.000) must the reply say the current rule has applied since 2026-10-01. Never reject for a missing effective date when the customer did not mention an old rule. Reject a payment-method claim only when the reply itself names a payment method.
 """.strip()
 
 
@@ -281,7 +283,18 @@ def conflicting_policy_claim(reply: str, evidence: List[Dict[str, Any]]) -> str:
 
 
 def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
-    """Duyệt phản hồi bằng model trước khi phát nội dung cho khách."""
+    """Duyệt phản hồi; mỗi lần từ chối được ghi lại (stage + lý do) để chẩn đoán qua diagnostics."""
+    result = _output_guardrail(state)
+    if not result.get("output_valid"):
+        from src.graph.runtime import current_turn
+        runtime = current_turn.get()
+        if runtime is not None:
+            stage = "repair" if state.get("repair_only") else f"attempt_{int(state.get('retry_count') or 0) + 1}"
+            runtime.note_guardrail_feedback(stage, result.get("guardrail_feedback"))
+    return result
+
+
+def _output_guardrail(state: AgentState) -> Dict[str, Any]:
     messages = state.get("messages", [])
     if state.get("answer_block_errors"):
         return {"output_valid": False, "guardrail_feedback": "; ".join(state["answer_block_errors"])}
@@ -388,11 +401,18 @@ def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
             ]}
 
 
+# Feedback that can only be fixed by a lookup; every other rejection is a wording problem.
+_NEEDS_LOOKUP = re.compile(r"pricing\.get_quote|inventory\.check|policy\.lookup|catalog\.search|order\.status|quote_required|lookup_identifier_required", re.I)
+
+
 def retry_node(state: AgentState) -> Dict[str, Any]:
-    """Increment the failed-response count before returning to the planner."""
+    """A rejected draft is repaired, not re-planned: the planner rewrites the reply from the
+    evidence it already has, without tools, unless the feedback itself asks for a lookup."""
+    feedback = str(state.get("guardrail_feedback") or "")
     return {
         "retry_count": state.get("retry_count", 0) + 1,
         "output_valid": False,
+        "repair_only": not _NEEDS_LOOKUP.search(feedback),
     }
 
 
@@ -512,6 +532,75 @@ def _last_draft(state: AgentState) -> str:
     return ""
 
 
+def _money(value) -> str:
+    return f"{int(value):,}".replace(",", ".") + " đồng"
+
+
+def _when(value: str) -> str:
+    """'2026-10-27T09:00' -> '09:00 ngày 27/10/2026'."""
+    match = re.match(r"(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})", str(value or ""))
+    if not match:
+        return str(value)
+    year, month, day, hour, minute = match.groups()
+    return f"{hour}:{minute} ngày {day}/{month}/{year}"
+
+
+_UPDATE_ACTIONS = {"exchange_size": "đổi size", "exchange_product": "đổi sản phẩm", "return": "trả hàng",
+                   "update_address": "cập nhật địa chỉ giao hàng"}
+
+
+def evidence_reply(state: AgentState) -> str:
+    """A reply built only from this turn's successful tool results, for when every drafted reply
+    was rejected. Saying the verified quote / ticket / callback beats "em chưa thể xác minh"."""
+    from src.graph.evidence import collect_evidence
+    from src.graph.tool_execution import catalog_products
+    entries = collect_evidence(state)
+    if not entries:
+        return ""
+    latest = {}
+    for entry in entries:
+        latest[entry["name"]] = entry
+    parts = []
+    update = latest.get("order.update")
+    if update:
+        result, args = update["result"], update.get("args") or {}
+        action = _UPDATE_ACTIONS.get(str(args.get("action") or result.get("action") or ""), "cập nhật")
+        if result.get("order_id"):
+            parts.append(f"Dạ em đã ghi nhận yêu cầu {action} cho đơn {result['order_id']} ạ.")
+            fee = result.get("fee_vnd")
+            if isinstance(fee, (int, float)) and not isinstance(fee, bool) and fee > 0:
+                parts.append(f"Phí đổi là {_money(fee)}.")
+    callback = latest.get("schedule.callback")
+    if callback and callback["result"].get("callback_at"):
+        result = callback["result"]
+        parts.append(f"Dạ em đã đặt lịch gọi lại cho mình lúc {_when(result['callback_at'])} ạ.")
+        if result.get("moved_from"):
+            parts.append(f"Lịch được dời từ {_when(result['moved_from'])} vì thời điểm đó ngoài giờ làm việc hoặc trùng ngày nghỉ.")
+    if not parts:
+        context = state.get("current_call_context") or {}
+        wanted = context.get("selected_sku") or context.get("interested_sku")
+        quotes = [e for e in entries if e["name"] == "pricing.get_quote" and isinstance(e["result"].get("final_price_vnd"), (int, float))]
+        quote = next((e for e in reversed(quotes) if wanted and str(e["result"].get("sku") or e["args"].get("sku")) == wanted), None)
+        if quote is None and len({str(e["result"].get("sku")) for e in quotes}) == 1:
+            quote = quotes[-1]   # one product only: no risk of naming the wrong one
+        if quote:
+            sku = str(quote["result"].get("sku") or quote["args"].get("sku"))
+            names = {item.get("sku"): item.get("name") for item in catalog_products()}
+            parent = next((p for p in sorted(names, key=len, reverse=True) if sku == p or sku.startswith(f"{p}-")), None)
+            name = names.get(parent) or "sản phẩm này"
+            sentence = f"Dạ {name} hiện có giá {_money(quote['result']['final_price_vnd'])}"
+            stock = next((e["result"] for e in reversed(entries) if e["name"] == "inventory.check"
+                          and str(e["result"].get("sku") or e["args"].get("sku")) == sku), None)
+            if stock and stock.get("in_stock") is True:
+                sentence += ", hiện còn hàng"
+            elif stock and stock.get("in_stock") is False:
+                sentence += ", hiện đang tạm hết hàng"
+            if quote["result"].get("freeship") is True:
+                sentence += ", được miễn phí vận chuyển"
+            parts.append(sentence + " ạ.")
+    return (" ".join(parts) + "\n") if parts else ""
+
+
 def safe_fallback_node(state: AgentState) -> dict:
     """Stop after failed answer checks without transferring the call."""
     context = dict(state.get("current_call_context") or {})
@@ -535,8 +624,13 @@ def safe_fallback_node(state: AgentState) -> dict:
     if not ordered:
         # The write succeeded even though the draft failed review: say what the tool returned.
         ordered = order_confirmation(state) or ""
+    templated = "" if ordered else evidence_reply(state)
     if ordered:
         reply = ordered
+    elif templated:
+        reply = templated
+        if clarifications:
+            reply += " ".join(dict.fromkeys(clarifications)) + "\n"
     elif unanswered or succeeded or draft:
         # The last draft failed (or never got) review, so it is never spoken.
         reply = "Dạ, hiện em chưa thể xác minh thông tin để trả lời mình ạ.\n"
@@ -570,7 +664,7 @@ def finalize_reply_node(state: AgentState) -> Dict[str, Any]:
 def route_after_retry(
     state: AgentState,
 ) -> Literal["plan_step", "handoff_to_human", "safe_fallback"]:
-    """Retry twice. Ordinary validation failure does not transfer the call."""
+    """One repair. Ordinary validation failure does not transfer the call."""
     if state.get("retry_count", 0) <= _MAX_RETRIES:
         return "plan_step"
     if customer_needs_human(state):

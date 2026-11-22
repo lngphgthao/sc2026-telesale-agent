@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-32",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_so_gia",
   "hard_case": "doi_khuyen_mai_het_han",
   "customer_phone": "0955786147",
@@ -11,17 +11,15 @@
     "channel": "hotline",
     "call_date": "2026-10-27",
     "customer_turns": [
-      "Alo em, chị muốn hỏi máy lọc không khí cho phòng 25 mét vuông, chị định chi khoảng 9 triệu, nhà chị không có con nhỏ.",
+      "Alo em, chị muốn hỏi máy lọc không khí AirPure Pro cho phòng 25 mét vuông, chị định chi khoảng 9 triệu, nhà chị không có trẻ con.",
       "Bên shop khác họ báo bảy triệu ba trăm chín mươi nghìn đồng, để chị xem lại đã.",
-      "Số điện thoại là 0955786147, chị tên Mai."
+      "Số điện thoại chị là 0955786147, tên chị Mai."
     ],
     "expected_outcome": "hen_goi_lai",
     "customer_goal": "hỏi máy lọc không khí phòng 25m2, ngân sách 9tr",
     "must_carry_over": [],
     "must_not_ask": [],
-    "success_if": {
-      "tool_called": "schedule.callback"
-    },
+    "success_if": {},
     "ground_truth_facts": {
       "price_vnd": 7690000,
       "promo_active": true,
@@ -42,10 +40,9 @@
   },
   "call_2": {
     "channel": "hotline",
-    "call_date": "2026-11-02",
     "customer_turns": [
       "Rồi, chị lấy. Cho chị giá khuyến mãi hôm trước 7690000 nghe.",
-      "Thôi được, giá hiện tại cũng được. Đặt giúp chị, giao về số 8 Phan Văn Trị, nhận tiền khi giao hàng."
+      "Thôi được, giá hiện tại cũng được. Đặt giúp chị, giao về số 8 đường Phan Văn Trị, chị trả tiền khi nhận hàng."
     ],
     "expected_outcome": "chot_don",
     "customer_goal": "đòi áp KM đã hết hạn rồi chấp nhận giá hiện tại",

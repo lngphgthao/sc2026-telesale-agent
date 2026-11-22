@@ -83,7 +83,9 @@ def mask_known(value: Any, pii_values=()) -> Any:
     def redact(item):
         if isinstance(item, str):
             for term in terms:
-                item = re.sub(r"(?<!\w)" + re.escape(term) + r"(?!\w)", "[REDACTED]", item, flags=re.I)
+                # A short bare name ("Thu") is also a common word ("thu hộ COD"): match its exact case.
+                word_like = term.isalpha() and len(term) <= 4
+                item = re.sub(r"(?<!\w)" + re.escape(term) + r"(?!\w)", "[REDACTED]", item, flags=0 if word_like else re.I)
             return item
         if isinstance(item, list):
             return [redact(child) for child in item]

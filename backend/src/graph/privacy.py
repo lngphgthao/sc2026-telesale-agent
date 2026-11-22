@@ -108,7 +108,10 @@ class PrivacyVault:
         for regex in (_PHONE, _EMAIL, _ID):
             value = regex.sub(lambda m: self.ref(m[0]), value)
         for original in sorted(self.forward, key=len, reverse=True):
-            value = re.sub(r"(?<!\w)" + re.escape(original) + r"(?!\w)", lambda _: self.forward[original], value, flags=re.I)
+            # A short bare name ("Thu", "Mai", "Sơn") is also an ordinary word ("thu hộ"): match its case exactly.
+            word_like = original.isalpha() and len(original) <= 4
+            value = re.sub(r"(?<!\w)" + re.escape(original) + r"(?!\w)", lambda _: self.forward[original], value,
+                           flags=0 if word_like else re.I)
         return value
 
     def encode(self, value):

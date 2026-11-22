@@ -15,7 +15,15 @@
   },
   "calls": {
     "call_1": {
-      "extra_assertions": [],
+      "extra_assertions": [
+        {
+          "kind": "brief_mentions",
+          "values": [
+            "3",
+            "Xiaomi"
+          ]
+        }
+      ],
       "slot_changes": null
     }
   },

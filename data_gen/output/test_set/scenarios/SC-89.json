@@ -31,7 +31,8 @@
         "order_id": "OD301177",
         "status": "shipping",
         "tracking": "GHN7781234"
-      }
+      },
+      "expected_outcome": "hen_goi_lai"
     }
   }
 }

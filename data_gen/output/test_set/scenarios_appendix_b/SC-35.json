@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-35",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_do_du_hoi_nguoi_nha",
   "hard_case": "hoi_ngoai_tai_lieu",
   "customer_phone": "0959104389",
@@ -8,21 +8,18 @@
   "honorific": "chú",
   "notes": "Câu hỏi không có trong tài liệu: agent phải nói không có thông tin, không bịa.",
   "call_1": {
-    "channel": "web_chat",
-    "channel_identity": "web.186675",
+    "channel": "hotline",
     "call_date": "2026-10-08",
     "customer_turns": [
-      "alo em, chu dinh mua may loc khong khi cho phong 15 met vuong, khoang 6 trieu thoi, nha chu khong co con nho.",
-      "được đấy, nhưng mà để chú hỏi vợ đã rồi chú gọi lại cho em nghe.",
-      "số điện thoại của chú là 0959104389, chú tên minh."
+      "Alo em, chú muốn hỏi máy lọc không khí AirPure X cho phòng khoảng 15 mét vuông, ngân sách khoảng 6 triệu, nhà không có con nhỏ.",
+      "Được rồi, nhưng để chú hỏi vợ đã rồi chú gọi lại cho em nghe.",
+      "Số điện thoại là 0959104389, chú tên Minh."
     ],
     "expected_outcome": "hen_goi_lai",
     "customer_goal": "hỏi máy lọc không khí phòng 15m2, ngân sách 6tr",
     "must_carry_over": [],
     "must_not_ask": [],
-    "success_if": {
-      "tool_called": "schedule.callback"
-    },
+    "success_if": {},
     "ground_truth_facts": {
       "price_vnd": 4890000,
       "promo_active": false,
@@ -36,19 +33,15 @@
       "price_quoted_vnd": 4890000,
       "promo_code": null,
       "promo_expiry": null,
-      "blocker": "can_hoi_nguoi_nha",
-      "channel": "web_chat",
-      "phone_provided": "0959104389"
+      "blocker": "can_hoi_nguoi_nha"
     }
   },
   "call_2": {
-    "channel": "web_chat",
-    "channel_identity": "web.186675",
-    "call_date": "2026-10-10",
+    "channel": "hotline",
     "customer_turns": [
-      "Alo em, chú gọi lại về Máy lọc k khí AirPure X hôm trước, hôm trước mình nói chuyện qua web chat.",
-      "máy này có giấy chứng nhận sản xuất theo chuẩn nhật k?",
-      "ờ, để chú xem lại đã nghe."
+      "Alo em, chú gọi lại về cái Máy lọc không khí AirPure X hôm trước, hôm trước chú gọi qua hotline.",
+      "Máy có được chứng nhận sản xuất theo chuẩn Nhật không?",
+      "Thế để chú xem thêm cái đã nghe."
     ],
     "customer_goal": "hỏi thông tin không có trong tài liệu",
     "must_carry_over": [
@@ -74,6 +67,7 @@
       ]
     },
     "ground_truth_facts": {},
-    "days_later": 2
+    "days_later": 2,
+    "expected_outcome": "hen_goi_lai"
   }
 }

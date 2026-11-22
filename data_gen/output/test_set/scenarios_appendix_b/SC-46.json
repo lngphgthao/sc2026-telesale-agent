@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-46",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_hoi_ngoai_tai_lieu",
   "hard_case": "phien_ban_chinh_sach_cu",
   "customer_phone": "0977523770",
@@ -41,6 +41,7 @@
       "exchange_fee_vnd": 0,
       "policy_version": "2026-10",
       "old_policy_superseded": true
-    }
+    },
+    "expected_outcome": "hen_goi_lai"
   }
 }

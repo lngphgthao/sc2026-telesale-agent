@@ -169,6 +169,11 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
         "response_mode": "buffered",
         "cache_hits": runtime.cache_hits if runtime else 0,
         "planner_steps": runtime.planner_steps if runtime else None,
+        "repair_steps": runtime.repair_steps if runtime else None,
+        # Why the output guardrail rejected drafts this turn (stage + reason), in order.
+        "guardrail_feedback_history": list(runtime.guardrail_feedback_history) if runtime else [],
+        "final_guardrail_feedback": state.get("guardrail_feedback"),
+        "prefetch": dict(runtime.prefetch) if runtime else {},
         "phase_latency_ms": runtime.phases if runtime else {},
         "provider_events": runtime.provider_events if runtime else [],
         "database_metrics": runtime.database_metrics if runtime else {},

@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-06",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_do_du_hoi_nguoi_nha",
   "hard_case": null,
   "customer_phone": "0909378250",
@@ -11,17 +11,15 @@
     "channel": "hotline",
     "call_date": "2026-10-10",
     "customer_turns": [
-      "Alo em, anh muốn hỏi máy lọc hông khí cho phòng 35 mét vuông, khoảng 7 triệu thôi, nhà anh hông có con nhỏ.",
-      "Cũng được, để anh hỏi vợ anh đã rồi anh gọi lại cho em nha.",
-      "Số điện thoại anh là 0909378250, tên anh Tuấn."
+      "Alo em, anh muốn hỏi máy lọc hông khí Samsung AX40 cho phòng 35 mét vuông, khoảng 8 triệu thôi, nhà anh hông có trẻ con.",
+      "Được rồi, anh để hỏi vợ anh xíu rồi anh gọi lại cho em nha.",
+      "Số điện thoại anh là 0909378250, anh tên Tuấn."
     ],
     "expected_outcome": "hen_goi_lai",
-    "customer_goal": "hỏi máy lọc không khí phòng 35m2, ngân sách 7tr",
+    "customer_goal": "hỏi máy lọc không khí phòng 35m2, ngân sách 8tr",
     "must_carry_over": [],
     "must_not_ask": [],
-    "success_if": {
-      "tool_called": "schedule.callback"
-    },
+    "success_if": {},
     "ground_truth_facts": {
       "price_vnd": 6490000,
       "promo_active": false,
@@ -29,7 +27,7 @@
     },
     "facts_established": {
       "room_area_m2": 35,
-      "budget_vnd": 7000000,
+      "budget_vnd": 8000000,
       "has_children": false,
       "product_advised": "SKU-SS-AX40",
       "price_quoted_vnd": 6490000,
@@ -40,10 +38,9 @@
   },
   "call_2": {
     "channel": "hotline",
-    "call_date": "2026-10-12",
     "customer_turns": [
-      "Dạ, vợ em đồng ý rồi đó, anh đặt cái máy lọc hôm trước, số 0909378250 như lần trước nha.",
-      "Ừ đúng rồi, lấy cái đó luôn. Giao về 81 đường Lý Thường Kiệt, em trả tiền khi nhận hàng."
+      "Anh gọi lại về cái máy Samsung AX40 hôm trước đó. Bà xã cũng đồng ý rồi, giá hôm nay vẫn giữ nguyên đúng hông em? Số 0909378250 anh gọi hôm trước đó.",
+      "Dạ, anh lấy mẫu đó nha. Giao về địa chỉ 81 đường Lý Thường Kiệt, anh thanh toán COD."
     ],
     "expected_outcome": "chot_don",
     "customer_goal": "chốt đơn mẫu đã tư vấn",

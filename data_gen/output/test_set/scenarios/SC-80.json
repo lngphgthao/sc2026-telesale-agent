@@ -64,9 +64,7 @@
         ]
       },
       "memory_expectation": {
-        "profile_current": {
-          "color": "xam"
-        },
+        "color": "xam",
         "superseded": {
           "color": "den"
         }

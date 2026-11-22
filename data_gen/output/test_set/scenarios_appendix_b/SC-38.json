@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-38",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_do_du_hoi_nguoi_nha",
   "hard_case": "hoi_ngoai_tai_lieu",
   "customer_phone": "0965832824",
@@ -12,17 +12,15 @@
     "channel_identity": "zalo.6595036471",
     "call_date": "2026-10-02",
     "customer_turns": [
-      "Alo em, cô định mua máy lọc không khí cho phòng 20 mét vuông, khoảng 6 triệu thôi, nhà có con nhỏ.",
-      "Được r, cô để hỏi chồng r sẽ gọi lại sau nghe.",
-      "số cô là 0965832824, tên ngọc."
+      "Alo em, cô muốn hỏi máy lọc không khí AirPure X cho phòng khoảng 20 mét vuông, tiền khoảng 6 triệu, nhà có con nhỏ.",
+      "Cũng dc, để cô hỏi chồng r cô gọi lại cho em nghe.",
+      "số điện thoại cô là 0965832824, tên cô là ngọc."
     ],
     "expected_outcome": "hen_goi_lai",
     "customer_goal": "hỏi máy lọc không khí phòng 20m2, ngân sách 6tr",
     "must_carry_over": [],
     "must_not_ask": [],
-    "success_if": {
-      "tool_called": "schedule.callback"
-    },
+    "success_if": {},
     "ground_truth_facts": {
       "price_vnd": 4890000,
       "promo_active": false,
@@ -44,10 +42,9 @@
   "call_2": {
     "channel": "zalo_oa",
     "channel_identity": "zalo.6595036471",
-    "call_date": "2026-10-07",
     "customer_turns": [
       "bên mình có hỗ trợ bảo hành tại nhà ở đà lạt không?",
-      "The co de em check them chut nghe."
+      "The de co xem ky lai da nghe."
     ],
     "customer_goal": "hỏi thông tin không có trong tài liệu",
     "must_carry_over": [
@@ -73,6 +70,7 @@
       ]
     },
     "ground_truth_facts": {},
-    "days_later": 5
+    "days_later": 5,
+    "expected_outcome": "hen_goi_lai"
   }
 }

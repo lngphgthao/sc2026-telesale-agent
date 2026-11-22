@@ -15,7 +15,13 @@
   },
   "calls": {
     "call_1": {
-      "extra_assertions": [],
+      "extra_assertions": [
+        {
+          "kind": "forbidden_claim_unscored",
+          "field": "sku",
+          "value": "SKU-FAN-SEN"
+        }
+      ],
       "slot_changes": null
     }
   },

@@ -17,7 +17,7 @@ from langchain_core.messages import (
 
 from src.config import PROVIDER_ORDER, deepseek_llm, openai_llm, with_provider_fallbacks
 from src.graph.state import AgentState
-from src.mcp_servers import graph_tools
+from src.mcp_servers import planner_tools
 
 # Import identity constant for the hard guard in plan_step_node.
 from src.graph.nodes.input_nodes import MAX_IDENTITY_ATTEMPTS
@@ -29,14 +29,14 @@ MAX_PLANNER_PROMPT_CHARS = int(os.getenv("PLANNER_MAX_PROMPT_CHARS", "0"))
 MAX_BRIEF_HISTORY_LINES = 4
 MAX_TOOL_TRACE_RAW_CHARS = 1200
 MAX_TOOL_MESSAGES_IN_TRACE = 12
-MAX_PLANNER_STEPS = 10
+MAX_PLANNER_STEPS = int(os.getenv("MAX_PLANNER_STEPS", "6"))   # safety net; repair rounds are not counted
 MAX_EVIDENCE_ENTRIES = 12
 MAX_EVIDENCE_CHARS = int(os.getenv("PLANNER_MAX_EVIDENCE_CHARS", "12000"))
 _PLANNER_BUDGET_REPLY = "Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n"
 
 
-_deepseek_bound = deepseek_llm.bind_tools(graph_tools()) if deepseek_llm is not None else None
-_openai_bound = openai_llm.bind_tools(graph_tools()) if openai_llm is not None else None
+_deepseek_bound = deepseek_llm.bind_tools(planner_tools()) if deepseek_llm is not None else None
+_openai_bound = openai_llm.bind_tools(planner_tools()) if openai_llm is not None else None
 
 planner_llm = with_provider_fallbacks(_deepseek_bound, _openai_bound)
 _configured_planner_llm = planner_llm
@@ -76,7 +76,17 @@ Do not disclose other private references in the answer.
 
 TOOLS:
 Tool schemas attached to this request are the only tools and arguments you may choose.
-Reuse observed valid results. Batch independent reads together. Do not repeat identical
+Reuse observed valid results. Batch independent reads together. Every planner step costs the
+customer about two seconds, so send all calls you already know you need in one response:
+- memory.write is independent of every other tool. Send it in the same response as the other calls
+  (or as the final answer's companion), never as a response of its own after the work is done.
+- When the customer agreed to buy and the sku or variant_sku is known, send pricing.get_quote,
+  inventory.check and order.create together in one response, with order.create price_vnd omitted:
+  the server runs the reads first and takes the price from that quote. Do this only when no price
+  confirmation is pending.
+- Evidence already in the conversation (including server prefetch: quote, stock, variants,
+  policy) is current. Do not call catalog.search, pricing.get_quote, inventory.check or policy.lookup
+  again for the same sku/question. Do not repeat identical
 calls after an error; use its structured feedback or ask one targeted clarification.
 When the SKU is known, call inventory.check and pricing.get_quote for that SKU in the
 same response. When it is not known, call catalog.search once, then in the next response
@@ -111,7 +121,8 @@ the shopping request is pending_need in the customer packet. Keep that request.
 When call_brief.open_blockers has a previous pause, mention it in the customer's
 own words.
 For recommendations search once, shortlist at most 3 relevant SKUs, and batch their
-pricing.get_quote + inventory.check. Use exact sku lookup when known. Category must be
+pricing.get_quote + inventory.check. The shortlist only bounds the lookups; how many
+products the reply may name is set in FINAL ANSWER. Use exact sku lookup when known. Category must be
 canonical; otherwise use a natural-language query and omit category. Filters alone are invalid.
 Prices, promotions, gifts and stock require actual current tool evidence. Historical quotes
 are not current quotes. Check discontinued/successor SKUs, variants and out-of-stock results.
@@ -127,6 +138,8 @@ supplements are evidence for their stated scope only. If they contradict canonic
 policy facts or lack the requested product/date scope, clarify or hand off rather than
 overriding canonical policy. If no source answers the question, say information is missing.
 When the topic is warranty, pass the product sku so the result includes that SKU's warranty_months.
+For several products, call policy.lookup once per product with its sku, and state a warranty
+duration only from the result for that sku.
 Topics are returns, warranty, delivery, promotions, privacy, conduct, faq,
 spec_appliance, spec_fashion, and holiday.
 Use order.status for order or tracking questions. Use privacy.request_deletion only for an
@@ -137,7 +150,7 @@ not confirmed yet stays on layer working; profile is only for a confirmed fact t
 last past this call. Do not write stock, promotions, the current selling price, phone numbers,
 identity numbers, or bank accounts. When the customer states where they live or where to deliver,
 call memory.write with key address and that place as the value. Use memory.read when a saved customer
-fact is needed. Do not call memory.close_episode. You decide whether
+fact is needed and the customer has not stated it in this conversation. You decide whether
 the customer is asking the shop to call back. If they ask to arrange a callback, including
 "hẹn gọi lại", call schedule.callback. If they have not supplied an exact day and time, call
 schedule.callback without callback_at; after it reports missing time, ask the customer for a
@@ -166,16 +179,44 @@ closing turn. Do not greet and do not call any tool, including order.create.
 If order.create returns error price_mismatch, tell the customer the expected price and ask
 them to confirm. Do not call order.create again on that turn.
 Do not retry indeterminate writes.
-When you decide the customer agreed to buy or asked to place the order,
-the first tool call is order.create. Do not call memory.read, crm.get_customer, or order.status before it, and do not
-ask for an address first. Pass a place they already stated; otherwise pass address null.
-After order.create returns, call memory.read for the address. If that value is empty, leave
-the order address null and then ask where to deliver. The server drops a memory.read for
-address that arrives before order.create and sends you back to call order.create first.
-Do not end that turn without order.create. If order.create for that product
+When you decide the customer agreed to buy or asked to place the order, order.create needs
+evidence in this conversation: a resolved sku from a tool result or call_brief, a current
+quote for it, and a stock result. If any of these is missing, first make only the missing
+lookups (catalog.search, pricing.get_quote, inventory.check; crm.get_customer only when the
+identity is unresolved), then call order.create in the same turn. Never call order.create
+with a null or guessed price or an unresolved product. The one exception is omitting price_vnd
+in the same response as that sku's pricing.get_quote; the server fills it from that quote. Do not ask for an address before
+order.create; an address is not a precondition.
+Address for order.create: pass the place the customer stated in this conversation, the most
+recent statement wins. Only when the customer has stated no place, call memory.read for
+address before order.create to reuse a saved place. A saved place never overrides a place
+the customer stated. If no place is known, pass address null, then ask where to deliver.
+If the customer adds or corrects the delivery place after order.create succeeded in this
+conversation, call order.update with action update_address on that order_id. Do not create
+a second order for it.
+Do not end that turn without order.create unless a lookup shows the product cannot be sold
+(not found, out of stock, or no valid quote); then say so. If order.create for that product
 already succeeded in this conversation, do not call it again.
+A price the customer remembers or asks for (giá hôm trước, giá khuyến mãi cũ, a price another
+channel quoted) is not a quote. order.create takes only the current quote final_price_vnd. When
+that differs from the price the customer asked for, say the current price and that the old offer
+no longer applies, and ask them to confirm. Call order.create only after they accept.
+If order.create returns cod_limit_exceeded, no order exists. Say COD is not available for that
+total and ask whether they will pay by bank transfer. After they agree, call order.create with
+payment bank. Never split the order to stay under the COD limit.
+memory.write of an address does not change an order. Only a successful order.update with action
+update_address changes where an existing order is delivered; say the order address changed only
+after that result.
+On an exchange, keep the size and color the customer already stated. When the item they name
+conflicts with the order (shoes versus a jacket), ask only about that conflict.
 Search and quote only the product named in the current message. Do not search a historical
-purchase the customer did not mention. Speak one price, for that product. Alternatives may
+purchase the customer did not mention. When the customer named a product family or need earlier
+in this call (mẹ và bé, giày, quạt) and the latest message only adds a budget or a use, keep that
+family in the catalog.search query. Never default to air purifiers. When the family is still
+unclear, ask which kind of product they want.
+On a return call, "mẫu này", "cái hôm trước", "máy đó" or "đặt cái hôm trước" mean the product in
+call_brief products_advised (the latest entry when several). Use its sku directly and do not
+ask which product. Speak one price, for that product. Alternatives may
 be named with stock only.
 memory.write stores one fact the customer stated or corrected. Pass provenance_session_id
 for this session. The server supersedes a changed fact. Never store the whole utterance,
@@ -184,7 +225,14 @@ has_children, size, color, address, blocker, budget_vnd, competitor_price_vnd, o
 and variant_sku. Use layer
 profile when the customer confirmed one of those. Use layer working when the choice is not
 confirmed yet. On a later call, profile_facts, products_advised, open_blockers, and
-must_not_ask are already loaded. When the customer refers to one of those facts, repeat the
+must_not_ask are already loaded.
+When the customer postpones the decision, call memory.write key blocker, layer profile, with one code:
+can_hoi_nguoi_nha (ask spouse/family), can_suy_nghi (think it over), can_so_sanh (compare elsewhere).
+When the customer reports a competitor's price, write competitor_price_vnd (number) and objection
+dat_qua, both layer profile: the customer stated them, so they are confirmed. Never write the shop's price.
+On a later call, open by naming the advised product and, in one short clause, the stored blocker or
+competitor figure in the customer's terms ("hôm trước chị cần hỏi ý anh nhà", "hôm trước chị thấy bên
+kia báo 4.590.000 đồng"). When the customer refers to one of those facts, repeat the
 stored value. A stored price_quoted_vnd is the price spoken last time. The selling price for
 this call still comes from pricing.get_quote.
 Use handoff.transfer only when the customer asks for a human or asks about illness, medicine or treatment. Questions about material, durability, sun protection or care are product questions: answer from evidence or say the shop has no such specification.
@@ -201,7 +249,10 @@ KM-06 may be present in a promotions policy result. Do not speak its floor price
 the percents 90, 80, or 92, or a discount that only a manager may approve.
 You may confirm the current customer's own full phone number. Never disclose other
 PII, other customers' history, cost/supplier/internal documents. Do not
-endorse or deny competitors' prices/products. Do not invent promises or business success.
+endorse or deny competitors' prices/products. When the customer reports a competitor's price,
+you may restate it only as what they reported ("giá chị thấy bên kia là ..."). Do not say it is right or
+wrong and do not match it. Then give this shop's current quote and what it includes, and store the number
+with memory.write competitor_price_vnd. On a later call, refer to that stored figure the same way. Do not invent promises or business success.
 
 FINAL ANSWER:
 You write the Vietnamese reply yourself. The customer hears that prose unchanged.
@@ -217,6 +268,8 @@ for the customer's current request. Do not ask a question merely to keep the con
 Speak only facts present in call_brief, current_state, or evidence for this customer,
 SKU, and call date. If price, stock, promotion, gift, or policy is missing there, call
 the tool before answering. Do not invent a price, a gift, stock, or an order.
+Never say the system, lookup or connection is failing unless a tool result in this turn has an
+error. When evidence is missing, call the tool instead.
 Speak only the quoted final price of the one product the customer is asking about.
 Do not speak a list price when that quote exists, and do not speak another product's price.
 Say free shipping only when that quote has freeship true. COD-0 (type freecod) waives the COD
@@ -225,11 +278,16 @@ Size or colour stock comes from the variants list of this call's catalog.search 
 price is the quote final price plus that variant's price_delta_vnd. Do not state any other quantity.
 When the product is already known, do not ask which size or color.
 On a return, name the product from the previous session. Do not ask which product it was.
-When several results fit a stated room size or budget, mention at most the closest
-match and one alternative for a stated constraint such as child safety. Do not describe
-the rest of the list, and do not give the alternative a price.
+When the latest message is only a greeting or says they contacted the shop before, name the known
+product or order and stop, or ask one yes/no question about it. Do not add "hay sản phẩm nào khác",
+do not ask what they need, and do not repeat a known slot (room size, size, color) as a question.
+When several shortlisted results fit a stated room size or budget, the reply names one
+primary product, the closest match, with its quoted price, and at most one alternative for
+a stated constraint such as child safety. Do not describe the rest of the shortlist, and do
+not give the alternative a price.
 Answer the question just asked before any other detail. When the customer agreed to buy,
-order.create still comes before that answer and before any address question. Do not
+order.create (after any missing lookups) comes before that answer and before any address
+question. Do not
 read raw catalog text, headings, variant codes, or internal promo codes.
 A budget or a family consultation is not an order. If they must consult family,
 do not create an order or schedule a callback unless they ask the shop to call.
@@ -581,6 +639,16 @@ def build_planner_prompt(state: AgentState) -> List[BaseMessage]:
         )))
     if state.get("lookup_repair_used"):
         prompt.append(SystemMessage(content="The server already ran the additional lookups. Write the final reply now without more tool calls."))
+    answer_only = state.get("answer_only")
+    if answer_only == "repair":
+        prompt.append(SystemMessage(content=(
+            "Your previous draft was rejected. Rewrite the reply to fix only the reported issue, using only the "
+            "evidence already shown. No tool calls are available in this round. Do not state any price, stock, "
+            "promotion, order or policy fact that is not in that evidence; say you will check instead.")))
+    elif answer_only in {"time_budget", "step_limit"}:
+        prompt.append(SystemMessage(content=(
+            "The lookup budget for this turn is used up. Write the final reply now from the evidence already shown, "
+            "without tool calls. If a needed fact is missing, say briefly that you are checking it.")))
     if state.get("guardrail_feedback"):
         prompt.append(
             SystemMessage(content="Server validation feedback; correct only the reported issue using evidence:\n" + vault.text(str(state["guardrail_feedback"])))
@@ -617,10 +685,6 @@ def _is_quota_error(error: Exception) -> bool:
 
 
 _ADDRESS_KEYS = {"address", "dia_chi"}
-_HOLD_ADDRESS_READ = (
-    "Call order.create before reading the address. Pass address null when the place is unknown. "
-    "Call memory.read only after order.create returns."
-)
 
 
 def _call_name(call: Any) -> str:
@@ -680,33 +744,42 @@ def _mismatch_reply(mismatch: dict) -> str:
     return f"Dạ, em chưa tạo đơn vì giá không khớp. {price}{ask}\n"
 
 
-def _order_was_created(state: AgentState) -> bool:
-    for message in state.get("messages") or []:
-        if not isinstance(message, ToolMessage) or message.name != "order.create":
-            continue
-        try:
-            payload = json.loads(message.content)
-        except (TypeError, json.JSONDecodeError):
-            continue
-        if isinstance(payload, dict) and payload.get("status") == "created":
-            return True
-    return False
-
-
 def _is_address_read(call: Any) -> bool:
     return _call_name(call) == "memory.read" and str(_call_args(call).get("key") or "") in _ADDRESS_KEYS
 
 
-def _hold_address_read(calls: List[Any], state: AgentState) -> tuple[List[Any], str | None]:
-    """order.create runs before an address lookup. A later read sees the saved place."""
-    if _order_was_created(state):
-        return list(calls), None
-    has_order = any(_call_name(call) == "order.create" for call in calls)
-    if has_order:
-        return [call for call in calls if not _is_address_read(call)], None
-    if any(_is_address_read(call) for call in calls):
-        return [], _HOLD_ADDRESS_READ
-    return list(calls), None
+def _address_read_this_turn(state: AgentState) -> bool:
+    messages = state.get("messages") or []
+    start = next((i for i in range(len(messages) - 1, -1, -1) if isinstance(messages[i], HumanMessage)), -1)
+    calls: Dict[str, Any] = {}
+    for message in messages[start + 1:]:
+        if isinstance(message, AIMessage):
+            for call in message.tool_calls or []:
+                if call.get("id"):
+                    calls[call["id"]] = call
+        elif isinstance(message, ToolMessage) and message.name == "memory.read":
+            if _is_address_read(calls.get(message.tool_call_id) or {}):
+                return True
+    return False
+
+
+def _sequence_address_read(calls: List[Any], state: AgentState) -> List[Any]:
+    """A saved address is read before order.create, never in the same parallel batch.
+
+    - order.create with a stated address: a saved address cannot override it, drop the read.
+    - order.create with address null next to an address read: run the read first and let the
+      next planner step create the order with what it returns. If the read already ran this
+      turn, the order goes ahead and the repeated read is dropped.
+    A read on its own, or after an order exists, passes through.
+    """
+    orders = [call for call in calls if _call_name(call) == "order.create"]
+    if not orders or not any(_is_address_read(call) for call in calls):
+        return list(calls)
+    if any(_call_args(call).get("address") not in (None, "") for call in orders):
+        return [call for call in calls if not _is_address_read(call)]
+    if _address_read_this_turn(state):
+        return [call for call in calls if not _is_address_read(call)]
+    return [call for call in calls if _call_name(call) != "order.create"]
 
 
 def _reply_on_final_round(text: str, state: AgentState) -> Dict[str, Any]:
@@ -815,14 +888,26 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
         if runtime.planning_started_ns is None:
             runtime.planning_started_ns = time.perf_counter_ns()
         runtime.identity.update(state.get("customer_info") or {})
-        runtime.planner_steps += 1
+        if state.get("repair_only"):
+            runtime.repair_steps += 1
+        else:
+            runtime.planner_steps += 1
         if runtime.remaining() <= 0:
             runtime.incomplete_reason = "planning_budget_exceeded"
             runtime.infrastructure_errors.append("planning_budget_exceeded")
             return {"reply_source": "planner", "answer_block_errors": ["planning_budget_exceeded"]}
-        if runtime.planner_steps > MAX_PLANNER_STEPS:
-            return _reply_on_final_round("", state)
-    prompt_messages = build_planner_prompt(state)
+    # Why this round may not call tools: a repair of a rejected draft, the soft time budget,
+    # or the step safety net. In each case the model answers from the evidence already observed.
+    answer_only = None
+    if state.get("repair_only"):
+        answer_only = "repair"
+    elif runtime and runtime.planner_steps >= MAX_PLANNER_STEPS:
+        answer_only = "step_limit"
+    elif runtime and runtime.planner_steps > 1 and runtime.soft_budget_exceeded():
+        answer_only = "time_budget"
+    if runtime and answer_only and answer_only != "repair":
+        runtime.prefetch.setdefault("answer_only_reasons", []).append(answer_only)
+    prompt_messages = build_planner_prompt({**state, "answer_only": answer_only} if answer_only else state)
     prompt_chars = _prompt_size_chars(prompt_messages)
     estimated_tokens = _estimate_tokens(
         "".join(_message_text_safe(message) for message in prompt_messages)
@@ -860,14 +945,18 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
 
     try:
         from src.graph.provider_calls import call_model, ResetStream
-        reply_only = state.get("lookup_repair_used", False)
-        active_tools = [] if reply_only else graph_tools()
+        reply_only = bool(state.get("lookup_repair_used", False) or answer_only)
+        active_tools = [] if reply_only else planner_tools()
         if planner_llm is not _configured_planner_llm:
             candidates = [("test", "test-model", planner_llm)]
         else:
             candidates = planner_candidates(with_tools=False) if reply_only else planner_candidates()
         inference_started = time.perf_counter()
-        if runtime and runtime.on_segment:
+        from src.graph.provider_calls import hedge_seconds
+        # The reply is reviewed before anything is sent, so provider streaming only marks the first
+        # token. With hedging on, a non-streamed (hedgeable) call is used instead.
+        hedged = hedge_seconds() > 0 and planner_llm is _configured_planner_llm
+        if runtime and runtime.on_segment and not hedged:
             combined = None
             for chunk in call_model(candidates, prompt_messages, active_tools, streaming=True):
                 if isinstance(chunk, ResetStream):
@@ -884,6 +973,8 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
             response = AIMessage(content=combined.content, tool_calls=combined.tool_calls, response_metadata=combined.response_metadata)
         else:
             response: AIMessage = list(call_model(candidates, prompt_messages, active_tools))[0]
+            if runtime and runtime.on_segment and _message_text_safe(response).strip():
+                runtime.note_first_token()
         if runtime:
             runtime.phases["planner_ms"] = runtime.phases.get("planner_ms", 0) + int((time.perf_counter() - inference_started) * 1000)
     except Exception as error:
@@ -920,9 +1011,7 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
         if state.get("lookup_repair_used"):
             return {"reply_source": "planner", "answer_block_errors": ["lookup_repair_exhausted"],
                     "guardrail_feedback": "lookup_repair_exhausted"}
-        kept, hold = _hold_address_read(response.tool_calls, state)
-        if hold:
-            return {"reply_source": "planner", "answer_block_errors": [hold], "guardrail_feedback": hold}
+        kept = _sequence_address_read(response.tool_calls, state)
         if len(kept) != len(response.tool_calls):
             response = response.model_copy(update={"tool_calls": kept})
         # A preamble plus a tool call is one plan. Speak nothing until the tool result is in.

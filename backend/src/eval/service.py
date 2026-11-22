@@ -186,15 +186,23 @@ def _clone_reference_history(connection, metadata, source_id: str, customer_id: 
             connection.execute(items.insert().values(**item))
 
 
-_CHANNEL_KEY = {"hotline": "phone", "web_chat": "phone", "chat_fanpage": "fb_id", "zalo_oa": "zalo_id"}
+# web_chat has no CRM channel id (crm.get_customer only knows phone / zalo_id / fb_id). A web
+# visitor id such as "web.362645" used to land in the phone slot, fail validation and loop on
+# "cho em xin số điện thoại" (16/16 web_chat calls had no Call Brief). It is identified by phone.
+_CHANNEL_KEY = {"hotline": "phone", "chat_fanpage": "fb_id", "zalo_oa": "zalo_id", "web_chat": "phone"}
+_PHONE = re.compile(r"^0\d{9}$")
 
 
 def registered_call_identity(channel: str, channel_identity: str | None, identity: dict) -> tuple[str, dict]:
     """A call without its channel id is a phone call, identified by the declared phone and name."""
     identity = identity or {}
     aliases = identity.get("aliases") or {}
+    if channel not in _CHANNEL_KEY:
+        raise HTTPException(422, f"Unsupported evaluation channel: {channel}")
     key = _CHANNEL_KEY[channel]
     value = channel_identity
+    if key == "phone" and value and not _PHONE.match(str(value).strip()):
+        value = None   # a channel id is not a phone number
     if not value and key == "phone":
         value = identity.get("phone")
     if not value and key != "phone":

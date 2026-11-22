@@ -10,12 +10,14 @@
       ]
     },
     "call_2": {
+      "days_later": 3,
       "customer_turns": [
         "Giày chị mới nhận hơi chật, đổi lên size 41 được không em, mất phí không?",
         "Ừ làm giúp chị."
       ]
     },
     "call_3": {
+      "days_later": 2,
       "customer_turns": [
         "Size 41 vẫn chật em ơi, đổi lên 42 nữa được không? Lần này mất phí không?",
         "Chị chịu phí, em làm giúp chị."

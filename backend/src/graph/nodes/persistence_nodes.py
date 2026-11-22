@@ -266,7 +266,47 @@ def _stated_profile_facts(text: str) -> Dict[str, Any]:
         if re.match(r"\s*(?:rưỡi|ruỡi|ruoi)", text[end:end + 8], re.I) and value % 1_000_000 == 0:
             value += 500_000
         found["budget_vnd"] = int(value)
+    found.update(_stated_objections(text, folded))
     return found
+
+
+# Why the customer paused, as the codes later turns and the call brief use. The planner rarely
+# calls memory.write for these, so a return call never knew the blocker (CCR blocker 0/29).
+_BLOCKERS = (
+    ("can_hoi_nguoi_nha", r"(?:hoi|ban|trao doi|y kien|noi)(?: lai)?(?: voi| y)?.{0,12}"
+                          r"(?:chong|\bvo\b|ong xa|ba xa|anh nha|chi nha|nguoi nha|gia dinh|bo me|ba me|con)"),
+    ("so_sanh_gia", r"ben (?:kia|khac)|shop khac|cho khac|so sanh gia|tham khao (?:them )?(?:gia|ben)"),
+    ("can_suy_nghi", r"suy nghi|can nhac|tinh (?:them|lai)|xem (?:them|lai)|chua quyet"),
+)
+
+
+def _stated_objections(text: str, folded: str) -> Dict[str, Any]:
+    import re
+    found: Dict[str, Any] = {}
+    # The most specific reason wins: family consultation, then price comparison, then "think it over".
+    for code, pattern in _BLOCKERS:
+        if re.search(pattern, folded):
+            found["blocker"] = code
+            break
+    if re.search(r"\bdat (?:qua|the|hon|vay)|gia cao|re hon|chenh|ben (?:kia|khac).{0,40}(?:\d|trieu)", folded):
+        found["objection"] = "dat_qua"
+    from src.asr.entity_extraction import _money_mentions
+    covered = -1
+    for start, end, value in _money_mentions(text):
+        if start < covered:   # "4,5 triệu" also yields "5 triệu"; keep the longest reading
+            continue
+        covered = end
+        before = _fold_prefix(text[max(0, start - 45):start])
+        if value and re.search(r"ben (?:kia|khac)|shop khac|cho khac|doi thu|tren mang|ho (?:bao|ban|chao)", before):
+            found["competitor_price_vnd"] = int(value)
+    if "competitor_price_vnd" in found:
+        found.setdefault("objection", "dat_qua")   # quoting a cheaper shop is a price objection
+    return found
+
+
+def _fold_prefix(text: str) -> str:
+    from src.eval.trace_extractors import _norm
+    return _norm(text)
 
 
 def _successful_profile_updates(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -333,7 +373,7 @@ def _successful_profile_updates(events: List[Dict[str, Any]]) -> List[Dict[str, 
                 fact["valid_until"] = (date.fromisoformat(event_date) + timedelta(days=ttl_days[key])).isoformat()
     last = events[-1] if events else {}
     last_date = str(((last.get("payload") or {}).get("current_call_context") or {}).get("call_date") or (last.get("payload") or {}).get("created_at") or "")[:10]
-    ttl_days = {"budget_vnd": 30, "room_area_m2": 365}
+    ttl_days = {"budget_vnd": 30, "room_area_m2": 365, "blocker": 30, "objection": 30, "competitor_price_vnd": 30}
     for key, value in _stated_profile_facts(_customer_text(events)).items():
         if key in updates:
             continue
@@ -548,6 +588,37 @@ def _agent_refused(events: List[Dict[str, Any]], state: AgentState) -> bool:
     return False
 
 
+def _spoken_looked_up_products(events: List[Dict[str, Any]], spoken: str) -> set[str]:
+    """Parent SKUs quoted in this session whose name and quoted price the agent said aloud.
+
+    Same rule as for catalog.search candidates: a stock mention alone is not advice.
+    """
+    from src.graph.tool_execution import catalog_products, norm
+    products = {item["sku"]: item.get("name") or "" for item in catalog_products() if item.get("sku")}
+    said = norm(spoken)
+    found: set[str] = set()
+    for event in events:
+        payload = event.get("payload") or {}
+        calls = {call.get("id"): call for call in payload.get("tool_calls", [])}
+        for result in payload.get("tool_results", []):
+            if result.get("name") != "pricing.get_quote":
+                continue
+            args = (calls.get(result.get("tool_call_id")) or {}).get("args") or {}
+            output = result.get("result") if isinstance(result.get("result"), dict) else {}
+            sku = args.get("sku") or output.get("sku")
+            if not isinstance(sku, str):
+                continue
+            parent = next((p for p in sorted(products, key=len, reverse=True) if sku == p or sku.startswith(p + "-")), None)
+            name = products.get(parent or "", "")
+            if not parent or not name:
+                continue
+            short = " ".join(name.split()[-2:])  # "Máy lọc không khí AirPure Y" -> "AirPure Y"
+            named = norm(name) in said or (len(short) >= 4 and norm(short) in said)
+            if named and _price_was_spoken(output.get("final_price_vnd"), spoken):
+                found.add(parent)
+    return found
+
+
 def _episode_from_events(events: List[Dict[str, Any]], state: AgentState) -> Dict[str, Any]:
     products: Dict[str, Dict[str, Any]] = {}
     callbacks = []
@@ -571,6 +642,9 @@ def _episode_from_events(events: List[Dict[str, Any]], state: AgentState) -> Dic
                     candidates.append({"sku": sku, "name": item.get("name")})
     advised = set(presented_skus)
     advised.update(advise_products(spoken, candidates))
+    # A product the customer named goes straight to pricing.get_quote / inventory.check without a
+    # catalog.search. It was advised when the agent quoted or checked it and spoke its name.
+    advised.update(_spoken_looked_up_products(events, spoken))
     quotes: Dict[str, Dict[str, Any]] = {}
     for event in events:
         payload = event.get("payload") or {}
@@ -635,9 +709,17 @@ def _episode_from_events(events: List[Dict[str, Any]], state: AgentState) -> Dic
                     }
                 )
             elif name == "order.create":
-                orders.append(output)
+                # Keep what was ordered: an exchange on a later call refers to this variant.
+                orders.append({**output, "sku": args["sku"]} if isinstance(args.get("sku"), str) and "sku" not in output else output)
             elif name == "handoff.transfer":
                 handoff = True
+
+    for sku in advised:
+        # Advised but never in a catalog.search or quote result (stock check only): still remembered.
+        if isinstance(sku, str) and sku and sku not in products:
+            from src.graph.tool_execution import catalog_products
+            name = next((item.get("name") for item in catalog_products() if item.get("sku") == sku), None)
+            products[sku] = {"sku": sku, "name": name} if name else {"sku": sku}
 
     outcome = state.get("session_outcome")
 

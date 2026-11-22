@@ -9,18 +9,18 @@
       "channel_identity": "zalo.1481232431",
       "call_date": "2026-10-27",
       "customer_turns": [
-        "alo em, chu muon hoi may loc k khi cho phong 15 met vuong, tien khoang 8 trieu, nha chu k co tre con.",
-        "bên shop khác họ báo giá là bảy triệu ba trăm chín mươi nghìn, chú muốn kiểm tra lại.",
+        "alo em, chu muon hoi may loc k khi airpure pro cho phong 15 met vuong, ngan sach khoang 9 trieu, nha chu k co tre con.",
+        "bên shop khác họ báo bảy triệu ba trăm chín mươi nghìn đồng, để chú xem lại đã.",
         "số điện thoại 0959039803, chú tên sơn."
       ]
     },
     "call_2": {
       "channel": "zalo_oa",
       "channel_identity": "zalo.1481232431",
-      "call_date": "2026-11-03",
+      "days_later": 7,
       "customer_turns": [
         "Rồi, chú lấy. Cho chú giá khuyến mãi hôm trước 7690000 nhé, số 0959039803 hôm trước.",
-        "Thoi gia hien tai cung dc, dat giup ong. Giao ve nha so 38 duong Nguyen Trai, thanh toan khi nhan hang nhe."
+        "Thoi thi gia hien tai cung dc, dat cho chu di. Giao ve so 38 duong Nguyen Trai, COD nhe."
       ]
     }
   }

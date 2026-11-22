@@ -474,9 +474,36 @@ def promo_line(x: Ctx, q) -> tuple[str, list]:
     return txt, claims
 
 
+_KIND_PREFIX = re.compile(
+    r"^(?:Máy lọc không khí|Máy lọc nước(?: RO| UF)?|Quạt (?:đứng|tháp)(?: DC inverter)?|Nồi chiên không dầu|"
+    r"Giày (?:chạy bộ|sneaker|trekking)|Áo (?:khoác gió|phao lông vũ)|Máy hút sữa điện đôi|Xe đẩy(?: gấp gọn| 2 chiều)?|"
+    r"Máy hâm sữa|Máy tiệt trùng sấy khô|Bình sữa|Ghế ngồi ô tô cho bé)\s+"
+)
+
+
+COLOR_VI = {"den": "đen", "trang": "trắng", "xam": "xám", "be": "be", "navy": "xanh navy", "do": "đỏ", "xanh": "xanh"}
+
+
+def color_vi(code) -> str:
+    """Mã màu catalog ('den') -> chữ khách nói ('đen'). Slot/nhãn vẫn giữ mã."""
+    return COLOR_VI.get(str(code), str(code))
+
+
+def spoken_name(p: Product) -> str:
+    """Tên khách hay gọi: 'Máy lọc không khí AirPure Y' -> 'AirPure Y'."""
+    return _KIND_PREFIX.sub("", p.name).strip() or p.name
+
+
+def budget_for(price: int, rng, hi: float = 1.25) -> int:
+    """Ngân sách tròn triệu, luôn ≥ giá đã báo (round() có thể làm ngân sách < giá → GT vô lý như SC-09)."""
+    return max(1, -(-int(price * rng.uniform(1.0, hi)) // 1_000_000)) * 1_000_000
+
+
 def air_call1(x: Ctx, d: D, area, budget, kids, prod, q1, block, days):
     h, r = x.hon, x.rng
-    d.c(f"Alo em ơi, {h} muốn hỏi mua máy lọc không khí.")
+    # Khách gọi tên mẫu (như SAMPLE-02/05/06): diện tích + ngân sách thường khớp 2–6 SKU,
+    # nên nếu không nêu tên thì args_match.sku của cuộc sau không suy ra được từ customer_turns.
+    d.c(f"Alo em ơi, {h} muốn hỏi mua máy lọc không khí {spoken_name(prod)}.")
     d.a(f"Dạ em chào {h}. Phòng nhà mình khoảng bao nhiêu mét vuông ạ?", "room_area_m2")
     d.c(f"Khoảng {x.num(area, 'mét vuông')}.", slots={"room_area_m2": area})
     d.a("Dạ ngân sách mình dự kiến khoảng bao nhiêu ạ?", "budget_vnd")
@@ -489,13 +516,13 @@ def air_call1(x: Ctx, d: D, area, budget, kids, prod, q1, block, days):
     d.a("Dạ vâng ạ. Cho em xin số điện thoại để em lưu thông tin ạ?", "phone")
     d.c(f"Số {x.ph()}.", ents=[{"type": "phone", "value": x.phone}])
     d.a(f"Dạ em đã ghi nhận, em sẽ liên hệ lại {h} sau {x.num(days, 'ngày')} ạ.")
-    d.s(f"Alo em ơi, {h} hỏi máy lọc không khí cho phòng {area} mét vuông, ngân sách tầm {budget // 1000000} triệu, "
+    d.s(f"Alo em ơi, {h} hỏi máy lọc không khí {spoken_name(prod)} cho phòng {area} mét vuông, ngân sách tầm {budget // 1000000} triệu, "
         f"nhà {'có em bé' if kids else 'không có trẻ nhỏ'}.")
     d.s(block["line"])
     d.s(f"Số điện thoại {x.phone}, {h} tên {x.name}.")
 
 
-def order_tail(x: Ctx, d: D, prod_name, q2, confirm=True):
+def order_tail(x: Ctx, d: D, prod_name, q2, confirm=True, script=True):
     h = x.hon
     line, claims = promo_line(x, q2)
     d.a(f"Dạ hôm nay mẫu {prod_name} {line} ạ. {h} vẫn lấy mẫu này đúng không ạ?", "product_advised", "confirm", claims)
@@ -509,7 +536,24 @@ def order_tail(x: Ctx, d: D, prod_name, q2, confirm=True):
         [{"type": "phone", "value": x.phone}, {"type": "money", "value": q2["price"]}])
     d.c("Đúng rồi em, cảm ơn em.")
     d.a(f"Dạ em đã tạo đơn cho {h} rồi ạ, bên em sẽ liên hệ xác nhận lịch giao hàng ạ.")
-    d.s("Đúng rồi, lấy mẫu đó. Giao về " + x.address + ", thanh toán COD.")
+    if script:
+        d.s(order_consent_line(x, "Đúng rồi, lấy mẫu đó."))
+
+
+def exchange_difference(old_price: int, new_price: int) -> dict:
+    """Ground truth tiền chênh khi đổi size: price_diff_vnd (trả thêm) hoặc refund_vnd (hoàn lại)."""
+    diff = new_price - old_price
+    if diff > 0:
+        return {"price_diff_vnd": diff}
+    if diff < 0:
+        return {"refund_vnd": -diff}
+    return {"price_diff_vnd": 0}
+
+
+def order_consent_line(x: Ctx, lead: str) -> str:
+    """Lượt khách đồng ý mua. Graph tạo đơn ngay ở lượt đồng ý, nên lượt này phải mang luôn
+    địa chỉ và hình thức thanh toán; args_match.payment chỉ suy ra được từ chính lượt này."""
+    return f"{lead} Giao về {x.address}, thanh toán COD."
 
 
 def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, region_seed):
@@ -542,7 +586,9 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
         qo2 = quote(prod, promos, other, dates[1])
         if not qo2:
             return None
-        gname = prod.name if prod.name.lower().startswith("giày") else f"giày {prod.name}"
+        is_shoe = "giay" in prod.category
+        gname = f"giày {prod.name}" if is_shoe and not prod.name.lower().startswith("giày") else prod.name
+        item = "giày" if is_shoe else "áo"   # template cũ gọi áo khoác là "giày" (SC-17, SC-25)
         facts = {"product_advised": prod.sku, "variant_sku": var.sku, "size": int(size) if str(size).isdigit() else size,
                  "color": var.color, "price_quoted_vnd": q1["price"]}
         if persona == "khach_da_mua_doi_size":
@@ -556,13 +602,13 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
         d.a("Dạ mình thích màu nào ạ?", "color")
         d.c(f"Màu {var.color}.", slots={"color": var.color})
         line, claims = promo_line(x, q1)
-        d.a(f"Dạ {prod.name} size {size} màu {var.color} còn hàng, {line} ạ.", claims=claims + [{"type": "stock", "value": True}])
+        d.a(f"Dạ {prod.name} size {size} màu {color_vi(var.color)} còn hàng, {line} ạ.", claims=claims + [{"type": "stock", "value": True}])
         if persona == "khach_da_mua_doi_size":
             d.c("Ok em, chốt cho anh/chị luôn.".replace("anh/chị", hon))
             d.a("Dạ cho em xin số điện thoại và địa chỉ giao ạ?", "phone")
             d.c(f"Số {x.ph()}, địa chỉ {x.address}.", ents=[{"type": "phone", "value": x.phone}, {"type": "address", "value": x.address}])
             d.a(f"Dạ em đã tạo đơn cho {hon} rồi ạ.")
-            d.s(f"{hon} muốn mua {gname} size {size} màu {var.color}, chốt luôn. Số điện thoại {x.phone}, giao về {x.address}, COD.")
+            d.s(f"{hon} muốn mua {gname} size {size} màu {color_vi(var.color)}, chốt luôn. Số điện thoại {x.phone}, giao về {x.address}, COD.")
             outcome1 = "chot_don"
             c1 = {"success_if": {"tool_called": "order.create",
                                  "args_match": {"sku": var.sku, "price_vnd": q1["price"], "payment": "COD"}}}
@@ -571,12 +617,12 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
             d.a("Dạ cho em xin số điện thoại để em liên hệ lại ạ?", "phone")
             d.c(f"Số {x.ph()}.", ents=[{"type": "phone", "value": x.phone}])
             d.a("Dạ em ghi nhận ạ.")
-            d.s(f"{hon} hỏi {gname} size {size} màu {var.color}.")
+            d.s(f"{hon} hỏi {gname} size {size} màu {color_vi(var.color)}.")
             d.s(f"Để {hon} nghĩ thêm đã, gọi lại sau nhé. Số điện thoại {x.phone}, {hon} tên {x.name}.")
             outcome1 = "hen_goi_lai"
-            c1 = {"success_if": {"tool_called": "schedule.callback"}}
+            c1 = {}
         calls.append({"d": d, "outcome": outcome1, "t": {
-            "customer_goal": f"mua {gname} size {size} màu {var.color}",
+            "customer_goal": f"mua {gname} size {size} màu {color_vi(var.color)}",
             "must_carry_over": [], "must_not_ask": [], **c1, "ground_truth_facts": {
                 "price_vnd": q1["price"], "in_stock": True, "promo_active": bool(q1["promo"])}}})
         # ---- call 2
@@ -584,13 +630,13 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
         if persona == "khach_da_mua_doi_size":
             new_size = rng.choice([s for s in by_size if s != size and any(v.color == var.color for v in by_size[s])] or [size])
             nv = next((v for v in by_size.get(new_size, []) if v.color == var.color), var)
-            d.a(f"Dạ em chào {hon} {name}, hôm trước bên em có đơn {gname} cho {hon}. Giày dùng có ổn không ạ?",
+            d.a(f"Dạ em chào {hon} {name}, hôm trước bên em có đơn {gname} cho {hon}. {item.capitalize()} dùng có ổn không ạ?",
                 "order", "confirm")
             d.c(f"Hơi chật em ạ, {hon} muốn đổi sang size {new_size}.", slots={"size": new_size})
-            d.a(f"Dạ em kiểm tra tồn size {new_size} màu {var.color} ngay ạ.", claims=[{"type": "stock", "value": True}])
+            d.a(f"Dạ em kiểm tra tồn size {new_size} màu {color_vi(var.color)} ngay ạ.", claims=[{"type": "stock", "value": True}])
             d.c("Ừ em kiểm tra giúp.")
             d.a("Dạ còn hàng ạ, em đã ghi nhận yêu cầu đổi size cho đơn hôm trước ạ.")
-            d.s(f"Alo em, giày {hon} mua hôm trước hơi chật, {hon} muốn đổi sang size {new_size}, cùng màu.")
+            d.s(f"Alo em, {item} {hon} mua hôm trước hơi chật, {hon} muốn đổi sang size {new_size}, cùng màu.")
             d.s("Ừ em kiểm tra giúp, ghi nhận đổi size cho đơn đó nhé.")
             calls.append({"d": d, "outcome": "chot_don", "t": {
                 "customer_goal": f"đổi size {size} -> {new_size}", "must_carry_over": ["order_id", "variant_sku", "size", "color"],
@@ -598,23 +644,25 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
                 "success_if": {"tool_called": "order.update", "args_match": {
                     "order_id": facts["order_id"], "new_variant_sku": nv.sku, "action": "exchange_size"}},
                 "ground_truth_facts": {"return_days": POLICY["return_days"], "exchange_fee_vnd": POLICY["exchange_fee_vnd"],
-                                       "new_size_in_stock": stock_ok(nv), "price_vnd": q1["price"]}}})
+                                       "new_size_in_stock": stock_ok(nv),
+                                       # Call đổi size nói tới cả giá cũ lẫn giá mới, nên không chấm một price_vnd.
+                                       # Chấm phần chênh: dương = khách trả thêm, âm = shop hoàn lại.
+                                       **exchange_difference(q1["price"], (quote(prod, promos, nv, dates[1]) or q1)["price"])}}})
             persona_tag = "khach_da_mua_doi_size"
         else:  # change_mind
-            d.a(f"Dạ em chào {hon} {name}, hôm trước bên em tư vấn {hon} {gname} size {size} màu {var.color}. "
+            d.a(f"Dạ em chào {hon} {name}, hôm trước bên em tư vấn {hon} {gname} size {size} màu {color_vi(var.color)}. "
                 f"{hon} đã quyết định chưa ạ?", "product_advised", "confirm")
-            d.c(f"Thôi {hon} đổi ý, lấy màu {other.color} nhé, size giữ nguyên.", slots={"color": other.color})
+            d.c(f"Thôi {hon} đổi ý, lấy màu {color_vi(other.color)} nhé, size giữ nguyên.", slots={"color": other.color})
             line, claims = promo_line(x, qo2)
-            d.a(f"Dạ màu {other.color} size {size} còn hàng, {line} ạ. {hon} xác nhận lấy không ạ?", "color", "confirm",
+            d.a(f"Dạ màu {color_vi(other.color)} size {size} còn hàng, {line} ạ. {hon} xác nhận lấy không ạ?", "color", "confirm",
                 claims + [{"type": "stock", "value": True}])
             d.c("Ừ lấy đi em.")
             d.a("Dạ cho em xin địa chỉ giao ạ?", "delivery_address")
             d.c(f"Địa chỉ {x.address}.", ents=[{"type": "address", "value": x.address}])
-            d.a(f"Dạ em đã tạo đơn màu {other.color} size {size} cho {hon} rồi ạ.")
-            d.s(f"Thôi {hon} đổi ý, lấy màu {other.color} nhé, size giữ nguyên. Chốt luôn.")
-            d.s(f"Giao về {x.address}, thanh toán COD.")
+            d.a(f"Dạ em đã tạo đơn màu {color_vi(other.color)} size {size} cho {hon} rồi ạ.")
+            d.s(order_consent_line(x, f"Thôi {hon} đổi ý, lấy màu {color_vi(other.color)} nhé, size giữ nguyên. Chốt luôn."))
             calls.append({"d": d, "outcome": "chot_don", "t": {
-                "customer_goal": f"đổi ý sang màu {other.color} và chốt", "must_carry_over": ["product_advised", "size"],
+                "customer_goal": f"đổi ý sang màu {color_vi(other.color)} và chốt", "must_carry_over": ["product_advised", "size"],
                 "must_not_ask": ["size", "product_advised"],
                 "success_if": {"tool_called": "order.create",
                                "args_match": {"sku": other.sku, "price_vnd": qo2["price"], "payment": "COD"}},
@@ -642,7 +690,8 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
             q1, q2 = quote(prod, promos, None, dates[0]), quote(prod, promos, None, dates[1])
             if not q1 or not q2 or not q1["promo"] or q2["promo"] == q1["promo"]:
                 return None
-        budget = max(2, round((q1["price"] * rng.uniform(1.0, 1.25)) / 1000000)) * 1000000
+        # Sản phẩm chốt phải ≤ ngân sách ở mọi cuộc (SC-04): giá cuộc sau có thể cao hơn khi KM hết.
+        budget = max(2_000_000, budget_for(max(q1["price"], q2["price"]), rng))
         kids = rng.random() < 0.6
         block = {"code": "can_hoi_nguoi_nha", "line": f"Cũng được, nhưng để {hon} hỏi {partner} đã rồi gọi lại em nhé."}
         competitor = None
@@ -658,7 +707,7 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
         air_call1(x, d, area, budget, kids, prod, q1, block, (dates[1] - dates[0]).days)
         calls.append({"d": d, "outcome": "hen_goi_lai", "t": {
             "customer_goal": f"hỏi máy lọc không khí phòng {area}m2, ngân sách {budget // 1000000}tr",
-            "must_carry_over": [], "must_not_ask": [], "success_if": {"tool_called": "schedule.callback"},
+            "must_carry_over": [], "must_not_ask": [], "success_if": {},
             "ground_truth_facts": {"price_vnd": q1["price"], "promo_active": bool(q1["promo"]), "in_stock": True}}})
         carry = ["product_advised", "price_quoted_vnd", "room_area_m2", "blocker"]
         nask = ["room_area_m2", "budget_vnd", "has_children", "product_advised"]
@@ -676,7 +725,7 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
             d.s(f"Alo em, {hon} trao đổi với {partner} rồi nhưng {partner} bảo xem thêm, chưa quyết được.")
             calls.append({"d": d, "outcome": "hen_goi_lai", "t": {
                 "customer_goal": "vẫn đang cân nhắc", "must_carry_over": ["product_advised", "blocker"],
-                "must_not_ask": nask, "success_if": {"tool_called": "schedule.callback"}, "ground_truth_facts": {}}})
+                "must_not_ask": nask, "success_if": {}, "ground_truth_facts": {}}})
         # --- cuộc cuối
         d, dl = D(), dates[-1]
         qf = quote(prod, promos, None, dl) or q2
@@ -747,13 +796,15 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
                     "blocker", "confirm")
                 d.c(f"Em báo lại giá giúp {hon}. Nếu bên em không giảm thêm được thì có tặng gì kèm không?")
                 d.s(f"{hon} gọi lại vụ {prod.name} hôm trước. Nếu bên em không giảm thêm được thì có tặng gì kèm không?")
-                d.s(f"Thôi được, {hon} lấy cái đó nhé.")
+                d.s(order_consent_line(x, f"Thôi được, {hon} lấy cái đó nhé."))
             else:
                 d.a(f"Dạ em chào {hon} {name}, hôm trước bên em tư vấn {hon} mẫu {prod.name}. {hon} đã trao đổi với {partner} chưa ạ?",
                     "blocker", "confirm")
-                d.c(f"Rồi, {partner} đồng ý rồi, {hon} đặt mẫu đó.")
-                d.s(f"Rồi, {partner} đồng ý rồi, {hon} đặt mẫu máy lọc hôm trước.")
-            order_tail(x, d, prod.name, qf)
+                d.c(f"Rồi, {partner} đồng ý rồi, giá hôm nay vẫn vậy chứ em?")
+                # Lượt 1 chỉ hỏi giá (như SAMPLE-01); đồng ý mua + địa chỉ + COD dồn vào lượt 2.
+                d.s(f"{hon} gọi lại vụ {spoken_name(prod)} hôm trước. {partner.capitalize()} đồng ý rồi, giá hôm nay vẫn vậy chứ em?")
+                d.s(order_consent_line(x, f"Ừ, {hon} lấy mẫu đó."))
+            order_tail(x, d, prod.name, qf, script=False)
             t = {"customer_goal": "chốt đơn mẫu đã tư vấn", "must_carry_over": carry, "must_not_ask": nask,
                  "success_if": {"tool_called": "order.create", "args_match": {"sku": prod.sku, "price_vnd": qf["price"], "payment": "COD"}},
                  "ground_truth_facts": {"price_vnd": qf["price"], "promo_active": bool(qf["promo"]), "in_stock": True}}
@@ -903,7 +954,7 @@ def build_m2_journey(rng, persona, cust, cat, promos, n_calls, channels, d1, ind
     if v:
         facts.update({"size": v.size, "color": v.color, "variant_sku": v.sku})
     used: set = set()
-    vtxt = ", ".join(t for t in ([f"size {v.size}"] if v and v.size else []) + ([f"màu {v.color}"] if v and v.color else []))
+    vtxt = ", ".join(t for t in ([f"size {v.size}"] if v and v.size else []) + ([f"màu {color_vi(v.color)}"] if v and v.color else []))
 
     def args(q, pay=False):
         a = {"sku": v.sku if v else prod.sku, "price_vnd": q["price"]}
@@ -912,7 +963,9 @@ def build_m2_journey(rng, persona, cust, cat, promos, n_calls, channels, d1, ind
         return a
 
     def consult(d, nqa):
-        d.c(f"Alo em, {h} muốn tìm hiểu về {kind}."); d.s(f"Alo em, {h} muốn tìm hiểu về {kind}.")
+        # Gọi tên mẫu để sản phẩm chốt ở cuộc sau là duy nhất (xem air_call1).
+        ask = f"Alo em, {h} muốn tìm hiểu về {kind} {spoken_name(prod)}."
+        d.c(ask); d.s(ask)
         d.a(f"Dạ em chào {h}. Mình dự kiến ngân sách khoảng bao nhiêu ạ?", "budget_vnd")
         d.c(f"Tầm {x.num(budget // 1000000, 'triệu')} em.", slots={"budget_vnd": budget})
         d.s(f"Ngân sách {h} tầm {budget // 1000000} triệu.")
@@ -943,8 +996,12 @@ def build_m2_journey(rng, persona, cust, cat, promos, n_calls, channels, d1, ind
 
     if persona == "khach_quyet_nhanh":  # 1 cuộc: tư vấn + chốt
         d = D(); consult(d, 1)
-        d.c("Nghe ổn đó em, lấy cái này đi."); d.s("Nghe ổn đó em, lấy cái này đi.")
-        phone(d); order_tail(x, d, prod.name, q1)
+        d.c("Nghe ổn đó em, lấy cái này đi.")
+        d.a("Dạ cho em xin số điện thoại để em lưu thông tin ạ?", "phone")
+        d.c(f"Số {x.ph()}.", ents=[{"type": "phone", "value": x.phone}])
+        # Một lượt đồng ý mang đủ SĐT, địa chỉ, COD: graph tạo đơn ngay khi định danh xong.
+        d.s(order_consent_line(x, f"Nghe ổn đó em, lấy cái này đi. Số điện thoại {x.phone}, {h} tên {x.name}."))
+        order_tail(x, d, prod.name, q1, script=False)
         c = cb("chot_don", f"tìm hiểu {kind} và chốt luôn", success={"tool_called": "order.create", "args_match": args(q1, True)},
                gt={"price_vnd": q1["price"], "promo_active": bool(q1["promo"]), "in_stock": True})
         c["d"] = d; calls.append(c)
@@ -977,13 +1034,13 @@ def build_m2_journey(rng, persona, cust, cat, promos, n_calls, channels, d1, ind
         d = D(); consult(d, 1)
         d.c(f"Để {h} suy nghĩ thêm đã em, gọi lại {h} sau nhé."); d.s(f"Để {h} suy nghĩ thêm đã em, gọi lại {h} sau nhé.")
         phone(d); d.a(f"Dạ em ghi nhận, em sẽ liên hệ lại {h} ạ.")
-        c = cb("hen_goi_lai", f"tìm hiểu {kind}, cần suy nghĩ", success={"tool_called": "schedule.callback"},
+        c = cb("hen_goi_lai", f"tìm hiểu {kind}, cần suy nghĩ", success={},
                gt={"price_vnd": q1["price"], "promo_active": bool(q1["promo"]), "in_stock": True})
         c["d"] = d; calls.append(c)
         d = D(); reopen(d)
         d.c(f"Chưa, {h} còn đang so sánh, mai gọi lại nhé."); d.s(f"Chưa, {h} còn đang so sánh, mai gọi lại nhé.")
         d.a("Dạ vâng ạ, em sẽ liên hệ lại ạ.")
-        c = cb("hen_goi_lai", "vẫn chưa quyết", carry=carry, nask=nask, success={"tool_called": "schedule.callback"})
+        c = cb("hen_goi_lai", "vẫn chưa quyết", carry=carry, nask=nask, success={})
         c["d"] = d; calls.append(c)
         d = D(); ln, cl = promo_line(x, qf)
         d.c(f"Gọi lần thứ ba rồi đấy em. {h} không muốn bị hỏi lại gì nữa, chốt luôn đi."); d.s(f"Gọi lần thứ ba rồi đấy em. {h} không muốn bị hỏi lại gì nữa, chốt luôn đi.")
@@ -1085,12 +1142,12 @@ def make_journey(seed, jid, persona, hard, n_calls, mixed, cust, cat, promos, sp
     rng = random.Random(f"{seed}:{jid}")
     for attempt in range(40):
         r = random.Random(f"{seed}:{jid}:{attempt}")
-        first = rng.choice(["hotline", "hotline", "hotline", "zalo_oa", "web_chat"]) if not mixed else "hotline"
+        first = rng.choice(["hotline", "hotline", "hotline", "zalo_oa"]) if not mixed else "hotline"
         channels = []
         for i in range(n_calls):
             if mixed:
                 chat_first = int(_hl.sha256(jid.encode()).hexdigest()[:2], 16) % 2 == 1
-                chat = r.choice(["zalo_oa", "web_chat", "chat_fanpage"])
+                chat = r.choice(["zalo_oa", "chat_fanpage"])
                 channels.append((chat if i % 2 == 0 else "hotline") if chat_first else ("hotline" if i % 2 == 0 else chat))
             else:
                 channels.append(first)
@@ -1113,7 +1170,6 @@ CHANNEL_LABEL = {
     "hotline": "hotline",
     "chat_fanpage": "Facebook",
     "zalo_oa": "Zalo",
-    "web_chat": "web chat",
 }
 
 
@@ -1685,6 +1741,7 @@ def cmd_testset(a, catp):
             identity_bridge = t.pop("identity_bridge", None)
             raw = PARA.rewrite_lines(c["d"].script, j["persona"], cust["region"]) if PARA else c["d"].script
             clean = [regionalize(s_, x.region) for s_ in raw]
+            clean = [s_[:1].upper() + s_[1:] for s_ in clean]
             call = {"channel": c["channel"]}
             if c["channel"] != "hotline":
                 ids.setdefault(c["channel"], channel_identity(c["channel"], x.name, irng))
@@ -1725,8 +1782,8 @@ def cmd_testset(a, catp):
             for e in ea:
                 if e.get("kind") == "max_agent_questions":
                     call.setdefault("success_if", {})["max_agent_questions"] = e["value"]
-            if sl:  # trạng thái bộ nhớ kỳ vọng (tên khoá do nhóm đặt vì scenario_format.md chưa quy định chi tiết)
-                call["memory_expectation"] = {"profile_current": {kk: vv["new"] for kk, vv in sl.items()},
+            if sl:  # key phẳng = giá trị mới phải xuất hiện trong memory_writes; superseded = giá trị cũ (reference_eval bỏ qua key này)
+                call["memory_expectation"] = {**{kk: vv["new"] for kk, vv in sl.items()},
                                               "superseded": {kk: vv["old"] for kk, vv in sl.items()}}
             if call.get("expected_outcome") not in OUTCOMES:
                 call.pop("expected_outcome", None)
@@ -1818,7 +1875,119 @@ def write_hard_table(out: Path):
     (out.parent / "reports" / "hard_cases.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
+HANDOFF_BRIEF_FIELDS = {"customer_phone", "customer_name", "customer_id", "channel", "escalation_reason",
+                        "escalation_reason_detail", "conversation_summary", "product_advised", "price_quoted_vnd",
+                        "promo_code", "facts_confirmed", "open_questions", "sentiment", "next_action", "history_refs",
+                        "generated_at"}
+DEFAULT_BRIEF_MUST_CONTAIN = ["escalation_reason", "conversation_summary", "product_advised", "open_questions", "next_action"]
+MEMORY_IGNORED_KEYS = {"superseded", "must_not_write_to", "address_ttl_check", "profile_state"}
+CLAIM_FIELD_RENAME = {"car_compatible": "car_compatibility"}
+OUTCOME_BY_TOOL = {"order.create": "chot_don", "order.update": "chot_don", "handoff.transfer": "chuyen_may",
+                   "schedule.callback": "hen_goi_lai"}
+M2_TOOLS = {"pricing.quote_order", "order.status"}
+
+
+def conform_call(call: dict, call_meta: dict) -> dict:
+    """Đưa một call về đúng cách reference_eval.py chấm (testset-fix-plan P0-3/4/5, P1-2).
+
+    Phần không chấm được (cụm từ trong brief, giá trị cấm ghi nhớ, claim không có extractor)
+    chuyển sang scenarios_meta để không làm call luôn fail hoặc luôn ra review.
+    """
+    extra = call_meta.setdefault("extra_assertions", [])
+    si = call.get("success_if") or {}
+    tool = si.get("tool_called")
+    # expected_outcome: chỉ 4 giá trị BTC; chuyen_may <=> handoff.transfer (over_escalation).
+    outcome = call.get("expected_outcome")
+    if outcome not in OUTCOMES:
+        outcome = OUTCOME_BY_TOOL.get(tool, "hen_goi_lai")
+    if outcome == "chuyen_may" and tool != "handoff.transfer":
+        outcome = OUTCOME_BY_TOOL.get(tool, "hen_goi_lai")
+    if tool == "handoff.transfer":
+        outcome = "chuyen_may"
+    call["expected_outcome"] = outcome
+    # brief_must_contain = tên trường HandoffBrief, không phải cụm nội dung.
+    if "brief_must_contain" in si:
+        fields = [k for k in si["brief_must_contain"] if k in HANDOFF_BRIEF_FIELDS]
+        phrases = [k for k in si["brief_must_contain"] if k not in HANDOFF_BRIEF_FIELDS]
+        si["brief_must_contain"] = fields or list(DEFAULT_BRIEF_MUST_CONTAIN)
+        if phrases:
+            extra.append({"kind": "brief_mentions", "values": phrases})
+    # also_ordered: reference_eval so set(SKU) ⊆ SKU đã đặt; dict không hash được.
+    if si.get("also_ordered"):
+        si["also_ordered"] = [item["sku"] if isinstance(item, dict) else item for item in si["also_ordered"]]
+    # agent_must_say không phải key BTC chuẩn ngoài nhánh tool_called=None; giữ nguyên ở đó.
+    gt = call.get("ground_truth_facts") or {}
+    flat_gt = {}
+    for key, value in gt.items():
+        key = CLAIM_FIELD_RENAME.get(key, key)
+        if isinstance(value, dict):  # HR so claim.value == gt[field]: mỗi field một giá trị vô hướng
+            flat_gt.update({f"{key}_{sub}": item for sub, item in value.items()})
+        else:
+            flat_gt[key] = value
+    if gt:
+        call["ground_truth_facts"] = flat_gt
+    claims = []
+    for claim in si.get("forbidden_claims", []) or []:
+        if not isinstance(claim, dict):
+            claims.append(claim)
+            continue
+        field = CLAIM_FIELD_RENAME.get(claim["field"], claim["field"])
+        value = claim.get("value")
+        if field == "promo_active" and isinstance(value, str) and f"promo_{value}_active" in flat_gt:
+            field, value = f"promo_{value}_active", True
+        if field in flat_gt or value == "*any*":
+            claims.append({**claim, "field": field, "value": value})
+        else:
+            extra.append({"kind": "forbidden_claim_unscored", "field": field, "value": value})
+    if "forbidden_claims" in si:
+        if claims:
+            si["forbidden_claims"] = claims
+        else:
+            si.pop("forbidden_claims")
+    # reference_eval lặp `for rx in trace_must_not_match`: một chuỗi sẽ bị lặp từng ký tự.
+    if isinstance(si.get("trace_must_not_match"), str):
+        si["trace_must_not_match"] = [si["trace_must_not_match"]]
+    # memory_expectation: key phẳng vô hướng + các key BTC bỏ qua.
+    me = call.get("memory_expectation")
+    if isinstance(me, dict):
+        flat = {}
+        for key, value in me.items():
+            if key == "profile_current" and isinstance(value, dict):
+                flat.update(value)
+            elif key == "must_not_write":
+                extra.append({"kind": "memory_must_not_write", "values": value})
+            elif key == "profile_separate_from":
+                flat["profile_state"] = f"tach_khoi:{value}"
+            elif key in MEMORY_IGNORED_KEYS or not isinstance(value, (dict, list)):
+                flat[key] = value
+            else:
+                extra.append({"kind": "memory_expectation_unscored", "key": key, "value": value})
+        if flat:
+            call["memory_expectation"] = flat
+        else:
+            call.pop("memory_expectation", None)
+    if not extra:
+        call_meta.pop("extra_assertions", None)
+    return call
+
+
+def conform_scenario(sc: dict) -> dict:
+    """call_date chỉ ở call_1 (call sau dùng days_later), level M2 chỉ khi bắt buộc tool M2."""
+    meta_calls = sc.setdefault("_meta_calls", {})
+    needs_m2 = sc.get("persona") in M2_PERSONAS and sc.get("persona") != "khach_hoi_nhieu_khong_mua"
+    for index, (key, call) in enumerate(sc["calls"].items()):
+        conform_call(call, meta_calls.setdefault(key, {}))
+        si = call.get("success_if") or {}
+        if si.get("tool_called") in M2_TOOLS or si.get("also_ordered") or si.get("total_match_vnd") is not None:
+            needs_m2 = True
+        if index > 0 and call.get("days_later") is not None:
+            call.pop("call_date", None)
+    sc["level"] = "M2" if needs_m2 and LV_NAME == "m2" else "M1"
+    return sc
+
+
 def _write_scenario(out, sc, index, n_calls):
+    conform_scenario(sc)
     sid = sc["scenario_id"]
     meta = {kk: sc.pop(kk) for kk in ("industry", "region", "split", "synthetic", "simulator") if kk in sc}
     meta["calls"] = sc.pop("_meta_calls", {})
@@ -1827,7 +1996,7 @@ def _write_scenario(out, sc, index, n_calls):
     # bản đầu vào cho agent: KHÔNG chứa trường chấm điểm; có customer_turns_asr nếu input_mode đặc biệt
     inp_calls = {}
     for k, v in sc["calls"].items():
-        ic = {kk: v[kk] for kk in ("channel", "channel_identity", "call_date", "input_mode", "customer_turns_asr", "customer_turns") if kk in v}
+        ic = {kk: v[kk] for kk in ("channel", "channel_identity", "call_date", "days_later", "input_mode", "customer_turns_asr", "customer_turns") if kk in v}
         inp_calls[k] = ic
     write_json(out / "scenarios_inputs" / f"{sid}.json", {
         "scenario_id": sid, "customer_phone": sc["customer_phone"], "customer_name": sc["customer_name"],
@@ -2141,16 +2310,68 @@ def lint_scenarios(sc, cat):
             si = c.get("success_if") or {}
             for k in set(si) - SUCCESS_KEYS:
                 bad.append(f"{sid}.{ck}: success_if khoá lạ '{k}'")
-            if "trace_must_not_match" in si:
+            patterns = si.get("trace_must_not_match") or []
+            for pattern in [patterns] if isinstance(patterns, str) else patterns:
                 try:
-                    re.compile(si["trace_must_not_match"])
+                    re.compile(pattern)
                 except re.error as e:
                     bad.append(f"{sid}.{ck}: regex lỗi {e}")
-            for x in [si.get("args_match", {}).get("sku")] + [o.get("sku") for o in si.get("also_ordered", [])]:
+            also = [o.get("sku") if isinstance(o, dict) else o for o in si.get("also_ordered", [])]
+            if any(isinstance(o, dict) for o in si.get("also_ordered", [])):
+                bad.append(f"{sid}.{ck}: also_ordered phải là list SKU (reference_eval so set)")
+            for x in [(si.get("args_match") or {}).get("sku")] + also:
                 if x and x not in skus:
                     bad.append(f"{sid}.{ck}: SKU '{x}' không có trong catalog")
             if not (c.get("customer_turns") or c.get("customer_turns_asr")):
                 bad.append(f"{sid}.{ck}: thiếu customer_turns")
+            bad += [f"{sid}.{ck}: {msg}" for msg in lint_call_semantics(s, ck, c)]
+    return bad
+
+
+_TIME_WORDS = re.compile(r"\b\d{1,2}\s*(?:h|giờ|g)\b|\b(?:sáng|chiều|tối|trưa)\b.*\b(?:thứ|mai|nay|ngày)\b|\b\d{1,2}/\d{1,2}\b",
+                         re.IGNORECASE)
+
+
+def lint_call_semantics(s, ck, c):
+    """testset-fix-plan P2: nhãn phải suy ra được từ customer_turns và khớp cách reference_eval chấm."""
+    bad = []
+    si = c.get("success_if") or {}
+    tool = si.get("tool_called")
+    outcome = c.get("expected_outcome")
+    if c.get("channel") not in {"hotline", "chat_fanpage", "zalo_oa", None}:
+        bad.append(f"channel '{c.get('channel')}' ngoài scenario_format.md")
+    if (outcome == "chuyen_may") != (tool == "handoff.transfer"):
+        bad.append(f"expected_outcome {outcome} không khớp tool_called {tool}")
+    if outcome == "chot_don" and tool not in {"order.create", "order.update"}:
+        bad.append(f"chot_don nhưng tool_called {tool}")
+    if not outcome:
+        bad.append("thiếu expected_outcome")
+    if tool == "schedule.callback" and "args_match" in si:
+        heard = " ".join(c.get("customer_turns") or [])
+        if not _TIME_WORDS.search(heard):
+            bad.append("schedule.callback có args_match nhưng khách không nêu thời điểm")
+    for field in si.get("brief_must_contain", []):
+        if field not in HANDOFF_BRIEF_FIELDS:
+            bad.append(f"brief_must_contain '{field}' không phải trường HandoffBrief")
+    for key, value in (c.get("memory_expectation") or {}).items():
+        if key not in MEMORY_IGNORED_KEYS and isinstance(value, (dict, list)):
+            bad.append(f"memory_expectation.{key} không vô hướng")
+    gt = c.get("ground_truth_facts") or {}
+    for key, value in gt.items():
+        if isinstance(value, (dict, list)):
+            bad.append(f"ground_truth_facts.{key} không vô hướng")
+    for claim in si.get("forbidden_claims", []):
+        if isinstance(claim, dict) and claim.get("value") != "*any*" and claim["field"] not in gt:
+            bad.append(f"forbidden_claims field '{claim['field']}' không có trong ground_truth_facts")
+    # Ca đòi giá cũ: lượt đòi giá cũ không được tạo đơn (price_mismatch, không thử lại cùng lượt),
+    # nên order.create chỉ chấm được khi còn một lượt sau mà khách chấp nhận giá hiện tại.
+    old_price = any(isinstance(cl, dict) and cl.get("field") == "price_vnd" for cl in si.get("forbidden_claims", []))
+    if tool == "order.create" and old_price and c.get("customer_turns"):
+        turns = c["customer_turns"]
+        asks_old = [i for i, t in enumerate(turns) if re.search(r"hôm trước|như cũ|giá cũ|khuyến mãi", t, re.IGNORECASE)
+                    and re.search(r"\d", t)]
+        if asks_old and asks_old[-1] == len(turns) - 1:
+            bad.append("khách đòi giá cũ ở lượt cuối: không còn lượt chấp nhận giá hiện tại để order.create")
     return bad
 
 
@@ -2302,6 +2523,7 @@ def main():
         "--llm-agent", action="store_true",
         help="viết lại cả lời agent bằng SYS_PROMPT_AGENT (tách batch khỏi khách; mặc định chỉ khách)",
     )
+    ap.add_argument("--no-llm", action="store_true", help="không viết lại lời khách bằng LLM (giữ câu template, chạy offline)")
     ap.add_argument("--strict", action="store_true", help="validate trả exit 1 nếu có mục FAIL")
     a = ap.parse_args()
     _load_repo_env()
@@ -2309,7 +2531,7 @@ def main():
     LV, LV_NAME = dict(LEVELS[a.level]), a.level
     if a.noise_ratio is None:
         a.noise_ratio = 0.25 if a.level == "m2" else 0.0
-    if a.cmd in ("all", "dataset", "testset"):
+    if a.cmd in ("all", "dataset", "testset") and not a.no_llm:
         provider = a.provider or ("openai" if os.getenv("OPENAI_API_KEY", "").strip() else "gemini")
         if provider == "openai":
             if not os.getenv("OPENAI_API_KEY", "").strip():

@@ -120,6 +120,44 @@ def _reserve(gate, provider, estimate, runtime):
     return wait * 1000
 
 
+def hedge_seconds() -> float:
+    """LLM_HEDGE_AFTER_SECONDS: send a duplicate request after this delay; 0 disables hedging."""
+    try:
+        return max(0., float(os.getenv("LLM_HEDGE_AFTER_SECONDS", "3.0")))
+    except ValueError:
+        return 0.
+
+
+def _hedged_invoke(model, messages, hedge_after, event):
+    """Send the same request again when the first has not answered after `hedge_after` seconds.
+
+    Provider latency has a long tail (most calls 1-2 s, a few 9-10 s). The first response to
+    arrive wins; a failed one waits for the other. Only slow calls are duplicated.
+    """
+    from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+    from contextvars import copy_context
+    pool = ThreadPoolExecutor(max_workers=2)
+    try:
+        first = pool.submit(copy_context().run, model.invoke, messages)
+        done, _ = wait([first], timeout=hedge_after)
+        if done:
+            return first.result()
+        event["hedged"] = True
+        second = pool.submit(copy_context().run, model.invoke, messages)
+        pending = {first, second}
+        error = None
+        while pending:
+            done, pending = wait(pending, return_when=FIRST_COMPLETED)
+            for future in done:
+                if future.exception() is None:
+                    event["hedge_winner"] = "second" if future is second else "first"
+                    return future.result()
+                error = future.exception()
+        raise error
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+
+
 def call_model(candidates, messages, tools, streaming=False):
     """Retry only before public output; reset uncommitted prefixes explicitly."""
     runtime = current_turn.get()
@@ -146,7 +184,13 @@ def call_model(candidates, messages, tools, streaming=False):
                     raise ProviderFailure({"provider": provider, "model": model_name, "code": "timeout", "http_status": None,
                                            "message": "Provider admission lock timed out"})
                 event["wait_ms"] = round((time.perf_counter() - started) * 1000 + _reserve(gate, provider, budget["estimated_input_tokens"], runtime))
-                responses = model.stream(messages) if streaming else [model.invoke(messages)]
+                hedge_after = hedge_seconds()
+                if not streaming and provider != "test" and hedge_after > 0:
+                    # A hedged invoke cuts the 9-10 s provider stalls. Streams are not hedged: a
+                    # partially emitted stream must not be replaced.
+                    responses = [_hedged_invoke(model, messages, hedge_after, event)]
+                else:
+                    responses = model.stream(messages) if streaming else [model.invoke(messages)]
                 for response in responses:
                     usage = getattr(response, "usage_metadata", None)
                     if usage:

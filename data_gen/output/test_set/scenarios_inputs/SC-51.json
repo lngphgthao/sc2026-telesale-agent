@@ -5,35 +5,32 @@
   "honorific": "chị",
   "calls": {
     "call_1": {
-      "channel": "web_chat",
-      "channel_identity": "web.988974",
+      "channel": "hotline",
       "call_date": "2026-10-02",
       "customer_turns": [
-        "Alo em, chi muon hoi ve giay.",
-        "chi co khoang 1 trieu thoi.",
-        "dung cho ca nha luon em.",
-        "Size 43, màu xám.",
-        "may nay material la bao nhieu vay em?",
-        "de chi suy nghi them r chi goi lai sau nha.",
-        "so dien thoai 0984709650, chi thao do em."
+        "Alo em, chị muốn hỏi về giày Urban Classic.",
+        "Chị có khoảng 1 triệu thôi.",
+        "Dùng cho cả nhà đó em.",
+        "Size 43, màu xám nha.",
+        "Máy này chất liệu là gì vậy em?",
+        "Chị để chị suy nghĩ rồi gọi lại nha em.",
+        "Số điện thoại 0984709650, chị tên Thảo."
       ]
     },
     "call_2": {
-      "channel": "web_chat",
-      "channel_identity": "web.988974",
-      "call_date": "2026-10-07",
+      "channel": "hotline",
+      "days_later": 5,
       "customer_turns": [
-        "Chưa chị, em còn đang so sánh, mai em gọi lại nha, cái vụ Dạ em tư vấn Giày sneaker Urban Classic hôm trước đó."
+        "Chưa chị, em đang so sánh thêm, mai em gọi lại nha, cái vụ Dạ em tư vấn Giày sneaker Urban Classic hôm trước."
       ]
     },
     "call_3": {
-      "channel": "web_chat",
-      "channel_identity": "web.988974",
-      "call_date": "2026-10-11",
+      "channel": "hotline",
+      "days_later": 4,
       "customer_turns": [
-        "day la lan thu ba chi goi r do em. chi hong muon tra loi them gi nua, minh chot luon nha.",
-        "Ừ, làm nhanh đi em.",
-        "Giao về số 16 đường Lê Lợi, chị lấy hàng trả tiền khi nhận."
+        "Lần thứ ba rồi đó em, chị hông muốn hỏi lại nữa đâu, chốt luôn đi.",
+        "Ờ, nhanh lên em.",
+        "Giao về số 16 đường Lê Lợi, chị trả tiền khi nhận hàng."
       ]
     }
   }

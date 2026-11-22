@@ -34,7 +34,8 @@
         "price_vnd": 7690000,
         "promo_AIR-OCT_active": true,
         "promo_TRADE-IN-AP_active": false
-      }
+      },
+      "expected_outcome": "hen_goi_lai"
     }
   }
 }

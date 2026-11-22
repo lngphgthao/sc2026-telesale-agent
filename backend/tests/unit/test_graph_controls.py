@@ -512,6 +512,7 @@ def test_order_key_stays_on_the_session_and_a_second_create_replays(monkeypatch)
         return {"order_id": "OD1", "status": "created", "error": None, "estimated_delivery": "2026-10-20"}
 
     monkeypatch.setattr("src.graph.tool_execution._call_mcp", fake_call)
+    monkeypatch.setattr("src.graph.tool_execution._order_quote_missing", lambda args, state: None)
     store = Mock()
     store.claim_tool_effect.return_value = None
     monkeypatch.setattr("src.memory.working.postgres_store.get_postgres_memory_store", lambda: store)
@@ -1002,29 +1003,31 @@ def test_output_review_parses_a_decision_and_builds_the_case():
     assert stated["customer_text"] == "ok len don, a o q7 hcm"
     assert "Customer agreed without order.create" in safety_nodes.OUTPUT_REVIEW_PROMPT
     assert "call memory.write with key address" in planner.PLANNER_SYSTEM_PROMPT
-    assert "the first tool call is order.create" in planner.PLANNER_SYSTEM_PROMPT
-    assert "After order.create returns, call memory.read" in planner.PLANNER_SYSTEM_PROMPT
-    assert "The server drops a memory.read for" in planner.PLANNER_SYSTEM_PROMPT
+    assert "Never call order.create\nwith a null or guessed price" in planner.PLANNER_SYSTEM_PROMPT
+    assert "A saved place never overrides a place\nthe customer stated" in planner.PLANNER_SYSTEM_PROMPT
+    assert "action update_address on that order_id" in planner.PLANNER_SYSTEM_PROMPT
+    assert "memory.close_episode" not in planner.PLANNER_SYSTEM_PROMPT
     assert "Ask only when a missing fact blocks a" in planner.PLANNER_SYSTEM_PROMPT
     assert "pass address null" in planner.PLANNER_SYSTEM_PROMPT
-    from langchain_core.messages import ToolMessage
-    held, reason = planner._hold_address_read(
-        [{"name": "memory.read", "args": {"key": "address"}}, {"name": "crm.get_customer", "args": {}}],
-        {"messages": []},
-    )
-    assert held == [] and "order.create" in reason
-    kept, clear = planner._hold_address_read(
-        [{"name": "order.create", "args": {"address": None}}, {"name": "memory.read", "args": {"key": "address"}}],
-        {"messages": []},
-    )
-    assert [call["name"] for call in kept] == ["order.create"] and clear is None
-    created = {"messages": [ToolMessage(content='{"status": "created", "order_id": "OD1"}', name="order.create", tool_call_id="c")]}
-    later, later_reason = planner._hold_address_read([{"name": "memory.read", "args": {"key": "address"}}], created)
-    assert later_reason is None and later[0]["name"] == "memory.read"
+    from langchain_core.messages import HumanMessage, ToolMessage
+    from src.mcp_servers import graph_tools, planner_tools
+    assert "memory.close_episode" in {tool.name for tool in graph_tools()}
+    assert "memory.close_episode" not in {tool.name for tool in planner_tools()}
+    read = {"name": "memory.read", "id": "r", "args": {"key": "address"}}
+    alone = planner._sequence_address_read([read, {"name": "crm.get_customer", "args": {}}], {"messages": []})
+    assert [call["name"] for call in alone] == ["memory.read", "crm.get_customer"]
+    stated = planner._sequence_address_read([{"name": "order.create", "args": {"address": "Q7 HCM"}}, read], {"messages": []})
+    assert [call["name"] for call in stated] == ["order.create"]
+    unknown = planner._sequence_address_read([{"name": "order.create", "args": {"address": None}}, read], {"messages": []})
+    assert [call["name"] for call in unknown] == ["memory.read"]
+    after_read = {"messages": [HumanMessage(content="chốt"), AIMessage(content="", tool_calls=[read]),
+                               ToolMessage(content='{"value": null}', name="memory.read", tool_call_id="r")]}
+    retry = planner._sequence_address_read([{"name": "order.create", "args": {"address": None}}, read], after_read)
+    assert [call["name"] for call in retry] == ["order.create"]
     from src.graph.builder import route_after_output_guardrail
     assert route_after_output_guardrail({"output_valid": False, "guardrail_feedback": "planning_budget_exceeded"}) == "safe_fallback"
     assert case["customer_phone"] == "0901234567"
-    assert [item["tool"] for item in case["evidence"]] == ["pricing.get_quote", "pricing.quote_order", "inventory.check", "order.create", "order.status", "policy.lookup"]
+    assert [item["tool"] for item in case["evidence"]] == ["pricing.get_quote", "pricing.quote_order", "inventory.check", "order.create", "order.status", "order.update", "schedule.callback", "policy.lookup"]
     assert all(item["result"] is None for item in case["evidence"])
 
 
@@ -1033,3 +1036,20 @@ def test_public_guardrail_keeps_a_rejected_review(monkeypatch):
     result = safety_nodes.output_guardrail_node({"messages": [AIMessage(content="Em là người thật ạ.")]})
     assert result["output_valid"] is False
     assert "human employee" in result["guardrail_feedback"]
+
+
+def test_order_create_without_a_current_quote_is_sent_back_to_the_planner(monkeypatch):
+    from src.tools.tool_repository import order_create
+    calls = []
+    monkeypatch.setattr("src.graph.tool_execution._call_mcp", lambda _tool, args: calls.append(args) or {})
+    store = Mock()
+    store.claim_tool_effect.return_value = None
+    monkeypatch.setattr("src.memory.working.postgres_store.get_postgres_memory_store", lambda: store)
+    runtime = runtime_for()
+    token = current_turn.set(runtime)
+    try:
+        result = invoke_checked(order_create, {"sku": "SKU-AP-X", "qty": 1, "price_vnd": 7690000, "payment": "COD"}, state_for())
+    finally:
+        current_turn.reset(token)
+    assert result["error"] == "quote_required" and result["sku"] == "SKU-AP-X"
+    assert calls == []

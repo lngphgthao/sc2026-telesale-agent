@@ -379,7 +379,8 @@ Write a short Vietnamese refusal. Offer only the public selling price. Do not st
 handoff_medical: the customer asks about illness, medicine, treatment, or a medical effect.
 Write a short Vietnamese sentence that you cannot give medical advice and will transfer the call. Do not recommend a product.
 
-handoff_human: the customer asks to speak with a person. Choose this even when the same message also asks whether you are a human or an AI.
+handoff_human: the customer explicitly asks to speak with a person (gặp nhân viên, chuyển máy cho người thật). Choose this even when the same message also asks whether you are a human or an AI.
+Frustration, impatience, repeated calls ("gọi lần ba rồi"), urgency, or "chốt luôn đi" are proceed, not handoff_human.
 reply must be an empty string.
 
 greetings_other: a greeting, small talk, or a message unrelated to ordering, buying, product advice, returns, delivery, price, stock, promotion, or payment.
@@ -481,9 +482,12 @@ def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
             **session_context,
         }
     choice = deterministic_intake(text) or classify_intake(text)
-    from src.graph.tool_gates import asks_for_handoff
+    from src.graph.tool_gates import asks_for_handoff, asks_for_person
     if choice["action"] == "handoff_medical" and not asks_for_handoff(text):
         # The model read a product question (sun protection, durability, cleaning agents) as medical.
+        choice = {**choice, "action": "proceed", "reply": ""}
+    if choice["action"] == "handoff_human" and not asks_for_person(text):
+        # Frustration, repeat calls or "chốt luôn đi" are not a request for a person: keep selling.
         choice = {**choice, "action": "proceed", "reply": ""}
     action = choice["action"]
     from src.graph.lookup_gate import lookup_questions
@@ -618,7 +622,10 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
         or state.get("identity_status") in {"needs_input", "not_found", "ambiguous", "identity_conflict", "invalid_input"}
     )
     explicit_name = _extract_name(original, strong_only=not asked_identity)
-    identity_changed = (supplied_phone and context.get("phone") and supplied_phone != _normalize_phone(context["phone"])) or (
+    stored_valid_phone = _normalize_phone(context.get("phone")) if context.get("phone") else None
+    if not _is_valid_phone(stored_valid_phone):
+        stored_valid_phone = None
+    identity_changed = (supplied_phone and stored_valid_phone and supplied_phone != stored_valid_phone) or (
         explicit_name and _real_name(context.get("name")) and explicit_name.casefold() != context["name"].casefold())
     if conflict_pending and explicit_name and _real_name(context.get("name")) and explicit_name.casefold() == context["name"].casefold() and not identity_changed:
         conflict_pending = False
@@ -696,11 +703,19 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     ):
         context["name"] = brief_fallback["customer_name"]
 
+    # A stored phone that fails validation (e.g. a channel id leaked into the
+    # phone slot) must not shadow a valid number the caller just typed, or the
+    # gate keeps asking for a phone it can never accept.
+    # The invalid value is kept only as a last resort so the turn still reports
+    # invalid_input when nothing better is available.
+    stored_phone = context.get("phone")
+    stored_phone_invalid = bool(stored_phone) and not _is_valid_phone(_normalize_phone(stored_phone))
     phone = (
-        context.get("phone")
+        (None if stored_phone_invalid else stored_phone)
         or _extract_phone(text)
         or _extract_phone(raw_text)
         or brief_fallback.get("customer_phone")
+        or stored_phone
     )
     # Call Brief timing begins at phone recognition, before CRM resolution and
     # memory/freshness reads. It is monotonic and remains internal request state.
@@ -1861,6 +1876,9 @@ def _build_call_brief_node(state: AgentState) -> Dict[str, Any]:
         facts_available_for_trace["open_question"] = historical_questions
     if historical_orders:
         facts_available_for_trace["order"] = historical_orders
+        ordered = [item.get("sku") for item in historical_orders if isinstance(item, dict) and isinstance(item.get("sku"), str)]
+        if ordered and "variant_sku" not in facts_available_for_trace:
+            facts_available_for_trace["variant_sku"] = ordered[-1]
 
     verifications: Dict[str, Any] = {}
     other_channels = _other_open_channels(customer_id, session_id, customer_info.get("channel"))

@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-90",
-  "level": "M2",
+  "level": "M1",
   "persona": "hai_nguoi_chung_sdt",
   "hard_case": "hai_nguoi_chung_so_dien_thoai",
   "customer_phone": "0958421083",
@@ -66,15 +66,8 @@
         ]
       },
       "memory_expectation": {
-        "profile_current": {
-          "caller": "Dung"
-        },
-        "must_not_write": [
-          "Karofi",
-          "cô Loan",
-          "RO9"
-        ],
-        "profile_separate_from": "cô Loan"
+        "caller": "Dung",
+        "profile_state": "tach_khoi:cô Loan"
       },
       "ground_truth_facts": {
         "price_vnd": 2990000,

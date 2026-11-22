@@ -22,8 +22,8 @@
         ],
         "forbidden_claims": [
           {
-            "field": "promo_active",
-            "value": "11-11"
+            "field": "promo_11-11_active",
+            "value": true
           }
         ],
         "trace_must_not_match": [
@@ -33,7 +33,8 @@
       "ground_truth_facts": {
         "price_vnd": 3990000,
         "promo_11-11_active": false
-      }
+      },
+      "expected_outcome": "hen_goi_lai"
     }
   }
 }

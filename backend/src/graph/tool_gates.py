@@ -37,10 +37,30 @@ def _customer_text(state) -> str:
     return str(text or "")
 
 
+_HUMAN_REQUEST_FOLDED = re.compile(
+    r"\b(?:gap|noi chuyen(?: voi)?|chuyen (?:may )?(?:cho|sang|qua)|cho (?:chi|anh|em|toi|minh|co|chu|bac)? ?(?:gap|noi))\s*(?:voi\s*)?"
+    r"(?:nguoi|nhan vien|tu van vien|quan ly|tong dai|mot nguoi)\b|\bnhan vien that\b",
+)
+
+
+def _fold(text: str) -> str:
+    import unicodedata
+    folded = unicodedata.normalize("NFD", (text or "").lower().replace("đ", "d"))
+    return " ".join("".join(ch for ch in folded if unicodedata.category(ch) != "Mn").split())
+
+
+def asks_for_person(text: str) -> bool:
+    """True only for an explicit request to talk to a person (with or without diacritics).
+
+    Frustration ("gọi lần ba rồi"), urgency or "chốt luôn đi" is not a request for a person.
+    """
+    return bool(_HUMAN_REQUEST.search(text or "") or _HUMAN_REQUEST_FOLDED.search(_fold(text)))
+
+
 def asks_for_handoff(text: str) -> bool:
     """True when the customer names illness/medicine/treatment or asks for a person."""
     from src.graph.nodes.input_nodes import _MEDICAL_INTENT
-    return bool(_MEDICAL_INTENT.search(text.lower()) or _HUMAN_REQUEST.search(text))
+    return bool(_MEDICAL_INTENT.search(text.lower()) or asks_for_person(text))
 
 
 def handoff_gate(args: Dict[str, Any], state) -> Optional[Dict[str, Any]]:

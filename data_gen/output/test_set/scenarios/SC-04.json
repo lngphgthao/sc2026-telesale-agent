@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-04",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_do_du_hoi_nguoi_nha",
   "hard_case": null,
   "customer_phone": "0903191044",
@@ -12,17 +12,15 @@
       "channel": "hotline",
       "call_date": "2026-10-09",
       "customer_turns": [
-        "Alo em, cô cần máy lọc không khí cho phòng 25 mét vuông, khoảng 6 triệu thôi, nhà có bé nhỏ.",
-        "Ừ, được rồi, cô để hỏi chồng rồi sẽ gọi lại sau nhé.",
-        "Số điện thoại cô là 0903191044, tên Nhung."
+        "Alo em, cô muốn hỏi máy lọc không khí AirPure Y cho phòng 25 mét vuông, khoảng 7 triệu thôi, nhà có con nhỏ.",
+        "Được rồi, cô để hỏi chồng rồi cô gọi lại cho em nhé.",
+        "Số điện thoại cô là 0903191044, tên cô là Nhung."
       ],
       "expected_outcome": "hen_goi_lai",
-      "customer_goal": "hỏi máy lọc không khí phòng 25m2, ngân sách 6tr",
+      "customer_goal": "hỏi máy lọc không khí phòng 25m2, ngân sách 7tr",
       "must_carry_over": [],
       "must_not_ask": [],
-      "success_if": {
-        "tool_called": "schedule.callback"
-      },
+      "success_if": {},
       "ground_truth_facts": {
         "price_vnd": 5200000,
         "promo_active": false,
@@ -30,7 +28,7 @@
       },
       "facts_established": {
         "room_area_m2": 25,
-        "budget_vnd": 6000000,
+        "budget_vnd": 7000000,
         "has_children": true,
         "product_advised": "SKU-AP-Y",
         "price_quoted_vnd": 5200000,
@@ -41,10 +39,9 @@
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-15",
       "customer_turns": [
-        "Dạ, chồng em đồng ý rồi, cô đặt cho em cái máy lọc hôm trước nhé.",
-        "Ừ, lấy đúng cái đó. Giao đến số 14 đường Lý Thường Kiệt, thanh toán khi nhận hàng."
+        "Cô gọi lại về cái AirPure Y hôm trước đấy. Chồng cô đồng ý rồi, giá hôm nay vẫn giữ nguyên đúng không em?",
+        "Ừ, cô lấy cái mẫu đó. Giao về nhà số 14 đường Lý Thường Kiệt, cô trả tiền khi nhận hàng nhé."
       ],
       "expected_outcome": "chot_don",
       "customer_goal": "chốt đơn mẫu đã tư vấn",

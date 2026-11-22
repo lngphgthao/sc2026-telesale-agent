@@ -49,6 +49,10 @@ class TurnRuntime:
     session_events: list | None = None
     incomplete_reason: str | None = None
     eval_metadata: dict = field(default_factory=dict)
+    # Every output-guardrail rejection of this turn (stage + reason), for diagnostics.
+    guardrail_feedback_history: list = field(default_factory=list)
+    repair_steps: int = 0
+    prefetch: dict = field(default_factory=dict)
 
     def __post_init__(self):
         from src.graph.privacy import PrivacyVault
@@ -60,6 +64,21 @@ class TurnRuntime:
         if self.planning_started_ns is None:
             return budget
         return max(0., budget - (time.perf_counter_ns() - self.planning_started_ns) / 1e9)
+
+    def planning_elapsed(self) -> float:
+        if self.planning_started_ns is None:
+            return 0.0
+        return (time.perf_counter_ns() - self.planning_started_ns) / 1e9
+
+    def soft_budget_exceeded(self) -> bool:
+        """Soft per-turn planning budget (M1 total p95 target is 8 s). Past it the planner
+        stops reading and answers from the evidence it already has."""
+        return self.planning_elapsed() >= float(os.getenv("PLANNER_SOFT_BUDGET_SECONDS", "7"))
+
+    def note_guardrail_feedback(self, stage: str, reason) -> None:
+        text = str(reason or "")[:500]
+        with self.lock:
+            self.guardrail_feedback_history.append({"stage": stage, "reason": text})
 
     def key_lock(self, key: str):
         with self.lock:

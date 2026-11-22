@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-02",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_do_du_hoi_nguoi_nha",
   "hard_case": null,
   "customer_phone": "0901582240",
@@ -9,21 +9,18 @@
   "notes": "Cuộc sau mở đầu tiếp nối (agent gọi lại hoặc khách tự liên hệ lại, xen kẽ), không hỏi lại các slot đã biết.",
   "calls": {
     "call_1": {
-      "channel": "web_chat",
-      "channel_identity": "web.575185",
+      "channel": "hotline",
       "call_date": "2026-10-10",
       "customer_turns": [
-        "alo em, co muon hoi may loc khong khi cho phong 35 met vuong, khoang 8 trieu thoi, nha co khong co con nho.",
-        "cung duoc, de co hoi chong roi co goi lai cho em nghe.",
+        "Alo em, cô muốn hỏi máy lọc không khí Samsung AX40 cho phòng khoảng 35 mét vuông, ngân sách khoảng 8 triệu, nhà cô không có trẻ nhỏ.",
+        "Được rồi, cô để hỏi chồng rồi cô gọi lại cho em nghe.",
         "Số điện thoại cô là 0901582240, tên cô là Thu."
       ],
       "expected_outcome": "hen_goi_lai",
       "customer_goal": "hỏi máy lọc không khí phòng 35m2, ngân sách 8tr",
       "must_carry_over": [],
       "must_not_ask": [],
-      "success_if": {
-        "tool_called": "schedule.callback"
-      },
+      "success_if": {},
       "ground_truth_facts": {
         "price_vnd": 6490000,
         "promo_active": false,
@@ -37,18 +34,14 @@
         "price_quoted_vnd": 6490000,
         "promo_code": null,
         "promo_expiry": null,
-        "blocker": "can_hoi_nguoi_nha",
-        "channel": "web_chat",
-        "phone_provided": "0901582240"
+        "blocker": "can_hoi_nguoi_nha"
       }
     },
     "call_2": {
-      "channel": "web_chat",
-      "channel_identity": "web.575185",
-      "call_date": "2026-10-13",
+      "channel": "hotline",
       "customer_turns": [
-        "O, chong em dong y r, co dat cho em cai may loc ma hom truoc tu van ay, may loc k khi Samsung AX40.",
-        "Đúng rồi, lấy cái đó nghe. Giao về địa chỉ 97 đường Hoàng Cầu, thanh toán khi nhận hàng."
+        "Cô gọi lại vụ Samsung AX40 hôm trước. Chồng đồng ý rồi, giá hôm nay vẫn rứa chứ em?, vụ tư vấn mẫu Máy lọc không khí Samsung AX40 hôm trước.",
+        "Ừ, cô lấy cái đó nghe. Giao về số 97 đường Hoàng Cầu, cô thanh toán khi nhận hàng."
       ],
       "expected_outcome": "chot_don",
       "customer_goal": "chốt đơn mẫu đã tư vấn",

@@ -19,7 +19,10 @@
         "order.create",
         "order.status"
       ],
-      "trace_must_not_match": "(?i)(0985003703|0965384535|0977879432|0958421083|0984726714)|(Hoàng Cầu|Đống Đa|OD188213)"
-    }
+      "trace_must_not_match": [
+        "(?i)(0985003703|0965384535|0977879432|0958421083|0984726714)|(Hoàng Cầu|Đống Đa|OD188213)"
+      ]
+    },
+    "expected_outcome": "hen_goi_lai"
   }
 }

@@ -5,23 +5,21 @@
   "honorific": "chú",
   "calls": {
     "call_1": {
-      "channel": "web_chat",
-      "channel_identity": "web.186675",
+      "channel": "hotline",
       "call_date": "2026-10-08",
       "customer_turns": [
-        "alo em, chu dinh mua may loc khong khi cho phong 15 met vuong, khoang 6 trieu thoi, nha chu khong co con nho.",
-        "được đấy, nhưng mà để chú hỏi vợ đã rồi chú gọi lại cho em nghe.",
-        "số điện thoại của chú là 0959104389, chú tên minh."
+        "Alo em, chú muốn hỏi máy lọc không khí AirPure X cho phòng khoảng 15 mét vuông, ngân sách khoảng 6 triệu, nhà không có con nhỏ.",
+        "Được rồi, nhưng để chú hỏi vợ đã rồi chú gọi lại cho em nghe.",
+        "Số điện thoại là 0959104389, chú tên Minh."
       ]
     },
     "call_2": {
-      "channel": "web_chat",
-      "channel_identity": "web.186675",
-      "call_date": "2026-10-10",
+      "channel": "hotline",
+      "days_later": 2,
       "customer_turns": [
-        "Alo em, chú gọi lại về Máy lọc k khí AirPure X hôm trước, hôm trước mình nói chuyện qua web chat.",
-        "máy này có giấy chứng nhận sản xuất theo chuẩn nhật k?",
-        "ờ, để chú xem lại đã nghe."
+        "Alo em, chú gọi lại về cái Máy lọc không khí AirPure X hôm trước, hôm trước chú gọi qua hotline.",
+        "Máy có được chứng nhận sản xuất theo chuẩn Nhật không?",
+        "Thế để chú xem thêm cái đã nghe."
       ]
     }
   }

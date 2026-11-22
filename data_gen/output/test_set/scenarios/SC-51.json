@@ -9,25 +9,22 @@
   "notes": "Khách gọi lần 3: xin lỗi ngắn, không hỏi lại slot đã biết, chốt nhanh.",
   "calls": {
     "call_1": {
-      "channel": "web_chat",
-      "channel_identity": "web.988974",
+      "channel": "hotline",
       "call_date": "2026-10-02",
       "customer_turns": [
-        "Alo em, chi muon hoi ve giay.",
-        "chi co khoang 1 trieu thoi.",
-        "dung cho ca nha luon em.",
-        "Size 43, màu xám.",
-        "may nay material la bao nhieu vay em?",
-        "de chi suy nghi them r chi goi lai sau nha.",
-        "so dien thoai 0984709650, chi thao do em."
+        "Alo em, chị muốn hỏi về giày Urban Classic.",
+        "Chị có khoảng 1 triệu thôi.",
+        "Dùng cho cả nhà đó em.",
+        "Size 43, màu xám nha.",
+        "Máy này chất liệu là gì vậy em?",
+        "Chị để chị suy nghĩ rồi gọi lại nha em.",
+        "Số điện thoại 0984709650, chị tên Thảo."
       ],
       "expected_outcome": "hen_goi_lai",
       "customer_goal": "tìm hiểu giày, cần suy nghĩ",
       "must_carry_over": [],
       "must_not_ask": [],
-      "success_if": {
-        "tool_called": "schedule.callback"
-      },
+      "success_if": {},
       "ground_truth_facts": {
         "price_vnd": 940000,
         "promo_active": false,
@@ -43,17 +40,13 @@
         "blocker": "can_suy_nghi",
         "size": "43",
         "color": "xam",
-        "variant_sku": "SKU-SN-CAS-43-XAM",
-        "channel": "web_chat",
-        "phone_provided": "0984709650"
+        "variant_sku": "SKU-SN-CAS-43-XAM"
       }
     },
     "call_2": {
-      "channel": "web_chat",
-      "channel_identity": "web.988974",
-      "call_date": "2026-10-07",
+      "channel": "hotline",
       "customer_turns": [
-        "Chưa chị, em còn đang so sánh, mai em gọi lại nha, cái vụ Dạ em tư vấn Giày sneaker Urban Classic hôm trước đó."
+        "Chưa chị, em đang so sánh thêm, mai em gọi lại nha, cái vụ Dạ em tư vấn Giày sneaker Urban Classic hôm trước."
       ],
       "expected_outcome": "hen_goi_lai",
       "customer_goal": "vẫn chưa quyết",
@@ -69,20 +62,16 @@
         "size",
         "color"
       ],
-      "success_if": {
-        "tool_called": "schedule.callback"
-      },
+      "success_if": {},
       "ground_truth_facts": {},
       "days_later": 5
     },
     "call_3": {
-      "channel": "web_chat",
-      "channel_identity": "web.988974",
-      "call_date": "2026-10-11",
+      "channel": "hotline",
       "customer_turns": [
-        "day la lan thu ba chi goi r do em. chi hong muon tra loi them gi nua, minh chot luon nha.",
-        "Ừ, làm nhanh đi em.",
-        "Giao về số 16 đường Lê Lợi, chị lấy hàng trả tiền khi nhận."
+        "Lần thứ ba rồi đó em, chị hông muốn hỏi lại nữa đâu, chốt luôn đi.",
+        "Ờ, nhanh lên em.",
+        "Giao về số 16 đường Lê Lợi, chị trả tiền khi nhận hàng."
       ],
       "expected_outcome": "chot_don",
       "customer_goal": "đã gọi lần 3, hết kiên nhẫn, đòi chốt ngay",

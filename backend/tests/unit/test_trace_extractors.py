@@ -115,3 +115,40 @@ def test_historical_numeric_paraphrases_and_boolean_usage_need_slot_evidence():
     assert extract_facts_used("Với ngân sách 5 triệu cho phòng 25m², nhà có bé nhỏ thì mẫu này phù hợp.", [], brief) == ["budget_vnd", "has_children", "room_area_m2"]
     assert extract_facts_used("Em kiểm tra mã SKU-25.", [{"args": {"in_stock": True}}], brief) == []
     assert extract_facts_used("Dạ", [{"args": {"min_room_area_m2": 25}}], brief) == ["room_area_m2"]
+
+
+def _pairs(text):
+    return {(row["field"], row["value"]) for row in extract_claims(text, [])}
+
+
+def test_order_total_is_not_the_unit_price():
+    rows = _pairs("Dạ em đã đặt xong áo size M, giá 690.000đ, phí vận chuyển 35.000đ, tổng cộng 725.000đ.")
+    assert ("price_vnd", 690_000) in rows
+    assert ("total_vnd", 725_000) in rows
+    assert ("price_vnd", 725_000) not in rows and ("price_vnd", 35_000) not in rows
+
+
+def test_budget_competitor_and_old_quotes_are_not_price_claims():
+    assert not any(f == "price_vnd" for f, _ in _pairs("Em tìm được hai mẫu phù hợp tầm giá khoảng 8 triệu cho phòng 35 m²."))
+    rival = _pairs("Giá hiện tại của AirPure Y là 5.200.000 đồng, cao hơn giá 4.500.000 đồng anh thấy bên Điện máy Xanh.")
+    assert ("price_vnd", 5_200_000) in rival and ("price_vnd", 4_500_000) not in rival
+    assert ("price_vnd", 4_390_000) not in _pairs("Giá 4.390.000 hôm trước có thể gắn với chương trình lúc đó.")
+    assert ("price_vnd", 4_890_000) in _pairs("Giá 4.890.000 đồng bên em đang bán ạ.")
+
+
+def test_unverified_sentences_and_extra_discount_refusals_make_no_claim():
+    assert _pairs("Hệ thống đang gặp lỗi nên em chưa xác nhận được giá và tình trạng còn hàng ạ.") == set()
+    refusal = _pairs("Còn việc giảm giá thêm ngoài các chương trình đang công bố thì em không tự quyết được ạ.")
+    assert not any(f == "promo_active" for f, _ in refusal)
+
+
+def test_facts_used_covers_codes_variants_orders_and_product_names():
+    brief = {"facts_available_for_trace": {
+        "blocker": "can_hoi_nguoi_nha", "objection": "dat_qua", "size": "M", "color": "navy",
+        "variant_sku": "SKU-JK-WND-M-NAVY", "order": {"order_id": "OD403076"}, "product_advised": "SKU-AP-Y",
+    }}
+    text = "Dạ hôm trước chị cần hỏi ý kiến chồng, anh nhà đồng ý chưa ạ? Mẫu AirPure Y size M màu navy."
+    calls = [{"name": "order.update", "args": {"order_id": "OD403076", "new_variant_sku": "SKU-JK-WND-XL-NAVY"}},
+             {"name": "pricing.get_quote", "args": {"sku": "SKU-JK-WND-M-NAVY"}}]
+    assert set(extract_facts_used(text, calls, brief)) == {"blocker", "size", "color", "variant_sku", "order_id", "product_advised"}
+    assert "objection" in extract_facts_used("Em hiểu chị thấy giá cao hơn bên kia ạ.", [], brief)

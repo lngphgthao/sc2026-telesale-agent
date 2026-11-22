@@ -140,6 +140,37 @@ class TestIdentityEnforcement:
         req_res = request_identity_node(state)
         assert "số điện thoại" in req_res["messages"][0].content
 
+    def test_valid_phone_in_message_overrides_invalid_stored_phone(self, monkeypatch):
+        """4b. Kênh đưa giá trị rác vào ô phone (vd. web.362645): số hợp lệ khách gõ phải thắng, không kẹt hỏi lại."""
+        seen = []
+
+        def fake_crm_lookup(payload):
+            seen.append(payload.get("phone"))
+            if payload.get("phone") == "0901557664":
+                return {"found": True, "customer_id": "CUST-HANH", "name": "Hạnh",
+                        "phone": "0901557664", "ambiguous": False, "error": None}
+            return {"found": False, "ambiguous": False}
+
+        from src.graph.nodes import input_nodes
+        monkeypatch.setattr(
+            input_nodes,
+            "crm_get_customer",
+            type("FakeCRM", (), {"invoke": staticmethod(fake_crm_lookup)})(),
+        )
+        text = "Shop ơi, mình là số 0901557664 đây, hôm trước gọi hotline rồi."
+        state: AgentState = {
+            "messages": [HumanMessage(content=text)],
+            "customer_id": None,
+            "customer_info": {"phone": "web.362645", "name": "Hạnh", "_input_text": text},
+            "identity_attempts": 0,
+        }
+
+        res_identity = resolve_identity_node(state)
+        assert res_identity["identity_status"] == "resolved"
+        assert res_identity["customer_id"] == "CUST-HANH"
+        assert res_identity["customer_info"]["phone"] == "0901557664"
+        assert "362645" not in seen
+
     def test_two_people_same_phone_not_merged_ambiguous(self, monkeypatch):
         """5. Hai người dùng chung số: không tự động gộp danh tính."""
         def fake_crm_ambiguous(payload):

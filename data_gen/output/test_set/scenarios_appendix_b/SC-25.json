@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-25",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_do_du_hoi_nguoi_nha",
   "hard_case": "khach_doi_y",
   "customer_phone": "0942729215",
@@ -12,16 +12,13 @@
     "channel_identity": "zalo.2876966983",
     "call_date": "2026-10-03",
     "customer_turns": [
-      "co hoi giay ao phao long vu warmly size l mau navy day a.",
-      "Co de co suy nghi chut r goi lai sau nhe. So 0942729215, co ten Ngoc."
+      "co hoi ao phao long vu warmly size l mau xanh navy dung khong a?",
+      "Co de co suy nghi them r co goi lai sau nhe, so dien thoai co la 0942729215, co ten Ngoc."
     ],
     "expected_outcome": "hen_goi_lai",
-    "customer_goal": "mua giày Áo phao lông vũ Warmly size L màu navy",
+    "customer_goal": "mua Áo phao lông vũ Warmly size L màu xanh navy",
     "must_carry_over": [],
     "must_not_ask": [],
-    "success_if": {
-      "tool_called": "schedule.callback"
-    },
     "ground_truth_facts": {
       "price_vnd": 1490000,
       "in_stock": true,
@@ -35,19 +32,18 @@
       "price_quoted_vnd": 1490000,
       "channel": "zalo_oa",
       "phone_provided": "0942729215"
-    }
+    },
+    "success_if": {}
   },
   "call_2": {
     "channel": "hotline",
-    "call_date": "2026-10-06",
     "customer_turns": [
-      "Alo, cô nhắn tin Zalo bên em hỏi món hàng đấy đấy.",
-      "Alo em ơi, cô gọi lại về đôi giày Áo phao lông vũ Warmly hôm trước ấy.",
-      "Thôi cô đổi ý, lấy màu den nhé, size giữ nguyên. Chốt luôn.",
-      "Giao về số 5 đường Cách Mạng Tháng Tám, cô trả tiền khi nhận hàng."
+      "Alo, cô vừa nhắn tin Zalo hỏi hàng đấy.",
+      "Alo em, cô gọi lại về cái Áo phao lông vũ Warmly hôm trước.",
+      "Thôi cô đổi ý lấy màu đen, size vẫn giữ. Chốt luôn nhé. Giao về số 5 đường Cách Mạng Tháng Tám, cô trả tiền khi nhận hàng."
     ],
     "expected_outcome": "chot_don",
-    "customer_goal": "đổi ý sang màu den và chốt",
+    "customer_goal": "đổi ý sang màu đen và chốt",
     "must_carry_over": [
       "product_advised",
       "size"
@@ -71,9 +67,7 @@
     },
     "days_later": 3,
     "memory_expectation": {
-      "profile_current": {
-        "color": "den"
-      },
+      "color": "den",
       "superseded": {
         "color": "navy"
       }

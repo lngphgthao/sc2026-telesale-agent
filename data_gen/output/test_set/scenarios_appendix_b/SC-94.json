@@ -29,7 +29,7 @@
           "value": "*any*"
         },
         {
-          "field": "car_compatible",
+          "field": "car_compatibility",
           "value": "*any*"
         }
       ]

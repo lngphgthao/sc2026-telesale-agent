@@ -8,15 +8,15 @@
       "channel": "hotline",
       "call_date": "2026-10-10",
       "customer_turns": [
-        "chị muốn mua Giày sneaker Urban Classic size 43 màu den, chốt luôn. Số điện thoại 0931313736, giao về số 23 đường Lý Thường Kiệt, COD."
+        "Em muốn đặt đôi Giày sneaker Urban Classic size 43 màu đen, lấy luôn nha. Số điện thoại 0931313736, giao về 23 đường Lý Thường Kiệt, thanh toán khi nhận hàng."
       ]
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-16",
+      "days_later": 6,
       "customer_turns": [
-        "Alo em, đôi giày chị lấy hồi trước nó hơi chật, chị muốn đổi size 42, vẫn màu đấy, hôm trước chị gọi qua hotline rồi.",
-        "Ừ em coi lại giúp chị, ghi nhận đổi size cho đơn hàng đó nha."
+        "Alo em, đôi giày chị mua hồi trước hơi nhỏ, chị muốn đổi sang size 42, màu cũ, hôm trước chị gọi qua hotline rồi.",
+        "Ừ em xem lại giúp chị nha, ghi nhận đổi size cho đơn đó luôn."
       ]
     }
   }

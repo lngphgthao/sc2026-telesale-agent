@@ -48,6 +48,35 @@ def _quote_for(state, sku):
                  if entry["name"] == "pricing.get_quote" and not entry["result"].get("error") and entry["result"].get("sku") == sku), None)
 
 
+def _order_quote_missing(args, state):
+    """order.create for one SKU needs a current pricing.get_quote of that SKU (or its parent).
+
+    Without it the planner writes a null price, a historical price, or a price the customer
+    asked for ("giá khuyến mãi hôm trước"). Lines come from pricing.quote_order and are
+    checked by the tool itself.
+    """
+    from src.graph.evidence import collect_evidence
+    if args.get("lines"):
+        return None
+    sku = str(args.get("sku") or "").strip()
+    if not sku:
+        return None
+    for entry in collect_evidence(state):
+        result = entry.get("result") or {}
+        if entry["name"] != "pricing.get_quote" or result.get("error"):
+            continue
+        quoted = str(result.get("sku") or (entry.get("args") or {}).get("sku") or "")
+        if quoted and (quoted == sku or sku.startswith(quoted + "-")):
+            return None
+    return _error(
+        "quote_required", sku=sku,
+        detail=("No current quote for this SKU in this call. Call pricing.get_quote and inventory.check "
+                "for it, then call order.create with the quote final_price_vnd. A price the customer "
+                "remembers or a historical price is not a quote. If the current price differs from the "
+                "price the customer asked for, tell them the current price and ask them to confirm "
+                "before order.create."))
+
+
 def payment_from_quote(quote):
     if not isinstance(quote, dict):
         return None
@@ -267,6 +296,10 @@ def _invoke_checked(tool, args: dict, state: dict) -> object:
             prior_order = _created_order(state) or runtime.created_order
             if name == "order.create" and prior_order:
                 return {**prior_order, "status": "created", "error": None, "replayed": True}
+            if name == "order.create":
+                missing_quote = _order_quote_missing(args, state)
+                if missing_quote:
+                    return missing_quote
             cached = store.claim_tool_effect(effect_turn_id, key, name)
             if cached is not None:
                 with timing_span("tool.replay"):
@@ -305,8 +338,8 @@ def _call_mcp(tool, args: dict):
 
 def validate_tool_calls_node(state):
     """Kiểm tra tên tool của planner hoặc đường có cấu trúc trước thực thi."""
-    from src.mcp_servers import graph_tools
-    known = {tool.name: tool for tool in graph_tools()}
+    from src.mcp_servers import planner_tools
+    known = {tool.name: tool for tool in planner_tools()}
     issues = []
     for call in getattr(state.get("messages", [])[-1], "tool_calls", []) or []:
         if call["name"] not in known:
@@ -340,8 +373,8 @@ def slots_from_memory_writes(context: dict, calls: list, results: list, turn_id:
 
 
 def execute_tools_node(state):
-    from src.mcp_servers import graph_tools
-    known = {tool.name: tool for tool in graph_tools()}
+    from src.mcp_servers import planner_tools
+    known = {tool.name: tool for tool in planner_tools()}
     calls = state["messages"][-1].tool_calls
     results = [None] * len(calls)
 
@@ -350,7 +383,8 @@ def execute_tools_node(state):
         result = invoke_checked(tool, call.get("args") or {}, state) if tool else _error("unknown_tool", tool=call["name"])
         results[index] = ToolMessage(content=json.dumps(result, ensure_ascii=False, default=str), name=call["name"], tool_call_id=call["id"])
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    # Independent reads of one planner step (quote + stock for up to 3 SKUs) run together.
+    with ThreadPoolExecutor(max_workers=6) as pool:
         pending = []
         for index, call in enumerate(calls):
             if call["name"] in READ_TOOLS:
@@ -360,7 +394,13 @@ def execute_tools_node(state):
                 for task in pending:
                     task.result()
                 pending.clear()
-                execute(index, call)
+                # A write sees the reads finished earlier in this batch (quote, stock), so
+                # order.create can take its price from a quote proposed alongside it.
+                finished = [message for message in results if message is not None]
+                batch_state = {**state, "messages": list(state["messages"]) + finished} if finished else state
+                tool = known.get(call["name"])
+                result = invoke_checked(tool, call.get("args") or {}, batch_state) if tool else _error("unknown_tool", tool=call["name"])
+                results[index] = ToolMessage(content=json.dumps(result, ensure_ascii=False, default=str), name=call["name"], tool_call_id=call["id"])
         for task in pending:
             task.result()
     from src.graph.evidence import reusable_evidence

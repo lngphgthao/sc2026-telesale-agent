@@ -9,18 +9,18 @@
       "channel_identity": "fb.huong.130",
       "call_date": "2026-10-10",
       "customer_turns": [
-        "alo em, cô cần máy lọc hông khí cho phòng 20 mét vuông, khoảng 6 triệu thôi, nhà có bé nhỏ.",
-        "U cung dc, co de hoi ong xa da roi se goi lai em nha.",
-        "Số điện thoại cô là 0974561938, tên Hương."
+        "alo em, cô muốn hỏi máy lọc hông khí airpure y cho phòng 20 mét vuông, tiền khoảng 6 triệu, nhà có con nhỏ.",
+        "Cung dc, de co hoi chong roi co goi lai cho em nha.",
+        "Số điện thoại cô là 0974561938, tên cô Hương."
       ]
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-15",
+      "days_later": 5,
       "customer_turns": [
-        "Alo, cô vừa nhắn tin Facebook cho bên mình hỏi hàng đấy.",
-        "Dạ, chồng cô đồng ý rồi, cô đặt mẫu máy lọc hôm trước đó.",
-        "Ờ, đúng rồi, lấy mẫu đó. Giao về số 75 đường Hoàng Cầu, cô thanh toán COD nha."
+        "Alo, cô nhắn tin Facebook cho bên em hỏi cái hàng đó đó.",
+        "Cô gọi lại về cái AirPure Y hôm trước. Chồng cô đồng ý rồi, giá hôm nay có thay đổi gì hông em?",
+        "Ừ, cô lấy mẫu đó nha. Giao về 75 đường Hoàng Cầu, cô trả tiền khi nhận hàng."
       ]
     }
   }

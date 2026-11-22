@@ -31,7 +31,7 @@ def test_planner_buffers_candidate_until_review(runtime, monkeypatch):
     sent = []
     runtime.on_segment = sent.append
     monkeypatch.setattr(planner, "build_planner_prompt", lambda _: [])
-    monkeypatch.setattr(planner, "graph_tools", lambda: [])
+    monkeypatch.setattr(planner, "planner_tools", lambda: [])
     monkeypatch.setattr(planner, "planner_llm", Mock(stream=lambda _: iter([
         AIMessageChunk(content="Câu trả lời ứng viên."),
     ])))

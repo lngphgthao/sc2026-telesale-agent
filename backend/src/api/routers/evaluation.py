@@ -33,7 +33,7 @@ class CallRequest(BaseModel):
     context_id: str = Field(pattern=r"^[a-f0-9]{32}$")
     call: Literal["call_1", "call_2", "call_3"]
     call_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
-    channel: Literal["hotline", "web_chat", "chat_fanpage", "zalo_oa"]
+    channel: Literal["hotline", "chat_fanpage", "zalo_oa"]
     channel_identity: str | None = None
 
 

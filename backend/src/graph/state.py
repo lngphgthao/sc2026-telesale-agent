@@ -51,6 +51,11 @@ class AgentState(TypedDict, total=False):
     lookup_questions: List[Dict[str, Any]]
     lookup_repair_used: bool
     lookup_repair_pending: bool
+    # A guardrail rejection is repaired by rewriting the reply from existing evidence,
+    # not by planning (and calling tools) again.
+    repair_only: bool
+    # Deterministic lookups done before the planner (prefetch node) for this turn.
+    prefetched_skus: List[str]
     unanswered_lookup_questions: List[Dict[str, Any]]
     intake_normalized: str
 

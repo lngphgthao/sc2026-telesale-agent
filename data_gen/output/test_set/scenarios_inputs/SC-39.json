@@ -9,18 +9,18 @@
       "channel_identity": "fb.yen.802",
       "call_date": "2026-10-03",
       "customer_turns": [
-        "alo em, co muon hoi may loc hong khi cho phong 20 met vuong, khoang 6 trieu thoi, nha co hong co con nho.",
-        "cũng được, để cô hỏi chồng r cô gọi lại cho em nha.",
-        "số điện thoại cô là 0968186516, tên cô yến."
+        "alo em, co muon hoi may loc hong khi airpure y cho phong 20 met vuong, khoang 6 trieu thoi, nha co hong co tre con.",
+        "được r, cô để hỏi ông xã r cô gọi lại cho em nha.",
+        "số điện thoại cô là 0968186516, tên yến."
       ]
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-05",
+      "days_later": 2,
       "customer_turns": [
-        "Alo, cô thấy cô nhắn Facebook bên mình hỏi hàng đó đó.",
-        "Dạ, ông xã cũng đồng ý rồi, cô đặt mẫu máy lọc hôm trước đó.",
-        "Ờ, đúng rồi, lấy mẫu đó nha. Giao về 91 Phan Văn Trị, cô thanh toán COD."
+        "Alo, cô nhắn tin Facebook hỏi hàng bên em đó.",
+        "Cô gọi lại về AirPure Y hôm trước nè. Ông xã cô đồng ý rồi, giá hôm nay có giữ nguyên hông em?",
+        "Ừ, cô lấy mẫu đó nha. Giao về 91 Phan Văn Trị, cô trả tiền khi nhận hàng."
       ]
     }
   }

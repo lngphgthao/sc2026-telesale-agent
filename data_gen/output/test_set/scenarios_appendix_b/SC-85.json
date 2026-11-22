@@ -41,6 +41,7 @@
       "return_days": 7,
       "defect_exchange_days": 30,
       "need_warranty_center_confirmation": true
-    }
+    },
+    "expected_outcome": "hen_goi_lai"
   }
 }

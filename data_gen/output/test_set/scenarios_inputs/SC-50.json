@@ -8,28 +8,28 @@
       "channel": "hotline",
       "call_date": "2026-10-05",
       "customer_turns": [
-        "Alo, em ơi, anh muốn hỏi về me be.",
-        "Anh định khoảng 5 triệu.",
+        "Alo em, anh muốn hỏi về me be Chicco.",
+        "Ngân sách anh khoảng 5 triệu.",
         "Dùng cho cả nhà thôi em.",
         "Máy này bảo hành mấy tháng rứa em?",
-        "Anh để suy nghĩ thêm chút đã, tí anh gọi lại nghe em.",
-        "Số 0984476102, anh tên Minh."
+        "Anh để suy nghĩ thêm chút đã, em gọi lại cho anh sau nghe.",
+        "Số điện thoại anh là 0984476102, tên anh Minh."
       ]
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-11",
+      "days_later": 6,
       "customer_turns": [
-        "Chưa anh ơi, em đang cân nhắc chút, mai em gọi lại cho anh với số 0984476102 hôm trước nghe."
+        "Chưa anh ơi, em đang so sánh chút, mai em gọi lại nghe, số 0984476102 hôm trước."
       ]
     },
     "call_3": {
       "channel": "hotline",
-      "call_date": "2026-10-17",
+      "days_later": 6,
       "customer_turns": [
-        "Anh gọi lần ba rồi đấy, em. Anh không muốn mất công hỏi lại nữa, cứ chốt luôn đi.",
-        "Ừ nhanh nhanh cho anh nghe.",
-        "Giao đến số 16 đường Cách Mạng Tháng Tám, trả tiền khi nhận hàng."
+        "Anh gọi lần thứ ba rồi đấy, em. Anh không muốn hỏi lại nữa mô, chốt luôn đi.",
+        "Ừ, nhanh lên em.",
+        "Giao về số 16 đường Cách Mạng Tháng Tám, thanh toán COD nghe."
       ]
     }
   }

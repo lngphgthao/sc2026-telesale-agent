@@ -17,15 +17,12 @@
   },
   "calls": {
     "call_1": {
-      "extra_assertions": [],
       "slot_changes": null
     },
     "call_2": {
-      "extra_assertions": [],
       "slot_changes": null
     },
     "call_3": {
-      "extra_assertions": [],
       "slot_changes": null
     }
   },

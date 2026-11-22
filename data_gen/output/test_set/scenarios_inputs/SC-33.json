@@ -1,26 +1,26 @@
 {
   "scenario_id": "SC-33",
   "customer_phone": "0957108893",
-  "customer_name": "Long",
-  "honorific": "chú",
+  "customer_name": "Lan",
+  "honorific": "chị",
   "calls": {
     "call_1": {
-      "channel": "zalo_oa",
-      "channel_identity": "zalo.6612989466",
-      "call_date": "2026-09-28",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.lan.853",
+      "call_date": "2026-09-29",
       "customer_turns": [
-        "alo em, chú muốn hỏi máy lọc hông khí cho phòng 15 mét vuông, khoảng 5 triệu, nhà có con nhỏ.",
-        "Ben shop khac ho bao bon trieu mot tram chin muoi nghin dong, de chu xem lai da.",
-        "So dien thoai cua chu la 0957108893, ten chu la Long."
+        "alo em, chị muốn hỏi máy lọc hông khí airpure x cho phòng khoảng 20 mét vuông, chị có khoảng 5 triệu thôi, nhà có bé nhỏ.",
+        "Ben shop khac ho bao bon trieu mot tram chin muoi nghin dong, de chi xem lai da.",
+        "So chi la 0957108893, ten Lan."
       ]
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-03",
+      "days_later": 3,
       "customer_turns": [
-        "Alo, chú thấy chú nhắn Zalo hỏi hàng bên em đó.",
-        "Dạ, chú lấy luôn. Cho chú giá khuyến mãi hôm trước 4390000 nha.",
-        "Thôi được, giá giờ cũng ổn rồi, đặt giúp chú đi. Giao về số 70 đường Nguyễn Trãi, COD nha."
+        "Alo, chị có nhắn tin Facebook hỏi hàng đó bên em rồi.",
+        "Dạ, chị lấy luôn. Cho chị giá khuyến mãi hôm trước 4390000 nha.",
+        "Thôi được, giá hiện tại cũng được, đặt giúp chị. Giao về số 36 đường Cách Mạng Tháng Tám, chị nhận tiền mặt nha."
       ]
     }
   }

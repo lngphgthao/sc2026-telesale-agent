@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-28",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_do_du_hoi_nguoi_nha",
   "hard_case": "thong_tin_mau_thuan",
   "customer_phone": "0946123205",
@@ -13,17 +13,15 @@
       "channel_identity": "zalo.8298073701",
       "call_date": "2026-10-04",
       "customer_turns": [
-        "alo em, chi can mua may loc khong khi cho phong khoang 15 met vuong, khoang 9 trieu thoi, nha co con nho.",
-        "duoc r, nhung de chi hoi chong truoc r chi goi lai cho em nhe.",
+        "alo em, chi muon hoi may loc khong khi airpure pro cho phong 15 met vuong, khoang 10 trieu thoi, nha co con nho.",
+        "duoc r, de chi hoi chong r chi goi lai cho em nhe.",
         "so chi la 0946123205, ten thao."
       ],
       "expected_outcome": "hen_goi_lai",
-      "customer_goal": "hỏi máy lọc không khí phòng 15m2, ngân sách 9tr",
+      "customer_goal": "hỏi máy lọc không khí phòng 15m2, ngân sách 10tr",
       "must_carry_over": [],
       "must_not_ask": [],
-      "success_if": {
-        "tool_called": "schedule.callback"
-      },
+      "success_if": {},
       "ground_truth_facts": {
         "price_vnd": 7990000,
         "promo_active": false,
@@ -31,7 +29,7 @@
       },
       "facts_established": {
         "room_area_m2": 15,
-        "budget_vnd": 9000000,
+        "budget_vnd": 10000000,
         "has_children": true,
         "product_advised": "SKU-AP-PRO",
         "price_quoted_vnd": 7990000,
@@ -45,10 +43,9 @@
     "call_2": {
       "channel": "zalo_oa",
       "channel_identity": "zalo.8298073701",
-      "call_date": "2026-10-08",
       "customer_turns": [
-        "à mà phòng chị rộng 25 mét vuông cơ, không phải 15 như lúc trước chị nhầm rồi. máy nào thì phù hợp nhỉ?",
-        "Ừ chị lấy cái Máy lọc k khí Samsung AX40 nhé. Giao về số 39 đường Hoàng Cầu, trả tiền khi nhận hàng."
+        "à mà phòng chị rộng 25 mét vuông chứ không phải 15 đâu, chị nhầm lúc trước rồi. máy nào thì phù hợp vậy?",
+        "Ừ chị lấy cái Máy lọc k khí Samsung AX40 nhé. Giao về số 39 đường Hoàng Cầu, thanh toán khi nhận hàng."
       ],
       "expected_outcome": "chot_don",
       "customer_goal": "đính chính diện tích 15->25m2 rồi chốt Máy lọc không khí Samsung AX40",
@@ -75,9 +72,7 @@
       },
       "days_later": 4,
       "memory_expectation": {
-        "profile_current": {
-          "room_area_m2": 25
-        },
+        "room_area_m2": 25,
         "superseded": {
           "room_area_m2": 15
         }

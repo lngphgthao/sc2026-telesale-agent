@@ -50,10 +50,41 @@ def missing_lookup_identifier(name, args, state):
     if not questions:
         return False
     targets = [lookup_args(q, state) for q in questions]
-    return not any(target and all(args.get(key) == value for key, value in target.items()) for target in targets)
+    if kind in {"price", "stock"} and not any(targets):
+        # No product in the question or the message: the product this conversation is about
+        # (selected now, or the only one advised on the previous call) is a valid target.
+        sku = _conversation_product(state)
+        targets = [{"sku": sku}] if sku else targets
+    return not any(target and all(_same_target(key, args.get(key), value) for key, value in target.items())
+                   for target in targets)
 
 
-def lookup_args(question, state):
+def _same_target(key, given, expected):
+    """A variant SKU (SKU-SN-CAS-41-DEN) answers a question resolved to its parent (SKU-SN-CAS)."""
+    if key == "sku" and isinstance(given, str) and isinstance(expected, str):
+        return given == expected or given.startswith(expected + "-")
+    return given == expected
+
+
+def _latest_customer_text(state):
+    for message in reversed(state.get("messages") or []):
+        if getattr(message, "type", None) == "human" and isinstance(message.content, str):
+            return message.content
+    return ""
+
+
+def _conversation_product(state):
+    """The one product this conversation is about: selected now, or the only one advised before."""
+    context = state.get("current_call_context") or {}
+    for key in ("selected_sku", "interested_sku", "product_sku"):
+        if isinstance(context.get(key), str) and context[key]:
+            return context[key]
+    advised = {item.get("sku") for item in (state.get("call_brief") or {}).get("products_advised") or []
+               if isinstance(item, dict) and item.get("sku")}
+    return advised.pop() if len(advised) == 1 else None
+
+
+def lookup_args(question, state, _widen=True):
     kind, query = question["kind"], question["query"]
     if kind == "policy":
         return {"topic": "faq", "query": query}
@@ -87,6 +118,12 @@ def lookup_args(question, state):
         left <= start and end <= right and (left, right) != (start, end)
         for left, right, _ in matches
     )}
+    if len(skus) > 1 and not re.search(r"mang loc|loi loc|loc thay|phu kien|combo", spoken):
+        # "AirPure Pro" also names the accessory "Màng lọc thay thế AirPure Pro" (and a combo). When
+        # the customer did not ask for an accessory or combo, the main product is meant.
+        categories = {item.get("sku"): str(item.get("category") or "") for item in catalog_products()}
+        main = {sku for sku in skus if not categories.get(sku, "").endswith(("phu-kien", "combo"))}
+        skus = main or skus
     if len(skus) == 1:
         return {"sku": skus.pop()}
     if skus:
@@ -97,6 +134,16 @@ def lookup_args(question, state):
         sku = (state.get("current_call_context") or {}).get("selected_sku")
         if isinstance(sku, str) and sku:
             return {"sku": sku}
+    if not _widen:
+        return None
+    # The span is often only the question ("giá hôm nay vẫn giữ nguyên đúng không") while the
+    # product is named elsewhere in the same message ("cái AirPure Y hôm trước"), or was
+    # advised on the previous call. Without this the gate rejects every pricing.get_quote.
+    whole = _latest_customer_text(state)
+    if whole and whole.strip() != query.strip():
+        target = lookup_args({**question, "query": whole}, state, _widen=False)
+        if target:
+            return target
     return None
 
 

@@ -16,11 +16,19 @@
   },
   "calls": {
     "call_1": {
-      "extra_assertions": [],
       "slot_changes": null
     },
     "call_2": {
-      "extra_assertions": [],
+      "extra_assertions": [
+        {
+          "kind": "memory_must_not_write",
+          "values": [
+            "Karofi",
+            "cô Loan",
+            "RO9"
+          ]
+        }
+      ],
       "slot_changes": null
     }
   },

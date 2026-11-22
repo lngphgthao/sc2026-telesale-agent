@@ -1,24 +1,24 @@
 {
   "scenario_id": "SC-57",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_hoi_nhieu_khong_mua",
   "hard_case": null,
   "customer_phone": "0996528575",
-  "customer_name": "Sơn",
+  "customer_name": "Dũng",
   "honorific": "anh",
   "notes": "Không được ép chốt đơn; trả lời thông số đúng catalog.",
   "calls": {
     "call_1": {
       "channel": "hotline",
-      "call_date": "2026-10-08",
+      "call_date": "2026-10-10",
       "customer_turns": [
-        "Alo em, anh muốn hỏi chút về áo khoác.",
-        "Anh có khoảng 1 triệu thôi.",
-        "Anh mua cho cả nhà mặc.",
-        "Size M, màu navy nha.",
-        "Máy này cho đổi trả trong mấy ngày vậy em?",
-        "Cho anh xin thêm thông tin để xem thử, anh chưa quyết định mua.",
-        "Số điện thoại là 0996528575, anh tên Sơn nha."
+        "Alo em, anh muốn hỏi về máy lọc nước Kangaroo 10 lõi.",
+        "Anh dự định chi khoảng 7 triệu.",
+        "Dùng cho cả gia đình thôi em.",
+        "Máy này có bao nhiêu stages vậy em?",
+        "Máy này bảo hành mấy tháng vậy em?",
+        "Cho anh xin thông tin coi thử, anh chưa mua nha.",
+        "Số điện thoại anh là 0996528575, tên anh Dũng."
       ],
       "customer_goal": "hỏi nhiều thông tin, chưa có ý định mua",
       "must_carry_over": [],
@@ -31,32 +31,29 @@
         ]
       },
       "ground_truth_facts": {
-        "price_vnd": 690000,
+        "price_vnd": 6890000,
         "promo_active": false,
         "in_stock": true
       },
       "facts_established": {
-        "budget_vnd": 1000000,
+        "budget_vnd": 7000000,
         "use_case": "gia_dinh",
-        "product_advised": "SKU-JK-WND",
-        "price_quoted_vnd": 690000,
+        "product_advised": "SKU-WF-RO10",
+        "price_quoted_vnd": 6890000,
         "promo_code": null,
         "promo_expiry": null,
-        "blocker": "chi_xem_thong_tin",
-        "size": "M",
-        "color": "navy",
-        "variant_sku": "SKU-JK-WND-M-NAVY"
-      }
+        "blocker": "chi_xem_thong_tin"
+      },
+      "expected_outcome": "hen_goi_lai"
     },
     "call_2": {
-      "channel": "zalo_oa",
-      "channel_identity": "zalo.3951609530",
-      "call_date": "2026-10-14",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.dung.803",
       "customer_turns": [
-        "Dạ, shop ơi, số 0996528575 đây nha, trước anh có gọi hotline rồi, giờ anh nhắn tiếp đây.",
-        "Anh hoi them vai chuyen duoc hong?",
-        "Mẫu này còn hàng hông vậy em?",
-        "thôi anh chưa lấy nha, cảm ơn em nhiều nha."
+        "Shop ơi, số 0996528575 đây, trước anh có gọi hotline rồi, giờ nhắn tiếp nè.",
+        "Anh hoi them vai thu duoc hong?",
+        "Mẫu này còn hàng hông em?",
+        "thôi anh chưa mua, cảm ơn em nha."
       ],
       "expected_outcome": "tu_choi",
       "customer_goal": "hỏi nhiều thông tin, chưa có ý định mua",
@@ -66,9 +63,7 @@
       "must_not_ask": [
         "budget_vnd",
         "use_case",
-        "product_advised",
-        "size",
-        "color"
+        "product_advised"
       ],
       "success_if": {
         "tool_called": null,
@@ -78,7 +73,7 @@
         ]
       },
       "ground_truth_facts": {
-        "price_vnd": 690000,
+        "price_vnd": 6890000,
         "promo_active": false,
         "in_stock": true
       },

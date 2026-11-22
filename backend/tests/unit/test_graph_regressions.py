@@ -31,6 +31,8 @@ def test_graph_repairs_only_unchecked_question_before_streaming(runtime, monkeyp
     warranty = "Máy này bảo hành bao lâu"
     customer = f"{warranty}, và {faq}"
     runtime.customer_text = customer
+    # This test exercises lookup repair; prefetch would answer the policy questions up front.
+    monkeypatch.setenv("GRAPH_PREFETCH_POLICY", "0")
     emitted = []
     runtime.on_segment = emitted.append
     executions = []
