@@ -22,8 +22,10 @@ def test_probe_paths_are_left_out_of_the_access_log():
 
 def test_backend_logging_drops_rich_wrapping_and_client_chatter():
     import logging
-    from rich.logging import RichHandler
     from src.api.main import configure_backend_logging
+
+    class RichHandler(logging.Handler):
+        """Tên lớp đủ để cấu hình gỡ handler; không cần cài package rich."""
 
     root = logging.getLogger()
     rich = RichHandler()

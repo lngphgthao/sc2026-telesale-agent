@@ -44,7 +44,7 @@ npx supabase db reset
 
 `stop` giữ data. `db reset` xóa data local, chạy migration trong `supabase/migrations/`, rồi chạy `supabase/seed.sql`. Reset không chạy `backend/src/memory/migrations/`.
 
-`npx supabase link`, `npx supabase db push --linked`, và `npx supabase db pull --linked` nói với project remote. Chuỗi migration là `20261028102131_remote_baseline.sql`, `20261028110000_align_local_design.sql`, `20261028160000_match_target_schema.sql`, rồi `20261028170000_customers_name_order.sql`. Kết quả khớp `supabase/schema-target/20261028150000_initial_customer_service_schema.sql`. File trong `schema-target/` không được đưa vào `supabase/migrations/`.
+`npx supabase link`, `npx supabase db push --linked`, và `npx supabase db pull --linked` nói với project remote. Chuỗi local tiếp tục sau `20261028170000_customers_name_order.sql` bằng `20261029140000_text_business_ids.sql`, `20261109154944_secure_runtime_checkpoints.sql`, hai migration knowledge gap `20261114190000` và `20261114200000`, rồi `20261115012100_episode_quote_columns.sql`. File trong `schema-target/` không được đưa vào `supabase/migrations/`.
 
 ## App schema
 
