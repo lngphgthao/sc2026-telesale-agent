@@ -30,7 +30,7 @@ class CustomerSimulator(Iterator[str]):
         self.call_name = call_name
         self.call = scenario["calls"][call_name]
         self.persona_id = scenario["persona"]
-        personas = json.loads((ROOT / "data/simulator/personas.json").read_text(encoding="utf-8"))["personas"]
+        personas = json.loads((ROOT / "BTC-cap-nhat-11-2026/simulator/personas.json").read_text(encoding="utf-8"))["personas"]
         self.persona = next(item for item in personas if item["persona_id"] == self.persona_id)
         self.seed, self.completion = seed, completion
         self.facts = self.call.get("facts_established", {})

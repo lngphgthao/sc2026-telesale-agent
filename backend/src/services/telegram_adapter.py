@@ -170,15 +170,19 @@ class TelegramAdapter:
     def __init__(
         self, telegram: TelegramAPI, backend: httpx.Client,
         state: StateStore, allowed_users: set[int], invite_code: str = "",
+        public_access: bool = False,
     ) -> None:
         self.telegram = telegram
         self.backend = backend
         self.state = state
         self.allowed_users = allowed_users
         self.invite_code = invite_code
+        self.public_access = public_access
 
     def is_allowed(self, message: Message) -> bool:
-        """Allowlist cố định hoặc đã mở link mời ``/start <mã>``; sai mã thì im lặng bỏ qua."""
+        """Allowlist, link mời ``/start <mã>``, hoặc mọi user private khi public."""
+        if self.public_access:
+            return True
         user_id = message.sender.id
         if user_id in self.allowed_users:
             return True
@@ -329,14 +333,16 @@ def main() -> None:
             # Telegram chỉ nhận tham số deep link gồm A-Z a-z 0-9 _ - (tối đa 64 ký tự).
             if invite_code and not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", invite_code):
                 raise SystemExit("TELEGRAM_INVITE_CODE phải dài 16–64 ký tự A-Z, a-z, 0-9, _ hoặc -.")
-            if not allowed and not invite_code:
+            if not public_access and not allowed and not invite_code:
                 raise SystemExit(
-                    "Đặt TELEGRAM_ALLOWED_USER_IDS hoặc TELEGRAM_INVITE_CODE trước khi chạy "
-                    "để giới hạn người dùng demo."
+                    "Đặt TELEGRAM_PUBLIC=true, TELEGRAM_ALLOWED_USER_IDS hoặc "
+                    "TELEGRAM_INVITE_CODE trước khi chạy."
                 )
             path = Path(os.getenv("TELEGRAM_STATE_PATH") or ROOT / "runs/telegram/state.db")
             state = StateStore(path, bot["id"])
-            adapter = TelegramAdapter(telegram, backend, state, allowed, invite_code)
+            adapter = TelegramAdapter(
+                telegram, backend, state, allowed, invite_code, public_access,
+            )
             if invite_code:
                 logger.info(
                     "Link mời: https://t.me/%s?start=<TELEGRAM_INVITE_CODE>", bot["username"]

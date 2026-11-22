@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from data_gen.storage import write_json
 from src.eval.trace_export import mask_known, sensitive_values
 
-RUBRIC = ROOT / "data/eval_btc/llm_judge_rubric.json"
+RUBRIC = ROOT / "BTC-cap-nhat-11-2026/eval/llm_judge_rubric.json"
 
 
 def applicable(scenario: dict, call_name: str, rows: list[dict]) -> set[str]:

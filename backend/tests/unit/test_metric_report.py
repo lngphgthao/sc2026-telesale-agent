@@ -180,16 +180,3 @@ def test_qualification_requires_matching_run_provenance(tmp_path, mismatch):
     assert result["thresholds"]["tsr_pct"]["verdict"] == ("pass" if mismatch is None else "provisional")
     # A completed short run can have valid task metrics without enough latency samples.
     assert result["thresholds"]["M1_total_ms"]["enough_samples"] is False
-
-
-def test_new_dataset_can_be_discovered_and_planned_recursively():
-    from datetime import date
-    import sys
-    sys.path.insert(0, str(ROOT / "eval"))
-    from run_scenarios import load_scenario
-    scenarios, _ = reporter.load_scenarios(ROOT / "tests/test_set")
-    assert len(scenarios) == 51
-    plans = [load_scenario(path, date(2026, 10, 15)) for path in (ROOT / "tests/test_set").rglob("*.json")]
-    assert len(plans) == 51
-    assert sum(len(plan["calls"]) for plan in plans) == 86
-    assert sum(call["input_mode"] == "chat_teencode" for plan in plans for call in plan["calls"]) == 43

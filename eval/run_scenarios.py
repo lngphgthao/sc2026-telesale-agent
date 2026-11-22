@@ -190,7 +190,7 @@ def run(args) -> int:
                 "seed": args.simulator_seed, "temperature": 0.3, "max_customer_turns": 12,
                 "model": MODEL, "provider": PROVIDER,
                 "controller_sha256": hashlib.sha256((ROOT / "eval/customer_simulator.py").read_bytes()).hexdigest(),
-                "persona_sha256": hashlib.sha256((ROOT / "data/simulator/personas.json").read_bytes()).hexdigest(),
+                "persona_sha256": hashlib.sha256((ROOT / "BTC-cap-nhat-11-2026/simulator/personas.json").read_bytes()).hexdigest(),
             }
             from data_gen.manifests import verify_frozen, resolve_reference
             frozen = getattr(args, "frozen_manifest", None)

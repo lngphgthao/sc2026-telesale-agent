@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "data/eval_btc"))
+sys.path.insert(0, str(ROOT / "BTC-cap-nhat-11-2026" / "eval"))
 import reference_eval as official
 
 from data_gen.storage import write_json
