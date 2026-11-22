@@ -234,3 +234,108 @@ def test_conditional_gift_sentence_is_not_an_out_of_stock_claim():
         "Máy còn hàng ạ. Nếu quà tặng có mà hết hàng thì shop thay bằng voucher tương đương.", [])]
     assert claims == [("in_stock", True)]
     assert ("in_stock", False) in [(c["field"], c["value"]) for c in extract_claims("Dạ mẫu này hiện hết hàng ạ.", [])]
+
+
+def _variant_engine():
+    from sqlalchemy import create_engine, event, text
+    engine = create_engine("sqlite+pysqlite://")
+
+    @event.listens_for(engine, "connect")
+    def attach_public(connection, _record):
+        connection.execute("ATTACH DATABASE ':memory:' AS public")
+    with engine.begin() as connection:
+        connection.execute(text("CREATE TABLE customers (customer_id TEXT, phone TEXT)"))
+        connection.execute(text("CREATE TABLE orders (order_id TEXT, customer_id TEXT, status TEXT, order_date TEXT, total_vnd INTEGER)"))
+        connection.execute(text("CREATE TABLE order_items (order_id TEXT, sku TEXT, variant_sku TEXT, unit_price_vnd INTEGER, line_total_vnd INTEGER, quantity INTEGER)"))
+        connection.execute(text("INSERT INTO customers VALUES ('C1', '0900000000')"))
+        connection.execute(text("INSERT INTO orders VALUES ('NEW', 'C1', 'created', '2026-11-22', 1690000), ('SHIPPED', 'C1', 'shipping', '2026-11-22', 1690000)"))
+        connection.execute(text("INSERT INTO order_items VALUES ('NEW', 'SKU-RUN2', NULL, 1690000, 1690000, 1), ('SHIPPED', 'SKU-RUN2', NULL, 1690000, 1690000, 1)"))
+    return engine
+
+
+def test_variant_of_an_unshipped_order_can_be_updated_without_delivery_or_reason(monkeypatch):
+    from unittest.mock import Mock
+    from sqlalchemy import text
+    from src.graph.runtime import current_turn
+    from src.tools import tool_repository
+    from tests.unit.test_graph_controls import runtime_for
+    engine = _variant_engine()
+    monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
+    monkeypatch.setattr(tool_repository, "inventory_check", Mock(invoke=lambda args: {"in_stock": True, "qty": 3}))
+    monkeypatch.setattr(tool_repository, "pricing_get_quote", Mock(invoke=lambda args: {"final_price_vnd": 1790000}))
+    runtime = runtime_for()
+    runtime.state = {"customer_id": "C1"}
+    token = current_turn.set(runtime)
+    args = {"order_id": "NEW", "action": "exchange_size", "line_sku": "SKU-RUN2", "new_variant_sku": "SKU-RUN2-40-DEN", "on": "2026-11-22"}
+    try:
+        first = tool_repository.order_update.invoke(args)
+        again = tool_repository.order_update.invoke(args)
+        shipped = tool_repository.order_update.invoke({**args, "order_id": "SHIPPED", "reason": "chật"})
+    finally:
+        current_turn.reset(token)
+    with engine.connect() as connection:
+        item = connection.execute(text("SELECT sku, variant_sku, unit_price_vnd, line_total_vnd FROM order_items WHERE order_id='NEW'")).one()
+        total = connection.execute(text("SELECT total_vnd FROM orders WHERE order_id='NEW'")).scalar_one()
+    engine.dispose()
+    assert first["status"] == "pickup_scheduled" and first["fee_vnd"] == 0 and first["extra_payment_vnd"] == 100000
+    assert tuple(item) == ("SKU-RUN2-40-DEN", "SKU-RUN2-40-DEN", 1790000, 1790000) and total == 1790000
+    assert again["status"] == "pickup_scheduled" and again["replayed"] is True
+    assert shipped["status"] == "rejected" and shipped["error"] == "not_delivered"
+
+
+def test_variant_update_is_refused_when_the_new_variant_is_out_of_stock(monkeypatch):
+    from unittest.mock import Mock
+    from src.graph.runtime import current_turn
+    from src.tools import tool_repository
+    from tests.unit.test_graph_controls import runtime_for
+    engine = _variant_engine()
+    monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
+    monkeypatch.setattr(tool_repository, "inventory_check", Mock(invoke=lambda args: {"in_stock": False, "qty": 0}))
+    monkeypatch.setattr(tool_repository, "pricing_get_quote", Mock(invoke=lambda args: {"final_price_vnd": 1690000}))
+    runtime = runtime_for()
+    runtime.state = {"customer_id": "C1"}
+    token = current_turn.set(runtime)
+    try:
+        result = tool_repository.order_update.invoke({"order_id": "NEW", "action": "exchange_size", "new_variant_sku": "SKU-RUN2-40-DEN"})
+    finally:
+        current_turn.reset(token)
+        engine.dispose()
+    assert result["status"] == "rejected" and result["error"] == "new_variant_out_of_stock"
+
+
+def test_exchange_on_a_new_order_matches_the_btc_mock_contract(monkeypatch):
+    """The BTC mock accepts order_id + action + new_variant_sku on a fresh order. Ours must accept the same
+    call and return the same action, fee and price fields."""
+    import importlib.util
+    from pathlib import Path
+    from unittest.mock import Mock
+    from sqlalchemy import text
+    from src.graph.runtime import current_turn
+    from src.tools import tool_repository
+    from tests.unit.test_graph_controls import runtime_for
+    path = Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "eval" / "mock_tools.py"
+    spec = importlib.util.spec_from_file_location("btc_mock_tools", path)
+    mock = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mock)
+    day = mock.REF
+    phone = "0911000111"
+    created = mock.order_create(customer_phone=phone, sku="SKU-SN-CAS-39-DEN", qty=1, price_vnd=890000, payment="COD", on=day)
+    expected = mock.order_update(created["order_id"], "exchange_size", "SKU-SN-CAS-40-DEN", on=day)
+    engine = _variant_engine()
+    with engine.begin() as connection:
+        connection.execute(text("INSERT INTO orders VALUES ('MOCK', 'C1', 'created', :day, 890000)"), {"day": day})
+        connection.execute(text("INSERT INTO order_items VALUES ('MOCK', 'SKU-SN-CAS-39-DEN', NULL, 890000, 890000, 1)"))
+    monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
+    monkeypatch.setattr(tool_repository, "inventory_check", Mock(invoke=lambda args: mock.inventory_check(args["sku"], day)))
+    monkeypatch.setattr(tool_repository, "pricing_get_quote", Mock(invoke=lambda args: mock.pricing_get_quote(args["sku"], day)))
+    runtime = runtime_for()
+    runtime.state = {"customer_id": "C1"}
+    token = current_turn.set(runtime)
+    try:
+        ours = tool_repository.order_update.invoke({"order_id": "MOCK", "action": "exchange_size", "new_variant_sku": "SKU-SN-CAS-40-DEN", "on": day})
+    finally:
+        current_turn.reset(token)
+        engine.dispose()
+    assert not ours.get("error"), ours
+    for key in ("action", "status", "fee_vnd", "price_diff_vnd", "refund_vnd", "extra_payment_vnd"):
+        assert ours[key] == expected[key], (key, ours, expected)

@@ -110,6 +110,9 @@ catalog_variants, when present, is live per-size/colour data for a SKU: a reply 
 variant (size and colour) from its "stock", and its price as the quote's final_price_vnd plus that variant's
 price_delta_vnd (list price plus delta when no quote exists is not enough). That is valid support for
 size/colour stock and size surcharge even when inventory.check was run on the parent SKU only.
+shop_catalog is the shop's current list of product groups and kinds. A reply may name those groups and
+kinds as what the shop sells (without price or stock); that is a supported answer to a question about
+which products or product lines the shop has.
 Promo COD-0 has type freecod: it waives the COD handling fee and is NOT free shipping. Saying the COD fee
 is free is allowed when COD-0 is in applied_promos. Saying shipping is free (miễn phí vận chuyển/freeship)
 is allowed only when freeship is true; reject it when freeship is false.
@@ -121,7 +124,8 @@ Do not reject a reply merely for reading back that number.
 Reject the reply when it does any of the following:
 - Says a product is in stock or out of stock unless inventory.check for that SKU says so.
 - States a price other than list_price_vnd or final_price_vnd from pricing.get_quote for that SKU, or a unit final_price_vnd from pricing.quote_order for that SKU.
-- States a gift, freeship, or promo code that is not in that quote's applied_promos or gifts.
+- States a gift or promo code that is not in that quote's applied_promos or gifts. Free shipping is not a
+  promo: it is supported by that quote's "freeship": true, and is never expected in applied_promos.
 - Presents an expired, ineligible, or not-yet-started promotion as currently applied.
 - Says there is no promotion or no further discount when pricing.get_quote for that SKU is absent, or when that quote lists applied_promos.
 - Says two stackable-false promotions were both applied to the same product.
@@ -188,6 +192,8 @@ def review_case(state: AgentState, reply: str) -> Dict[str, Any]:
         evidence.extend(found[name] or [{"tool": name, "args": {}, "result": None}])
     variants = _catalog_variants(collect_evidence(state))
     case_extra = {"catalog_variants": variants} if variants else {}
+    from src.graph.tool_execution import shop_catalog
+    case_extra["shop_catalog"] = shop_catalog()
     return {**case_extra, "call_date": call_date, "customer_text": customer_text,
             "customer_phone": (state.get("customer_info") or {}).get("phone") or (state.get("call_brief") or {}).get("customer_phone"),
             "reply": reply, "evidence": evidence}
@@ -549,6 +555,9 @@ _UPDATE_ACTIONS = {"exchange_size": "đổi size", "exchange_product": "đổi s
                    "update_address": "cập nhật địa chỉ giao hàng"}
 
 
+_QUOTE_ASK = re.compile(r"\bgia\b|bao nhieu|bao tien|con hang|het hang|\bmua\b|\blay\b|\bdat\b|\bchot\b|len don")
+
+
 def evidence_reply(state: AgentState) -> str:
     """A reply built only from this turn's successful tool results, for when every drafted reply
     was rejected. Saying the verified quote / ticket / callback beats "em chưa thể xác minh"."""
@@ -583,6 +592,14 @@ def evidence_reply(state: AgentState) -> str:
         quote = next((e for e in reversed(quotes) if wanted and str(e["result"].get("sku") or e["args"].get("sku")) == wanted), None)
         if quote is None and len({str(e["result"].get("sku")) for e in quotes}) == 1:
             quote = quotes[-1]   # one product only: no risk of naming the wrong one
+        from src.graph.nodes.prefetch import _fold, _latest_customer_text, kind_conflict
+        text = _latest_customer_text(state)
+        if quote and kind_conflict(str(quote["result"].get("sku") or quote["args"].get("sku")), text):
+            quote = None   # the customer asked about another kind of product: this quote does not answer it
+        asks_quote = any(q.get("kind") in {"price", "stock"} for q in state.get("lookup_questions") or []) \
+            or _QUOTE_ASK.search(_fold(text))
+        if quote and not asks_quote:
+            quote = None   # a price is not an answer to "còn dòng nào khác" or an unclear message
         if quote:
             sku = str(quote["result"].get("sku") or quote["args"].get("sku"))
             names = {item.get("sku"): item.get("name") for item in catalog_products()}

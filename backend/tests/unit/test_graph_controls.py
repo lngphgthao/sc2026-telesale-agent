@@ -356,8 +356,15 @@ def test_exchange_requires_a_delivered_line_and_waits_for_inspection(monkeypatch
     runtime.state = {"customer_id": "C1"}
     token = current_turn.set(runtime)
     try:
-        missing = tool_repository.order_update.invoke({"order_id": "OD-OK", "action": "exchange_size", "new_variant_sku": "SKU-SHOE-42"})
+        missing = tool_repository.order_update.invoke({"order_id": "OD-OK", "action": "return", "line_sku": "SKU-SHOE"})
         assert missing["status"] == "missing_reason"
+        bare = tool_repository.order_update.invoke({"order_id": "OD-OK", "action": "exchange_size", "new_variant_sku": "SKU-SHOE-42", "on": "2026-10-22"})
+        assert bare["status"] == "pending_inspection"
+        with engine.begin() as connection:
+            connection.execute(text("INSERT INTO orders VALUES ('OD-TWO', 'C1', 'delivered', '2026-10-20')"))
+            connection.execute(text("INSERT INTO order_items VALUES ('OD-TWO', 'SKU-SHOE', NULL, 1000000, 1), ('OD-TWO', 'SKU-SOCK', NULL, 50000, 1)"))
+        two = tool_repository.order_update.invoke({"order_id": "OD-TWO", "action": "exchange_size", "new_variant_sku": "SKU-SHOE-42", "on": "2026-10-22"})
+        assert two["status"] == "missing_line_sku"
         undelivered = tool_repository.order_update.invoke({"order_id": "OD-NEW", "action": "return", "reason": "đổi ý", "line_sku": "SKU-SHOE", "on": "2026-10-22"})
         assert undelivered["error"] == "not_delivered"
         expired = tool_repository.order_update.invoke({"order_id": "OD-OLD", "action": "return", "reason": "đổi ý", "line_sku": "SKU-SHOE", "on": "2026-10-20"})
@@ -403,7 +410,7 @@ def test_callback_without_time_requests_a_time_without_creating_a_schedule():
 
 
 def test_privacy_requests_and_ai_questions_are_valid_input(monkeypatch):
-    def classify(text):
+    def classify(text, _context=None):
         if "giá nhập" in text:
             return {"action": "refuse_restricted", "reply": "Dạ, em không thể cung cấp giá nhập."}
         if "AI" in text:
@@ -420,7 +427,7 @@ def test_privacy_requests_and_ai_questions_are_valid_input(monkeypatch):
     assert product["intake_action"] == "proceed" and not product["input_handled"]
     public_price = input_nodes.input_guardrail_node({"messages": [HumanMessage(content="Thế giá bán công khai là bao nhiêu?")]})
     assert public_price["intake_action"] == "proceed" and not public_price.get("input_handled")
-    def reject_empty(_text):
+    def reject_empty(_text, _context=None):
         raise AssertionError("closing turn must not be classified as a greeting")
     monkeypatch.setattr(input_nodes, "classify_intake", reject_empty)
     closing = input_nodes.input_guardrail_node({"messages": [HumanMessage(content="")], "session_ended": True})

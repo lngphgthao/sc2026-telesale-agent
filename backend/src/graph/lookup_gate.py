@@ -51,10 +51,9 @@ def missing_lookup_identifier(name, args, state):
         return False
     targets = [lookup_args(q, state) for q in questions]
     if kind in {"price", "stock"} and not any(targets):
-        # No product in the question or the message: the product this conversation is about
-        # (selected now, or the only one advised on the previous call) is a valid target.
-        sku = _conversation_product(state)
-        targets = [{"sku": sku}] if sku else targets
+        # No product in the question or the message ("có máy nào phù hợp không"): the product this
+        # conversation is about, or a candidate this turn's catalog.search returned, is a valid target.
+        targets = [{"sku": sku} for sku in sorted(_untargeted_skus(state))] or targets
     return not any(target and all(_same_target(key, args.get(key), value) for key, value in target.items())
                    for target in targets)
 
@@ -82,6 +81,29 @@ def _conversation_product(state):
     advised = {item.get("sku") for item in (state.get("call_brief") or {}).get("products_advised") or []
                if isinstance(item, dict) and item.get("sku")}
     return advised.pop() if len(advised) == 1 else None
+
+
+def _shortlist_skus(state):
+    """SKUs returned by catalog.search since the latest customer message."""
+    messages = state.get("messages") or []
+    start = next((i for i in range(len(messages) - 1, -1, -1) if getattr(messages[i], "type", None) == "human"), -1)
+    skus = set()
+    for message in messages[start + 1:]:
+        if isinstance(message, ToolMessage) and message.name == "catalog.search":
+            result = json_result(message)
+            for item in (result.get("items") or []) if isinstance(result, dict) else []:
+                if isinstance(item, dict) and isinstance(item.get("sku"), str):
+                    skus.add(item["sku"])
+    return skus
+
+
+def _untargeted_skus(state):
+    """Valid targets for a price/stock question that names no product."""
+    skus = _shortlist_skus(state)
+    product = _conversation_product(state)
+    if product:
+        skus.add(product)
+    return skus
 
 
 def lookup_args(question, state, _widen=True):
@@ -156,6 +178,8 @@ def matching_lookups(question, state):
             calls.update({call["id"]: call for call in message.tool_calls})
     kind = question["kind"]
     expected = lookup_args(question, state)
+    # A recommendation question ("máy nào phù hợp") is answered by reads of this turn's candidates.
+    candidates = _untargeted_skus(state) if expected is None and kind in {"price", "stock"} else set()
     matched = []
     for message in messages[start + 1:]:
         if not isinstance(message, ToolMessage):
@@ -169,7 +193,8 @@ def matching_lookups(question, state):
             same = isinstance(query, str) and norm(query).strip(" ?.!,") == norm(question["query"]).strip(" ?.!,")
             same = same and args.get("topic") in {question["topic"], "faq"}
         else:
-            same = expected and all(args.get(key) == value for key, value in expected.items())
+            same = (expected and all(args.get(key) == value for key, value in expected.items())
+                    or any(_same_target("sku", args.get("sku"), sku) for sku in candidates))
         if same:
             matched.append({"name": call["name"], "args": args, "result": json_result(message)})
     return matched

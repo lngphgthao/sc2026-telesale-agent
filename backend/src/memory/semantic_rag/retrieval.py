@@ -21,7 +21,19 @@ from src.services.embedding_guard import EmbeddingUnavailable, GuardedEmbedder
 logger = logging.getLogger(__name__)
 
 DENSE = "dense"
-POOL = 30
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        value = int(os.getenv(name, str(default)))
+    except ValueError:
+        return default
+    return value if value > 0 else default
+
+
+# Chunks kept after RRF, and the per-branch prefetch multiple (see docs/rag-architecture.md).
+POOL = _env_int("RAG_POLICY_POOL", 30)
+PREFETCH_FACTOR = _env_int("RAG_PREFETCH_FACTOR", 5)
 
 
 class RagIndexError(RuntimeError):
@@ -106,7 +118,8 @@ class RagRetriever:
             if not self._has_vector(target, dense_name):
                 raise EmbeddingUnavailable("collection has no dense_bge vector; re-run the ingest CLI with RAG_BGE_FALLBACK=1")
         docs = self.store.search_named(
-            target, dense_name, vector, sparse.encode_query(query), top_k, query_filter)
+            target, dense_name, vector, sparse.encode_query(query), top_k, query_filter,
+            prefetch_factor=PREFETCH_FACTOR)
         return docs, model
 
     def _has_vector(self, target: str, vector_name: str) -> bool:

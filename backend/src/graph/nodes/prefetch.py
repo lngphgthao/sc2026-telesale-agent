@@ -25,11 +25,13 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from src.graph.runtime import current_turn, json_result
 
-_KIND_PREFIX = re.compile(
-    r"^(?:may loc khong khi|may loc nuoc(?: ro| uf)?|quat (?:dung|thap)(?: dc inverter)?|noi chien khong dau|"
+_KINDS = (
+    r"may loc khong khi|may loc nuoc(?: ro| uf)?|quat (?:dung|thap)(?: dc inverter)?|noi chien khong dau|"
     r"giay (?:chay bo|sneaker|trekking)|ao (?:khoac gio|phao long vu)|may hut sua dien doi|xe day(?: gap gon| 2 chieu)?|"
-    r"may ham sua|may tiet trung say kho|binh sua|ghe ngoi o to cho be|combo)\s+"
+    r"may ham sua|may tiet trung say kho|binh sua|ghe ngoi o to cho be"
 )
+_KIND_PREFIX = re.compile(rf"^(?:{_KINDS}|combo)\s+")
+_KIND_ANY = re.compile(rf"\b(?:{_KINDS})\b")
 _SHOPPING = re.compile(
     r"\bgia\b|bao nhieu|con hang|het hang|khuyen mai|\bgiam\b|uu dai|qua tang|\blay\b|\bdat\b|\bchot\b|len don|\bmua\b|"
     r"dong y|\bok\b|tu van|\bhoi\b|cai do|hom truoc|lan truoc"
@@ -82,6 +84,31 @@ def _product(sku: str) -> Optional[Dict[str, Any]]:
     return next((item for item in _products() if item["sku"] == sku), None)
 
 
+def _parent(sku: str) -> Optional[Dict[str, Any]]:
+    return next((p for p in sorted(_products(), key=lambda p: len(p["sku"]), reverse=True)
+                 if sku == p["sku"] or sku.startswith(p["sku"] + "-")), None)
+
+
+def kind_conflict(sku: Optional[str], text: str) -> bool:
+    """True when the customer names a product kind ("máy lọc không khí") that ``sku`` is not.
+
+    A remembered product (last session's, or this call's interested/selected one) must not answer
+    a question about another kind of product.
+    """
+    if not sku:
+        return False
+    # The first kind named is the one wanted: "mua máy lọc không khí mà sao lại đề xuất giày chạy bộ".
+    asked = _KIND_ANY.search(_fold(text))
+    product = _parent(sku)
+    if not asked or not product:
+        return False
+    match = _KIND_ANY.match(_fold(product["name"]))
+    if not match:
+        return False
+    kind, wanted = match.group(0), asked.group(0)
+    return not (kind.startswith(wanted) or wanted.startswith(kind))
+
+
 def named_product(text: str) -> Optional[str]:
     """The one catalog product the customer named ("AirPure Y", "Xiaomi Smart 4 Pro", full name)."""
     folded = f" {_fold(text)} "
@@ -126,10 +153,10 @@ def target_sku(state: Dict[str, Any], text: str) -> Tuple[Optional[str], Optiona
             return selected, "selected"
         return named, "named"
     for key in ("selected_sku", "interested_sku"):
-        if isinstance(context.get(key), str) and context[key]:
+        if isinstance(context.get(key), str) and context[key] and not kind_conflict(context[key], text):
             return context[key], key
     sku = _brief_product(state)
-    if sku and _first_turn(state):
+    if sku and _first_turn(state) and not kind_conflict(sku, text):
         return sku, "brief"
     return None, None
 
@@ -172,8 +199,7 @@ def _order_args(state: Dict[str, Any], sku: str, text: str, quote: Dict[str, Any
     folded = _fold(text)
     if "?" in text or not _ORDER.search(folded) or _NOT_ORDER.search(folded) or _QTY.search(folded):
         return None
-    parent = next((p for p in sorted(_products(), key=lambda p: len(p["sku"]), reverse=True)
-                   if sku == p["sku"] or sku.startswith(p["sku"] + "-")), None)
+    parent = _parent(sku)
     if parent is None:
         return None
     # A product sold by size/colour needs the exact variant; leave that choice to the planner.
@@ -239,6 +265,10 @@ def prefetch_node(state: Dict[str, Any]) -> Dict[str, Any]:
     sku, source = target_sku(state, text)
     update: Dict[str, Any] = {}
     context = dict(state.get("current_call_context") or {})
+    if context.get("interested_sku") and kind_conflict(context["interested_sku"], text):
+        # The customer moved to another kind of product: the old topic is no longer the subject.
+        context.pop("interested_sku")
+        update["current_call_context"] = context
     if sku and source == "brief" and not context.get("interested_sku"):
         # On a return call the previous product is the topic unless the customer names another.
         context["interested_sku"] = sku

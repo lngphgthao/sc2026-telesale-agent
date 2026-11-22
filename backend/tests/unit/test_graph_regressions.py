@@ -48,7 +48,7 @@ def test_graph_repairs_only_unchecked_question_before_streaming(runtime, monkeyp
                 "sections": [{"text": "Khách có thể thử máy tại cửa hàng."}] if outcome == "answered" else []}
 
     monkeypatch.setattr("src.mcp_servers.graph_tools", lambda: [policy_lookup])
-    monkeypatch.setattr(input_nodes, "classify_intake", lambda _: {
+    monkeypatch.setattr(input_nodes, "classify_intake", lambda _, _context=None: {
         "action": "proceed", "reply": "", "lookups": [
             {"query": warranty, "kind": "policy", "topic": "warranty"},
             {"query": faq, "kind": "policy"},
@@ -268,7 +268,7 @@ def test_bad_contract_returns_actionable_feedback_before_retry(runtime, monkeypa
 
 
 def test_customer_pause_is_not_swallowed_before_a_callback_can_be_booked(monkeypatch):
-    monkeypatch.setattr(input_nodes, "classify_intake", lambda text: {"action": "proceed", "reply": ""})
+    monkeypatch.setattr(input_nodes, "classify_intake", lambda text, _context=None: {"action": "proceed", "reply": ""})
     value = state()
     value["messages"] = [HumanMessage(content="Để chị xem lại đã rồi có gì chị nhắn lại sau nha.")]
     result = input_nodes.input_guardrail_node(value)
@@ -338,9 +338,50 @@ def test_nested_private_slot_is_masked_at_model_boundary():
 
 
 def test_explicit_callback_request_is_not_treated_as_customer_hanging_up(monkeypatch):
-    monkeypatch.setattr(input_nodes, "classify_intake", lambda text: {"action": "proceed", "reply": ""})
+    monkeypatch.setattr(input_nodes, "classify_intake", lambda text, _context=None: {"action": "proceed", "reply": ""})
     result = input_nodes.input_guardrail_node({"messages": [HumanMessage(content="Em gọi lại cho chị sau nhé") ]})
     assert result["intake_action"] == "proceed" and not result.get("input_handled")
+
+
+def _small_talk(monkeypatch):
+    monkeypatch.setattr(input_nodes, "classify_intake", lambda text, _context=None: {"action": "greetings_other", "reply": "Chào bạn."})
+
+
+def test_name_and_phone_reply_is_not_swallowed_as_small_talk(monkeypatch):
+    _small_talk(monkeypatch)
+    result = input_nodes.input_guardrail_node({
+        "messages": [HumanMessage(content="Mai Anh 0123456789 nhé")],
+        "identity_status": "needs_input",
+        "missing_identity_fields": ["phone", "name"],
+    })
+    assert result["intake_action"] == "proceed" and not result["input_handled"]
+    assert not result.get("messages")
+
+
+def test_phone_alone_reaches_identity_even_without_pending_state(monkeypatch):
+    _small_talk(monkeypatch)
+    result = input_nodes.input_guardrail_node({"messages": [HumanMessage(content="sdt 0912345678")]})
+    assert result["intake_action"] == "proceed" and not result["input_handled"]
+
+
+def test_name_only_reply_reaches_identity_when_bot_asked_for_name(monkeypatch):
+    _small_talk(monkeypatch)
+    result = input_nodes.input_guardrail_node({
+        "messages": [HumanMessage(content="Mai Anh")],
+        "identity_status": "not_found",
+        "missing_identity_fields": ["name"],
+    })
+    assert result["intake_action"] == "proceed" and not result["input_handled"]
+
+
+def test_plain_greeting_stays_small_talk_when_identity_is_pending(monkeypatch):
+    _small_talk(monkeypatch)
+    result = input_nodes.input_guardrail_node({
+        "messages": [HumanMessage(content="xin chào")],
+        "identity_status": "needs_input",
+        "missing_identity_fields": ["phone", "name"],
+    })
+    assert result["intake_action"] == "greetings_other" and result["input_handled"]
 
 
 def test_policy_lookup_is_not_gated_by_customer_phrase_regex(runtime):
@@ -741,3 +782,69 @@ def test_reviewer_outage_retries_the_review_then_skips_the_planner(monkeypatch):
     verdict = safety_nodes.review_output({"reply": "x"})
     assert verdict["infra"] and len(calls) == 2
     assert route_after_output_guardrail({"guardrail_feedback": safety_nodes.REVIEW_UNAVAILABLE}) == "safe_fallback"
+
+
+def test_intake_sees_input_mode_previous_reply_and_current_product(monkeypatch):
+    seen = {}
+
+    def classify(text, context=None):
+        seen.update(context or {})
+        return {"action": "proceed", "reply": "", "normalized": "bên shop còn bán dòng máy lọc không khí nào khác không"}
+
+    monkeypatch.setattr(input_nodes, "classify_intake", classify)
+    state = {"input_mode": "asr_transcript", "current_call_context": {"interested_sku": "SKU-AP-Y"},
+             "messages": [HumanMessage(content="chào bạn mình muốn mua máy lọc không khí"),
+                          AIMessage(content="Dạ AirPure Y giá 5.200.000 đồng ạ."),
+                          HumanMessage(content="bên sáp còn bán vòng nào nữa không")]}
+    result = input_nodes.input_guardrail_node(state)
+    assert seen == {"input_mode": "asr_transcript", "previous_assistant_reply": "Dạ AirPure Y giá 5.200.000 đồng ạ.",
+                    "current_product": "Máy lọc không khí AirPure Y", "products_in_call": None,
+                    "sound_alike_hints": None}
+    assert result["intake_normalized"].startswith("bên shop còn bán dòng máy lọc")
+
+
+def test_unclear_speech_asks_again_only_for_asr(monkeypatch):
+    monkeypatch.setattr(input_nodes, "classify_intake", lambda text, _context=None: {"action": "proceed", "reply": "", "unclear": True})
+    spoken = input_nodes.input_guardrail_node({"input_mode": "asr_transcript", "messages": [HumanMessage(content="ừ cái mà bên kia")]})
+    assert spoken["input_handled"] and spoken["intake_action"] == "unclear_speech"
+    assert "nói lại" in spoken["messages"][0].content
+    typed = input_nodes.input_guardrail_node({"messages": [HumanMessage(content="ừ cái mà bên kia")]})
+    assert typed["intake_action"] == "proceed" and not typed["input_handled"]
+    # A spoken phone number still reaches identity even when the rest is garbled.
+    phone = input_nodes.input_guardrail_node({"input_mode": "asr_transcript", "messages": [HumanMessage(content="à ờ 0912345678")]})
+    assert phone["intake_action"] == "proceed"
+
+
+def test_fallback_does_not_answer_a_non_price_question_with_a_price():
+    import json as _json
+    from langchain_core.messages import ToolMessage
+    from src.graph.nodes import safety_nodes
+    state = {"session_id": "S1", "customer_id": "C1", "current_call_context": {"interested_sku": "SKU-AP-Y"},
+             "messages": [
+                 HumanMessage(content="bên sáp còn bán vòng nào nữa không"),
+                 AIMessage(content="", tool_calls=[{"name": "pricing.get_quote", "id": "q1", "args": {"sku": "SKU-AP-Y"}, "type": "tool_call"}]),
+                 ToolMessage(content=_json.dumps({"sku": "SKU-AP-Y", "final_price_vnd": 5200000}), name="pricing.get_quote", tool_call_id="q1"),
+                 AIMessage(content="Dạ ...\n"),
+             ]}
+    assert "5.200.000" not in safety_nodes.safe_fallback_node(state)["messages"][0].content
+
+
+def test_products_in_call_lists_discussed_products_newest_first():
+    import json as _json
+    from langchain_core.messages import ToolMessage
+    quote = lambda i, sku: [AIMessage(content="", tool_calls=[{"name": "pricing.get_quote", "id": i, "args": {"sku": sku}, "type": "tool_call"}]),
+                            ToolMessage(content=_json.dumps({"sku": sku, "final_price_vnd": 1}), name="pricing.get_quote", tool_call_id=i)]
+    state = {"messages": [HumanMessage(content="a"), *quote("q1", "SKU-JK-WND"), HumanMessage(content="b"), *quote("q2", "SKU-JK-DWN"),
+                          HumanMessage(content="ok cho mình cái áo quyên brad nha")]}
+    assert input_nodes._products_in_call(state) == ["Áo phao lông vũ Warmly", "Áo khoác gió Windbreak"]
+
+
+def test_sound_alike_hints_match_misheard_names_of_products_in_call_only():
+    jackets = ["Áo phao lông vũ Warmly", "Áo khoác gió Windbreak"]
+    hint = input_nodes._sound_alike_hints
+    assert hint("ok cho mình cái áo quyên brad nha lên đơn", jackets) == [{"heard": "quyen brad", "may_be": "Áo khoác gió Windbreak"}]
+    assert hint("ok cho mình cái quom li nha", jackets)[0]["may_be"] == "Áo phao lông vũ Warmly"
+    assert hint("ran lai hai pro còn không", ["Giày chạy bộ RunLite 2 Pro"])[0]["may_be"] == "Giày chạy bộ RunLite 2 Pro"
+    for ordinary in ("ừ cho chị cái pha ri u ni nhé", "cho mình hỏi cái giá bao nhiêu vậy em", "áo sizel màu đen", "cho mình cái Windbreak"):
+        assert hint(ordinary, jackets) is None
+    assert hint("ok cho mình cái áo quyên brad nha", None) is None

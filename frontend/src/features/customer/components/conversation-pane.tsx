@@ -35,6 +35,32 @@ function useElapsed(running: boolean) {
 	return seconds;
 }
 
+/** Total seconds spent ``running``; pauses when it stops and resumes from there. */
+function useAccumulatedElapsed(running: boolean, reset: boolean) {
+	const [seconds, setSeconds] = useState(0);
+	const banked = useRef(0);
+	useEffect(() => {
+		if (!reset) return;
+		banked.current = 0;
+		setSeconds(0);
+	}, [reset]);
+	useEffect(() => {
+		if (!running) return;
+		const start = Date.now();
+		const base = banked.current;
+		const timer = window.setInterval(
+			() => setSeconds(base + Math.floor((Date.now() - start) / 1000)),
+			1000,
+		);
+		return () => {
+			window.clearInterval(timer);
+			banked.current = base + Math.floor((Date.now() - start) / 1000);
+			setSeconds(banked.current);
+		};
+	}, [running]);
+	return seconds;
+}
+
 function CallHero({
 	state,
 	busy,
@@ -54,7 +80,11 @@ function CallHero({
 	const { t } = useI18n();
 	const copy = t.customer;
 	const live = state === "active";
-	const seconds = useElapsed(live);
+	// The call clock counts only while the customer is recording, not from the moment the session connects.
+	const seconds = useAccumulatedElapsed(
+		live && recording,
+		state === "idle" || state === "connecting",
+	);
 	// The full hero only greets the caller; during/after a call the transcript needs the room.
 	const compact = live || state === "ended";
 	const status =

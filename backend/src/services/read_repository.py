@@ -27,7 +27,13 @@ CONTRACT_OUTCOMES = ("chot_don", "hen_goi_lai", "chuyen_may", "tu_choi")
 
 
 def _json(value: Any) -> Any:
-    return json.loads(value) if isinstance(value, str) else value
+    if not isinstance(value, str):
+        return value
+    try:
+        return json.loads(value)
+    except ValueError:
+        # Legacy/plain-text values (e.g. empty or unquoted strings) are not valid JSON.
+        return value
 
 
 def _linked_channels(row: Any) -> List[str]:

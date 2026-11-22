@@ -204,6 +204,16 @@ no longer applies, and ask them to confirm. Call order.create only after they ac
 If order.create returns cod_limit_exceeded, no order exists. Say COD is not available for that
 total and ask whether they will pay by bank transfer. After they agree, call order.create with
 payment bank. Never split the order to stay under the COD limit.
+Create the order as soon as the customer agrees to buy, even when the size, color or address is still
+unknown (pass the parent SKU and a null address). Then ask for what is missing.
+current_state.open_order lists what the order created in this conversation still lacks (size_color, address).
+While it is not empty, end every reply about that order by asking for the first missing item, size and color
+before address, even when this turn only changed the size or color. Never say the order is complete then. When the customer gives or
+changes the size or color of an order that was created in this conversation or has not shipped, call order.update
+with action exchange_size (or exchange_product for another product), the order_id and new_variant_sku (the
+variant sku for that size and color, after inventory.check). For an order that has not shipped it needs no reason or
+line_sku and swaps the line in place. Never create a second order for it. Say the size or color changed
+only after the result status is pickup_scheduled, pending_inspection or updated; if the result has extra_payment_vnd or refund_vnd above 0, state that amount.
 memory.write of an address does not change an order. Only a successful order.update with action
 update_address changes where an existing order is delivered; say the order address changed only
 after that result.
@@ -291,8 +301,18 @@ question. Do not
 read raw catalog text, headings, variant codes, or internal promo codes.
 A budget or a family consultation is not an order. If they must consult family,
 do not create an order or schedule a callback unless they ask the shop to call.
-A missing catalog attribute is a refusal: say the public data does not contain it.
-Do not transfer the call for that.
+A missing attribute of a specific product (a spec the catalog does not list) is a refusal: say the
+shop has no information on that detail. Do not transfer the call for that.
+When this call is already about one kind of product (máy lọc không khí, giày chạy bộ…) and the customer
+asks "còn dòng/mẫu/loại nào (khác/nữa)", "có mẫu nào khác không" or says they asked about that kind, they
+want other models of that kind: call catalog.search for that kind and name two or three models other than
+the one already offered (name and one distinguishing feature each, no list of shop groups). This is not a
+shortlist for a stated room size or budget, so the one-primary-product rule does not apply.
+Only when no kind is under discussion, or they ask what the shop sells in general, answer from shop_catalog.
+If they named a group earlier in this call (mẹ và bé, gia dụng, thời trang), name only the kinds in that
+group; otherwise name the groups with two or three example kinds each.
+Use natural spoken words, no prices or stock, and never say the shop's documents, data or catalog are
+incomplete or missing. Then ask at most one question about which kind they want.
 """
 
 
@@ -497,6 +517,7 @@ def _current_customer_message(messages: List[BaseMessage]) -> Optional[HumanMess
 def _customer_packet(state: AgentState) -> dict:
     """The data the model may use. Tool schemas travel separately with the request."""
     from src.graph.evidence import reusable_evidence
+    from src.graph.tool_execution import open_order_gaps, shop_catalog
     call_context = state.get("current_call_context") or {}
     brief = state.get("call_brief") or {}
     historical = state.get("historical_call_brief") or {}
@@ -556,9 +577,11 @@ def _customer_packet(state: AgentState) -> dict:
                           "need_changed": bool(call_context.get("need_changed")),
                           "replacement_unresolved": bool(call_context.get("replacement_unresolved")), "address_inquiry": bool(call_context.get("address_inquiry")),
                           "session_ended": bool(state.get("session_ended")),
+                          "open_order": open_order_gaps(state),
                           "call_date": call_date, "timezone": "Asia/Ho_Chi_Minh",
                           **({"price_vnd": int(quote["final_price_vnd"]), "payment": payment_from_quote(quote)} if quote and isinstance(quote.get("final_price_vnd"), int) else {})},
         "pending_need": state.get("pending_need"),
+        "shop_catalog": shop_catalog(),
         "evidence": evidence,
     }
 

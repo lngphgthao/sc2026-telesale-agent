@@ -119,7 +119,7 @@ def test_agent_state_uses_messages_without_separate_tool_fields():
 
 
 def test_input_guardrail_preserves_api_turn_id(monkeypatch):
-    monkeypatch.setattr("src.graph.nodes.input_nodes.classify_intake", lambda text: {"action": "proceed", "reply": ""})
+    monkeypatch.setattr("src.graph.nodes.input_nodes.classify_intake", lambda text, _context=None: {"action": "proceed", "reply": ""})
     result = input_guardrail_node(
         {
             "messages": [HumanMessage(content="Xin chào")],
@@ -404,7 +404,7 @@ def test_graph_sends_tool_results_back_to_planner():
 
 
 def test_handled_intake_ends_without_undeclared_state_fields(tmp_path, monkeypatch):
-    monkeypatch.setattr(input_nodes, "classify_intake", lambda _text: {"action": "greetings_other", "reply": "Dạ em chào mình ạ."})
+    monkeypatch.setattr(input_nodes, "classify_intake", lambda _text, _context=None: {"action": "greetings_other", "reply": "Dạ em chào mình ạ."})
     monkeypatch.setattr(
         persistence_nodes,
         "_store",

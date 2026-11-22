@@ -80,6 +80,6 @@ def test_gates_fall_back_to_the_running_turn_text(monkeypatch):
 def test_intake_does_not_transfer_a_product_question_the_model_called_medical(monkeypatch):
     from langchain_core.messages import HumanMessage
     from src.graph.nodes import input_nodes
-    monkeypatch.setattr(input_nodes, "classify_intake", lambda text: {"action": "handoff_medical", "reply": ""})
+    monkeypatch.setattr(input_nodes, "classify_intake", lambda text, _context=None: {"action": "handoff_medical", "reply": ""})
     state = {"messages": [HumanMessage(content="áo này bảo vệ da khi đi nắng được mức nào?")]}
     assert input_nodes.input_guardrail_node(state)["intake_action"] == "proceed"

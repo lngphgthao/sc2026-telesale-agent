@@ -124,20 +124,30 @@ python -X utf8 check_dataset.py --scenarios $sc
 
 Kịch bản có `seed_history` (SC-63, 67, 69, 84, 85, 90, 91) được báo `unsupported` và runner bỏ qua: BTC chưa quy định cấu trúc item của trường này. Bộ test không còn kênh `web_chat`; eval chỉ nhận `hotline`, `chat_fanpage`, `zalo_oa`.
 
-### 4. Chạy một phần (ví dụ 20 kịch bản đầu, chỉ full)
+### 4. Chạy một phần (ví dụ 20 kịch bản đầu), full và baseline
+
+`evaluate.py` luôn cần `--baseline`, nên một phần kịch bản cũng phải chạy đủ cặp full + baseline trong **cùng thư mục run**, cùng `$ids`, cùng `--stream`.
 
 ```powershell
 cd D:\SC2026\eval
 $sc  = '..\data_gen\output\test_set\scenarios'
 $ids = 1..20 | ForEach-Object { '--scenario'; ('SC-{0:D2}' -f $_) }
-$run = 'test20full-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+$run = 'test20-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
 
+# 1) full: đợi xong (full.run.json có status: completed) rồi mới chạy baseline
 python -X utf8 run_scenarios.py --scenarios $sc @ids --config full --stream --run-id $run --run-dir "..\runs\$run" --timeout 180
+# 2) baseline: cùng $run, --compare-to trỏ tới full.run.json để xác minh cùng code/model/snapshot
+python -X utf8 run_scenarios.py --scenarios $sc @ids --config baseline_no_memory --stream --run-id $run --run-dir "..\runs\$run" --compare-to "..\runs\$run\full.run.json" --timeout 180
+# 3) validate cả hai trace
 python -X utf8 validate_trace.py "..\runs\$run\full.jsonl" --scenarios $sc @ids --config full
-python -X utf8 evaluate.py --scenarios $sc @ids --trace "..\runs\$run\full.jsonl" --out "..\runs\$run\report.json"
+python -X utf8 validate_trace.py "..\runs\$run\baseline.jsonl" --scenarios $sc @ids --config baseline_no_memory
+# 4) chấm
+python -X utf8 evaluate.py --scenarios $sc @ids --trace "..\runs\$run\full.jsonl" --baseline "..\runs\$run\baseline.jsonl" --out "..\runs\$run\report.json"
 ```
 
-Đổi `1..20` để chọn dải khác, hoặc truyền danh sách: `$ids = 'SC-17','SC-18' | ForEach-Object { '--scenario'; $_ }`. Nếu `evaluate.py` yêu cầu baseline, thêm `--baseline` trỏ tới `baseline.jsonl` của một run trước cùng tập kịch bản; khi đó cặp run được ghi là chưa xác minh (khác lần chạy).
+Đổi `1..20` để chọn dải khác, hoặc truyền danh sách: `$ids = 'SC-17','SC-18' | ForEach-Object { '--scenario'; $_ }`.
+
+**Bổ sung baseline cho một run full đã có** (ví dụ `test20full-20261122-133309`): đặt `$run` bằng tên thư mục đó, dùng đúng `$ids` của lần full, rồi chạy bước 2–4 ở trên (bỏ bước 1). `--compare-to` sẽ từ chối nếu backend đã nạp code, model, `.env` hoặc reference snapshot khác lần full; khi đó không ghép được, chạy lại cả cặp với run ID mới. Không dùng `baseline.jsonl` của run khác: cặp đó không được xác minh.
 
 ### 5. Chạy toàn bộ, full và baseline
 

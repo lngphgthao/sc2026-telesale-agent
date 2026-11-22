@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
@@ -32,6 +33,37 @@ def catalog_products():
         except (OSError, ValueError):
             _CATALOG_PRODUCTS = []
     return _CATALOG_PRODUCTS
+
+
+_GROUP_LABELS = {"me-be": "Mẹ và bé", "gia-dung": "Gia dụng", "thoi-trang": "Thời trang"}
+_EXTRA_KINDS = re.compile(r"^(?:tui tru sua|mang loc thay the|bo loi loc thay the|tat the thao)\b")
+_SHOP_CATALOG = None
+
+
+def shop_catalog():
+    """Product groups and kinds the shop sells, from the catalog file (no prices or stock).
+
+    Lets the assistant answer "shop bán những gì / có dòng nào cho mẹ và bé" without a tool call.
+    """
+    global _SHOP_CATALOG
+    if _SHOP_CATALOG is None:
+        from src.graph.nodes.prefetch import _KIND_ANY, _fold
+        groups = {}
+        for item in catalog_products():
+            name = str(item.get("name") or "")
+            if not name or "NGỪNG BÁN" in name:
+                continue
+            folded = _fold(name)
+            match = _KIND_ANY.match(folded) or _EXTRA_KINDS.match(folded)
+            if not match:
+                continue
+            kind = " ".join(name.split()[:len(match.group(0).split())])
+            top = str(item.get("category") or "").split("/")[0]
+            kinds = groups.setdefault(_GROUP_LABELS.get(top, top), [])
+            if kind not in kinds:
+                kinds.append(kind)
+        _SHOP_CATALOG = [{"group": group, "kinds": kinds} for group, kinds in groups.items()]
+    return _SHOP_CATALOG
 
 
 def named_catalog_product(text):
@@ -142,6 +174,46 @@ def _created_order(state: dict) -> dict | None:
         if isinstance(payload, dict) and payload.get("order_id") and payload.get("status") == "created" and not payload.get("error"):
             found = payload
     return found
+
+
+_VARIANT_ACTIONS = {"exchange_size", "exchange_product", "update_variant"}
+
+
+def open_order_gaps(state: dict) -> dict | None:
+    """The order created in this conversation and what it still lacks before it can ship.
+
+    Replayed from this conversation's order.create / order.update calls, so the planner is told
+    every turn instead of having to remember an address it never asked for.
+    """
+    from langchain_core.messages import AIMessage, ToolMessage
+    calls, order = {}, None
+    for message in state.get("messages") or []:
+        if isinstance(message, AIMessage):
+            calls.update({call["id"]: call for call in message.tool_calls or []})
+            continue
+        if not isinstance(message, ToolMessage) or message.name not in {"order.create", "order.update"}:
+            continue
+        result = json_result(message)
+        args = (calls.get(message.tool_call_id) or {}).get("args") or {}
+        if not isinstance(result, dict) or result.get("error"):
+            continue
+        if message.name == "order.create" and result.get("order_id") and result.get("status") == "created":
+            order = {"order_id": result["order_id"], "sku": str(args.get("sku") or result.get("sku") or ""),
+                     "address": args.get("address") or result.get("address")}
+        elif order and message.name == "order.update" and args.get("order_id") == order["order_id"]:
+            if args.get("action") == "update_address" and args.get("address"):
+                order["address"] = args["address"]
+            elif args.get("action") in _VARIANT_ACTIONS and args.get("new_variant_sku"):
+                order["sku"] = str(args["new_variant_sku"])
+    if not order:
+        return None
+    missing = []
+    parent = next((p for p in catalog_products() if p.get("sku") == order["sku"]), None)
+    if parent and parent.get("variants"):
+        missing.append("size_color")   # still the parent sku: no variant chosen yet
+    if not order["address"]:
+        missing.append("address")
+    return {"order_id": order["order_id"], "missing": missing}
 
 
 def prepare_args(tool, args, state):

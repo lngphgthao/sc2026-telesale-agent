@@ -85,3 +85,88 @@ def test_web_chat_visitor_id_is_not_used_as_a_phone():
     from src.eval.service import registered_call_identity
     channel, fields = registered_call_identity("web_chat", "web.362645", {"phone": "0901557664", "name": "Hạnh"})
     assert channel == "web_chat" and fields["phone"] == "0901557664"
+
+
+def _runlite_return_state(text, context=None):
+    return {"messages": [HumanMessage(content=text)],
+            "call_brief": {"is_returning": True, "products_advised": [{"sku": "SKU-SN-RUN2", "name": "Giày chạy bộ RunLite 2 Pro"}]},
+            "current_call_context": context or {}}
+
+
+def test_return_call_does_not_push_last_product_when_customer_asks_another_kind():
+    text = "chào bạn mình muốn mua máy lọc không khí"
+    assert prefetch.target_sku(_runlite_return_state(text), text) == (None, None)
+    # ASR variant of the same words, and a remembered interested_sku from earlier this call.
+    text = "mình muốn mua mấy lọc không khí mà sao bạn lại đề xuất giày chạy bộ"
+    state = _runlite_return_state(text, {"interested_sku": "SKU-SN-RUN2"})
+    assert prefetch.target_sku(state, text) == (None, None)
+    # Same kind (or no kind named) keeps the previous product.
+    assert prefetch.target_sku(_runlite_return_state("giày chạy bộ hôm trước giá sao em"), "giày chạy bộ hôm trước giá sao em") == ("SKU-SN-RUN2", "brief")
+    assert prefetch.kind_conflict("SKU-SN-RUN2-40-DEN", "máy lọc không khí") is True
+    assert prefetch.kind_conflict("SKU-SN-RUN2", "giá bao nhiêu em") is False
+
+
+def test_fallback_does_not_quote_a_product_of_another_kind():
+    state = {"session_id": "S1", "customer_id": "C1", "current_call_context": {"interested_sku": "SKU-SN-RUN2"},
+             "messages": [
+                 HumanMessage(content="chào bạn mình muốn mua máy lọc không khí"),
+                 AIMessage(content="", tool_calls=[{"name": "pricing.get_quote", "id": "q1", "args": {"sku": "SKU-SN-RUN2"}, "type": "tool_call"}]),
+                 ToolMessage(content=json.dumps({"sku": "SKU-SN-RUN2", "final_price_vnd": 1690000}), name="pricing.get_quote", tool_call_id="q1"),
+                 AIMessage(content="Dạ máy lọc ... ạ.\n"),
+             ]}
+    assert "RunLite" not in safety_nodes.safe_fallback_node(state)["messages"][0].content
+
+
+def test_shop_catalog_lists_groups_and_kinds_for_planner_and_reviewer():
+    from src.graph.nodes.planner import _customer_packet
+    from src.graph.tool_execution import shop_catalog
+    groups = {item["group"]: item["kinds"] for item in shop_catalog()}
+    assert {"Máy hút sữa điện đôi", "Xe đẩy gấp gọn", "Bình sữa", "Ghế ngồi ô tô cho bé"} <= set(groups["Mẹ và bé"])
+    assert "Giày chạy bộ" not in groups["Mẹ và bé"]
+    assert not any("NGỪNG BÁN" in kind for kinds in groups.values() for kind in kinds)
+    state = {"messages": [HumanMessage(content="Chị muốn biết shop có những dòng sản phẩm nào")]}
+    assert _customer_packet(state)["shop_catalog"] == shop_catalog()
+    assert safety_nodes.review_case(state, "Dạ shop có máy hút sữa, xe đẩy ạ.\n")["shop_catalog"] == shop_catalog()
+
+
+def test_recommendation_stock_question_accepts_this_turns_catalog_candidates():
+    from src.graph.lookup_gate import matching_lookups, missing_lookup_identifier
+    question = {"query": "có máy nào phù hợp không", "kind": "stock", "topic": "faq"}
+    search = {"items": [{"sku": "SKU-AP-PRO"}, {"sku": "SKU-AP-Y"}]}
+    messages = [
+        HumanMessage(content="Nhà anh có em bé có máy nào phù hợp không"),
+        AIMessage(content="", tool_calls=[{"name": "catalog.search", "id": "s1", "args": {"query": "máy lọc không khí em bé"}, "type": "tool_call"}]),
+        ToolMessage(content=json.dumps(search), name="catalog.search", tool_call_id="s1"),
+    ]
+    state = {"messages": messages, "lookup_questions": [question], "current_call_context": {}}
+    assert missing_lookup_identifier("inventory.check", {"sku": "SKU-AP-PRO"}, state) is False
+    assert missing_lookup_identifier("inventory.check", {"sku": "SKU-SN-RUN2"}, state) is True
+    # Before any search there is nothing to recommend from: still blocked.
+    assert missing_lookup_identifier("inventory.check", {"sku": "SKU-AP-PRO"}, {**state, "messages": messages[:1]}) is True
+    state["messages"] = messages + [
+        AIMessage(content="", tool_calls=[{"name": "inventory.check", "id": "i1", "args": {"sku": "SKU-AP-Y"}, "type": "tool_call"}]),
+        ToolMessage(content=json.dumps({"sku": "SKU-AP-Y", "in_stock": True}), name="inventory.check", tool_call_id="i1"),
+    ]
+    assert [m["args"]["sku"] for m in matching_lookups(question, state)] == ["SKU-AP-Y"]
+
+
+def test_open_order_keeps_asking_for_variant_then_address():
+    from src.graph.nodes.planner import _customer_packet
+    from src.graph.tool_execution import open_order_gaps
+    create = {"name": "order.create", "id": "c1", "args": {"sku": "SKU-JK-WND", "qty": 1, "address": None}, "type": "tool_call"}
+    messages = [HumanMessage(content="ok lên đơn áo windbreak"), AIMessage(content="", tool_calls=[create]),
+                ToolMessage(content=json.dumps({"order_id": "OD1", "status": "created", "error": None}), name="order.create", tool_call_id="c1")]
+    state = {"messages": messages}
+    assert open_order_gaps(state) == {"order_id": "OD1", "missing": ["size_color", "address"]}
+    update = {"name": "order.update", "id": "u1", "type": "tool_call",
+              "args": {"order_id": "OD1", "action": "exchange_size", "new_variant_sku": "SKU-JK-WND-L-DEN", "address": None}}
+    state["messages"] = messages + [HumanMessage(content="size L màu đen"), AIMessage(content="", tool_calls=[update]),
+                                    ToolMessage(content=json.dumps({"status": "pickup_scheduled"}), name="order.update", tool_call_id="u1")]
+    assert open_order_gaps(state)["missing"] == ["address"]
+    assert _customer_packet(state)["current_state"]["open_order"]["missing"] == ["address"]
+    address = {"name": "order.update", "id": "u2", "type": "tool_call",
+               "args": {"order_id": "OD1", "action": "update_address", "address": "12 Lê Lợi, Q1"}}
+    state["messages"] += [AIMessage(content="", tool_calls=[address]),
+                          ToolMessage(content=json.dumps({"status": "updated"}), name="order.update", tool_call_id="u2")]
+    assert open_order_gaps(state)["missing"] == []
+    assert open_order_gaps({"messages": messages[:1]}) is None

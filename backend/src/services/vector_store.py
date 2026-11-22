@@ -312,9 +312,10 @@ class QdrantVectorStore:
         query_sparse: Dict[str, Any],
         top_k: int,
         query_filter: Optional[Filter] = None,
+        prefetch_factor: int = 5,
     ) -> List[Dict[str, Any]]:
         """Hybrid RRF over one named dense vector and the sparse vector."""
-        prefetch_limit = max(top_k * 5, top_k)
+        prefetch_limit = max(top_k * max(prefetch_factor, 1), top_k)
         prefetch = [Prefetch(query=query_dense, using=dense_name, limit=prefetch_limit, filter=query_filter)]
         if query_sparse.get("indices"):
             prefetch.append(Prefetch(

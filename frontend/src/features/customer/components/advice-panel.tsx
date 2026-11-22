@@ -116,7 +116,14 @@ export const AdvicePanel = memo(function AdvicePanel({
 	const advised = callBrief?.products_advised ?? [];
 	const advisedSkus = new Set(advised.map((item) => item.sku));
 	const products = catalog.filter((product) => advisedSkus.has(product.sku));
-	const promos = advised.filter((item) => item.promo_code);
+	// The same sku/promo can be advised in several sessions; show it once, with its latest status.
+	const promos = [
+		...new Map(
+			advised
+				.filter((item) => item.promo_code)
+				.map((item) => [`${item.sku}-${item.promo_code}`, item] as const),
+		).values(),
+	];
 	return (
 		<aside className="demo-sidebar" aria-label={copy.aria}>
 			<div className="demo-card memory-card">

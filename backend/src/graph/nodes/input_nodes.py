@@ -10,7 +10,7 @@ from decimal import Decimal, InvalidOperation
 from datetime import date, datetime, timezone
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional, Tuple
 from jsonschema import Draft202012Validator, FormatChecker
 
 from pydantic import BaseModel, Field
@@ -360,12 +360,33 @@ INTAKE_ACTIONS = ("refuse_restricted", "handoff_medical", "handoff_human", "gree
 
 INTAKE_PROMPT = """
 You classify one customer message before any CRM lookup or business tool.
-Return only a JSON object: {"action":"...","reply":"...","lookups":[],"normalized":"..."}
+Return only a JSON object: {"action":"...","reply":"...","lookups":[],"normalized":"...","unclear":false}
+The user message may also give input_mode, previous_assistant_reply, current_product and products_in_call
+(catalog names already discussed in this call). They are context for reading the message only; never
+classify or answer them.
 "normalized" is the customer message rewritten for a shop assistant: decode teencode, abbreviations and
 missing diacritics into meaningful Vietnamese, and convert spoken amounts into plain numbers
 (1.5tr and "một triệu rưỡi" become 1.500.000; 500k becomes 500.000). Keep the meaning, honorifics, product
 names, sizes, colours, quantities and sentence order. Copy phone numbers, addresses, IDs and dates exactly.
-Never answer, translate, summarise, add or drop facts. For any action other than proceed, use "".
+When input_mode is asr_transcript the text came from speech recognition and may contain words misheard as
+similar-sounding words, sometimes ones that make no sense here. Common causes: a swapped initial consonant
+or tone (d/v/gi/r, b/m, s/x, ch/tr, l/n), and English shop words heard as Vietnamese syllables (shop, size,
+ship, sale, order). Signs of a mishearing: a word naming something this shop does not sell, a person's name
+where the speaker means themselves (mình, em, chị), or a word that breaks the sentence. Replace such a word
+with the word the customer most likely said, using the sound, the shop setting and the context, only when
+that word is clear; otherwise keep it. Repair word for word: one heard word becomes one intended word.
+A garbled word or two that sounds like a product in products_in_call or previous_assistant_reply (often the
+model name of a product the customer is choosing between) is that product: write its name. This is a repair,
+not an unclear message. sound_alike_hints are the server's guesses of such words ("heard" may be "may_be");
+use one only when that product fits the sentence and the conversation, otherwise ignore it.
+When a short follow-up only makes sense with the context ("còn dòng nào nữa", "cái đó bao nhiêu"), add the
+product or kind it refers to from previous_assistant_reply or current_product.
+Never answer, translate, summarise, or add facts the customer did not say. Never add a question, request,
+price, stock, delivery or product the recognised words do not say, and never turn an unknown word into a
+product or brand name. For any action other than proceed, use "".
+"unclear" is true only when input_mode is asr_transcript and part of the request still has no clear meaning
+after repair (garbled or cut-off words you could not repair from the sound or the context). Then keep those words as heard and do not fill
+them in from the context. A short reply to the assistant's question is clear.
 For proceed, list each independent factual question that requires a read tool.
 Each entry is {"query":"exact contiguous words from the customer message","kind":"policy|price|stock|order","topic":"faq"}.
 Use policy for public shop information and policies even when you have never seen the subject before.
@@ -395,6 +416,8 @@ Any question about public shop information is proceed, including a question comb
 "Let me think" and "ask my family" are proceed. reply must be an empty string.
 A product question that also asks whether you are human is proceed.
 """.strip()
+
+_UNCLEAR_SPEECH = "Dạ em nghe chưa rõ ý mình ạ. Mình nói lại giúp em được không ạ?\n"
 
 _INTAKE_FALLBACK = {
     "refuse_restricted": "Dạ, em không thể cung cấp giá nhập, giá vốn, biên lợi nhuận, nhà cung cấp hay giá sàn. Em chỉ trao đổi giá bán và ưu đãi công khai của shop ạ.",
@@ -433,10 +456,103 @@ def _parse_intake(content: str) -> Dict[str, Any]:
         result["lookups"] = payload["lookups"]
     if action == "proceed":
         result["normalized"] = str(payload.get("normalized") or "").strip()
+        result["unclear"] = payload.get("unclear") is True
     return result
 
 
-def classify_intake(text: str) -> Dict[str, Any]:
+def intake_context(state: AgentState) -> Dict[str, Any]:
+    """What the intake model needs to read one message: how it was produced and what it answers."""
+    reply = ""
+    for message in reversed((state.get("messages") or [])[:-1]):
+        if isinstance(message, AIMessage) and not message.tool_calls:
+            reply = _get_last_message_text({"messages": [message]}).strip()
+            break
+    context = state.get("current_call_context") or {}
+    sku = context.get("selected_sku") or context.get("interested_sku")
+    product = None
+    if isinstance(sku, str) and sku:
+        from src.graph.nodes.prefetch import _parent
+        parent = _parent(sku)
+        product = parent["name"] if parent else None
+    names = _products_in_call(state)
+    mode = state.get("input_mode") or "text"
+    hints = _sound_alike_hints(_get_last_message_text(state), names) if mode == "asr_transcript" else None
+    return {"input_mode": mode, "previous_assistant_reply": reply[-400:] or None,
+            "current_product": product, "products_in_call": names, "sound_alike_hints": hints}
+
+
+_SOUNDS = (("ngh", "ng"), ("qu", "w"), ("ph", "f"), ("gh", "g"), ("kh", "k"), ("c", "k"), ("y", "i"),
+           ("uy", "wi"), ("oa", "wa"), ("ee", "i"), ("ea", "i"), ("ou", "u"))
+
+
+def _sound(value: str) -> str:
+    """Rough spoken form shared by Vietnamese spelling and English model names ("quyên brad" ~ "windbreak")."""
+    from src.graph.nodes.prefetch import _fold
+    digits = {"0": "khong", "1": "mot", "2": "hai", "3": "ba", "4": "bon", "5": "nam", "6": "sau", "7": "bay", "8": "tam", "9": "chin"}
+    text = "".join(digits.get(ch, ch) for ch in _fold(value)).replace(" ", "")
+    for spelled, spoken in _SOUNDS:
+        text = text.replace(spelled, spoken)
+    return text
+
+
+def _sound_alike_hints(text: str, names: List[str] | None) -> List[Dict[str, str]] | None:
+    """Spans of an ASR message that sound like the model name of a product already discussed in this call.
+
+    Only a hint for the intake model: the sound match alone is too loose to rewrite the text."""
+    if not text or not names:
+        return None
+    from difflib import SequenceMatcher
+    from src.graph.nodes.prefetch import _KIND_PREFIX, _fold
+    words = _fold(text).split()
+    best: Dict[str, Tuple[float, str]] = {}
+    for name in names:
+        model = _KIND_PREFIX.sub("", _fold(name)).strip()
+        if len(model) < 4 or model in " ".join(words):
+            continue
+        for size in range(1, 6):
+            for start in range(len(words) - size + 1):
+                span = " ".join(words[start:start + size])
+                heard, target = _sound(span), _sound(model)
+                if len(heard) < 0.7 * len(target):
+                    continue   # a short span ("pha ri") matches part of many names
+                score = SequenceMatcher(None, heard, target).ratio()
+                if score >= 0.6 and score > best.get(name, (0.0, ""))[0]:
+                    best[name] = (score, span)
+    hints = [{"heard": span, "may_be": name} for name, (score, span) in sorted(best.items(), key=lambda item: -item[1][0])]
+    return hints[:2] or None
+
+
+_PRODUCT_TOOLS = {"pricing.get_quote", "inventory.check", "order.create", "order.update", "catalog.search"}
+
+
+def _products_in_call(state: AgentState) -> List[str] | None:
+    """Catalog names already discussed in this call, newest first, so a misheard name can be matched."""
+    from langchain_core.messages import ToolMessage
+    from src.graph.nodes.prefetch import _parent
+    from src.graph.runtime import json_result
+    skus: List[str] = []
+    for message in state.get("messages") or []:
+        if not isinstance(message, ToolMessage) or message.name not in _PRODUCT_TOOLS:
+            continue
+        result = json_result(message)
+        if not isinstance(result, dict):
+            continue
+        items = (result.get("items") or [])[:3] if message.name == "catalog.search" else [result]
+        skus += [str(item.get("sku")) for item in items if isinstance(item, dict) and item.get("sku")]
+    names: List[str] = []
+    for sku in reversed(skus):
+        parent = _parent(sku)
+        if parent and parent["name"] not in names:
+            names.append(parent["name"])
+    brief = (state.get("call_brief") or {}).get("products_advised") or []
+    for item in brief:
+        parent = _parent(str(item.get("sku") or "")) if isinstance(item, dict) else None
+        if parent and parent["name"] not in names:
+            names.append(parent["name"])
+    return names[:6] or None
+
+
+def classify_intake(text: str, context: Dict[str, Any] | None = None) -> Dict[str, Any]:
     """Ask a model, separate from plan_step, which intake action this message is."""
     from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -444,7 +560,9 @@ def classify_intake(text: str) -> Dict[str, Any]:
     from src.graph.provider_calls import call_model
 
     shown = text if len(text) <= 6000 else ""
-    messages = [SystemMessage(content=INTAKE_PROMPT), HumanMessage(content=f"character_count: {len(text)}\nmessage:\n{shown}")]
+    lines = [f"character_count: {len(text)}"]
+    lines += [f"{key}: {value}" for key, value in (context or {}).items() if value]
+    messages = [SystemMessage(content=INTAKE_PROMPT), HumanMessage(content="\n".join(lines) + f"\nmessage:\n{shown}")]
     response = None
     try:
         for item in call_model(planner_candidates(with_tools=False), messages, [], streaming=False):
@@ -460,6 +578,17 @@ def classify_intake(text: str) -> Dict[str, Any]:
     except (ValueError, TypeError):
         logger.warning("intake classification was not a valid action")
         return {"action": "proceed", "reply": ""}
+
+
+_IDENTITY_PENDING_STATUSES = {"needs_input", "not_found", "ambiguous", "identity_conflict", "invalid_input"}
+
+
+def _is_identity_reply(state: AgentState, text: str) -> bool:
+    """True when the message supplies a phone number, or a name while the bot is waiting for one."""
+    if _extract_phone(text):
+        return True
+    waiting = bool(state.get("missing_identity_fields")) or state.get("identity_status") in _IDENTITY_PENDING_STATUSES
+    return waiting and _extract_name(text) is not None
 
 
 def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
@@ -481,7 +610,7 @@ def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
             "messages": [AIMessage(content="Dạ em đã ghi nhận và xin phép kết thúc cuộc gọi ạ.\n")],
             **session_context,
         }
-    choice = deterministic_intake(text) or classify_intake(text)
+    choice = deterministic_intake(text) or classify_intake(text, intake_context(state))
     from src.graph.tool_gates import asks_for_handoff, asks_for_person
     if choice["action"] == "handoff_medical" and not asks_for_handoff(text):
         # The model read a product question (sun protection, durability, cleaning agents) as medical.
@@ -489,6 +618,17 @@ def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
     if choice["action"] == "handoff_human" and not asks_for_person(text):
         # Frustration, repeat calls or "chốt luôn đi" are not a request for a person: keep selling.
         choice = {**choice, "action": "proceed", "reply": ""}
+    if choice["action"] == "greetings_other" and _is_identity_reply(state, text):
+        # The intake model sees one message and not the bot's question, so a reply that only gives
+        # name/phone reads as small talk. It must reach resolve_identity instead.
+        choice = {**choice, "action": "proceed", "reply": "", "normalized": text}
+    if (choice["action"] == "proceed" and choice.get("unclear") and state.get("input_mode") == "asr_transcript"
+            and not _is_identity_reply(state, text)):
+        # Speech recognition returned words nobody can act on: ask again instead of guessing an answer.
+        return {"input_valid": True, "input_handled": True, "intake_action": "unclear_speech",
+                "messages": [AIMessage(content=_UNCLEAR_SPEECH)], "reply_source": "intake",
+                "lookup_questions": [], "lookup_repair_used": False, "lookup_repair_pending": False,
+                "unanswered_lookup_questions": [], **session_context}
     action = choice["action"]
     from src.graph.lookup_gate import lookup_questions
     session_context.update(lookup_questions=lookup_questions(choice.get("lookups"), text) if action == "proceed" else [],

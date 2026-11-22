@@ -58,6 +58,8 @@ class AgentState(TypedDict, total=False):
     prefetched_skus: List[str]
     unanswered_lookup_questions: List[Dict[str, Any]]
     intake_normalized: str
+    # How the customer produced this turn: "asr_transcript" for speech recognised by ASR, else typed text.
+    input_mode: Optional[str]
 
     # Control flow
     is_handoff: bool

@@ -2752,6 +2752,85 @@ def _effective_order_status(row: Any, on: Optional[str] = None) -> str:
     return "delivered" if today >= due else stored
 
 
+_EDITABLE_ORDER_STATUSES = {"created", "confirmed", "processing"}
+
+
+def _update_order_variant(order_id: str, action: str, new_variant_sku: str, line_sku: Optional[str], on: Optional[str]) -> Optional[Dict[str, Any]]:
+    """exchange_size / exchange_product on an order that has not shipped: swap the line in place.
+
+    Same action and arguments as the BTC mock (order_id, action, new_variant_sku); no delivery, reason or
+    fee is involved. Returns None when the order is missing, shipped or delivered, so the post-delivery
+    exchange path decides instead."""
+
+    base = {"order_id": order_id, "action": action, "fee_vnd": 0}
+    new_sku = new_variant_sku.strip()
+    try:
+        engine = _get_crm_engine()
+        from src.graph.runtime import current_turn
+        runtime = current_turn.get()
+        with engine.connect() as connection:
+            order = connection.execute(text("SELECT * FROM orders WHERE order_id=:id"), {"id": order_id}).mappings().first()
+            if order is None:
+                return None
+            if runtime and order.get("customer_id") != runtime.state.get("customer_id"):
+                return {**base, "status": "identity_conflict", "error": "order_identity_mismatch"}
+            if str(order.get("status") or "") not in _EDITABLE_ORDER_STATUSES or _effective_order_status(order, on or date.today().isoformat()) == "delivered":
+                return None
+            lines = connection.execute(text(
+                "SELECT * FROM order_items WHERE order_id=:id"), {"id": order_id}).mappings().all()
+        wanted = (line_sku or "").strip()
+        if wanted:
+            def matches(line: Any) -> bool:
+                names = [str(line.get("sku") or ""), str(line.get("variant_sku") or "")]
+                return any(name == wanted or name.startswith(wanted + "-") for name in names if name)
+            lines = [line for line in lines if matches(line)]
+        if len(lines) != 1:
+            return {**base, "status": "line_not_found" if not lines else "missing_line_sku"}
+        line = lines[0]
+        old_sku = str(line.get("sku") or "")
+        if new_sku in {old_sku, str(line.get("variant_sku") or "")}:
+            return {**base, "status": "pickup_scheduled", "new_variant_sku": new_sku, "replayed": True}
+        quantity = int(line.get("quantity") or 1)
+        old_price = line.get("unit_price_vnd")
+        difference = 0
+        new_price = old_price
+        if engine.dialect.name == "postgresql" or runtime:
+            stock = inventory_check.invoke({"sku": new_sku, "on": on})
+            quote = pricing_get_quote.invoke({"sku": new_sku, "on": on})
+            if stock.get("error") or quote.get("error") or old_price is None:
+                return {**base, "status": "unavailable", "error": "variant_verification_failed"}
+            available = stock.get("qty")
+            if not stock.get("in_stock") or (isinstance(available, int) and not isinstance(available, bool) and available < quantity):
+                return {**base, "status": "rejected", "error": "new_variant_out_of_stock"}
+            new_price = int(quote["final_price_vnd"])
+            difference = (new_price - int(old_price)) * quantity
+        with engine.begin() as connection:
+            if engine.dialect.name == "postgresql":
+                connection.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(current_schema() || ':' || :id, 0))"), {"id": order_id})
+            item_columns = _columns(connection, "order_items")
+            sets, values = ["sku = :new_sku"], {"new_sku": new_sku, "id": order_id, "old_sku": old_sku}
+            if "variant_sku" in item_columns:
+                sets.append("variant_sku = :new_sku")
+            if difference:
+                sets.append("unit_price_vnd = :price")
+                values["price"] = new_price
+                if "line_total_vnd" in item_columns:
+                    sets.append("line_total_vnd = :line_total")
+                    values["line_total"] = new_price * quantity
+            connection.execute(text(f"UPDATE order_items SET {', '.join(sets)} WHERE order_id = :id AND sku = :old_sku"), values)
+            if difference:
+                order_columns = _columns(connection, "orders")
+                total = next((name for name in ("total_vnd", "total_amount_vnd") if name in order_columns), None)
+                if total:
+                    connection.execute(text(f"UPDATE orders SET {total} = {total} + :diff WHERE order_id = :id"),
+                                       {"diff": difference, "id": order_id})
+        return {**base, "status": "pickup_scheduled", "new_variant_sku": new_sku, "price_diff_vnd": difference,
+                "refund_vnd": max(0, -difference), "extra_payment_vnd": max(0, difference)}
+    except Exception as error:  # noqa: BLE001
+        logger.error("order.update variant swap failed: %s", error, exc_info=True)
+        return {**base, "status": "system_error"}
+
+
 @tool("order.update", args_schema=OrderUpdateInput)
 def order_update(
     order_id: str,
@@ -2763,16 +2842,23 @@ def order_update(
     address: Optional[str] = None,
     on: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Record an exchange, return, or address change without closing it early."""
+    """Record an exchange, return, or address change without closing it early.
+
+    An exchange on an order that has not shipped swaps the size/color in place (status pickup_scheduled, as in the BTC mock)."""
 
     clean_order_id = order_id.strip() if isinstance(order_id, str) else ""
     if not clean_order_id:
         return {"order_id": order_id, "status": "invalid_input", "fee_vnd": 0}
+    if action in {"exchange_size", "exchange_product"} and isinstance(new_variant_sku, str) and new_variant_sku.strip():
+        unshipped = _update_order_variant(clean_order_id, action, new_variant_sku, line_sku, on)
+        if unshipped is not None:
+            return unshipped
     if action in {"exchange_size", "exchange_product", "return"}:
         if not (isinstance(reason, str) and reason.strip()):
-            return {"order_id": clean_order_id, "status": "missing_reason", "fee_vnd": 0}
-        if not (isinstance(line_sku, str) and line_sku.strip()):
-            return {"order_id": clean_order_id, "status": "missing_line_sku", "fee_vnd": 0}
+            if action == "return":
+                # A return reason decides the window (manufacturer defect) and the refund, so it is never guessed.
+                return {"order_id": clean_order_id, "status": "missing_reason", "fee_vnd": 0}
+            reason = "khách yêu cầu đổi size" if action == "exchange_size" else "khách yêu cầu đổi sản phẩm"
     if action in {"exchange_size", "exchange_product"} and not (
         isinstance(new_variant_sku, str) and new_variant_sku.strip()
     ):
@@ -2800,6 +2886,13 @@ def order_update(
             if action in {"exchange_size", "exchange_product", "return"}:
                 if _effective_order_status(previous_order, on) != "delivered":
                     return {"order_id": clean_order_id, "status": "rejected", "error": "not_delivered", "fee_vnd": 0}
+                if not (isinstance(line_sku, str) and line_sku.strip()):
+                    # An order with one line needs no question; several lines still need the customer's choice.
+                    only = connection.execute(text(
+                        "SELECT sku, variant_sku FROM order_items WHERE order_id=:id"), {"id": clean_order_id}).mappings().all()
+                    if len(only) != 1:
+                        return {"order_id": clean_order_id, "status": "missing_line_sku", "fee_vnd": 0}
+                    line_sku = str(only[0].get("sku") or only[0].get("variant_sku") or "")
                 line = connection.execute(text(
                     "SELECT unit_price_vnd, quantity FROM order_items "
                     "WHERE order_id=:id AND (sku=:sku OR variant_sku=:sku) LIMIT 1"
