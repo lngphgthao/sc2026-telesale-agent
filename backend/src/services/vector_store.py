@@ -105,8 +105,29 @@ class QdrantVectorStore:
         """Index only static product metadata used by Qdrant filters."""
         collection_name = "products"
         payload_schema = self.client.get_collection(collection_name).payload_schema
-        indexes = (("category", models.PayloadSchemaType.KEYWORD),)
+        indexes = (
+            ("category", models.PayloadSchemaType.KEYWORD),
+            ("sku", models.PayloadSchemaType.KEYWORD),
+        )
 
+        for field_name, field_schema in indexes:
+            if field_name not in payload_schema:
+                self.client.create_payload_index(
+                    collection_name=collection_name,
+                    field_name=field_name,
+                    field_schema=field_schema,
+                )
+
+    def ensure_policy_payload_indexes(self) -> None:
+        """Index the fields policy search filters on."""
+        collection_name = "policies"
+        payload_schema = self.client.get_collection(collection_name).payload_schema
+        indexes = (
+            ("visibility", models.PayloadSchemaType.KEYWORD),
+            ("topic", models.PayloadSchemaType.KEYWORD),
+            ("source_file", models.PayloadSchemaType.KEYWORD),
+            ("is_active", models.PayloadSchemaType.BOOL),
+        )
         for field_name, field_schema in indexes:
             if field_name not in payload_schema:
                 self.client.create_payload_index(
@@ -167,7 +188,8 @@ class QdrantVectorStore:
         category: Optional[str] = None,
         in_stock_only: bool = False,
         min_price: Optional[int] = None,
-        max_price: Optional[int] = None
+        max_price: Optional[int] = None,
+        payload_equals: Optional[Dict[str, Any]] = None,
     ) -> List[Dict[str, Any]]:
         """Run hybrid RRF search using only static Qdrant metadata filters.
 
@@ -190,6 +212,8 @@ class QdrantVectorStore:
             must_conditions.append(
                 FieldCondition(key="category", match=MatchValue(value=category))
             )
+        for key, value in (payload_equals or {}).items():
+            must_conditions.append(FieldCondition(key=key, match=MatchValue(value=value)))
         query_filter = Filter(must=must_conditions) if must_conditions else None
         sparse_vector = SparseVector(
             indices=query_sparse["indices"],
@@ -235,3 +259,13 @@ class QdrantVectorStore:
         if records:
             return records[0].payload
         return None
+
+    def payloads_by_field(self, collection_name: str, field: str, value: str, limit: int = 6) -> List[Dict[str, Any]]:
+        """Return payload documents whose indexed field equals value."""
+        records, _ = self.client.scroll(
+            collection_name=collection_name,
+            scroll_filter=Filter(must=[FieldCondition(key=field, match=MatchValue(value=value))]),
+            limit=limit,
+            with_payload=True,
+        )
+        return [dict(record.payload) for record in records if record.payload]

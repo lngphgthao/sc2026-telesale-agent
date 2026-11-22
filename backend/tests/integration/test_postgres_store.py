@@ -17,12 +17,16 @@ def test_supabase_url_uses_psycopg2_and_requires_tls():
 
 
 def test_database_url_comes_from_supabase_or_standard_environment(monkeypatch):
+    monkeypatch.delenv("SUPABASE_POOLER_URL", raising=False)
     monkeypatch.delenv("SUPABASE_DATABASE_URL", raising=False)
     monkeypatch.setenv("DATABASE_URL", "postgresql://db.example/agent")
     assert default_database_url() == "postgresql://db.example/agent"
 
     monkeypatch.setenv("SUPABASE_DATABASE_URL", "postgresql://supabase/agent")
     assert default_database_url() == "postgresql://supabase/agent"
+
+    monkeypatch.setenv("SUPABASE_POOLER_URL", "postgresql://pooler:6543/agent")
+    assert default_database_url() == "postgresql://pooler:6543/agent"
 
 
 def test_profile_facts_are_upserted_and_read_as_json():
@@ -63,6 +67,9 @@ def test_profile_facts_are_upserted_and_read_as_json():
                 )
                 """
             )
+        )
+        connection.execute(
+            text("INSERT INTO conversation_sessions (session_id, customer_id) VALUES ('session-1', 'customer-1'), ('session-2', 'customer-1')")
         )
     try:
         store.save_profile_facts(

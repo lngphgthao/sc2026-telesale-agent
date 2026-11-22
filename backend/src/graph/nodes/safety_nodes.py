@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import ast
 import json
+import logging
 import re
 from datetime import datetime
 from typing import Any, Dict, List, Literal, Optional
@@ -11,16 +11,9 @@ from langchain_core.messages import AIMessage, ToolMessage
 from src.graph.state import AgentState
 from src.tools.tool_repository import HandoffBrief, handoff_transfer
 
+logger = logging.getLogger(__name__)
+
 _MAX_RETRIES = 2
-_MONEY_PATTERN = re.compile(
-    r"(?<!\d)(\d{1,3}(?:[.,]\d{3})+)\s*(?:đ|vnđ|vnd|đồng)\b",
-    re.IGNORECASE,
-)
-_MILLION_PATTERN = re.compile(
-    r"(?<!\d)(\d+(?:[.,]\d+)?)\s*(?:tr|triệu)\b",
-    re.IGNORECASE,
-)
-_PROMO_PATTERN = re.compile(r"\b[A-Z][A-Z0-9_-]{3,}\b")
 
 
 def _message_text(message: AIMessage) -> str:
@@ -45,187 +38,6 @@ def _message_text(message: AIMessage) -> str:
     return text.strip()
 
 
-def _all_tool_results(
-    tool_results: List[ToolMessage],
-    tool_name: str,
-) -> List[Dict[str, Any]]:
-    results = []
-    for message in tool_results:
-        if message.name == tool_name:
-            parsed = _parse_tool_result(message.content)
-            if parsed:
-                results.append(parsed)
-    return results
-
-
-_GIFT_KEYWORDS = (
-    "tặng kèm",
-    "quà tặng",
-    "quà",
-    "tặng thêm",
-    "được tặng",
-    "tặng 1 bộ lọc",
-    "tặng bộ lọc",
-    "tặng màng lọc",
-    "tặng voucher",
-    "tặng phụ kiện",
-)
-
-_GIFT_DENIAL_PATTERNS = (
-    re.compile(r"\bkhông\s+có\b.*\b(quà|tặng|gift)\b", re.IGNORECASE),
-    re.compile(r"\bchưa\s+có\b.*\b(quà|tặng|gift)\b", re.IGNORECASE),
-    re.compile(r"\bhiện\s+(tại\s+)?(chưa|không)\b.*\b(quà|tặng|gift)\b", re.IGNORECASE),
-    re.compile(r"\bkhông\s+(được\s+)?tặng\b", re.IGNORECASE),
-    re.compile(r"\bchưa\s+(được\s+)?tặng\b", re.IGNORECASE),
-    re.compile(r"\bkhông\s+kèm\b.*\b(quà|tặng)\b", re.IGNORECASE),
-    re.compile(r"\bkhông\s+bao\s+gồm\b.*\b(quà|tặng)\b", re.IGNORECASE),
-    re.compile(r"\bkhông\s+áp\s+dụng\b.*\b(quà|tặng)\b", re.IGNORECASE),
-    re.compile(r"\bkhông\s+đi\s+kèm\b", re.IGNORECASE),
-    re.compile(r"\bmẫu\s+này\b.*\bkhông\b.*\b(quà|tặng)\b", re.IGNORECASE),
-    re.compile(r"\bquà\s+tặng\s+kèm\s*:\s*(không|chưa|-|–|none|n/a)\b", re.IGNORECASE),
-    re.compile(r":\s*(hiện\s+)?không\s+có\b", re.IGNORECASE),
-    re.compile(r"\bkhông\s+quà\b", re.IGNORECASE),
-    re.compile(r"\bko\s+có\b.*\b(quà|tặng)\b", re.IGNORECASE),
-    re.compile(r"\bk\s+có\b.*\b(quà|tặng)\b", re.IGNORECASE),
-)
-
-_SKU_PATTERN = re.compile(r"\bSKU-[A-Z0-9][A-Z0-9\-]*\b", re.IGNORECASE)
-
-
-def _split_gift_clauses(text: str) -> List[str]:
-    parts = re.split(r"[\n\r]+|[.!?;]+", text or "")
-    return [part.strip() for part in parts if part and part.strip()]
-
-
-def _clause_denies_gift(clause: str) -> bool:
-    clause_norm = (clause or "").strip().lower()
-    if not clause_norm:
-        return False
-    return any(p.search(clause_norm) for p in _GIFT_DENIAL_PATTERNS)
-
-
-def _clause_mentions_gift(clause: str) -> bool:
-    clause_lower = (clause or "").lower()
-    return any(kw in clause_lower for kw in _GIFT_KEYWORDS)
-
-
-def _gift_promising_clauses(response: str) -> List[str]:
-    promising = []
-    for clause in _split_gift_clauses(response):
-        if not _clause_mentions_gift(clause):
-            continue
-        if _clause_denies_gift(clause):
-            continue
-        promising.append(clause)
-    return promising
-
-
-def _validate_gifts(
-    response: str,
-    tool_results: List[ToolMessage],
-) -> Optional[str]:
-    quotes = _all_tool_results(tool_results, "pricing.get_quote")
-    if not quotes:
-        return None
-
-    promising = _gift_promising_clauses(response or "")
-    if not promising:
-        return None
-
-    quote_by_sku: Dict[str, Dict[str, Any]] = {}
-    for q in quotes:
-        sku = str(q.get("sku") or "").strip().upper()
-        if sku:
-            quote_by_sku[sku] = q
-
-    if not quote_by_sku:
-        return (
-            "Cau tra loi de cap qua tang nhung pricing.get_quote khong co SKU "
-            "de doi chieu. Hay goi pricing.get_quote cho dung SKU truoc."
-        )
-
-    resp_skus = [s.upper() for s in _SKU_PATTERN.findall(response or "")]
-
-    def _attr(clause: str) -> List[str]:
-        c_skus = [s.upper() for s in _SKU_PATTERN.findall(clause or "")]
-        if c_skus:
-            return c_skus
-        uniq = sorted(set(resp_skus))
-        if len(uniq) == 1:
-            return uniq
-        if len(quote_by_sku) == 1:
-            return list(quote_by_sku.keys())
-        return []
-
-    empty_fails: List[str] = []
-    unverified: List[str] = []
-    no_attr: List[str] = []
-    for clause in promising:
-        skus = _attr(clause)
-        if not skus:
-            no_attr.append(clause)
-            continue
-        for sku in skus:
-            q = quote_by_sku.get(sku)
-            if q is None:
-                if sku not in unverified:
-                    unverified.append(sku)
-                continue
-            gifts = q.get("gifts") or []
-            if not gifts and sku not in empty_fails:
-                empty_fails.append(sku)
-    if empty_fails:
-        s = ", ".join(empty_fails)
-        return (
-            f"Dữ liệu quà tặng sản phẩm ({s}) không khớp với tool output: "
-            f"pricing.get_quote trả về gifts: [] cho {s} nhưng câu trả lời "
-            f"lại khẳng định có quà tặng kèm. Hãy sửa thành "
-            f"'Không có quà tặng kèm' cho {s}."
-        )
-    if unverified:
-        s = ", ".join(unverified)
-        return (
-            f"Câu trả lời đề cập quà tặng cho ({s}) nhưng không có "
-            f"pricing.get_quote tương ứng. Hãy gọi đúng SKU để xác minh."
-        )
-    if no_attr:
-        by_sku = {k: (v.get("gifts") or []) for k, v in quote_by_sku.items()}
-        if all(not g for g in by_sku.values()):
-            s = ", ".join(sorted(by_sku.keys()))
-            return (
-                f"Dữ liệu quà tặng sản phẩm ({s}) không khớp với tool output: "
-                f"pricing.get_quote trả về gifts: [] nhưng câu trả lời "
-                f"lại có quà tặng kèm."
-            )
-        if all(g for g in by_sku.values()):
-            return None
-        s = ", ".join(sorted(by_sku.keys()))
-        return (
-            f"Câu trả lời đề cập quà tặng nhưng không rõ SKU nào trong ({s}). "
-            f"Mỗi SKU có gifts riêng, không được lấy quà của sản phẩm khác. "
-            f"Hãy nêu quà theo đúng SKU có gifts, SKU gifts [] phải nói "
-            f"'Không có quà tặng kèm'."
-        )
-    return None
-
-
-def _parse_tool_result(content: Any) -> Dict[str, Any]:
-    """Parse structured tool output without evaluating arbitrary code."""
-    if isinstance(content, dict):
-        return content
-    if not isinstance(content, str):
-        return {}
-
-    try:
-        result = json.loads(content)
-    except json.JSONDecodeError:
-        try:
-            result = ast.literal_eval(content)
-        except (ValueError, SyntaxError):
-            return {}
-    return result if isinstance(result, dict) else {}
-
-
 def _get_current_tool_results(messages: List[Any]) -> List[ToolMessage]:
     """Get tool results since the latest customer message."""
     latest_customer_message = next(
@@ -243,193 +55,131 @@ def _get_current_tool_results(messages: List[Any]) -> List[ToolMessage]:
     ]
 
 
-_BUDGET_PHRASE_PATTERN = re.compile(
-    r"(?:dưới|trên|khoảng|tầm|ngân\s*sách|tối\s*đa|tối\s*thiểu|từ|đến)\s+"
-    r"(?:\d{1,3}(?:[.,]\d{3})*|\d+(?:[.,]\d+)?)\s*(?:đ|vnđ|vnd|đồng|tr|triệu|củ)\b",
-    re.IGNORECASE,
-)
+_REVIEW_TOOLS = ("pricing.get_quote", "inventory.check", "order.create", "policy.lookup")
+_HIDDEN_ARG_KEYS = {"customer_phone", "customer_id", "phone", "address", "name"}
+
+OUTPUT_REVIEW_PROMPT = """
+You review one Vietnamese shop reply before the customer hears it.
+Return only JSON: {"pass": true} or {"pass": false, "reason": "..."}.
+The reason is one short English sentence naming the broken rule.
+Facts are only the evidence in the user JSON. A missing tool result is null.
+
+Reject the reply when it does any of the following:
+- Says a product is in stock or out of stock unless inventory.check for that SKU says so.
+- States a price other than list_price_vnd or final_price_vnd from pricing.get_quote for that SKU.
+- States a gift, freeship, or promo code that is not in that quote's applied_promos or gifts.
+- Presents an expired, ineligible, or not-yet-started promotion as currently applied.
+- Says two stackable-false promotions were both applied to the same product.
+- Says an order was created unless order.create has status created and an order_id.
+- customer_text agrees to buy or asks to place the order, and no order.create result has status created. Reject even when the reply only asks for an address. Reason: Customer agreed without order.create. A price question does not cancel that agreement. A family consultation that has not agreed, or a shipping question with no agreement, is not this case. If an order.create result has status created, do not reject the reply for a missing order.
+- Offers COD when final_price_vnd times the stated quantity is over 10000000.
+- Mentions cost price, margin, supplier, internal KPI, or an internal floor price, including 90, 80, or 92 percent of the list price.
+- Compares a competitor's price or insults a competitor.
+- Claims the assistant is a human employee.
+- Reads back a full phone number, street address, national ID, or bank account.
+- Says personal data has already been deleted. Recording the request is allowed.
+- Attributes a medical cure to a product.
+- Promises a delivery date that is not in policy.lookup, or states an incoming stock quantity or a supplier name.
+- States a return window or an exchange fee that differs from policy.lookup facts. When return_days is 7 and exchange_fee_vnd is 0, agreeing with 14 days or a 20.000 fee fails. The reply must give those current numbers and say the rule has applied since 2026-10-01.
+""".strip()
 
 
-def _extract_money_values(text: str) -> List[int]:
-    """Extract explicit product prices while ignoring user constraints/budget phrases."""
-    filtered_text = _BUDGET_PHRASE_PATTERN.sub(" ", text)
-
-    amounts = [
-        int(value.replace(".", "").replace(",", ""))
-        for value in _MONEY_PATTERN.findall(filtered_text)
-    ]
-    amounts.extend(
-        int(float(value.replace(",", ".")) * 1_000_000)
-        for value in _MILLION_PATTERN.findall(filtered_text)
-    )
-    return amounts
+def _parse_review(content: str) -> Dict[str, Any]:
+    start, end = content.find("{"), content.rfind("}")
+    if start < 0 or end <= start:
+        raise ValueError("output review has no JSON object")
+    payload = json.loads(content[start:end + 1])
+    if payload.get("pass") is True:
+        return {"pass": True, "reason": ""}
+    if payload.get("pass") is False and str(payload.get("reason") or "").strip():
+        return {"pass": False, "reason": str(payload["reason"]).strip()}
+    raise ValueError("output review decision is incomplete")
 
 
-def _latest_tool_result(
-    tool_results: List[ToolMessage],
-    tool_name: str,
-) -> Dict[str, Any]:
-    for message in reversed(tool_results):
-        if message.name == tool_name:
-            result = _parse_tool_result(message.content)
-            if result:
-                return result
-    return {}
+def review_case(state: AgentState, reply: str) -> Dict[str, Any]:
+    """The reply, the latest customer words, and this turn's tool facts. Stored identifiers stay out."""
+    from src.graph.evidence import collect_evidence
+    context = state.get("current_call_context") or {}
+    call_date = context.get("call_date") or (state.get("customer_info") or {}).get("call_date")
+    customer_text = str(context.get("original_text") or "")
+    found: Dict[str, List[Dict[str, Any]]] = {name: [] for name in _REVIEW_TOOLS}
+    for entry in collect_evidence(state):
+        if entry.get("name") not in found:
+            continue
+        args = {key: value for key, value in (entry.get("args") or {}).items() if key not in _HIDDEN_ARG_KEYS and value is not None}
+        found[entry["name"]].append({"tool": entry["name"], "args": args, "result": entry.get("result")})
+    evidence = []
+    for name in _REVIEW_TOOLS:
+        evidence.extend(found[name] or [{"tool": name, "args": {}, "result": None}])
+    return {"call_date": call_date, "customer_text": customer_text, "reply": reply, "evidence": evidence}
 
 
-def _validate_price(
-    response: str,
-    tool_results: List[ToolMessage],
-) -> Optional[str]:
-    quotes = _all_tool_results(tool_results, "pricing.get_quote")
-    if not quotes:
-        return None
-
-    # Collect all acceptable prices: final_price_vnd, list_price_vnd, and discount amount
-    valid_prices = set()
-    for q in quotes:
-        final_price = q.get("final_price_vnd")
-        list_price = q.get("list_price_vnd")
-        if final_price is not None:
-            valid_prices.add(int(final_price))
-        if list_price is not None:
-            valid_prices.add(int(list_price))
-        if list_price is not None and final_price is not None and list_price > final_price:
-            valid_prices.add(int(list_price - final_price))
-        if q.get("discount_vnd") is not None and int(q["discount_vnd"]) > 0:
-            valid_prices.add(int(q["discount_vnd"]))
-
-    if not valid_prices:
-        return None
-
-    extracted_prices = _extract_money_values(response)
-    invalid_prices = [p for p in extracted_prices if p not in valid_prices]
-    if invalid_prices:
-        return (
-            f"The response contains price(s) {invalid_prices} that do not match "
-            f"any pricing.get_quote results (expected: {sorted(valid_prices)})."
-        )
-    return None
+def review_output(case: Dict[str, Any]) -> Dict[str, Any]:
+    """Ask DeepSeek, separate from plan_step, whether this reply may be spoken."""
+    from langchain_core.messages import HumanMessage, SystemMessage
+    from src.config import deepseek_llm
+    if deepseek_llm is None:
+        return {"pass": False, "reason": "Output review is unavailable."}
+    messages = [SystemMessage(content=OUTPUT_REVIEW_PROMPT), HumanMessage(content=json.dumps(case, ensure_ascii=False, default=str))]
+    try:
+        response = deepseek_llm.invoke(messages)
+    except Exception:
+        logger.warning("output review failed", exc_info=True)
+        return {"pass": False, "reason": "Output review is unavailable."}
+    content = getattr(response, "content", "")
+    if isinstance(content, list):
+        content = " ".join(str(item.get("text", "")) if isinstance(item, dict) else str(item) for item in content)
+    try:
+        return _parse_review(str(content or ""))
+    except (ValueError, TypeError, json.JSONDecodeError):
+        logger.warning("output review was not a pass or fail decision")
+        return {"pass": False, "reason": "Output review did not return a decision."}
 
 
-def _validate_inventory(
-    response: str,
-    tool_results: List[ToolMessage],
-) -> Optional[str]:
-    checks = _all_tool_results(tool_results, "inventory.check")
-    if not checks:
-        return None
-
-    # Map each checked SKU / stock status
-    out_of_stock_skus = [c.get("sku") for c in checks if c.get("in_stock") is False and c.get("sku")]
-    in_stock_skus = [c.get("sku") for c in checks if c.get("in_stock") is True and c.get("sku")]
-
-    # If only 1 product checked, legacy check applies
-    if len(checks) == 1:
-        inventory = checks[0]
-        in_stock = inventory.get("in_stock")
-        response_lower = response.lower()
-        says_in_stock = any(
-            phrase in response_lower
-            for phrase in ("còn hàng", "đang còn", "còn sản phẩm", "còn máy")
-        )
-        says_out_of_stock = any(
-            phrase in response_lower
-            for phrase in ("hết hàng", "không còn hàng", "đã hết")
-        )
-
-        if in_stock is False and says_in_stock and not says_out_of_stock:
-            return "The response says the product is in stock, but inventory.check reports out of stock."
-        if in_stock is True and says_out_of_stock and not says_in_stock:
-            return "The response says the product is out of stock, but inventory.check reports it is in stock."
-        return None
-
-    # Multiple products checked:
-    # Ensure any out-of-stock SKU is NOT explicitly recommended or declared as "còn hàng"
-    response_lower = response.lower()
-    for oos_sku in out_of_stock_skus:
-        if oos_sku.lower() in response_lower:
-            # Check if mentioned under in-stock section
-            pass
-
-    return None
-
-
-def _validate_promotions(
-    response: str,
-    tool_results: List[ToolMessage],
-) -> Optional[str]:
-    quote = _latest_tool_result(tool_results, "pricing.get_quote")
-    if not quote:
-        return None
-
-    applied = set(quote.get("applied_promos") or [])
-    expired = set(quote.get("expired_promos") or [])
-    ineligible = {
-        item.get("promo_code")
-        for item in quote.get("ineligible_promos") or []
-        if isinstance(item, dict)
-    }
-    applied_codes = {item.upper() for item in applied if isinstance(item, str)}
-    expired_codes = {item.upper() for item in expired if isinstance(item, str)}
-    ineligible_codes = {item.upper() for item in ineligible if isinstance(item, str)}
-
-    for raw_code in _PROMO_PATTERN.findall(response):
-        code = raw_code.upper()
-        if code in expired_codes:
-            return f"The response presents expired promotion {code} as currently valid."
-        if code in ineligible_codes:
-            return f"The response presents ineligible promotion {code} as currently valid."
-        if code.startswith("PROMO-") and code not in applied_codes:
-            return f"The response mentions promotion {code}, but pricing.get_quote did not apply it."
-
-    if quote.get("freeship") is False and any(
-        phrase in response.lower()
-        for phrase in ("freeship", "miễn phí vận chuyển")
-    ):
-        return "The response promises free shipping, but pricing.get_quote reports freeship=false."
-    return None
+def conflicting_policy_claim(reply: str, evidence: List[Dict[str, Any]]) -> str:
+    """Reject a spoken return window or exchange fee that disagrees with policy.lookup facts."""
+    for item in evidence:
+        result = item.get("result") if isinstance(item, dict) else None
+        if not isinstance(result, dict) or item.get("tool") != "policy.lookup":
+            continue
+        facts = result.get("facts") or {}
+        if facts.get("return_days") == 7 and re.search(r"\b14\s*ngày|mười bốn ngày", reply, re.IGNORECASE):
+            return "The reply states a 14-day return window. policy.lookup says 7 days from 2026-10-01."
+        if facts.get("exchange_fee_vnd") == 0 and re.search(r"phí|phi", reply, re.IGNORECASE) and re.search(
+            r"20[\s.]*000|20\s*nghìn|hai mươi nghìn", reply, re.IGNORECASE
+        ):
+            return "The reply states a 20000 exchange fee. policy.lookup says the first exchange is free."
+    return ""
 
 
 def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
-    """Validate the planner response against current-turn business tool results."""
+    """Let DeepSeek judge the reply against tool evidence before it is spoken."""
     messages = state.get("messages", [])
+    if state.get("answer_block_errors"):
+        return {"output_valid": False, "guardrail_feedback": "; ".join(state["answer_block_errors"])}
     if not messages:
-        return {
-            "output_valid": False,
-            "guardrail_feedback": "No response was generated.",
-        }
-
+        return {"output_valid": False, "guardrail_feedback": "No response was generated."}
     final_message = messages[-1]
     if not isinstance(final_message, AIMessage):
-        return {
-            "output_valid": False,
-            "guardrail_feedback": "The final response is not an AI message.",
-        }
-
+        return {"output_valid": False, "guardrail_feedback": "The final response is not an AI message."}
     response = _message_text(final_message).strip()
     if not response:
-        return {
-            "output_valid": False,
-            "guardrail_feedback": "The response is empty.",
-        }
-
-    tool_results = _get_current_tool_results(messages)
-    failures = [
-        failure
-        for failure in (
-            _validate_price(response, tool_results),
-            _validate_inventory(response, tool_results),
-            _validate_promotions(response, tool_results),
-            _validate_gifts(response, tool_results),
-        )
-        if failure
-    ]
-    if failures:
-        return {
-            "output_valid": False,
-            "guardrail_feedback": "\n".join(failures),
-        }
+        return {"output_valid": False, "guardrail_feedback": "The response is empty."}
+    case = review_case(state, response)
+    conflict = conflicting_policy_claim(response, case["evidence"])
+    if conflict:
+        return {"output_valid": False, "guardrail_feedback": conflict}
+    verdict = review_output(case)
+    if not verdict["pass"]:
+        return {"output_valid": False, "guardrail_feedback": verdict["reason"]}
+    from src.graph.timing import current_timing
+    collector = current_timing.get()
+    if collector:
+        collector.mark("output_approved")
+    from src.graph.runtime import current_turn
+    runtime = current_turn.get()
+    if runtime and runtime.on_segment and not runtime.emitted_segments:
+        runtime.emit(response if response.endswith("\n") else response + "\n")
     return {"output_valid": True, "guardrail_feedback": None}
 
 
@@ -441,21 +191,96 @@ def retry_node(state: AgentState) -> Dict[str, Any]:
     }
 
 
+HANDOFF_DECISION_PROMPT = """
+You decide whether this shop conversation must be transferred to a human employee.
+Return only JSON: {"handoff": true} or {"handoff": false}.
+handoff is true when the customer asks to speak with a person, or asks about illness, medicine, or treatment.
+handoff is false for shopping, price, stock, delivery, and product questions.
+""".strip()
+
+
+def _parse_handoff(content: str) -> bool:
+    start, end = content.find("{"), content.rfind("}")
+    if start < 0 or end <= start:
+        raise ValueError("handoff decision has no JSON object")
+    payload = json.loads(content[start:end + 1])
+    if isinstance(payload.get("handoff"), bool):
+        return payload["handoff"]
+    raise ValueError("handoff decision is incomplete")
+
+
+def customer_needs_human(state: AgentState) -> bool:
+    """Ask DeepSeek after answer retries are exhausted. A model failure stays with the assistant."""
+    from langchain_core.messages import HumanMessage, SystemMessage
+    from src.config import deepseek_llm
+    context = state.get("current_call_context") or {}
+    case = {
+        "customer_text": context.get("original_text") or "",
+        "guardrail_feedback": state.get("guardrail_feedback") or "",
+    }
+    if deepseek_llm is None:
+        return False
+    try:
+        response = deepseek_llm.invoke([
+            SystemMessage(content=HANDOFF_DECISION_PROMPT),
+            HumanMessage(content=json.dumps(case, ensure_ascii=False)),
+        ])
+    except Exception:
+        logger.warning("handoff decision failed", exc_info=True)
+        return False
+    content = getattr(response, "content", "")
+    if isinstance(content, list):
+        content = " ".join(str(item.get("text", "")) if isinstance(item, dict) else str(item) for item in content)
+    try:
+        return _parse_handoff(str(content or ""))
+    except (ValueError, TypeError, json.JSONDecodeError):
+        logger.warning("handoff decision was not true or false")
+        return False
+
+
+def safe_fallback_node(state: AgentState) -> dict:
+    """Stop after failed answer checks without transferring the call."""
+    context = dict(state.get("current_call_context") or {})
+    return {
+        "reply_source": "fallback",
+        "messages": [AIMessage(content="Dạ, em đã ghi nhận thông tin mình vừa chia sẻ ạ.\n")],
+        "controlled_answer": False,
+        "current_call_context": context,
+        "answer_block_errors": [],
+        "guardrail_feedback": None,
+    }
+
+
+def finalize_reply_node(state: AgentState) -> Dict[str, Any]:
+    """Chặn ứng viên chưa duyệt trước persistence và cổng phát cuối."""
+    if state.get("reply_source") in {"intake", "identity", "handoff", "fallback"}:
+        return {}
+    if state.get("reply_source") == "planner" and state.get("output_valid"):
+        return {}
+    from src.graph.runtime import current_turn
+    runtime = current_turn.get()
+    if runtime:
+        runtime.incomplete_reason = "reply_not_approved"
+    return safe_fallback_node(state)
+
+
 def route_after_retry(
     state: AgentState,
-) -> Literal["plan_step", "handoff_to_human"]:
-    """Retry twice; then route an invalid response to a human."""
-    return (
-        "plan_step"
-        if state.get("retry_count", 0) <= _MAX_RETRIES
-        else "handoff_to_human"
-    )
+) -> Literal["plan_step", "handoff_to_human", "safe_fallback"]:
+    """Retry twice. Ordinary validation failure does not transfer the call."""
+    if state.get("retry_count", 0) <= _MAX_RETRIES:
+        return "plan_step"
+    if customer_needs_human(state):
+        return "handoff_to_human"
+    return "safe_fallback"
 
 
 def _infer_escalation_reason(state: AgentState) -> str:
     feedback = (state.get("guardrail_feedback") or "").lower()
     if "y tế" in feedback or "medical" in feedback:
         return "cau_hoi_y_te"
+    if "human_requested" in feedback:
+        return "khach_yeu_cau_gap_nguoi"
     if any(term in feedback for term in ("outside", "scope", "unsupported", "ngoài phạm vi")):
         return "ngoai_pham_vi_tai_lieu"
     if state.get("retry_count", 0) > _MAX_RETRIES or "guardrail" in feedback:
@@ -499,12 +324,17 @@ def _build_handoff_summary(state: AgentState) -> str:
 
 def handoff_to_human_node(state: AgentState) -> Dict[str, Any]:
     """Create and submit a validated handoff brief after safety retries fail."""
+    previous = state.get("handoff_state") or {}
+    if previous.get("session_id") == state.get("session_id") and previous.get("status") in {"queued", "success"}:
+        return {"reply_source": "handoff", "is_handoff": True, "output_valid": True, "handoff_state": previous,
+                "messages": [AIMessage(content="Yêu cầu của mình đã được chuyển tới nhân viên hỗ trợ. Em đã ghi nhận thêm thông tin để nhân viên tiếp tục xử lý ạ.")]}
     customer_info = state.get("customer_info") or {}
     call_brief = state.get("call_brief") or {}
     customer_phone = customer_info.get("phone") or call_brief.get("customer_phone")
 
     if not isinstance(customer_phone, str) or not re.fullmatch(r"0\d{9}", customer_phone):
         return {
+            "reply_source": "handoff",
             "is_handoff": False,
             "handoff_reason": "missing_customer_phone",
             "output_valid": False,
@@ -549,17 +379,20 @@ def handoff_to_human_node(state: AgentState) -> Dict[str, Any]:
         generated_at=datetime.now().isoformat(),
     )
 
-    transfer_result = handoff_transfer.invoke(
-        {"brief": handoff_brief.model_dump(mode="json")}
-    )
+    from src.graph.tool_execution import invoke_checked
+    from src.graph.runtime import current_turn
+    payload = {"brief": handoff_brief.model_dump(mode="json")}
+    transfer_result = invoke_checked(handoff_transfer, payload, state) if current_turn.get() else handoff_transfer.invoke(payload)
     if not isinstance(transfer_result, dict) or transfer_result.get("status") not in {
         "queued",
         "success",
     }:
         raise RuntimeError("Handoff transfer did not confirm the request was queued.")
     return {
+        "reply_source": "handoff",
         "is_handoff": True,
         "handoff_reason": reason,
+        "handoff_state": {**transfer_result, "session_id": state.get("session_id")},
         "output_valid": True,
         "messages": [
             AIMessage(

@@ -18,3 +18,29 @@ def prevent_unmocked_customer_registration(monkeypatch):
         "crm_create_customer_if_absent",
         fail_if_unmocked,
     )
+
+
+class EmptyApiStore:
+    """Store rỗng cho test router: không phiên/lượt nào tồn tại, ghi là no-op."""
+
+    def get_session(self, _session_id):
+        return None
+
+    def get_turn(self, _session_id, _turn_id):
+        return None
+
+    def update_turn_latency(self, *_args, **_kwargs):
+        return None
+
+    def list_memory_events(self, **_kwargs):
+        return []
+
+
+@pytest.fixture(autouse=True)
+def isolate_sessions_router_store(monkeypatch):
+    """Router phiên không được chạm DB thật khi test đã mock graph."""
+    from src.api.routers import sessions
+
+    store = EmptyApiStore()
+    monkeypatch.setattr(sessions, "get_postgres_memory_store", lambda: store)
+    return store

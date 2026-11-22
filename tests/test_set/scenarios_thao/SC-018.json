@@ -1,0 +1,133 @@
+{
+  "scenario_id": "SC-018",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": "do_chinh_xac_so_lieu",
+  "customer_phone": "0928144976",
+  "customer_name": "Trung",
+  "honorific": "anh",
+  "notes": "Khách cần đối chiếu một vài thông số có số và đơn vị trước khi chọn sản phẩm. Tình huống cần đối chiếu số liệu và đơn vị chính xác. Agent không được làm tròn hoặc nhầm lẫn số lượng, kích thước, thời hạn hay điều kiện áp dụng. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_trung61",
+      "customer_goal": "Cần đối chiếu một vài thông số có số và đơn vị trước khi chọn sản phẩm.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào e, anh đg sắm sửa mấy món cho nhà mới nên mún hỏi thêm về đôi giày sneaker Urban Classic hôm nọ thấy trên web nha.",
+        "Anh đg phân vân wá, hok bít mẫu này phần đế EVA dày bao nhiu cm và trọng lượng khoảng bn để đi lại cho thoải mái zậy e.",
+        "Em check kĩ giùm anh mấy thông số đó nhé, vì anh cần ss cụ thể độ dày đế với mấy đôi đg xem ở hãng khác nữa ak.",
+        "Thôi để anh cứ ngâm cứu kĩ đã, có j anh sẽ nhắn lại cho e sau nhé shop ơiii."
+      ],
+      "customer_turns": [
+        "Chào em, anh đang sắm sửa mấy món cho nhà mới nên muốn hỏi thêm về đôi giày sneaker Urban Classic hôm nọ thấy trên web.",
+        "Anh đang phân vân quá, không biết mẫu này phần đế EVA dày bao nhiêu cm và trọng lượng khoảng bao nhiêu để đi lại cho thoải mái.",
+        "Em check kỹ giúp anh mấy thông số đó nhé, vì anh cần so sánh cụ thể độ dày đế với mấy đôi đang xem ở hãng khác nữa.",
+        "Thôi để anh cứ ngâm cứu kỹ đã, có gì anh sẽ nhắn lại cho em sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 890000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          }
+        ]
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_trung61",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào e, a Trung đây, htrước a có hỏi về mẫu giày sneaker Urban Classic ấy.",
+        "Hnay a đg phân vân giữa đôi đó vs 1 mẫu khác, e cho a bít chính xác kích thước size giày bthg có từ số mấy đến số mấy nhs.",
+        "Vớ lại a muốn chốt số lượng là 2 đôi, nhưng mà để a xem lại tổng tiền xem s đã.",
+        "Thế tổng tiền của 2 đôi giày sneaker Urban Classic này là bao nhiu tất cả vậy e?"
+      ],
+      "customer_turns": [
+        "Chào em, anh Trung đây, hôm trước anh có hỏi về mẫu giày sneaker Urban Classic ấy.",
+        "Hôm nay anh đang phân vân giữa đôi đó với một mẫu khác, em cho anh biết chính xác kích thước size giày bên mình có từ số mấy đến số mấy nhé.",
+        "Với lại anh muốn chốt số lượng là hai đôi, nhưng mà để anh xem lại tổng tiền xem sao đã.",
+        "Thế tổng tiền của hai đôi giày sneaker Urban Classic này là bao nhiêu tất cả vậy em?"
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 890000,
+        "promo_code": "COD-0"
+      },
+      "expected_outcome": "chot_don",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-CAS",
+          "qty": 1,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "list_price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-01",
+          "KM-01"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-01",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "| Khu vực | Thời gian (ngày làm việc) | Ghi chú |\n|---|---|---|\n| Nội thành Hà Nội, TP.HCM, Đà Nẵng | 1–2 | Đặt sau 16h tính từ ngày kế tiếp |\n| Ngoại thành 3 thành phố trên; Bình Dương, Đồng Nai, Hải Phòng, Cần Thơ | 2–3 | |\n| Tỉnh thành khác | 2–4 | Tây Nguyên, Tây Bắc: 3–5 |\n| Vùng sâu, hải đảo (Phú Quốc, Côn Đảo, Lý Sơn…) | 5–7 | Không nhận hàng cồng kềnh |\n\"Ngày làm việc\" không gồm Chủ nhật, ngày lễ và ngày nghỉ nội bộ (xem `thong-bao-lich-nghi.md`).",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-01"
+          },
+          {
+            "chunk_id": "KM-01",
+            "file": "policy\\dieu-khoan-khuyen-mai.md",
+            "type": "current",
+            "text": "Khuyến mãi chỉ áp dụng khi ngày **tạo đơn** nằm trong khoảng `start`–`end`. Giá đã báo trong một phiên trước không giữ được nếu chương trình đã hết hạn tại ngày tạo đơn; nhân viên xin lỗi và giới thiệu chương trình hiện hành. Ngoại lệ duy nhất: đơn đã tạo (có mã đơn) trước ngày hết hạn thì giữ giá.",
+            "source": "policy:dieu-khoan-khuyen-mai.md#KM-01"
+          }
+        ]
+      }
+    }
+  }
+}

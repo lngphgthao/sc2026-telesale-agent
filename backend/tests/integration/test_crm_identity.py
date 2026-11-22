@@ -364,6 +364,9 @@ class TestCRMCreateCustomer:
     def test_creates_provisional_customer_with_unverified_phone(self, monkeypatch):
         engine = _create_crm_engine()
         monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
+        monkeypatch.setattr(
+            tool_repository, "_generate_customer_id", lambda _connection=None: "C051"
+        )
 
         try:
             result = tool_repository.crm_create_customer_if_absent(
@@ -390,6 +393,7 @@ class TestCRMCreateCustomer:
 
         assert result["outcome"] == "created"
         assert result["created"] is True
+        assert result["customer_id"] == "C051"
         assert result["customer_id"] == row["customer_id"]
         assert row["full_name"] == "Nguyễn Lan"
         assert row["preferred_name"] == "Lan"
@@ -402,6 +406,9 @@ class TestCRMCreateCustomer:
     def test_repeated_registration_reuses_existing_record(self, monkeypatch):
         engine = _create_crm_engine()
         monkeypatch.setattr(tool_repository, "_get_crm_engine", lambda: engine)
+        monkeypatch.setattr(
+            tool_repository, "_generate_customer_id", lambda _connection=None: "C051"
+        )
 
         try:
             first = tool_repository.crm_create_customer_if_absent(
@@ -499,6 +506,130 @@ class TestResolveIdentityNode:
         assert result["needs_identity"] is False
         assert result["identity_attempts"] == 0
         assert result["pending_need"] == "Tư vấn sản phẩm"
+
+    def test_zalo_id_resolves_customer_without_typing_a_phone(self, monkeypatch):
+        calls = []
+
+        def invoke(payload):
+            calls.append(payload)
+            return {
+                "found": True,
+                "customer_id": "CUST-Z",
+                "name": "Lan Phạm",
+                "honorific": "chị",
+                "phone": "0901234567",
+                "ambiguous": False,
+                "identity_conflict": False,
+                "error": None,
+                "is_verified": True,
+            }
+
+        monkeypatch.setattr(
+            input_nodes,
+            "crm_get_customer",
+            type("FakeCRM", (), {"invoke": staticmethod(invoke)})(),
+        )
+        result = resolve_identity_node(
+            self._state(
+                customer_info={
+                    "name": "Lan",
+                    "zalo_id": "zalo.lan",
+                    "channel": "zalo_oa",
+                    "_input_text": "xin chào",
+                },
+                messages=[HumanMessage(content="xin chào")],
+            )
+        )
+
+        assert calls[0]["zalo_id"] == "zalo.lan"
+        assert calls[0]["phone"] is None
+        assert result["customer_id"] == "CUST-Z"
+        assert result["identity_status"] == "resolved"
+        assert result["needs_identity"] is False
+
+    def test_phone_match_copies_channel_ids_stored_on_the_customer(self, monkeypatch):
+        self._patch_crm(
+            monkeypatch,
+            {
+                "found": True,
+                "customer_id": "CUST-P",
+                "name": "An",
+                "honorific": "anh",
+                "phone": "0912345678",
+                "ambiguous": False,
+                "identity_conflict": False,
+                "error": None,
+                "identities": {
+                    "phone": "0912345678",
+                    "zalo_id": "zalo_an01",
+                    "fb_id": "fb.an.1",
+                },
+            },
+        )
+        result = resolve_identity_node(self._state())
+        info = result["customer_info"]
+        assert result["customer_id"] == "CUST-P"
+        assert info["phone"] == "0912345678"
+        assert info["zalo_id"] == "zalo_an01"
+        assert info["fb_id"] == "fb.an.1"
+
+    def test_phone_match_keeps_a_channel_id_already_on_the_call(self, monkeypatch):
+        self._patch_crm(
+            monkeypatch,
+            {
+                "found": True,
+                "customer_id": "CUST-P",
+                "name": "An",
+                "phone": "0912345678",
+                "ambiguous": False,
+                "identity_conflict": False,
+                "error": None,
+                "identities": {"zalo_id": "zalo.other", "fb_id": "fb.an.1"},
+            },
+        )
+        result = resolve_identity_node(
+            self._state(
+                customer_info={
+                    "phone": "0912345678",
+                    "name": "An",
+                    "zalo_id": "zalo.given",
+                    "_input_text": "Tư vấn giúp tôi",
+                }
+            )
+        )
+        info = result["customer_info"]
+        assert info["zalo_id"] == "zalo.given"
+        assert info["fb_id"] == "fb.an.1"
+
+    def test_unknown_channel_id_still_asks_for_phone(self, monkeypatch):
+        monkeypatch.setattr(
+            input_nodes,
+            "crm_get_customer",
+            type(
+                "FakeCRM",
+                (),
+                {
+                    "invoke": staticmethod(
+                        lambda _payload: {
+                            "found": False,
+                            "customer_id": None,
+                            "ambiguous": False,
+                            "identity_conflict": False,
+                            "error": None,
+                        }
+                    )
+                },
+            )(),
+        )
+        result = resolve_identity_node(
+            self._state(
+                customer_info={"name": "Lan", "fb_id": "fb.missing", "_input_text": "xin chào"},
+                messages=[HumanMessage(content="xin chào")],
+            )
+        )
+
+        assert result["identity_status"] == "needs_input"
+        assert result["missing_identity_fields"] == ["phone", "name"]
 
     def test_missing_phone_requests_identity(self):
         result = resolve_identity_node(
@@ -834,9 +965,9 @@ class TestUpdateSessionCustomerId:
                             event_id, session_id, turn_id, turn_number,
                             customer_id, created_at, payload_json
                         ) VALUES
-                            ('EVENT-1', 'SESSION-1', 'TURN-1', 1, NULL,
+                            ('EVT000001', 'SESSION-1', 'T0123456789abcdefghijkl', 1, NULL,
                              '2026-10-18T00:00:00', :payload1),
-                            ('EVENT-2', 'SESSION-2', 'TURN-2', 1, NULL,
+                            ('EVT000002', 'SESSION-2', 'T0123456789abcdefghijk0', 1, NULL,
                              '2026-10-18T00:00:00', :payload2)
                         """
                     ),

@@ -134,9 +134,7 @@ python -m data_gen.coverage_matrix.make_coverage_matrix stubs `
   --out generated/scenario-dataset/briefs/
 ```
 
-Script không ghi đè brief đã tồn tại. Stub generator điền deterministic goal, SKU,
-policy, outcome và story mặc định từ BTC data để pipeline có thể chạy end-to-end;
-reviewer vẫn phải đọc và tinh chỉnh nội dung theo hard case trước khi freeze.
+Script không ghi đè brief đã tồn tại. Stub generator điền deterministic goal, SKU, policy, outcome và story mặc định từ BTC data để pipeline có thể chạy end-to-end; reviewer vẫn phải đọc và tinh chỉnh nội dung theo hard case trước khi freeze.
 
 Lưu ý: brief stub là khung nội bộ, không phải scenario BTC. Sau khi điền xong, chạy:
 
@@ -216,5 +214,5 @@ todo → briefed → generated_dry_run | generated_llm → validated
 
 - Matrix chỉ kiểm tra độ phủ theo kế hoạch, không kiểm tra factual correctness.
 - Matrix chỉ xác nhận quota theo kế hoạch. Các hard-case được hỗ trợ có kiểm tra cấu trúc trong brief; reviewer vẫn phải xác nhận hội thoại sinh ra thể hiện đúng tình huống.
-- BTC checkout hiện thiếu `data/eval/validate_scenarios.py`; matrix/report không thể thay thế validator chính thức.
+- Repo hiện thiếu `eval/validate_scenarios.py`; matrix/report không thể thay thế validator chính thức.
 - Script không sửa `data/`; mọi thay đổi chỉ nằm trong `generated/scenario-dataset/briefs/`, `generated/scenario-dataset/reports/` và các output pipeline.

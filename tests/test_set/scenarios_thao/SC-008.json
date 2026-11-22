@@ -1,0 +1,173 @@
+{
+  "scenario_id": "SC-008",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": "phien_ban_chinh_sach_cu",
+  "customer_phone": "0993186032",
+  "customer_name": "Đức",
+  "honorific": "anh",
+  "notes": "Khách mua đơn hàng trước ngày 01/10/2026 và hiện muốn đổi trả. Khách đang tìm hiểu điều kiện áp dụng cho chính đơn hàng cũ đó. Đơn hàng được mua trước ngày 01/10/2026. Agent cần đối chiếu chính sách theo ngày mua và không áp dụng nhầm bản chính sách cũ đã hết hiệu lực. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "channel_identity": "0993186032",
+      "customer_goal": "Mua đơn hàng trước ngày 01/10/2026 và hiện muốn đổi trả.",
+      "customer_turns": [
+        "Alo, em ơi, anh mua đôi giày chạy bộ RunLite 1 từ hồi 15 tháng 6 năm 2026 này, mà giờ anh đang muốn hỏi về điều kiện đổi trả cho chính cái đơn hàng cũ đó xem thế nào.",
+        "Đơn của anh thì thời hạn đổi trả được tính từ ngày nhận hàng hay ngày đặt vậy em?",
+        "Rồi nếu giày đã đi thử trong nhà một lần rồi thì có còn đủ điều kiện đổi trả không em, hay phải nguyên tem mác chưa đụng đến?",
+        "Còn về chi phí vận chuyển khi đổi trả thì bên mình có hỗ trợ không, hay anh phải tự chịu tiền ship hai chiều thế em?",
+        "Để anh xem lại kỹ các điều kiện em vừa nói đã, anh đang cần nhắc thêm rồi có gì anh gọi lại sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "purchase_date": "2026-06-15",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "DT-OLD-01",
+          "DT-OLD-02",
+          "DT-OLD-03",
+          "DT-OLD-04",
+          "DT-OLD-05"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "DT-OLD-01",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01"
+          },
+          {
+            "chunk_id": "DT-OLD-02",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02"
+          },
+          {
+            "chunk_id": "DT-OLD-03",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03"
+          },
+          {
+            "chunk_id": "DT-OLD-04",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04"
+          },
+          {
+            "chunk_id": "DT-OLD-05",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Đổi mới trong 15 ngày.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05"
+          }
+        ]
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "hotline",
+      "channel_identity": "0993186032",
+      "customer_turns": [
+        "Alo em ơi, anh Đức đây, hôm trước anh có hỏi về đôi Giày chạy bộ RunLite 1 rồi đấy.",
+        "Hôm nay anh muốn hỏi thêm xem bên em còn những mẫu giày chạy bộ nào khác của hãng RunLite nữa không?",
+        "Em cho anh biết chi tiết chất liệu với kiểu dáng của mấy mẫu đó luôn nhé.",
+        "Mà em chắc không, sao đợt trước anh thấy thông tin đế giày khác mà bây giờ lại thành đế EVA thế?",
+        "Thế còn mẫu Giày chạy bộ RunLite 1 thì ngoài vải lưới với đế EVA ra còn phiên bản màu nào khác không em?",
+        "Để anh xem thêm các mẫu khác rồi tính tiếp nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN1",
+        "purchase_date": "2026-06-15",
+        "blocker": "dang can nhac",
+        "price_quoted_vnd": 1161000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "hen_goi_lai",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1161000,
+        "list_price_vnd": 1290000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "DT-OLD-01",
+          "DT-OLD-02",
+          "DT-OLD-03",
+          "DT-OLD-04",
+          "DT-OLD-05"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "DT-OLD-01",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Khách hàng được đổi hoặc trả sản phẩm trong vòng **14 ngày** kể từ ngày nhận hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-01"
+          },
+          {
+            "chunk_id": "DT-OLD-02",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Sản phẩm còn nguyên tem, nhãn, hộp. Có hóa đơn.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-02"
+          },
+          {
+            "chunk_id": "DT-OLD-03",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Phí đổi size **20.000đ/lần**, khách chịu phí vận chuyển chiều gửi trả.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-03"
+          },
+          {
+            "chunk_id": "DT-OLD-04",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Hoàn tiền trong **7 ngày làm việc** sau khi nhận lại hàng.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-04"
+          },
+          {
+            "chunk_id": "DT-OLD-05",
+            "file": "policy\\chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md",
+            "type": "old",
+            "text": "Đổi mới trong 15 ngày.",
+            "source": "policy:chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC.md#DT-OLD-05"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -11,11 +11,17 @@ if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())  # type: ignore
 
 import argparse
-import uuid
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+BACKEND_ROOT = PROJECT_ROOT / "backend"
+if str(BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(BACKEND_ROOT))
+
+load_dotenv(PROJECT_ROOT / ".env")
 
 import logging
 
@@ -29,13 +35,6 @@ logging.getLogger("src.graph.nodes.input_nodes").setLevel(logging.DEBUG)
 
 from langchain_core.messages import HumanMessage
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
-BACKEND_ROOT = PROJECT_ROOT / "backend"
-if str(BACKEND_ROOT) not in sys.path:
-    sys.path.insert(0, str(BACKEND_ROOT))
-
 # Shared [GRAPH][run=...] trace helper (stdlib-only; same format as the API).
 from src.graph.trace import GraphTrace, new_run_id  # noqa: E402
 
@@ -45,7 +44,10 @@ async def main():
     parser.add_argument(
         "--no-checkpoint",
         action="store_true",
-        help="Run without Postgres checkpointer (MemorySaver) for offline dev.",
+        help=(
+            "Use an in-memory graph checkpointer. PostgreSQL is still required "
+            "for customer and conversation memory."
+        ),
     )
     args = parser.parse_args()
 
@@ -70,13 +72,18 @@ async def main():
             checkpoint_ready = True
         except Exception as error:
             print(f"[WARN] Không kết nối được Postgres checkpointer: {error}")
-            print("[INFO] Fallback sang --no-checkpoint (MemorySaver) để test tiếp.")
+            print(
+                "[INFO] Fallback sang MemorySaver; PostgreSQL vẫn cần cho "
+                "customer và conversation memory."
+            )
             from langgraph.checkpoint.memory import MemorySaver
 
             graph.install_checkpointer(MemorySaver())
 
     try:
-        session_id = f"test-{uuid.uuid4().hex[:6]}"
+        from src.memory.working.postgres_store import get_postgres_memory_store
+
+        session_id = get_postgres_memory_store().create_session("web_chat")
         config = {"configurable": {"thread_id": session_id}}
 
         print(f"\n[DEV TESTER] Session: {session_id}")

@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from src.memory.semantic_rag.chunker import MarkdownChunker
 from src.memory.semantic_rag.payload import PRODUCT_PAYLOAD_FIELDS
@@ -159,6 +160,23 @@ def test_real_catalog_products_are_normalized_for_current_schema():
     assert "SKU-SN-RUN1-43-DEN" in sneaker["embedding_text"]
 
 
+def test_policy_catalog_copies_visibility_and_keeps_section_ids():
+    from src.memory.semantic_rag.policy_catalog import point_id, policy_documents
+    root = Path(__file__).resolve().parents[3] / "data" / "policy"
+    documents = policy_documents(root)
+    stems = {item["meta"]["policy_id"] for item in documents}
+    assert "policy-code-rag-review" not in stems
+    staff = next(item for item in documents if item["meta"]["policy_id"] == "noi-quy-nhan-vien")
+    promo = next(item for item in documents if item["meta"]["policy_id"] == "dieu-khoan-khuyen-mai")
+    assert staff["meta"]["visibility"] == "internal"
+    assert promo["meta"]["visibility"] == "customer" and promo["meta"]["topic"] == "promotions"
+    old = next(item for item in documents if item["meta"]["visibility"] == "expired")
+    chunks = MarkdownChunker().chunk(old["text"], old["meta"])
+    section = next(chunk for chunk in chunks if chunk["id"] == "DT-OLD-01")
+    assert point_id(section) == "chinh-sach-doi-tra-v2026-06-HET-HIEU-LUC::DT-OLD-01"
+    assert section["meta"]["chunk_id"] == "DT-OLD-01"
+
+
 def test_policy_chunk_keeps_heading_and_section_code():
     chunks = MarkdownChunker().chunk(
         "## [DT-01] Thời hạn đổi trả\n\nKhách được đổi trả trong 7 ngày.",
@@ -167,6 +185,10 @@ def test_policy_chunk_keeps_heading_and_section_code():
 
     assert len(chunks) == 1
     assert chunks[0]["id"] == "DT-01"
+    old = MarkdownChunker().chunk("## [DT-OLD-01] Bản cũ\n\n14 ngày.", {"source_path": "data/policy/old.md", "type": "policy"})
+    spec = MarkdownChunker().chunk("## [SP-AIR-01] CADR\n\n320.", {"source_path": "data/policy/spec.md", "type": "policy"})
+    assert old[0]["id"] == "DT-OLD-01"
+    assert spec[0]["id"] == "SP-AIR-01"
     assert chunks[0]["meta"]["chunk_id"] == "DT-01"
     assert chunks[0]["text"].startswith("## [DT-01] Thời hạn đổi trả")
     assert "7 ngày" in chunks[0]["text"]

@@ -9,11 +9,10 @@
   },
   "dependencies": {
     "lucide-react": "latest",
-    "next": "latest",
+    "next": "^16.4.2",
     "react": "latest",
     "react-dom": "latest",
     "react-markdown": "^10.1.0",
-    "recharts": "latest",
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {

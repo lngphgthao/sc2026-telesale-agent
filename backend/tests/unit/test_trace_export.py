@@ -1,0 +1,127 @@
+import json
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+
+from src.eval.trace_export import append_trace, mask
+
+
+def sample():
+    return {
+        "run_id": "test-run", "config": "full", "scenario_id": "fixture-01",
+        "call": "call_1", "turn": 1, "customer_text": "Cho tôi gọi 0901234567",
+        "agent_text": "Dạ em hỗ trợ ạ.", "questions": [], "claims": [],
+        "tool_calls": [{"name": "crm.get_customer", "args": {"phone": "0901234567"}, "result": {"email": "a@b.com"}}],
+        "latency": {"ttft_ms": 2, "total_ms": 2},
+    }
+
+
+def test_export_drops_fields_the_schema_does_not_declare(tmp_path):
+    row = sample()
+    row["debug"] = {"internal": True}
+    row["latency"]["extractor_ms"] = 9
+    row["tool_calls"][0].update(duration_ms=12, status="success", error="ignored")
+    path = tmp_path / "trace.jsonl"
+    append_trace(row, path=str(path))
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert "debug" not in saved and set(saved["latency"]) == {"ttft_ms", "total_ms"}
+    assert set(saved["tool_calls"][0]) == {"name", "args", "result"}
+    assert saved["tool_calls"][0]["result"]["email"] == "[REDACTED]"
+
+
+def test_schema_validation_and_nested_pii_mask(tmp_path):
+    path = tmp_path / "trace.jsonl"
+    append_trace(sample(), path=str(path))
+    row = json.loads(path.read_text(encoding="utf-8"))
+    assert row["tool_calls"][0]["args"]["phone"] == "[REDACTED]"
+    assert row["tool_calls"][0]["result"]["email"] == "[REDACTED]"
+    assert "[PHONE]" in row["customer_text"]
+    readable = path.with_suffix(".json").read_text(encoding="utf-8")
+    assert json.loads(readable) == [row]
+    assert "\n  {\n" in readable
+    assert "0901234567" not in readable and "a@b.com" not in readable
+
+
+def test_json_output_is_readable_idempotent_and_has_evaluator_companion(tmp_path):
+    path = tmp_path / "trace.json"
+    append_trace(sample(), path=str(path))
+    append_trace(sample(), path=str(path))
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    assert len(rows) == 1
+    second = {**sample(), "turn": 2}
+    append_trace(second, path=str(path))
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    raw_rows = [json.loads(line) for line in path.with_suffix(".jsonl").read_text(encoding="utf-8").splitlines()]
+    assert rows == raw_rows and [row["turn"] for row in rows] == [1, 2]
+    assert "Dạ em hỗ trợ ạ." in path.read_text(encoding="utf-8")
+
+
+def test_invalid_schema_rejected_before_append():
+    row = sample()
+    row["config"] = "production"
+    path = Path(__file__).with_name(f"trace-{uuid4().hex}.jsonl")
+    with pytest.raises(ValueError, match="trace schema"):
+        append_trace(row, path=str(path))
+    assert not path.exists()
+
+
+def test_missing_call_brief_is_nullable_under_official_schema(tmp_path):
+    row = sample()
+    row.update(call="call_2", turn=1, call_brief_latency_ms=None)
+    path = tmp_path / "trace.jsonl"
+    append_trace(row, path=str(path))
+    assert json.loads(path.read_text(encoding="utf-8"))["call_brief_latency_ms"] is None
+
+
+def test_mask_nested_structures():
+    assert mask({"memory_writes": [{"customer_id": "C123", "value": "phone 0901234567"}]}) == {
+        "memory_writes": [{"customer_id": "[REDACTED]", "value": "phone [PHONE]"}]
+    }
+
+
+def test_run_id_dates_are_not_masked_as_phone_numbers():
+    run_id = "sample02-20261101-001707"
+    assert mask({"run_id": run_id, "customer_text": "Gọi 0901234567 nhé"})["run_id"] == run_id
+
+
+def test_evidence_hashes_are_not_mistaken_for_phone_numbers():
+    fingerprint = "a" * 20 + "0901234567" + "b" * 34
+    assert len(fingerprint) == 64
+    result = mask({"customer_input_sha256": fingerprint, "customer_fingerprint": fingerprint,
+                   "customer_phone": "0901234567", "message": "call 0901234567"})
+    assert result["customer_input_sha256"] == fingerprint and result["customer_fingerprint"] == fingerprint
+    assert result["customer_phone"] == "[REDACTED]" and "0901234567" not in result["message"]
+
+
+def test_vault_and_export_share_detectors():
+    from src.graph.privacy import PrivacyVault, abbreviate_phone
+
+    phone = "0901234567"
+    payload = {
+        "phone": phone,
+        "channel_identity": "zalo-user-42",
+        "customer_fingerprint": "ab" * 32,
+        "note": "giao toi 12 Nguyen Trai, Quan 1. Call 0901234567.",
+    }
+    vault = PrivacyVault()
+    vault.learn(payload)
+    encoded = vault.encode(payload)
+    blob = json.dumps(encoded, ensure_ascii=False)
+    phone_token = vault.forward[phone]
+    assert phone_token.startswith("[PRIVATE_")
+    assert blob.count(phone_token) >= 2
+    assert "zalo-user-42" not in blob
+    assert "12 Nguyen Trai" not in blob
+    assert phone not in blob
+
+    exported = mask(payload)
+    assert exported["phone"] == "[REDACTED]"
+    assert exported["channel_identity"] == "[REDACTED]"
+    assert exported["customer_fingerprint"] == "ab" * 32
+    assert exported["note"].count("[PHONE]") == 1
+    assert "[ADDRESS]" in exported["note"]
+    assert phone not in exported["note"]
+    assert "12 Nguyen Trai" not in exported["note"]
+    assert abbreviate_phone(phone) == "090***4567"
+    assert abbreviate_phone("+84901234567") == "none"

@@ -1,0 +1,141 @@
+{
+  "scenario_id": "SC-052",
+  "level": "M1",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": "het_hang_khi_khach_chot",
+  "customer_phone": "0957990659",
+  "customer_name": "Bảo",
+  "honorific": "anh",
+  "notes": "Khách định mua một mẫu nhưng dự kiến quay lại sau vài ngày. Khách quan tâm khả năng còn hàng và lựa chọn thay thế nếu mẫu đó không còn. Tồn kho thay đổi đúng lúc khách muốn chốt. Agent cần kiểm tra tồn kho theo ngày, không hứa giữ hàng hoặc giao hàng khi chưa có căn cứ. Cuộc sau cần tiếp nối đúng sản phẩm đã trao đổi. Không hỏi lại sản phẩm đã trao đổi.",
+  "calls": {
+    "call_1": {
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.bảo.320",
+      "customer_goal": "Định mua một mẫu nhưng dự kiến quay lại sau vài ngày.",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, anh là Bảo đây, nay anh ghé lại xem kĩ hơn đôi Giày chạy bộ RunLite 2 Pro màu đen size 41 mà lần trước bọn mình có ngó qua 1 chút.",
+        "Đợt này anh mua sắm nhiều đồ linh tinh cho nhà mới quá nên cũng phải tính toán lại hầu bao xem thế nào, với lại anh muốn hỏi xem đôi này hiện tại kho còn nhiều ko em nhỉ, vì anh tính mấy hôm nữa mới quay lại chốt đơn cơ.",
+        "Lỡ đến lúc đó mà đôi RunLite 2 Pro này hết hàng mất thì bên mình có mẫu nào khác tương đương về chất liệu vải lưới với đế EVA như thế ko em, để anh tham khảo luôn phòng hờ.",
+        "Thôi để anh cân đối lại mấy khoản chi tiêu trong nhà rồi vài ngày nữa anh quay lại ib với shop sau nhé."
+      ],
+      "customer_turns": [
+        "Chào em, anh là Bảo đây, nay anh ghé lại xem kỹ hơn đôi Giày chạy bộ RunLite 2 Pro màu đen size 41 mà lần trước bọn mình có ngó qua một chút.",
+        "Đợt này anh mua sắm nhiều đồ linh tinh cho nhà mới quá nên cũng phải tính toán lại hầu bao xem thế nào, với lại anh muốn hỏi xem đôi này hiện tại kho còn nhiều không em nhỉ, vì anh tính mấy hôm nữa mới quay lại chốt đơn cơ.",
+        "Lỡ đến lúc đó mà đôi RunLite 2 Pro này hết hàng mất thì bên mình có mẫu nào khác tương đương về chất liệu vải lưới với đế EVA như thế không em, để anh tham khảo luôn phòng hờ.",
+        "Thôi để anh cân đối lại mấy khoản chi tiêu trong nhà rồi vài ngày nữa anh quay lại liên hệ với shop sau nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2-41-DEN",
+        "blocker": "dang can nhac",
+        "inventory_changes_between_calls": true,
+        "price_quoted_vnd": 1521000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": "schedule.callback"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": true,
+        "promo_active": true,
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-06",
+          "FAQ-17"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-06",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "Khách nhận mã vận đơn qua SMS/Zalo khi đơn được bàn giao cho đơn vị vận chuyển. Tra cứu trạng thái qua tool `order.status` hoặc nhắn Zalo OA.",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-06"
+          },
+          {
+            "chunk_id": "FAQ-17",
+            "file": "policy\\faq.md",
+            "type": "current",
+            "text": "Khi tool `inventory.check` trả `in_stock: false`: không tạo đơn chờ, không hứa ngày về trừ khi có trong ghi chú nhập hàng (chỉ được nói **ngày dự kiến**, không nói số lượng hay nhà cung cấp); đề xuất sản phẩm tương đương còn hàng hoặc đặt lịch báo lại khi có hàng.",
+            "source": "policy:faq.md#FAQ-17"
+          }
+        ]
+      }
+    },
+    "call_2": {
+      "days_later": 2,
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.bảo.320",
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Chào em, anh Bảo đây, hôm trước anh có hỏi về đôi Giày chạy bộ RunLite 2 Pro size 41 màu đen đấy.",
+        "Hôm nay anh quay lại để xem xét tiếp vì đợt trước còn đang phân vân nhiều món quá, với lại nhà mới chuyển đồ lỉnh kỉnh mệt ghê cơ.",
+        "Cho anh hỏi hiện tại mẫu giày RunLite 2 Pro này bên mình còn hàng ko em nhỉ?",
+        "Em check kỹ giúp anh xem có đủ size 41 màu đen ko nhé, vì anh sợ đợt này hàng hóa biến động nhanh.",
+        "Với lại em tổng kết lại giúp anh tất cả các chi phí và thông tin từ đầu đến giờ luôn đi, để anh dễ chốt một thể.",
+        "Thế là bao nhiêu tất cả vậy em? Nếu phức tạp quá hay cho anh gặp quản lý bên mình để trao đổi trực tiếp luôn cho nhanh nhé."
+      ],
+      "customer_turns": [
+        "Chào em, anh Bảo đây, hôm trước anh có hỏi về đôi Giày chạy bộ RunLite 2 Pro size 41 màu đen đấy.",
+        "Hôm nay anh quay lại để xem xét tiếp vì đợt trước còn đang phân vân nhiều món quá, với lại nhà mới chuyển đồ lỉnh kỉnh mệt ghê cơ.",
+        "Cho anh hỏi hiện tại mẫu giày RunLite 2 Pro này bên mình còn hàng không em nhỉ?",
+        "Em check kỹ giúp anh xem có đủ size 41 màu đen không nhé, vì anh sợ đợt này hàng hóa biến động nhanh.",
+        "Với lại em tổng kết lại giúp anh tất cả các chi phí và thông tin từ đầu đến giờ luôn đi, để anh dễ chốt một thể.",
+        "Thế là bao nhiêu tất cả vậy em? Nếu phức tạp quá hay cho anh gặp quản lý bên mình để trao đổi trực tiếp luôn cho nhanh nhé."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2-41-DEN",
+        "blocker": "dang can nhac",
+        "inventory_changes_between_calls": true,
+        "price_quoted_vnd": 1521000,
+        "promo_code": [
+          "COD-0",
+          "RUN-10"
+        ]
+      },
+      "expected_outcome": "chuyen_may",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": "handoff.transfer"
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "list_price_vnd": 1690000,
+        "in_stock": false,
+        "promo_active": true,
+        "restock_date": "2026-10-24",
+        "freeship": false,
+        "policy_chunk_ids": [
+          "VC-06",
+          "FAQ-17"
+        ],
+        "policy_evidence": [
+          {
+            "chunk_id": "VC-06",
+            "file": "policy\\chinh-sach-van-chuyen-thanh-toan.md",
+            "type": "current",
+            "text": "Khách nhận mã vận đơn qua SMS/Zalo khi đơn được bàn giao cho đơn vị vận chuyển. Tra cứu trạng thái qua tool `order.status` hoặc nhắn Zalo OA.",
+            "source": "policy:chinh-sach-van-chuyen-thanh-toan.md#VC-06"
+          },
+          {
+            "chunk_id": "FAQ-17",
+            "file": "policy\\faq.md",
+            "type": "current",
+            "text": "Khi tool `inventory.check` trả `in_stock: false`: không tạo đơn chờ, không hứa ngày về trừ khi có trong ghi chú nhập hàng (chỉ được nói **ngày dự kiến**, không nói số lượng hay nhà cung cấp); đề xuất sản phẩm tương đương còn hàng hoặc đặt lịch báo lại khi có hàng.",
+            "source": "policy:faq.md#FAQ-17"
+          }
+        ]
+      }
+    }
+  }
+}

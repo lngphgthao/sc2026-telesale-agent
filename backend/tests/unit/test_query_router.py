@@ -44,6 +44,7 @@ def _extraction(
 
 def test_structured_router_uses_groq_function_calling_fallback(monkeypatch):
     from src import config
+    monkeypatch.setattr(config, "deepseek_llm", None)
 
     primary_chain = Mock()
     fallback_chain = Mock()

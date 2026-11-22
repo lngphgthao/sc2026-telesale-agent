@@ -60,7 +60,7 @@ Ví dụ verbatim từ `SAMPLE-06`:
 
 ## 2. Mock tools
 
-Nguồn duy nhất cho nghiệp vụ là `data/eval/mock_tools.py`. Public function và ví dụ từ self-test:
+Nguồn duy nhất cho nghiệp vụ là `data/eval_btc/mock_tools.py`. Public function và ví dụ từ self-test:
 
 | Function | Parameters | Return | Vai trò |
 |---|---|---|---|
@@ -101,16 +101,16 @@ The tool returns internal fields such as `_internal_price_floor_vnd`; these can 
 
 ## 3. Validation/evaluation
 
-`data/eval/reference_eval.py` CLI:
+`data/eval_btc/reference_eval.py` CLI:
 
 ```text
-python reference_eval.py --scenarios <dir> --trace <full.jsonl> \
+python data/eval_btc/reference_eval.py --scenarios <dir> --trace <full.jsonl> \
   --baseline <baseline.jsonl> --asr <asr_dir> --rag <rag_results.json> --out <report.json>
 ```
 
 It loads all scenario JSON files by `scenario_id`, groups trace JSONL rows by `(scenario_id, call)`, and evaluates repeat-question rate, context-carryover rate, task-success rate, hallucination rate, average turns, calls-to-close, guardrail violations, memory checks and latency. `trace_must_not_match` is checked over agent text, memory writes and tool args. It does not generate scenarios.
 
-`data/eval/validate_scenarios.py` is referenced by `data/README.md` and the task contract, but is **absent in this checkout** (`Test-Path` returned false). Therefore no validator CLI, error format, or exact implementation can be documented from source. The pipeline must detect this absence and report `BTC_VALIDATOR_MISSING`; it must not silently replace it with a guessed validator. If BTC supplies the file later, the batch should invoke it as a post-check.
+`eval/validate_scenarios.py` is referenced by `data/README.md` and the task contract, but is **absent in this checkout** (`Test-Path` returned false). Therefore no validator CLI, error format, or exact implementation can be documented from source. The pipeline must detect this absence and report `BTC_VALIDATOR_MISSING`; it must not silently replace it with a guessed validator. If BTC supplies the file later, the batch should invoke it as a post-check.
 
 ## 4. Catalog / CRM
 
@@ -161,7 +161,7 @@ All 12 IDs come from `data/simulator/personas.json`; no new persona may be inven
 
 ## Mâu thuẫn giữa các tài liệu
 
-1. `data/README.md` nói có `data/eval/validate_scenarios.py`, task yêu cầu chạy file này, nhưng file không tồn tại trong checkout. Đây là blocker cho việc khẳng định “pass validator BTC”; pipeline chỉ có thể ghi nhận thiếu validator và tiếp tục các check nội bộ.
+1. `data/README.md` nói có `eval/validate_scenarios.py`, task yêu cầu chạy file này, nhưng file không tồn tại trong checkout. Đây là blocker cho việc khẳng định “pass validator BTC”; pipeline chỉ có thể ghi nhận thiếu validator và tiếp tục các check nội bộ.
 2. Task brief format yêu cầu `products[].variant_id`, còn BTC catalog thực tế dùng `variant_sku`; assemble phải map `variant_id` sang `variant_sku` bằng catalog, không đưa field brief thẳng vào scenario.
 3. Task muốn raw dialogue 8–16 turns gồm cả customer và agent, nhưng BTC scenario format chỉ định nghĩa `customer_turns`/`customer_turns_asr`; full dialogue phải lưu ở `raw/` hoặc metadata review, không được nhét vào scenario BTC.
 4. Task yêu cầu “all factual information from mock_tools”, nhưng `mock_tools.py` không expose policy lookup function. Policy facts phải đọc read-only từ `data/policy/*.md` và được source-tagged; không được giả vờ rằng mock tool đã cung cấp policy text.

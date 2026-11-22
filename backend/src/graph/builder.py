@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Literal
+from typing import Any, Callable, Dict, Literal
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
@@ -13,30 +13,37 @@ logger = logging.getLogger(__name__)
 from src.graph.nodes.input_nodes import (
     MAX_IDENTITY_ATTEMPTS,
     build_call_brief_node,
+    refresh_call_brief_node,
     input_guardrail_node,
     normalize_input_node,
     request_identity_node,
     resolve_identity_node,
 )
-from src.graph.nodes.persistence_nodes import persist_call_node, persist_turn_node
+from src.graph.nodes.persistence_nodes import persist_turn_node
 from src.graph.nodes.planner import plan_step_node
 from src.graph.nodes.safety_nodes import (
     handoff_to_human_node,
     output_guardrail_node,
+    finalize_reply_node,
+    safe_fallback_node,
     retry_node,
     route_after_retry,
 )
 from src.graph.state import AgentState
-from src.tools.tool_repository import M1_TOOLS
+from src.mcp_servers import graph_tools
 
-tool_node = ToolNode(M1_TOOLS, handle_tool_errors=True)
+from src.graph.tool_execution import execute_tools_node, validate_tool_calls_node
+tool_node = execute_tools_node
+GRAPH_RECURSION_LIMIT = 64
 
 
 def route_after_guardrail(
     state: AgentState,
-) -> Literal["normalize_input", "persist_turn"]:
-    """Skip planning for invalid customer input."""
-    return "normalize_input" if state.get("input_valid", False) else "persist_turn"
+) -> Literal["normalize_input", "handoff_to_human", "persist_turn"]:
+    """Only a proceed action reaches identity. A medical action transfers the call."""
+    if state.get("intake_action") in {"handoff_medical", "handoff_human"}:
+        return "handoff_to_human"
+    return "normalize_input" if state.get("input_valid", False) and not state.get("input_handled") else "persist_turn"
 
 
 def route_after_identity(
@@ -50,18 +57,14 @@ def route_after_identity(
 
     Ambiguous/conflicting identity must never fall through to guest mode.
     """
-    if state.get("customer_id"):
-        return "build_call_brief"
-
-    if not state.get("needs_identity", False):
-        return "build_call_brief"
-
     identity_status = state.get("identity_status") or ""
     attempts = int(state.get("identity_attempts") or 0)
 
     # A CRM/database error is not proof that the customer does not exist.
     if identity_status == "system_error":
         return "handoff_to_human"
+    if not state.get("needs_identity", False):
+        return "build_call_brief"
 
     # Ask once more to clarify; if still unresolved, escalate to a person.
     if identity_status in {"ambiguous", "identity_conflict"}:
@@ -80,22 +83,21 @@ def route_after_call_brief(
 ) -> Literal["request_identity", "plan_step"]:
     """Route after call_brief: enforce identity gate before planning.
 
-    - If identity is not needed or already resolved: allow planning.
-    - If still needed AND attempts < MAX: ask again via request_identity.
-    - If attempts >= MAX: guest-mode fallback to plan_step (plan_step_node
-      carries its own guard so business tools are still blocked).
+    Orders, callbacks, and the spoken reply are chosen by plan_step.
     """
     needs = state.get("needs_identity", False)
     if not needs:
-        return "plan_step"
-    identity_status = state.get("identity_status") or ""
-    if identity_status == "resolved":
-        return "plan_step"
-    attempts = int(state.get("identity_attempts") or 0)
-    if attempts < MAX_IDENTITY_ATTEMPTS:
-        return "request_identity"
-    # Guest-mode fallback after max attempts exhausted.
-    return "plan_step"
+        destination = "plan_step"
+    else:
+        identity_status = state.get("identity_status") or ""
+        if identity_status == "resolved":
+            destination = "plan_step"
+        else:
+            attempts = int(state.get("identity_attempts") or 0)
+            if attempts < MAX_IDENTITY_ATTEMPTS:
+                return "request_identity"
+            destination = "plan_step"
+    return destination
 
 
 
@@ -109,64 +111,80 @@ def route_after_plan(state: AgentState) -> Literal["tools", "output_guardrail"]:
 
 def route_after_output_guardrail(
     state: AgentState,
-) -> Literal["refresh_call_brief", "retry_node"]:
-    return "refresh_call_brief" if state.get("output_valid", False) else "retry_node"
+) -> Literal["refresh_call_brief", "retry_node", "safe_fallback"]:
+    """A sentence already sent to the customer is the reply. Do not speak a second one."""
+    if "planning_budget_exceeded" in str(state.get("guardrail_feedback") or ""):
+        return "safe_fallback"
+    if state.get("output_valid", False):
+        return "refresh_call_brief"
+    return "retry_node"
 
 
 def route_after_persist_turn(
     state: AgentState,
-) -> Literal["persist_call", "__end__"]:
-    """Commit episodic/profile memory only after the caller ends the session."""
-    return "persist_call" if state.get("session_ended", False) else END
+) -> Literal["__end__"]:
+    """The answer is already out. The episode commit runs after this request's clock."""
+    return END
 
 
 def build_graph(checkpointer=None):
+    from src.graph.timing import timed
+
     workflow = StateGraph(AgentState)
 
-    workflow.add_node("input_guardrail", input_guardrail_node)
-    workflow.add_node("normalize_input", normalize_input_node)
-    workflow.add_node("resolve_identity", resolve_identity_node)
-    workflow.add_node("request_identity", request_identity_node)
-    workflow.add_node("build_call_brief", build_call_brief_node)
-    workflow.add_node("refresh_call_brief", build_call_brief_node)
-    workflow.add_node("plan_step", plan_step_node)
-    workflow.add_node("tools", tool_node)
-    workflow.add_node("output_guardrail", output_guardrail_node)
-    workflow.add_node("retry_node", retry_node)
-    workflow.add_node("handoff_to_human", handoff_to_human_node)
-    workflow.add_node("persist_turn", persist_turn_node)
-    workflow.add_node("persist_call", persist_call_node)
+    def add_node(name: str, function: Callable[[AgentState], Dict[str, Any]]) -> None:
+        workflow.add_node(name, timed(name)(function))
+
+    add_node("input_guardrail", input_guardrail_node)
+    add_node("normalize_input", normalize_input_node)
+    add_node("resolve_identity", resolve_identity_node)
+    add_node("request_identity", request_identity_node)
+    add_node("build_call_brief", build_call_brief_node)
+    add_node("refresh_call_brief", refresh_call_brief_node)
+    add_node("plan_step", plan_step_node)
+    add_node("safe_fallback", safe_fallback_node)
+    add_node("tools", tool_node)
+    add_node("validate_tool_calls", validate_tool_calls_node)
+    add_node("output_guardrail", output_guardrail_node)
+    add_node("retry_node", retry_node)
+    add_node("handoff_to_human", handoff_to_human_node)
+    add_node("finalize_reply", finalize_reply_node)
+    add_node("persist_turn", persist_turn_node)
 
     workflow.add_edge(START, "input_guardrail")
-    workflow.add_conditional_edges("input_guardrail", route_after_guardrail)
+    workflow.add_conditional_edges(
+        "input_guardrail",
+        route_after_guardrail,
+        {"normalize_input": "normalize_input", "handoff_to_human": "handoff_to_human", "persist_turn": "finalize_reply"},
+    )
     workflow.add_edge("normalize_input", "resolve_identity")
     workflow.add_conditional_edges("resolve_identity", route_after_identity)
-    workflow.add_edge("request_identity", "persist_turn")
+    workflow.add_edge("request_identity", "finalize_reply")
     workflow.add_conditional_edges("build_call_brief", route_after_call_brief)
+    workflow.add_edge("safe_fallback", "finalize_reply")
 
-    workflow.add_conditional_edges("plan_step", route_after_plan)
+    workflow.add_conditional_edges("plan_step", route_after_plan, {"tools": "validate_tool_calls", "output_guardrail": "output_guardrail"})
+    workflow.add_edge("validate_tool_calls", "tools")
     workflow.add_edge("tools", "plan_step")
 
     workflow.add_conditional_edges(
         "output_guardrail",
         route_after_output_guardrail,
-        {"refresh_call_brief": "refresh_call_brief", "retry_node": "retry_node"},
+        {"refresh_call_brief": "refresh_call_brief", "retry_node": "retry_node", "safe_fallback": "safe_fallback"},
     )
-    workflow.add_edge("refresh_call_brief", "persist_turn")
+    workflow.add_edge("refresh_call_brief", "finalize_reply")
     workflow.add_conditional_edges(
         "retry_node",
         route_after_retry,
-        {"plan_step": "plan_step", "handoff_to_human": "handoff_to_human"},
+        {"plan_step": "plan_step", "handoff_to_human": "handoff_to_human", "safe_fallback": "safe_fallback"},
     )
-    workflow.add_edge("handoff_to_human", "persist_turn")
+    workflow.add_edge("handoff_to_human", "finalize_reply")
 
-    workflow.add_conditional_edges(
-        "persist_turn",
-        route_after_persist_turn,
-        {"persist_call": "persist_call", END: END},
+    workflow.add_edge("finalize_reply", "persist_turn")
+    workflow.add_edge("persist_turn", END)
+    return workflow.compile(checkpointer=checkpointer).with_config(
+        {"recursion_limit": GRAPH_RECURSION_LIMIT}
     )
-    workflow.add_edge("persist_call", END)
-    return workflow.compile(checkpointer=checkpointer)
 
 
 class GraphRuntime:
@@ -191,6 +209,15 @@ class GraphRuntime:
 
 
 graph = GraphRuntime()
+_chat_graph = None
+
+
+def chat_graph():
+    """Turn graph with no checkpoint read or write on the request path."""
+    global _chat_graph
+    if _chat_graph is None:
+        _chat_graph = build_graph(None)
+    return _chat_graph
 
 _checkpointer_pool = None
 _async_checkpointer_pool = None
@@ -198,7 +225,8 @@ _async_checkpointer_pool = None
 
 _CHECKPOINTER_POOL_KWARGS = {
     "autocommit": True,
-    "prepare_threshold": 0,
+    # Disable prepared statements for PgBouncer / Supavisor transaction poolers (port 6543)
+    "prepare_threshold": None,
     # Keep idle Supabase connections alive; direct :5432 often drops them.
     "connect_timeout": 10,
     "keepalives": 1,
@@ -230,27 +258,41 @@ def initialize_graph_checkpointer() -> None:
     if graph.checkpointer_enabled:
         return
 
-    from langgraph.checkpoint.postgres import PostgresSaver
-    from psycopg_pool import ConnectionPool
+    from src.memory.checkpoint_metrics import TimedPostgresSaver as PostgresSaver
+    from src.eval.checkpoint_pool import ScopedConnectionPool
 
     from src.memory.working.postgres_store import (
         checkpointer_database_url,
+        connection_pool_limits,
         describe_database_url,
     )
 
+    from src.eval.environment import configure_checkpoint_connection
     conninfo = checkpointer_database_url()
     logger.info("checkpointer database: %s", describe_database_url(conninfo))
-    _checkpointer_pool = ConnectionPool(
+    pool_size, max_overflow = connection_pool_limits(conninfo)
+    _checkpointer_pool = ScopedConnectionPool(
         conninfo=conninfo,
         min_size=1,
-        max_size=5,
+        max_size=max(pool_size, 1),
         timeout=10,
         kwargs=_CHECKPOINTER_POOL_KWARGS,
+        configure=configure_checkpoint_connection,
         open=True,
     )
     checkpointer = PostgresSaver(_checkpointer_pool)
     checkpointer.setup()
     graph.install_checkpointer(checkpointer)
+
+
+def ensure_evaluation_checkpointer() -> None:
+    """Initialize checkpoint tables in the verified eval schema on first use."""
+    from src.eval.environment import evaluation_storage
+    from langgraph.checkpoint.postgres import PostgresSaver
+    if _checkpointer_pool is None:
+        raise RuntimeError("Graph checkpointer is not initialized")
+    with evaluation_storage():
+        PostgresSaver(_checkpointer_pool).setup()
 
 
 def close_graph_checkpointer() -> None:
@@ -268,21 +310,25 @@ async def initialize_graph_async_checkpointer() -> None:
         return
 
     from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
-    from psycopg_pool import AsyncConnectionPool
+    from src.eval.checkpoint_pool import ScopedAsyncConnectionPool
 
     from src.memory.working.postgres_store import (
         checkpointer_database_url,
+        connection_pool_limits,
         describe_database_url,
     )
 
     conninfo = checkpointer_database_url()
     logger.info("async checkpointer database: %s", describe_database_url(conninfo))
-    _async_checkpointer_pool = AsyncConnectionPool(
+    pool_size, _ = connection_pool_limits(conninfo)
+    from src.eval.environment import configure_async_checkpoint_connection
+    _async_checkpointer_pool = ScopedAsyncConnectionPool(
         conninfo=conninfo,
         min_size=1,
-        max_size=5,
+        max_size=max(pool_size, 1),
         timeout=10,
         kwargs=_CHECKPOINTER_POOL_KWARGS,
+        configure=configure_async_checkpoint_connection,
         open=False,
     )
     await _async_checkpointer_pool.open()
