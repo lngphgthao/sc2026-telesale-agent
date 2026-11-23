@@ -53,20 +53,23 @@ kết nối dư. Không chạy migration, seed hoặc reset DB chỉ để đổ
 Bind đúng IP Tailscale giúp không mở API trên Wi-Fi/public IP. Nếu Windows
 Firewall chặn, người giữ máy chỉ thêm rule TCP 8000 trên địa chỉ Tailscale,
 giới hạn remote IP là hai máy của nhóm; không tắt firewall hoặc mở mọi nguồn.
-Không forward port router. `BACKEND_INTERNAL_TOKEN` không bảo vệ mọi route:
-các mount `/mcp/*` không đi qua dependency token của `/api`; chỉ cho nhóm
-tin cậy truy cập mạng này. Không công khai port qua tunnel/public proxy.
+Không forward port router. Giữ `MCP_HTTP_ENABLED=false`: route `/mcp/*` không
+được mount, và nếu bật thì chúng không kiểm `BACKEND_INTERNAL_TOKEN` dù có thể
+tạo đơn và ghi memory. Graph không cần HTTP này. Không công khai port qua
+tunnel hay proxy public. `ENV` vẫn để `development` trên máy nhóm là chấp nhận
+được chỉ vì mạng Tailscale đã giới hạn ai gọi được; token vẫn phải khác rỗng.
 
 ## 3. Cấu hình frontend trên cả ba máy
 
-Từ root repo, sao chép mẫu **nếu chưa có** `frontend/.env.local`. Nếu đã có,
-chỉ sửa hai biến tương ứng, giữ cấu hình khác:
+Máy chạy cả backend lẫn frontend chỉ cần `.env` ở root. Next đọc từ file đó
+`BACKEND_URL`, `BACKEND_INTERNAL_TOKEN` và `ASR_PUBLIC_WS_URL`.
+
+Máy chỉ chạy frontend không được copy nguyên `.env` của backend. Tạo
+`frontend/.env.local` từ mẫu, rồi điền IP Tailscale và token đã nhận riêng:
 
 ```powershell
 Copy-Item frontend/.env.example frontend/.env.local
 ```
-
-Điền IP máy backend và token đã nhận riêng:
 
 ```dotenv
 BACKEND_URL=http://100.x.y.z:8000
@@ -74,7 +77,7 @@ BACKEND_INTERNAL_TOKEN=<token-khop-voi-backend>
 ```
 
 Không đặt `NEXT_PUBLIC_` cho token. Không cần DB/LLM key trên máy frontend.
-Next.js đọc `.env.local` trong **frontend/**, không phải `.env` ở root.
+`frontend/.env.local` ghi đè ba biến cùng tên trong `.env` ở root.
 
 ```powershell
 npm --prefix frontend ci

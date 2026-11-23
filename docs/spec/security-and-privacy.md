@@ -2,6 +2,8 @@
 
 Nguồn: R11, R18, R31–R33; C.1, C.2, D và định nghĩa PII trong phụ lục C. Thiết kế bảo vệ dưới đây là đề xuất triển khai, không phải chứng nhận bảo mật repo.
 
+Đối chiếu code ngày 2026-11-23, phần đã có: mask log trong `graph/privacy.py`; header `X-Internal-Token` (bỏ qua chỉ khi token rỗng và `ENV` không phải `production`); token eval riêng, tắt khi chưa bật; CORS theo `FRONTEND_ORIGIN`; Swagger tắt khi `ENV=production`; MCP HTTP tắt trừ `MCP_HTTP_ENABLED=true`. Chưa có rate limit dùng chung giữa nhiều process, chưa có xoá dữ liệu một khách xuyên backup, và profile không còn đồng bộ Qdrant. Bảng phía dưới vẫn là đề xuất.
+
 ## Trust boundary
 
 Khách/audio và tài liệu truy hồi là input không tin cậy. LLM không phải nguồn giá/KM và không tự có quyền ghi nghiệp vụ. Tool/schema và nguồn catalog/policy có kiểm soát cung cấp dữ kiện. Log/model API là boundary dữ liệu ra ngoài: mask trước khi truyền, không chỉ sau khi nhận kết quả.

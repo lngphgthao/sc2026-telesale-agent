@@ -45,8 +45,12 @@ class Backend:
             raise ValueError("Backend URL must not contain credentials; use SC2026_EVAL_TOKEN")
         if parsed.scheme != "https" and parsed.host not in {"localhost", "127.0.0.1", "::1"}:
             raise ValueError("Remote evaluation backends require HTTPS")
+        headers = {"X-SC2026-Eval-Token": token}
+        internal = os.getenv("BACKEND_INTERNAL_TOKEN", "").strip()
+        if internal:
+            headers["X-Internal-Token"] = internal
         self.client = httpx.Client(base_url=url.rstrip("/"), timeout=timeout,
-                                   headers={"X-SC2026-Eval-Token": token},
+                                   headers=headers,
                                    trust_env=parsed.host not in {"localhost", "127.0.0.1", "::1"})
         self.timeout, self.retries = timeout, retries
 

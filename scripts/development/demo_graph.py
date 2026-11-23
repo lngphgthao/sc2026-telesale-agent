@@ -84,7 +84,7 @@ async def main():
         from src.memory.working.postgres_store import get_postgres_memory_store
 
         session_id = get_postgres_memory_store().create_session("web_chat")
-        config = {"configurable": {"thread_id": session_id}}
+        base_config = {"configurable": {"thread_id": session_id}}
 
         print(f"\n[DEV TESTER] Session: {session_id}")
         print("[INFO] Nhập 'end' hoặc 'exit' để thoát.\n" + "-" * 50)
@@ -155,56 +155,68 @@ async def main():
                 session_id=session_id,
                 turn_id=f"turn-{turn}",
             )
+            from src.graph.langfuse_tracing import customer_turn_trace
 
-            try:
-                stream = graph.astream(
-                    state_input, config, stream_mode=["values", "debug"]
-                )
-            except Exception as error:
-                if checkpoint_ready and _is_pool_connection_error(error):
-                    print(f"[WARN] Pool checkpointer rớt: {error}")
-                    print("[INFO] Reopen pool 1 lần rồi chạy lại turn này...")
-                    await reopen_graph_async_checkpointer()
+            with customer_turn_trace(
+                session_id=session_id,
+                user_id=None,
+                channel="web_chat",
+                user_message=query,
+                turn_id=f"turn-{turn}",
+            ) as traced:
+                config = {**base_config, **(traced["config"] or {})}
+                try:
                     stream = graph.astream(
                         state_input, config, stream_mode=["values", "debug"]
                     )
-                else:
+                except Exception as error:
+                    if checkpoint_ready and _is_pool_connection_error(error):
+                        print(f"[WARN] Pool checkpointer rớt: {error}")
+                        print("[INFO] Reopen pool 1 lần rồi chạy lại turn này...")
+                        await reopen_graph_async_checkpointer()
+                        stream = graph.astream(
+                            state_input, config, stream_mode=["values", "debug"]
+                        )
+                    else:
+                        trace.run_failed(error)
+                        raise
+
+                trace.run_start(mode="cli", thread=session_id, checkpointer=checkpoint_ready)
+                last_values = None
+                try:
+                    async for mode, payload in stream:
+                        if mode == "values":
+                            last_values = payload
+                        elif mode == "debug":
+                            trace.debug_event(payload)
+                    trace.run_end(status="success")
+                except Exception as error:
+                    if checkpoint_ready and _is_pool_connection_error(error):
+                        trace.run_failed(error)
+                        print(f"[WARN] Turn {turn} rớt pool giữa chừng: {error}")
+                        print("[INFO] Reopen pool 1 lần — turn này giữ lại, bạn Enter để chạy lại.")
+                        await reopen_graph_async_checkpointer()
+                        continue
                     trace.run_failed(error)
                     raise
 
-            trace.run_start(mode="cli", thread=session_id, checkpointer=checkpoint_ready)
-            last_values = None
-            try:
-                async for mode, payload in stream:
-                    if mode == "values":
-                        last_values = payload
-                    elif mode == "debug":
-                        trace.debug_event(payload)
-                trace.run_end(status="success")
-            except Exception as error:
-                if checkpoint_ready and _is_pool_connection_error(error):
-                    trace.run_failed(error)
-                    print(f"[WARN] Turn {turn} rớt pool giữa chừng: {error}")
-                    print("[INFO] Reopen pool 1 lần — turn này giữ lại, bạn Enter để chạy lại.")
-                    await reopen_graph_async_checkpointer()
-                    continue
-                trace.run_failed(error)
-                raise
+                if isinstance(last_values, dict):
+                    try:
+                        from src.api.routers.graph_runner import response_from_graph
 
-            if isinstance(last_values, dict):
-                try:
-                    from src.api.routers.graph_runner import response_from_graph
-
-                    reply = response_from_graph(last_values).get("reply")
-                    if reply:
-                        print(f"[Turn {turn}] Agent > {reply}")
-                except Exception:
-                    pass  # node trace above already shows where it stopped.
+                        reply = response_from_graph(last_values).get("reply")
+                        if reply:
+                            traced["output"] = reply
+                            print(f"[Turn {turn}] Agent > {reply}")
+                    except Exception:
+                        pass  # node trace above already shows where it stopped.
 
             print("-" * 50)
             turn += 1
     finally:
         await close_graph_async_checkpointer()
+        from src.graph.langfuse_tracing import flush_traces
+        flush_traces()
 
 
 if __name__ == "__main__":

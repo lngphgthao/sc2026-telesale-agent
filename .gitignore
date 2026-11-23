@@ -1,11 +1,12 @@
-# Secrets and local environment files. Keep the checked-in template.
+# Secret và env local. Mẫu được commit: .env.example, .env.eval.example, frontend/.env.example.
+# Khớp cả .env ở root lẫn frontend/.env và frontend/.env.local.
 .env
 .env.*
 .env*.local
 !.env.example
 !.env.eval.example
 
-# Python environments, bytecode, test caches, and coverage output.
+# Python: môi trường, bytecode, cache test.
 .venv/
 .conda/
 .models/
@@ -24,7 +25,7 @@ htmlcov/
 coverage/
 .codex/
 
-# Local databases, service state, and evaluation runs.
+# Database local, state dịch vụ, artifact đã sinh.
 *.db
 *.sqlite
 *.sqlite3
@@ -34,7 +35,7 @@ data/qdrant_storage/
 data/processed/
 data/memory/
 
-# Build output and installed frontend dependencies.
+# Build và dependency frontend.
 node_modules/
 frontend/node_modules/
 .next/
@@ -49,27 +50,28 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Local editor files and logs.
-.cursor/plans/
+# Editor. Commit .cursor/rules/; plans và settings.json ở lại máy.
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
 .vscode/
 .idea/
 *.log
 .DS_Store
 Thumbs.db
 
-# Sensitive exports and local reports.
+# Export và báo cáo local. Không commit dump hay PDF xuất tay.
 supabase_memory_dump.md
 reports/
 *.dump.md
-
 *.pdf
 .write.lock
-AGENTS.md
-# !/AGENTS.md
 graphify-out/
-supabase/.branches
-supabase/.temp
 
+# Next ghi lại frontend/AGENTS.md mỗi lần npm run dev. AGENTS.md ở root vẫn được track.
+frontend/AGENTS.md
+
+# Run eval. Giữ một snapshot mẫu; mọi run khác bị bỏ.
 eval/runs/
 !runs/
 runs/*

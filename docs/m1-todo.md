@@ -20,7 +20,7 @@ Cập nhật: 2026-11-17. Nguồn: [đề chính thức](../SUDO%20CODE%202026%2
 - Run này ghi RQR baseline/full 32,1%/11,8%, CCR 14,3%/57,1%, TSR 85,7%/100%, HR giá/KM 11,1%/0%. **Chỉ là số tạm**: `Qualified for metrics: False`, nhãn cần audit.
 - Cùng run: TTFT p95 12.069ms, Total p95 20.893ms, Call Brief p95 1.521ms. Thống kê sau loại warmup còn 49 lượt; kết luận hiệu năng còn tạm theo protocol của runner. Mẫu này vượt ngưỡng TTFT/Total.
 - [Manifest testset-v4-openai-20261117-202233](../runs/testset-v4-openai-20261117-202233/full.run.json) đang ghi `interrupted` tại lúc đọc; không dùng như bằng chứng benchmark hoàn chỉnh.
-- [Assessment 08/11](repo-assessment.md) và [tiến độ 10/11](btc-progress.md) là nguồn tham khảo lịch sử. Knowledge Gap Loop hiện đã có [implementation và hướng dẫn](knowledge-gap-loop.md); cần cập nhật bằng chứng thay vì giữ kết luận cũ “chưa có loop”.
+- Knowledge Gap Loop hiện đã có [implementation và hướng dẫn](knowledge-gap-loop.md). Cần bằng chứng vòng 0/1 trên cùng bộ test, không kết luận từ checklist này.
 
 ## 2. Dữ liệu và xử lý tiếng Việt — C.1, D
 

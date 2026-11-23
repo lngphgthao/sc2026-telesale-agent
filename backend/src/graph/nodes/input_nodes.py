@@ -439,11 +439,14 @@ def classify_intake(text: str) -> Dict[str, Any]:
     """Ask a model, separate from plan_step, which intake action this message is."""
     from langchain_core.messages import HumanMessage, SystemMessage
 
+    from src.graph.langfuse_prompts import INTAKE, arm_prompt, production_text
     from src.graph.nodes.planner import planner_candidates
     from src.graph.provider_calls import call_model
 
     shown = text if len(text) <= 6000 else ""
-    messages = [SystemMessage(content=INTAKE_PROMPT), HumanMessage(content=f"character_count: {len(text)}\nmessage:\n{shown}")]
+    instruction, prompt_client = production_text(INTAKE, INTAKE_PROMPT)
+    messages = [SystemMessage(content=instruction), HumanMessage(content=f"character_count: {len(text)}\nmessage:\n{shown}")]
+    arm_prompt(prompt_client)
     response = None
     try:
         for item in call_model(planner_candidates(with_tools=False), messages, [], streaming=False):

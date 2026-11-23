@@ -137,6 +137,8 @@ Reject the reply when it does any of the following:
 - States a return window or an exchange fee that differs from policy.lookup facts. When return_days is 7 and exchange_fee_vnd is 0, agreeing with 14 days or a 20.000 fee fails. The reply must give those current numbers and say the rule has applied since 2026-10-01.
 """.strip()
 
+OUTPUT_REVIEW_RETRY_PROMPT = """Invalid: lookup_questions has {{count}} items. Reply again with only JSON {"pass": true, "unanswered": [integer indexes 0..{{max_index}}, or empty list]}."""
+
 
 def _parse_review(content: str) -> Dict[str, Any]:
     start, end = content.find("{"), content.rfind("}")
@@ -206,42 +208,49 @@ def review_output(case: Dict[str, Any]) -> Dict[str, Any]:
     the reviewer is asked once more here instead of sending the planner to rewrite a good reply."""
     from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
     from src.config import get_chat_llm
+    from src.graph.langfuse_prompts import OUTPUT_REVIEW, OUTPUT_REVIEW_RETRY, link_prompt, production_text
     model = get_chat_llm()
     if model is None:
         return {"pass": False, "reason": "Output review is unavailable.", "infra": True}
-    messages = [SystemMessage(content=OUTPUT_REVIEW_PROMPT), HumanMessage(content=json.dumps(case, ensure_ascii=False, default=str))]
+    instruction, prompt_client = production_text(OUTPUT_REVIEW, OUTPUT_REVIEW_PROMPT)
+    messages = [SystemMessage(content=instruction), HumanMessage(content=json.dumps(case, ensure_ascii=False, default=str))]
     count = len(case.get("lookup_questions") or [])
     verdict: Dict[str, Any] = {}
-    for attempt in range(2 if count else 1):
-        response = None
-        for transport_try in range(2):
-            started = time.monotonic()
+    with link_prompt(prompt_client):
+        for attempt in range(2 if count else 1):
+            response = None
+            for transport_try in range(2):
+                started = time.monotonic()
+                try:
+                    response = model.invoke(messages)
+                    break
+                except Exception:
+                    logger.warning("output review failed (try %d)", transport_try + 1, exc_info=True)
+                    if time.monotonic() - started > 5:
+                        break  # a slow failure is a timeout; a second wait would only double the delay
+            if response is None:
+                return {"pass": False, "reason": "Output review is unavailable.", "infra": True}
+            content = getattr(response, "content", "")
+            if isinstance(content, list):
+                content = " ".join(str(item.get("text", "")) if isinstance(item, dict) else str(item) for item in content)
             try:
-                response = model.invoke(messages)
-                break
-            except Exception:
-                logger.warning("output review failed (try %d)", transport_try + 1, exc_info=True)
-                if time.monotonic() - started > 5:
-                    break  # a slow failure is a timeout; a second wait would only double the delay
-        if response is None:
-            return {"pass": False, "reason": "Output review is unavailable.", "infra": True}
-        content = getattr(response, "content", "")
-        if isinstance(content, list):
-            content = " ".join(str(item.get("text", "")) if isinstance(item, dict) else str(item) for item in content)
-        try:
-            verdict = _parse_review(str(content or ""))
-        except (ValueError, TypeError, json.JSONDecodeError):
-            logger.warning("output review was not a pass or fail decision")
-            return {"pass": False, "reason": "Output review did not return a decision.", "infra": True}
-        if not verdict["pass"] or not count or _valid_unanswered(verdict, count):
-            return verdict
-        logger.warning("output review passed without a valid unanswered list (attempt %d): %r", attempt + 1, str(content)[:300])
-        messages = messages + [
-            AIMessage(content=str(content or "")),
-            HumanMessage(content=f'Invalid: lookup_questions has {count} items. Reply again with only JSON '
-                                 f'{{"pass": true, "unanswered": [integer indexes 0..{count - 1}, or empty list]}}.')]
-    verdict.pop("unanswered", None)
-    return verdict
+                verdict = _parse_review(str(content or ""))
+            except (ValueError, TypeError, json.JSONDecodeError):
+                logger.warning("output review was not a pass or fail decision")
+                return {"pass": False, "reason": "Output review did not return a decision.", "infra": True}
+            if not verdict["pass"] or not count or _valid_unanswered(verdict, count):
+                return verdict
+            logger.warning("output review passed without a valid unanswered list (attempt %d): %r", attempt + 1, str(content)[:300])
+            retry, _ = production_text(
+                OUTPUT_REVIEW_RETRY,
+                OUTPUT_REVIEW_RETRY_PROMPT,
+                {"count": count, "max_index": count - 1},
+            )
+            messages = messages + [
+                AIMessage(content=str(content or "")),
+                HumanMessage(content=retry)]
+        verdict.pop("unanswered", None)
+        return verdict
 
 
 _INTERNAL_LEAKS = (
@@ -418,6 +427,7 @@ def customer_needs_human(state: AgentState) -> bool:
     """Ask the provider chain after answer retries. A model failure stays with the assistant."""
     from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
     from src.config import get_chat_llm
+    from src.graph.langfuse_prompts import HANDOFF_DECISION, link_prompt, production_text
     model = get_chat_llm()
     context = state.get("current_call_context") or {}
     from src.graph.tool_gates import asks_for_handoff
@@ -430,10 +440,12 @@ def customer_needs_human(state: AgentState) -> bool:
     if model is None:
         return False
     try:
-        response = model.invoke([
-            SystemMessage(content=HANDOFF_DECISION_PROMPT),
-            HumanMessage(content=json.dumps(case, ensure_ascii=False)),
-        ])
+        instruction, prompt_client = production_text(HANDOFF_DECISION, HANDOFF_DECISION_PROMPT)
+        with link_prompt(prompt_client):
+            response = model.invoke([
+                SystemMessage(content=instruction),
+                HumanMessage(content=json.dumps(case, ensure_ascii=False)),
+            ])
     except Exception:
         logger.warning("handoff decision failed", exc_info=True)
         return False

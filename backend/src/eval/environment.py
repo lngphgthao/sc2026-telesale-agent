@@ -186,6 +186,7 @@ def configure_test_environment() -> None:
     _storage_override.set(True)  # Standalone setup process only.
     os.environ["LANGCHAIN_TRACING_V2"] = "false"
     os.environ["LANGSMITH_TRACING"] = "false"
+    os.environ["LANGFUSE_ENABLED"] = "false"
 
 
 def authorize(token: str | None) -> None:

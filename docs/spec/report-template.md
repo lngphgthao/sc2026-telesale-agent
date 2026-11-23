@@ -2,7 +2,7 @@
 
 **Chưa có số liệu — không dùng file này làm báo cáo đã chạy.** Dùng cho R23–R28/R35–R36; thay `chưa đo` bằng giá trị lấy từ artifact thực và dẫn đường dẫn run. Không sửa số bằng tay để khớp ngưỡng.
 
-Theo dõi trạng thái và người phụ trách tại [bảng tiêu chí BTC](../btc-progress.md); nguồn yêu cầu là Markdown chính thức theo [quy ước nguồn](README.md).
+Checklist nghiệm thu nằm ở [m1-todo.md](../m1-todo.md). Nguồn yêu cầu là Markdown chính thức theo [quy ước nguồn](README.md).
 
 ## 1. Cấu hình và khả năng tái lập
 

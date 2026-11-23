@@ -1,4 +1,37 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { NextConfig } from "next";
+
+// Next chỉ tự đọc frontend/.env*. Máy chạy cả hai service dùng một .env ở root.
+// Chỉ copy ba biến này; key LLM và database không vào process của Next.
+const ROOT_ENV_KEYS = [
+	"BACKEND_URL",
+	"BACKEND_INTERNAL_TOKEN",
+	"ASR_PUBLIC_WS_URL",
+];
+
+function loadRootEnv() {
+	const file = path.resolve(process.cwd(), "..", ".env");
+	if (!fs.existsSync(file)) return;
+	for (const raw of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
+		const line = raw.trim();
+		if (!line || line.startsWith("#")) continue;
+		const eq = line.indexOf("=");
+		if (eq <= 0) continue;
+		const key = line.slice(0, eq).trim();
+		if (!ROOT_ENV_KEYS.includes(key) || process.env[key]) continue;
+		let value = line.slice(eq + 1).trim();
+		if (
+			(value.startsWith('"') && value.endsWith('"')) ||
+			(value.startsWith("'") && value.endsWith("'"))
+		) {
+			value = value.slice(1, -1);
+		}
+		process.env[key] = value;
+	}
+}
+
+loadRootEnv();
 
 const nextConfig: NextConfig = {
 	reactStrictMode: true,

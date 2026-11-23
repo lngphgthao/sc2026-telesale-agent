@@ -1,4 +1,4 @@
-# Database schemas
+# Schema database
 
 Hai schema được giữ cùng lúc. Chúng không phải hai tên của một thiết kế.
 
@@ -28,10 +28,6 @@ Các bảng trong migration local:
 
 Backend vẫn đọc `working_events`, `episodic_memory` và checkpoint LangGraph. Những bảng đó không còn trên database Supabase sau `20261028160000_match_target_schema.sql`. Đừng chạy `run_migration.py` lên database này.
 
-## Tài liệu tham chiếu
+## Script cũ
 
-`supabase_current_schema.md` là snapshot sinh bởi `scripts/database/inspect_supabase_schema.py`. `database_format_rule.md` ghi quy tắc định dạng ID/field cho từng bảng, dẫn xuất từ snapshot đó.
-
-## Tài liệu cũ
-
-Các bản mô tả trước đó nằm trong `docs/database/archive/`. Script một lần và seeder CRM cũ nằm trong `scripts/database/archive/`.
+Seeder CRM và script audit một lần nằm trong `scripts/database/archive/`. `scripts/database/inspect_supabase_schema.py` có thể sinh lại một dump schema; dump đó không phải mục lục đang dùng.

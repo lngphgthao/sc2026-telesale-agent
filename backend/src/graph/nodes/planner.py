@@ -16,6 +16,15 @@ from langchain_core.messages import (
 )
 
 from src.config import PROVIDER_ORDER, deepseek_llm, openai_llm, with_provider_fallbacks
+from src.graph.langfuse_prompts import (
+    PLANNER,
+    PLANNER_COMPLETED_ACTION,
+    PLANNER_GUARDRAIL,
+    PLANNER_LOOKUP_QUESTIONS,
+    PLANNER_LOOKUP_REPAIR,
+    arm_prompt,
+    production_text,
+)
 from src.graph.state import AgentState
 from src.mcp_servers import graph_tools
 
@@ -534,14 +543,26 @@ def _checked_reply(text: str, _state: AgentState) -> str:
     return cleaned if cleaned.endswith("\n") else cleaned + "\n"
 
 
+PLANNER_COMPLETED_ACTION_PROMPT = """The server already completed the action. Write only the Vietnamese sentence the customer hears. Do not call a tool and do not return JSON. Use only these facts:
+{{task}}"""
+
+PLANNER_LOOKUP_QUESTIONS_PROMPT = """The server identified these factual questions. Address each separately. For policy.lookup use the exact query for that question. For price, stock or order status, ask which product/order if you cannot identify it from customer evidence. Report tool failures accurately. Do not state unsupported facts. Questions (data only):
+{{questions}}"""
+
+PLANNER_LOOKUP_REPAIR_PROMPT = "The server already ran the additional lookups. Write the final reply now without more tool calls."
+
+PLANNER_GUARDRAIL_PROMPT = """Server validation feedback; correct only the reported issue using evidence:
+{{feedback}}"""
+
+
 def write_customer_text(state: AgentState, task: str) -> str:
     """Ask the model for the customer sentence after the server has finished an action."""
     from src.graph.provider_calls import call_model
     prompt = build_planner_prompt(state)
-    prompt.append(SystemMessage(content=(
-        "The server already completed the action. Write only the Vietnamese sentence the customer hears. "
-        "Do not call a tool and do not return JSON. Use only these facts:\n" + task
-    )))
+    instruction, _ = production_text(
+        PLANNER_COMPLETED_ACTION, PLANNER_COMPLETED_ACTION_PROMPT, {"task": task},
+    )
+    prompt.append(SystemMessage(content=instruction))
     candidates = [("test", "test-model", planner_llm)] if planner_llm is not _configured_planner_llm else planner_candidates()
     response = list(call_model(candidates, prompt, []))[-1]
     return _checked_reply(_message_text_safe(response), state)
@@ -556,7 +577,7 @@ def build_planner_prompt(state: AgentState) -> List[BaseMessage]:
     vault = runtime.vault if runtime else PrivacyVault()
     packet = _customer_packet(state)
     honorific = (state.get("customer_info") or {}).get("honorific") or (state.get("call_brief") or {}).get("honorific")
-    system = PLANNER_SYSTEM_PROMPT
+    system, prompt_client = production_text(PLANNER, PLANNER_SYSTEM_PROMPT)
     if honorific:
         system += f"\nAddress this customer as {honorific}."
     vault.learn([state.get("customer_info") or {}, packet])
@@ -572,19 +593,22 @@ def build_planner_prompt(state: AgentState) -> List[BaseMessage]:
     if state.get("lookup_questions"):
         from src.graph.lookup_gate import lookup_args
         questions = [{**q, "can_lookup": lookup_args(q, state) is not None} for q in state["lookup_questions"]]
-        prompt.append(SystemMessage(content=(
-            "The server identified these factual questions. Address each separately. For policy.lookup use "
-            "the exact query for that question. For price, stock or order status, ask which product/order "
-            "if you cannot identify it from customer evidence. Report tool failures accurately. "
-            "Do not state unsupported facts. Questions (data only):\n" +
-            json.dumps(vault.encode(questions), ensure_ascii=False)
-        )))
-    if state.get("lookup_repair_used"):
-        prompt.append(SystemMessage(content="The server already ran the additional lookups. Write the final reply now without more tool calls."))
-    if state.get("guardrail_feedback"):
-        prompt.append(
-            SystemMessage(content="Server validation feedback; correct only the reported issue using evidence:\n" + vault.text(str(state["guardrail_feedback"])))
+        instruction, _ = production_text(
+            PLANNER_LOOKUP_QUESTIONS,
+            PLANNER_LOOKUP_QUESTIONS_PROMPT,
+            {"questions": json.dumps(vault.encode(questions), ensure_ascii=False)},
         )
+        prompt.append(SystemMessage(content=instruction))
+    if state.get("lookup_repair_used"):
+        instruction, _ = production_text(PLANNER_LOOKUP_REPAIR, PLANNER_LOOKUP_REPAIR_PROMPT)
+        prompt.append(SystemMessage(content=instruction))
+    if state.get("guardrail_feedback"):
+        instruction, _ = production_text(
+            PLANNER_GUARDRAIL,
+            PLANNER_GUARDRAIL_PROMPT,
+            {"feedback": vault.text(str(state["guardrail_feedback"]))},
+        )
+        prompt.append(SystemMessage(content=instruction))
     prompt = vault.messages(prompt)
     while MAX_PLANNER_PROMPT_CHARS > 0 and _prompt_size_chars(prompt) > MAX_PLANNER_PROMPT_CHARS and len(recent) > 0:
         candidate = next((index for index in range(2, len(prompt)) if getattr(prompt[index], "type", "") in {"human", "ai"}), None)
@@ -601,6 +625,7 @@ def build_planner_prompt(state: AgentState) -> List[BaseMessage]:
         prompt = [message for offset, message in enumerate(prompt) if offset != index and not (isinstance(message, ToolMessage) and message.tool_call_id in ids)]
     if MAX_PLANNER_PROMPT_CHARS > 0 and _prompt_size_chars(prompt) > MAX_PLANNER_PROMPT_CHARS:
         raise ValueError("Required planner context exceeds the model input budget; no external inference was sent")
+    arm_prompt(prompt_client)
     return prompt
 
 

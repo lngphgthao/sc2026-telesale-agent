@@ -77,7 +77,7 @@ R25 là **ngưỡng kỳ vọng nêu trong đề**, không tự diễn giải th
 
 ## Kết quả đối chiếu Markdown chính thức (2026-11-08)
 
-Các quota dataset, ba tầng memory, continuity, tool, MCP/A2A, ngưỡng latency/metric, feedback vòng 0/1 và artifact nộp giữ nguyên nội dung đã đặc tả. Tham chiếu số trang PDF được thay bằng mục trong Markdown. Trọng số G được đưa vào [bảng theo dõi tiến độ](../btc-progress.md): 12/22/15/15/13/13/5/5%, tổng 100%; bonus tối đa +5% chỉ sau M1.
+Các quota dataset, ba tầng memory, continuity, tool, MCP/A2A, ngưỡng latency/metric, feedback vòng 0/1 và artifact nộp giữ nguyên nội dung đã đặc tả. Tham chiếu số trang PDF được thay bằng mục trong Markdown. Trọng số G trong đề: 12/22/15/15/13/13/5/5%, tổng 100%; bonus tối đa +5% chỉ sau M1.
 
 | Mã | Điểm trong nguồn chính thức | Cách xử lý trong docs và nghiệm thu |
 |---|---|---|

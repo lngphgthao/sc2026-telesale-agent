@@ -1,30 +1,36 @@
-# Architecture overview
+# Kiến trúc hiện tại
 
-## Request path
+## Đường một request
 
 ```text
-Browser → Next.js app → Next.js API proxy → FastAPI router
-        → LangGraph agent → business tools and memory
-        → response and trace → browser
+Trình duyệt → app Next.js → proxy /api của Next.js → router FastAPI
+            → graph LangGraph → tool nghiệp vụ và memory
+            → câu trả lời, trace → trình duyệt
 ```
 
-The frontend owns presentation and browser-side request handling. The FastAPI routers adapt HTTP requests to the agent. The graph owns turn orchestration; tools own business operations, while memory and infrastructure modules own persistence and external service access.
+Frontend giữ giao diện. Proxy Next.js giữ `BACKEND_INTERNAL_TOKEN` và không đưa token ra trình duyệt. Router FastAPI đổi HTTP thành một lượt agent. Graph điều phối lượt; tool giữ nghiệp vụ; memory và service giữ dữ liệu và client ngoài.
 
-## Directory ownership
+## Ai sở hữu thư mục nào
 
-- `frontend/src/app/`: Next.js routes and API proxy handlers.
-- `frontend/src/features/`: UI and client behavior grouped by product feature.
-- `backend/src/api/`: HTTP schemas, dependencies, and routers.
-- `backend/src/graph/`: agent state, nodes, routing, and tracing.
-- `backend/src/tools/`: callable business tools.
-- `backend/src/memory/`: working, profile, and semantic retrieval memory.
-- `backend/src/services/`: clients and service adapters.
-- `data/`: reference inputs and schemas. Keep existing benchmark paths stable.
-- `generated/`: generated scenarios, transcripts, and related artifacts.
-- `data_gen/`: dataset, test-set, and audio generation. ASR scoring uses `backend/src/asr`.
-- `eval/`: scenario runner, trace validation, and evaluation commands.
-- `scripts/`: explicit database and development commands.
-- `backend/tests/`: backend unit and integration tests.
-- `tests/`: cross-service and Docker smoke tests.
+- `frontend/src/app/`: route Next.js và proxy API.
+- `frontend/src/features/`: giao diện theo tính năng.
+- `backend/src/api/`: schema HTTP, dependency và router.
+- `backend/src/graph/`: state, node, routing, trace.
+- `backend/src/tools/`: tool nghiệp vụ.
+- `backend/src/memory/`: working memory, profile PostgreSQL, RAG.
+- `backend/src/services/`: client LLM, embedding, Qdrant, ASR, Telegram.
+- `data/`: dữ liệu tham chiếu. Giữ nguyên đường dẫn benchmark.
+- `generated/`: scenario và transcript đã sinh.
+- `data_gen/`: pipeline sinh dataset và audio.
+- `eval/`: runner, kiểm tra trace, chấm điểm.
+- `scripts/`: lệnh database và lệnh phát triển.
+- `backend/tests/`: unit và integration backend.
+- `tests/`: smoke xuyên service và Docker.
 
-The Python package is currently named `src`; commands run from the repository root must include `backend` on `PYTHONPATH`. Docker sets this path for the backend container.
+Package Python tên `src`. Lệnh từ root repo cần `backend` trên `PYTHONPATH`. Container backend tự đặt đường này.
+
+## Ranh giới khi có người ngoài gọi được
+
+Chat đang chạy dùng OpenAI và DeepSeek theo `LLM_PROVIDER_ORDER`. Embedding RAG mặc định là OpenAI; BGE-M3 chỉ khi được bật. Profile khách nằm ở PostgreSQL.
+
+`ENV=production` bắt buộc `BACKEND_INTERNAL_TOKEN`, tắt `/docs`, và từ chối `/api` nếu token rỗng. CORS chỉ origin trong `FRONTEND_ORIGIN`. MCP HTTP tắt trừ khi `MCP_HTTP_ENABLED=true`; graph không cần mount đó. Eval dùng token và schema riêng, xem [eval/README.md](../eval/README.md).

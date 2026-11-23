@@ -31,8 +31,7 @@ from src.memory.working.postgres_store import (
 )
 from sqlalchemy import inspect
 
-# Tables the app schema is expected to contain. The older target write-up is
-# docs/database/archive/SC2026_database_schema_simplified.md.
+# Tables the app schema is expected to contain.
 SIMPLIFIED_TABLES = (
     "customers",
     "orders",

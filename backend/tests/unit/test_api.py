@@ -1,10 +1,18 @@
 import codecs
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 from langchain_core.messages import HumanMessage
 
 from src.api.main import app
+
+
+@pytest.fixture(autouse=True)
+def _dev_api_without_token(monkeypatch):
+    """Chat tests call /api directly. A developer token in .env must not turn them into 401s."""
+    monkeypatch.setenv("ENV", "development")
+    monkeypatch.delenv("BACKEND_INTERNAL_TOKEN", raising=False)
 
 
 def test_probe_paths_are_left_out_of_the_access_log():
@@ -303,3 +311,42 @@ def test_chat_end_session_missing_required_session_id():
         json={"customer_id": "cust-abc"},
     )
     assert response.status_code == 422
+
+
+def test_production_refuses_to_start_without_internal_token(monkeypatch):
+    from src.api.dependencies import assert_public_auth_configured
+    from src.api.errors import ApiError
+    from src.api.dependencies import require_internal_token
+
+    monkeypatch.setenv("ENV", "production")
+    monkeypatch.delenv("BACKEND_INTERNAL_TOKEN", raising=False)
+    with pytest.raises(RuntimeError):
+        assert_public_auth_configured()
+    with pytest.raises(ApiError) as caught:
+        require_internal_token(None)
+    assert caught.value.status_code == 401
+
+
+def test_cors_rejects_a_wildcard_origin(monkeypatch):
+    from src.api.main import cors_origins
+
+    monkeypatch.setenv("FRONTEND_ORIGIN", "*")
+    with pytest.raises(RuntimeError):
+        cors_origins()
+
+
+def test_mcp_http_is_off_unless_enabled(monkeypatch):
+    from src.mcp_servers import mount_mcp
+
+    monkeypatch.delenv("MCP_HTTP_ENABLED", raising=False)
+
+    class _App:
+        def __init__(self):
+            self.mounted: list[str] = []
+
+        def mount(self, path, _application):
+            self.mounted.append(path)
+
+    application = _App()
+    mount_mcp(application)
+    assert application.mounted == []
