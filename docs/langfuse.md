@@ -52,7 +52,7 @@ python -m uvicorn src.api.main:app --app-dir backend --host 0.0.0.0 --port 8000 
 
 Gửi một lượt trên UI. Trong Langfuse, mở project → Tracing. Mỗi lượt là một trace tên `answer-customer`. SĐT và địa chỉ được che trước khi gửi sang Langfuse.
 
-Runner eval tự đặt `LANGFUSE_ENABLED=false` trong process chấm điểm, nên các run trong `eval/` không hiện trace.
+Process backend khi chạy eval tắt Langfuse, nên từng lượt trong run không thành trace `answer-customer`.
 
 ## 3. Prompt
 
@@ -69,3 +69,11 @@ Sau đó sửa prompt trên UI Langfuse và giữ nhãn `production`. Backend l�
 `shop/planner`, `shop/planner-completed-action`, `shop/planner-lookup-questions`, `shop/planner-lookup-repair`, `shop/planner-guardrail`, `shop/intake`, `shop/output-review`, `shop/output-review-retry`, `shop/handoff-decision`, `shop/advise-products`, `shop/session-summary`.
 
 Đổi prompt trong code rồi muốn Langfuse khớp lại thì chạy lại script publish.
+
+## 4. Số BTC
+
+`eval/evaluate.py` chấm xong thì ghi một trace tên `btc-eval` nếu `LANGFUSE_ENABLED=true` trong `.env`. Trace đó chứa score lấy từ `reference_eval`, không phải thời gian span trên UI.
+
+Score gồm RQR, CCR, TSR, TSR ca khó, hallucination, hallucination giá/KM, guardrail, số lượt trung bình, số cuộc đến khi chốt, cùng các số baseline và mức giảm RQR. Latency là p95 của TTFT, total và Call Brief trong trace log. `btc_qualified` là 1 khi run đủ điều kiện đưa vào nghiệm thu.
+
+Trong Langfuse, lọc trace `btc-eval`. Chạy lại cùng `run_id` thì score ghi đè, không tạo bộ số thứ hai. Langfuse tắt hoặc không đăng nhập được thì lệnh chấm vẫn xong và in `Langfuse scores: skipped`.
