@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import statistics
 import sys
 import subprocess
@@ -319,6 +320,20 @@ def main(argv=None):
             # Preserve the evaluator's bytes, including all its original metrics.
             raw_path.replace(args.out)
         summary_path.write_text(render_summary(report, args), encoding="utf-8")
+        if "PYTEST_CURRENT_TEST" not in os.environ:
+            from dotenv import load_dotenv
+            load_dotenv(ROOT / ".env", override=False)
+        from src.graph.langfuse_eval import publish_btc_scores
+        run_id = args.out.parent.name
+        manifest_path = args.trace.with_suffix(".run.json")
+        if manifest_path.exists():
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                manifest = {}
+            if isinstance(manifest.get("run_id"), str) and manifest["run_id"]:
+                run_id = manifest["run_id"]
+        print("Langfuse scores:", publish_btc_scores(report, run_id=run_id) or "skipped")
         for name, key in (("RQR", "repeat_question_rate"), ("CCR", "context_carryover_rate"), ("TSR", "task_success_rate")):
             print(f"{name}: full={report['system'][key]['value']}%; baseline={report['baseline'][key]['value']}%")
         print("HR price/promo:", report["system"]["hallucination_rate"]["price_promo_only"]["value"])
