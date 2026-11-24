@@ -158,8 +158,12 @@ def _hedged_invoke(model, messages, hedge_after, event):
         pool.shutdown(wait=False, cancel_futures=True)
 
 
-def call_model(candidates, messages, tools, streaming=False):
+def call_model(candidates, messages, tools, streaming=False, *, langfuse_prompt=None):
     """Retry only before public output; reset uncommitted prefixes explicitly."""
+    from src.graph.langfuse_prompts import link_prompt, pop_prompt
+
+    if langfuse_prompt is None:
+        langfuse_prompt = pop_prompt()
     runtime = current_turn.get()
     budget = input_budget(messages, tools)
     retry_used = False
@@ -185,21 +189,21 @@ def call_model(candidates, messages, tools, streaming=False):
                                            "message": "Provider admission lock timed out"})
                 event["wait_ms"] = round((time.perf_counter() - started) * 1000 + _reserve(gate, provider, budget["estimated_input_tokens"], runtime))
                 hedge_after = hedge_seconds()
-                if not streaming and provider != "test" and hedge_after > 0:
-                    # A hedged invoke cuts the 9-10 s provider stalls. Streams are not hedged: a
-                    # partially emitted stream must not be replaced.
-                    responses = [_hedged_invoke(model, messages, hedge_after, event)]
-                else:
-                    responses = model.stream(messages) if streaming else [model.invoke(messages)]
-                for response in responses:
-                    usage = getattr(response, "usage_metadata", None)
-                    if usage:
-                        from langchain_core.messages.ai import add_usage
-                        event["usage"] = add_usage(event["usage"], usage)
-                    metadata = getattr(response, "response_metadata", {}) or {}
-                    event["request_id"] = metadata.get("request_id") or event.get("request_id")
-                    yielded = True
-                    yield response
+                with link_prompt(langfuse_prompt):
+                    if not streaming and provider != "test" and hedge_after > 0:
+                        # Hedged invoke cắt đuôi 9-10 s của provider. Stream không hedge: không thay thế stream đã phát một phần.
+                        responses = [_hedged_invoke(model, messages, hedge_after, event)]
+                    else:
+                        responses = model.stream(messages) if streaming else [model.invoke(messages)]
+                    for response in responses:
+                        usage = getattr(response, "usage_metadata", None)
+                        if usage:
+                            from langchain_core.messages.ai import add_usage
+                            event["usage"] = add_usage(event["usage"], usage)
+                        metadata = getattr(response, "response_metadata", {}) or {}
+                        event["request_id"] = metadata.get("request_id") or event.get("request_id")
+                        yielded = True
+                        yield response
                 event.update(status="succeeded", code=None, http_status=200)
                 event["usage_status"] = "reported" if event["usage"] and event["usage"].get("total_tokens", 0) > 0 else "unavailable"
                 if event["usage_status"] == "unavailable":

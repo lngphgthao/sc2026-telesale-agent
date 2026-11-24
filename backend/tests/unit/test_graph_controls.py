@@ -760,6 +760,7 @@ def test_policy_lookup_uses_public_qdrant_text_for_the_selected_file(monkeypatch
                 },
             ]
 
+    monkeypatch.setenv("RAG_RETRIEVER", "legacy")
     monkeypatch.setattr(
         "src.tools.tool_repository._get_catalog_engine",
         lambda: Engine(),

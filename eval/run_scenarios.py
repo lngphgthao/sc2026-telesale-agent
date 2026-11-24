@@ -45,8 +45,12 @@ class Backend:
             raise ValueError("Backend URL must not contain credentials; use SC2026_EVAL_TOKEN")
         if parsed.scheme != "https" and parsed.host not in {"localhost", "127.0.0.1", "::1"}:
             raise ValueError("Remote evaluation backends require HTTPS")
+        headers = {"X-SC2026-Eval-Token": token}
+        internal = os.getenv("BACKEND_INTERNAL_TOKEN", "").strip()
+        if internal:
+            headers["X-Internal-Token"] = internal
         self.client = httpx.Client(base_url=url.rstrip("/"), timeout=timeout,
-                                   headers={"X-SC2026-Eval-Token": token},
+                                   headers=headers,
                                    trust_env=parsed.host not in {"localhost", "127.0.0.1", "::1"})
         self.timeout, self.retries = timeout, retries
 
@@ -190,7 +194,7 @@ def run(args) -> int:
                 "seed": args.simulator_seed, "temperature": 0.3, "max_customer_turns": 12,
                 "model": MODEL, "provider": PROVIDER,
                 "controller_sha256": hashlib.sha256((ROOT / "eval/customer_simulator.py").read_bytes()).hexdigest(),
-                "persona_sha256": hashlib.sha256((ROOT / "data/simulator/personas.json").read_bytes()).hexdigest(),
+                "persona_sha256": hashlib.sha256((ROOT / "BTC-cap-nhat-11-2026/simulator/personas.json").read_bytes()).hexdigest(),
             }
             from data_gen.manifests import verify_frozen, resolve_reference
             frozen = getattr(args, "frozen_manifest", None)

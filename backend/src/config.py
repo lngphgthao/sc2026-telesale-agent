@@ -11,7 +11,6 @@ from langchain_groq import ChatGroq
 from src.services.api_chat import APIChatOpenAI as ChatOpenAI
 
 from src.services.openai_embedder import OpenAIDenseEmbedder
-from src.services.mongo_store import MongoStore
 from src.services.vector_store import QdrantVectorStore
 
 load_dotenv(override=False)
@@ -119,7 +118,6 @@ def get_chat_llm():
 
 @dataclass
 class SharedConnections:
-    mongo_store: MongoStore
     vector_store: QdrantVectorStore
     dense_embedder: OpenAIDenseEmbedder
 
@@ -135,7 +133,6 @@ def get_shared_connections() -> SharedConnections:
         with _connections_lock:
             if _connections is None:
                 _connections = SharedConnections(
-                    mongo_store=MongoStore(),
                     vector_store=QdrantVectorStore(),
                     dense_embedder=OpenAIDenseEmbedder(),
                 )
@@ -152,6 +149,5 @@ def close_shared_connections() -> None:
     if connections is None:
         return
 
-    connections.mongo_store.close()
     connections.vector_store.close()
     connections.dense_embedder.session.close()

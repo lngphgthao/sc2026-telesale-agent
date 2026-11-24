@@ -32,8 +32,9 @@ class MockGeminiEmbedder:
 
 
 def test_gemini_bm25s_hybrid_search():
-    # 1. Initialize an in-memory Qdrant instance.
-    store = QdrantVectorStore()
+    # Không gọi QdrantVectorStore(): constructor mở backend/data/qdrant_storage,
+    # và lifespan của API đã giữ khóa thư mục đó trong cùng process.
+    store = QdrantVectorStore.__new__(QdrantVectorStore)
     store.client = QdrantClient(":memory:")
 
     collection_name = "products"

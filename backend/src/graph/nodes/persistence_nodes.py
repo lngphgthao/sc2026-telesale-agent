@@ -471,6 +471,7 @@ def advise_products(reply: str, candidates: List[Dict[str, Any]]) -> set[str]:
         return set()
     from langchain_core.messages import HumanMessage, SystemMessage
     from src.config import get_chat_llm
+    from src.graph.langfuse_prompts import ADVISE_PRODUCTS, link_prompt, production_text
     model = get_chat_llm()
     if model is None:
         return set()
@@ -479,10 +480,12 @@ def advise_products(reply: str, candidates: List[Dict[str, Any]]) -> set[str]:
         "candidates": [{"sku": sku, "name": item.get("name")} for sku, item in allowed.items()],
     }
     try:
-        response = model.invoke([
-            SystemMessage(content=ADVISE_PROMPT),
-            HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
-        ])
+        instruction, prompt_client = production_text(ADVISE_PRODUCTS, ADVISE_PROMPT)
+        with link_prompt(prompt_client):
+            response = model.invoke([
+                SystemMessage(content=instruction),
+                HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
+            ])
     except Exception:
         logger.warning("advised-product decision failed", exc_info=True)
         return set()
@@ -551,14 +554,17 @@ def summarize_session(events: List[Dict[str, Any]]) -> Optional[str]:
         return None
     from langchain_core.messages import HumanMessage, SystemMessage
     from src.config import get_chat_llm
+    from src.graph.langfuse_prompts import SESSION_SUMMARY, link_prompt, production_text
     model = get_chat_llm()
     if model is None:
         return None
     try:
-        response = model.invoke([
-            SystemMessage(content=SUMMARY_PROMPT),
-            HumanMessage(content=transcript),
-        ])
+        instruction, prompt_client = production_text(SESSION_SUMMARY, SUMMARY_PROMPT)
+        with link_prompt(prompt_client):
+            response = model.invoke([
+                SystemMessage(content=instruction),
+                HumanMessage(content=transcript),
+            ])
     except Exception:
         logger.warning("session summary failed", exc_info=True)
         return None

@@ -10,7 +10,7 @@ Tóm tắt theo code và artifact trong repository. “Chưa có số liệu” 
 
 **Tại sao không fine-tune?** Mục C.5 của đề cấm huấn luyện lại/fine-tune. Nhóm dùng retrieval và tool để cập nhật tri thức thường xuyên.
 
-**RAG khác customer memory? Có dùng chung vector DB?** KB là tri thức chung trong collection `products`/`policies`; profile memory là dữ liệu riêng theo khách, PostgreSQL là nguồn cấu trúc và Qdrant có collection riêng `customer_profile_memories`. Có thể cùng dịch vụ Qdrant nhưng tách collection và quyền.
+**RAG khác customer memory? Có dùng chung vector DB?** KB là tri thức chung trong collection `products`/`policies`. Profile khách chỉ ghi trên PostgreSQL, không ghi Qdrant.
 
 ## 2. Dữ liệu và chunking
 
@@ -26,11 +26,11 @@ Tóm tắt theo code và artifact trong repository. “Chưa có số liệu” 
 
 ## 3. Embedding và truy hồi
 
-**Embedding nào, đã so với model khác trên tiếng Việt chưa?** Production dùng Gemini `gemini-embedding-001`, 768 chiều mặc định, cùng BM25S. Benchmark mới dùng bge-m3 trên 60 câu policy BTC; xem [bảng so sánh](rag-retrieval-comparison.md). Chưa có benchmark tiếng Việt tổng quát hoặc multilingual-e5.
+**Embedding nào, đã so với model khác trên tiếng Việt chưa?** Đường đang chạy dùng OpenAI `text-embedding-3-small`, 1536 chiều, cùng BM25S. BGE-M3 là tuỳ chọn. Các bảng Gemini/`bge-m3` trong [rag-architecture.md](rag-architecture.md) và [bảng so sánh](rag-retrieval-comparison.md) là phép đo cũ. Chưa có benchmark tiếng Việt tổng quát hoặc multilingual-e5 trên đường OpenAI hiện tại.
 
-**Chuẩn hóa teencode/không dấu/code-switching?** Chưa thấy bước normalize query trước embedding; query được gửi trực tiếp cho Gemini và BM25S.
+**Chuẩn hóa teencode/không dấu/code-switching?** Chưa thấy bước normalize query trước embedding; query được gửi trực tiếp cho embedder và BM25S.
 
-**Dense, sparse hay hybrid?** Hybrid dense Gemini + sparse BM25S, kết quả hợp nhất bằng Qdrant RRF.
+**Dense, sparse hay hybrid?** Hybrid dense OpenAI + sparse BM25S, hợp nhất bằng Qdrant RRF.
 
 **Có rerank? Top-k bao nhiêu?** Production không có reranker sau Qdrant RRF: catalog lấy top 30 rồi trả tối đa 5; policy top 6; supporting chunks top 8. Benchmark riêng có TF-IDF/BGE rerank và sweep pool 10/20/30/50, không thay đổi production.
 

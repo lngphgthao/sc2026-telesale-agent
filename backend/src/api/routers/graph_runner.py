@@ -395,7 +395,7 @@ def _invoke_customer_turn_impl(
         }
     # The open call lives in memory. A checkpoint read is only for a process restart,
     # and that restart rebuilds history from the persisted turns above.
-    stream_config = None
+    from src.graph.langfuse_tracing import customer_turn_trace
 
     run_id = new_run_id()
     from src.graph.tool_observer import set_run_context
@@ -412,47 +412,55 @@ def _invoke_customer_turn_impl(
 
     last_emitted_brief = None
     first_brief_latency = None
-    try:
-        with timing_span("graph"):
-            for mode, payload in chat_graph().stream(
-                initial_state,
-                stream_config,
-                stream_mode=["values", "debug"],
-                durability="exit",
-            ):
-                if mode == "values":
-                    final_state = payload
-                    current_brief = payload.get("call_brief")
-                    brief_ready = not runtime or runtime.brief_ready_ns is not None
-                    if brief_ready and first_brief_latency is None and isinstance(current_brief, dict):
-                        first_brief_latency = current_brief.get("latency_ms")
-                    if (
-                        on_call_brief
-                        and brief_ready
-                        and isinstance(current_brief, dict)
-                        and current_brief != last_emitted_brief
-                    ):
-                        on_call_brief(current_brief)
-                        last_emitted_brief = current_brief
-                elif mode == "debug":
-                    if runtime:
-                        node = (payload.get("payload") or {}).get("name")
-                        if payload.get("type") == "task":
-                            runtime.node_started[node] = time.perf_counter_ns()
-                        elif payload.get("type") == "task_result" and node in runtime.node_started:
-                            runtime.phases[node] = runtime.phases.get(node, 0) + int((time.perf_counter_ns() - runtime.node_started.pop(node)) // 1_000_000)
-                    trace.debug_event(payload)
-    except Exception as error:
-        trace.run_failed(error)
-        raise
-    trace.run_end(status="success")
-    if final_state is None:
-        # Parity with the previous invoke() behaviour on an empty stream.
-        final_state = initial_state
+    with customer_turn_trace(
+        session_id=active_session_id,
+        user_id=initial_state.get("customer_id"),
+        channel=normalized_channel,
+        user_message=message,
+        turn_id=active_turn_id,
+    ) as traced:
+        try:
+            with timing_span("graph"):
+                for mode, payload in chat_graph().stream(
+                    initial_state,
+                    traced["config"],
+                    stream_mode=["values", "debug"],
+                    durability="exit",
+                ):
+                    if mode == "values":
+                        final_state = payload
+                        current_brief = payload.get("call_brief")
+                        brief_ready = not runtime or runtime.brief_ready_ns is not None
+                        if brief_ready and first_brief_latency is None and isinstance(current_brief, dict):
+                            first_brief_latency = current_brief.get("latency_ms")
+                        if (
+                            on_call_brief
+                            and brief_ready
+                            and isinstance(current_brief, dict)
+                            and current_brief != last_emitted_brief
+                        ):
+                            on_call_brief(current_brief)
+                            last_emitted_brief = current_brief
+                    elif mode == "debug":
+                        if runtime:
+                            node = (payload.get("payload") or {}).get("name")
+                            if payload.get("type") == "task":
+                                runtime.node_started[node] = time.perf_counter_ns()
+                            elif payload.get("type") == "task_result" and node in runtime.node_started:
+                                runtime.phases[node] = runtime.phases.get(node, 0) + int((time.perf_counter_ns() - runtime.node_started.pop(node)) // 1_000_000)
+                        trace.debug_event(payload)
+        except Exception as error:
+            trace.run_failed(error)
+            raise
+        trace.run_end(status="success")
+        if final_state is None:
+            # Parity with the previous invoke() behaviour on an empty stream.
+            final_state = initial_state
+        if final_state.get("reply_source") not in {"intake", "identity", "handoff", "fallback"} and not (final_state.get("reply_source") == "planner" and final_state.get("output_valid")):
+            raise RuntimeError("Graph returned a reply without publication approval")
+        traced["output"] = response_from_graph(final_state)["reply"]
     ended_ns = time.perf_counter_ns()
     graph_finished_ns = ended_ns
-    if final_state.get("reply_source") not in {"intake", "identity", "handoff", "fallback"} and not (final_state.get("reply_source") == "planner" and final_state.get("output_valid")):
-        raise RuntimeError("Graph returned a reply without publication approval")
     if runtime and runtime.first_answer_ns is None:
         reply = response_from_graph(final_state)["reply"]
         runtime.emit(reply)

@@ -1,6 +1,8 @@
-# Evaluation
+# Đánh giá
 
-Evaluation hỗ trợ ba kênh `hotline`, `chat_fanpage`, `zalo_oa` theo public sample BTC. `web_chat` không được chấp nhận; dataset cũ có kênh này cần được chỉnh và version lại trước khi chạy. Generator mới không chọn kênh web. Không sửa trace/report của các lần chạy cũ.
+Runner gửi `X-Internal-Token` khi `BACKEND_INTERNAL_TOKEN` đã đặt, và luôn gửi `X-SC2026-Eval-Token`.
+
+Bộ đánh giá hỗ trợ ba kênh `hotline`, `chat_fanpage`, `zalo_oa` theo public sample BTC. `web_chat` không được chấp nhận; dataset cũ có kênh này cần được chỉnh và version lại trước khi chạy. Generator mới không chọn kênh web. Không sửa trace/report của các lần chạy cũ.
 
 Luồng chạy: kiểm tra scenario → gửi tuần tự lời khách qua `/api/chat` → thu trace từ chính lần chạy graph đó → validate → gọi evaluator BTC → ghi báo cáo.
 

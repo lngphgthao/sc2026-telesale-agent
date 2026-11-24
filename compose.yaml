@@ -19,7 +19,11 @@ services:
     volumes:
       - ./data:/app/data
     healthcheck:
-      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:8000/health\")'"]
+      test:
+        [
+          "CMD-SHELL",
+          'python -c ''import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/health")''',
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -34,7 +38,13 @@ services:
     volumes:
       - qdrant_storage:/qdrant/storage
     healthcheck:
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333; echo -e 'GET /readyz HTTP/1.1\\r\\nhost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; grep -q '200 OK' <&3"]
+      test:
+        [
+          "CMD",
+          "bash",
+          "-c",
+          "exec 3<>/dev/tcp/127.0.0.1/6333; echo -e 'GET /readyz HTTP/1.1\\r\\nhost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; grep -q '200 OK' <&3",
+        ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -46,8 +56,10 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     environment:
+      # Proxy trong container gọi service backend. Trình duyệt dùng ASR_PUBLIC_WS_URL.
       BACKEND_URL: http://backend:8000
       BACKEND_INTERNAL_TOKEN: ${BACKEND_INTERNAL_TOKEN:-}
+      ASR_PUBLIC_WS_URL: ${ASR_PUBLIC_WS_URL:-ws://localhost:8000/api/transcriptions/stream}
     ports:
       - "3000:3000"
     depends_on:

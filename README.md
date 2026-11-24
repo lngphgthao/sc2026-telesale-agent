@@ -1,6 +1,6 @@
 # SC2026
 
-Harness for a Vietnamese sales support agent, with a FastAPI/LangGraph backend and a Next.js frontend. Xem [hướng dẫn kiến trúc](docs/architecture.md) để tra phạm vi từng thành phần và các mục setup, chạy ứng dụng, [kiểm thử](#kiểm-thử) bên dưới để dùng lệnh hiện tại.
+Harness agent hỗ trợ telesale tiếng Việt: backend FastAPI/LangGraph và frontend Next.js. Phạm vi từng phần: [kiến trúc](docs/architecture.md). Cách đọc các file Markdown: [docs/README.md](docs/README.md). Lệnh kiểm thử nằm ở [mục dưới](#kiểm-thử).
 
 ## Cấu trúc thư mục
 
@@ -61,29 +61,26 @@ Copy-Item .env.example .env
 
 Điền các giá trị thật trong `.env`:
 
-| Biến                         | Mục đích                                                                                                             |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `GEMINI_API_KEY`             | Sinh câu trả lời (Gemini)                                                                                            |
-| `GEMINI_MODEL`               | Model sinh câu trả lời chính                                                                                         |
-| `GROQ_API_KEY`               | Provider fallback                                                                                                    |
-| `GROQ_MODEL`                 | Model Groq (mặc định `qwen/qwen3.8-27b`)                                                                             |
-| `USE_GROQ_PRIMARY`           | `true` để dùng Groq làm primary                                                                                      |
-| `MONGODB_URI`                | Kết nối MongoDB Atlas                                                                                                |
-| `MONGODB_DB_NAME`            | Tên database MongoDB                                                                                                 |
-| `QDRANT_URL`                 | URL Qdrant Cloud                                                                                                     |
-| `QDRANT_API_KEY`             | API key Qdrant Cloud                                                                                                 |
-| `OPENAI_EMBEDDING_MODEL`     | Model embedding OpenAI                                                                                               |
-| `OPENAI_EMBEDDING_DIMENSION` | Kích thước vector, mặc định `1536`                                                                                   |
-| `OPENAI_EMBEDDING_TIMEOUT`   | Timeout embedding giây (optional, mặc định `120`)                                                                    |
-| `SUPABASE_DATABASE_URL`      | URL PostgreSQL của Supabase (bắt buộc cho working, episodic và profile facts)                                        |
-| `SUPABASE_POOLER_URL`        | Supavisor pooler `:6543` cho checkpointer runtime (optional, fallback về DATABASE_URL)                               |
-| `SUPABASE_URL`               | Project URL của Supabase, dùng cho catalog, variants, promotions và inventory                                        |
-| `SUPABASE_KEY`               | Supabase API key có quyền đọc các bảng catalog cần thiết                                                             |
-| `HOST` / `PORT`              | Địa chỉ và port backend                                                                                              |
+| Biến                                  | Mục đích                                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `LLM_PROVIDER_ORDER`                  | Thứ tự chat: `openai,deepseek` hoặc `deepseek,openai`. Agent đang chạy chỉ dùng hai provider này       |
+| `OPENAI_API_KEY` / `OPENAI_MODEL`     | Chat OpenAI. Mặc định model `gpt-4.1-mini`                                                             |
+| `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL` | Chat DeepSeek. Mặc định `deepseek-flash`, thinking tắt                                                 |
+| `OPENAI_EMBEDDING_MODEL`              | Embedding RAG, mặc định `text-embedding-3-small`, 1536 chiều                                           |
+| `RAG_EMBEDDER`                        | `openai` (mặc định) hoặc `bge` (BGE-M3 local). `RAG_BGE_FALLBACK=1` mới cho BGE trả lời khi OpenAI lỗi |
+| `QDRANT_URL` / `QDRANT_API_KEY`       | Qdrant cho RAG. Compose local trỏ `http://qdrant:6333`                                                 |
+| `SUPABASE_DATABASE_URL`               | PostgreSQL cho working memory, episode và profile                                                      |
+| `SUPABASE_POOLER_URL`                 | Pooler session cho checkpointer. Không đổi sang transaction pooler 6543 nếu chưa kiểm                  |
+| `SUPABASE_URL` / `SUPABASE_KEY`       | Đọc catalog, biến thể, khuyến mãi, tồn kho                                                             |
+| `BACKEND_INTERNAL_TOKEN`              | Header `X-Internal-Token`. Bắt buộc khi `ENV=production`                                               |
+| `FRONTEND_ORIGIN`                     | Origin trình duyệt được CORS cho phép. Không dùng `*`                                                  |
+| `ENV`                                 | `development` hoặc `production`                                                                        |
+| `GEMINI_API_KEY`                      | Sinh dataset trong `data_gen`. Graph chat không gọi Gemini                                             |
+| `HOST` / `PORT`                       | Địa chỉ và port backend                                                                                |
 
-## Graph session memory
+## Bộ nhớ phiên
 
-StateGraph ghi từng lượt, episode đã hoàn tất và profile facts vào Supabase PostgreSQL qua SQLAlchemy. Profile facts được ghi đồng thời vào collection `customer_profile_memories` trên Qdrant Cloud: PostgreSQL là nguồn dữ liệu có cấu trúc, Qdrant lưu vector và payload của profile facts. Cấu hình `QDRANT_URL`, `QDRANT_API_KEY`, `GEMINI_API_KEY` và `SUPABASE_DATABASE_URL` trước khi dùng tính năng memory. Khi kết thúc phiên (`session_ended=true`), graph mới tổng hợp Episode Memory và chuyển các facts được ghi rõ ràng qua `memory.write`; hội thoại thường, giá và tồn kho không tự động được lưu thành Profile Memory. Dữ liệu đã có trong SQLite cũ không được tự động chuyển sang PostgreSQL.
+Graph ghi từng lượt, episode đã hoàn tất và profile facts vào PostgreSQL. Profile chỉ nằm ở Postgres; lớp profile không còn ghi vector sang Qdrant. Qdrant dùng cho RAG chính sách/sản phẩm. Cần `SUPABASE_DATABASE_URL` cho memory, và `QDRANT_URL` khi `RAG_RETRIEVER=combo`. Khi kết thúc phiên (`session_ended=true`), graph tổng hợp episode và ghi fact đã đi qua `memory.write`. Hội thoại thường, giá và tồn kho không tự thành profile. Dữ liệu SQLite cũ không được chuyển sang PostgreSQL.
 
 ## Chạy backend local
 
@@ -106,7 +103,7 @@ Schema hiện tại dùng chuỗi `supabase/migrations/`, bao gồm migration te
 
 ### HTTP API
 
-Mọi route `/api/*` cần header `X-Internal-Token` khi đặt `BACKEND_INTERNAL_TOKEN`. JSON dùng snake_case. Lỗi luôn có dạng `{"error": {"code", "message", "details"}}`. Danh sách phân trang bằng `limit` (1-100) và `cursor`, trả `{"data": [...], "next_cursor"}`. Dữ liệu phụ thuộc thời gian nhận `on` (mặc định `2026-10-15`).
+`/api/sessions`, `/api/customers`, `/api/products`, `/api/promotions`, `/api/policies`, `/api/transcriptions`, `/api/chat` và `/api/knowledge-gaps` cần header `X-Internal-Token` khi đã đặt `BACKEND_INTERNAL_TOKEN`. `ENV=production` mà token rỗng thì process không nhận request. `/api/eval/*` dùng token riêng `X-SC2026-Eval-Token` và tắt khi eval chưa bật. `/health` không cần token. JSON dùng snake_case. Lỗi có dạng `{"error": {"code", "message", "details"}}`. Danh sách phân trang bằng `limit` (1-100) và `cursor`, trả `{"data": [...], "next_cursor"}`. Query catalog `on` mặc định `2026-10-15` chỉ cho API đọc danh mục; lượt hội thoại dùng ngày của cuộc gọi.
 
 | Route                                                            | Mục đích                                                            |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -144,16 +141,11 @@ npm install
 npm run dev
 ```
 
-Mở `http://localhost:3000`. Giao diện giao nộp là app Next trong `frontend/src`. Trang Đánh giá chỉ điền số đã đo từ phiên đã lưu; ô chưa có lần chạy eval giữ nhãn «Chưa đo».
+Mở `http://localhost:3001`. Giao diện nằm trong `frontend/src`. Trang Đánh giá chỉ điền số đã đo từ phiên đã lưu; ô chưa có lần chạy eval giữ nhãn «Chưa đo».
 
-Frontend proxies the `/api/*` resources above through the Next.js route handler `frontend/src/app/api/[...path]/route.ts`, which adds `X-Internal-Token` and streams SSE responses. When running locally, the default backend URL is `http://127.0.0.1:8000`. Set `BACKEND_URL` when the backend runs elsewhere:
+Trình duyệt gọi Next.js. Route `frontend/src/app/api/[...path]/route.ts` thêm `X-Internal-Token` và chuyển tiếp SSE. Cùng một máy thì Next đọc `BACKEND_URL`, `BACKEND_INTERNAL_TOKEN` và `ASR_PUBLIC_WS_URL` từ `.env` ở root; mặc định backend là `http://127.0.0.1:8000`. Máy chỉ chạy frontend đặt hai biến đầu trong `frontend/.env.local`.
 
-```powershell
-$env:BACKEND_URL="http://127.0.0.1:8000"
-npm run dev
-```
-
-In Docker Compose, the frontend uses `http://backend:8000`.
+Trong Docker Compose, frontend gọi `http://backend:8000`.
 
 Build production:
 
@@ -226,21 +218,29 @@ Smoke test kiểm tra:
 2. Frontend page.
 3. Frontend proxy mở phiên, gửi một lượt và kết thúc phiên qua `/api/sessions`.
 
-Các script chẩn đoán gọi API thật, cần credential trong `.env` và không thuộc pytest:
-
-```powershell
-python scripts/development/check_groq_models.py
-```
-
-Không chạy các script này trong CI nếu chưa cấu hình secret tương ứng.
+Script chẩn đoán gọi API thật, cần credential trong `.env` và không thuộc pytest. Không chạy trong CI khi chưa có secret. `scripts/development/check_groq_models.py` chỉ kiểm tra một key Groq còn trong mẫu env; agent chat không gọi Groq.
 
 ## Dữ liệu và file local
 
 `data/` giữ dữ liệu tham chiếu, chính sách, schema, ASR và evaluation ở các đường dẫn được code sử dụng. `generated/scenario-dataset/` giữ các scenario, transcript và artifacts đã sinh. Không đưa secret, cơ sở dữ liệu local, cache Qdrant/BM25 hoặc output chạy thử vào Git. Xem `.gitignore` để biết các mẫu bị bỏ qua.
 
-Evaluation runner, private schemas on the existing Supabase database, and trace commands: [eval/README.md](eval/README.md).
+Runner eval, schema riêng trên database Supabase đang dùng, và lệnh trace: [eval/README.md](eval/README.md).
 
+## Telegram
 
+Worker chạy riêng, gọi `/api/sessions` và gửi `X-Internal-Token` khi token đã đặt. Giữ `TELEGRAM_PUBLIC=false` trừ khi cố ý mở bot cho mọi tài khoản. Chi tiết: [docs/telegram.md](docs/telegram.md).
+
+```powershell
 $env:PYTHONPATH="backend"
 python -m src.services.telegram_adapter --check
 python -m src.services.telegram_adapter
+```
+
+## Trước khi mở ra ngoài máy local
+
+- Đặt `ENV=production` và `BACKEND_INTERNAL_TOKEN` dài, ngẫu nhiên. Cùng giá trị trên frontend, worker Telegram và runner eval.
+- `FRONTEND_ORIGIN` liệt kê origin thật. CORS không nhận `*`.
+- Giữ `MCP_HTTP_ENABLED=false`. Năm route `/mcp/*` tạo đơn và ghi memory mà không kiểm token ứng dụng. Graph vẫn gọi tool trong process.
+- Không publish cổng 8000. Frontend là cửa ra; backend chỉ nhận kết nối từ proxy hoặc mạng riêng. Hướng dẫn nhóm: [docs/shared-backend.md](docs/shared-backend.md).
+- `TELEGRAM_PUBLIC=false` và allowlist khi dùng bot.
+- Cách đọc tài liệu: [docs/README.md](docs/README.md).

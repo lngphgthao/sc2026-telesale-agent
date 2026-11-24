@@ -17,8 +17,8 @@ def reset_qwen_cooldown(monkeypatch):
 
 @pytest.fixture
 def products():
-    return tuple(json.loads((Path(__file__).parents[3] / "data/catalog/products.json")
-                            .read_text(encoding="utf-8"))["products"])
+    catalog = Path(__file__).parents[3] / "BTC-cap-nhat-11-2026" / "catalog" / "products.json"
+    return tuple(json.loads(catalog.read_text(encoding="utf-8"))["products"])
 
 
 def test_product_name_is_chosen_then_sku_is_resolved_without_editing_raw(monkeypatch, products, tmp_path):

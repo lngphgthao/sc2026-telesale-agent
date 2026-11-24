@@ -14,7 +14,7 @@ Ba loại phát biểu:
 
 - **Yêu cầu đề**: có tham chiếu mục trong Markdown chính thức trong [requirements.md](requirements.md).
 - **Thiết kế đề xuất**: cách hiện thực hợp lý từ yêu cầu; chưa phải lựa chọn được nhóm phê duyệt, chưa phải hiện trạng repo.
-- **Bằng chứng hiện trạng**: nằm trong [đối chiếu repo](../repo-assessment.md) và [bảng tiến độ BTC](../btc-progress.md); có code không đồng nghĩa đã đạt chất lượng hay latency.
+- **Bằng chứng hiện trạng**: lấy từ code, test và artifact eval. Có code không đồng nghĩa đã đạt chất lượng hay latency. Checklist còn lại: [m1-todo.md](../m1-todo.md).
 
 ## Danh mục tài liệu và artifact
 
@@ -31,8 +31,7 @@ Ba loại phát biểu:
 | [Quyết định thiết kế](design-decisions.md) | Các ADR đề xuất và lý do, không áp đặt stack |
 | [Vận hành và bàn giao](delivery-and-operations.md) | Setup, runbook, kế hoạch, demo/video/slide và checklist nộp |
 | [Mẫu báo cáo](report-template.md) | A.6, ASR, latency, 10 lỗi, chi phí và trước/sau; chưa có số liệu |
-| [Theo dõi tiêu chí BTC](../btc-progress.md) | Bảng tiến độ theo 8 tiêu chí/trọng số, yêu cầu, bằng chứng và điều kiện hoàn tất |
-| [Đối chiếu repo](../repo-assessment.md) | Hiện trạng đọc tĩnh, khoảng cách và ưu tiên xử lý |
+| [Checklist M1](../m1-todo.md) | Việc còn lại để nghiệm thu; ô chưa đánh dấu không có nghĩa là chưa có code |
 
 Mọi artifact kết quả thực nghiệm, dataset hoàn chỉnh, video, website chạy và slide xuất bản phải được tạo từ lần chạy/thực hiện thật. Các mẫu dưới đây là cấu trúc bàn giao, không thay thế chúng. Không có metric thực nghiệm nào được tạo trong lần viết tài liệu này.
 

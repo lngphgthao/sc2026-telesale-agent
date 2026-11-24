@@ -65,10 +65,8 @@ def test_shared_connections_are_created_once_and_closed(monkeypatch):
         def __init__(self):
             self.session = FakeResource()
 
-    mongo_store = FakeResource()
     vector_store = FakeResource()
     dense_embedder = FakeEmbedder()
-    monkeypatch.setattr(config, "MongoStore", lambda: mongo_store)
     monkeypatch.setattr(config, "QdrantVectorStore", lambda: vector_store)
     monkeypatch.setattr(config, "OpenAIDenseEmbedder", lambda: dense_embedder)
     monkeypatch.setattr(config, "_connections", None)
@@ -77,13 +75,11 @@ def test_shared_connections_are_created_once_and_closed(monkeypatch):
     second = config.get_shared_connections()
 
     assert first is second
-    assert first.mongo_store is mongo_store
     assert first.vector_store is vector_store
     assert first.dense_embedder is dense_embedder
 
     config.close_shared_connections()
 
-    assert mongo_store.close_calls == 1
     assert vector_store.close_calls == 1
     assert dense_embedder.session.close_calls == 1
     assert config._connections is None

@@ -17,7 +17,7 @@ Supabase:    ├─► ingest CLI ─► Qdrant (docker) ─►│
 
 ## 2. Collections
 
-Mỗi điểm có hai vector: `dense` (Gemini, 768) và `sparse` (BM25S).
+Mỗi điểm có vector `dense` (OpenAI `text-embedding-3-small`, mặc định 1536 chiều) và `sparse` (BM25S). `RAG_EMBEDDER=bge` hoặc `RAG_BGE_FALLBACK=1` thêm vector `dense_bge` (BGE-M3, 1024 chiều) và chỉ tìm được nếu ingest đã ghi vector đó.
 
 | Alias | Nội dung | Ai truy vấn |
 |---|---|---|
@@ -38,20 +38,18 @@ Tên thật là `kb_<alias>_v<N>`; alias chuyển sang bản mới sau khi bản
 
 ## 4. Embedding
 
-Gemini (`gemini-embedding-001`, 768 chiều) embed cả tài liệu lúc ingest lẫn truy vấn. `GuardedEmbedder` ([embedding_guard.py](../backend/src/services/embedding_guard.py)) bọc lời gọi Gemini:
-1. Một lần thử, không backoff, để lỗi quota không tiêu hết ngân sách của lượt.
-2. Lỗi 429/quota, timeout, 403 hoặc lỗi mạng mở "circuit breaker" (mặc định 300 giây, đổi bằng `RAG_EMBEDDING_COOLDOWN_SECONDS`; 403 thì giữ đến khi khởi động lại). Trong thời gian đó truy xuất trả `degraded` ngay.
+Mặc định là OpenAI `text-embedding-3-small` cho cả ingest và truy vấn. `GuardedEmbedder` ([embedding_guard.py](../backend/src/services/embedding_guard.py)) bọc lời gọi:
+1. Trong một lượt hội thoại chỉ một lần thử, để lỗi quota không tiêu hết ngân sách.
+2. Lỗi 429/quota, timeout, 403 hoặc lỗi mạng mở circuit breaker (mặc định 300 giây, `RAG_EMBEDDING_COOLDOWN_SECONDS`). Trong thời gian đó truy xuất trả `degraded`, trừ khi `RAG_BGE_FALLBACK=1`: lúc đó BGE-M3 local trả lời câu truy vấn.
 
-Không có embedder dự phòng. Đã thử chạy bge-m3 trong Docker (CPU) làm dự phòng nhưng mỗi truy vấn mất khoảng 10 giây, quá chậm cho một lượt gọi, nên đã bỏ.
+`RAG_EMBEDDER=bge` dùng BGE-M3 cho cả ingest và truy vấn, không gọi OpenAI. Index phải được build với cùng embedder. Các số đo Gemini ở mục 9 là phép đo lịch sử, không còn là đường mặc định.
 
-Khi ingest, vector đã tính được lưu trong `data/rag_index/embed_cache/gemini.json` (khoá là hash văn bản) nên chạy lại sau lỗi quota sẽ tiếp tục từ chỗ dừng và không tính lại phần đã có. Ingest gặp lỗi Gemini thì dừng và không đổi alias.
-
-BM25 luôn nạp ở chế độ nghiêm ngặt: thiếu hoặc hỏng artifact thì truy xuất trả `degraded`, không tự rơi về dense-only.
+Ingest dừng và không đổi alias khi embedding lỗi. BM25 luôn nạp ở chế độ nghiêm ngặt: thiếu hoặc hỏng artifact thì truy xuất trả `degraded`, không tự rơi về dense-only.
 
 ## 5. Truy xuất `combo-x1`
 
 `RagRetriever.retrieve_policies(query, on=None)`:
-1. Embed (Gemini qua `GuardedEmbedder`) và mã hoá sparse.
+1. Embed (OpenAI qua `GuardedEmbedder`, hoặc BGE khi được chọn) và mã hoá sparse.
 2. Hybrid RRF, pool 30, prefetch 5×pool mỗi nhánh.
 3. Bộ lọc: `visibility=customer` và `is_active`; nếu câu hỏi nhắc "cũ/hết hiệu lực/trước đây" thì thêm `expired`; nếu có ngày đặt đơn thì chỉ lấy bản có hiệu lực ngày đó.
 4. Bỏ section hết hiệu lực nếu câu hỏi không nhắc bản cũ; gộp theo section; giữ 4 section đầu theo hạng.
@@ -116,7 +114,7 @@ Hạn chế của phép đo này:
 ## 10. Giới hạn đã biết
 
 - Chưa chạy scenario runner đầy đủ trên đường mới. `sections` cũ được giữ để so sánh trước khi bỏ.
-- Vector bge-m3 đã bị bỏ khỏi pipeline. Các hàng bge-m3 ở bảng đo trên là phép đo lịch sử, lấy khi index từng chứa cả hai loại vector; chỉ Gemini còn trong code hiện tại.
+- Hàng Gemini và bge-m3 trong bảng mục 9 là phép đo lịch sử. Code hiện tại embed bằng OpenAI, và chỉ thêm BGE khi `RAG_EMBEDDER=bge` hoặc `RAG_BGE_FALLBACK=1`.
 - Qdrant 1.15.5 bị panic khi dựng payload index trên dữ liệu đã có (bind mount Windows). Image đã đổi sang 1.19.0 (khớp client 1.19), dữ liệu dùng named volume, và index được tạo trước khi upsert.
 - Khối `<cite>` phụ thuộc planner tuân thủ định dạng; thiếu thẻ chỉ có nghĩa là không có căn cứ để kiểm tra, còn việc cấm đọc mã vẫn được kiểm bằng regex ở đầu ra.
 - Đường đọc products từ Supabase chưa được kiểm thử tự động (chỉ nhánh JSON có test).

@@ -13,7 +13,7 @@ load_dotenv()
 from src.eval.environment import load_local_settings
 load_local_settings()
 from src.config import close_shared_connections, get_shared_connections
-from src.api.dependencies import require_internal_token
+from src.api.dependencies import assert_public_auth_configured, require_internal_token
 from src.api.errors import install_error_handlers
 from src.api.routers import (
     catalog,
@@ -29,8 +29,6 @@ from src.api.routers import (
 from src.graph.builder import close_graph_checkpointer, initialize_graph_checkpointer
 from src.graph.nodes.persistence_nodes import close_working_memory_store
 from src.mcp_servers import mount_mcp
-
-load_dotenv()
 
 logger = logging.getLogger(__name__)
 trace_logger = logging.getLogger("src.graph.trace")
@@ -72,6 +70,15 @@ _CLIENT_LOGGERS = (
 )
 
 
+def cors_origins() -> list[str]:
+    """Browser origins allowed to call the API. Never ``*``."""
+    raw = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000,http://localhost:3001")
+    origins = [item.strip() for item in raw.split(",") if item.strip() and item.strip() != "*"]
+    if not origins:
+        raise RuntimeError("FRONTEND_ORIGIN must list explicit origins, not *")
+    return origins
+
+
 def configure_backend_logging() -> None:
     """Keep one-line app logs. Client libraries must not print every HTTP call."""
     for name in _CLIENT_LOGGERS:
@@ -106,6 +113,11 @@ async def lifespan(app: FastAPI):
     from src.graph.privacy import install_log_filter
     configure_backend_logging()
     install_log_filter()
+    assert_public_auth_configured()
+    if not os.getenv("BACKEND_INTERNAL_TOKEN", "").strip():
+        logger.warning(
+            "BACKEND_INTERNAL_TOKEN is empty; /api routes are open. Set it before a shared or public deploy."
+        )
     silence_probe_access_log()
     app.state.shared_connections = get_shared_connections()
     try:
@@ -141,21 +153,27 @@ async def lifespan(app: FastAPI):
         close_working_memory_store()
         app.state.shared_connections = None
         close_shared_connections()
+        from src.graph.langfuse_tracing import flush_traces
+        flush_traces()
 
 
+_production = os.getenv("ENV", "development").strip().lower() == "production"
 app = FastAPI(
     title="SC2026 - Telesale Harness Agent API",
     description="Harness Agent hỗ trợ telesale e-commerce đa phiên, đa kênh",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url=None if _production else "/docs",
+    redoc_url=None if _production else "/redoc",
+    openapi_url=None if _production else "/openapi.json",
 )
 
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=cors_origins(),
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 install_error_handlers(app)
@@ -173,7 +191,7 @@ app.include_router(products.router, tags=["Products"], **_api)
 app.include_router(catalog.router, tags=["Catalog"], **_api)
 app.include_router(transcriptions.router, tags=["Transcriptions"], **_api)
 app.include_router(transcriptions.stream_router, prefix="/api", tags=["Transcriptions"])
-app.include_router(chat.router, prefix="/api", tags=["Chat"])
+app.include_router(chat.router, tags=["Chat"], **_api)
 app.include_router(evaluation.router, prefix="/api/eval", tags=["Evaluation"])
 app.include_router(knowledge_gaps.router, tags=["Knowledge Gaps"], **_api)
 mount_mcp(app)

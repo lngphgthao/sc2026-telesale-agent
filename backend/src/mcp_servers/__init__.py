@@ -10,6 +10,7 @@ import asyncio
 import inspect
 import json
 import logging
+import os
 from contextvars import copy_context
 from typing import Any
 
@@ -66,7 +67,15 @@ def call_mcp_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
 
 
 def mount_mcp(app: Any) -> None:
-    """Mount the five MCP servers when the SDK is installed."""
+    """Mount HTTP MCP only when explicitly enabled.
+
+    The graph calls tools in-process. These routes can create orders and write
+    memory, and they do not check ``BACKEND_INTERNAL_TOKEN``.
+    """
+    if os.getenv("MCP_HTTP_ENABLED", "").strip().lower() not in {"1", "true", "yes"}:
+        logger.info("MCP HTTP routes are off. Set MCP_HTTP_ENABLED=true only on a private network.")
+        return
+    logger.warning("MCP HTTP routes do not check BACKEND_INTERNAL_TOKEN. Do not publish them.")
     try:
         for server, path in (
             (_ensure_servers()["mcp-crm"], "/mcp/crm"),

@@ -1,7 +1,8 @@
-"""Local BGE-M3 dense embeddings: the fallback when Gemini is rate limited.
+"""Local BGE-M3 dense embeddings.
 
-BGE-M3 vectors are 1024-d and live in a different space from the 768-d Gemini vectors, so they can
-only be matched against a named vector (`dense_bge`) that was indexed with this same model.
+Used when ``RAG_EMBEDDER=bge``, or as the query fallback when ``RAG_BGE_FALLBACK=1``
+and OpenAI embeddings are unavailable. Vectors are 1024-d and only match a
+``dense_bge`` vector indexed with the same model.
 On a 4 GB GPU the model runs in FP16 (about 1.2 GB) and keeps batches small.
 """
 from __future__ import annotations
