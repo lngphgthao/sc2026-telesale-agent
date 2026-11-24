@@ -79,3 +79,4 @@ runs/*
 # Bộ test do data_gen sinh: push cả test_set và báo cáo đi kèm (hard_cases.md, llm_stats.json).
 # Rule "reports/" ở trên chặn mọi thư mục reports, nên mở lại riêng thư mục này.
 !data_gen/output/reports/
+.claude/

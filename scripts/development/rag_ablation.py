@@ -125,6 +125,10 @@ def load_model(path, classifier=False):
     from transformers import AutoConfig, AutoModel, AutoModelForSequenceClassification, AutoTokenizer
     from transformers.utils import logging as transformer_logging
     transformer_logging.disable_progress_bar()
+    # The loader's warm-up reserves the whole model as one CUDA block; on a 4 GB WDDM GPU that single
+    # 1 GB allocation fails with 3 GB free. Skipping it only costs load speed.
+    import transformers.modeling_utils as modeling_utils
+    modeling_utils.caching_allocator_warmup = lambda *args, **kwargs: None
     deadline = time.monotonic() + 1800
     while not any((path / name).is_file() for name in ("pytorch_model.bin", "model.safetensors")):
         if time.monotonic() >= deadline: raise TimeoutError(f"Model download not complete: {path.name}")
@@ -189,8 +193,30 @@ def load_model(path, classifier=False):
         print("Verified all", len(names), "checkpoint tensors and restored buffers", flush=True)
         model.eval()
     else:
-        model = cls.from_pretrained(str(path), local_files_only=True, dtype=dtype,
-                                    device_map={"": device}).eval()
+        source = path
+        if device == "cuda" and not (path / "model.safetensors").exists():
+            # Loading the 2.27 GB F32 pytorch_model.bin straight onto CUDA segfaults in transformers'
+            # threaded copy, and holding it in RAM first leaves too little Windows commit for CUDA.
+            # Cache the same weights once as FP16 safetensors (mmap-backed) and move them from there.
+            source = path / "fp16"
+            if not (source / "model.safetensors").is_file():
+                import shutil
+                from safetensors.torch import save_file
+                source.mkdir(exist_ok=True)
+                # mmap of a pickle checkpoint is copy-on-write on Windows and is charged to commit too;
+                # read it once and halve tensor by tensor so the peak stays near the F32 size.
+                state = torch.load(path / "pytorch_model.bin", map_location="cpu", weights_only=True)
+                for key in list(state):
+                    state[key] = state[key].to(torch.float16).contiguous()
+                save_file(state, str(source / "model.safetensors"), metadata={"format": "pt"})
+                del state
+                gc.collect()
+                for item in path.iterdir():
+                    if item.is_file() and item.suffix in (".json", ".model"):
+                        shutil.copy2(item, source / item.name)
+                print("Cached FP16 weights at", source, flush=True)
+        model = cls.from_pretrained(str(source), local_files_only=True, dtype=dtype)
+        model = model.to(device=device).eval()
     return model, tokenizer, device
 
 
@@ -485,16 +511,30 @@ def retrieve(args):
     configs += [{"id": "combo-x1", "pool": 30, "mode": "hybrid", "multiquery": False, "enrich": True, "active": True, "xref_slots": 1},
                 {"id": "combo-x2", "pool": 30, "mode": "hybrid", "multiquery": False, "enrich": True, "active": True, "xref_slots": 2},
                 {"id": "combo-x0", "pool": 30, "mode": "hybrid", "multiquery": False, "enrich": True, "active": True}]
+    # Vietnamese reranker (docs/vietnamese-reranker-shortlist.md #2) against its parent bge-reranker-v2-m3,
+    # reranking the hybrid pool after the old ablation filters and before xref. 512 tokens fits every chunk.
+    vn = {"reranker": "Vietnamese_Reranker", "rerank_max_len": 512}
+    configs += [{"id": f"vnrr-p{pool}", "pool": pool, "mode": "hybrid", "multiquery": False, **vn}
+                for pool in (10, 20, 30)]
+    configs += [{"id": "bge-v2m3-p30", "pool": 30, "mode": "hybrid", "multiquery": False,
+                 "reranker": "bge-reranker-v2-m3", "rerank_max_len": 512},
+                {"id": "hybrid-p30-active-vnrr", "pool": 30, "mode": "hybrid", "multiquery": False, "active": True, **vn},
+                {"id": "hybrid-p30-enrich-vnrr", "pool": 30, "mode": "hybrid", "multiquery": False, "enrich": True, **vn},
+                {"id": "combo-x0-vnrr", "pool": 30, "mode": "hybrid", "multiquery": False, "enrich": True, "active": True, **vn},
+                {"id": "combo-x1-vnrr", "pool": 30, "mode": "hybrid", "multiquery": False, "enrich": True, "active": True,
+                 "xref_slots": 1, **vn}]
+    rerankers = sorted({cfg["reranker"] for cfg in configs if cfg.get("reranker")
+                        and (not args.only or cfg["id"] in args.only.split(","))})
     manifest = {"qa_sha256": digest(QA.read_bytes()), "corpus_sha256": corpus_hash,
         "n_files": len(policy_documents(POLICY)), "n_chunks": len(chunks), "scope": "all",
         "embedding": "BAAI/bge-m3", "embedding_revision": "5617a9f61b028005a4858fdac845db406aefb181",
-        "reranker": "BAAI/bge-reranker-base", "reranker_revision": local_revision(ROOT / ".models/bge-reranker-base"),
+        "rerankers": {name: local_revision(ROOT / ".models" / name) for name in rerankers},
         "device": device, "python": sys.version, "platform": platform.platform(), "torch": torch.__version__,
         "gpu": torch.cuda.get_device_name(0) if device == "cuda" else None,
         "packages": {name: importlib.metadata.version(name) for name in ("qdrant-client", "bm25s", "transformers", "torch")},
         "qdrant": "in-memory isolated collection", "chunk_size_chars": 800, "overlap_chars": 50,
         "keep": 5, "tfidf_rrf_k": runner.RRF_K, "configs": configs,
-        "reranker_batch_size": 4, "reranker_max_length_tokens": 320, "reranker_blas_backend": "DISABLE_ADDMM_CUDA_LT=1",
+        "reranker_batch_size": 4, "reranker_max_length_tokens": "320 unless config rerank_max_len", "reranker_blas_backend": "DISABLE_ADDMM_CUDA_LT=1",
         "reranker_loader": "safetensors streamed in 16 MiB blocks; all shapes/keys and block endpoints verified; original buffers restored",
         "latency_method": "warm embedding duration measured once per unique query plus freshly measured Qdrant/filter/rerank/merge; model loading, indexing and generation excluded; queries have no embedding-result-cache speedup",
         "recall_definition": "BTC hit-style: at least one relevant chunk in top-k; full recall is reported separately for multi-hop",
@@ -510,7 +550,7 @@ def retrieve(args):
                 print("Keeping completed", cfg["id"], flush=True)
                 continue
         runner.RRF_K = cfg.get("tfidf_rrf_k", 10)
-        if cfg["mode"] == "bge" and loaded != cfg.get("reranker"):
+        if cfg.get("reranker") and loaded != cfg["reranker"]:
             if rmodel is not None:
                 del rmodel, rtok
                 gc.collect()
@@ -520,7 +560,8 @@ def retrieve(args):
             loaded = cfg["reranker"]
         checkpoint_path = out / cfg["id"] / "retrieval.partial.json"
         signature = {"config": cfg, "corpus_sha256": corpus_hash, "qa_sha256": digest(QA.read_bytes()),
-                     "reranker": cfg.get("reranker"), "reranker_batch_size": 4, "reranker_max_length": 320,
+                     "reranker": cfg.get("reranker"), "reranker_batch_size": 4,
+                     "reranker_max_length": cfg.get("rerank_max_len", 320),
                      "reranker_blas_backend": "DISABLE_ADDMM_CUDA_LT=1"}
         saved = json.loads(checkpoint_path.read_text(encoding="utf-8")) if args.resume and checkpoint_path.exists() else {}
         rows = saved.get("rows", {}) if saved.get("signature") == signature else {}
@@ -544,7 +585,8 @@ def retrieve(args):
                     docs = search(text, cfg["pool"], "dense" if cfg["mode"] == "dense" else "hybrid", cfg.get("weights"), cfg.get("fusion_k"))
                 if cfg.get("active"): docs = drop_expired(text, docs)
                 if cfg["mode"] == "tfidf": docs = runner._rrf_order(text, docs)
-                if cfg["mode"] == "bge": docs = rerank(rmodel, rtok, device, text, docs)
+                if cfg.get("reranker"):
+                    docs = rerank(rmodel, rtok, device, text, docs, max_len=cfg.get("rerank_max_len", 320))
                 groups.append(docs)
             if cfg.get("hop") and len(groups) > 1:
                 ordered = hop_order(groups[1:], groups[0])
@@ -561,7 +603,7 @@ def retrieve(args):
                                 "top_score": docs[0].get("_score") if docs else None}
             write(checkpoint_path, {"signature": signature, "rows": rows})
             print(cfg["id"], q["qid"], rows[q["qid"]]["retrieved_chunk_ids"], round(elapsed), flush=True)
-            if cfg["mode"] == "bge" and device == "cuda":
+            if cfg.get("reranker") and device == "cuda":
                 mem = torch.cuda.memory_stats()
                 print("gpu", mem.get("num_alloc_retries", 0), mem.get("num_ooms", 0),
                       round(torch.cuda.max_memory_allocated() / 2**20), flush=True)
@@ -776,6 +818,25 @@ def summarize(args):
     (ROOT / "docs/rag-retrieval-comparison.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def compare(args):
+    """Table of every report in --out, written next to it; leaves docs/ untouched."""
+    def pct(value):
+        return "—" if value is None else f"{value}"
+    lines = ["| Cấu hình | Reranker | R@3 | R@5 | Full MH@5 | nDCG@5 | MRR@5 | Tune R@5 | Heldout R@5 | Heldout MRR@5 | p50 ms | p95 ms |",
+             "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for path in sorted(args.out.glob("*/report.json")):
+        r = json.loads(path.read_text(encoding="utf-8"))
+        m, lat = r["rag"], r["latency_ms"]
+        name = path.parent.name + (f" ({r['n_questions']}/60, dừng sớm)" if r.get("stopped_early") else "")
+        lines.append(" | ".join([f"| {name}", r["config"].get("reranker") or "—", pct(m["recall@3"]), pct(m["recall@5"]),
+            pct(m["multi_hop_full_recall@5"]), pct(m.get("ndcg@5")), f"{r['mrr_at_5']:.4f}",
+            pct(r["tune"]["rag"]["recall@5"]), pct(r["heldout"]["rag"]["recall@5"]), f"{r['heldout']['mrr_at_5']:.4f}",
+            f"{lat.get('p50_ms', 0):,.0f}", f"{lat.get('p95_ms', 0):,.0f} |"]))
+    text = "\n".join(lines) + "\n"
+    (args.out / "comparison.md").write_text(text, encoding="utf-8")
+    print(text)
+
+
 def abstain(args):
     """Fit a top-1 score cut on tune, then retry high-score heldout abstentions once."""
     from dotenv import load_dotenv
@@ -858,7 +919,7 @@ def abstain(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["retrieve", "generate", "summarize", "abstain"])
+    parser.add_argument("stage", choices=["retrieve", "generate", "summarize", "abstain", "compare"])
     parser.add_argument("--out", type=Path, default=ROOT / "runs/rag-20261116/ablation")
     parser.add_argument("--configs", default="dense-p30,hybrid-p30,bge-rerank-p30,tfidf-p30")
     parser.add_argument("--model", help="Explicit model for generation")
@@ -873,4 +934,5 @@ if __name__ == "__main__":
     if args.stage == "retrieve": retrieve(args)
     elif args.stage == "generate": generate(args)
     elif args.stage == "abstain": abstain(args)
+    elif args.stage == "compare": compare(args)
     else: summarize(args)
