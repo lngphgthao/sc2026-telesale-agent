@@ -5,23 +5,20 @@
   "honorific": "cô",
   "calls": {
     "call_1": {
-      "channel": "web_chat",
-      "channel_identity": "web.546552",
+      "channel": "hotline",
       "call_date": "2026-10-05",
       "customer_turns": [
-        "Alo em, cô muốn hỏi máy lọc k khí cho phòng khoảng 20 mét vuông, tiền tầm 9 triệu thôi, nhà cô k có con nhỏ.",
+        "Alo em, cô muốn hỏi máy lọc không khí AirPure Pro cho phòng 20 mét vuông, tiền khoảng 10 triệu, nhà cô không có trẻ con.",
         "Bên shop khác họ báo bảy triệu hai trăm chín mươi nghìn đồng, để cô xem lại đã.",
-        "So dien thoai co la 0916406929, ten Nhung."
+        "Số điện thoại cô là 0916406929, tên cô Nhung."
       ]
     },
     "call_2": {
-      "channel": "web_chat",
-      "channel_identity": "web.546552",
-      "call_date": "2026-10-09",
+      "channel": "hotline",
+      "days_later": 4,
       "customer_turns": [
-        "Co goi lai ve cai May loc khong khi AirPure Pro hom truoc ay. Neu ben em khong giam gia them dc thi co tang kem chi khong? Cai vu tu van may AirPure Pro hom truoc day.",
-        "thôi dc, cô lấy cái đấy nghe.",
-        "đúng r, lấy mẫu đó. giao về số 22 đường nguyễn trãi, cô sẽ thanh toán cod."
+        "Cô gọi lại vụ Máy lọc không khí AirPure Pro hôm trước. Nếu bên em không giảm thêm được thì có tặng chi kèm không?, vụ tư vấn mẫu Máy lọc không khí AirPure Pro hôm trước.",
+        "Thôi được, cô lấy cái đó. Giao về số 22 đường Nguyễn Trãi, cô thanh toán COD nghe."
       ]
     }
   }

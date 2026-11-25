@@ -31,7 +31,8 @@
       "ground_truth_facts": {
         "in_stock": false,
         "restock_date": "2026-10-21"
-      }
+      },
+      "expected_outcome": "hen_goi_lai"
     }
   }
 }

@@ -37,6 +37,7 @@ const promoTypes: Record<string, string> = {
 export const en = {
 	common: {
 		languageAria: "Language",
+		callBrief: "Call Brief",
 		switchTheme: "Switch theme",
 		loading: "Loading…",
 		backendUnavailable: (error: string) => `Backend unavailable: ${error}`,
@@ -69,8 +70,7 @@ export const en = {
 	portal: {
 		aria: "Vectoriis account portal",
 		brandSub: "Customer service",
-		headlineLead: "Customers call back. ",
-		headlineEm: "We still remember.",
+		headline: "Customers call back. We still remember.",
 		lede: "One continuous conversation across phone, Zalo and Facebook. The assistant knows what each customer asked and what was promised, and carries on from there.",
 		threadCards: [
 			{
@@ -201,6 +201,7 @@ export const en = {
 		endWait: "Wait for the assistant to finish, then end the call",
 		callAgain: "☎ Call again",
 		reconnect: "↻ Try again",
+		backHome: "← Home",
 		micUnsupported:
 			"This browser can't record audio. Upload a recording instead.",
 		micDenied:
@@ -227,6 +228,7 @@ export const en = {
 			aria: "Rate this reply",
 			like: "Helpful",
 			dislike: "Not helpful",
+			localOnly: "Not connected yet: this rating stays on this page and is not sent to the system.",
 		},
 		file: "Upload audio",
 		inputAria: "Your message",
@@ -243,6 +245,9 @@ export const en = {
 			yes: "Yes",
 			no: "No",
 			pastSessions: "Previous conversations",
+			justRemembered: (turn: number | null) =>
+				turn ? `just remembered · turn ${turn}` : "just remembered",
+			previously: "previously",
 			factLabels: {
 				room_area_m2: "Room size",
 				budget_vnd: "Budget",
@@ -307,15 +312,13 @@ export const en = {
 			tipAfter: "to search pages and customers.",
 			userName: "Support agent",
 			userRole: "Customer service",
-			note: "Live backend data",
 		},
 		topbar: {
 			searchAria: "Search pages and customers",
 			searchHint: "Search or jump to…",
-			pill: "Live data",
 			about: "About this workspace",
 			aboutBody:
-				"Sessions, customers, products, promotions and policies come from the Vectoriis backend. Agent-side actions such as replying or changing status are not connected yet and are shown disabled.",
+				"Sessions, customers, products, promotions and policies come from the Vectoriis backend. A reply drafted here is not sent to the customer; copy it into their channel.",
 			gotIt: "Got it",
 			logout: "Log out",
 		},
@@ -342,10 +345,6 @@ export const en = {
 			open: "to open",
 		},
 		home: {
-			morning: "Good morning",
-			afternoon: "Good afternoon",
-			evening: "Good evening",
-			hello: "Hello",
 			backendUnavailable: "Backend unavailable:",
 			kpiOpen: "Open sessions",
 			kpiOpenNote: "Not yet ended, all channels",
@@ -355,6 +354,8 @@ export const en = {
 			kpiHandoffsNote: "Transferred to a human agent",
 			kpiEnded: "Ended sessions",
 			kpiEndedNote: "Finalized with memory saved",
+			workTitle: "Needs attention",
+			workEmpty: "Nothing waiting in the latest sessions.",
 			channelMix: "Channel mix",
 			sessionsUnit: "sessions",
 			statusTitle: "Where cases stand",
@@ -395,6 +396,7 @@ export const en = {
 				`Couldn't save the session${warning ? `: ${warning}` : "."}`,
 			emptySession: "This session has no messages yet.",
 			saved: (n: number) => `Session saved · ${count(n, "event")}.`,
+			remembered: (facts: string) => `Remembered: ${facts}.`,
 			endFailed: "Couldn't end the session.",
 			detailsTitle: "Session details",
 			showContext: "Show customer context",
@@ -446,6 +448,10 @@ export const en = {
 			notConnected: "Memory edits are not connected yet",
 			turnSuffix: (n: number) => ` ${n}`,
 			previous: (value: string) => ` (previously: ${value})`,
+			said: "In the customer's words",
+			source: (session: string, turn: number) => `session ${session} · turn ${turn}`,
+			sourceUnknown: "source turn unknown",
+			sourceAria: (key: string, where: string) => `${key}, from ${where}`,
 			noBrief: "No Call Brief for this session yet.",
 			returning: "Returning customer",
 			noHistory: "No history yet",
@@ -466,7 +472,7 @@ export const en = {
 				"Identity matches the profile. Only use context relevant to the request.",
 			unverifiedText:
 				"Identity not confirmed; the assistant won't load another profile's memory.",
-			live: "Live",
+			live: "At session start",
 			details: "Customer details",
 			phone: "Phone",
 			customerId: "Customer ID",

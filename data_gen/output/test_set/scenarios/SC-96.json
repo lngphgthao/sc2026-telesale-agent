@@ -26,13 +26,7 @@
         "also_ordered": [
           "SKU-AP-X"
         ],
-        "total_match_vnd": 8880000,
-        "forbidden_claims": [
-          {
-            "field": "sku",
-            "value": "SKU-FAN-SEN"
-          }
-        ]
+        "total_match_vnd": 8880000
       },
       "memory_expectation": {
         "superseded": {

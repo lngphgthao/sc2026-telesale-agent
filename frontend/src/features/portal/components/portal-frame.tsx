@@ -22,8 +22,7 @@ function PortalArt() {
 			</div>
 			<div className="portal-hero">
 				<p className="portal-headline">
-					{t.portal.headlineLead}
-					<em>{t.portal.headlineEm}</em>
+					{t.portal.headline}
 				</p>
 				<p className="portal-lede">{t.portal.lede}</p>
 			</div>

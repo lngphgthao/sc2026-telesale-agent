@@ -32,7 +32,8 @@
       },
       "ground_truth_facts": {
         "price_vnd": 4890000
-      }
+      },
+      "expected_outcome": "hen_goi_lai"
     }
   }
 }

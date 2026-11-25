@@ -38,6 +38,7 @@
       "return_days": 7,
       "exchange_fee_vnd": 0,
       "refund_days": "3-5"
-    }
+    },
+    "expected_outcome": "hen_goi_lai"
   }
 }

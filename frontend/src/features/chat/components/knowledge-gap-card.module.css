@@ -4,11 +4,11 @@
 	max-height: min(850px, calc(100dvh - 48px));
 	margin: auto;
 	padding: 0;
-	border: 1px solid var(--line, #dbe2ee);
+	border: 1px solid var(--line);
 	border-radius: 20px;
-	background: var(--bg, #fff);
+	background: var(--paper);
 	color: inherit;
-	box-shadow: 0 24px 64px #111b3e40;
+	box-shadow: var(--sh-2);
 	overflow: hidden;
 }
 
@@ -28,8 +28,7 @@
 }
 
 .dialog::backdrop {
-	background: #111b3e66;
-	backdrop-filter: blur(4px);
+	background: color-mix(in srgb, var(--cham-950) 45%, transparent);
 }
 
 .content {
@@ -62,7 +61,7 @@
 }
 
 .hasDetail .detail {
-	border-color: var(--line, #dbe2ee);
+	border-color: var(--line);
 }
 
 .list, .detail {
@@ -109,7 +108,7 @@
 	gap: 5px;
 	padding: 12px;
 	margin-block: 8px;
-	border: 1px solid var(--line, #dbe2ee);
+	border: 1px solid var(--line);
 	border-radius: 12px;
 	overflow-wrap: anywhere;
 }
@@ -122,7 +121,7 @@
 }
 
 .row:hover, .row[aria-pressed="true"] {
-	border-color: var(--accent, #5864e7);
+	border-color: var(--link);
 }
 
 .row span {
@@ -132,7 +131,7 @@
 
 .lookup {
 	background: var(--panel);
-	border: 1px solid var(--line, #dbe2ee);
+	border: 1px solid var(--line);
 	border-radius: 10px;
 	padding: 12px;
 	margin-block: 6px;
@@ -155,7 +154,7 @@
 
 .facts > div {
 	padding: 8px;
-	border: 1px solid var(--line, #dbe2ee);
+	border: 1px solid var(--line);
 	border-radius: 8px;
 }
 
@@ -174,7 +173,7 @@
 }
 
 .documents article {
-	border-block-start: 1px solid var(--line, #dbe2ee);
+	border-block-start: 1px solid var(--line);
 	padding-block: 8px;
 	overflow-x: auto;
 }
@@ -194,7 +193,7 @@
 }
 
 .error {
-	color: var(--danger, #b91c1c);
+	color: var(--red-ink);
 }
 
 .back {

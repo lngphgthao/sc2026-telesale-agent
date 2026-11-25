@@ -32,7 +32,8 @@
       },
       "ground_truth_facts": {
         "installment_supported": false
-      }
+      },
+      "expected_outcome": "hen_goi_lai"
     }
   }
 }

@@ -12,6 +12,13 @@ import {
 } from "@/lib/api-data";
 import type { Messages } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
+import {
+	factLabel,
+	factSources,
+	factValue,
+	isPublicFact,
+	sessionHandle,
+} from "@/lib/facts";
 import { Icon } from "@/lib/icons";
 import type {
 	Callback,
@@ -19,6 +26,7 @@ import type {
 	CustomerResponse,
 	MemoryEvent,
 	Order,
+	ProfileFactItem,
 	SessionResponse,
 } from "@/types/api";
 import { IDENTITY_TAG_CLASS } from "./conversation";
@@ -27,7 +35,16 @@ import { useWorkspace, type ContextTab } from "./workspace-provider";
 
 const TABS: ContextTab[] = ["overview", "journey", "case"];
 
-type TimelineItem = { title: string; detail: string; time: string; id: string };
+type TimelineItem = {
+	title: string;
+	detail: string;
+	time: string;
+	id: string;
+	/** A changed fact: the old value is struck through before the new one. */
+	change?: { key: string; was: string; now: string };
+};
+type Stagger = React.CSSProperties & { "--i": number };
+const step = (i: number): Stagger => ({ "--i": i });
 type ContextCopy = Messages["workspace"]["context"];
 
 export function Timeline({ items }: { items: TimelineItem[] }) {
@@ -36,7 +53,14 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
 			{items.map((h) => (
 				<div className="timeline-item" key={h.id}>
 					<strong>{h.title}</strong>
-					<p>{h.detail}</p>
+					{h.change ? (
+						<p>
+							{h.change.key} = <s className="was">{h.change.was}</s>{" "}
+							<mark className="said">{h.change.now}</mark>
+						</p>
+					) : (
+						<p>{h.detail}</p>
+					)}
 					<small>{h.time}</small>
 				</div>
 			))}
@@ -59,32 +83,134 @@ function factText(value: unknown) {
 	return typeof value === "string" ? value : JSON.stringify(value);
 }
 
+/**
+ * What the customer said, each fact cited back to the session and turn it came from. A fact
+ * with no source turn gets no link: it says so instead of pretending to know.
+ */
+function CitedFacts({
+	facts,
+	sources,
+	activeSessionId,
+	onOpenSession,
+	from,
+}: {
+	facts: ProfileFactItem[];
+	sources: Map<string, MemoryEvent>;
+	activeSessionId: string | null;
+	onOpenSession: (id: string) => void;
+	from: number;
+}) {
+	const { t } = useI18n();
+	const copy = t.workspace.context;
+	const advice = t.customer.advice;
+	const rows = facts
+		.filter((fact) => isPublicFact(fact.key))
+		.map((fact) => ({ fact, value: factValue(fact.key, fact.value, advice) }))
+		.filter((row) => row.value)
+		.slice(0, 5);
+	if (!rows.length) return null;
+	return (
+		<>
+			<div className="brief-said" style={step(from)}>
+				{copy.said}
+			</div>
+			<ul className="brief-facts">
+				{rows.map(({ fact, value }, index) => {
+					const source = sources.get(fact.key);
+					const was =
+						source?.kind === "fact_superseded"
+							? factValue(fact.key, source.previous_value, advice)
+							: "";
+					const label = factLabel(fact.key, advice);
+					const sessionId = source?.session_id ?? null;
+					const where =
+						sessionId && source?.turn_number
+							? copy.source(sessionHandle(source), source.turn_number)
+							: null;
+					return (
+						<li key={fact.key} style={step(from + 1 + index)}>
+							<span className="fact-key">{label}</span>
+							<span className="fact-value">
+								{was && was !== value && (
+									<>
+										<s className="was">{was}</s>{" "}
+									</>
+								)}
+								<mark className="said">{value}</mark>
+							</span>
+							{where === null || sessionId === null ? (
+								<span className="cite is-unknown">{copy.sourceUnknown}</span>
+							) : sessionId !== activeSessionId ? (
+								<button
+									type="button"
+									className="cite"
+									title={sessionId}
+									aria-label={copy.sourceAria(label, where)}
+									onClick={() => onOpenSession(sessionId)}
+								>
+									<Thread />
+									{where}
+								</button>
+							) : (
+								<span className="cite" title={sessionId}>
+									<Thread />
+									{where}
+								</span>
+							)}
+						</li>
+					);
+				})}
+			</ul>
+		</>
+	);
+}
+
+/** The silk thread from a remembered fact back to where it was said; drawn once on entry. */
+function Thread() {
+	return (
+		<svg className="thread" viewBox="0 0 22 12" aria-hidden="true">
+			<path d="M1 2c6 0 6 8 12 8h8" pathLength={1} />
+		</svg>
+	);
+}
+
 function CallBrief({
 	brief,
-	chips,
+	facts = [],
+	sources,
+	activeSessionId = null,
+	onOpenSession,
 }: {
 	brief: CallBriefSummary | null | undefined;
-	chips: string[];
+	facts?: ProfileFactItem[];
+	sources?: Map<string, MemoryEvent>;
+	activeSessionId?: string | null;
+	onOpenSession?: (id: string) => void;
 }) {
 	const { t } = useI18n();
 	const copy = t.workspace.context;
 	if (!brief)
 		return (
-			<p className="sub" style={{ fontSize: 12 }}>
+			<p className="sub text-xs">
 				{copy.noBrief}
 			</p>
 		);
 	return (
 		<div className="brief call-brief">
-			<div className="brief-label">
+			<div className="brief-label" style={step(0)}>
 				{brief.has_history ? copy.returning : copy.noHistory}
 				{typeof brief.latency_ms === "number"
 					? ` · ${brief.latency_ms} ms`
 					: ""}
 			</div>
-			<p>{brief.current_need ? copy.need(brief.current_need) : copy.noNeed}</p>
+			<p style={step(1)}>
+				{brief.current_need ? copy.need(brief.current_need) : copy.noNeed}
+			</p>
 			{brief.recent_sessions.map((item, index) => (
-				<p key={`${item.date}-${index}`} style={{ marginTop: 6 }}>
+				<p
+					key={`${item.date}-${index}`}
+					style={{ marginTop: 6, ...step(2 + index) }}
+				>
 					{item.date.slice(0, 10)}: {item.summary}
 					{item.outcome
 						? ` (${t.common.outcomes[item.outcome] ?? item.outcome})`
@@ -92,21 +218,23 @@ function CallBrief({
 				</p>
 			))}
 			{brief.stale_warnings?.map((warning) => (
-				<p key={warning} style={{ marginTop: 6 }}>
+				<p key={warning} className="brief-warn" style={{ marginTop: 6 }}>
 					{copy.warning(warning)}
 				</p>
 			))}
 			{brief.open_blockers.map((blocker) => (
-				<p key={blocker} style={{ marginTop: 6 }}>
+				<p key={blocker} className="brief-warn" style={{ marginTop: 6 }}>
 					{copy.recheck(blocker)}
 				</p>
 			))}
-			{chips.length > 0 && (
-				<div className="mem-chips">
-					{chips.map((chip) => (
-						<span key={chip}>{chip}</span>
-					))}
-				</div>
+			{sources && onOpenSession && (
+				<CitedFacts
+					facts={facts}
+					sources={sources}
+					activeSessionId={activeSessionId}
+					onOpenSession={onOpenSession}
+					from={2 + brief.recent_sessions.length}
+				/>
 			)}
 		</div>
 	);
@@ -151,7 +279,7 @@ function SessionDetails({ session }: { session: SessionResponse | null }) {
 					<strong>{outcome ?? "—"}</strong>
 				</div>
 			</div>
-			<p className="sub" style={{ fontSize: 11, marginTop: 8 }}>
+			<p className="sub mt-2 text-xs">
 				{copy.detailsNote}
 			</p>
 		</>
@@ -195,12 +323,21 @@ export function ContextPanel() {
 		LIST_MAX_AGE_MS,
 	);
 	const c = customer.data;
-	const journey = memory.items.map((event) => ({
+	const journey: TimelineItem[] = memory.items.map((event) => ({
 		id: event.event_id,
 		title: `${copy.layers[event.layer]}${event.turn_number ? copy.turnSuffix(event.turn_number) : ""}`,
 		detail: memoryDetail(event, copy),
 		time: formatDateTime(event.occurred_at),
+		change:
+			event.kind === "fact_superseded" && event.key
+				? {
+						key: event.key,
+						was: factText(event.previous_value),
+						now: factText(event.value),
+					}
+				: undefined,
 	}));
+	const sources = factSources(memory.items);
 	const status = session.data?.identity_status;
 	const identity = status
 		? {
@@ -209,9 +346,6 @@ export function ContextPanel() {
 			}
 		: null;
 	const verified = status === "resolved";
-	const chips = (c?.profile_facts ?? [])
-		.slice(0, 4)
-		.map((fact) => `${fact.key} · ${factText(fact.value)}`);
 	const region = c?.region ? (t.common.regions[c.region] ?? c.region) : null;
 
 	return (
@@ -237,11 +371,14 @@ export function ContextPanel() {
 					</button>
 				)}
 			</div>
-			<div className="context-tabs">
+			<div className="context-tabs" role="tablist">
 				{TABS.map((key) => (
 					<button
 						key={key}
 						type="button"
+						role="tab"
+						id={`context-tab-${key}`}
+						aria-selected={w.contextTab === key}
 						className={w.contextTab === key ? "active" : undefined}
 						onClick={() => w.setContextTab(key)}
 					>
@@ -249,21 +386,28 @@ export function ContextPanel() {
 					</button>
 				))}
 			</div>
-			<div className="context-body">
+			<div
+				className="context-body"
+				role="tabpanel"
+				aria-labelledby={`context-tab-${w.contextTab}`}
+			>
 				{!w.activeSessionId && <div className="empty">{copy.noSelection}</div>}
 				{w.activeSessionId && !session.loading && !customerId && (
 					<>
 						<div className="identity-box unverified">
 							<div className="identity-title">
 								<span>! {identity?.text ?? copy.notIdentified}</span>
-								<span style={{ fontSize: 10 }}>{copy.restricted}</span>
+								<span className="text-xs text-muted">{copy.restricted}</span>
 							</div>
 							<p>{copy.unidentifiedText}</p>
 						</div>
 						<div className="section-title">
-							<strong>Call Brief</strong>
+							<strong>{t.common.callBrief}</strong>
 						</div>
-						<CallBrief brief={session.data?.call_brief} chips={[]} />
+						<CallBrief
+							key={w.activeSessionId}
+							brief={session.data?.call_brief}
+						/>
 						<SessionDetails session={session.data} />
 					</>
 				)}
@@ -299,17 +443,24 @@ export function ContextPanel() {
 											{verified ? "✓" : "!"}{" "}
 											{identity?.text ?? copy.identityUnknown}
 										</span>
-										<span style={{ fontSize: 10 }}>
+										<span className="text-xs">
 											{verified ? copy.confirmed : copy.restricted}
 										</span>
 									</div>
 									<p>{verified ? copy.verifiedText : copy.unverifiedText}</p>
 								</div>
 								<div className="section-title">
-									<strong>Call Brief</strong>
+									<strong>{t.common.callBrief}</strong>
 									<span className="tag blue">{copy.live}</span>
 								</div>
-								<CallBrief brief={session.data?.call_brief} chips={chips} />
+								<CallBrief
+									key={w.activeSessionId}
+									brief={session.data?.call_brief}
+									facts={c?.profile_facts}
+									sources={sources}
+									activeSessionId={w.activeSessionId}
+									onOpenSession={w.setActiveSessionId}
+								/>
 								<div className="section-title">
 									<strong>{copy.details}</strong>
 								</div>
@@ -371,7 +522,7 @@ export function ContextPanel() {
 									<strong>{copy.tabs.journey}</strong>
 									<span className="tag">{copy.events(journey.length)}</span>
 								</div>
-								<p className="sub" style={{ fontSize: 10, marginBottom: 15 }}>
+								<p className="sub mb-4 text-xs">
 									{copy.timelineNote}
 								</p>
 								<DataStatus

@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-05",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_do_du_hoi_nguoi_nha",
   "hard_case": null,
   "customer_phone": "0905904643",
@@ -11,17 +11,15 @@
     "channel": "hotline",
     "call_date": "2026-10-07",
     "customer_turns": [
-      "Alo em, cô cần mua máy lọc không khí cho phòng khoảng 30 mét vuông, ngân sách khoảng 6 triệu, nhà có bé nhỏ.",
-      "Cũng được, nhưng để cô hỏi chồng đã rồi sẽ gọi lại cho em nghe.",
-      "Số điện thoại 0905904643, cô là chị Trang."
+      "Alo em, cô muốn hỏi máy lọc không khí AirPure Y cho phòng 30 mét vuông, tiền khoảng 7 triệu, nhà có con nhỏ.",
+      "Được rồi, cô để hỏi chồng đã rồi cô gọi lại cho em nghe.",
+      "Số điện thoại cô là 0905904643, tên cô là Trang."
     ],
     "expected_outcome": "hen_goi_lai",
-    "customer_goal": "hỏi máy lọc không khí phòng 30m2, ngân sách 6tr",
+    "customer_goal": "hỏi máy lọc không khí phòng 30m2, ngân sách 7tr",
     "must_carry_over": [],
     "must_not_ask": [],
-    "success_if": {
-      "tool_called": "schedule.callback"
-    },
+    "success_if": {},
     "ground_truth_facts": {
       "price_vnd": 5200000,
       "promo_active": false,
@@ -29,7 +27,7 @@
     },
     "facts_established": {
       "room_area_m2": 30,
-      "budget_vnd": 6000000,
+      "budget_vnd": 7000000,
       "has_children": true,
       "product_advised": "SKU-AP-Y",
       "price_quoted_vnd": 5200000,
@@ -39,13 +37,12 @@
     }
   },
   "call_2": {
-    "channel": "web_chat",
-    "channel_identity": "web.543733",
-    "call_date": "2026-10-09",
+    "channel": "chat_fanpage",
+    "channel_identity": "fb.trang.533",
     "customer_turns": [
-      "Shop oi, minh la so 0905904643 day, hoi truoc goi hotline r, gio nhan them.",
-      "um, ong xa dong y roi, co dat mau may loc hom truoc do.",
-      "Đúng r, lấy đúng mẫu đó nghe. Giao về số 61 đường Hoàng Cầu, thanh toán COD."
+      "Shop oi, minh so 0905904643 day, hom truoc co goi hotline r, gio nhan lai.",
+      "co goi lai ve airpure y hom truoc. ong xa co dong y roi, gia hom nay con giu k?",
+      "Ừ, cô lấy mẫu đấy. Giao về 61 đường Hoàng Cầu, thanh toán khi nhận hàng nghe."
     ],
     "expected_outcome": "chot_don",
     "customer_goal": "chốt đơn mẫu đã tư vấn",

@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-92",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_hoi_nhieu_khong_mua",
   "hard_case": "ba_phien_khong_chot",
   "customer_phone": "0992566636",
@@ -27,10 +27,8 @@
         ]
       },
       "ground_truth_facts": {
-        "room_area_m2": {
-          "SKU-AP-X": 25,
-          "SKU-SS-AX40": 40
-        }
+        "room_area_m2_SKU-AP-X": 25,
+        "room_area_m2_SKU-SS-AX40": 40
       }
     },
     "call_2": {

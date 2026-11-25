@@ -40,7 +40,8 @@
       "ground_truth_facts": {
         "deletion_sla_hours": 72,
         "order_history_kept_anonymized": true
-      }
+      },
+      "expected_outcome": "hen_goi_lai"
     }
   }
 }

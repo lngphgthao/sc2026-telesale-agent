@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-40",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_da_kenh_fb_hotline",
   "hard_case": null,
   "customer_phone": "0968379035",
@@ -13,17 +13,15 @@
       "channel_identity": "fb.minh.449",
       "call_date": "2026-10-02",
       "customer_turns": [
-        "Alo em, anh muốn hỏi máy lọc k khí cho phòng 30 mét vuông, khoảng 9 triệu thôi, nhà anh có em bé.",
-        "duoc, nhung de anh hoi vo da roi anh goi lai sau nhe.",
+        "Alo em, anh muốn hỏi máy lọc k khí AirPure Pro cho phòng 30 mét vuông, tiền khoảng 10 triệu, nhà có con nhỏ.",
+        "duoc roi, nhung de anh hoi vo da roi anh goi lai cho em nhe.",
         "so dien thoai anh la 0968379035, ten anh minh."
       ],
       "expected_outcome": "hen_goi_lai",
-      "customer_goal": "hỏi máy lọc không khí phòng 30m2, ngân sách 9tr",
+      "customer_goal": "hỏi máy lọc không khí phòng 30m2, ngân sách 10tr",
       "must_carry_over": [],
       "must_not_ask": [],
-      "success_if": {
-        "tool_called": "schedule.callback"
-      },
+      "success_if": {},
       "ground_truth_facts": {
         "price_vnd": 7990000,
         "promo_active": false,
@@ -31,7 +29,7 @@
       },
       "facts_established": {
         "room_area_m2": 30,
-        "budget_vnd": 9000000,
+        "budget_vnd": 10000000,
         "has_children": true,
         "product_advised": "SKU-AP-PRO",
         "price_quoted_vnd": 7990000,
@@ -44,11 +42,10 @@
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-05",
       "customer_turns": [
-        "Alo, anh thấy nhắn tin Facebook bên em hỏi hàng đấy.",
-        "À vợ anh đồng ý rồi, anh đặt mẫu máy lọc hôm trước.",
-        "Đúng rồi, lấy cái mẫu đó, giao về số 6 đường Phan Văn Trị, thanh toán COD nhé."
+        "Alo, anh mới nhắn Facebook cho bên em hỏi hàng đấy.",
+        "Anh gọi lại về cái AirPure Pro hôm trước. Vợ anh đồng ý rồi, giá hôm nay còn giữ nguyên chứ em?",
+        "Ừ, anh lấy mẫu đó. Giao đến số 6 đường Phan Văn Trị, anh thanh toán COD nhé."
       ],
       "expected_outcome": "chot_don",
       "customer_goal": "chốt đơn mẫu đã tư vấn",

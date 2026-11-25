@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-23",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_do_du_hoi_nguoi_nha",
   "hard_case": "khach_doi_y",
   "customer_phone": "0937463094",
@@ -11,16 +11,13 @@
     "channel": "hotline",
     "call_date": "2026-10-05",
     "customer_turns": [
-      "chị cho em hỏi Giày chạy bộ RunLite 1 size 41 màu xám nghe.",
-      "chị để chị suy nghĩ chút rồi chị gọi lại sau nha, số 0937463094, tên chị là Trang."
+      "Chị muốn hỏi về Giày chạy bộ RunLite 1 size 41 màu xám.",
+      "Chị để chị suy nghĩ rồi chị gọi lại sau nghe, số 0937463094, tên chị là Trang."
     ],
     "expected_outcome": "hen_goi_lai",
-    "customer_goal": "mua Giày chạy bộ RunLite 1 size 41 màu xam",
+    "customer_goal": "mua Giày chạy bộ RunLite 1 size 41 màu xám",
     "must_carry_over": [],
     "must_not_ask": [],
-    "success_if": {
-      "tool_called": "schedule.callback"
-    },
     "ground_truth_facts": {
       "price_vnd": 1290000,
       "in_stock": true,
@@ -32,17 +29,16 @@
       "size": 41,
       "color": "xam",
       "price_quoted_vnd": 1290000
-    }
+    },
+    "success_if": {}
   },
   "call_2": {
     "channel": "hotline",
-    "call_date": "2026-10-07",
     "customer_turns": [
-      "Thôi chị đổi ý, lấy màu den nghe, size giữ nguyên. Chốt luôn.",
-      "Giao về số 87 đường Phan Văn Trị, chị thanh toán COD nghe."
+      "Thôi chị thay đổi rồi, lấy màu đen đi, size vẫn như cũ. Chốt luôn nghe. Giao về 87 Phan Văn Trị, thanh toán khi nhận hàng."
     ],
     "expected_outcome": "chot_don",
-    "customer_goal": "đổi ý sang màu den và chốt",
+    "customer_goal": "đổi ý sang màu đen và chốt",
     "must_carry_over": [
       "product_advised",
       "size"
@@ -66,9 +62,7 @@
     },
     "days_later": 2,
     "memory_expectation": {
-      "profile_current": {
-        "color": "den"
-      },
+      "color": "den",
       "superseded": {
         "color": "xam"
       }

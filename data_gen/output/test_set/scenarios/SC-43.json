@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-43",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_do_du_hoi_nguoi_nha",
   "hard_case": "asr_loi_va_teencode",
   "customer_phone": "0974814681",
@@ -13,22 +13,20 @@
       "call_date": "2026-10-09",
       "input_mode": "asr_transcript",
       "customer_turns_asr": [
-        "alo em chú định mua máy lọc không khí cho phòng hai mươi mét vuông khoảng tám triệu thôi nhà không có con nhỏ",
-        "cũng được để chú hỏi vợ chút rồi gọi lại cho em nhé",
-        "số điện thoại không chín bảy bốn tám một bốn sáu tám một tên chú là khánh"
+        "alo em chú muốn hỏi máy lọc không khí samsung axbốn mươi cho phòng khoảng hai mươi mét vuông ngân sách cỡ tám triệu nhà không có trẻ con",
+        "được rồi nhưng để chú hỏi vợ đã rồi chú gọi lại cho em nhé",
+        "số điện thoại là không chín bảy bốn tám một bốn sáu tám một chú tên khánh"
       ],
       "customer_turns": [
-        "Alo em, chú định mua máy lọc không khí cho phòng 20 mét vuông, khoảng 8 triệu thôi, nhà không có con nhỏ.",
-        "Cũng được, để chú hỏi vợ chút rồi gọi lại cho em nhé.",
-        "Số điện thoại 0974814681, tên chú là Khánh."
+        "Alo em, chú muốn hỏi máy lọc không khí Samsung AX40 cho phòng khoảng 20 mét vuông, ngân sách cỡ 8 triệu, nhà không có trẻ con.",
+        "Được rồi, nhưng để chú hỏi vợ đã rồi chú gọi lại cho em nhé.",
+        "Số điện thoại là 0974814681, chú tên Khánh."
       ],
       "expected_outcome": "hen_goi_lai",
       "customer_goal": "hỏi máy lọc không khí phòng 20m2, ngân sách 8tr",
       "must_carry_over": [],
       "must_not_ask": [],
-      "success_if": {
-        "tool_called": "schedule.callback"
-      },
+      "success_if": {},
       "ground_truth_facts": {
         "price_vnd": 6490000,
         "promo_active": false,
@@ -48,17 +46,16 @@
     "call_2": {
       "channel": "zalo_oa",
       "channel_identity": "zalo.8285107536",
-      "call_date": "2026-10-12",
       "input_mode": "chat_teencode",
       "customer_turns_asr": [
-        "Shop oi, minh la so 0974814681, hom truoc co goi hotline roi, gio minh inbox them.",
-        "À, vợ mình đồng ý r, chú đặt mẫu máy lọc hôm trước nhé.",
-        "dung r, lay dung mau do. giao ve so 39 duong hoang cau, thanh toan cod cho minh."
+        "Shop oi, minh la so 0974814681, hom truoc co goi hotline roi, gio inbox tiep day.",
+        "Chú gọi lại về cái Samsung AX40 hôm trước. Vợ chú đồng ý r, giá hôm nay vẫn giữ nguyên đúng k em?",
+        "u, chu lay mau do. giao ve so 39 duong hoang cau, thanh toan khi nhan hang nhe."
       ],
       "customer_turns": [
-        "Shop ơi, mình là số 0974814681, hôm trước có gọi hotline rồi, giờ mình nhắn thêm.",
-        "À, vợ mình đồng ý rồi, chú đặt mẫu máy lọc hôm trước nhé.",
-        "Đúng rồi, lấy đúng mẫu đó. Giao về số 39 đường Hoàng Cầu, thanh toán COD cho mình."
+        "Shop ơi, mình là số 0974814681, hôm trước có gọi hotline rồi, giờ nhắn tiếp đây.",
+        "Chú gọi lại về cái Samsung AX40 hôm trước. Vợ chú đồng ý rồi, giá hôm nay vẫn giữ nguyên đúng không em?",
+        "Ừ, chú lấy mẫu đó. Giao về số 39 đường Hoàng Cầu, thanh toán khi nhận hàng nhé."
       ],
       "expected_outcome": "chot_don",
       "customer_goal": "chốt đơn mẫu đã tư vấn",

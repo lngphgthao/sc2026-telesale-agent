@@ -8,19 +8,19 @@
       "channel": "hotline",
       "call_date": "2026-10-05",
       "customer_turns": [
-        "Alo em, chị muốn hỏi máy lọc không khí cho phòng 25 mét vuông, khoảng 4 triệu thôi, nhà chị không có con nhỏ.",
-        "Được rồi, để chị hỏi chồng rồi chị gọi lại sau nhé.",
-        "Số điện thoại chị là 0901557664, tên chị Hạnh."
+        "Alo em, chị muốn hỏi máy lọc không khí Xiaomi Smart 4 Lite cho phòng 25 mét vuông, tiền khoảng 4 triệu, nhà không có con nhỏ.",
+        "Được rồi, để chị hỏi chồng đã rồi chị gọi lại cho em nhé.",
+        "Số điện thoại 0901557664, chị tên Hạnh."
       ]
     },
     "call_2": {
-      "channel": "web_chat",
-      "channel_identity": "web.362645",
-      "call_date": "2026-10-08",
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.hanh.356",
+      "days_later": 3,
       "customer_turns": [
-        "Shop ơi, mình là số 0901557664 đây, hôm trước gọi hotline rồi, giờ inbox tiếp.",
-        "À, ông xã đồng ý r, chị đặt cái máy lọc hôm trước.",
-        "Đúng r, lấy cái đó nhé. Giao về số 58 đường Cách Mạng Tháng Tám, thanh toán COD."
+        "Shop ơi, mình số 0901557664 đây, hôm trước mình gọi hotline rồi, giờ inbox tiếp nhé.",
+        "Chị gọi lại về cái Xiaomi Smart 4 Lite hôm trước. Ông xã chị đồng ý r, giá hôm nay vẫn giữ nguyên đúng k?",
+        "Ừ, chị lấy mẫu đó. Giao về số 58 đường Cách Mạng Tháng Tám, chị thanh toán COD."
       ]
     }
   }

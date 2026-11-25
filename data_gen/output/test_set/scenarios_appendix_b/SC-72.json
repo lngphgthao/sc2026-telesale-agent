@@ -23,10 +23,7 @@
         "payment": "COD"
       },
       "also_ordered": [
-        {
-          "sku": "SKU-AP-MINI",
-          "price_vnd": 1095000
-        }
+        "SKU-AP-MINI"
       ],
       "total_match_vnd": 6295000
     },

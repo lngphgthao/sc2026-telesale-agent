@@ -11,6 +11,7 @@
       ]
     },
     "call_2": {
+      "days_later": 10,
       "customer_turns": [
         "Anh gọi lại lấy cái xe đẩy Joie hôm trước.",
         "Hết hàng hả? Bao giờ có lại?"

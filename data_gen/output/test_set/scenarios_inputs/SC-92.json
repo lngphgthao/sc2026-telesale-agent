@@ -12,12 +12,14 @@
       ]
     },
     "call_2": {
+      "days_later": 3,
       "customer_turns": [
         "Chị gọi lại, hai máy đó thay màng lọc bao lâu một lần, giá màng lọc bao nhiêu?",
         "Để chị xem thêm."
       ]
     },
     "call_3": {
+      "days_later": 4,
       "customer_turns": [
         "Chị vẫn chưa quyết được, để chị xem thêm nhé."
       ]

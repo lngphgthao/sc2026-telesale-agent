@@ -12,12 +12,10 @@
   },
   "calls": {
     "call_1": {
-      "extra_assertions": [],
       "slot_changes": null,
       "initiated_by": "customer"
     },
     "call_2": {
-      "extra_assertions": [],
       "slot_changes": null,
       "initiated_by": "agent",
       "prior_recall": "product"

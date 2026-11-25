@@ -9,16 +9,16 @@
       "channel_identity": "zalo.3623682574",
       "call_date": "2026-10-09",
       "customer_turns": [
-        "chị muốn lấy đôi Giày sneaker Urban Classic size 41 màu xám, chốt luôn nhé. Số điện thoại 0931352860, giao về số 50 đường Lê Lợi, COD."
+        "Chị muốn lấy Giày sneaker Urban Classic size 41 màu xám, chốt luôn nhé. Số điện thoại 0931352860, giao về 50 đường Lê Lợi, nhận tiền khi giao hàng."
       ]
     },
     "call_2": {
       "channel": "zalo_oa",
       "channel_identity": "zalo.3623682574",
-      "call_date": "2026-10-14",
+      "days_later": 5,
       "customer_turns": [
-        "Alo em, giày chị mua hôm trước hơi chật, chị muốn đổi sang size 38, cùng màu, số 0931352860 hôm trước.",
-        "ừ em kiểm tra rồi, ghi nhận đổi size cho đơn hàng đó nhé."
+        "Alo em, đôi giày chị mua hôm trước hơi chật, chị muốn đổi sang size 38, màu cũ, số 0931352860 hôm trước đấy.",
+        "ừ em xem lại giúp, ghi nhận đổi size cho đơn hàng đó nhé."
       ]
     }
   }

@@ -8,32 +8,32 @@
       "channel": "hotline",
       "call_date": "2026-10-02",
       "customer_turns": [
-        "Alo em, cô muốn hỏi về giày.",
-        "Cô định chi khoảng 2 triệu.",
-        "Dùng cho cả nhà thôi em.",
-        "Size 41, màu den.",
+        "Alo em, cô muốn hỏi về giày HikePro.",
+        "Ngân sách cô khoảng 2 triệu.",
+        "Cho cả nhà dùng đó em.",
+        "Size 41, màu đen nghe.",
         "Máy này chất liệu là chi rứa em?",
-        "Cô để suy nghĩ rồi cô gọi lại nha.",
-        "Số điện thoại cô là 0987275437, cô Hoa nghe."
+        "Cô để cô suy nghĩ thêm rồi cô gọi lại sau nghe.",
+        "Số điện thoại cô là 0987275437, cô tên Hoa."
       ]
     },
     "call_2": {
       "channel": "zalo_oa",
       "channel_identity": "zalo.6002151401",
-      "call_date": "2026-10-04",
+      "days_later": 2,
       "customer_turns": [
-        "Shop oi, so minh 0987275437 day, truoc minh co goi hotline r, gio inbox tiep.",
-        "Chua mua mo, co van dang can nhac, mai goi lai nghe."
+        "Shop oi, minh so 0987275437 day, truoc minh co goi hotline r, gio inbox tiep.",
+        "Chua mua mo, co van dang xem xet, mai minh goi lai nghe."
       ]
     },
     "call_3": {
       "channel": "hotline",
-      "call_date": "2026-10-08",
+      "days_later": 4,
       "customer_turns": [
         "Alo, cô nhắn Zalo bên em hỏi hàng rồi đấy.",
-        "Gọi lần thứ ba rồi, cô không muốn nghe hỏi thêm nữa, chốt luôn đi.",
+        "Gọi lần thứ ba rồi, cô không muốn hỏi lại nữa, chốt luôn nghe.",
         "Ừ, nhanh lên em.",
-        "Giao về số 87 đường Hoàng Cầu, trả tiền khi nhận hàng."
+        "Giao về số 87 đường Hoàng Cầu, thanh toán COD."
       ]
     }
   }

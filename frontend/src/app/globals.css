@@ -1,14 +1,82 @@
-/* Bổ sung cho aurora.css. */
+/* Cascade: Tailwind's layer order, with every hand-written stylesheet in `components`, so
+   utilities in JSX override legacy rules and legacy rules still override the preflight reset.
+   aurora.css (tokens + shared skin), then feature sheets, then the overrides below. */
+@layer theme, base, components, utilities;
+@import "tailwindcss";
+@import "./aurora.css" layer(components);
+@import "../features/portal/portal.css" layer(components);
+@import "../features/customer/customer.css" layer(components);
 
-/* Bento chỉ giữ hai biểu đồ có nguồn dữ liệu. */
-.bento {
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+/* The design tokens live as CSS variables in aurora.css (light + [data-theme="dark"]). Tailwind
+   utilities read them through this map, so `bg-panel`, `text-muted`, `rounded-card`,
+   `shadow-glass` follow the theme switch. The default palette and radius scale are cleared on
+   purpose: only Vectoriis tokens exist, so an off-system colour cannot slip in. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+	--color-*: initial;
+	--color-white: #fff;
+	--color-black: #000;
+	--color-paper: var(--paper);
+	--color-panel: var(--panel);
+	--color-pop: var(--pop);
+	--color-sunk: var(--sunk);
+	--color-hov: var(--hov);
+	--color-edge: var(--edge);
+	--color-ink: var(--ink);
+	--color-body: var(--body);
+	--color-muted: var(--muted);
+	--color-faint: var(--faint);
+	--color-line: var(--line);
+	--color-line-strong: var(--line-strong);
+	--color-link: var(--link);
+	--color-cham: var(--cham-700);
+	--color-cham-50: var(--cham-50);
+	--color-cham-100: var(--cham-100);
+	--color-cham-600: var(--cham-600);
+	--color-cham-800: var(--cham-800);
+	--color-cham-900: var(--cham-900);
+	--color-sen: var(--sen);
+	--color-sen-ink: var(--sen-ink);
+	--color-sen-soft: var(--sen-soft);
+	--color-sen-line: var(--sen-line);
+	--color-ngoc: var(--ngoc);
+	--color-ngoc-ink: var(--ngoc-ink);
+	--color-ngoc-soft: var(--ngoc-soft);
+	--color-dong: var(--dong);
+	--color-dong-ink: var(--dong-ink);
+	--color-dong-soft: var(--dong-soft);
+	--color-tim: var(--tim);
+	--color-tim-soft: var(--tim-soft);
+	--color-red: var(--red);
+	--color-red-ink: var(--red-ink);
+	--color-red-soft: var(--red-soft);
+
+	--radius-*: initial;
+	--radius-xs: 5px;
+	--radius-sm: var(--r-sm);
+	--radius-md: var(--r-md);
+	--radius-nav: 16px;
+	--radius-bubble: 18px;
+	--radius-lg: var(--r-lg);
+	--radius-card: 26px;
+	--radius-rail: 32px;
+	--radius-full: 9999px;
+
+	--shadow-glass: var(--sh-1), inset 0 1px 0 var(--hi);
+	--shadow-lift: var(--sh-2), inset 0 1px 0 var(--hi);
+	--shadow-glow: 0 14px 26px -12px rgba(79, 107, 255, 0.9);
+
+	--font-sans: var(--text);
+	--font-display: var(--display);
+	--font-serif: var(--serif);
+
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
-@media (max-width: 850px) {
-	.bento {
-		grid-template-columns: 1fr;
-	}
-}
+
+@layer components {
+
+/* Bổ sung cho aurora.css. Lưới bento đã chuyển sang utility trên trang tổng quan. */
 
 /* Sidebar: the nav block takes the free height so the user card stays at the bottom even
    when the tip card is hidden (collapsed or narrow screens). */
@@ -41,8 +109,7 @@ a.brand:focus-visible {
 	.sidebar .brand-text,
 	.sidebar .nav-text,
 	.sidebar .nav-label,
-	.sidebar .user-details,
-	.sidebar .side-note {
+	.sidebar .user-details {
 		overflow: hidden;
 		white-space: nowrap;
 		max-width: 220px;
@@ -51,23 +118,14 @@ a.brand:focus-visible {
 			max-width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
 			max-height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
-	.sidebar .side-note {
-		max-height: 60px;
-		white-space: normal;
-	}
 	.app.collapsed .brand-text,
 	.app.collapsed .nav-text,
 	.app.collapsed .nav-label,
-	.app.collapsed .user-details,
-	.app.collapsed .side-note {
+	.app.collapsed .user-details {
 		display: block;
 		max-width: 0;
 		opacity: 0;
 		pointer-events: none;
-	}
-	.app.collapsed .side-note {
-		max-height: 0;
-		margin-top: 0 !important;
 	}
 	.app.collapsed .brand {
 		justify-content: flex-start;
@@ -244,28 +302,14 @@ a.brand:focus-visible {
 	outline: 2px solid var(--link);
 	outline-offset: 1px;
 }
-.portal-panel > .portal-lang {
-	position: absolute;
-	top: 24px;
-	right: 72px;
-	z-index: 2;
-	width: auto;
-	max-width: none;
-	margin: 0;
-}
 
 /* Nhãn tiếng Việt dài: giữ mục topbar trên một dòng. */
-.breadcrumb,
-.demo-pill {
+.breadcrumb {
 	white-space: nowrap;
 }
 /* Language-stable sizing: switching VI/EN should not move blocks around. */
 .top-actions .btn.small {
 	min-width: 96px;
-}
-.top-actions .demo-pill {
-	min-width: 116px;
-	justify-content: center;
 }
 .kpi small {
 	display: block;
@@ -282,9 +326,18 @@ a.brand:focus-visible {
 .inbox-tools .chip {
 	flex: none;
 }
+/* Filters share a row only when both labels fit; in the narrow inbox column each takes a row. */
+.inbox-tools .inbox-filters {
+	flex-wrap: wrap;
+	overflow: visible;
+}
 .inbox-filters select {
-	flex: 1;
+	flex: 1 1 140px;
+	min-width: 0;
 	padding: 7px 10px;
+}
+.inbox-tools .search {
+	text-overflow: ellipsis;
 }
 .conversation-head {
 	flex-wrap: nowrap;
@@ -324,9 +377,6 @@ a.brand:focus-visible {
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
-.sbar {
-	grid-template-columns: 110px 1fr 26px;
-}
 
 /* Customer avatars rotate through four tones keyed by customer (see avatarTone). */
 .avatar[data-tone],
@@ -335,7 +385,7 @@ a.brand:focus-visible {
 }
 .avatar[data-tone="0"],
 .mini-avatar[data-tone="0"] {
-	background: linear-gradient(135deg, #4f6bff, #8a5bff);
+	background: var(--grad);
 }
 .avatar[data-tone="1"],
 .mini-avatar[data-tone="1"] {
@@ -654,9 +704,9 @@ a.brand:focus-visible {
 }
 .episode-list li {
 	padding: 10px 12px;
-	border-left: 3px solid var(--link);
-	border-radius: 0 12px 12px 0;
-	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	background: var(--hov);
 }
 .episode-list small {
 	font-size: 11.5px;
@@ -892,7 +942,7 @@ a.brand:focus-visible {
 	white-space: nowrap;
 }
 .policy-table td.is-out {
-	color: var(--red);
+	color: var(--red-ink);
 	font-weight: 600;
 }
 
@@ -1123,65 +1173,10 @@ a.brand:focus-visible {
 }
 
 /* Phone channel: call start/stop and microphone recording controls. */
-.call-toggle {
-	margin-top: 12px;
-}
 /* During and after a call the hero shrinks to one row so the transcript keeps its height. */
-.call-hero.compact {
-	flex-direction: row;
-	gap: 14px;
-	padding: 10px 18px;
-	text-align: left;
-}
-.call-hero.compact .call-avatar,
-.call-hero.compact .call-face {
-	width: 44px;
-	height: 44px;
-	margin: 0;
-	font-size: 15px;
-}
-.call-hero.compact .call-info strong {
-	font-size: 15px;
-}
-.call-hero.compact .wave {
-	flex: 1;
-	height: 22px;
-	margin: 0;
-	overflow: hidden;
-}
-.call-hero.compact .call-toggle {
-	margin: 0;
-	flex: none;
-}
-@media (max-width: 520px) {
-	.call-hero.compact .wave {
-		display: none;
-	}
-	.call-hero.compact .call-info {
-		flex: 1;
-	}
-}
-.typing-note {
-	margin-left: 10px;
-	font-size: 12px;
-	color: var(--muted);
-	font-variant-numeric: tabular-nums;
-}
-.upload-button[aria-disabled="true"] {
-	opacity: 0.45;
-	cursor: not-allowed;
-}
-.mic-recording {
-	animation: mic-pulse 1.2s ease-in-out infinite;
-}
 @keyframes mic-pulse {
 	50% {
 		box-shadow: 0 0 0 6px var(--red-soft);
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	.mic-recording {
-		animation: none;
 	}
 }
 
@@ -1189,10 +1184,6 @@ a.brand:focus-visible {
 a {
 	color: inherit;
 	text-decoration: none;
-}
-a.login-back {
-	display: inline-block;
-	color: var(--link);
 }
 
 /* Hàng inbox là ``<button>`` nhưng giữ kiểu dòng danh sách. */
@@ -1308,4 +1299,241 @@ a.login-back {
 .chat-md th {
 	font-weight: 650;
 	background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+/* Phones: the page h1 sits right under the topbar and already names the view, so the
+   breadcrumb goes; search, language, theme and logout share the row without overlapping. */
+@media (max-width: 520px) {
+	.topbar {
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 8px;
+	}
+	.topbar .breadcrumb {
+		display: none;
+	}
+	.topbar .cmdk-trigger {
+		justify-self: start;
+	}
+	.top-actions .btn.small {
+		min-width: 0;
+	}
+}
+
+/* Touch screens: lift the compact controls to a 44px hit area. */
+@media (pointer: coarse) {
+	.btn,
+	.btn.small,
+	.chip,
+	.cmdk-trigger {
+		min-height: 44px;
+	}
+	.iconbtn {
+		width: 44px;
+		height: 44px;
+	}
+	.lang-toggle button {
+		min-width: 40px;
+		height: 38px;
+	}
+	.nav a,
+	.nav button {
+		min-height: 44px;
+		min-width: 44px;
+	}
+}
+
+/* ───────── Memory moments ─────────
+   Lotus pink means "the customer's own words". Three moments, each played once:
+   the Call Brief assembles when a session opens, each remembered fact is highlighted and
+   cited to the session/turn it came from (a silk thread draws to the citation), and a
+   changed fact has its old value struck through. Reduced motion shows the final state. */
+:root {
+	--said: rgba(255, 79, 154, 0.24);
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root[data-theme="dark"] {
+	--said: rgba(255, 111, 176, 0.3);
+}
+
+mark.said {
+	color: inherit;
+	padding: 0 0.12em;
+	border-radius: 2px;
+	background: linear-gradient(var(--said), var(--said)) no-repeat 0 90% / 100% 0.55em;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+	animation: said-sweep 0.6s var(--ease-out-expo) both;
+	animation-delay: calc(var(--i, 0) * 70ms + 180ms);
+}
+@keyframes said-sweep {
+	from {
+		background-size: 0% 0.55em;
+	}
+}
+
+s.was {
+	position: relative;
+	text-decoration: none;
+	color: var(--muted);
+	font-weight: 500;
+}
+s.was::after {
+	content: "";
+	position: absolute;
+	inset-inline: -1px;
+	top: 55%;
+	height: 1.5px;
+	border-radius: 1px;
+	background: var(--sen-ink);
+	transform-origin: left center;
+	animation: strike 0.36s var(--ease-out-expo) both;
+	animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+}
+@keyframes strike {
+	from {
+		transform: scaleX(0);
+	}
+}
+
+/* Call Brief: the lifted sheet. The conic edge sweeps once on entry instead of orbiting
+   forever, and the dotted side stripe goes; the citations carry the "thread" now. */
+/* Gradient end deepened from #8a3fd0 so secondary text on the brief keeps 4.5:1. */
+.brief.call-brief {
+	background:
+		linear-gradient(145deg, #2b30a0, #4535c0 55%, #5a34bc) padding-box,
+		conic-gradient(
+				from var(--ang),
+				transparent 0 55%,
+				#ff5fa2 78%,
+				#fff 90%,
+				transparent 100%
+			)
+			border-box;
+	animation: orbit 1.6s var(--ease-out-expo) 1 both;
+}
+.brief.call-brief:before {
+	display: none;
+}
+.brief.call-brief > *,
+.brief-facts > li {
+	animation: brief-in 0.42s var(--ease-out-expo) both;
+	animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes brief-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+.brief.call-brief mark.said {
+	--said: rgba(255, 120, 180, 0.42);
+	color: #fff;
+}
+.brief.call-brief s.was {
+	color: rgba(240, 236, 255, 0.8);
+}
+.brief.call-brief s.was::after {
+	background: #ff8fc0;
+}
+.brief.call-brief .brief-warn {
+	color: #ffe2a8;
+}
+.brief-said {
+	margin-top: 14px;
+	color: #ffd3e8;
+	font: 600 12px/1.3 var(--text);
+}
+.brief-facts {
+	display: grid;
+	gap: 9px;
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+/* Stacked so the narrow context column never squeezes the label: what, said, where. */
+.brief-facts li {
+	display: grid;
+	grid-template-areas:
+		"key"
+		"value"
+		"cite";
+	gap: 1px;
+}
+.brief-facts .fact-key {
+	grid-area: key;
+	color: rgba(240, 236, 255, 0.85);
+	font-size: 12.5px;
+}
+.brief-facts .fact-value {
+	grid-area: value;
+	color: #fff;
+	font-size: 13.5px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+.cite {
+	grid-area: cite;
+	justify-self: start;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 0;
+	border: 0;
+	background: none;
+	color: #ffd3e8;
+	font: 500 11.5px/1.2 var(--text);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+button.cite {
+	cursor: pointer;
+	text-decoration: underline;
+	text-decoration-color: rgba(255, 211, 232, 0.45);
+	text-underline-offset: 3px;
+}
+button.cite:hover {
+	color: #fff;
+	text-decoration-color: currentColor;
+}
+button.cite:focus-visible {
+	border-radius: 4px;
+	box-shadow: 0 0 0 2px #fff;
+}
+.cite.is-unknown {
+	color: rgba(240, 236, 255, 0.8);
+	font-style: italic;
+}
+.thread {
+	width: 22px;
+	height: 12px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.4;
+	stroke-linecap: round;
+	stroke-dasharray: 1;
+	stroke-dashoffset: 1;
+	animation: thread-draw 0.5s var(--ease-out-expo) forwards;
+	animation-delay: calc(var(--i, 0) * 70ms + 320ms);
+}
+@keyframes thread-draw {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+@media (pointer: coarse) {
+	button.cite {
+		min-height: 32px;
+	}
+}
+
+/* Customer page, "Vectoriis đang nhớ": a fact written during this chat sweeps in with a
+   margin note naming the turn; a changed fact keeps its old value, struck through. */
+@keyframes note-in {
+	from {
+		opacity: 0;
+		transform: translateX(-4px);
+	}
+}
+
+/* Ratings are not stored yet; say so next to the buttons once one is chosen. */
 }

@@ -8,18 +8,17 @@
       "channel": "hotline",
       "call_date": "2026-10-08",
       "customer_turns": [
-        "Alo em, chị muốn hỏi máy lọc không khí cho phòng khoảng 15 mét vuông, chị định chi khoảng 6 triệu, nhà chị không có con nhỏ mô.",
+        "Alo em, chị muốn hỏi máy lọc không khí AirPure X cho phòng 15 mét vuông, chị có khoảng 6 triệu thôi, nhà chị không có trẻ con.",
         "Bên shop khác họ báo bốn triệu năm trăm chín mươi nghìn đồng, để chị xem lại đã.",
-        "Số điện thoại chị là 0920045144, tên Ngọc nghe."
+        "Số điện thoại 0920045144, chị tên Ngọc."
       ]
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-12",
+      "days_later": 4,
       "customer_turns": [
-        "Chị gọi lại về cái Máy lọc không khí AirPure X hôm trước ấy. Nếu không giảm giá thêm thì có thể tặng kèm chi không?",
-        "Ưm, thôi chị lấy cái đó đi.",
-        "Đúng rồi, lấy mẫu đó. Giao về địa chỉ 49 đường Nguyễn Trãi, chị trả tiền khi nhận hàng."
+        "Chị gọi lại về cái Máy lọc không khí AirPure X hôm trước ấy. Nếu không giảm giá thêm được thì có quà tặng chi kèm không?",
+        "Thế thì được, chị lấy cái đó. Giao về số 49 đường Nguyễn Trãi, chị thanh toán khi nhận hàng nghe."
       ]
     }
   }

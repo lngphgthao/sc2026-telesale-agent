@@ -252,7 +252,7 @@ export function DataStatus({
 		);
 	if (error)
 		return (
-			<p role="alert" className="sub" style={{ padding: "10px 4px", fontSize: 12.5, color: "var(--red)" }}>
+			<p role="alert" className="sub" style={{ padding: "10px 4px", fontSize: 12.5, color: "var(--red-ink)" }}>
 				{t.common.backendUnavailable(error)}
 			</p>
 		);

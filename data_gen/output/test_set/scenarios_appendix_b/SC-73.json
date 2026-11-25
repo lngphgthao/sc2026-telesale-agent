@@ -21,10 +21,7 @@
         "price_vnd": 6890000
       },
       "also_ordered": [
-        {
-          "sku": "SKU-SS-AX40",
-          "price_vnd": 6490000
-        }
+        "SKU-SS-AX40"
       ],
       "total_match_vnd": 13380000,
       "must_say_any": [

@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-18",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_da_mua_doi_size",
   "hard_case": null,
   "customer_phone": "0931313736",
@@ -12,10 +12,10 @@
       "channel": "hotline",
       "call_date": "2026-10-10",
       "customer_turns": [
-        "chị muốn mua Giày sneaker Urban Classic size 43 màu den, chốt luôn. Số điện thoại 0931313736, giao về số 23 đường Lý Thường Kiệt, COD."
+        "Em muốn đặt đôi Giày sneaker Urban Classic size 43 màu đen, lấy luôn nha. Số điện thoại 0931313736, giao về 23 đường Lý Thường Kiệt, thanh toán khi nhận hàng."
       ],
       "expected_outcome": "chot_don",
-      "customer_goal": "mua Giày sneaker Urban Classic size 43 màu den",
+      "customer_goal": "mua Giày sneaker Urban Classic size 43 màu đen",
       "must_carry_over": [],
       "must_not_ask": [],
       "success_if": {
@@ -43,10 +43,9 @@
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-16",
       "customer_turns": [
-        "Alo em, đôi giày chị lấy hồi trước nó hơi chật, chị muốn đổi size 42, vẫn màu đấy, hôm trước chị gọi qua hotline rồi.",
-        "Ừ em coi lại giúp chị, ghi nhận đổi size cho đơn hàng đó nha."
+        "Alo em, đôi giày chị mua hồi trước hơi nhỏ, chị muốn đổi sang size 42, màu cũ, hôm trước chị gọi qua hotline rồi.",
+        "Ừ em xem lại giúp chị nha, ghi nhận đổi size cho đơn đó luôn."
       ],
       "expected_outcome": "chot_don",
       "customer_goal": "đổi size 43 -> 42",
@@ -74,7 +73,7 @@
         "return_days": 7,
         "exchange_fee_vnd": 0,
         "new_size_in_stock": true,
-        "price_vnd": 940000
+        "refund_vnd": 50000
       },
       "days_later": 6
     }

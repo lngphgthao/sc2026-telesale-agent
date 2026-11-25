@@ -5,23 +5,22 @@
   "honorific": "chị",
   "calls": {
     "call_1": {
-      "channel": "web_chat",
-      "channel_identity": "web.701306",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.3462950521",
       "call_date": "2026-10-08",
       "customer_turns": [
-        "Alo em, chi muon hoi may loc hong khi cho phong 25 met vuong, chi co khoang 8 trieu, nha co em be nen can may tot.",
+        "Alo em, chi muon hoi may loc hong khi AirPure Pro cho phong 25 met vuong, chi co khoang 9 trieu, nha co con nho.",
         "Ben shop khac ho bao bay trieu ba tram chin muoi nghin dong, de chi xem lai da.",
-        "Số điện thoại chị là 0918609834, tên chị Ngọc."
+        "Số chị là 0918609834, tên Ngọc."
       ]
     },
     "call_2": {
-      "channel": "web_chat",
-      "channel_identity": "web.701306",
-      "call_date": "2026-10-13",
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.3462950521",
+      "days_later": 5,
       "customer_turns": [
-        "Em ơi, chị gọi lại về cái Máy lọc hông khí AirPure Pro hôm trước đó. Nếu bên em hông giảm giá thêm dc thì có thể tặng kèm gì hông? Chị hỏi về cái máy đó mà tư vấn hôm trước.",
-        "Thoi dc, chi lay cai do luon.",
-        "Đúng rồi, lấy mẫu đó. Giao về 94 đường Lý Thường Kiệt, chị trả tiền khi nhận hàng nha."
+        "Chị gọi lại về cái Máy lọc hông khí AirPure Pro hồi trước. Nếu bên em hông bớt thêm dc thì có quà gì kèm hông? Chuyện tư vấn mẫu Máy lọc hông khí AirPure Pro hồi trước.",
+        "Thoi dc, chi lay cai do. Giao ve so 94 duong Ly Thuong Kiet, chi tra tien khi nhan hang."
       ]
     }
   }

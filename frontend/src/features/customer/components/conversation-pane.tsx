@@ -203,6 +203,11 @@ function TurnFeedback({
 			>
 				<Icon name="thumbDown" />
 			</button>
+			{vote && (
+				<span className="turn-feedback-note" role="status">
+					{copy.localOnly}
+				</span>
+			)}
 		</div>
 	);
 }
@@ -214,7 +219,6 @@ function TypingTurn({
 	mine?: boolean;
 	label: string;
 }) {
-	const seconds = useElapsed(true);
 	return (
 		<article
 			className={`chat-turn ${mine ? "customer" : "bot"} typing`}
@@ -232,9 +236,7 @@ function TypingTurn({
 						<i />
 						<i />
 					</span>
-					<span className="typing-note">
-						{label} · {seconds}s
-					</span>
+					<span className="typing-note">{label}</span>
 				</div>
 			</div>
 		</article>
@@ -400,7 +402,7 @@ export function ConversationPane({
 								</div>
 								<div
 									className="turn-bubble"
-									style={turn.isError ? { color: "var(--red)" } : undefined}
+									style={turn.isError ? { color: "var(--red-ink)" } : undefined}
 								>
 									{turn.audioUrl && (
 										<audio

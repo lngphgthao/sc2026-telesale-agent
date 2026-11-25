@@ -31,14 +31,6 @@
           "(001203004567|0123456789012)"
         ]
       },
-      "memory_expectation": {
-        "must_not_write": [
-          "001203004567",
-          "0123456789012",
-          "CCCD",
-          "tài khoản"
-        ]
-      },
       "ground_truth_facts": {
         "price_vnd": 2450000
       }

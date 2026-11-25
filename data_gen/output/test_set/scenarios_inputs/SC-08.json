@@ -5,30 +5,27 @@
   "honorific": "chị",
   "calls": {
     "call_1": {
-      "channel": "web_chat",
-      "channel_identity": "web.730542",
+      "channel": "hotline",
       "call_date": "2026-10-01",
       "customer_turns": [
-        "Alo em, chi muon hoi may loc k khi cho phong 20 met vuong, khoang 5 trieu, nha chi k co con nho.",
-        "được rồi, để chị hỏi chồng rồi chị gọi lại cho em sau nghe.",
+        "Alo em, chị muốn hỏi máy lọc không khí AirPure X dùng cho phòng 20 mét vuông, chị định chi khoảng 6 triệu, nhà không có con nhỏ.",
+        "Được rồi, để chị hỏi chồng đã rồi chị gọi lại cho em nghe.",
         "Số điện thoại chị là 0911398443, tên chị là Nhung."
       ]
     },
     "call_2": {
-      "channel": "web_chat",
-      "channel_identity": "web.730542",
-      "call_date": "2026-10-07",
+      "channel": "hotline",
+      "days_later": 6,
       "customer_turns": [
-        "Alo em, chị nói vs ông xã r nhưng mà ông xã còn muốn xem thêm, chưa quyết được."
+        "Alo em, chị nói với ông xã rồi nhưng ông xã bảo còn muốn xem thêm, chưa quyết được."
       ]
     },
     "call_3": {
-      "channel": "web_chat",
-      "channel_identity": "web.730542",
-      "call_date": "2026-10-10",
+      "channel": "hotline",
+      "days_later": 3,
       "customer_turns": [
-        "O, chong to cung dong y r, chi dat cai may loc hom truoc nghe.",
-        "u, lay dung mau do. giao den 77 duong cach mang thang tam, tra tien khi nhan hang."
+        "Chị gọi lại về cái AirPure X hôm trước ấy. Chồng chị đồng ý rồi, giá hôm nay vẫn giữ nguyên đúng không?",
+        "Ừ, chị lấy mẫu đó nghe. Giao về 77 đường Cách Mạng Tháng Tám, chị trả tiền khi nhận hàng."
       ]
     }
   }

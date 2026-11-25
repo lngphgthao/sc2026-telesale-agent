@@ -8,15 +8,15 @@
       "channel": "hotline",
       "call_date": "2026-10-01",
       "customer_turns": [
-        "chị muốn mua Giày chạy bộ RunLite 2 Pro size 41 màu den, chốt luôn. Số điện thoại 0932355184, giao về số 23 đường Lý Thường Kiệt, COD."
+        "Chị lấy đôi Giày chạy bộ RunLite 2 Pro size 41 màu đen nghe, chốt luôn. Số điện thoại 0932355184, giao về 23 đường Lý Thường Kiệt, thanh toán khi nhận hàng."
       ]
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-07",
+      "days_later": 6,
       "customer_turns": [
-        "Alo em, chị mua đôi giày hôm trước bị chật, giờ muốn đổi sang size 39, màu cũ, cái Dạ Giày chạy bộ RunLite 2 Pro đấy.",
-        "Ừ em xem giúp chị, ghi nhận đổi size cho đơn hàng đó nha."
+        "Alo em, chị mua đôi giày hôm trước mà hơi chật, chị muốn đổi sang size 39, màu như cũ, kiểu Dạ Giày chạy bộ RunLite 2 Pro đấy.",
+        "Ừ, em xem lại giúp chị, ghi nhận đổi size cho đơn hàng đó nghe."
       ]
     }
   }

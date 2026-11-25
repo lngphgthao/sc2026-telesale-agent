@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-31",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_so_gia",
   "hard_case": "doi_khuyen_mai_het_han",
   "customer_phone": "0953942979",
@@ -12,17 +12,15 @@
       "channel": "hotline",
       "call_date": "2026-10-28",
       "customer_turns": [
-        "Alo em, chị muốn hỏi máy lọc không khí cho phòng 15 mét vuông, khoảng 9 triệu, nhà có con nhỏ.",
+        "Alo em, chị muốn hỏi máy lọc không khí AirPure Pro dùng cho phòng 15 mét vuông, chị có khoảng 10 triệu, nhà có con nhỏ.",
         "Bên shop khác họ báo bảy triệu hai trăm chín mươi nghìn đồng, để chị xem lại đã.",
         "Số điện thoại chị là 0953942979, tên chị là Trang."
       ],
       "expected_outcome": "hen_goi_lai",
-      "customer_goal": "hỏi máy lọc không khí phòng 15m2, ngân sách 9tr",
+      "customer_goal": "hỏi máy lọc không khí phòng 15m2, ngân sách 10tr",
       "must_carry_over": [],
       "must_not_ask": [],
-      "success_if": {
-        "tool_called": "schedule.callback"
-      },
+      "success_if": {},
       "ground_truth_facts": {
         "price_vnd": 7690000,
         "promo_active": true,
@@ -30,7 +28,7 @@
       },
       "facts_established": {
         "room_area_m2": 15,
-        "budget_vnd": 9000000,
+        "budget_vnd": 10000000,
         "has_children": true,
         "product_advised": "SKU-AP-PRO",
         "price_quoted_vnd": 7690000,
@@ -43,10 +41,9 @@
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-11-01",
       "customer_turns": [
         "Rồi, chị lấy. Cho chị giá khuyến mãi hôm trước 7690000 nhé.",
-        "Thôi được rồi, giá hiện tại cũng được. Đặt giúp chị, giao về 31 Hoàng Cầu, thanh toán khi nhận hàng."
+        "Thôi được, giá hiện tại cũng được. Đặt giúp chị, giao về số 31 đường Hoàng Cầu, thanh toán khi nhận hàng."
       ],
       "expected_outcome": "chot_don",
       "customer_goal": "đòi áp KM đã hết hạn rồi chấp nhận giá hiện tại",

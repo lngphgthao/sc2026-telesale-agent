@@ -8,16 +8,15 @@
       "channel": "hotline",
       "call_date": "2026-10-05",
       "customer_turns": [
-        "chị cho em hỏi Giày chạy bộ RunLite 1 size 41 màu xám nghe.",
-        "chị để chị suy nghĩ chút rồi chị gọi lại sau nha, số 0937463094, tên chị là Trang."
+        "Chị muốn hỏi về Giày chạy bộ RunLite 1 size 41 màu xám.",
+        "Chị để chị suy nghĩ rồi chị gọi lại sau nghe, số 0937463094, tên chị là Trang."
       ]
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-07",
+      "days_later": 2,
       "customer_turns": [
-        "Thôi chị đổi ý, lấy màu den nghe, size giữ nguyên. Chốt luôn.",
-        "Giao về số 87 đường Phan Văn Trị, chị thanh toán COD nghe."
+        "Thôi chị thay đổi rồi, lấy màu đen đi, size vẫn như cũ. Chốt luôn nghe. Giao về 87 Phan Văn Trị, thanh toán khi nhận hàng."
       ]
     }
   }

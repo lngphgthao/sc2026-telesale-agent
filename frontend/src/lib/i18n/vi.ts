@@ -3,6 +3,7 @@ import type { Messages } from "./en";
 export const vi: Messages = {
 	common: {
 		languageAria: "Ngôn ngữ",
+		callBrief: "Call Brief",
 		switchTheme: "Đổi giao diện sáng/tối",
 		loading: "Đang tải…",
 		backendUnavailable: (error) => `Không kết nối được máy chủ: ${error}`,
@@ -47,8 +48,7 @@ export const vi: Messages = {
 	portal: {
 		aria: "Cổng tài khoản Vectoriis",
 		brandSub: "Chăm sóc khách hàng",
-		headlineLead: "Khách gọi lại, ",
-		headlineEm: "shop vẫn nhớ.",
+		headline: "Khách gọi lại, shop vẫn nhớ.",
 		lede: "Một cuộc trò chuyện liền mạch qua điện thoại, Zalo và Facebook. Trợ lý biết khách đã hỏi gì, đã hẹn gì, và tiếp tục từ đó.",
 		threadCards: [
 			{
@@ -183,6 +183,7 @@ export const vi: Messages = {
 		endWait: "Chờ trợ lý trả lời xong rồi kết thúc",
 		callAgain: "☎ Gọi lại",
 		reconnect: "↻ Thử kết nối lại",
+		backHome: "← Trang chủ",
 		micUnsupported:
 			"Trình duyệt không hỗ trợ ghi âm. Bạn hãy tải file ghi âm lên thay thế.",
 		micDenied:
@@ -207,6 +208,7 @@ export const vi: Messages = {
 			aria: "Đánh giá câu trả lời",
 			like: "Hữu ích",
 			dislike: "Chưa hữu ích",
+			localOnly: "Chưa kết nối: đánh giá chỉ giữ trên trang này, chưa gửi về hệ thống.",
 		},
 		file: "Tải audio",
 		inputAria: "Tin nhắn của bạn",
@@ -223,6 +225,9 @@ export const vi: Messages = {
 			yes: "Có",
 			no: "Không",
 			pastSessions: "Các lần trò chuyện trước",
+			justRemembered: (turn) =>
+				turn ? `vừa ghi nhớ · lượt ${turn}` : "vừa ghi nhớ",
+			previously: "trước đó",
 			factLabels: {
 				room_area_m2: "Diện tích phòng",
 				budget_vnd: "Ngân sách",
@@ -287,15 +292,13 @@ export const vi: Messages = {
 			tipAfter: "để tìm trang hoặc khách hàng.",
 			userName: "Nhân viên hỗ trợ",
 			userRole: "Chăm sóc khách hàng",
-			note: "Dữ liệu trực tiếp",
 		},
 		topbar: {
 			searchAria: "Tìm trang và khách hàng",
 			searchHint: "Tìm nhanh…",
-			pill: "Dữ liệu thật",
 			about: "Giới thiệu không gian làm việc",
 			aboutBody:
-				"Phiên hội thoại, khách hàng, sản phẩm, khuyến mãi và chính sách đều lấy trực tiếp từ backend Vectoriis. Các thao tác phía nhân viên như trả lời khách hay đổi trạng thái chưa được kết nối nên đang tạm khóa.",
+				"Phiên hội thoại, khách hàng, sản phẩm, khuyến mãi và chính sách lấy từ backend Vectoriis. Câu soạn ở đây chưa được gửi cho khách; hãy sao chép sang kênh của họ.",
 			gotIt: "Đã hiểu",
 			logout: "Đăng xuất",
 		},
@@ -322,10 +325,6 @@ export const vi: Messages = {
 			open: "để mở",
 		},
 		home: {
-			morning: "Chào buổi sáng",
-			afternoon: "Chào buổi chiều",
-			evening: "Chào buổi tối",
-			hello: "Xin chào",
 			backendUnavailable: "Không kết nối được máy chủ:",
 			kpiOpen: "Phiên đang mở",
 			kpiOpenNote: "Chưa kết thúc, tính mọi kênh",
@@ -335,6 +334,8 @@ export const vi: Messages = {
 			kpiHandoffsNote: "Đã chuyển cho nhân viên xử lý",
 			kpiEnded: "Phiên đã kết thúc",
 			kpiEndedNote: "Đã chốt phiên và lưu bộ nhớ",
+			workTitle: "Việc cần xử lý",
+			workEmpty: "Không có phiên nào đang chờ trong các phiên vừa tải.",
 			channelMix: "Phân bổ theo kênh",
 			sessionsUnit: "phiên",
 			statusTitle: "Tình hình xử lý",
@@ -375,6 +376,7 @@ export const vi: Messages = {
 				`Chưa lưu được phiên${warning ? `: ${warning}` : "."}`,
 			emptySession: "Phiên chưa có tin nhắn.",
 			saved: (n) => `Đã lưu phiên · ${n} sự kiện.`,
+			remembered: (facts) => `Đã ghi nhớ: ${facts}.`,
 			endFailed: "Không kết thúc được phiên.",
 			detailsTitle: "Chi tiết phiên",
 			showContext: "Hiện thông tin khách",
@@ -427,6 +429,10 @@ export const vi: Messages = {
 			notConnected: "Chức năng sửa bộ nhớ chưa được kết nối",
 			turnSuffix: (n) => ` ${n}`,
 			previous: (value) => ` (trước đó: ${value})`,
+			said: "Lời khách đã nói",
+			source: (session, turn) => `phiên ${session} · lượt ${turn}`,
+			sourceUnknown: "không rõ lượt nguồn",
+			sourceAria: (key, where) => `${key}, từ ${where}`,
 			noBrief: "Chưa có Call Brief cho phiên này.",
 			returning: "Khách quay lại",
 			noHistory: "Chưa có lịch sử",
@@ -447,7 +453,7 @@ export const vi: Messages = {
 				"Danh tính đã khớp hồ sơ. Chỉ dùng ngữ cảnh liên quan tới yêu cầu.",
 			unverifiedText:
 				"Chưa xác nhận danh tính; trợ lý sẽ không nạp bộ nhớ của hồ sơ khác.",
-			live: "Trực tiếp",
+			live: "Lúc mở phiên",
 			details: "Thông tin khách hàng",
 			phone: "Số điện thoại",
 			customerId: "Mã khách",

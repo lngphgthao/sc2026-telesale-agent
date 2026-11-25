@@ -14,7 +14,7 @@ import {
 import type { LoginCustomerChannel } from "../types";
 import { PortalFrame } from "./portal-frame";
 
-const REQUIRED = <span style={{ color: "var(--red)" }}>*</span>;
+const REQUIRED = <span style={{ color: "var(--red-ink)" }}>*</span>;
 
 export function CustomerLogin() {
 	const { t } = useI18n();

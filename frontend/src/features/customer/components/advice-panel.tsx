@@ -2,8 +2,10 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 import { fmtVND, getCached, useApiResource } from "@/lib/api-data";
+import { factLabel, factSources, factValue, isPublicFact } from "@/lib/facts";
 import type { CustomerChannel } from "@/features/portal/types";
 import { useI18n } from "@/lib/i18n/provider";
+import { Icon } from "@/lib/icons";
 import type {
 	CallBriefSummary,
 	CustomerResponse,
@@ -14,6 +16,19 @@ import type {
 } from "@/types/api";
 
 const CATALOG_MAX_AGE_MS = 5 * 60 * 1000;
+
+/* Advice sidebar styling, shared by its three cards. ``--platform`` is the channel colour set on
+   the page (Zalo blue, Facebook indigo, …) by the customer shell. */
+const CARD = "rounded-[24px] border border-edge bg-panel p-[18px] shadow-glass";
+const CARD_TITLE =
+	"mt-0.5 mb-3.5 font-display text-base leading-[1.3] font-semibold tracking-[-0.015em]";
+const ITEM =
+	"mb-3 flex items-center gap-[13px] rounded-[18px] border border-line bg-[linear-gradient(135deg,var(--platform-soft),transparent_80%)] p-3";
+const ITEM_ART =
+	"grid size-[60px] shrink-0 place-items-center rounded-[18px] bg-pop text-(--platform) shadow-[inset_0_1px_0_var(--hi)] [&_.ico]:size-6";
+const ITEM_META = "mt-[3px] block text-[12.5px] text-muted";
+const NOTE =
+	"rounded-[12px] border-[1.5px] border-dashed border-[color-mix(in_srgb,var(--platform)_50%,transparent)] bg-(--platform-soft) px-3.5 py-3 text-[13px] leading-[1.55] text-(--platform)";
 const FACT_KINDS = new Set<MemoryEvent["kind"]>([
 	"fact_set",
 	"fact_superseded",
@@ -79,33 +94,23 @@ export const AdvicePanel = memo(function AdvicePanel({
 	).length;
 	const facts = useProfileFacts(customer?.customer_id ?? null, factEvents);
 
-	const factValue = (key: string, value: unknown) => {
-		if (typeof value === "boolean") return value ? copy.yes : copy.no;
-		if (typeof value === "number") {
-			if (key.endsWith("_vnd")) return fmtVND(value);
-			if (key.endsWith("_m2")) return `${value} m²`;
-			return String(value);
-		}
-		if (typeof value === "string") return value;
-		if (Array.isArray(value) && value.every((item) => typeof item === "string"))
-			return value.join(", ");
-		return "";
-	};
+	// Facts written during this conversation, newest per key: they get the live highlight.
+	const fresh = factSources(memoryEvents);
 	const rows = [
-		{ label: copy.name, value: customer?.name || customerName },
-		{ label: t.channels[channel].identityLabel, value: identity },
+		{ key: "name", label: copy.name, value: customer?.name || customerName },
+		{ key: "identity", label: t.channels[channel].identityLabel, value: identity },
 		// The phone login already shows the number as its identity.
 		{
+			key: "phone",
 			label: copy.phone,
 			value: phoneChannel ? "" : (customer?.phone_masked ?? ""),
 		},
 		...facts
-			.filter(
-				(fact) => !fact.key.startsWith("_") && fact.key !== "privacy_deletion",
-			)
+			.filter((fact) => isPublicFact(fact.key))
 			.map((fact) => ({
-				label: copy.factLabels[fact.key] ?? fact.key.replace(/_/g, " "),
-				value: factValue(fact.key, fact.value),
+				key: fact.key,
+				label: factLabel(fact.key, copy),
+				value: factValue(fact.key, fact.value, copy),
 			})),
 	].filter((row) => row.value);
 	const pastSessions = (callBrief?.recent_sessions ?? [])
@@ -118,39 +123,86 @@ export const AdvicePanel = memo(function AdvicePanel({
 	const products = catalog.filter((product) => advisedSkus.has(product.sku));
 	const promos = advised.filter((item) => item.promo_code);
 	return (
-		<aside className="demo-sidebar" aria-label={copy.aria}>
-			<div className="demo-card memory-card">
-				<div className="eyebrow">{copy.remembering}</div>
-				<dl className="memory-facts">
-					{rows.map((row) => (
-						<div key={row.label}>
-							<dt>{row.label}</dt>
-							<dd>{clip(row.value, 60)}</dd>
-						</div>
-					))}
+		<aside
+			className="grid gap-4 max-[850px]:grid-cols-2 max-[520px]:grid-cols-1 min-[851px]:sticky min-[851px]:top-[86px]"
+			aria-label={copy.aria}
+		>
+			<div className={CARD}>
+				<div className="mb-3 flex items-center gap-2 text-[12.5px] font-semibold text-ink">
+					<span
+						aria-hidden="true"
+						className="size-2 rounded-full bg-(--platform) animate-[ping3_2.4s_ease-out_infinite]"
+					/>
+					{copy.remembering}
+				</div>
+				<dl className="m-0 grid gap-2">
+					{rows.map((row) => {
+						const event = fresh.get(row.key);
+						const previous =
+							event?.kind === "fact_superseded"
+								? factValue(row.key, event.previous_value, copy)
+								: "";
+						return (
+							<div
+								key={row.key}
+								className="flex justify-between gap-3 border-b border-line pb-2 text-[13px] last:border-b-0 last:pb-0"
+							>
+								<dt className="flex shrink-0 flex-col gap-0.5 text-muted">
+									{row.label}
+									{event && (
+										<small className="just-noted">
+											{copy.justRemembered(event.turn_number)}
+										</small>
+									)}
+								</dt>
+								<dd className="m-0 text-right font-semibold [overflow-wrap:anywhere]">
+									{previous && previous !== row.value && (
+										<>
+											<s className="was">
+												<span className="sr-only">{copy.previously}: </span>
+												{clip(previous, 40)}
+											</s>{" "}
+										</>
+									)}
+									{event ? (
+										<mark className="said" key={event.event_id}>
+											{clip(row.value, 60)}
+										</mark>
+									) : (
+										clip(row.value, 60)
+									)}
+								</dd>
+							</div>
+						);
+					})}
 				</dl>
 				{pastSessions.length > 0 && (
 					<>
-						<div className="memory-subtitle">{copy.pastSessions}</div>
+						<div className="mt-3.5 mb-1.5 text-xs font-semibold text-muted">
+							{copy.pastSessions}
+						</div>
 						{pastSessions.map((summary) => (
-							<p className="memory-past" key={summary}>
+							<p
+								className="mb-2 text-[13px] leading-normal [overflow-wrap:anywhere]"
+								key={summary}
+							>
 								{clip(summary)}
 							</p>
 						))}
 					</>
 				)}
 			</div>
-			<div className="demo-card">
-				<h3>{copy.advisedTitle}</h3>
+			<div className={CARD}>
+				<h3 className={CARD_TITLE}>{copy.advisedTitle}</h3>
 				{products.length ? (
 					products.slice(0, 3).map((product) => (
-						<div className="demo-product" key={product.sku}>
-							<div className="product-art" aria-hidden="true">
-								▤
+						<div className={ITEM} key={product.sku}>
+							<div className={ITEM_ART} aria-hidden="true">
+								<Icon name="box" />
 							</div>
 							<div>
-								<strong>{product.name}</strong>
-								<small>
+								<strong className="block">{product.name}</strong>
+								<small className={ITEM_META}>
 									{product.list_price_vnd
 										? `${fmtVND(product.list_price_vnd)} ${copy.listPrice}`
 										: product.category}
@@ -159,11 +211,11 @@ export const AdvicePanel = memo(function AdvicePanel({
 						</div>
 					))
 				) : (
-					<div className="promo-note">{copy.noProducts}</div>
+					<div className={NOTE}>{copy.noProducts}</div>
 				)}
 			</div>
-			<div className="demo-card">
-				<h3>{copy.promosTitle}</h3>
+			<div className={CARD}>
+				<h3 className={CARD_TITLE}>{copy.promosTitle}</h3>
 				{promos.length ? (
 					promos.map((item) => {
 						const status =
@@ -173,16 +225,13 @@ export const AdvicePanel = memo(function AdvicePanel({
 									? copy.promoActive
 									: "";
 						return (
-							<div
-								className="demo-product"
-								key={`${item.sku}-${item.promo_code}`}
-							>
-								<div className="product-art" aria-hidden="true">
-									%
+							<div className={ITEM} key={`${item.sku}-${item.promo_code}`}>
+								<div className={ITEM_ART} aria-hidden="true">
+									<Icon name="tag" />
 								</div>
 								<div>
-									<strong>{item.promo_code}</strong>
-									<small>
+									<strong className="block">{item.promo_code}</strong>
+									<small className={ITEM_META}>
 										{item.sku}
 										{status ? ` · ${status}` : ""}
 									</small>
@@ -191,7 +240,7 @@ export const AdvicePanel = memo(function AdvicePanel({
 						);
 					})
 				) : (
-					<div className="promo-note">{copy.noPromos}</div>
+					<div className={NOTE}>{copy.noPromos}</div>
 				)}
 			</div>
 		</aside>

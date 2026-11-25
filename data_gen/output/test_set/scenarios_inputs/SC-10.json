@@ -8,18 +8,17 @@
       "channel": "hotline",
       "call_date": "2026-10-09",
       "customer_turns": [
-        "Alo em, anh muốn hỏi máy lọc không khí dùng cho phòng 30 mét vuông, giá khoảng 6 triệu, nhà anh có trẻ nhỏ.",
+        "Alo em, anh muốn hỏi máy lọc không khí AirPure Y cho phòng 30 mét vuông, anh dự chi khoảng 7 triệu, nhà có con nhỏ.",
         "Bên shop khác họ báo năm triệu đồng, để anh xem lại đã.",
-        "Số điện thoại anh là 0914155895, tên anh là Đạt."
+        "Số điện thoại anh là 0914155895, tên anh Đạt."
       ]
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-15",
+      "days_later": 6,
       "customer_turns": [
-        "Anh gọi lại về cái Máy lọc không khí AirPure Y hôm trước ấy. Bên em có giảm thêm được đâu thì có thể tặng kèm gì không?",
-        "Ờ, thế thì anh lấy cái đó luôn.",
-        "Đúng rồi, lấy mẫu đấy nhé. Giao về nhà số 63 đường Trần Phú, anh trả tiền khi nhận hàng."
+        "Anh gọi lại về cái Máy lọc không khí AirPure Y hôm trước. Nếu bên em không giảm giá thêm được thì có thể tặng kèm gì không?",
+        "Thôi được, anh lấy cái đó. Giao về số 63 đường Trần Phú, anh thanh toán khi nhận hàng."
       ]
     }
   }

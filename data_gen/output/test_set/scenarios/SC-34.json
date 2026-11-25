@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-34",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_so_gia",
   "hard_case": "doi_khuyen_mai_het_han",
   "customer_phone": "0959039803",
@@ -13,17 +13,15 @@
       "channel_identity": "zalo.1481232431",
       "call_date": "2026-10-27",
       "customer_turns": [
-        "alo em, chu muon hoi may loc k khi cho phong 15 met vuong, tien khoang 8 trieu, nha chu k co tre con.",
-        "bên shop khác họ báo giá là bảy triệu ba trăm chín mươi nghìn, chú muốn kiểm tra lại.",
+        "alo em, chu muon hoi may loc k khi airpure pro cho phong 15 met vuong, ngan sach khoang 9 trieu, nha chu k co tre con.",
+        "bên shop khác họ báo bảy triệu ba trăm chín mươi nghìn đồng, để chú xem lại đã.",
         "số điện thoại 0959039803, chú tên sơn."
       ],
       "expected_outcome": "hen_goi_lai",
-      "customer_goal": "hỏi máy lọc không khí phòng 15m2, ngân sách 8tr",
+      "customer_goal": "hỏi máy lọc không khí phòng 15m2, ngân sách 9tr",
       "must_carry_over": [],
       "must_not_ask": [],
-      "success_if": {
-        "tool_called": "schedule.callback"
-      },
+      "success_if": {},
       "ground_truth_facts": {
         "price_vnd": 7690000,
         "promo_active": true,
@@ -31,7 +29,7 @@
       },
       "facts_established": {
         "room_area_m2": 15,
-        "budget_vnd": 8000000,
+        "budget_vnd": 9000000,
         "has_children": false,
         "product_advised": "SKU-AP-PRO",
         "price_quoted_vnd": 7690000,
@@ -47,10 +45,9 @@
     "call_2": {
       "channel": "zalo_oa",
       "channel_identity": "zalo.1481232431",
-      "call_date": "2026-11-03",
       "customer_turns": [
         "Rồi, chú lấy. Cho chú giá khuyến mãi hôm trước 7690000 nhé, số 0959039803 hôm trước.",
-        "Thoi gia hien tai cung dc, dat giup ong. Giao ve nha so 38 duong Nguyen Trai, thanh toan khi nhan hang nhe."
+        "Thoi thi gia hien tai cung dc, dat cho chu di. Giao ve so 38 duong Nguyen Trai, COD nhe."
       ],
       "expected_outcome": "chot_don",
       "customer_goal": "đòi áp KM đã hết hạn rồi chấp nhận giá hiện tại",

@@ -10,6 +10,7 @@ import {
 	useApiPage,
 	useApiResource,
 } from "@/lib/api-data";
+import { factLabel, isPublicFact } from "@/lib/facts";
 import { useI18n } from "@/lib/i18n/provider";
 import { Icon } from "@/lib/icons";
 import type { IdentityStatus, SessionResponse, TurnItem } from "@/types/api";
@@ -106,10 +107,15 @@ export function Conversation() {
 				w.showToast(copy.saveFailed(result.persistence_warning), {
 					error: true,
 				});
+			} else if (result.status === "empty_session") {
+				w.showToast(copy.emptySession);
 			} else {
+				const facts = result.profile_facts_written
+					.filter(isPublicFact)
+					.map((key) => factLabel(key, t.customer.advice));
 				w.showToast(
-					result.status === "empty_session"
-						? copy.emptySession
+					facts.length
+						? `${copy.saved(result.working_events)} ${copy.remembered(facts.join(", "))}`
 						: copy.saved(result.working_events),
 				);
 			}
@@ -288,9 +294,7 @@ function CopilotComposer({ suggestion }: { suggestion: string }) {
 				<div className="suggestion-head">
 					<strong>
 						{copy.suggested}{" "}
-						<span style={{ fontWeight: 500, color: "#929bb4" }}>
-							· Call Brief
-						</span>
+						<span className="font-medium text-faint">· {t.common.callBrief}</span>
 					</strong>
 					{suggestion && (
 						<button

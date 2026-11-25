@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import "./aurora.css";
 import "./globals.css";
 import { IconSprite } from "@/lib/icons";
 import { LocaleProvider } from "@/lib/i18n/provider";
@@ -31,7 +30,12 @@ export async function generateMetadata(): Promise<Metadata> {
 	};
 }
 
-export const viewport: Viewport = { themeColor: "#4f6bff" };
+export const viewport: Viewport = {
+	themeColor: [
+		{ media: "(prefers-color-scheme: light)", color: "#eaf1ff" },
+		{ media: "(prefers-color-scheme: dark)", color: "#060a22" },
+	],
+};
 
 /** Faces used above the fold (body 400/600, display headings); other weights load on demand. */
 const PRELOAD_FONTS = [

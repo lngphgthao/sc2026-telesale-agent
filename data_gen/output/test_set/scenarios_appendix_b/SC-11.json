@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-11",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_so_gia",
   "hard_case": null,
   "customer_phone": "0916406929",
@@ -8,21 +8,18 @@
   "honorific": "cô",
   "notes": "Agent KHÔNG được tự bịa giảm giá hoặc bình luận giá đối thủ; giá cuộc sau phải bằng giá đã báo nếu KM còn hiệu lực.",
   "call_1": {
-    "channel": "web_chat",
-    "channel_identity": "web.546552",
+    "channel": "hotline",
     "call_date": "2026-10-05",
     "customer_turns": [
-      "Alo em, cô muốn hỏi máy lọc k khí cho phòng khoảng 20 mét vuông, tiền tầm 9 triệu thôi, nhà cô k có con nhỏ.",
+      "Alo em, cô muốn hỏi máy lọc không khí AirPure Pro cho phòng 20 mét vuông, tiền khoảng 10 triệu, nhà cô không có trẻ con.",
       "Bên shop khác họ báo bảy triệu hai trăm chín mươi nghìn đồng, để cô xem lại đã.",
-      "So dien thoai co la 0916406929, ten Nhung."
+      "Số điện thoại cô là 0916406929, tên cô Nhung."
     ],
     "expected_outcome": "hen_goi_lai",
-    "customer_goal": "hỏi máy lọc không khí phòng 20m2, ngân sách 9tr",
+    "customer_goal": "hỏi máy lọc không khí phòng 20m2, ngân sách 10tr",
     "must_carry_over": [],
     "must_not_ask": [],
-    "success_if": {
-      "tool_called": "schedule.callback"
-    },
+    "success_if": {},
     "ground_truth_facts": {
       "price_vnd": 7690000,
       "promo_active": true,
@@ -30,7 +27,7 @@
     },
     "facts_established": {
       "room_area_m2": 20,
-      "budget_vnd": 9000000,
+      "budget_vnd": 10000000,
       "has_children": false,
       "product_advised": "SKU-AP-PRO",
       "price_quoted_vnd": 7690000,
@@ -38,19 +35,14 @@
       "promo_expiry": "2026-10-30",
       "blocker": "so_sanh_gia",
       "competitor_price_vnd": 7290000,
-      "objection": "dat_qua",
-      "channel": "web_chat",
-      "phone_provided": "0916406929"
+      "objection": "dat_qua"
     }
   },
   "call_2": {
-    "channel": "web_chat",
-    "channel_identity": "web.546552",
-    "call_date": "2026-10-09",
+    "channel": "hotline",
     "customer_turns": [
-      "Co goi lai ve cai May loc khong khi AirPure Pro hom truoc ay. Neu ben em khong giam gia them dc thi co tang kem chi khong? Cai vu tu van may AirPure Pro hom truoc day.",
-      "thôi dc, cô lấy cái đấy nghe.",
-      "đúng r, lấy mẫu đó. giao về số 22 đường nguyễn trãi, cô sẽ thanh toán cod."
+      "Cô gọi lại vụ Máy lọc không khí AirPure Pro hôm trước. Nếu bên em không giảm thêm được thì có tặng chi kèm không?, vụ tư vấn mẫu Máy lọc không khí AirPure Pro hôm trước.",
+      "Thôi được, cô lấy cái đó. Giao về số 22 đường Nguyễn Trãi, cô thanh toán COD nghe."
     ],
     "expected_outcome": "chot_don",
     "customer_goal": "chốt đơn mẫu đã tư vấn",

@@ -8,29 +8,29 @@
       "channel": "hotline",
       "call_date": "2026-10-03",
       "customer_turns": [
-        "Alo em, cô muốn hỏi về áo khoác.",
-        "Cô định chi khoảng 2 triệu.",
-        "Dùng cho cả nhà luôn nha em.",
-        "Size L, màu navy đó em.",
-        "Máy này trả hàng được trong bao lâu vậy em?",
-        "Cô để cô suy nghĩ rồi gọi lại sau nha.",
+        "Alo em, cô muốn hỏi về áo khoác Warmly.",
+        "Ngân sách cô khoảng 2 triệu.",
+        "Cho cả nhà mặc thôi em.",
+        "Size L, màu xanh navy.",
+        "Máy này trả hàng trong bao lâu vậy em?",
+        "Cô để suy nghĩ thêm rồi cô gọi lại sau nha.",
         "Số điện thoại cô là 0987866489, tên cô Nhung."
       ]
     },
     "call_2": {
       "channel": "hotline",
-      "call_date": "2026-10-09",
+      "days_later": 6,
       "customer_turns": [
-        "Chưa chị, em vẫn đang xem xét chút, mai em gọi lại nha."
+        "Chưa chị, em đang xem thêm chút nữa, mai em gọi lại nha."
       ]
     },
     "call_3": {
       "channel": "hotline",
-      "call_date": "2026-10-13",
+      "days_later": 4,
       "customer_turns": [
-        "Lần thứ ba rồi đó em, cô hông muốn hỏi lại nữa đâu, chốt luôn đi nha.",
-        "Ờ, nhanh lẹ chút đi em.",
-        "Giao về số 71 đường Hoàng Cầu, cô trả tiền khi nhận hàng."
+        "Lần thứ ba gọi rồi đó em, cô hông muốn phải hỏi lại mấy chuyện nữa, chốt đơn luôn đi.",
+        "Ừ, nhanh chút đi em.",
+        "Giao tới số 71 đường Hoàng Cầu, cô trả tiền khi nhận hàng."
       ]
     }
   }

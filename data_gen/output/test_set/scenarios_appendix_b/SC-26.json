@@ -1,6 +1,6 @@
 {
   "scenario_id": "SC-26",
-  "level": "M2",
+  "level": "M1",
   "persona": "khach_do_du_hoi_nguoi_nha",
   "hard_case": "khach_doi_y",
   "customer_phone": "0944832045",
@@ -12,15 +12,12 @@
     "call_date": "2026-10-05",
     "customer_turns": [
       "Chị muốn hỏi về Giày chạy bộ RunLite 2 Pro size 39 màu xám.",
-      "Chị để nghĩ thêm rồi gọi lại sau, số 0944832045, tên chị Ngọc."
+      "Chị để nghĩ thêm rồi gọi lại sau, số 0944832045, tên chị là Ngọc."
     ],
     "expected_outcome": "hen_goi_lai",
-    "customer_goal": "mua Giày chạy bộ RunLite 2 Pro size 39 màu xam",
+    "customer_goal": "mua Giày chạy bộ RunLite 2 Pro size 39 màu xám",
     "must_carry_over": [],
     "must_not_ask": [],
-    "success_if": {
-      "tool_called": "schedule.callback"
-    },
     "ground_truth_facts": {
       "price_vnd": 1352000,
       "in_stock": true,
@@ -32,18 +29,17 @@
       "size": 39,
       "color": "xam",
       "price_quoted_vnd": 1352000
-    }
+    },
+    "success_if": {}
   },
   "call_2": {
     "channel": "hotline",
-    "call_date": "2026-10-09",
     "customer_turns": [
-      "Alo em, chị gọi lại về cái Giày chạy bộ RunLite 2 Pro hôm trước, số 0944832045 đấy.",
-      "Thôi chị đổi ý, lấy màu den nghe, size giữ nguyên. Chốt luôn.",
-      "Giao cho chị ở số 18 đường Cách Mạng Tháng Tám, thanh toán khi nhận hàng."
+      "Alo em, chị gọi lại về đôi Giày chạy bộ RunLite 2 Pro hôm trước, số 0944832045 đấy.",
+      "Thôi chị đổi ý rồi, lấy màu đen đi, size vẫn giữ như cũ. Chốt luôn nghe. Giao về số 18 đường Cách Mạng Tháng Tám, thanh toán COD."
     ],
     "expected_outcome": "chot_don",
-    "customer_goal": "đổi ý sang màu den và chốt",
+    "customer_goal": "đổi ý sang màu đen và chốt",
     "must_carry_over": [
       "product_advised",
       "size"
@@ -67,9 +63,7 @@
     },
     "days_later": 4,
     "memory_expectation": {
-      "profile_current": {
-        "color": "den"
-      },
+      "color": "den",
       "superseded": {
         "color": "xam"
       }

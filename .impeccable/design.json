@@ -1,0 +1,592 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-24T17:56:44.890919+00:00",
+  "title": "Design System: Vectoriis",
+  "extensions": {
+    "colorMeta": {
+      "signal-indigo": {
+        "role": "primary",
+        "displayName": "Signal Indigo",
+        "canonical": "oklch(54.7% 0.228 272.3)",
+        "tonalRamp": [
+          "#04022f",
+          "#151864",
+          "#2b339e",
+          "#424fdd",
+          "#6379ff",
+          "#8ca5ff",
+          "#b6ccff",
+          "#daecff"
+        ]
+      },
+      "signal-indigo-deep": {
+        "role": "primary",
+        "displayName": "Deep Signal Indigo",
+        "canonical": "oklch(48.2% 0.218 271.7)",
+        "tonalRamp": [
+          "#04032d",
+          "#151a61",
+          "#2a359b",
+          "#4252d8",
+          "#627bfb",
+          "#8ca6ff",
+          "#b6cdff",
+          "#daecff"
+        ]
+      },
+      "signal-indigo-bright": {
+        "role": "primary",
+        "displayName": "Bright Indigo",
+        "canonical": "oklch(62.2% 0.205 274.2)",
+        "tonalRamp": [
+          "#05042b",
+          "#191b5d",
+          "#303695",
+          "#4953d1",
+          "#6a7bf3",
+          "#93a6ff",
+          "#bbccff",
+          "#deecff"
+        ]
+      },
+      "indigo-wash": {
+        "role": "primary",
+        "displayName": "Indigo Wash",
+        "canonical": "oklch(96.0% 0.019 276.3)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#25262c",
+          "#43444d",
+          "#636571",
+          "#868894",
+          "#abadb6",
+          "#cfd0d8",
+          "#edeef3"
+        ]
+      },
+      "indigo-mist": {
+        "role": "primary",
+        "displayName": "Indigo Mist",
+        "canonical": "oklch(92.9% 0.034 278.5)",
+        "tonalRamp": [
+          "#0a0b11",
+          "#242630",
+          "#424453",
+          "#626579",
+          "#85889c",
+          "#aaadbd",
+          "#ced0dd",
+          "#eceef7"
+        ]
+      },
+      "lotus-pink": {
+        "role": "secondary",
+        "displayName": "Lotus Pink",
+        "canonical": "oklch(69.2% 0.220 358.6)",
+        "tonalRamp": [
+          "#22000b",
+          "#500026",
+          "#820044",
+          "#b80364",
+          "#de4987",
+          "#f982ac",
+          "#ffb1d0",
+          "#ffd8ee"
+        ]
+      },
+      "lotus-ink": {
+        "role": "secondary",
+        "displayName": "Lotus Ink",
+        "canonical": "oklch(53.9% 0.202 359.3)",
+        "tonalRamp": [
+          "#21000a",
+          "#4d0025",
+          "#7f0843",
+          "#b41d63",
+          "#d95186",
+          "#f486ab",
+          "#ffb4cf",
+          "#ffdaed"
+        ]
+      },
+      "jade": {
+        "role": "tertiary",
+        "displayName": "Jade",
+        "canonical": "oklch(71.0% 0.143 167.3)",
+        "tonalRamp": [
+          "#001207",
+          "#00321e",
+          "#005639",
+          "#007d56",
+          "#13a17a",
+          "#6ac2a1",
+          "#a1e1c7",
+          "#ccfbe7"
+        ]
+      },
+      "jade-ink": {
+        "role": "tertiary",
+        "displayName": "Jade Ink",
+        "canonical": "oklch(48.2% 0.095 169.1)",
+        "tonalRamp": [
+          "#001009",
+          "#002f22",
+          "#0f513e",
+          "#22765d",
+          "#519a81",
+          "#84bca7",
+          "#b2dccb",
+          "#d8f7ea"
+        ]
+      },
+      "brass": {
+        "role": "tertiary",
+        "displayName": "Brass",
+        "canonical": "oklch(78.2% 0.158 72.3)",
+        "tonalRamp": [
+          "#1a0500",
+          "#401c00",
+          "#6a3600",
+          "#985300",
+          "#bb7900",
+          "#d9a25b",
+          "#f3c995",
+          "#ffe9c3"
+        ]
+      },
+      "brass-ink": {
+        "role": "tertiary",
+        "displayName": "Brass Ink",
+        "canonical": "oklch(50.8% 0.108 73.3)",
+        "tonalRamp": [
+          "#150800",
+          "#382100",
+          "#5f3d03",
+          "#895c12",
+          "#ac8044",
+          "#cba779",
+          "#e8cca9",
+          "#ffebd1"
+        ]
+      },
+      "violet": {
+        "role": "tertiary",
+        "displayName": "Violet",
+        "canonical": "oklch(57.9% 0.247 288.2)",
+        "tonalRamp": [
+          "#0e002f",
+          "#290a65",
+          "#4822a0",
+          "#693adf",
+          "#8968ff",
+          "#ab99ff",
+          "#cdc3ff",
+          "#ebe5ff"
+        ]
+      },
+      "alarm-red": {
+        "role": "tertiary",
+        "displayName": "Alarm Red",
+        "canonical": "oklch(61.1% 0.208 19.1)",
+        "tonalRamp": [
+          "#230001",
+          "#52000d",
+          "#850021",
+          "#bc1536",
+          "#e24f5c",
+          "#fb8689",
+          "#ffb4b5",
+          "#ffdad9"
+        ]
+      },
+      "alarm-ink": {
+        "role": "tertiary",
+        "displayName": "Alarm Ink",
+        "canonical": "oklch(53.1% 0.186 19.6)",
+        "tonalRamp": [
+          "#210002",
+          "#4e020f",
+          "#7f1424",
+          "#b4293b",
+          "#da5860",
+          "#f58b8d",
+          "#ffb8b7",
+          "#ffdcdb"
+        ]
+      },
+      "sky-paper": {
+        "role": "neutral",
+        "displayName": "Sky Paper",
+        "canonical": "oklch(95.7% 0.020 264.5)",
+        "tonalRamp": [
+          "#090b0e",
+          "#24262c",
+          "#41454d",
+          "#616671",
+          "#848994",
+          "#a9aeb7",
+          "#cdd1d8",
+          "#eceef4"
+        ]
+      },
+      "glass-panel": {
+        "role": "neutral",
+        "displayName": "Glass Panel",
+        "canonical": "rgba(255, 255, 255, 0.66)"
+      },
+      "glass-pop": {
+        "role": "neutral",
+        "displayName": "Glass Pop",
+        "canonical": "rgba(255, 255, 255, 0.88)"
+      },
+      "glass-hover": {
+        "role": "neutral",
+        "displayName": "Glass Hover",
+        "canonical": "rgba(255, 255, 255, 0.6)"
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "oklch(22.0% 0.069 274.5)",
+        "tonalRamp": [
+          "#080a16",
+          "#21253a",
+          "#3c4361",
+          "#5b638b",
+          "#7e87ae",
+          "#a4accd",
+          "#c9d0e9",
+          "#e9eeff"
+        ]
+      },
+      "body-ink": {
+        "role": "neutral",
+        "displayName": "Body Ink",
+        "canonical": "oklch(39.3% 0.080 276.6)",
+        "tonalRamp": [
+          "#080a18",
+          "#21243c",
+          "#3d4265",
+          "#5b6291",
+          "#7e86b4",
+          "#a4abd1",
+          "#c9cfed",
+          "#e9edff"
+        ]
+      },
+      "dusk-muted": {
+        "role": "neutral",
+        "displayName": "Dusk Muted",
+        "canonical": "oklch(48.0% 0.066 277.2)",
+        "tonalRamp": [
+          "#090a16",
+          "#222539",
+          "#3e4360",
+          "#5d638a",
+          "#8086ad",
+          "#a6accc",
+          "#cbcfe8",
+          "#eaedff"
+        ]
+      },
+      "haze-faint": {
+        "role": "neutral",
+        "displayName": "Haze Faint",
+        "canonical": "oklch(52.8% 0.062 277.3)",
+        "tonalRamp": [
+          "#090a15",
+          "#222538",
+          "#3f435e",
+          "#5e6387",
+          "#8187aa",
+          "#a7acc9",
+          "#cbd0e7",
+          "#eaedff"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(88, 100, 175, 0.15)"
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "rgba(88, 100, 175, 0.28)"
+      },
+      "frost-edge": {
+        "role": "neutral",
+        "displayName": "Frost Edge",
+        "canonical": "rgba(255, 255, 255, 0.8)"
+      },
+      "night-paper": {
+        "role": "neutral",
+        "displayName": "Night Paper",
+        "canonical": "oklch(15.8% 0.051 271.3)",
+        "tonalRamp": [
+          "#080b13",
+          "#212635",
+          "#3d445a",
+          "#5c6582",
+          "#7f88a5",
+          "#a6adc5",
+          "#cad0e3",
+          "#e9eefc"
+        ]
+      },
+      "night-panel": {
+        "role": "neutral",
+        "displayName": "Night Panel",
+        "canonical": "rgba(22, 28, 82, 0.5)"
+      },
+      "night-text": {
+        "role": "neutral",
+        "displayName": "Night Text",
+        "canonical": "oklch(95.8% 0.020 279.9)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#25262c",
+          "#43444d",
+          "#646571",
+          "#878894",
+          "#acadb7",
+          "#cfd0d8",
+          "#edeef4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "KPI and evaluation figures, tabular numerals."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card heads, brand, section titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default UI text."
+      },
+      "body-chat": {
+        "displayName": "Chat Body",
+        "purpose": "Conversation bubbles."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, chips, tags, eyebrows."
+      },
+      "accent-serif": {
+        "displayName": "Accent Serif",
+        "purpose": "Portal headline emphasis only, gradient-filled."
+      }
+    },
+    "shadows": [
+      {
+        "name": "resting-glass",
+        "value": "0 1px 2px rgba(40,60,140,0.06), 0 10px 30px -12px rgba(60,80,190,0.22)",
+        "purpose": "Cards, rail, topbar, KPI tiles."
+      },
+      {
+        "name": "lifted-glass",
+        "value": "0 2px 4px rgba(40,60,140,0.06), 0 34px 70px -28px rgba(60,80,190,0.4)",
+        "purpose": "The conversation column."
+      },
+      {
+        "name": "live-glow",
+        "value": "0 14px 26px -12px rgba(79,107,255,0.9)",
+        "purpose": "Under gradient-filled active and primary elements."
+      },
+      {
+        "name": "glass-highlight",
+        "value": "inset 0 1px 0 rgba(255,255,255,0.7)",
+        "purpose": "Inner top edge on every glass surface."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px rgba(255,255,255,0.95), 0 0 0 5px #6574ff",
+        "purpose": "Keyboard focus on all controls."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-rail",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Sidebar collapse, 0.3s."
+      },
+      {
+        "name": "state-fast",
+        "value": "0.15s",
+        "purpose": "Background and color state changes."
+      },
+      {
+        "name": "press",
+        "value": "transform 0.1s",
+        "purpose": "1px press nudge on buttons."
+      },
+      {
+        "name": "sheen",
+        "value": "transform 0.8s ease",
+        "purpose": "White sweep across the primary button on hover."
+      },
+      {
+        "name": "aurora-drift",
+        "value": "28s ease-in-out infinite alternate",
+        "purpose": "Background aurora blobs."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.001ms",
+        "purpose": "All animation and transition durations under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "520px"
+      },
+      {
+        "name": "stack",
+        "value": "850px"
+      },
+      {
+        "name": "compact",
+        "value": "1000px"
+      },
+      {
+        "name": "wide",
+        "value": "1250px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Live Line gradient action; the one thing to do next.",
+      "html": "<button class=\"ds-btn-primary\">Gửi tin nhắn</button>",
+      "css": ".ds-btn-primary{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border:0;border-radius:14px;background:linear-gradient(135deg,#4457f0,#7547f0);color:#fff;font:600 13.5px/1.2 'Be Vietnam Pro',system-ui,sans-serif;box-shadow:0 14px 26px -12px rgba(79,107,255,.9),inset 0 1px 0 rgba(255,255,255,.35);cursor:pointer;transition:filter .15s,transform .1s}.ds-btn-primary:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-130%);pointer-events:none}.ds-btn-primary:hover{filter:brightness(1.07) saturate(1.1)}.ds-btn-primary:hover:after{transform:translateX(130%);transition:transform .8s ease}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 5px #6574ff;}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default frosted button for everything that is not the primary action.",
+      "html": "<button class=\"ds-btn\">Kết thúc phiên</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.8);box-shadow:0 1px 2px rgba(40,60,140,.08);color:#12163a;font:600 13.5px/1.2 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}.ds-btn:hover{background:rgba(255,255,255,.88);border-color:rgba(88,100,175,.28)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 5px #6574ff;}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill filters; the active one lights up with the Live Line gradient.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-active\">Tất cả</button><button class=\"ds-chip\">Hotline</button><button class=\"ds-chip\">Zalo OA</button></div>",
+      "css": ".ds-chips{display:flex;gap:6px;flex-wrap:wrap}.ds-chip{border:1px solid transparent;background:rgba(110,125,215,.12);color:#545a83;border-radius:99px;padding:5px 11px;font:600 12.5px/1.3 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer;transition:all .15s}.ds-chip:hover{color:#12163a}.ds-chip-active,.ds-chip-active:hover{background:linear-gradient(135deg,#4457f0,#7547f0);color:#fff;box-shadow:0 8px 16px -8px rgba(79,107,255,.8)}.ds-chip:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 5px #6574ff;}"
+    },
+    {
+      "name": "Status Tags",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Soft-wash pills with matching ink text for status.",
+      "html": "<div class=\"ds-tags\"><span class=\"ds-tag ds-tag-blue\">Đang mở</span><span class=\"ds-tag ds-tag-green\">Đã chốt</span><span class=\"ds-tag ds-tag-amber\">Cần xác minh</span><span class=\"ds-tag ds-tag-red\">Lỗi</span></div>",
+      "css": ".ds-tags{display:flex;gap:6px;flex-wrap:wrap}.ds-tag{display:inline-flex;align-items:center;border-radius:99px;padding:3px 10px;font:600 12px/1.4 'Be Vietnam Pro',system-ui,sans-serif;white-space:nowrap}.ds-tag-blue{background:rgba(79,107,255,.16);color:#3a45d6}.ds-tag-green{background:rgba(34,211,166,.2);color:#066f55}.ds-tag-amber{background:rgba(255,200,61,.28);color:#8a5a00}.ds-tag-red{background:rgba(229,56,79,.1);color:#c0283d}"
+    },
+    {
+      "name": "Glass Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The lit pane: translucent fill, frost edge, inner highlight, indigo shadow, over the aurora.",
+      "html": "<div class=\"ds-stage\"><section class=\"ds-card\"><h3>Call Brief</h3><p>Chị Hoa · phòng 25m², có trẻ nhỏ · ngân sách 5tr</p></section></div>",
+      "css": ".ds-stage{padding:24px;background:radial-gradient(40% 60% at 15% 20%,#9bf2d6,transparent 70%),radial-gradient(40% 60% at 85% 80%,#ffbfdc,transparent 70%),radial-gradient(40% 60% at 80% 10%,#bba8ff,transparent 70%),#eaf1ff}.ds-card{background:var(--panel,rgba(255,255,255,.66));border:1px solid var(--edge,rgba(255,255,255,.8));box-shadow:0 1px 2px rgba(40,60,140,.06),0 10px 30px -12px rgba(60,80,190,.22),inset 0 1px 0 rgba(255,255,255,.7);border-radius:26px;padding:18px 20px;color:#12163a;font:400 14px/1.5 'Be Vietnam Pro',system-ui,sans-serif}.ds-card h3{margin:0 0 6px;font:600 16px/1.3 'Bricolage Grotesque','Be Vietnam Pro',sans-serif;letter-spacing:-.015em}.ds-card p{margin:0;color:#545a83;font-size:13.5px}"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Frosted field that rises to Glass Pop on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"Tìm khách, SĐT, mã đơn…\">",
+      "css": ".ds-input{width:100%;max-width:320px;padding:9px 13px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid rgba(88,100,175,.28);color:#12163a;font:400 14px/1.5 'Be Vietnam Pro',system-ui,sans-serif;transition:background .15s,border-color .15s}.ds-input::placeholder{color:#62688f}.ds-input:focus{background:rgba(255,255,255,.88);border-color:#3a45d6}.ds-input:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 5px #6574ff;}"
+    },
+    {
+      "name": "Navigation Rail",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Floating glass rail; the active item glows with the Live Line.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-nav ds-nav-active\" href=\"#\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 5h16v11H8l-4 4z\"/></svg>Workspace</a><a class=\"ds-nav\" href=\"#\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 4-6 8-6s8 2 8 6\"/></svg>Khách hàng</a><a class=\"ds-nav\" href=\"#\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>Đánh giá</a></nav>",
+      "css": ".ds-rail{background:var(--panel,rgba(255,255,255,.66));border:1px solid var(--edge,rgba(255,255,255,.8));box-shadow:0 1px 2px rgba(40,60,140,.06),0 10px 30px -12px rgba(60,80,190,.22),inset 0 1px 0 rgba(255,255,255,.7);display:flex;flex-direction:column;gap:4px;width:220px;padding:14px;border-radius:32px}.ds-nav{display:flex;align-items:center;gap:13px;padding:11px 12px;border-radius:16px;color:#545a83;text-decoration:none;font:500 14px/1.2 'Be Vietnam Pro',system-ui,sans-serif;transition:background .15s,color .15s}.ds-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ds-nav:hover{background:rgba(255,255,255,.6);color:#12163a}.ds-nav-active,.ds-nav-active:hover{background:linear-gradient(135deg,#4457f0,#7547f0);color:#fff;box-shadow:0 14px 26px -12px rgba(79,107,255,.9),inset 0 1px 0 rgba(255,255,255,.3)}.ds-nav:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 5px #6574ff;}"
+    },
+    {
+      "name": "Conversation Bubbles",
+      "kind": "custom",
+      "refersTo": "bubble-agent",
+      "description": "Signature: frosted customer bubble left, glowing agent bubble right, on a faint dot grid.",
+      "html": "<div class=\"ds-thread\"><div class=\"ds-msg\"><span class=\"ds-av\">H</span><p class=\"ds-bubble\">Chị hỏi ông xã rồi, lấy model X nha em.<small>09:41</small></p></div><div class=\"ds-msg ds-me\"><p class=\"ds-bubble\">Dạ em giữ giá 4.890.000đ như hôm trước cho chị ạ.<small>09:42</small></p><span class=\"ds-av\">A</span></div></div>",
+      "css": ".ds-thread{padding:16px;background:radial-gradient(rgba(60,75,160,.09) 1px,transparent 1.3px) 0 0/18px 18px,rgba(255,255,255,.3);border-radius:18px}.ds-msg{display:flex;gap:9px;align-items:flex-end;margin:10px 0}.ds-me{justify-content:flex-end}.ds-av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;font:600 10.5px 'Bricolage Grotesque','Be Vietnam Pro',sans-serif;background:linear-gradient(135deg,#bcc8ff,#d8c4ff);color:#2b3290}.ds-me .ds-av{background:linear-gradient(135deg,#2db7ff,#4f6bff 45%,#ff5fa2);color:#fff}.ds-bubble{margin:0;max-width:80%;padding:11px 14px;border-radius:18px 18px 18px 5px;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.8);color:#12163a;font:400 13.5px/1.55 'Be Vietnam Pro',system-ui,sans-serif}.ds-me .ds-bubble{border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,#4457f0,#7547f0);border:0;color:#fff;box-shadow:0 12px 24px -14px rgba(79,107,255,.9)}.ds-bubble small{display:block;margin-top:5px;font-size:11.5px;opacity:.7}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Luminous Switchboard",
+    "overview": "Vectoriis is a call-center switchboard rebuilt out of light. The furniture is frosted glass: translucent white panels with a bright top edge, floating over a slow-drifting aurora of mint, lilac, pink, sky and butter washes. Lines that are live (the active nav item, the primary action, the agent's own messages, the selected filter) glow in an indigo-to-violet gradient; everything idle stays frosted and quiet. An agent mid-call should be able to find \"what's lit\" in a glance.\n\nThe tone is soft, luminous and rounded. Radii are generous (14px controls, 26px cards, 32px floating rail), shadows are long, diffuse and tinted indigo, and type pairs a characterful grotesque (Bricolage Grotesque) for headings and numbers with Be Vietnam Pro, chosen for complete Vietnamese diacritic coverage, for everything people read. Density is that of an operating console: 14px body, 13.5px chat, compact pills, a three-column workspace that fits one screen.\n\nDark mode is a full sibling, not an inversion: a near-black indigo night (#060a22) with deeper, more saturated aurora blobs and a faint starfield, panels turning to translucent indigo.",
+    "keyCharacteristics": [
+      "Frosted translucent panels over a drifting aurora canvas; no backdrop blur, translucency alone carries the glass.",
+      "Gradient light (`#4457f0 → #7547f0`) marks active and primary state; it is the switchboard's \"line is live\" signal.",
+      "Generous, nested radii: 32 rail › 26 card › 18 bubble › 14 control › pill.",
+      "Indigo-tinted, long-falloff shadows plus a 1px inner top highlight on every glass surface.",
+      "Bilingual (VI first) typography with self-hosted Vietnamese subsets.",
+      "Full light/dark parity via `data-theme` on `:root`; reduced motion collapses all animation."
+    ],
+    "rules": [
+      {
+        "name": "The Live Line Rule",
+        "body": "The indigo-violet gradient means \"this is live / this is yours / do this next\". Use it only for active nav, active chip, primary button, agent bubble and the profile avatar. A gradient on anything idle breaks the switchboard's one signal.",
+        "section": "colors"
+      },
+      {
+        "name": "The Customer's Words Rule",
+        "body": "Lotus pink on text means \"the customer said this\": the highlighter behind a remembered fact (`--said`, lotus at 24%, 30% in dark, 42% on the Call Brief) and the strike through a value they changed. Every highlighted fact carries a citation to its session and turn; a fact with no source turn says so (\"không rõ lượt nguồn\") and is never linked.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Is Ink Rule",
+        "body": "Status colors appear as soft-wash backgrounds with their `-ink` text (jade-ink on jade-soft, brass-ink on brass-soft), never as saturated fills behind body text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Bricolage speaks in numbers and headings; Be Vietnam Pro speaks in sentences. Never set paragraphs or Vietnamese body copy in Bricolage.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Serif Moment Rule",
+        "body": "Playfair italic appears once, inside the portal headline's `<em>`, filled with the pop gradient. It is not a general emphasis style.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lit Pane Rule",
+        "body": "A glass surface always has all three: translucent fill, Frost Edge border, inner top highlight. Dropping one makes it read as a grey box.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** build every surface as a lit pane: Glass Panel fill, 1px Frost Edge, inner top highlight, indigo-tinted shadow.",
+      "**Do** reserve the Live Line gradient (`#4457f0 → #7547f0`) for active, primary and agent-authored elements.",
+      "**Do** define every new color for both themes under `:root` and `:root[data-theme=\"dark\"]`.",
+      "**Do** use Be Vietnam Pro for any Vietnamese running text and keep self-hosted subsets; add fonts only with Vietnamese coverage.",
+      "**Do** keep radii nested (rail 32 › card 26 › bubble 18 › control 14 › pill) and focus rings visible via `--focus`.",
+      "**Do** respect `prefers-reduced-motion`; the global rule already zeroes animation and transition durations."
+    ],
+    "donts": [
+      "**Don't** put the gradient on idle or decorative elements; it would dilute the one \"live\" signal.",
+      "**Don't** use neutral grey; neutrals are indigo-tinted (Hairline is indigo at 15%, not black).",
+      "**Don't** set body copy or Vietnamese paragraphs in Bricolage Grotesque or Playfair Display.",
+      "**Don't** introduce square corners or hard 1px dark borders on glass.",
+      "**Don't** use saturated status colors as fills behind text; use the soft wash with its `-ink` text.",
+      "**Don't** loop decorative motion in the workspace; each animation marks one event (a session opening, a fact written, a fact changed) and then rests."
+    ]
+  }
+}
