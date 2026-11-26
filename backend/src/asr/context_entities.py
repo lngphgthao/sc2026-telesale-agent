@@ -97,9 +97,7 @@ def enrich_contextual_entities(dialogue: dict, products: tuple[dict, ...],
         result.pop(key, None)
     for key in CONTEXT_FIELDS:
         values = [turn['entities'][key] for turn in enriched['turns'] if key in turn['entities']]
-        if key == 'order_id' and len(set(values)) > 1:
-            result.pop(key, None)
-        elif values:
+        if values:
             result[key] = values[-1]
     selected = result.get('sku')
     linked = [(idx, value) for idx, sku, value in price_links if sku == selected]

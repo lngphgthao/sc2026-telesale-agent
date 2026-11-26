@@ -352,8 +352,23 @@ Tầng gọi cần xử lý: thiếu file (`FileNotFoundError`), ID/timestamp sa
 
 Kiểm thử bao gồm chuyển stereo 48 kHz sang mono 16 kHz, bỏ qua sidecar TTS, vai unknown, timestamp có múi giờ, callback tương đối, tiền/SĐT, tên `hypotheses.json`, gộp nhiều cuộc và từ chối ID trùng.
 
-Đã chạy RNNT local trên D01/D02 thuộc `speech_pipeline/1_tts_gen/audio_btc` do người dùng chỉ định. Đây là audio TTS có sẵn, chỉ dùng kiểm tra luồng kỹ thuật. JSON tại `outputs/tts_smoke/calls/`; file gộp là `outputs/tts_smoke/hypotheses.json`.
+## 8. Audio D01–D04 và chấm bằng script BTC
 
-D01 có 21 đoạn, 13 vai unknown, callback ngày/giờ/buổi còn null. D02 có 11 vai unknown; timestamp `2026-11-01T09:30:00+07:00` chỉ là fixture, không phải thời điểm ghi âm thật. Chưa kiểm chứng nhận dạng trên bản ghi âm thật mới.
+BTC không phát audio cho bộ public; đội tự sinh từ `asr/ground_truth.json` (kịch bản đọc: `asr/kich-ban-audio-public-D01-D04.docx`). Chạy từ gốc repo:
+
+```powershell
+cd BTC-cap-nhat-11-2026sr
+python make_audio.py --dry-run                          # xem bảng phân giọng, không gọi TTS
+python make_audio.py --backend edge --distinct always   # không cần key, pip install edge-tts
+python make_audio.py --backend gemini                   # cần GEMINI_API_KEY
+python make_audio.py --backend recorded --recordings recordings\   # ghép bản thu thành viên
+```
+
+Kết quả là `audio/<id>.wav` và `audio/<id>.segments.json` cạnh `ground_truth.json`. Chạy CLI ASR cho từng file với `--call-id D01` (…`D04`), chép `hypotheses.json` vào cùng thư mục rồi `python ..\evaleference_eval.py --asr .` để có WER/CER, entity accuracy và diarization. Số đo trên audio TTS hoặc audio tự thu chỉ để phân tích lỗi, không dùng xếp hạng. Bộ tự làm: M1 tổng ≥ 40 cuộc và ≥ 60 phút (M2: ≥ 100 cuộc, ≥ 3 giờ), được trộn TTS và giọng thành viên, không dùng ghi âm khách thật; ghi rõ vùng miền còn thiếu.
+
+Quy tắc entity của BTC:
+
+- Trường được nhắc nhiều giá trị là list trong ground truth (`entities_multi`); hypothesis khớp một phần tử bất kỳ là đúng. Pipeline luôn xuất **một giá trị vô hướng** mỗi trường; với `phone`/`order_id` mâu thuẫn, giữ giá trị nhắc sau cùng.
+- Bản chặt theo lượt ghép `turns[].idx` của hypothesis với ground truth. `idx` hiện là số thứ tự segment ASR (segment rỗng bị bỏ qua), nên chỉ báo cáo `entity_accuracy_per_turn` khi segment khớp một-một với lượt thoại.
 
 Các quy tắc chuẩn hóa, suy luận vai và entity giữ giới hạn của nguồn. Một key tiền có thể chỉ giữ một giá trị tổng hợp; lỗi ASR có thể còn trong `text`. Danh mục sản phẩm đọc từ Supabase và cache 5 phút; thiếu kết nối thì bước gắn SKU báo lỗi. Không dùng transcript tham chiếu để sửa kết quả audio mới.

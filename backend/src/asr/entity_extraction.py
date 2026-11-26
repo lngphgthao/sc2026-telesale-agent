@@ -231,10 +231,8 @@ def attach_entities(dialogue: dict, call_date: str | None = None, *,
         for value, score in values:
             scores[value] += score + 1
         result[role] = max(scores, key=lambda value: scores[value])
-    for key in ("phone", "order_id"):
-        values = {turn["entities"][key] for turn in dialogue["turns"] if key in turn["entities"]}
-        if len(values) > 1:
-            result.pop(key, None)
+    # BTC accepts any value of a multi-mention field but needs one scalar: keep the latest
+    # phone/order_id instead of dropping a conflicting field, which can never score.
     dialogue["entities"] = result
     from .context_entities import enrich_contextual_entities
 

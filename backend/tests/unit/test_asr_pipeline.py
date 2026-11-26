@@ -82,3 +82,16 @@ def test_entity_primitives():
     )
     assert entities["price_vnd"] == 1500000
     assert entities["phone"] == "0912345678"
+
+
+def test_conflicting_phone_and_order_id_keep_the_latest_scalar_value():
+    from src.asr.entity_extraction import attach_entities
+
+    turns = [{"idx": index, "speaker": "C", "text": text, "raw_text": text} for index, text in enumerate((
+        "mã đơn OD598120, số điện thoại 0901234567",
+        "à nhầm mã đơn OD612044, gọi số 0912345678",
+    ), 1)]
+    dialogue = {"turns": turns}
+    attach_entities(dialogue, products=())
+    assert dialogue["entities"]["phone"] == "0912345678"
+    assert dialogue["entities"]["order_id"] == "OD612044"
