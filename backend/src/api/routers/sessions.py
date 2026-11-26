@@ -350,6 +350,7 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
         on_session_ready: Optional[Callable] = None,
         on_reply_ready: Optional[Callable] = None,
         on_tool_result: Optional[Callable] = None,
+        on_ack: Optional[Callable] = None,
     ) -> Dict[str, Any]:
         state = invoke_customer_turn(
             customer_id=request.customer_id or session.get("customer_id"),
@@ -365,6 +366,7 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
             input_mode=request.input_mode,
             on_reply_ready=on_reply_ready,
             on_tool_result=on_tool_result,
+            **({"on_ack": on_ack} if on_ack else {}),
         )
         response = response_from_graph(state)
         if collector:
@@ -403,6 +405,7 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
                 ),
                 on_reply_ready=on_reply_ready,
                 on_tool_result=lambda tool: events.put({"type": "tool_call", **tool}),
+                on_ack=lambda text: events.put({"type": "ack", "text": text}),
             )
             if not tokens_sent:
                 emit_tokens(result["reply"])

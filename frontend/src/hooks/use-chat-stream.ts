@@ -484,6 +484,9 @@ export function useChatStream(connection?: ChatConnection) {
 							setCallBrief((previous) => mergeBrief(previous, next));
 							break;
 						}
+						case "ack":
+							if (!target) setAssistantText(() => payload.text);
+							break;
 						case "token":
 							receivedText = true;
 							target += payload.delta;

@@ -216,10 +216,12 @@ def invoke_customer_turn(**kwargs) -> Dict[str, Any]:
     call_date = str(info.get("call_date") or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date().isoformat())
     on_reply = kwargs.pop("on_reply_ready", None)
     kwargs.pop("on_tool_result", None)
+    on_ack = kwargs.pop("on_ack", None)
     runtime = TurnRuntime(session_id=kwargs.get("session_id") or "", turn_id=kwargs.get("turn_id") or "", call_date=call_date,
                           customer_text=kwargs["message"], started_ns=kwargs.get("request_started_ns") or time.perf_counter_ns(),
                           identity=info, on_segment=kwargs.pop("on_answer_segment", None) or on_reply)
     runtime.eval_metadata = kwargs.get("eval_metadata") or {}
+    runtime.on_ack = on_ack
     runtime.recognize_phone(info.get("phone"), runtime.started_ns)
     from src.graph.nodes.input_nodes import _extract_phone
     runtime.recognize_phone(_extract_phone(kwargs["message"]), runtime.started_ns)

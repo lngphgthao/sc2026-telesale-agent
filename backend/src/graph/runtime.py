@@ -53,6 +53,17 @@ class TurnRuntime:
     guardrail_feedback_history: list = field(default_factory=list)
     repair_steps: int = 0
     prefetch: dict = field(default_factory=dict)
+    router_decision: dict = field(default_factory=dict)
+    # Template acknowledgement: its own event, never part of the reply or of answer timing.
+    on_ack: Callable[[str], None] | None = None
+    ack_ns: int | None = None
+
+    def acknowledge(self, text: str) -> None:
+        with self.lock:
+            if not self.on_ack or self.ack_ns is not None or self.emitted_segments:
+                return
+            self.ack_ns = time.perf_counter_ns()
+        self.on_ack(text)
 
     def __post_init__(self):
         from src.graph.privacy import PrivacyVault

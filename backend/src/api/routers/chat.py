@@ -119,14 +119,14 @@ def handle_chat(request: ChatRequest, http_request: Request = None, x_sc2026_eva
     duplicate_key = (dedup.content_key(request.session_id, request.message, request.session_ended)
                      if request.session_id and not (request.retry_key or request.turn_id or request.eval_context_id) else None)
 
-    def run_turn(on_call_brief=None, on_session_ready=None, on_answer_segment=None):
-        work = lambda: run_graph_turn(on_call_brief, on_session_ready, on_answer_segment)
+    def run_turn(on_call_brief=None, on_session_ready=None, on_answer_segment=None, on_ack=None):
+        work = lambda: run_graph_turn(on_call_brief, on_session_ready, on_answer_segment, on_ack)
         return dedup.run_once(duplicate_key, work) if duplicate_key else work()
 
-    def run_graph_turn(on_call_brief, on_session_ready, on_answer_segment):
+    def run_graph_turn(on_call_brief, on_session_ready, on_answer_segment, on_ack):
         token = scope.set(current) if current else None
         try:
-            return execute_turn(on_call_brief, on_session_ready, on_answer_segment)
+            return execute_turn(on_call_brief, on_session_ready, on_answer_segment, on_ack)
         except Exception as error:
             if current:
                 from src.eval.service import finish_request
@@ -137,7 +137,7 @@ def handle_chat(request: ChatRequest, http_request: Request = None, x_sc2026_eva
             if token is not None:
                 scope.reset(token)
 
-    def execute_turn(on_call_brief, on_session_ready, on_answer_segment):
+    def execute_turn(on_call_brief, on_session_ready, on_answer_segment, on_ack):
         kwargs = dict(
             customer_id=request.customer_id,
             session_id=request.session_id,
@@ -154,6 +154,8 @@ def handle_chat(request: ChatRequest, http_request: Request = None, x_sc2026_eva
         )
         if on_answer_segment:
             kwargs["on_answer_segment"] = on_answer_segment
+        if on_ack:
+            kwargs["on_ack"] = on_ack
         state = invoke_customer_turn(**kwargs)
         response = response_from_graph(state)
         if state.get("_execution_status"):
@@ -197,6 +199,7 @@ def handle_chat(request: ChatRequest, http_request: Request = None, x_sc2026_eva
                         on_call_brief=emit_call_brief,
                         on_session_ready=emit_session_id,
                         on_answer_segment=emit_segment,
+                        on_ack=lambda text: events.put({"type": "ack", "text": text}),
                     )
                     if response.get("execution_status", {}).get("status") == "incomplete":
                         events.put({"type": "warning", "code": response["execution_status"]["error_code"],

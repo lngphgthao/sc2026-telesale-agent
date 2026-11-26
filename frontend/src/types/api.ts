@@ -173,6 +173,8 @@ export type ChatStreamEvent =
 	| { type: "session"; session_id: string; turn_id: string }
 	| { type: "call_brief"; call_brief: CallBriefSummary | null }
 	| { type: "token"; delta: string }
+	// Template acknowledgement shown while tools run; it is not part of the reply.
+	| { type: "ack"; text: string }
 	| {
 			type: "tool_call";
 			name: string;
