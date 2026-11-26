@@ -9,11 +9,34 @@
 | P0 Gateway | Đã làm: rate limit, chống gửi trùng, che PII access log |
 | P1 Tài liệu | Đã cập nhật mục 3 và 3.1 của [graph_flow.md](graph_flow.md) |
 | P2 Dispatcher | Đã làm ở shadow mode; số misroute cần đo trên bộ eval đủ lớn |
-| P3 Specialized Planners | Chưa làm, chờ số đo từ P2 |
+| P3 Specialized Planners | Thử nghiệm sau cờ `SPECIALIZED_PLANNERS`, mặc định tắt (kết quả bên dưới) |
 | P4 Fast Ack | Đã làm, bật mặc định |
 | P5 AuthN | Chưa làm, cần nhóm duyệt |
 | P6 Memory conflict | Đã làm: gắn cờ từ lịch sử version, không đổi schema DB |
-| P7 Q&A Agent | Chưa làm |
+| P7 Q&A Agent | Thử nghiệm sau cờ `QA_AGENT_ENABLED`, mặc định tắt (kết quả bên dưới) |
+
+### Đo thử P3 và P7 (2026-11-26)
+
+40 kịch bản (7 public sample và 33 từ `data_gen`), cấu hình `full`, một lần chạy mỗi biến thể, ba biến thể chạy song song. Cột dưới đây là 33 kịch bản mà cả ba cùng hoàn tất.
+
+| Chỉ số | Tắt | P3 | P3 + P7 |
+|---|---:|---:|---:|
+| TSR | 23/33 | 23/33 | 23/33 |
+| CCR % | 60,2 | 61,4 | 62,5 |
+| RQR % | 2,9 | 7,1 | 5,9 |
+| HR giá/khuyến mãi % | 8,3 | 7,1 | 9,0 |
+| Total p50 / p95 ms | 5945 / 12444 | 6184 / 11847 | 7709 / 14327 |
+| Lời gọi LLM mỗi lượt | 4,02 | 4,09 | 5,70 |
+| Output token | 37252 | 36559 | 46992 |
+
+Đọc kèm các giới hạn:
+
+- DeepSeek hết số dư giữa chừng nên khoảng hai phần ba lượt chạy bằng `gpt-4.1-mini`; OpenAI hết credit ở cuối lượt P3 + P7 (mất 7 kịch bản).
+- Một lần chạy, mẫu nhỏ: chênh một hai kịch bản hoặc một câu hỏi thừa nằm trong nhiễu.
+- Nhãn `questions`/`claims` là heuristic, chưa rà tay; chất lượng câu chữ của P7 chưa được chấm.
+- TTFT đo token đầu của bản nháp planner nên không phản ánh phần chờ thêm của P7; xem total.
+
+Kết luận tạm: giữ cả hai ở trạng thái tắt. P3 không cho thấy cải thiện đo được; P7 tăng rõ latency và số lời gọi mà không tăng TSR. Muốn quyết định thì đo lại bằng một model duy nhất, đủ số dư.
 
 Phần còn lại của tài liệu là bản đề xuất ngày 2026-11-24, giữ nguyên.
 
