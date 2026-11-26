@@ -149,3 +149,12 @@ def test_grading_trace_keeps_address_and_phone_but_never_cccd_or_account_numbers
     for secret in ("079203001234", "19036612345678", "778899"):
         assert secret not in blob
     assert prepare_trace(cleaned) == cleaned  # evaluate.py and validate_trace.py rely on this
+
+
+def test_order_line_models_are_exported_as_objects_not_their_repr():
+    from src.tools.tool_repository import OrderLineInput
+
+    row = sample()
+    row["tool_calls"] = [{"name": "order.create", "args": {"lines": [OrderLineInput(sku="SKU-AP-X", qty=1, price_vnd=100)]}}]
+    lines = prepare_trace(row)["tool_calls"][0]["args"]["lines"]
+    assert lines == [{"sku": "SKU-AP-X", "qty": 1, "price_vnd": 100}]

@@ -125,13 +125,19 @@ def _mask_grading_row(row: dict[str, Any], pii_values=()) -> dict[str, Any]:
     return cleaned
 
 
+def _jsonable(value: Any) -> Any:
+    """Tool args can hold validated models (order lines). str() would turn them into text the grader cannot read."""
+    dump = getattr(value, "model_dump", None)
+    return dump(mode="json", exclude_none=True) if callable(dump) else str(value)
+
+
 def prepare_trace(row: dict[str, Any], *, memory_expected: bool = False, pii_values=()) -> dict[str, Any]:
     """Validate and mask a completed turn for the grading trace.
 
     The result keeps real phone/address in tool args and memory values. It is only returned to
     the token-authorized evaluation runner and written to trace files, never to logs or the UI.
     """
-    row = project_to_schema(json.loads(json.dumps(row, ensure_ascii=False, default=str)))
+    row = project_to_schema(json.loads(json.dumps(row, ensure_ascii=False, default=_jsonable)))
     errors = sorted(_validator.iter_errors(row), key=lambda e: list(map(str, e.path)))
     if errors:
         raise ValueError("trace schema: " + "; ".join(f"{list(e.path)}: {e.message}" for e in errors))
