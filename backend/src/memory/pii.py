@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any, Optional
 
+from src.graph.privacy import _BANK
+
 _PHONE_RE = re.compile(r"(?<![\w-])(?:\+?84|0)(\d{5})(\d{4})(?![\w-])")
 # CCCD (12 số), số tài khoản (9–19 số). Giá có dấu chấm và nhóm số trong UUID
 # (đứng cạnh chữ hoặc dấu gạch) không bị che.
@@ -26,6 +28,32 @@ def mask_text(text: Optional[str]) -> Optional[str]:
         return None
     masked = _PHONE_RE.sub(lambda match: "******" + match.group(2), str(text))
     return _LONG_DIGITS_RE.sub(MASKED_ID, masked)
+
+
+_IDENTIFIER_KEYS = frozenset({"cccd", "cmnd", "stk", "account_number", "bank_account", "so_tai_khoan"})
+
+
+def _mask_digit_run(match: re.Match) -> str:
+    digits = match.group()
+    phone = (len(digits) == 10 and digits.startswith("0")) or (len(digits) == 11 and digits.startswith("84"))
+    return digits if phone else MASKED_ID
+
+
+def mask_identifiers(value: Any, key: Optional[str] = None) -> Any:
+    """Che riêng CCCD và số tài khoản; SĐT, địa chỉ, tên giữ nguyên.
+
+    Dùng cho hồ sơ khách và các trường trace mà BTC cho phép giá trị thật.
+    """
+    if str(key or "").lower() in _IDENTIFIER_KEYS and value is not None:
+        return MASKED_ID
+    if isinstance(value, str):
+        value = _BANK.sub(lambda match: match.group(1) + MASKED_ID, value)
+        return _LONG_DIGITS_RE.sub(_mask_digit_run, value)
+    if isinstance(value, dict):
+        return {k: mask_identifiers(item, k) for k, item in value.items()}
+    if isinstance(value, list):
+        return [mask_identifiers(item) for item in value]
+    return value
 
 
 def mask_value(value: Any) -> Any:

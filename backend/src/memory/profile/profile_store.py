@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, Optional
 
+from src.memory.pii import mask_identifiers
 from src.memory.working.postgres_store import (
     PostgresMemoryStore,
     get_postgres_memory_store,
@@ -53,7 +54,8 @@ class ProfileStore:
                 raise ValueError("Each profile fact must have a non-empty string key.")
             if "value" not in fact:
                 raise ValueError("Each profile fact must include a value.")
-            clean = {"key": key.strip(), "value": fact["value"]}
+            # CCCD and account numbers are never stored; phone and delivery address are allowed.
+            clean = {"key": key.strip(), "value": mask_identifiers(fact["value"], key.strip())}
             # Preserve provenance extras when callers supply them.
             for extra in ("source_kind", "confidence", "source_event_id", "op", "valid_until"):
                 if fact.get(extra) is not None:

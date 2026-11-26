@@ -554,16 +554,19 @@ def summarize_session(events: List[Dict[str, Any]]) -> Optional[str]:
         return None
     from langchain_core.messages import HumanMessage, SystemMessage
     from src.config import get_chat_llm
+    from src.graph.privacy import PrivacyVault
     from src.graph.langfuse_prompts import SESSION_SUMMARY, link_prompt, production_text
     model = get_chat_llm()
     if model is None:
         return None
     try:
         instruction, prompt_client = production_text(SESSION_SUMMARY, SUMMARY_PROMPT)
+        # The summary model is external: it sees tokens, the stored sentence gets the values back.
+        vault = PrivacyVault()
         with link_prompt(prompt_client):
             response = model.invoke([
                 SystemMessage(content=instruction),
-                HumanMessage(content=transcript),
+                HumanMessage(content=vault.text(transcript)),
             ])
     except Exception:
         logger.warning("session summary failed", exc_info=True)
@@ -572,7 +575,7 @@ def summarize_session(events: List[Dict[str, Any]]) -> Optional[str]:
     if isinstance(content, list):
         content = " ".join(str(item.get("text", "")) if isinstance(item, dict) else str(item) for item in content)
     text = str(content or "").strip()
-    return text or None
+    return vault.decode(text) or None
 
 
 def apply_session_summary(episode: Dict[str, Any], events: List[Dict[str, Any]]) -> Dict[str, Any]:

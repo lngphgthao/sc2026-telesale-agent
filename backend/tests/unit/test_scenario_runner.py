@@ -258,7 +258,9 @@ def test_trace_keeps_tool_names_and_redacts_customer_identity():
     trace = prepare_trace(row, pii_values=("Hoa",))
     assert trace["tool_calls"][0]["name"] == "crm.get_customer"
     assert trace["tool_calls"][0]["result"]["name"] == "[REDACTED]"
-    assert "Hoa" not in json.dumps(trace) and "0901234567" not in json.dumps(trace)
+    assert trace["tool_calls"][0]["args"]["phone"] == "0901234567"  # executed args are the system channel
+    spoken = {**trace, "tool_calls": trace["tool_calls"][0]["result"]}
+    assert "Hoa" not in json.dumps(trace) and "0901234567" not in json.dumps(spoken)
 
 
 def test_at_most_once_claim_replays_only_completed_results():

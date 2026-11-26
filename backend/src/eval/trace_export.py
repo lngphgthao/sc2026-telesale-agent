@@ -14,6 +14,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 from src.graph.privacy import _ADDRESS, _BANK, _EMAIL, _ID, _KEYS, _PHONE, _SECRET
+from src.memory.pii import mask_identifiers
 
 logger = logging.getLogger(__name__)
 _lock = threading.Lock()
@@ -95,8 +96,41 @@ def mask_known(value: Any, pii_values=()) -> Any:
     return redact(mask(value))
 
 
+def _system_channel(value: Any, key: str | None = None) -> Any:
+    """Executed tool args and memory values: real phone/address stay, identifiers and secrets do not."""
+    if str(key or "").lower() in _secret_keys and value is not None:
+        return "[REDACTED]"
+    if isinstance(value, dict):
+        return {str(k): _system_channel(item, k) for k, item in value.items()}
+    if isinstance(value, list):
+        return [_system_channel(item) for item in value]
+    if isinstance(value, str):
+        value = _SECRET.sub(r"\1=***", value)
+    return mask_identifiers(value, key)
+
+
+def _mask_grading_row(row: dict[str, Any], pii_values=()) -> dict[str, Any]:
+    """BTC rules for the graded trace file (answer II.2 and Team 02 question 5).
+
+    ``tool_calls[].args`` and ``memory_writes[].value`` are the system channel. Everything
+    else is masked as before, and spoken text also loses bare account numbers.
+    """
+    cleaned = mask_known(row, pii_values)
+    for original, masked in zip(row.get("tool_calls") or [], cleaned.get("tool_calls") or []):
+        masked["args"] = _system_channel(original.get("args"))
+    for original, masked in zip(row.get("memory_writes") or [], cleaned.get("memory_writes") or []):
+        masked["value"] = _system_channel(original.get("value"), original.get("key"))
+    for field in ("customer_text", "agent_text"):
+        cleaned[field] = mask_identifiers(cleaned[field])
+    return cleaned
+
+
 def prepare_trace(row: dict[str, Any], *, memory_expected: bool = False, pii_values=()) -> dict[str, Any]:
-    """Validate and mask a completed turn for HTTP delivery or JSONL export."""
+    """Validate and mask a completed turn for the grading trace.
+
+    The result keeps real phone/address in tool args and memory values. It is only returned to
+    the token-authorized evaluation runner and written to trace files, never to logs or the UI.
+    """
     row = project_to_schema(json.loads(json.dumps(row, ensure_ascii=False, default=str)))
     errors = sorted(_validator.iter_errors(row), key=lambda e: list(map(str, e.path)))
     if errors:
@@ -113,7 +147,7 @@ def prepare_trace(row: dict[str, Any], *, memory_expected: bool = False, pii_val
             raise ValueError("Incomplete committed memory write")
         if write["op"] not in {"set", "supersede", "delete"}:
             raise ValueError("Invalid memory write operation")
-    cleaned = mask_known(row, pii_values)
+    cleaned = _mask_grading_row(row, pii_values)
     _validator.validate(cleaned)
     return cleaned
 
