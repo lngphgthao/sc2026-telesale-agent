@@ -102,7 +102,7 @@ Mặc định đường chat không cần model tự host (LLM và embedding g�
 | ASR (Zipformer offline + streaming) | `hynt/Zipformer-30M-RNNT-6000h` | `python scripts/setup_asr.py --with-vad` | khoảng 80 MB |
 | Tách người nói (tùy chọn) | sherpa-onnx Reverb + ERes2Net | thêm `--with-diarization` | khoảng 55 MB |
 | Sửa tên sản phẩm (tùy chọn) | `Qwen/Qwen3-0.6B-GGUF` Q8 | thêm `--with-qwen` | chưa đo |
-| Embedding local (tùy chọn, `RAG_EMBEDDER=bge`) | `BAAI/bge-m3` | tải ở lần chạy đầu, cần `HF_TOKEN` nếu bị giới hạn | khoảng 3,3 GB |
+| Embedding local (tùy chọn: `RAG_EMBEDDER=bge`, hoặc dự phòng khi OpenAI lỗi với `RAG_BGE_FALLBACK=1`) | `BAAI/bge-m3` | tải ở lần chạy đầu, cần `HF_TOKEN` nếu bị giới hạn | khoảng 3,3 GB |
 
 ASR chạy trên CPU, không cần GPU. Cấu hình RAM/CPU tối thiểu **chưa được đo**; cần đo trên máy chấm dự kiến trước khi nộp.
 

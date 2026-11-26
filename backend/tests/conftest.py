@@ -12,6 +12,13 @@ def isolate_knowledge_gap_storage(monkeypatch, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def keep_local_embedding_model_out_of_tests(monkeypatch):
+    """A developer's .env may enable BGE-M3; tests must not load gigabytes of weights unless they ask."""
+    monkeypatch.setenv("RAG_BGE_FALLBACK", "0")
+    monkeypatch.setenv("RAG_EMBEDDER", "openai")
+
+
+@pytest.fixture(autouse=True)
 def prevent_unmocked_customer_registration(monkeypatch):
     """Unit tests must explicitly mock registration instead of writing to Supabase."""
 

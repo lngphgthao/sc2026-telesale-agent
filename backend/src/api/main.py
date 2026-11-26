@@ -108,6 +108,19 @@ def _model_name(client: Any) -> str:
     )
 
 
+def warm_local_embedder() -> None:
+    """Load BGE-M3 at startup when it is the embedder or the OpenAI fallback.
+
+    A cold load takes tens of seconds on CPU: left to the first outage it would eat that turn's budget.
+    """
+    try:
+        from src.services.bge_embedder import enabled, warm
+        if enabled():
+            warm()
+    except Exception:
+        logger.warning("BGE-M3 warmup failed", exc_info=True)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     from src.graph.privacy import install_log_filter
@@ -129,12 +142,7 @@ async def lifespan(app: FastAPI):
             get_postgres_memory_store().warm_pool()
         except Exception:
             logger.warning("Postgres pool warmup failed", exc_info=True)
-        try:
-            from src.services.bge_embedder import primary_is_bge, warm
-            if primary_is_bge():
-                warm()
-        except Exception:
-            logger.warning("BGE-M3 warmup failed", exc_info=True)
+        warm_local_embedder()
         from src.config import PROVIDER_ORDER, deepseek_llm, openai_llm
 
         trace_logger.info(
