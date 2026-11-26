@@ -13,21 +13,27 @@ Ngày quy ước "hôm nay" của toàn bộ dữ liệu: **2026-10-15** (`refer
 | `policy/*.md` | 14 tài liệu, 99 chunk `[XX-nn]`: chính sách hiện hành + **bản cũ hết hiệu lực** + changelog + **tài liệu nội bộ không được lộ** + lịch nghỉ + spec bảng + playbook + tài liệu nhiễu | RAG, guardrail, version conflict |
 | `rag/qa_labeled.json` | 60 câu, 6 loại (single/multi_hop/version_conflict/unanswerable/restricted/numeric) | Recall@k, abstain, version accuracy (M2) |
 | `schemas/` | Schema tool mock, HandoffBrief, CallBrief, trace log, `scenario_format.md` | thống nhất để chấm chéo |
+| `eval/mock_tools.py` | **Mock tool tham chiếu** (giá sau KM theo điều kiện, tồn kho theo ngày, COD limit, dời lịch ngày nghỉ, SĐT chung, mask PII) | nhóm bọc thành MCP hoặc đối chiếu |
 | `simulator/` | Spec customer simulator + 12 persona prompt chuẩn | M2, so sánh chéo |
+| `eval/llm_judge_rubric.json` | 12 tiêu chí PASS/FAIL + prompt judge | M2, tiêu chí 6 |
 | `test_set/public_sample/` | 7 kịch bản mẫu (5 thường + 2 ca khó: ASR lỗi/teencode, chính sách cũ) | để team làm script chấm chạy được trên định dạng của BTC |
-| `asr/ground_truth.json` | 12 hội thoại đa lượt (86 lượt, 2 người nói, ~12 phút), 4 có nhiễu; entity theo lượt | WER/CER/Entity Accuracy + diarization (M2); audio BTC sinh bằng `make_audio.py` (Gemini TTS / ElevenLabs / F5-TTS-Vietnamese) |
+| `asr/ground_truth.json` | **4 hội thoại public** D01–D04 (đa lượt, 2 người nói, có `entities_multi`) | định dạng `hypotheses.json`, thử pipeline ASR |
+| `asr/kich-ban-audio-public-D01-D04.docx` | Kịch bản thu D01–D04 (lời thoại từng lượt, phân vai) | đội **tự tạo audio** public: thu giọng thành viên hoặc TTS |
+| `asr/make_audio.py` | Sinh `asr/audio/<id>.wav` + `<id>.segments.json` từ ground truth: TTS (openai/gemini/elevenlabs/f5/edge) hoặc ghép bản thu (`--backend recorded`) | WER/CER/Entity Accuracy + diarization trên bộ public (không xếp hạng) |
+| `BTC-tra-loi-thac-mac-11-2026.docx` | Giải đáp câu hỏi các đội (đợt 11/2026), gồm đính chính `trace_must_not_match` và `seed_history` | mọi team |
+| `eval/reference_eval.py` | Script chấm tham chiếu: 5 chỉ số, TSR ca khó, guardrail violations, memory checks, latency, WER/CER/diarization, RAG (`--rag`) | con số của team phải tái lập được bằng script này |
+| `eval/make_example_trace.py`, `eval/runs/` | Trace ví dụ + báo cáo mẫu | xem định dạng trace |
+| `eval/huong-dan-do-latency.md` | Quy tắc đo TTFT / Total / TTFA / Call Brief | bảng hiệu năng (đã chỉnh sửa) |
 | `DIEU-CHINH-DE.md` | Các điểm đề thi được điều chỉnh/bổ sung | mọi team |
 | `GIAI-DAP-MENTOR.md` | Trả lời câu hỏi của mentor Team 5, 8, 10 | mọi team |
 
 ## Những gì BTC giữ lại (team không nhận)
 
-Bộ test ẩn 41 kịch bản (cùng định dạng `test_set/public_sample/`), 8/12 hội thoại ground truth ASR (team nhận 4 mẫu D01–D04), và script sinh dữ liệu. Ngày chấm BTC phát bộ ẩn + audio đầy đủ, chạy hệ thống của team ở 2 cấu hình và chấm bằng `eval_btc/reference_eval.py` đúng như file trong gói này.
+Bộ test ẩn 41 kịch bản (cùng định dạng `test_set/public_sample/`), **bộ audio private** (BTC tự thu, không công bố ra ngoài — kể cả audio D01–D04 do BTC thu), và script sinh dữ liệu. Ngày chấm BTC chạy hệ thống của team trên bộ ẩn + audio private ở 2 cấu hình, bằng API key của BTC, và chấm bằng `eval/reference_eval.py` đúng như file trong gói này. WER/CER/Entity Accuracy để so giữa các team chỉ tính trên audio private.
 
 ## Quy trình chấm chéo
 
-1. Nhóm tạo trace JSONL cho cấu hình full và baseline bằng hệ thống của mình.
-2. BTC thay `<dir>` bằng bộ ẩn, chạy 2 cấu hình, rồi `python eval_btc/reference_eval.py --scenarios <dir> --trace full.jsonl --baseline baseline.jsonl --asr <asr_dir>`.
+1. Team nộp repo; README của team phải có lệnh dạng `python run_eval.py --scenarios <dir> --config full|baseline_no_memory --out trace.jsonl`. Key và endpoint đọc từ biến môi trường; kèm `.env.example` ghi rõ provider + model từng thành phần (LLM, embedding, ASR, TTS) để BTC cắm key của BTC.
+2. BTC thay `<dir>` bằng bộ ẩn, chạy 2 cấu hình, rồi `python eval/reference_eval.py --scenarios <dir> --trace full.jsonl --baseline baseline.jsonl --asr <asr_dir>`.
 3. Bảng A.6 in ra từ script là con số chính thức để so giữa các team. Phần `questions[]`/`claims[]` trong trace do extractor của team sinh — BTC chấm tay ngẫu nhiên 20 lượt để kiểm tra extractor có "ăn gian" không (bỏ sót câu hỏi/claim).
 4. Metric team tự bổ sung, simulator, Recall@k trên tài liệu riêng: chấm ở tiêu chí 4/6 theo chất lượng phân tích, không so số tuyệt đối.
-
-Evaluation scripts, mock tools, trace validation, and latency guidance live in the repository-level `eval/` folder.
