@@ -9,6 +9,7 @@ from fastapi import APIRouter, Header
 from pydantic import BaseModel, Field
 
 from src.eval.environment import authorize, verify_database
+from src.eval.seed_history import SeedSession
 from src.eval.service import prepare_call, prepare_scenario
 from src.memory.working.postgres_store import get_postgres_memory_store
 
@@ -27,6 +28,7 @@ class ScenarioRequest(BaseModel):
     config: Literal["full", "baseline_no_memory"]
     scenario_id: str = Field(min_length=1, max_length=160)
     identity: Identity
+    seed_history: list[SeedSession] = Field(default_factory=list, max_length=50)
 
 
 class CallRequest(BaseModel):
@@ -77,7 +79,8 @@ def status(x_sc2026_eval_token: str | None = Header(default=None)):
             "embedding": os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"),
         },
         "capabilities": {"full_graph": graph.checkpointer_enabled and any(client is not None for client in (deepseek_llm, openai_llm)), "baseline_memory_gate": True,
-                         "at_most_once_turns": True, "trace_from_same_execution": True, "export_diagnostics_v2": True},
+                         "at_most_once_turns": True, "trace_from_same_execution": True, "export_diagnostics_v2": True,
+                         "seed_history": True},
         "extractor": {"version": "conservative-rules-v3", "metric_ready": False,
                       "limitations": ["Regex labels require manual audit for paraphrases and numeric/boolean fact usage"]},
     }
@@ -86,7 +89,9 @@ def status(x_sc2026_eval_token: str | None = Header(default=None)):
 @router.post("/scenarios")
 def scenario(request: ScenarioRequest, x_sc2026_eval_token: str | None = Header(default=None)):
     authorize(x_sc2026_eval_token)
-    return prepare_scenario(request.model_dump())
+    payload = request.model_dump(mode="json")
+    payload["seed_history"] = sorted(payload["seed_history"], key=lambda item: item["date"])
+    return prepare_scenario(payload)
 
 
 @router.post("/calls")

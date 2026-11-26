@@ -16,6 +16,7 @@ from sqlalchemy.exc import OperationalError
 from src.graph.timing import timed
 from src.eval.context import EvaluationScope
 from src.eval.environment import data_schema, verify_database, in_evaluation_storage
+from src.eval.seed_history import insert_seed_sessions, write_seed_memory
 from src.memory.working.postgres_store import get_postgres_memory_store
 
 
@@ -69,18 +70,21 @@ def _next_id(connection, table: str, column: str, prefix: str, width: int) -> st
 def prepare_scenario(payload: dict) -> dict:
     engine = _engine()
     identity = payload["identity"]
-    fingerprint = digest(payload)
+    seeds = payload.get("seed_history") or []
+    # An absent or empty history keeps the fingerprint of registrations made without the field.
+    fingerprint = digest({key: value for key, value in payload.items() if key != "seed_history" or value})
     with engine.begin() as connection:
         connection.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(current_schema() || ':' || :key, 0))"),
                            {"key": f"eval:{payload['run_id']}:{payload['config']}:{payload['scenario_id']}"})
         old = connection.execute(text(
-            "SELECT context_id, request_hash FROM sc2026_eval.scenarios "
+            "SELECT context_id, request_hash, identity_json FROM sc2026_eval.scenarios "
             "WHERE run_id=:run_id AND config=:config AND scenario_id=:scenario_id"
         ), payload).mappings().first()
         if old:
             if old["request_hash"] != fingerprint:
                 raise HTTPException(409, "Scenario registration differs from the previous request")
-            return {"context_id": old["context_id"], "initial_history_source": "reference_crm_clone"}
+            _load_seed_memory(engine, old["context_id"], old["identity_json"], seeds)
+            return _registration(old["context_id"], seeds)
         context_id = uuid4().hex
         metadata = MetaData()
         customers = Table("customers", metadata, schema=data_schema(), autoload_with=connection)
@@ -117,12 +121,38 @@ def prepare_scenario(payload: dict) -> dict:
                 source_ids.append(source_id)
                 _clone_reference_history(connection, metadata, source_id, cid)
         stored_identity = {**identity, "aliases": aliases, "source_customer_ids": source_ids}
+        if seeds:
+            # A shared phone clones several customers: the history belongs to the declared name.
+            owner = next((cid for cid, template in zip(clones, templates)
+                          if str(template.get("name") or "").casefold() == identity["name"].casefold()), clones[0])
+            stored_identity["seed_customer_id"] = owner
+            stored_identity["seed_session_ids"] = insert_seed_sessions(
+                connection, seeds, owner,
+                lambda conn: _next_id(conn, "conversation_sessions", "session_id", "S", 6))
         connection.execute(text(
             "INSERT INTO sc2026_eval.scenarios (context_id, run_id, config, scenario_id, customer_ids, identity_json, request_hash) "
             "VALUES (:context_id, :run_id, :config, :scenario_id, CAST(:customers AS jsonb), CAST(:identity AS jsonb), :hash)"
         ), {**payload, "context_id": context_id, "customers": json.dumps(clones),
             "identity": json.dumps(stored_identity), "hash": fingerprint})
-        return {"context_id": context_id, "initial_history_source": "reference_crm_clone"}
+    _load_seed_memory(engine, context_id, stored_identity, seeds)
+    return _registration(context_id, seeds)
+
+
+def _registration(context_id: str, seeds: list) -> dict:
+    source = "reference_crm_clone+seed_history" if seeds else "reference_crm_clone"
+    return {"context_id": context_id, "initial_history_source": source, "seeded_sessions": len(seeds)}
+
+
+def _load_seed_memory(engine, context_id: str, stored_identity: dict, seeds: list) -> None:
+    """Write seeded episodes and facts once, before the first call of the scenario."""
+    if not seeds or stored_identity.get("seed_loaded"):
+        return
+    write_seed_memory(get_postgres_memory_store(), stored_identity["seed_customer_id"], seeds,
+                      stored_identity["seed_session_ids"])
+    with engine.begin() as connection:
+        connection.execute(text(
+            "UPDATE sc2026_eval.scenarios SET identity_json = CAST(:identity AS jsonb) WHERE context_id=:context_id"
+        ), {"identity": json.dumps({**stored_identity, "seed_loaded": True}), "context_id": context_id})
 
 
 def _clone_reference_history(connection, metadata, source_id: str, customer_id: str) -> None:

@@ -85,12 +85,12 @@ def test_export_gap_remains_visible_in_coverage(tmp_path):
     ]
 
 
-def test_seed_history_has_no_invented_format_and_duplicate_ids_fail(tmp_path):
+def test_unknown_seed_history_items_and_duplicate_ids_fail(tmp_path):
     scenario = {"scenario_id": "S", "customer_phone": "0900000000", "customer_name": "Fixture",
                 "calls": {"call_1": {"customer_turns": ["actual"], "seed_history": [{"unknown_btc_format": True}]}}}
     (tmp_path / "one.json").write_text(json.dumps(scenario), encoding="utf-8")
     entries = inspect_dataset(tmp_path)
-    assert entries[0]["status"] == "unsupported" and "unsupported seed_history" in entries[0]["errors"][0]
+    assert entries[0]["status"] == "invalid" and "unknown_btc_format" in entries[0]["errors"][0]
     assert entries[0]["planned_turns"] == 1 and "plan" not in entries[0]
     del scenario["calls"]["call_1"]["seed_history"]
     for name in ("one", "two"):

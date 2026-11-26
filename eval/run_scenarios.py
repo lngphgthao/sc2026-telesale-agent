@@ -279,8 +279,12 @@ def run(args) -> int:
             previous_session = previous_customer = None
             pii = [plan["identity"]["name"], plan["identity"]["phone"]]
             try:
+                seeds = plan.get("seed_history") or []
+                if seeds and not status["capabilities"].get("seed_history"):
+                    raise RuntimeError("Backend cannot load seed_history; restart it with the current code")
                 registration = backend.request("POST", "/api/eval/scenarios", {
-                    "run_id": args.run_id, "config": args.config, "scenario_id": sid, "identity": plan["identity"]})
+                    "run_id": args.run_id, "config": args.config, "scenario_id": sid, "identity": plan["identity"],
+                    **({"seed_history": seeds} if seeds else {})})
                 entry["initial_history_source"] = registration.get("initial_history_source", "reference_crm_clone")
                 context_id = registration["context_id"]
                 for call, call_report in zip(plan["calls"], entry["calls"]):

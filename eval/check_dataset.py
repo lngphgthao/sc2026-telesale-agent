@@ -5,15 +5,14 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-class UnsupportedScenario(ValueError):
-    pass
+sys.path.insert(0, str(ROOT / "backend"))
+from src.eval.seed_history import parse_seed_history  # noqa: E402
 
 
 def load_scenario(path: Path, reference_date: date) -> dict:
@@ -27,14 +26,14 @@ def load_scenario(path: Path, reference_date: date) -> dict:
     if names != [f"call_{number}" for number in range(1, len(names) + 1)] or len(names) > 3:
         raise ValueError("Calls must be contiguous call_1 through call_3")
     calls = []
+    seeds = list(source.get("seed_history") or [])
     previous = reference_date
     channels = []
     for name in names:
         call = source["calls"][name]
         if not isinstance(call, dict):
             raise ValueError(f"{name}: call must be an object")
-        if call.get("seed_history"):
-            raise UnsupportedScenario(f"{name}: unsupported seed_history: BTC documents its meaning but not its item structure; no scenario history was injected")
+        seeds.extend(call.get("seed_history") or [])
         has_asr = "customer_turns_asr" in call
         turns = call.get("customer_turns_asr") if has_asr else call.get("customer_turns")
         mode = call.get("input_mode", "asr_transcript" if has_asr else "clean")
@@ -62,9 +61,12 @@ def load_scenario(path: Path, reference_date: date) -> dict:
         calls.append({"call": name, "call_date": current.isoformat(), "channel": channel,
                       "channel_identity": channel_identity, "turns": list(turns), "input_mode": mode,
                       "memory_expected": "memory_expectation" in call})
+    seed_history = parse_seed_history(seeds)
+    if any(item["date"] > calls[0]["call_date"] for item in seed_history):
+        raise ValueError("seed_history must not be dated after the first call")
     # This allowlist is the entire scenario information sent to the application.
     # Grading fields remain in source files and are never passed to the agent.
-    return {"scenario_id": source["scenario_id"], "calls": calls,
+    return {"scenario_id": source["scenario_id"], "calls": calls, "seed_history": seed_history,
             "identity": {"phone": source["customer_phone"], "name": source["customer_name"],
                          "honorific": source.get("honorific"), "channels": channels}}
 
@@ -212,8 +214,6 @@ def inspect_dataset(directory: Path, selected=None):
                     if key in call and (not isinstance(call[key], list) or any(not isinstance(v, str) for v in call[key])):
                         raise ValueError(f"{key} must be an array of strings")
             entry.update(status="ready", plan=plan, warnings=grading_warnings(source))
-        except UnsupportedScenario as error:
-            entry.update(status="unsupported", errors=[str(error)])
         except (ValueError, TypeError, AttributeError, KeyError) as error:
             if selected and path.stem not in selected and entry["scenario_id"] not in selected:
                 continue
