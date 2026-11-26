@@ -180,3 +180,16 @@ def test_qualification_requires_matching_run_provenance(tmp_path, mismatch):
     assert result["thresholds"]["tsr_pct"]["verdict"] == ("pass" if mismatch is None else "provisional")
     # A completed short run can have valid task metrics without enough latency samples.
     assert result["thresholds"]["M1_total_ms"]["enough_samples"] is False
+
+
+@pytest.mark.parametrize("base, system, passed, verdict", [
+    (0, 0, None, "not_evaluable"),
+    (0, 25.0, False, "fail"),
+    (50.0, 0, True, "pass"),
+])
+def test_rqr_threshold_with_zero_baseline_follows_btc_v2(base, system, passed, verdict):
+    reduction = (base - system) / base * 100 if base else None
+    item = reporter.criterion(reduction, 40, ">=", True)
+    reporter.apply_zero_baseline_rqr(item, base, system, 90.0, True)
+    assert item["observed_pass"] is passed and item["verdict"] == verdict
+    assert item.get("system_ccr_pct") == (90.0 if base == 0 and system == 0 else None)

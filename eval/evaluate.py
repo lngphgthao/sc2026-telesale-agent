@@ -156,6 +156,28 @@ def criterion(value, target, operator, qualified):
             "verdict": "not_evaluable" if passed is None else "provisional" if not qualified else "pass" if passed else "fail"}
 
 
+def apply_zero_baseline_rqr(item, base_rqr, rqr, ccr, qualified):
+    """BTC v2: with a zero baseline the 40% cut cannot be measured.
+
+    A system that also asks nothing redundant is not evaluable (judges read CCR instead);
+    a system that does ask redundantly has failed.
+    """
+    if base_rqr is None:
+        item["reason"] = "Baseline RQR is unmeasured; relative reduction is undefined"
+        return
+    if base_rqr:
+        return
+    if rqr is None:
+        item["reason"] = "Baseline RQR is zero and system RQR is unmeasured"
+    elif rqr == 0:
+        item["reason"] = ("Baseline RQR is zero; the 40% reduction threshold does not apply. "
+                          "Judges assess CCR instead (a system that asks nothing also has RQR = 0)")
+        item["system_ccr_pct"] = ccr
+    else:
+        item.update(observed_pass=False, verdict="fail" if qualified else "provisional",
+                    reason="Baseline RQR is zero but the system RQR is above zero")
+
+
 def timing_version(manifest: dict | None) -> int | None:
     """Manifest lịch sử dùng v1; thiếu manifest thì chưa biết phiên bản."""
     if manifest is None:
@@ -198,8 +220,8 @@ def make_report(scenarios_path, trace_path, baseline_path, selected=None):
     thresholds = {"rqr_relative_reduction_pct": criterion(reduction, 40, ">=", qualified),
                   "tsr_pct": criterion(system["task_success_rate"]["value"], 70, ">=", qualified),
                   "hr_price_promo_pct": criterion(system["hallucination_rate"]["price_promo_only"]["value"], 5, "<=", qualified)}
-    if not base_rqr:
-        thresholds["rqr_relative_reduction_pct"]["reason"] = "Baseline RQR is zero or unmeasured; relative reduction is undefined"
+    apply_zero_baseline_rqr(thresholds["rqr_relative_reduction_pct"], base_rqr, rqr,
+                            system["context_carryover_rate"]["value"], qualified)
     for level, key, target, statistic in (("M1", "ttft_ms", 3000, "p95_ms"), ("M1", "total_ms", 8000, "p95_ms"),
                                          ("M1", "call_brief_latency_ms", 5000, "max_ms"), ("M2", "call_brief_latency_ms", 3000, "max_ms"),
                                          ("M2", "ttfa_ms", 2500, "p95_ms")):

@@ -97,7 +97,7 @@ def score(questions, rows, answers_complete=False):
         if answers_complete and answerable else None
     )
     metrics["by_type_recall@5"] = {}
-    for kind in ("single", "multi_hop", "version_conflict", "numeric"):
+    for kind in ("single", "multi_hop", "version_conflict", "numeric", "unanswerable", "restricted"):
         qs = [q for q in relevant if q["type"] == kind]
         hits = sum(bool(set(q["relevant_chunk_ids"]) & set(rows[q["qid"]]["retrieved_chunk_ids"][:5])) for q in qs)
         metrics["by_type_recall@5"][kind] = round(100 * hits / len(qs), 1) if qs else None
