@@ -82,6 +82,30 @@ Copy-Item .env.example .env
 
 Graph ghi từng lượt, episode đã hoàn tất và profile facts vào PostgreSQL. Profile chỉ nằm ở Postgres; lớp profile không còn ghi vector sang Qdrant. Qdrant dùng cho RAG chính sách/sản phẩm. Cần `SUPABASE_DATABASE_URL` cho memory, và `QDRANT_URL` khi `RAG_RETRIEVER=combo`. Khi kết thúc phiên (`session_ended=true`), graph tổng hợp episode và ghi fact đã đi qua `memory.write`. Hội thoại thường, giá và tồn kho không tự thành profile. Dữ liệu SQLite cũ không được chuyển sang PostgreSQL.
 
+## Chạy bộ kịch bản bằng một lệnh (ngày chấm)
+
+Chuẩn bị một lần: Python 3.11, `pip install -r backend/requirements.txt`, Postgres/Supabase đã áp schema (local: `supabase start`), Qdrant (`docker compose up -d qdrant`), và `.env` tạo từ `.env.example` với API key.
+
+```powershell
+python run_eval.py --scenarios <thư_mục_kịch_bản> --config full --out trace.jsonl
+python run_eval.py --scenarios <thư_mục_kịch_bản> --config baseline_no_memory --out baseline.jsonl
+```
+
+Lệnh nạp catalog BTC nếu bảng `public.products` còn trống (chỉ với database local), tạo schema eval nếu chưa có, dựng index RAG nếu `RAG_RETRIEVER=combo` mà chưa có index, tự khởi động backend ở một cổng trống, nạp `seed_history`, chạy kịch bản rồi tắt backend. Cạnh `trace.jsonl` có `.run.json` (trạng thái), `.diagnostics.jsonl` và `.backend.log`. Mặc định dùng SSE; `--no-stream` để tắt. Catalog và chính sách luôn lấy từ gói BTC trong repo, chỉ `--scenarios` đổi theo bộ test. File trace chứa SĐT và địa chỉ thật trong tham số tool và `memory_writes` (đúng quy tắc BTC), không chia sẻ ra ngoài mục đích chấm.
+
+### Model tự host
+
+Mặc định đường chat không cần model tự host (LLM và embedding gọi API). Model local chỉ cần cho ASR hoặc khi chọn BGE; tải về `.models/`, ngoài Git:
+
+| Thành phần | Trọng số | Cách tải | Dung lượng đĩa |
+| --- | --- | --- | --- |
+| ASR (Zipformer offline + streaming) | `hynt/Zipformer-30M-RNNT-6000h` | `python scripts/setup_asr.py --with-vad` | khoảng 80 MB |
+| Tách người nói (tùy chọn) | sherpa-onnx Reverb + ERes2Net | thêm `--with-diarization` | khoảng 55 MB |
+| Sửa tên sản phẩm (tùy chọn) | `Qwen/Qwen3-0.6B-GGUF` Q8 | thêm `--with-qwen` | chưa đo |
+| Embedding local (tùy chọn, `RAG_EMBEDDER=bge`) | `BAAI/bge-m3` | tải ở lần chạy đầu, cần `HF_TOKEN` nếu bị giới hạn | khoảng 3,3 GB |
+
+ASR chạy trên CPU, không cần GPU. Cấu hình RAM/CPU tối thiểu **chưa được đo**; cần đo trên máy chấm dự kiến trước khi nộp.
+
 ## Chạy backend local
 
 Trên Windows PowerShell:
