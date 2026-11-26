@@ -61,6 +61,7 @@ class AgentState(TypedDict, total=False):
     # Planner Dispatcher decision (shadow mode: recorded, not acted on).
     planner_route: Optional[str]
     planner_route_reason: Optional[str]
+    planner_switched: bool
     # How the customer produced this turn: "asr_transcript" for speech recognised by ASR, else typed text.
     input_mode: Optional[str]
 

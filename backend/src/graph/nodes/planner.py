@@ -25,6 +25,7 @@ from src.graph.langfuse_prompts import (
     arm_prompt,
     production_text,
 )
+from src.graph import planners
 from src.graph.state import AgentState
 from src.mcp_servers import planner_tools
 
@@ -659,6 +660,8 @@ def build_planner_prompt(state: AgentState) -> List[BaseMessage]:
     packet = _customer_packet(state)
     honorific = (state.get("customer_info") or {}).get("honorific") or (state.get("call_brief") or {}).get("honorific")
     system, prompt_client = production_text(PLANNER, PLANNER_SYSTEM_PROMPT)
+    if planners.enabled():
+        system = planners.system_prompt(system, state.get("planner_route"))
     if honorific:
         system += f"\nAddress this customer as {honorific}."
     vault.learn([state.get("customer_info") or {}, packet])
@@ -995,8 +998,13 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
         from src.graph.provider_calls import call_model, ResetStream
         reply_only = bool(state.get("lookup_repair_used", False) or answer_only)
         active_tools = [] if reply_only else planner_tools()
+        if planners.enabled() and not reply_only:
+            active_tools = planners.tools_for(state.get("planner_route"), active_tools,
+                                              allow_switch=not state.get("planner_switched"))
         if planner_llm is not _configured_planner_llm:
             candidates = [("test", "test-model", planner_llm)]
+        elif planners.enabled() and not reply_only:
+            candidates = planners.candidates(active_tools)
         else:
             candidates = planner_candidates(with_tools=False) if reply_only else planner_candidates()
         inference_started = time.perf_counter()
@@ -1053,6 +1061,16 @@ def plan_step_node(state: AgentState) -> Dict[str, Any]:
 
     if runtime and response.tool_calls:
         response = response.model_copy(update={"tool_calls": runtime.vault.decode(response.tool_calls)})
+    switches = [call for call in response.tool_calls or [] if _call_name(call) == planners.SWITCH_TOOL]
+    if switches:
+        target = _call_args(switches[0]).get("planner")
+        if target in planners.PLANNERS and not state.get("planner_switched"):
+            if runtime:
+                runtime.router_decision["switched_to"] = target
+            update = {"planner_route": target, "planner_switched": True}
+            return {**plan_step_node({**state, **update}), **update}
+        response = response.model_copy(update={"tool_calls": [
+            call for call in response.tool_calls if _call_name(call) != planners.SWITCH_TOOL]})
     if runtime and runtime.planner_steps >= MAX_PLANNER_STEPS and response.tool_calls:
         return _reply_on_final_round(_message_text_safe(response), state)
     if response.tool_calls:

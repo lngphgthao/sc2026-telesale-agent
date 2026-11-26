@@ -54,6 +54,7 @@ class TurnRuntime:
     repair_steps: int = 0
     prefetch: dict = field(default_factory=dict)
     router_decision: dict = field(default_factory=dict)
+    qa_agent: dict = field(default_factory=dict)
     # Template acknowledgement: its own event, never part of the reply or of answer timing.
     on_ack: Callable[[str], None] | None = None
     ack_ns: int | None = None

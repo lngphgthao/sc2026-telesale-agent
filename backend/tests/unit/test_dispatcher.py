@@ -48,7 +48,7 @@ def test_dispatch_only_records_the_route_and_acknowledges_once(monkeypatch):
     token = current_turn.set(turn)
     try:
         current = state("chốt đơn cho chị", call_brief={"honorific": "chị"})
-        assert dispatch_node(current) == {"planner_route": "order", "planner_route_reason": "order_words"}
+        assert dispatch_node(current) == {"planner_route": "order", "planner_route_reason": "order_words", "planner_switched": False}
         dispatch_node(current)
     finally:
         current_turn.reset(token)

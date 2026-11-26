@@ -23,6 +23,7 @@ from src.graph.nodes.persistence_nodes import persist_turn_node
 from src.graph.nodes.planner import plan_step_node
 from src.graph.nodes.prefetch import prefetch_node
 from src.graph.router import dispatch_node
+from src.graph import qa_agent
 from src.graph.nodes.safety_nodes import (
     handoff_to_human_node,
     output_guardrail_node,
@@ -103,12 +104,12 @@ def route_after_call_brief(
 
 
 
-def route_after_plan(state: AgentState) -> Literal["tools", "output_guardrail"]:
+def route_after_plan(state: AgentState) -> Literal["tools", "output_guardrail", "qa_agent"]:
     """Send requested tools to ToolNode and final responses to safety checks."""
     messages = state.get("messages", [])
     if messages and getattr(messages[-1], "tool_calls", None):
         return "tools"
-    return "output_guardrail"
+    return "qa_agent" if qa_agent.enabled() else "output_guardrail"
 
 
 def route_after_output_guardrail(
@@ -147,6 +148,7 @@ def build_graph(checkpointer=None):
     add_node("build_call_brief", build_call_brief_node)
     add_node("refresh_call_brief", refresh_call_brief_node)
     add_node("dispatch", dispatch_node)
+    add_node("qa_agent", qa_agent.qa_agent_node)
     add_node("prefetch", prefetch_node)
     add_node("plan_step", plan_step_node)
     add_node("safe_fallback", safe_fallback_node)
@@ -174,7 +176,9 @@ def build_graph(checkpointer=None):
     workflow.add_edge("prefetch", "plan_step")
     workflow.add_edge("safe_fallback", "finalize_reply")
 
-    workflow.add_conditional_edges("plan_step", route_after_plan, {"tools": "validate_tool_calls", "output_guardrail": "output_guardrail"})
+    workflow.add_conditional_edges("plan_step", route_after_plan, {"tools": "validate_tool_calls", "output_guardrail": "output_guardrail",
+                                                                    "qa_agent": "qa_agent"})
+    workflow.add_edge("qa_agent", "output_guardrail")
     workflow.add_edge("validate_tool_calls", "tools")
     workflow.add_edge("tools", "plan_step")
 

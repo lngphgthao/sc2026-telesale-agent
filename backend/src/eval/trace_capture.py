@@ -175,6 +175,7 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
         "final_guardrail_feedback": state.get("guardrail_feedback"),
         "prefetch": dict(runtime.prefetch) if runtime else {},
         "router_decision": dict(runtime.router_decision) if runtime else {},
+        "qa_agent": dict(runtime.qa_agent) if runtime else {},
         # Time to the template acknowledgement, kept apart from TTFT and completion latency.
         "ack_ms": max(0, (runtime.ack_ns - started_ns) // 1_000_000) if runtime and runtime.ack_ns else None,
         "phase_latency_ms": runtime.phases if runtime else {},

@@ -75,5 +75,6 @@ def dispatch_node(state: Dict[str, Any]) -> Dict[str, Any]:
         # Only turns that are about to look something up or write an order are worth announcing.
         if fast_ack_enabled() and (planner == "order" or state.get("lookup_questions")):
             runtime.acknowledge(ack_text(state))
-    logger.info("[GATE] dispatcher=shadow planner=%s reason=%s", planner, reason)
-    return {"planner_route": planner, "planner_route_reason": reason}
+    from src.graph import planners
+    logger.info("[GATE] dispatcher=%s planner=%s reason=%s", "active" if planners.enabled() else "shadow", planner, reason)
+    return {"planner_route": planner, "planner_route_reason": reason, "planner_switched": False}
