@@ -1,6 +1,8 @@
 # Luồng xử lý hội thoại của graph
 
-Đối chiếu ngày **2026-11-10**, branch `fix/graph`, HEAD `f170ae9`. Tài liệu mô tả code hiện tại cho thành viên phát triển, kiểm thử và demo. Phạm vi yêu cầu liên quan là R11–R20 và R29–R30 trong [đặc tả](spec/requirements.md). Các giới hạn phát hiện khi review được ghi ở mục 10. Bản cập nhật P0 trong working tree bổ sung cổng phát sau kiểm duyệt và timing protocol v2.
+Đối chiếu ngày **2026-11-10**, branch `fix/graph`, HEAD `f170ae9`. Tài liệu mô tả code hiện tại cho thành viên phát triển, kiểm thử và demo. Phạm vi yêu cầu liên quan là R11–R20 và R29–R30 trong [đặc tả](spec/requirements.md). Các giới hạn phát hiện khi review được ghi ở mục 10.
+
+Cập nhật **2026-11-26** (branch `feat/new_graph`): mục 3 (sơ đồ node) và mục 3.1 (tên theo harness, gateway, dispatcher, fast ack) đã đối chiếu lại với code. Các mục còn lại **chưa** đối chiếu lại. Bản cập nhật P0 trong working tree bổ sung cổng phát sau kiểm duyệt và timing protocol v2.
 
 ## 1. Những khái niệm cần biết
 
@@ -66,7 +68,8 @@ Tên trong sơ đồ khớp với node đăng ký ở [builder.py](../backend/sr
 
 ```mermaid
 flowchart TD
-    S([Bắt đầu lượt]) --> IG[input_guardrail]
+    S([Request]) --> GW[Gateway ở API: rate limit, chống gửi trùng, nhãn PII]
+    GW --> IG[input_guardrail]
     IG -->|Tiếp tục nghiệp vụ| NI[normalize_input]
     IG -->|Y tế hoặc yêu cầu gặp người| HH[handoff_to_human]
     IG -->|Đã trả lời trực tiếp| FR[finalize_reply]
@@ -76,25 +79,47 @@ flowchart TD
     RI -->|Lỗi CRM hoặc xung đột quá số lần hỏi| HH
     QI --> FR
     CB -->|Vẫn thiếu identity và còn lượt hỏi| QI
-    CB -->|Được phép lập kế hoạch| P[plan_step]
+    CB -->|Được phép lập kế hoạch| DP[dispatch]
+    DP --> PF[prefetch]
+    PF --> P[plan_step]
     P -->|Có tool_calls| VT[validate_tool_calls]
     VT --> T[tools]
     T --> P
-    P -->|Có câu trả lời hoặc lỗi answer| OG[output_guardrail]
-    OG -->|Hợp lệ| RB[refresh_call_brief]
+    P -->|Có câu trả lời| OG[output_guardrail]
+    OG -->|Hợp lệ| FR
+    OG -->|Thiếu tra cứu| VT
     OG -->|Cần sửa| RT[retry_node]
-    OG -->|Hết ngân sách planning| SF[safe_fallback]
-    RT -->|retry_count tối đa 2| P
-    RT -->|Hết retry và cần người| HH
-    RT -->|Hết retry còn lại| SF
-    RB --> FR
+    OG -->|Hết ngân sách hoặc không review được| SF[safe_fallback]
+    RT -->|Còn lượt sửa| P
+    RT -->|Cần người| HH
+    RT -->|Còn lại| SF
     HH --> FR
     SF --> FR
     FR --> PT[persist_turn]
     PT --> E([Kết thúc lượt])
 ```
 
-`persist_call_node` được gọi ở bước đóng phiên riêng. Graph lượt trong `build_graph` đăng ký 15 node và kết thúc ở `persist_turn`.
+`persist_call_node` được gọi ở bước đóng phiên riêng. Node `refresh_call_brief` còn đăng ký trong `build_graph` nhưng không có cạnh nào dẫn tới.
+
+### 3.1 Tên theo harness và các phần mới
+
+| Tên trong [kế hoạch harness](agent-harness-plan.md) | Code hiện tại |
+|---|---|
+| Gateway | [api/gateway/](../backend/src/api/gateway/): `rate_limit`, `dedup`, `pii_tagging`, gọi từ router chat/sessions. Chưa có xác thực người dùng cuối |
+| Intake Router | `input_guardrail`: luật deterministic trước, model sau |
+| Planner Dispatcher | node `dispatch`, [router.py](../backend/src/graph/router.py). **Shadow mode**: chỉ ghi `planner_route`, `plan_step` vẫn là planner duy nhất với toàn bộ tool |
+| Retrieval Gate | `lookup_gate.py` và node `prefetch` |
+| Policy Guardrail | `tool_gates.py` cùng `tools/shared_rules.py` |
+| Tool Deduplication | `evidence.py` |
+| Output Guardrail, Human Handoff | `output_guardrail`, `handoff_to_human` |
+
+**Gateway.** `/api/chat` và `/api/sessions/{id}/turns` trả `429` kèm `Retry-After` khi vượt hạn mức theo phiên, khách hoặc IP; request eval có token hợp lệ được miễn. Bộ đếm nằm trong bộ nhớ của từng process, và IP là của proxy hoặc worker Telegram chứ không phải của khách cuối. Cùng nội dung gửi lại trong cùng phiên khi lượt đầu còn chạy (trong `GATEWAY_DEBOUNCE_SECONDS`): `/api/chat` không có khóa idempotency trả chung một kết quả, API lượt trả `409 TURN_IN_PROGRESS`. Gateway không sửa payload; access log của uvicorn được che PII.
+
+**Dispatcher.** Chọn `care` (khiếu nại, đổi trả, bảo hành, phản đối, hẹn gọi lại), `order` (chốt, giao hàng, đơn còn thiếu thông tin) hoặc `consultation` (mặc định). Quyết định nằm ở state, log `[GATE]` và `eval_evidence.router_decision`. Đo lệch bằng `python eval/router_report.py <trace.jsonl>`; nhãn tham chiếu suy từ tool đã chạy nên chỉ là ước lượng.
+
+**Fast Ack.** Trong cùng node, nếu lượt là `order` hoặc có câu hỏi cần tra, SSE phát một câu template bằng sự kiện `ack` riêng (không phải `delta`/`token`, không vào transcript, trace hay guardrail). `eval_evidence.ack_ms` đo riêng với TTFT. Tắt bằng `FAST_ACK_ENABLED=false`.
+
+**Xung đột fact.** Khi giá trị mới khác giá trị đang có, cả hai version được giữ; lịch sử fact và `memory-events` gắn `conflict: true`.
 
 ## 4. Mỗi bước làm gì
 

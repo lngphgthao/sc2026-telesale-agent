@@ -2,6 +2,21 @@
 
 Đối chiếu ngày **2026-11-24**, branch `fix/graph`, HEAD `6736342`. Đây là **đề xuất**, chưa phải implementation. Mỗi hạng mục được đối chiếu với code hiện tại để trả lời: đã có chưa, làm được không, nên làm theo cách nào. Luồng graph chi tiết hiện tại xem [graph_flow.md](graph_flow.md); ownership layer xem [architecture.md](architecture.md).
 
+## Trạng thái triển khai (2026-11-26)
+
+| Phase | Trạng thái |
+|---|---|
+| P0 Gateway | Đã làm: rate limit, chống gửi trùng, che PII access log |
+| P1 Tài liệu | Đã cập nhật mục 3 và 3.1 của [graph_flow.md](graph_flow.md) |
+| P2 Dispatcher | Đã làm ở shadow mode; số misroute cần đo trên bộ eval đủ lớn |
+| P3 Specialized Planners | Chưa làm, chờ số đo từ P2 |
+| P4 Fast Ack | Đã làm, bật mặc định |
+| P5 AuthN | Chưa làm, cần nhóm duyệt |
+| P6 Memory conflict | Đã làm: gắn cờ từ lịch sử version, không đổi schema DB |
+| P7 Q&A Agent | Chưa làm |
+
+Phần còn lại của tài liệu là bản đề xuất ngày 2026-11-24, giữ nguyên.
+
 Kết luận ngắn:
 
 - Khoảng một nửa đề xuất **đã có trong code** dưới tên khác (Policy Guardrail = `tool_gates`, Retrieval Gate = `lookup_gate` + `prefetch`, Tool Dedup = `evidence`, Output Guardrail, Handoff, Langfuse). Việc cần làm là gom lại và đặt tên rõ, không viết mới.
