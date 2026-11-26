@@ -32,6 +32,8 @@ def test_dispatcher_routes_by_deterministic_rules(text, planner):
 
 def test_identity_reply_keeps_the_pending_need():
     assert choose_planner(state("0901234567", pending_need="chốt máy AirPure Y"))[0] == "order"
+    assert choose_planner(state("bảo hành bao lâu", pending_need="chốt máy"))[0] == "care"
+    assert choose_planner(state("máy này công suất bao nhiêu", pending_need="chốt máy"))[0] == "consultation"
 
 
 def runtime():

@@ -35,8 +35,11 @@ def _customer_text(state: Dict[str, Any]) -> str:
     if not text:
         text = next((str(message.content) for message in reversed(state.get("messages") or [])
                      if getattr(message, "type", None) == "human"), "")
-    # A turn that only identifies the caller keeps the need they stated before it.
-    return f"{state.get('pending_need') or ''} {text}".lower()
+    # A turn that gives a phone number answers the identity question: route on the need stated before it.
+    # pending_need stays in state for the whole session, so it must not colour later turns.
+    if re.search(r"(?<!\d)0\d{9}(?!\d)", text):
+        text = f"{state.get('pending_need') or ''} {text}"
+    return text.lower()
 
 
 def choose_planner(state: Dict[str, Any]) -> tuple[str, str]:
