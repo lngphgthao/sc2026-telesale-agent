@@ -62,6 +62,8 @@ Bằng chứng lấy từ run `runs/test-20261120-012421` (`report.json`, `full.
   ```
 - Các call: SC-23…30, SC-63, SC-66, SC-80, SC-90.
 
+Cập nhật 2026-11-26: SC-63, 67, 69, 84, 85, 90, 91 (có `seed_history`) đã chạy được. Lần chạy `full` và `baseline_no_memory` đạt 6/7 ở cả hai; SC-84 fail vì agent áp chính sách đổi trả 7 ngày cho đơn đặt trước 01/10.
+
 ### P0-5. Thiếu `expected_outcome`
 - SC-35/36/37/38 call_2 không có `expected_outcome`. Bổ sung theo `tool_called` (`order.create` → `chot_don`).
 - 4 call không có `success_if` (SC-68/75/80/82 call_1, đều `hen_goi_lai`) **đúng** theo quy tắc P0-2.1, giữ nguyên.

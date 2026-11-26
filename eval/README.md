@@ -8,6 +8,32 @@ Luồng chạy: kiểm tra scenario → gửi tuần tự lời khách qua `/api
 
 Chat và eval dùng một backend cổng **8000**, cùng database Supabase. Dữ liệu eval dùng schema riêng trong database đó, cô lập theo run/config/scenario. Không reset bảng ứng dụng. Mỗi call có session mới; full giữ memory đúng khách, baseline chặn memory xuyên phiên nhưng giữ hội thoại trong phiên.
 
+## Một lệnh
+
+Từ gốc repo, `run_eval.py` tự chuẩn bị schema eval và index, bật backend, chạy và xuất trace (xem [README](../README.md#chạy-bộ-kịch-bản-bằng-một-lệnh-ngày-chấm)):
+
+```powershell
+python run_eval.py --scenarios <thư_mục> --config full --out runs\demo\full.jsonl --run-id demo
+python run_eval.py --scenarios <thư_mục> --config baseline_no_memory --out runs\demo\baseline.jsonl --run-id demo
+```
+
+Các mục bên dưới dùng khi muốn tự quản backend.
+
+`validate_scenarios.py` là công cụ nội bộ của BTC; BTC không phát file đó và cũng không có `scenario.schema.json`. Định dạng kịch bản nằm ở `schemas/scenario_format.md`, kèm đính chính: `trace_must_not_match` chỉ quét `agent_text` và `memory_writes`.
+
+## seed_history
+
+Mỗi phần tử gồm `session_id`, `date`, `channel`, `summary`, `outcome` và `facts` tùy chọn (`{field, value, as_of}`). Trường lạ hoặc ngày sau cuộc gọi đầu làm kịch bản `invalid`. Backend nạp lúc đăng ký kịch bản, chỉ qua `/api/eval/*`:
+
+- Mỗi phần tử thành một phiên đã kết thúc (mã phiên mới `S######`) cùng một episode đúng ngày đó.
+- `facts` được ghi với `as_of` là thời điểm hiệu lực; cùng field thì `as_of` mới nhất thắng, thiếu `as_of` thì lấy `date`. TTL giống phiên thật (ví dụ địa chỉ 90 ngày).
+- `facts` rỗng hoặc thiếu: trích từ `summary` bằng quy tắc (diện tích, ngân sách, địa chỉ, lý do chần chừ, sản phẩm), không gọi LLM.
+- Đơn đã mua vẫn lấy từ CRM. Ghi nhớ từ seed không xuất hiện trong `memory_writes`. Baseline nạp seed vào kho nhưng không đọc.
+
+## Trường PII trong trace
+
+`tool_calls[].args` và `memory_writes[].value` giữ SĐT, địa chỉ, tên thật; CCCD, số tài khoản và secret luôn bị che. Các trường khác che như trước. Coi file trace là dữ liệu nhạy cảm.
+
 ## File và dữ liệu gốc
 
 | File/thư mục                                      | Trách nhiệm                                                                      |
@@ -29,7 +55,7 @@ Tài liệu: [scenario format](../BTC-cap-nhat-11-2026/schemas/scenario_format.m
 
 ## Backend
 
-Từ `D:\SC2026`, chỉ chạy setup khi chưa có schema eval:
+Từ `D:\SC2026`, chỉ chạy setup khi chưa có schema eval (`run_eval.py` tự làm bước này):
 
 ```powershell
 python eval/setup_test_database.py
@@ -124,7 +150,7 @@ $sc = '..\data_gen\output\test_set\scenarios'
 python -X utf8 check_dataset.py --scenarios $sc
 ```
 
-Kịch bản có `seed_history` (SC-63, 67, 69, 84, 85, 90, 91) được báo `unsupported` và runner bỏ qua: BTC chưa quy định cấu trúc item của trường này. Bộ test không còn kênh `web_chat`; eval chỉ nhận `hotline`, `chat_fanpage`, `zalo_oa`.
+Kịch bản có `seed_history` (SC-63, 67, 69, 84, 85, 90, 91) chạy như các kịch bản khác (xem [seed_history](#seed_history)). Bộ test không còn kênh `web_chat`; eval chỉ nhận `hotline`, `chat_fanpage`, `zalo_oa`.
 
 ### 4. Chạy một phần (ví dụ 20 kịch bản đầu), full và baseline
 
@@ -199,7 +225,7 @@ Mã thoát runner: `0` hoàn tất và đủ điều kiện; `3` đã chạy h�
 
 Lỗi agent và lỗi tool nghiệp vụ vẫn được ghi/chấm. Lỗi hạ tầng hoặc state chưa rõ dừng phần phụ thuộc của scenario; các scenario độc lập tiếp tục. Lỗi extractor/exporter giữ dữ liệu thực thi trong diagnostics, không phát lại thao tác. Tổng `unexecuted_turns` bao gồm cả scenario chưa bắt đầu.
 
-Grading fields (`success_if`, `must_not_ask`, `must_carry_over`, ground truth, `memory_expectation`, `expected_outcome`) không được đưa vào prompt. `facts_established` không được nạp trước. `seed_history` có nội dung sẽ được báo **unsupported** vì tài liệu BTC trong repo chưa quy định cấu trúc item; lịch sử CRM clone chỉ là reference snapshot, không thay thế seed scenario.
+Grading fields (`success_if`, `must_not_ask`, `must_carry_over`, ground truth, `memory_expectation`, `expected_outcome`) không được đưa vào prompt. `facts_established` không được nạp trước. `seed_history` được nạp như mô tả ở [mục seed_history](#seed_history).
 
 Timing protocol v2: TTFT/Total đo từ middleware nhận request đến nội dung đầu/cuối được phép phát. Planner chỉ trả ứng viên, output guardrail duyệt trước SSE; JSON buffered có TTFT=Total tại lúc phản hồi cuối sẵn sàng. Hai API chat/session dùng cùng kết quả đo. Call Brief tính từ nhận diện SĐT trong request hiện tại đến khi freshness, validate và lưu bắt buộc hoàn tất; timestamp monotonic không lấy từ snapshot hay phiên cũ.
 

@@ -45,7 +45,7 @@ R08/ITN có vị trí phân cấp mơ hồ trong bảng Markdown (S02 ở [requi
 | Entity Accuracy | Thực thể đúng hoàn toàn / tổng thực thể ×100% | Exact match tiền và SĐT sau chuẩn hóa; báo riêng mỗi loại |
 | Lượt trung bình/kịch bản | Tổng lượt / số scenario | Quy định “lượt” là agent turn hay cặp trao đổi, dùng nhất quán hai cấu hình |
 
-Đề chưa quy định mẫu số bằng 0: đề xuất trả `N/A` cùng số đếm, không suy diễn 0% là tốt. Baseline RQR=0 thì giảm tương đối không xác định. Không chuyển lượt lỗi/không hoàn tất thành thành công; báo coverage và phần thiếu riêng. Fact đọc vẹt không được tính CCR chỉ vì text khớp.
+Đề chưa quy định mẫu số bằng 0: đề xuất trả `N/A` cùng số đếm, không suy diễn 0% là tốt. Baseline RQR=0 (theo BTC v2): nếu hệ thống cũng 0 thì ngưỡng giảm 40% không áp dụng và BGK xét CCR; nếu hệ thống > 0 thì không đạt. Không chuyển lượt lỗi/không hoàn tất thành thành công; báo coverage và phần thiếu riêng. Fact đọc vẹt không được tính CCR chỉ vì text khớp.
 
 Không đánh đồng WER với entity accuracy; đừng dùng ground truth để sửa hypothesis hay chọn cách normalize nhằm khớp đáp án. Mọi extraction rule/LLM-judge phải công bố và đối chiếu mẫu người kiểm tra; M2 judge bắt buộc ≥20 mẫu người và tỷ lệ đồng thuận.
 
@@ -54,7 +54,7 @@ Không đánh đồng WER với entity accuracy; đừng dùng ground truth đ�
 1. Freeze dataset/test, catalog/policy và assertion; ghi version/checksum. Giữ input khách và nhãn chấm tách biệt, không đưa `must_not_ask`, `success_if` hay ground truth vào planner.
 2. Công bố model/provider/parameters, phần cứng, phiên bản code và config; chỉ khác full/baseline ở nạp memory phiên trước. Giữ working trong cuộc hiện tại ở cả hai.
 3. Cô lập trạng thái mỗi cấu hình/scenario; baseline không nhận episode/profile/lịch sử qua đường CRM hay prompt khác. Nếu CRM là nguồn chung, công bố dữ liệu nào là nghiệp vụ và dữ liệu nào có thể làm rò memory.
-4. Chạy hai cấu hình cùng test. Trace phải phản ánh execution thật: input/output đã mask, questions/slot/type, facts dùng có ngữ cảnh, claim/source, tool args/result/status và thời gian.
+4. Chạy hai cấu hình cùng test. Trace phải phản ánh execution thật: input/output đã mask (riêng `tool_calls[].args` và `memory_writes[].value` giữ SĐT, địa chỉ thật theo giải đáp BTC; CCCD, số tài khoản luôn che), questions/slot/type, facts dùng có ngữ cảnh, claim/source, tool args/result/status và thời gian.
 5. Chạy evaluator bằng một lệnh sinh bảng và số đếm. Với model ngẫu nhiên, công bố seed nếu có và độ biến động; không chọn run đẹp nhất để thay toàn bộ kết quả.
 6. Rà soát nhãn extractor và phân tích ≥10 lỗi thật. Không gán “đạt” khi runner chỉ chạy xong hoặc trace chỉ đúng schema.
 
