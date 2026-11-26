@@ -164,6 +164,7 @@ export interface MemoryEvent {
 	key?: string | null;
 	value?: unknown;
 	previous_value?: unknown;
+	conflict?: boolean;
 	source_kind?: string | null;
 	summary: string;
 }

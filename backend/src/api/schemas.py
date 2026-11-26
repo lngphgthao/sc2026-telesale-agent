@@ -217,6 +217,7 @@ class MemoryEvent(BaseModel):
     key: Optional[str] = None
     value: Any = None
     previous_value: Any = None
+    conflict: bool = False
     source_kind: Optional[str] = None
     summary: str = ""
 

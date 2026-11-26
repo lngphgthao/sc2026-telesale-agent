@@ -88,3 +88,21 @@ def test_scenario_with_seed_history_is_runnable_and_future_seeds_are_not(tmp_pat
     scenario["calls"]["call_1"]["seed_history"][0]["date"] = "2026-10-20"
     path.write_text(json.dumps(scenario), encoding="utf-8")
     assert inspect_dataset(tmp_path)[0]["status"] == "invalid"
+
+
+def test_a_changed_fact_keeps_both_versions_and_is_flagged_as_a_conflict(tmp_path):
+    store = new_sqlite_store(f"sqlite+pysqlite:///{tmp_path / 'conflict.sqlite3'}")
+    with store.engine.begin() as connection:
+        connection.execute(text("INSERT INTO customers (customer_id, name) VALUES ('C001', 'Hoa')"))
+        connection.execute(text(
+            "INSERT INTO conversation_sessions (session_id, customer_id, status) VALUES ('S000001', 'C001', 'ended')"))
+    for day, value, op in (("2026-09-01", "đỏ", "set"), ("2026-09-02", "xanh", "set"),
+                           ("2026-09-03", "xanh", "delete"), ("2026-09-04", "đen", "set")):
+        store.save_profile_facts("C001", [{"key": "color", "value": value, "op": op}], "S000001",
+                                 f"{day}T12:00:00+07:00")
+    history = store.get_profile_fact_history("C001", "color")
+    assert [(item["value"], item["conflict"]) for item in history] == [
+        ("đỏ", False), ("xanh", True), (None, False), ("đen", False)]
+    assert history[1]["previous_value"] == "đỏ"
+    events = store.list_memory_events(customer_id="C001", layer="profile")
+    assert sorted(event["conflict"] for event in events) == [False, False, False, True]

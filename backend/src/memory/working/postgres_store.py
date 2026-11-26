@@ -175,6 +175,11 @@ def _lock_session(connection, session_id: str) -> None:
         )
 
 
+def _conflicts(previous: Any, value: Any) -> bool:
+    """A new value disagreeing with the one on record. A first value or a deletion is not a conflict."""
+    return previous is not None and value is not None and previous != value
+
+
 def _decode_json(value: Any) -> Any:
     if isinstance(value, str):
         try:
@@ -1173,6 +1178,7 @@ class PostgresMemoryStore:
                         "key": row["profile_key"],
                         "value": mask_value(value),
                         "previous_value": mask_value(previous.get(fact_id)),
+                        "conflict": _conflicts(previous.get(fact_id), value),
                         "source_kind": row["source_kind"],
                         "summary": f"{row['profile_key']}",
                     })
@@ -2292,10 +2298,17 @@ class PostgresMemoryStore:
                     "WHERE pf.customer_id = :customer_id" + key_filter +
                     " ORDER BY v.recorded_at, v.version_id"
                 ), params).mappings().all()
-            return [{**dict(row), "accepted": bool(row["accepted"]),
-                     "value": _decode_json(row["value"]),
-                     "source_turn_id": str(row["source_turn_id"]) if row["source_turn_id"] else None}
-                    for row in rows]
+            history, current = [], {}
+            for row in rows:
+                key, value, accepted = row["profile_key"], _decode_json(row["value"]), bool(row["accepted"])
+                # Both versions stay; the newer one is flagged so it can be confirmed with the customer.
+                history.append({**dict(row), "accepted": accepted, "value": value,
+                                "source_turn_id": str(row["source_turn_id"]) if row["source_turn_id"] else None,
+                                "previous_value": current.get(key),
+                                "conflict": accepted and _conflicts(current.get(key), value)})
+                if accepted:
+                    current[key] = value
+            return history
         raise RuntimeError(
             "profile_fact_versions is not available in the simplified schema; "
             "current profile values are in profile_facts."
