@@ -10,6 +10,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from pydantic import field_validator
 from typing import Optional, Dict, Any
+from src.api.gateway import dedup, rate_limit
 from src.api.routers.graph_runner import (
     _public_call_brief,
     finalize_session,
@@ -94,6 +95,8 @@ def handle_chat(request: ChatRequest, http_request: Request = None, x_sc2026_eva
     from src.graph.timing import current_timing
     collector = current_timing.get()
     execution_context = copy_context()
+    rate_limit.enforce(http_request, session_id=request.session_id, customer_id=request.customer_id,
+                       eval_token=x_sc2026_eval_token if isinstance(x_sc2026_eval_token, str) else None)
     from src.eval.context import scope
     from src.eval.environment import authorize, enabled
     current = None
@@ -112,7 +115,15 @@ def handle_chat(request: ChatRequest, http_request: Request = None, x_sc2026_eva
                 return StreamingResponse(replay(), media_type="text/event-stream")
             return cached
 
+    # Without an idempotency key, the same text arriving twice at once is one turn.
+    duplicate_key = (dedup.content_key(request.session_id, request.message, request.session_ended)
+                     if request.session_id and not (request.retry_key or request.turn_id or request.eval_context_id) else None)
+
     def run_turn(on_call_brief=None, on_session_ready=None, on_answer_segment=None):
+        work = lambda: run_graph_turn(on_call_brief, on_session_ready, on_answer_segment)
+        return dedup.run_once(duplicate_key, work) if duplicate_key else work()
+
+    def run_graph_turn(on_call_brief, on_session_ready, on_answer_segment):
         token = scope.set(current) if current else None
         try:
             return execute_turn(on_call_brief, on_session_ready, on_answer_segment)

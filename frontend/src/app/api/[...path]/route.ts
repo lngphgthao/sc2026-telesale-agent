@@ -65,7 +65,11 @@ async function proxy(request: NextRequest, context: Context, method: "GET" | "PO
   try {
     return new Response(await upstream.arrayBuffer(), {
       status: upstream.status,
-      headers: { "Content-Type": contentType, ...(path[0] === "knowledge-gaps" ? { "Cache-Control": "no-store" } : {}) },
+      headers: {
+        "Content-Type": contentType,
+        ...(path[0] === "knowledge-gaps" ? { "Cache-Control": "no-store" } : {}),
+        ...(upstream.headers.has("retry-after") ? { "Retry-After": upstream.headers.get("retry-after") as string } : {}),
+      },
     });
   } catch (error) {
     console.error(`Backend response failed: ${method} /api/${path.join("/")}`, error);

@@ -113,6 +113,8 @@ async def lifespan(app: FastAPI):
     from src.graph.privacy import install_log_filter
     configure_backend_logging()
     install_log_filter()
+    from src.api.gateway.pii_tagging import install_access_log_filter
+    install_access_log_filter()
     assert_public_auth_configured()
     if not os.getenv("BACKEND_INTERNAL_TOKEN", "").strip():
         logger.warning(

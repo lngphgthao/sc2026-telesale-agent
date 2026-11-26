@@ -15,6 +15,8 @@ from typing import Any, Callable, Dict, Iterator, Literal, Optional, Tuple
 from fastapi import APIRouter, Body, Depends, Query, Request
 from fastapi.responses import StreamingResponse
 
+from src.api.gateway import dedup, rate_limit
+from src.api.gateway.pii_tagging import pii_labels
 from src.api.errors import ApiError, api_error_from_exception
 from src.api.pagination import decode_cursor, encode_cursor, limit_param
 from src.api.routers.graph_runner import (
@@ -325,8 +327,23 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
             _replay_stream(replay), media_type=_SSE_MEDIA_TYPE, headers=_SSE_HEADERS
         )
 
+    rate_limit.enforce(http_request, session_id=session_id,
+                       customer_id=request.customer_id or session.get("customer_id"))
+    labels = pii_labels(request.message)
+    if labels:
+        logger.debug("[GATEWAY] session_id=%s pii=%s", session_id, ",".join(labels))
     claim = (session_id, turn_id)
     _claim_turn(claim)
+    # The same text already running under another turn_id is a double send, not a new turn.
+    duplicate_key = dedup.content_key(session_id, request.message)
+    owner, duplicate = dedup.claim(duplicate_key)
+    if not owner:
+        _release_turn(claim)
+        raise ApiError(409, "TURN_IN_PROGRESS", "The same message is still being processed.", {"duplicate": True})
+
+    def release_claims() -> None:
+        _release_turn(claim)
+        dedup.release(duplicate_key, duplicate)
 
     def run_turn(
         on_call_brief: Optional[Callable] = None,
@@ -358,7 +375,7 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
         try:
             return run_turn()
         finally:
-            _release_turn(claim)
+            release_claims()
 
     events: Queue = Queue()
     finished = object()
@@ -406,7 +423,7 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
                 }
             )
         finally:
-            _release_turn(claim)
+            release_claims()
             events.put(finished)
 
     def stream_events():
