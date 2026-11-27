@@ -3,6 +3,7 @@ import type { Messages } from "./en";
 export const vi: Messages = {
 	common: {
 		languageAria: "Ngôn ngữ",
+		callBrief: "Call Brief",
 		switchTheme: "Đổi giao diện sáng/tối",
 		loading: "Đang tải…",
 		backendUnavailable: (error) => `Không kết nối được máy chủ: ${error}`,
@@ -34,9 +35,9 @@ export const vi: Messages = {
 		rootTitle: "Vectoriis · Không gian chăm sóc khách hàng",
 		rootDescription:
 			"Trợ lý AI tư vấn sản phẩm, báo giá và chính sách bán hàng.",
-		portalTitle: "Vectoriis · Chọn tài khoản",
+		portalTitle: "Vectoriis · Gia dụng, mẹ & bé, thời trang",
 		portalDescription:
-			"Cổng tài khoản cho đội ngũ chăm sóc khách và khách hàng Vectoriis.",
+			"Hỏi một lần, trợ lý Vectoriis nhớ bạn dù nhắn Zalo, Facebook, gọi hotline hay chat ngay trên trang.",
 		loginTitle: "Vectoriis · Đăng nhập khách hàng",
 		loginDescription:
 			"Đăng nhập demo bằng tên và kênh Facebook, Zalo hoặc số điện thoại.",
@@ -46,9 +47,7 @@ export const vi: Messages = {
 	},
 	portal: {
 		aria: "Cổng tài khoản Vectoriis",
-		brandSub: "Chăm sóc khách hàng",
-		headlineLead: "Khách gọi lại, ",
-		headlineEm: "shop vẫn nhớ.",
+		headline: "Cuối cùng cũng có một tổng đài thật sự nhớ bạn đã nói gì.",
 		lede: "Một cuộc trò chuyện liền mạch qua điện thoại, Zalo và Facebook. Trợ lý biết khách đã hỏi gì, đã hẹn gì, và tiếp tục từ đó.",
 		threadCards: [
 			{
@@ -62,19 +61,226 @@ export const vi: Messages = {
 			},
 		],
 		briefReady: "Call Brief đã sẵn sàng",
-		chooserTitle: "Chọn tài khoản để tiếp tục",
-		chooserSubtitle:
-			"Hai không gian riêng: một cho đội ngũ, một cho khách hàng.",
-		chooserFoot:
-			"Bản demo · Không xác thực tài khoản, không gửi dữ liệu ra ngoài.",
-		staffTitle: "Tài khoản quản trị",
-		staffBody:
-			"Theo dõi hội thoại, khách hàng, sản phẩm và chính sách tại một nơi.",
-		staffAction: "Vào trang quản trị",
-		customerTitle: "Khách hàng",
-		customerBody:
-			"Đăng nhập bằng tên và kênh liên hệ để có phiên tư vấn riêng, hoặc dùng thử nhanh với tư cách khách.",
-		customerAction: "Tiếp tục với tư vấn",
+	},
+	storefront: {
+		productsMeta: "Sản phẩm · Vectoriis",
+		policiesMeta: "Chính sách · Vectoriis",
+		nav: {
+			aria: "Trang",
+			home: "Trang chủ",
+			products: "Sản phẩm",
+			policies: "Chính sách",
+		},
+		staff: "Nhân viên",
+		staffOpen: "Mở không gian nhân viên",
+		staffAria: "Đăng nhập nhân viên",
+		footer: {
+			demo: "Bản demo",
+			note: "Kênh Zalo, Facebook và hotline được giả lập trên web.",
+		},
+		home: {
+			live: "Trợ lý đang trực, trả lời trong vài giây",
+			headline: "Cuối cùng cũng có một tổng đài",
+			headlineEm: "thật sự nhớ bạn đã nói gì.",
+			lede: "Nhắn Zalo hôm nay, Facebook tuần sau hay gọi hotline tháng tới: Vectoriis nhớ con bạn mấy tháng, ngân sách bao nhiêu và lần trước bạn đang phân vân mẫu nào. Không phải kể lại từ đầu.",
+			chatNow: "Chat ngay",
+			browse: "Xem sản phẩm",
+			hotline: "Hotline",
+			reachVia: "Hoặc nhắn qua",
+			illustrationAria:
+				"Minh họa: khách hỏi qua Zalo và Facebook, đến khi gọi hotline trợ lý đã nhớ những gì khách nói",
+			customer: "chị Mai",
+			today: "hôm nay",
+			zaloText: [
+				"Bé nhà mình ",
+				"6 tháng",
+				", mình cần máy hút sữa đôi, tầm ",
+				"dưới 5 triệu",
+				" thôi.",
+			],
+			fbText: [
+				"Spectra S1 với Medela thì mình thấy ",
+				"Spectra êm hơn",
+				", để mình suy nghĩ thêm.",
+			],
+			hotlineText:
+				"Chào chị Mai! Chị vẫn quan tâm Spectra S1 cho bé 6 tháng phải không ạ? Hôm nay có combo kèm máy hâm sữa, vẫn dưới 5 triệu.",
+			recall: [
+				"Bé 6 tháng · Zalo 12/10",
+				"Ngân sách < 5 triệu",
+				"Thích Spectra · FB 03/11",
+			],
+			memoValue: "0",
+			memoLabel: "câu hỏi phải kể lại từ đầu",
+			howTitle: "Một khách, nhiều kênh, một trí nhớ",
+			howSub:
+				"Mỗi điều bạn nói được ghi lại kèm nguồn: phiên nào, lượt nào. Lần sau dù đổi kênh, trợ lý vẫn bắt đầu từ chỗ bạn dừng.",
+			steps: [
+				{
+					title: "Nhắn ở kênh bạn quen",
+					body: "Zalo, Facebook, hotline hay chat ngay trên trang này. Không cần cài app, không cần tạo tài khoản.",
+					chips: ["Zalo", "Facebook", "Hotline", "Web"],
+				},
+				{
+					title: "Trợ lý ghi nhớ điều quan trọng",
+					body: "Nhu cầu, ngân sách, size, sản phẩm đã xem. Bạn đổi ý thì thông tin cũ được thay, không bị lẫn.",
+					chips: ["Bé 6 tháng", "Size 39 → 40"],
+				},
+				{
+					title: "Lần sau nối tiếp ngay",
+					body: "Cần người thật? Trợ lý chuyển cho nhân viên kèm bản tóm tắt, bạn không phải nói lại.",
+					chips: ["Chuyển nhân viên kèm tóm tắt"],
+				},
+			],
+			catsTitle: "Khám phá theo ngành hàng",
+			catsSub:
+				"Ba ngành hàng, một trợ lý nắm rõ từng danh mục và chính sách đi kèm.",
+			cats: {
+				"gia-dung": "Lọc không khí, lọc nước, quạt, nồi chiên",
+				"me-be": "Máy hút sữa, xe đẩy, bình sữa, ghế ô tô",
+				"thoi-trang": "Giày chạy, sneaker, áo khoác",
+			},
+		},
+		products: {
+			title: "Sản phẩm",
+			lede: "Giá và tồn kho theo niêm yết hôm nay. Bấm “Hỏi về sản phẩm này” để trợ lý tư vấn ngay trên trang, không cần rời đi.",
+			search: "Tìm sản phẩm hoặc thương hiệu",
+			filterAria: "Nhóm sản phẩm",
+			all: "Tất cả",
+			ask: "Hỏi về sản phẩm này",
+			inStock: "Còn hàng",
+			lowStock: "Sắp hết hàng",
+			outOfStock: "Hết hàng",
+			priceOnRequest: "Liên hệ báo giá",
+			empty: "Không có sản phẩm phù hợp.",
+			unavailable: "Chưa tải được danh mục. Vui lòng thử lại sau.",
+		},
+		product: {
+			breadcrumbAria: "Đường dẫn",
+			sku: "Mã sản phẩm",
+			warranty: (months: number) => `Bảo hành ${months} tháng`,
+			noWarranty: "Không bảo hành · đổi trả 7 ngày",
+			variants: "Phiên bản",
+			variantStock: (n: number) => (n > 0 ? `còn ${n}` : "hết hàng"),
+			priceDelta: (amount: string) => `+${amount}`,
+			ask: "Hỏi trợ lý về sản phẩm này",
+			orVia: "Hoặc nhắn qua",
+			discontinued: "Ngừng bán",
+			successor: "Xem mẫu thay thế",
+			perks: [
+				{
+					title: "Đổi trả 7 ngày",
+					body: "Đổi mới trong 30 ngày nếu lỗi nhà sản xuất",
+					anchor: "returns",
+				},
+				{
+					title: "Giao 1–2 ngày",
+					body: "Nội thành Hà Nội, TP.HCM, Đà Nẵng",
+					anchor: "delivery",
+				},
+				{
+					title: "COD 0đ",
+					body: "Kiểm tra hàng trước khi thanh toán",
+					anchor: "delivery",
+				},
+			],
+			related: "Sản phẩm cùng nhóm",
+			notFound: "Không tìm thấy sản phẩm này trong danh mục.",
+			backToCatalog: "Về tất cả sản phẩm",
+		},
+		policies: {
+			title: "Chính sách",
+			lede: "Đổi trả, bảo hành, giao hàng và khuyến mãi áp dụng cho mọi đơn tại Vectoriis. Trợ lý trả lời theo đúng các điều khoản dưới đây và ghi rõ mục nguồn.",
+			tocAria: "Mục chính sách",
+			askAbout: "Hỏi về mục này",
+			helpTitle: "Không thấy câu trả lời?",
+			helpBody: "Hỏi trợ lý, câu trả lời luôn kèm mã mục nguồn.",
+			helpAction: "Hỏi trợ lý",
+		},
+		dock: {
+			aria: "Liên hệ cửa hàng",
+			open: "Chat với trợ lý",
+			reopen: "Mở lại cuộc trò chuyện",
+			unread: (n: number) => `${n} tin mới`,
+			Zalo: "Chat qua Zalo",
+			Facebook: "Nhắn Facebook",
+			Phone: "Gọi hotline",
+		},
+		chat: {
+			title: "Trợ lý Vectoriis",
+			online: "Đang trực · thường trả lời trong vài giây",
+			guest: "khách",
+			defaultName: "Khách hàng",
+			introTitle: "Xin chào! Bạn muốn nhắn qua đâu?",
+			introSub: "Chọn kênh bạn hay dùng, lần sau trợ lý sẽ nhận ra bạn.",
+			channelsAria: "Kênh liên hệ",
+			web: "Web chat",
+			webNote:
+				"Bắt đầu ngay, không cần nhập thông tin. Muốn trợ lý nhớ bạn cho lần sau? Chọn Zalo, Facebook hoặc Hotline.",
+			hints: {
+				Zalo: "ID tài khoản Zalo của bạn, dùng để nhận ra bạn khi nhắn lại lần sau.",
+				Facebook: "ID tài khoản Facebook (Messenger) của bạn.",
+				Phone:
+					"Số bạn đang gọi đến. Gõ chữ ngay tại đây, hoặc mở trang đầy đủ để nói bằng giọng.",
+			},
+			start: "Bắt đầu chat",
+			startVia: (channel: string) => `Bắt đầu chat qua ${channel}`,
+			or: "hoặc",
+			startGuest: "Chat ngay, không cần thông tin",
+			demoNote:
+				"Bản demo: Zalo, Facebook và Hotline được giả lập ngay trong khung chat này.",
+			errors: {
+				missing: (label: string) => `Vui lòng nhập ${label}.`,
+				phone: "Số điện thoại chưa đúng, ví dụ 0912 345 678.",
+				id: (label: string) =>
+					`${label} chỉ gồm chữ, số, dấu chấm, gạch ngang, gạch dưới; 3–64 ký tự.`,
+			},
+			detach: "Bỏ sản phẩm đính kèm",
+			expand: "Mở trang đầy đủ",
+			expandShort: "Mở rộng →",
+			minimize: "Thu nhỏ, giữ cuộc trò chuyện",
+			end: "Kết thúc phiên",
+			endConfirm:
+				"Kết thúc phiên? Trợ lý vẫn nhớ những gì bạn đã nói cho lần sau.",
+			endYes: "Kết thúc",
+			cancel: "Hủy",
+			greeting:
+				"Chào bạn! Em là trợ lý của Vectoriis. Bạn đang tìm sản phẩm gì ạ?",
+			greetingProduct: (name: string) =>
+				`Chào bạn! Mình thấy bạn đang xem ${name}. Bạn muốn hỏi giá, tồn kho hay so sánh với mẫu khác ạ?`,
+			askAboutProduct: (name: string) => `Mình muốn hỏi về ${name}`,
+			memoryTitle: "Trợ lý nhớ từ lần trước",
+			typing: "Trợ lý đang trả lời",
+			composer: "Nhập tin nhắn…",
+			composerLabel: "Tin nhắn",
+			send: "Gửi",
+			suggestions: [
+				"Còn hàng không?",
+				"So sánh với mẫu khác",
+				"Có khuyến mãi gì?",
+				"Gặp nhân viên",
+			],
+			foot: "Trợ lý AI · có thể chuyển nhân viên",
+			retry: "Thử lại",
+			connecting: "Đang kết nối…",
+		},
+	},
+	staffLogin: {
+		title: "Đăng nhập nhân viên",
+		subtitle: "Đăng nhập bằng tài khoản nhân viên để vào trang làm việc.",
+		username: "Tên đăng nhập",
+		usernamePlaceholder: "Ví dụ: lan.nguyen",
+		password: "Mật khẩu",
+		passwordPlaceholder: "Mật khẩu của bạn",
+		submit: "Đăng nhập",
+		signingIn: "Đang đăng nhập…",
+		note: "Tài khoản do quản trị viên cấp.",
+		errors: {
+			missing: "Vui lòng nhập tên đăng nhập và mật khẩu.",
+			invalid: "Sai tên đăng nhập hoặc mật khẩu.",
+			unconfigured:
+				"Máy chủ chưa cấu hình đăng nhập nhân viên (STAFF_ACCOUNTS).",
+		},
 	},
 	login: {
 		title: "Đăng nhập tư vấn",
@@ -186,10 +392,7 @@ export const vi: Messages = {
 		endWait: "Chờ trợ lý trả lời xong rồi kết thúc",
 		callAgain: "☎ Gọi lại",
 		reconnect: "↻ Thử kết nối lại",
-		micUnsupported:
-			"Trình duyệt không hỗ trợ ghi âm. Bạn hãy tải file ghi âm lên thay thế.",
-		micDenied:
-			"Không truy cập được micro. Hãy cho phép quyền micro rồi thử lại.",
+		backHome: "← Trang chủ",
 		stopAria: "Dừng ghi âm và gửi",
 		stop: "Dừng",
 		record: "Ghi âm",
@@ -224,14 +427,21 @@ export const vi: Messages = {
 			aria: "Đánh giá câu trả lời",
 			like: "Hữu ích",
 			dislike: "Chưa hữu ích",
+			localOnly:
+				"Chưa kết nối: đánh giá chỉ giữ trên trang này, chưa gửi về hệ thống.",
 		},
 		file: "Tải audio",
 		inputAria: "Tin nhắn của bạn",
 		placeholderConnecting: "Đang kết nối…",
-		placeholderStart: "Bấm Bắt đầu cuộc gọi để nói chuyện",
 		placeholderWaiting: "Đang chờ trợ lý trả lời…",
 		send: "Gửi",
 		endSession: "Kết thúc phiên",
+		productCard: {
+			aria: "Sản phẩm trong câu trả lời này",
+			inStock: "Còn hàng",
+			outOfStock: "Hết hàng",
+			discontinued: "Ngừng bán",
+		},
 		advice: {
 			aria: "Thông tin tư vấn",
 			remembering: "Vectoriis đang nhớ",
@@ -240,6 +450,9 @@ export const vi: Messages = {
 			yes: "Có",
 			no: "Không",
 			pastSessions: "Các lần trò chuyện trước",
+			justRemembered: (turn) =>
+				turn ? `vừa ghi nhớ · lượt ${turn}` : "vừa ghi nhớ",
+			previously: "trước đó",
 			factLabels: {
 				room_area_m2: "Diện tích phòng",
 				budget_vnd: "Ngân sách",
@@ -284,6 +497,7 @@ export const vi: Messages = {
 			products: "Sản phẩm",
 			promotions: "Khuyến mãi",
 			policies: "Chính sách",
+			"knowledge-gaps": "Câu hỏi chưa giải đáp",
 			evaluation: "Đánh giá",
 		},
 		titles: {
@@ -292,6 +506,7 @@ export const vi: Messages = {
 			products: "Sản phẩm",
 			promotions: "Khuyến mãi",
 			policies: "Chính sách cửa hàng",
+			"knowledge-gaps": "Câu hỏi chưa giải đáp",
 			evaluation: "Chỉ số đánh giá",
 		},
 		sidebar: {
@@ -304,16 +519,10 @@ export const vi: Messages = {
 			tipAfter: "để tìm trang hoặc khách hàng.",
 			userName: "Nhân viên hỗ trợ",
 			userRole: "Chăm sóc khách hàng",
-			note: "Dữ liệu trực tiếp",
 		},
 		topbar: {
 			searchAria: "Tìm trang và khách hàng",
 			searchHint: "Tìm nhanh…",
-			pill: "Dữ liệu thật",
-			about: "Giới thiệu không gian làm việc",
-			aboutBody:
-				"Phiên hội thoại, khách hàng, sản phẩm, khuyến mãi và chính sách đều lấy trực tiếp từ backend Vectoriis. Các thao tác phía nhân viên như trả lời khách hay đổi trạng thái chưa được kết nối nên đang tạm khóa.",
-			gotIt: "Đã hiểu",
 			logout: "Đăng xuất",
 		},
 		palette: {
@@ -339,10 +548,6 @@ export const vi: Messages = {
 			open: "để mở",
 		},
 		home: {
-			morning: "Chào buổi sáng",
-			afternoon: "Chào buổi chiều",
-			evening: "Chào buổi tối",
-			hello: "Xin chào",
 			backendUnavailable: "Không kết nối được máy chủ:",
 			kpiOpen: "Phiên đang mở",
 			kpiOpenNote: "Chưa kết thúc, tính mọi kênh",
@@ -352,9 +557,17 @@ export const vi: Messages = {
 			kpiHandoffsNote: "Đã chuyển cho nhân viên xử lý",
 			kpiEnded: "Phiên đã kết thúc",
 			kpiEndedNote: "Đã chốt phiên và lưu bộ nhớ",
+			donutLabel: "phiên gần nhất",
+			handoffQueue: {
+				title: "Cần người tiếp nhận",
+				waited: (span) => `chờ ${span}`,
+				minutes: (n) => `${n} phút`,
+				hours: (n) => `${n} giờ`,
+				days: (n) => `${n} ngày`,
+				noPreview: "Chưa có nội dung xem trước",
+				empty: "Hiện không có khách nào chờ nhân viên.",
+			},
 			channelMix: "Phân bổ theo kênh",
-			sessionsUnit: "phiên",
-			statusTitle: "Tình hình xử lý",
 		},
 		sessionLabels: {
 			Open: "Đang mở",
@@ -379,7 +592,6 @@ export const vi: Messages = {
 			unknownCustomer: "Khách chưa nhận diện",
 		},
 		conversation: {
-			notConnected: "Thao tác phía nhân viên chưa được kết nối",
 			identity: {
 				resolved: "Đã xác minh danh tính",
 				ambiguous: "Danh tính chưa chắc chắn",
@@ -392,13 +604,13 @@ export const vi: Messages = {
 				`Chưa lưu được phiên${warning ? `: ${warning}` : "."}`,
 			emptySession: "Phiên chưa có tin nhắn.",
 			saved: (n) => `Đã lưu phiên · ${n} sự kiện.`,
+			remembered: (facts) => `Đã ghi nhớ: ${facts}.`,
 			endFailed: "Không kết thúc được phiên.",
 			detailsTitle: "Chi tiết phiên",
 			showContext: "Hiện thông tin khách",
 			hideContext: "Ẩn thông tin khách",
 			sessionId: "Mã phiên",
 			channel: "Kênh",
-			customerProfile: "Hồ sơ khách",
 			callDate: "Ngày gọi",
 			started: "Bắt đầu",
 			outcome: "Kết quả",
@@ -441,9 +653,12 @@ export const vi: Messages = {
 				journey: "Bộ nhớ",
 				case: "Đơn & hẹn",
 			},
-			notConnected: "Chức năng sửa bộ nhớ chưa được kết nối",
 			turnSuffix: (n) => ` ${n}`,
 			previous: (value) => ` (trước đó: ${value})`,
+			said: "Lời khách đã nói",
+			source: (session, turn) => `phiên ${session} · lượt ${turn}`,
+			sourceUnknown: "không rõ lượt nguồn",
+			sourceAria: (key, where) => `${key}, từ ${where}`,
 			noBrief: "Chưa có Call Brief cho phiên này.",
 			returning: "Khách quay lại",
 			noHistory: "Chưa có lịch sử",
@@ -464,7 +679,6 @@ export const vi: Messages = {
 				"Danh tính đã khớp hồ sơ. Chỉ dùng ngữ cảnh liên quan tới yêu cầu.",
 			unverifiedText:
 				"Chưa xác nhận danh tính; trợ lý sẽ không nạp bộ nhớ của hồ sơ khác.",
-			live: "Trực tiếp",
 			details: "Thông tin khách hàng",
 			phone: "Số điện thoại",
 			customerId: "Mã khách",
@@ -515,10 +729,6 @@ export const vi: Messages = {
 			entityMoney: "Entity Accuracy · số tiền",
 			rqrDrop: "Mức giảm RQR",
 			turns: "Số lượt thoại trung bình",
-			ttftP50: "TTFT p50",
-			ttftP95: "TTFT p95",
-			totalP50: "Total latency p50",
-			totalP95: "Total latency p95",
 			ttfaP95: "TTFA p95",
 			brief: "Thời gian nạp Call Brief",
 			callsToClose: "Calls-to-Close",
@@ -537,7 +747,6 @@ export const vi: Messages = {
 			entityPhoneNote: "Khớp tuyệt đối sau chuẩn hóa",
 			entityMoneyNote: "Khớp tuyệt đối sau chuẩn hóa",
 			rqrDropNote: "Ngưỡng kỳ vọng giảm ≥ 40% so với baseline",
-			turnsNote: "Trên mỗi kịch bản, cùng bộ test",
 			ttftNote: (samples) =>
 				samples
 					? `${samples} lượt có TTFT · ngưỡng p95 ≤ 3.000 ms`
@@ -557,12 +766,27 @@ export const vi: Messages = {
 			recall5Note: "Đoạn đúng nằm trong 5 đoạn RAG lấy ra",
 			costNote: "Ước tính chi phí model cho một cuộc",
 			agreementNote: "Đối chiếu tay ≥ 20 mẫu",
-			cmpRqr: "Hỏi lại",
-			cmpCcr: "Mang ngữ cảnh",
-			cmpTsr: "Hoàn thành",
-			cmpHr: "Bịa giá & KM",
 			ms: (n) => `${n} ms`,
 			callsValue: (average) => String(average),
+			target: "Mục tiêu",
+			meetsTarget: "Đạt",
+			missesTarget: "Chưa đạt",
+			measuredTitle: "Đã đo",
+			liveTitle: "Thống kê phiên trực tiếp",
+			liveNote: "Số từ các phiên trong hệ thống hiện tại; độc lập với lần chạy eval ở trên.",
+			measuredNote:
+				"Số chỉ số đã có giá trị đo thật trên tổng số chỉ số đề bài yêu cầu.",
+			metricColumn: "Chỉ số",
+			diffColumn: "Chênh lệch",
+			asrTitle: "Nhận dạng giọng nói (ASR)",
+			asrSub:
+				"Phụ lục A.5: báo cáo cả WER và CER, tách riêng độ chính xác số điện thoại và số tiền.",
+			performanceSub:
+				"Mục C.2: thời gian phản hồi mỗi lượt và thời gian nạp Call Brief.",
+			m2Sub:
+				"Mục C.4 (M2): hiệu quả chốt đơn, công cụ, RAG, chi phí và độ tin cậy của LLM-judge.",
+			ttft: "Thời gian tới token đầu (TTFT)",
+			total: "Tổng thời gian phản hồi",
 		},
 	},
 	customers: {
@@ -571,7 +795,6 @@ export const vi: Messages = {
 		search: "Tìm theo tên, mã khách hoặc số điện thoại…",
 		searchAria: "Tìm khách hàng",
 		empty: "Không có khách hàng nào khớp bộ lọc.",
-		noPhone: "Chưa có số điện thoại",
 		sessions: (n) => `${n} phiên`,
 		lastContact: (date) => `Liên hệ gần nhất: ${date}`,
 		neverContacted: "Chưa có phiên nào",
@@ -626,7 +849,6 @@ export const vi: Messages = {
 	},
 	products: {
 		title: "Sản phẩm",
-		pill: "Danh mục trực tiếp",
 		availability: {
 			"In stock": "Còn hàng",
 			"Low stock": "Sắp hết",
@@ -679,7 +901,6 @@ export const vi: Messages = {
 			category: "Nhóm hàng",
 			listPrice: "Giá niêm yết",
 			availability: "Tình trạng",
-			units: (n) => `${n} sản phẩm`,
 			warranty: "Bảo hành",
 			months: (n) => `${n} tháng`,
 			brand: "Thương hiệu",
@@ -696,7 +917,6 @@ export const vi: Messages = {
 	},
 	promotions: {
 		title: "Khuyến mãi",
-		pill: "Khuyến mãi trực tiếp",
 		status: {
 			active: "Đang chạy",
 			upcoming: "Sắp diễn ra",
@@ -764,7 +984,6 @@ export const vi: Messages = {
 	},
 	policies: {
 		title: "Chính sách cửa hàng",
-		pill: "Thư viện trực tiếp",
 		visibility: {
 			agent: "Nội bộ nhân viên",
 			customer: "Dành cho khách",

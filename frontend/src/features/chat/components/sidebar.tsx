@@ -1,9 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { prefetchUrls, VIEW_PREFETCH_URLS } from "@/lib/api-data";
+import type { Staff } from "@/features/staff/auth";
+import {
+	avatarTone,
+	initials,
+	prefetchUrls,
+	VIEW_PREFETCH_URLS,
+} from "@/lib/api-data";
 import { useI18n } from "@/lib/i18n/provider";
-import { BrandMark, Icon, type IconName } from "@/lib/icons";
+import { BrandMark, BrandWordmark, Icon, type IconName } from "@/lib/icons";
 import { useWorkspace, type ViewKey } from "./workspace-provider";
 
 export function useKbdLabel() {
@@ -21,11 +27,12 @@ export const NAV: { key: ViewKey; icon: IconName }[] = [
 	{ key: "products", icon: "box" },
 	{ key: "promotions", icon: "tag" },
 	{ key: "policies", icon: "doc" },
+	{ key: "knowledge-gaps", icon: "alert" },
 	{ key: "evaluation", icon: "chart" },
 ];
 
 export function viewHref(key: ViewKey) {
-	return key === "workspace" ? "/workspace" : `/${key}`;
+	return key === "workspace" ? "/staff" : `/staff/${key}`;
 }
 
 function prefetchView(key: ViewKey) {
@@ -35,9 +42,11 @@ function prefetchView(key: ViewKey) {
 export function Sidebar({
 	collapsed,
 	onToggle,
+	staff,
 }: {
 	collapsed: boolean;
 	onToggle: () => void;
+	staff: Staff | null;
 }) {
 	const { t } = useI18n();
 	const copy = t.workspace.sidebar;
@@ -57,7 +66,7 @@ export function Sidebar({
 				</svg>
 			</button>
 			<Link
-				href="/workspace"
+				href="/staff"
 				className="brand"
 				aria-label={copy.home}
 				title={copy.home}
@@ -65,7 +74,9 @@ export function Sidebar({
 				onFocus={() => prefetchView("workspace")}
 			>
 				<BrandMark />
-				<div className="brand-text">Vectoriis</div>
+				<div className="brand-text">
+					<BrandWordmark />
+				</div>
 			</Link>
 			<div className="side-main">
 				<div className="nav-label">{copy.navLabel}</div>
@@ -97,12 +108,24 @@ export function Sidebar({
 			</div>
 			<div className="sidebar-bottom">
 				<div className="userrow">
-					<div className="avatar">
-						<Icon name="user" />
-					</div>
+					{staff ? (
+						<div
+							className="avatar"
+							data-tone={avatarTone(staff.username)}
+							aria-hidden="true"
+						>
+							{initials(staff.name)}
+						</div>
+					) : (
+						<div className="avatar" aria-hidden="true">
+							<Icon name="user" />
+						</div>
+					)}
 					<div className="user-details">
-						<strong>{copy.userName}</strong>
-						<small>{copy.userRole}</small>
+						<strong>{staff?.name ?? copy.userName}</strong>
+						<small>
+							{staff ? staff.role || staff.username : copy.userRole}
+						</small>
 					</div>
 				</div>
 			</div>

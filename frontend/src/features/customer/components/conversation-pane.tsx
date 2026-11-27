@@ -8,6 +8,9 @@ import { MESSAGES } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import { Icon } from "@/lib/icons";
 import type { CustomerTurn } from "../types";
+import { useCatalog } from "./advice-panel";
+import { advisedByReply } from "./advised-match";
+import { AdvisedProducts } from "./advised-products";
 
 const WAVE_BARS = Array.from({ length: 34 }, (_, i) =>
 	(0.35 + Math.abs(Math.sin(i * 1.7)) * 0.65).toFixed(2),
@@ -230,6 +233,11 @@ function TurnFeedback({
 			>
 				<Icon name="thumbDown" />
 			</button>
+			{vote && (
+				<span className="turn-feedback-note" role="status">
+					{copy.localOnly}
+				</span>
+			)}
 		</div>
 	);
 }
@@ -258,9 +266,7 @@ function TypingTurn({
 						<i />
 						<i />
 					</span>
-					<span className="typing-note">
-						{label}
-					</span>
+					<span className="typing-note">{label}</span>
 				</div>
 			</div>
 		</article>
@@ -282,7 +288,10 @@ export function ConversationPane({
 	onEnd,
 	onRestart,
 	onNotify,
+	advised = [],
 }: {
+	/** SKUs in the call brief's ``products_advised``, in order. */
+	advised?: string[];
 	channel: CustomerChannel;
 	customerName: string;
 	turns: CustomerTurn[];
@@ -309,6 +318,12 @@ export function ConversationPane({
 	const [callStarted, setCallStarted] = useState(false);
 	const [hangingUp, setHangingUp] = useState(false);
 	const [feedback, setFeedback] = useState<Record<string, FeedbackVote>>({});
+	const catalog = useCatalog();
+	const cards = advisedByReply(
+		advised,
+		catalog,
+		turns.filter((turn) => turn.from === "assistant" && !turn.pending && !turn.isError),
+	);
 	const callState: CallState =
 		ended || hangingUp
 			? "ended"
@@ -432,7 +447,7 @@ export function ConversationPane({
 								</div>
 								<div
 									className="turn-bubble"
-									style={turn.isError ? { color: "var(--red)" } : undefined}
+									style={turn.isError ? { color: "var(--red-ink)" } : undefined}
 								>
 									{turn.audioUrl && (
 										<audio
@@ -456,6 +471,9 @@ export function ConversationPane({
 										<MessageMarkdown text={turn.text} className="asr-text" />
 									)}
 								</div>
+								{!mine && (
+									<AdvisedProducts skus={cards[turn.id] ?? []} catalog={catalog} />
+								)}
 								{!mine && !turn.isError && (
 									<TurnFeedback
 										turnId={turn.id}

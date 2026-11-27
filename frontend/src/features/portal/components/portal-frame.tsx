@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { LanguageToggle, useI18n } from "@/lib/i18n/provider";
-import { BrandMark, ThemeIcons } from "@/lib/icons";
+import { BRAND_TAGLINE, BrandMark, BrandWordmark, ThemeIcons } from "@/lib/icons";
 import { toggleTheme } from "@/lib/theme";
 
 // Ends at x=620 so the tail stays under the last card (its right edge is ~650 in viewBox units).
@@ -17,13 +17,13 @@ function PortalArt() {
 			<div className="portal-brand">
 				<BrandMark />
 				<div>
-					Vectoriis<small>{t.portal.brandSub}</small>
+					<BrandWordmark />
+					<small lang="en">{BRAND_TAGLINE}</small>
 				</div>
 			</div>
 			<div className="portal-hero">
 				<p className="portal-headline">
-					{t.portal.headlineLead}
-					<em>{t.portal.headlineEm}</em>
+					{t.portal.headline}
 				</p>
 				<p className="portal-lede">{t.portal.lede}</p>
 			</div>

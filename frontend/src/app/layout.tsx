@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "./aurora.css";
 import "./globals.css";
+import { CursorGlow } from "@/lib/cursor-glow";
 import { IconSprite } from "@/lib/icons";
 import { LocaleProvider } from "@/lib/i18n/provider";
 import { getLocale, getMessages } from "@/lib/i18n/server";
@@ -13,7 +13,6 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: meta.rootDescription,
 		icons: {
 			icon: [
-				{ url: "/favicon/favicon.svg", type: "image/svg+xml" },
 				{
 					url: "/favicon/favicon-32x32.png",
 					sizes: "32x32",
@@ -31,7 +30,12 @@ export async function generateMetadata(): Promise<Metadata> {
 	};
 }
 
-export const viewport: Viewport = { themeColor: "#4f6bff" };
+export const viewport: Viewport = {
+	themeColor: [
+		{ media: "(prefers-color-scheme: light)", color: "#eaf1ff" },
+		{ media: "(prefers-color-scheme: dark)", color: "#060a22" },
+	],
+};
 
 /** Faces used above the fold (body 400/600, display headings); other weights load on demand. */
 const PRELOAD_FONTS = [
@@ -64,6 +68,7 @@ export default async function RootLayout({
 			</head>
 			<body>
 				<IconSprite />
+				<CursorGlow />
 				<LocaleProvider initialLocale={locale}>{children}</LocaleProvider>
 			</body>
 		</html>

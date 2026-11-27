@@ -114,6 +114,7 @@ export const VIEW_PREFETCH_URLS: Record<string, string[]> = {
 	products: ["/api/products?limit=100", "/api/promotions?limit=100&status=active"],
 	promotions: ["/api/promotions?limit=100", "/api/products?limit=100"],
 	policies: ["/api/policies?limit=100"],
+	"knowledge-gaps": [],
 	evaluation: ["/api/sessions/stats"],
 };
 
@@ -242,7 +243,7 @@ export function DataStatus({
 		);
 	if (error)
 		return (
-			<p role="alert" className="sub" style={{ padding: "10px 4px", fontSize: 12.5, color: "var(--red)" }}>
+			<p role="alert" className="sub" style={{ padding: "10px 4px", fontSize: 12.5, color: "var(--red-ink)" }}>
 				{t.common.backendUnavailable(error)}
 			</p>
 		);

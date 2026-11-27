@@ -142,6 +142,10 @@ export function CommandPalette({
 						type="text"
 						placeholder={copy.placeholder}
 						autoComplete="off"
+						role="combobox"
+						aria-label={copy.placeholder}
+						aria-autocomplete="list"
+						aria-expanded="true"
 						aria-controls="cmdkList"
 						aria-activedescendant={items.length ? `cmdk-${current}` : undefined}
 						value={query}

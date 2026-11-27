@@ -37,6 +37,7 @@ const promoTypes: Record<string, string> = {
 export const en = {
 	common: {
 		languageAria: "Language",
+		callBrief: "Call Brief",
 		switchTheme: "Switch theme",
 		loading: "Loading…",
 		backendUnavailable: (error: string) => `Backend unavailable: ${error}`,
@@ -57,9 +58,9 @@ export const en = {
 		rootTitle: "Vectoriis · Customer Service Workspace",
 		rootDescription:
 			"AI assistant for product advice, quotes and store policies.",
-		portalTitle: "Vectoriis · Choose an account",
+		portalTitle: "Vectoriis · Home appliances, mother & baby, fashion",
 		portalDescription:
-			"Account portal for the Vectoriis support team and customers.",
+			"Ask once and the Vectoriis assistant remembers you, on Zalo, Facebook, the hotline or right here.",
 		loginTitle: "Vectoriis · Customer sign-in",
 		loginDescription:
 			"Demo sign-in with your name and a Facebook, Zalo or phone channel.",
@@ -68,9 +69,7 @@ export const en = {
 	},
 	portal: {
 		aria: "Vectoriis account portal",
-		brandSub: "Customer service",
-		headlineLead: "Customers call back. ",
-		headlineEm: "We still remember.",
+		headline: "The calling center that finally, mercifully, remembers things.",
 		lede: "One continuous conversation across phone, Zalo and Facebook. The assistant knows what each customer asked and what was promised, and carries on from there.",
 		threadCards: [
 			{
@@ -81,19 +80,228 @@ export const en = {
 			{ meta: "Phone · 19/10", text: "Comes back without repeating a thing" },
 		],
 		briefReady: "Call Brief ready",
-		chooserTitle: "Choose how to continue",
-		chooserSubtitle:
-			"Separate spaces for your support team and your customers.",
-		chooserFoot:
-			"Demo build · No account verification and no data sent to third parties.",
-		staffTitle: "Staff workspace",
-		staffBody:
-			"Manage conversations, customers, products and policies in one place.",
-		staffAction: "Open workspace",
-		customerTitle: "Customer",
-		customerBody:
-			"Sign in with your name and channel for a private consultation, or try as a guest with no details.",
-		customerAction: "Continue as customer",
+	},
+	storefront: {
+		productsMeta: "Products · Vectoriis",
+		policiesMeta: "Policies · Vectoriis",
+		nav: {
+			aria: "Pages",
+			home: "Home",
+			products: "Products",
+			policies: "Policies",
+		},
+		staff: "Staff",
+		staffOpen: "Open the staff workspace",
+		staffAria: "Staff sign-in",
+		footer: {
+			demo: "Demo",
+			note: "Zalo, Facebook and the hotline are simulated on the web.",
+		},
+		home: {
+			live: "The assistant is on, replies in seconds",
+			headline: "The calling center that finally, mercifully,",
+			headlineEm: "remembers things.",
+			lede: "Message on Zalo today, Facebook next week or call the hotline next month: Vectoriis remembers your child's age, your budget and the model you were weighing. No starting over.",
+			chatNow: "Chat now",
+			browse: "Browse products",
+			hotline: "Hotline",
+			reachVia: "Or message us on",
+			illustrationAria:
+				"Illustration: a customer asks on Zalo and Facebook; when she calls the hotline the assistant already knows what she said",
+			customer: "Ms Mai",
+			today: "today",
+			zaloText: [
+				"My baby is ",
+				"6 months",
+				" old, I need a double breast pump, ",
+				"under 5 million",
+				" please.",
+			],
+			fbText: [
+				"Between the Spectra S1 and the Medela, ",
+				"the Spectra feels quieter",
+				", let me think it over.",
+			],
+			hotlineText:
+				"Hello Ms Mai! Still looking at the Spectra S1 for your 6-month-old? There's a bundle with a bottle warmer today, still under 5 million.",
+			recall: [
+				"6-month-old · Zalo 12/10",
+				"Budget < 5 million",
+				"Prefers Spectra · FB 03/11",
+			],
+			memoValue: "0",
+			memoLabel: "questions asked twice",
+			howTitle: "One customer, many channels, one memory",
+			howSub:
+				"Everything you say is kept with its source: which conversation, which turn. Switch channels and the assistant still picks up where you left off.",
+			steps: [
+				{
+					title: "Message where you already are",
+					body: "Zalo, Facebook, the hotline, or chat right on this page. No app to install, no account to create.",
+					chips: ["Zalo", "Facebook", "Hotline", "Web"],
+				},
+				{
+					title: "The assistant keeps what matters",
+					body: "Needs, budget, size, products you looked at. Change your mind and the old detail is replaced, never mixed up.",
+					chips: ["6-month-old", "Size 39 → 40"],
+				},
+				{
+					title: "Next time, carry straight on",
+					body: "Need a person? The assistant hands over with a summary, so you never repeat yourself.",
+					chips: ["Handover with summary"],
+				},
+			],
+			catsTitle: "Browse by category",
+			catsSub:
+				"Three groups, one assistant that knows each catalog and its policies.",
+			cats: {
+				"gia-dung": "Air and water purifiers, fans, air fryers",
+				"me-be": "Breast pumps, strollers, bottles, car seats",
+				"thoi-trang": "Running shoes, sneakers, jackets",
+			},
+		},
+		products: {
+			title: "Products",
+			lede: "Prices and stock as listed today. Tap “Ask about this product” and the assistant answers right here, without leaving the page.",
+			search: "Search products or brands",
+			filterAria: "Product group",
+			all: "All",
+			ask: "Ask about this product",
+			inStock: "In stock",
+			lowStock: "Only a few left",
+			outOfStock: "Out of stock",
+			priceOnRequest: "Price on request",
+			empty: "No products match your search.",
+			unavailable:
+				"The catalog cannot be loaded right now. Please try again later.",
+		},
+		product: {
+			breadcrumbAria: "Breadcrumb",
+			sku: "Product code",
+			warranty: (months: number) => `${months}-month warranty`,
+			noWarranty: "No warranty · 7-day returns",
+			variants: "Options",
+			variantStock: (n: number) => (n > 0 ? `${n} left` : "Out of stock"),
+			priceDelta: (amount: string) => `+${amount}`,
+			ask: "Ask the assistant about this product",
+			orVia: "Or message us on",
+			discontinued: "Discontinued",
+			successor: "See the replacement model",
+			perks: [
+				{
+					title: "7-day returns",
+					body: "30-day replacement for manufacturing defects",
+					anchor: "returns",
+				},
+				{
+					title: "Delivery in 1–2 days",
+					body: "Inner Hanoi, Ho Chi Minh City, Da Nang",
+					anchor: "delivery",
+				},
+				{
+					title: "0đ cash on delivery",
+					body: "Inspect the package before paying",
+					anchor: "delivery",
+				},
+			],
+			related: "More in this group",
+			notFound: "This product is not in the catalog.",
+			backToCatalog: "Back to all products",
+		},
+		policies: {
+			title: "Policies",
+			lede: "Returns, warranty, delivery and promotions for every Vectoriis order. The assistant answers from these terms and names the clause it used.",
+			tocAria: "Policy sections",
+			askAbout: "Ask about this",
+			helpTitle: "Can't find your answer?",
+			helpBody: "Ask the assistant; every answer names its source clause.",
+			helpAction: "Ask the assistant",
+		},
+		dock: {
+			aria: "Contact the shop",
+			open: "Chat with the assistant",
+			reopen: "Back to your conversation",
+			unread: (n: number) => count(n, "new reply", "new replies"),
+			Zalo: "Chat on Zalo",
+			Facebook: "Message on Facebook",
+			Phone: "Call the hotline",
+		},
+		chat: {
+			title: "Vectoriis assistant",
+			online: "Online · usually replies in seconds",
+			guest: "guest",
+			defaultName: "Customer",
+			introTitle: "Hi! Where would you like to chat?",
+			introSub:
+				"Pick the channel you use; next time the assistant will recognise you.",
+			channelsAria: "Channel",
+			web: "Web chat",
+			webNote:
+				"Start right away, no details needed. Want the assistant to remember you next time? Choose Zalo, Facebook or the hotline.",
+			hints: {
+				Zalo: "Your Zalo account ID, so the assistant knows you when you come back.",
+				Facebook: "Your Facebook (Messenger) account ID.",
+				Phone:
+					"The number you are calling from. You can type or use the full page for voice.",
+			},
+			start: "Start chatting",
+			startVia: (channel: string) => `Start chatting on ${channel}`,
+			or: "or",
+			startGuest: "Chat now, no details",
+			demoNote:
+				"Demo: Zalo, Facebook and the hotline are simulated right in this chat window.",
+			errors: {
+				missing: (label: string) => `Please enter your ${label}.`,
+				phone: "That number doesn't look right, e.g. 0912 345 678.",
+				id: (label: string) =>
+					`${label} may only contain letters, digits, dots, dashes and underscores (3–64 characters).`,
+			},
+			detach: "Remove the attached product",
+			expand: "Open the full page",
+			expandShort: "Full page →",
+			minimize: "Minimise, keep the conversation",
+			end: "End conversation",
+			endConfirm:
+				"End this conversation? The assistant keeps what you said for next time.",
+			endYes: "End",
+			cancel: "Cancel",
+			greeting:
+				"Hello! I'm the Vectoriis assistant. What are you looking for today?",
+			greetingProduct: (name: string) =>
+				`Hello! I see you're looking at ${name}. Price, stock, or a comparison with similar models?`,
+			askAboutProduct: (name: string) => `I'd like to ask about ${name}`,
+			memoryTitle: "Remembered from last time",
+			typing: "The assistant is replying",
+			composer: "Type a message…",
+			composerLabel: "Message",
+			send: "Send",
+			suggestions: [
+				"Is it in stock?",
+				"Compare with other models",
+				"Any promotions?",
+				"Talk to a person",
+			],
+			foot: "AI assistant · can hand over to staff",
+			retry: "Try again",
+			connecting: "Connecting…",
+		},
+	},
+	staffLogin: {
+		title: "Staff sign-in",
+		subtitle: "Sign in with your staff account to open the workspace.",
+		username: "Username",
+		usernamePlaceholder: "e.g. lan.nguyen",
+		password: "Password",
+		passwordPlaceholder: "Your password",
+		submit: "Sign in",
+		signingIn: "Signing in…",
+		note: "Accounts are issued by the workspace administrator.",
+		errors: {
+			missing: "Please enter your username and password.",
+			invalid: "Wrong username or password.",
+			unconfigured:
+				"Staff sign-in is not set up on this server (STAFF_ACCOUNTS).",
+		},
 	},
 	login: {
 		title: "Customer sign-in",
@@ -204,10 +412,7 @@ export const en = {
 		endWait: "Wait for the assistant to finish, then end the call",
 		callAgain: "☎ Call again",
 		reconnect: "↻ Try again",
-		micUnsupported:
-			"This browser can't record audio. Upload a recording instead.",
-		micDenied:
-			"Couldn't access the microphone. Allow mic access and try again.",
+		backHome: "← Home",
 		stopAria: "Stop recording and send",
 		stop: "Stop",
 		record: "Record",
@@ -244,14 +449,21 @@ export const en = {
 			aria: "Rate this reply",
 			like: "Helpful",
 			dislike: "Not helpful",
+			localOnly:
+				"Not connected yet: this rating stays on this page and is not sent to the system.",
 		},
 		file: "Upload audio",
 		inputAria: "Your message",
 		placeholderConnecting: "Connecting…",
-		placeholderStart: "Tap Start call to begin",
 		placeholderWaiting: "Waiting for the assistant…",
 		send: "Send",
 		endSession: "End session",
+		productCard: {
+			aria: "Products in this reply",
+			inStock: "In stock",
+			outOfStock: "Out of stock",
+			discontinued: "Discontinued",
+		},
 		advice: {
 			aria: "Consultation details",
 			remembering: "What Vectoriis remembers",
@@ -260,6 +472,9 @@ export const en = {
 			yes: "Yes",
 			no: "No",
 			pastSessions: "Previous conversations",
+			justRemembered: (turn: number | null) =>
+				turn ? `just remembered · turn ${turn}` : "just remembered",
+			previously: "previously",
 			factLabels: {
 				room_area_m2: "Room size",
 				budget_vnd: "Budget",
@@ -304,6 +519,7 @@ export const en = {
 			products: "Products",
 			promotions: "Promotions",
 			policies: "Policies",
+			"knowledge-gaps": "Knowledge gaps",
 			evaluation: "Evaluation",
 		},
 		titles: {
@@ -312,6 +528,7 @@ export const en = {
 			products: "Products",
 			promotions: "Promotions",
 			policies: "Store policies",
+			"knowledge-gaps": "Unanswered questions",
 			evaluation: "Evaluation metrics",
 		},
 		sidebar: {
@@ -324,16 +541,10 @@ export const en = {
 			tipAfter: "to search pages and customers.",
 			userName: "Support agent",
 			userRole: "Customer service",
-			note: "Live backend data",
 		},
 		topbar: {
 			searchAria: "Search pages and customers",
 			searchHint: "Search or jump to…",
-			pill: "Live data",
-			about: "About this workspace",
-			aboutBody:
-				"Sessions, customers, products, promotions and policies come from the Vectoriis backend. Agent-side actions such as replying or changing status are not connected yet and are shown disabled.",
-			gotIt: "Got it",
 			logout: "Log out",
 		},
 		palette: {
@@ -359,10 +570,6 @@ export const en = {
 			open: "to open",
 		},
 		home: {
-			morning: "Good morning",
-			afternoon: "Good afternoon",
-			evening: "Good evening",
-			hello: "Hello",
 			backendUnavailable: "Backend unavailable:",
 			kpiOpen: "Open sessions",
 			kpiOpenNote: "Not yet ended, all channels",
@@ -372,9 +579,17 @@ export const en = {
 			kpiHandoffsNote: "Transferred to a human agent",
 			kpiEnded: "Ended sessions",
 			kpiEndedNote: "Finalized with memory saved",
+			donutLabel: "recent sessions",
+			handoffQueue: {
+				title: "Needs a person",
+				waited: (span: string) => `waiting ${span}`,
+				minutes: (n: number) => `${n} min`,
+				hours: (n: number) => `${n} h`,
+				days: (n: number) => count(n, "day"),
+				noPreview: "No message preview",
+				empty: "No one is waiting for a person right now.",
+			},
 			channelMix: "Channel mix",
-			sessionsUnit: "sessions",
-			statusTitle: "Where cases stand",
 		},
 		sessionLabels: {
 			Open: "Open",
@@ -399,7 +614,6 @@ export const en = {
 			unknownCustomer: "Unidentified customer",
 		},
 		conversation: {
-			notConnected: "Agent-side actions are not connected yet",
 			identity: {
 				resolved: "Identity verified",
 				ambiguous: "Identity unconfirmed",
@@ -412,13 +626,13 @@ export const en = {
 				`Couldn't save the session${warning ? `: ${warning}` : "."}`,
 			emptySession: "This session has no messages yet.",
 			saved: (n: number) => `Session saved · ${count(n, "event")}.`,
+			remembered: (facts: string) => `Remembered: ${facts}.`,
 			endFailed: "Couldn't end the session.",
 			detailsTitle: "Session details",
 			showContext: "Show customer context",
 			hideContext: "Hide customer context",
 			sessionId: "Session ID",
 			channel: "Channel",
-			customerProfile: "Customer profile",
 			callDate: "Call date",
 			started: "Started",
 			outcome: "Outcome",
@@ -460,9 +674,13 @@ export const en = {
 				journey: "Memory",
 				case: "Orders",
 			},
-			notConnected: "Memory edits are not connected yet",
 			turnSuffix: (n: number) => ` ${n}`,
 			previous: (value: string) => ` (previously: ${value})`,
+			said: "In the customer's words",
+			source: (session: string, turn: number) =>
+				`session ${session} · turn ${turn}`,
+			sourceUnknown: "source turn unknown",
+			sourceAria: (key: string, where: string) => `${key}, from ${where}`,
 			noBrief: "No Call Brief for this session yet.",
 			returning: "Returning customer",
 			noHistory: "No history yet",
@@ -483,7 +701,6 @@ export const en = {
 				"Identity matches the profile. Only use context relevant to the request.",
 			unverifiedText:
 				"Identity not confirmed; the assistant won't load another profile's memory.",
-			live: "Live",
 			details: "Customer details",
 			phone: "Phone",
 			customerId: "Customer ID",
@@ -534,10 +751,6 @@ export const en = {
 			entityMoney: "Entity Accuracy · money",
 			rqrDrop: "RQR reduction",
 			turns: "Mean turns per scenario",
-			ttftP50: "TTFT p50",
-			ttftP95: "TTFT p95",
-			totalP50: "Total latency p50",
-			totalP95: "Total latency p95",
 			ttfaP95: "TTFA p95",
 			brief: "Call Brief load time",
 			callsToClose: "Calls-to-Close",
@@ -546,7 +759,7 @@ export const en = {
 			recall5: "Recall@5",
 			cost: "Cost per call",
 			agreement: "LLM-judge agreement",
-			rqrNote: "Redundant questions / questions the agent asked",
+			rqrNote: "Redundant questions / questions our agent asked",
 			ccrNote: "Facts used correctly / facts that had to carry over",
 			tsrNote: "Expected threshold ≥ 70%",
 			hrNote: "Wrong claims / verifiable claims",
@@ -556,7 +769,6 @@ export const en = {
 			entityPhoneNote: "Exact match after normalization",
 			entityMoneyNote: "Exact match after normalization",
 			rqrDropNote: "Expected reduction ≥ 40% versus baseline",
-			turnsNote: "Per scenario, on the same test set",
 			ttftNote: (samples: number) =>
 				samples
 					? `${count(samples, "turn")} with TTFT · p95 threshold ≤ 3,000 ms`
@@ -576,12 +788,27 @@ export const en = {
 			recall5Note: "Gold passage inside the 5 retrieved chunks",
 			costNote: "Estimated model cost of one call",
 			agreementNote: "Checked by hand on ≥ 20 samples",
-			cmpRqr: "Repeat questions",
-			cmpCcr: "Context carryover",
-			cmpTsr: "Task success",
-			cmpHr: "Price & offer hallucination",
 			ms: (n: number) => `${n} ms`,
 			callsValue: (average: number) => String(average),
+			target: "Target",
+			meetsTarget: "Meets target",
+			missesTarget: "Misses target",
+			measuredTitle: "Measured",
+			liveTitle: "Live session statistics",
+			liveNote: "Statistics from current system sessions, separate from the evaluation run above.",
+			measuredNote:
+				"Metrics with a real measured value, out of all metrics the brief asks for.",
+			metricColumn: "Metric",
+			diffColumn: "Difference",
+			asrTitle: "Speech recognition (ASR)",
+			asrSub:
+				"Appendix A.5: report both WER and CER, with phone-number and money accuracy on their own.",
+			performanceSub:
+				"Section C.2: response time per turn and Call Brief load time.",
+			m2Sub:
+				"Section C.4 (M2): closing, tools, RAG, cost and how far the LLM judge can be trusted.",
+			ttft: "Time to first token (TTFT)",
+			total: "Total response time",
 		},
 	},
 	customers: {
@@ -590,7 +817,6 @@ export const en = {
 		search: "Search by name, ID or phone digits…",
 		searchAria: "Search customers",
 		empty: "No customers match these filters.",
-		noPhone: "No phone on file",
 		sessions: (n: number) => count(n, "session"),
 		lastContact: (date: string) => `Last contact: ${date}`,
 		neverContacted: "No sessions yet",
@@ -646,7 +872,6 @@ export const en = {
 	},
 	products: {
 		title: "Products",
-		pill: "Live catalog",
 		availability: {
 			"In stock": "In stock",
 			"Low stock": "Low stock",
@@ -699,7 +924,6 @@ export const en = {
 			category: "Category",
 			listPrice: "List price",
 			availability: "Availability",
-			units: (n: number) => count(n, "unit"),
 			warranty: "Warranty",
 			months: (n: number) => count(n, "month"),
 			brand: "Brand",
@@ -716,7 +940,6 @@ export const en = {
 	},
 	promotions: {
 		title: "Promotions",
-		pill: "Live promotions",
 		status: { active: "Active", upcoming: "Upcoming", expired: "Expired" },
 		types: promoTypes,
 		gift: (sku: string | null) => (sku ? `Gift · ${sku}` : "Gift"),
@@ -772,7 +995,6 @@ export const en = {
 	},
 	policies: {
 		title: "Store policies",
-		pill: "Live policy library",
 		visibility: {
 			agent: "Staff only",
 			customer: "For customers",

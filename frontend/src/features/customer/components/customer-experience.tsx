@@ -17,11 +17,17 @@ import {
 import type { CustomerSession } from "@/features/portal/types";
 import { useChatStream } from "@/hooks/use-chat-stream";
 import { LanguageToggle, useI18n } from "@/lib/i18n/provider";
-import { ThemeIcons } from "@/lib/icons";
+import { Icon, ThemeIcons } from "@/lib/icons";
 import { toggleTheme } from "@/lib/theme";
 import { formatTurnTime, type CustomerTurn } from "../types";
 import { AdvicePanel } from "./advice-panel";
 import { ConversationPane } from "./conversation-pane";
+
+/** Letter mark in the channel badge; the phone channel uses its icon instead. */
+const CHANNEL_MARK: Partial<Record<CustomerSession["channel"], string>> = {
+	Zalo: "Z",
+	Facebook: "f",
+};
 
 export function CustomerExperience({
 	initialSession,
@@ -42,7 +48,7 @@ export function CustomerExperience({
 		}
 		const current = loadCustomerSession();
 		if (!current) {
-			router.replace("/customer/login");
+			router.replace("/chat/start");
 			return;
 		}
 		setSession(current);
@@ -52,6 +58,7 @@ export function CustomerExperience({
 		return (
 			<div
 				className="empty"
+				role="status"
 				style={{ minHeight: "100vh", display: "grid", placeItems: "center" }}
 			>
 				{t.customer.opening}
@@ -82,6 +89,10 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	} | null>(null);
 	const toastTimer = useRef<number | undefined>(undefined);
 	const theme = t.channels[session.channel];
+	const advisedSkus = useMemo(
+		() => (chat.callBrief?.products_advised ?? []).map((item) => item.sku),
+		[chat.callBrief],
+	);
 	const ended = chat.sessionStatus === "ended";
 	const failed = chat.sessionInitialized && Boolean(chat.startError);
 	const connecting = !chat.sessionInitialized && !failed;
@@ -183,15 +194,28 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 					data-channel={session.channel}
 					aria-label={copy.aria}
 				>
-					<header className="customer-topbar">
-						<div className="customer-top-brand">
-							<div className="avatar" aria-hidden="true" />
+					<header className="sticky top-0 z-[6] flex min-h-[66px] items-center justify-between gap-4 border-b border-line bg-[color-mix(in_srgb,var(--panel)_80%,transparent)] px-[max(20px,calc((100vw-1160px)/2))] py-3 max-[520px]:px-3 max-[520px]:py-2.5">
+						<div className="flex items-center gap-3">
+							<div
+									className="avatar size-[42px] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--platform)_65%,#fff),var(--platform))] font-extrabold text-(--platform-ink) [&_.ico]:size-5"
+									aria-hidden="true"
+								>
+									{session.channel === "Phone" ? (
+										<Icon name="phone" />
+									) : (
+										CHANNEL_MARK[session.channel]
+									)}
+								</div>
 							<div>
-								<strong>{theme.platformName}</strong>
-								<small>{theme.platformSubtitle}</small>
+								<strong className="block font-display text-[16px] leading-[normal] font-semibold tracking-[-0.015em]">
+									{theme.platformName}
+								</strong>
+								<small className="mt-0.5 block text-[12.5px] text-muted max-[520px]:max-w-[170px]">
+									{theme.platformSubtitle}
+								</small>
 							</div>
 						</div>
-						<div className="customer-top-actions">
+						<div className="flex items-center gap-[9px] max-[520px]:gap-[5px]">
 							<span
 								className={
 									ended || failed ? "session-tag ended" : "session-tag"
@@ -220,14 +244,18 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 							>
 								<ThemeIcons />
 							</button>
-							<button className="btn small" type="button" onClick={logout}>
+							<button
+							className="btn small max-[520px]:p-2 max-[520px]:text-xs"
+							type="button"
+							onClick={logout}
+						>
 								{copy.logout}
 							</button>
 						</div>
 					</header>
-					<div className="customer-shell">
+					<div className="mx-auto max-w-[1240px] px-6 pt-[26px] pb-[22px] max-[520px]:px-2.5 max-[520px]:py-4">
 						{chat.startError && failed && (
-							<div role="alert" className="phone-callout customer-alert">
+							<div role="alert" className="phone-callout mb-4 rounded-[14px]">
 								{copy.connectFailed(chat.startError)}{" "}
 								<button
 									className="btn small"
@@ -235,10 +263,13 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 									onClick={() => window.location.reload()}
 								>
 									{copy.reconnect}
-								</button>
+								</button>{" "}
+								<Link href="/" className="btn small">
+									{copy.backHome}
+								</Link>
 							</div>
 						)}
-						<div className="customer-grid-layout">
+						<div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-[22px] max-[850px]:grid-cols-1">
 							<ConversationPane
 								channel={session.channel}
 								customerName={session.name}
@@ -259,6 +290,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 								onEnd={endSession}
 								onRestart={chat.startNewSession}
 								onNotify={(message) => notify(message, true)}
+								advised={advisedSkus}
 							/>
 							<AdvicePanel
 								channel={session.channel}
@@ -269,12 +301,9 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 								memoryEvents={chat.memoryEvents}
 							/>
 						</div>
-						<p
-							className="sub"
-							style={{ fontSize: 11, textAlign: "center", margin: "14px 0" }}
-						>
+						<p className="sub my-3.5 text-center text-xs">
 							{copy.footer} ·{" "}
-							<Link href="/" style={{ color: "var(--link)", fontWeight: 600 }}>
+							<Link href="/" className="font-semibold text-link">
 								{copy.backToPortal}
 							</Link>
 						</p>

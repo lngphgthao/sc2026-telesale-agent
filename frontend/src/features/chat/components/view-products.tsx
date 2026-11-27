@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
+import { ProductImage } from "@/features/catalog/product-image";
 import { useWorkspace } from "@/features/chat/components/workspace-provider";
 import { promoApplies } from "@/features/chat/components/view-promotions";
 import {
@@ -24,12 +25,6 @@ const STOCK_FULL = 60;
 const PAGE_SIZE = 9;
 const AVAILABILITY: Availability[] = ["In stock", "Low stock", "Out of stock"];
 const SECTIONS: Section[] = ["onSale", "outOfStock", "discontinued"];
-const INDUSTRY_ICON: Record<string, string> = {
-	"gia-dung": "⌂",
-	"thoi-trang": "◇",
-	"me-be": "♡",
-};
-
 function availability(p: Product): Availability {
 	if (p.stock <= 0) return "Out of stock";
 	return p.stock <= LOW_STOCK ? "Low stock" : "In stock";
@@ -118,13 +113,10 @@ function ProductDetail({
 	const { t } = useI18n();
 	const copy = t.products.detail;
 	const linked = promos.filter((x) => promoApplies(x, p));
-	const key = industry(p);
 	return (
 		<div className="detail-sheet">
 			<header className="sheet-hero">
-				<div className="catalog-art sheet-art" data-industry={key || undefined}>
-					{INDUSTRY_ICON[key] ?? "▤"}
-				</div>
+				<ProductImage product={p} className="sheet-art size-24" />
 				<div className="sheet-hero-text">
 					<h3>{p.name}</h3>
 					<small>
@@ -252,13 +244,10 @@ function ProductCard({
 }) {
 	const { t } = useI18n();
 	const copy = t.products;
-	const key = industry(p);
 	return (
 		<article className="catalog-card product-card" data-section={section(p)}>
 			<div className="catalog-card-top">
-				<div className="catalog-art" data-industry={key || undefined}>
-					{INDUSTRY_ICON[key] ?? "▤"}
-				</div>
+				<ProductImage product={p} className="size-[72px]" />
 				<div style={{ minWidth: 0, flex: 1 }}>
 					<h2>{p.name}</h2>
 					<div className="sku">

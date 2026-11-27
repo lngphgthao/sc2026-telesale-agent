@@ -14,7 +14,7 @@ import {
 import type { LoginCustomerChannel } from "../types";
 import { PortalFrame } from "./portal-frame";
 
-const REQUIRED = <span style={{ color: "var(--red)" }}>*</span>;
+const REQUIRED = <span style={{ color: "var(--red-ink)" }}>*</span>;
 
 async function checkKnownCustomer(
 	channel: LoginCustomerChannel,
@@ -34,12 +34,16 @@ async function checkKnownCustomer(
 	}
 }
 
-export function CustomerLogin() {
+export function CustomerLogin({
+	initialChannel = null,
+}: {
+	initialChannel?: LoginCustomerChannel | null;
+} = {}) {
 	const { t } = useI18n();
 	const router = useRouter();
 	const nameRef = useRef<HTMLInputElement>(null);
 	const identityRef = useRef<HTMLInputElement>(null);
-	const [channel, setChannel] = useState<LoginCustomerChannel | null>(null);
+	const [channel, setChannel] = useState<LoginCustomerChannel | null>(initialChannel);
 	const [name, setName] = useState("");
 	const [identity, setIdentity] = useState("");
 	const [error, setError] = useState<LoginError | null>(null);
@@ -81,12 +85,12 @@ export function CustomerLogin() {
 			channel,
 			identity: identity.trim(),
 		});
-		router.push("/customer");
+		router.push("/chat");
 	};
 
 	const continueAsGuest = () => {
 		ensureGuestSession(t.channels.Guest.label);
-		router.push("/customer");
+		router.push("/chat");
 	};
 
 	return (

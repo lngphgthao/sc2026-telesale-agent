@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname, useRouter } from "next/navigation";
 import { readStored, writeStored } from "@/lib/theme";
 
-export type ViewKey = "workspace" | "customers" | "products" | "promotions" | "policies" | "evaluation";
+export type ViewKey = "workspace" | "customers" | "products" | "promotions" | "policies" | "knowledge-gaps" | "evaluation";
 export type ContextTab = "overview" | "journey" | "case";
 /**
  * ``wide`` widens the dialog for detail sheets (customer, product, promotion).
@@ -40,7 +40,7 @@ interface WorkspaceCtx {
 }
 
 const Ctx = createContext<WorkspaceCtx | null>(null);
-const SECTION_VIEWS: ViewKey[] = ["customers", "products", "promotions", "policies", "evaluation"];
+const SECTION_VIEWS: ViewKey[] = ["customers", "products", "promotions", "policies", "knowledge-gaps", "evaluation"];
 const CONTEXT_KEY = "sc.context";
 const TOAST_MS = 3200;
 const TOAST_ERROR_MS = 8000;
@@ -48,10 +48,10 @@ const TOAST_ERROR_MS = 8000;
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 	const pathname = usePathname();
 	const router = useRouter();
-	const routeView = pathname.split("/")[1] || "workspace";
+	const routeView = pathname.split("/")[2] || "workspace";
 	const view: ViewKey = SECTION_VIEWS.includes(routeView as ViewKey) ? (routeView as ViewKey) : "workspace";
 	const setView = useCallback((nextView: ViewKey) => {
-		router.push(nextView === "workspace" ? "/workspace" : `/${nextView}`);
+		router.push(nextView === "workspace" ? "/staff" : `/staff/${nextView}`);
 	}, [router]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [channelFilter, setChannelFilter] = useState<ChannelFilter>("All");

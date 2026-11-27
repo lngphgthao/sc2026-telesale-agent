@@ -27,7 +27,15 @@ export type IconName =
 	| "logout"
 	| "info"
 	| "thumbUp"
-	| "thumbDown";
+	| "thumbDown"
+	| "chat"
+	| "lock"
+	| "close"
+	| "minus"
+	| "expand"
+	| "send"
+	| "thread"
+	| "truck";
 
 export function Icon({
 	name,
@@ -43,8 +51,14 @@ export function Icon({
 	);
 }
 
+export const BRAND_TAGLINE = "Call Smarter. Serve Better.";
+
 export function BrandMark() {
-	return <div className="brand-mark" />;
+	return <div className="brand-mark" aria-hidden="true" />;
+}
+
+export function BrandWordmark() {
+	return <span className="brand-word" role="img" aria-label="Vectoriis" />;
 }
 
 export function ThemeIcons() {
@@ -164,6 +178,33 @@ export function IconSprite() {
 				</symbol>
 				<symbol id="i-logout" viewBox="0 0 24 24">
 					<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9" />
+				</symbol>
+				<symbol id="i-chat" viewBox="0 0 24 24">
+					<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+				</symbol>
+				<symbol id="i-lock" viewBox="0 0 24 24">
+					<rect x="5" y="11" width="14" height="10" rx="3" />
+					<path d="M8 11V8a4 4 0 0 1 8 0v3" />
+				</symbol>
+				<symbol id="i-close" viewBox="0 0 24 24">
+					<path d="M6 6l12 12M18 6 6 18" />
+				</symbol>
+				<symbol id="i-minus" viewBox="0 0 24 24">
+					<path d="M6 12h12" />
+				</symbol>
+				<symbol id="i-expand" viewBox="0 0 24 24">
+					<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+				</symbol>
+				<symbol id="i-send" viewBox="0 0 24 24">
+					<path d="M4 12 20 4l-6 16-3-7-7-1z" />
+				</symbol>
+				<symbol id="i-thread" viewBox="0 0 24 24">
+					<path d="M4 18c4 0 4-12 8-12s4 12 8 12" />
+				</symbol>
+				<symbol id="i-truck" viewBox="0 0 24 24">
+					<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7" />
+					<circle cx="7" cy="18" r="2" />
+					<circle cx="17" cy="18" r="2" />
 				</symbol>
 				<symbol id="i-info" viewBox="0 0 24 24">
 					<circle cx="12" cy="12" r="9" />

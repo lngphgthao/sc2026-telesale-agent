@@ -10,6 +10,7 @@ import {
 	useApiPage,
 	useApiResource,
 } from "@/lib/api-data";
+import { factLabel, isPublicFact } from "@/lib/facts";
 import { useI18n } from "@/lib/i18n/provider";
 import { Icon } from "@/lib/icons";
 import type { IdentityStatus, SessionResponse, TurnItem } from "@/types/api";
@@ -104,10 +105,15 @@ export function Conversation() {
 				w.showToast(copy.saveFailed(result.persistence_warning), {
 					error: true,
 				});
+			} else if (result.status === "empty_session") {
+				w.showToast(copy.emptySession);
 			} else {
+				const facts = result.profile_facts_written
+					.filter(isPublicFact)
+					.map((key) => factLabel(key, t.customer.advice));
 				w.showToast(
-					result.status === "empty_session"
-						? copy.emptySession
+					facts.length
+						? `${copy.saved(result.working_events)} ${copy.remembered(facts.join(", "))}`
 						: copy.saved(result.working_events),
 				);
 			}
@@ -172,11 +178,15 @@ export function Conversation() {
 						{formatDateTime(s?.started_at)}
 					</strong>
 				</span>
-				{outcomeName && (
-					<span className="tag blue">{copy.outcomeTag(outcomeName)}</span>
-				)}
-				{identity && (
-					<span className={`tag ${identity.cls}`}>{identity.text}</span>
+				{(outcomeName || identity) && (
+					<div className="ml-auto flex flex-wrap items-center justify-end gap-2.5">
+						{outcomeName && (
+							<span className="tag blue">{copy.outcomeTag(outcomeName)}</span>
+						)}
+						{identity && (
+							<span className={`tag ${identity.cls}`}>{identity.text}</span>
+						)}
+					</div>
 				)}
 			</div>
 			{alerts.length > 0 && (
@@ -282,9 +292,7 @@ function CopilotComposer({ suggestion }: { suggestion: string }) {
 				<div className="suggestion-head">
 					<strong>
 						{copy.suggested}{" "}
-						<span style={{ fontWeight: 500, color: "#929bb4" }}>
-							· Call Brief
-						</span>
+						<span className="font-medium text-faint">· {t.common.callBrief}</span>
 					</strong>
 					{suggestion && (
 						<button
