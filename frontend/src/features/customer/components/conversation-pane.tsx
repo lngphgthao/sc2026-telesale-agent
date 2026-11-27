@@ -123,7 +123,7 @@ function CallHero({
 	);
 }
 
-function MicButton({
+export function MicButton({
 	disabled,
 	recorder,
 }: {

@@ -11,9 +11,9 @@ const INDUSTRY_GLYPH: Record<string, string> = {
 };
 
 /** Photos live at ``public/products/<SKU>.webp``; a discontinued SKU shows its successor's photo. */
-export function productPhotoSrc(product: Pick<Product, "sku" | "discontinued" | "successor_sku">) {
+export function productPhotoSrc(product: Pick<Product, "sku" | "discontinued" | "successor_sku">, color?: string | null) {
 	const sku = product.discontinued && product.successor_sku ? product.successor_sku : product.sku;
-	return `/products/${sku}.webp`;
+	return `/products/${sku}${color ? `-${encodeURIComponent(color)}` : ""}.webp`;
 }
 
 /**
@@ -24,20 +24,27 @@ export function ProductImage({
 	product,
 	className = "",
 	priority = false,
+	color,
 }: {
 	product: Pick<Product, "sku" | "category" | "discontinued" | "successor_sku">;
 	className?: string;
 	/** Above-the-fold image: load now and at high priority instead of lazily. */
 	priority?: boolean;
+	color?: string | null;
 }) {
-	const src = productPhotoSrc(product);
+	const colorSrc = productPhotoSrc(product, color);
+	const [failedColorSrc, setFailedColorSrc] = useState<string | null>(null);
+	const src = failedColorSrc === colorSrc ? productPhotoSrc(product) : colorSrc;
 	const [failedSrc, setFailedSrc] = useState<string | null>(null);
 	const img = useRef<HTMLImageElement>(null);
 	// An error that fired before hydration never reaches onError; check the element once mounted.
 	useEffect(() => {
 		const el = img.current;
-		if (el && el.complete && el.naturalWidth === 0) setFailedSrc(src);
-	}, [src]);
+		if (el && el.complete && el.naturalWidth === 0) {
+			if (color && src === colorSrc) setFailedColorSrc(colorSrc);
+			else setFailedSrc(src);
+		}
+	}, [src, color, colorSrc]);
 	const industry = (product.category ?? "").split("/")[0];
 	const failed = failedSrc === src;
 	return (
@@ -58,7 +65,10 @@ export function ProductImage({
 					fetchPriority={priority ? "high" : undefined}
 					decoding="async"
 					className="size-full object-cover"
-					onError={() => setFailedSrc(src)}
+					onError={() => {
+						if (color && src === colorSrc) setFailedColorSrc(colorSrc);
+						else setFailedSrc(src);
+					}}
 				/>
 			)}
 		</div>

@@ -42,7 +42,7 @@ Ngoài hai mức trên, mục **G** có danh sách _**tính năng cộng điểm
 
 ## C.1. Dữ liệu & xử lý tiếng Việt
 
-| Hạng mục dataset                                       | a1                  | a2                        |
+| Hạng mục dataset                                       | M1                  | M2                        |
 | ------------------------------------------------------ | ------------------- | ------------------------- |
 | Số cuộc hội thoại (dạng transcript)                    | ≥ 120               | ≥ 250                     |
 | Trong đó có audio (thu thật hoặc sinh bằng TTS)        | ≥ 40 cuộc / ≥ 1 giờ | ≥ 100 / ≥ 3 giờ           |
@@ -95,7 +95,7 @@ Ngoài hai mức trên, mục **G** có danh sách _**tính năng cộng điểm
 | --------------------------------- | ---------------------------------------------------- | -------------------------- |
 | Chế độ vận hành                   | Chat text + xử lý file ghi âm offline                | Voice gần real-time        |
 | Thời gian nạp Call Brief          | ≤ 5 giây                                             | ≤ 3 giây                   |
-| Thời gian phản hồi mỗi lượt (p95) | Chat: TTFT p95 ≤ 3 giây; Total Latency p95 ≤ 8 giây. | Voice: TTFA p95 ≤ 2.5 giây |
+| Thời gian phản hồi mỗi lượt (p95) | Chat: TTFT p95 ≤ 3 giây; Total Latency p95 ≤ 8 giây. | Voice: TTFT p95 ≤ 2.5 giây |
 | Số phiên đồng thời (demo)         | 1                                                    | ≥ 2                        |
 
 **Lưu ý quan trọng: M1 không** yêu cầu voicebot nói chuyện real-time. Chế độ chat text + đọc file ghi âm là đủ để chứng minh toàn bộ ý tưởng về bộ nhớ và harness. _Đừng dồn cả 4 tuần vào việc ghép_ _voice pipeline rồi không còn thời gian làm phần bộ nhớ và đánh giá._

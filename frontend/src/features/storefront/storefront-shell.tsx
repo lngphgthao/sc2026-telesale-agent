@@ -10,16 +10,13 @@ import {
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { loadCustomerSession } from "@/features/portal/session";
-import type {
-	CustomerChannel,
-	LoginCustomerChannel,
-} from "@/features/portal/types";
+import type { CustomerChannel } from "@/features/portal/types";
 import { LanguageToggle, useI18n } from "@/lib/i18n/provider";
 import { BrandMark, Icon, ThemeIcons } from "@/lib/icons";
 import { toggleTheme } from "@/lib/theme";
 import { StaffLoginModal } from "@/features/staff/components/staff-login-modal";
 import { CHANNEL_BADGE } from "./channel-badge";
+import { TELEGRAM_BOT_URL } from "./contact-links";
 
 /**
  * The chat window carries the chat stream, the markdown renderer and the catalog fetch, so it is
@@ -71,11 +68,7 @@ export function StorefrontShell({
 	const [chatMounted, setChatMounted] = useState(false);
 	const [request, setRequest] = useState<Pending | null>(null);
 	const [unread, setUnread] = useState(0);
-	const [hasSession, setHasSession] = useState(false);
 	const [staffLogin, setStaffLogin] = useState<{ next: string } | null>(null);
-
-	// Whether a chat is already running in this tab (the window itself is not mounted to tell us).
-	useEffect(() => setHasSession(Boolean(loadCustomerSession())), []);
 
 	// A staff page reached without a session lands here as /?signin=staff&next=…; open the sign-in.
 	useEffect(() => {
@@ -204,7 +197,6 @@ export function StorefrontShell({
 			<ContactDock
 				hidden={open}
 				unread={unread}
-				hasSession={hasSession}
 				onOpen={openChat}
 			/>
 			<StaffLoginModal
@@ -218,104 +210,60 @@ export function StorefrontShell({
 					request={request}
 					onMinimize={minimize}
 					onReply={onReply}
-					onSessionChange={setHasSession}
 				/>
 			)}
 		</ChatContext.Provider>
 	);
 }
 
-/** Round channel buttons bottom right; on phones they fold behind the main chat button. */
-function ContactDock({
-	hidden,
-	unread,
-	hasSession,
-	onOpen,
-}: {
+/** Equal-size contact buttons; Telegram opens the bot and the others select a chat option. */
+function ContactDock({ hidden, unread, onOpen }: {
 	hidden: boolean;
 	unread: number;
-	hasSession: boolean;
 	onOpen: (request?: ChatRequest) => void;
 }) {
 	const { t } = useI18n();
+	const pathname = usePathname();
 	const copy = t.storefront.dock;
-	const [expanded, setExpanded] = useState(false);
-	const [narrow, setNarrow] = useState(false);
-	useEffect(() => {
-		const query = window.matchMedia("(max-width: 520px)");
-		const sync = () => setNarrow(query.matches);
-		sync();
-		query.addEventListener("change", sync);
-		return () => query.removeEventListener("change", sync);
-	}, []);
-	const label = hasSession ? copy.reopen : copy.open;
-	const mainLabel = unread ? `${label} · ${copy.unread(unread)}` : label;
-	const showChannels = !narrow || expanded;
+	const buttonClass = "group/contact flex items-center gap-2.5 border-0 bg-transparent p-0 no-underline";
 
 	return (
 		<nav
 			aria-label={copy.aria}
-			className={`group/dock fixed right-5 bottom-5 z-40 flex flex-col items-end gap-2.5 transition-[opacity,translate] duration-200 ${
-				hidden ? "pointer-events-none translate-y-2.5 opacity-0" : ""
-			}`}
+			className={`fixed right-5 bottom-5 z-40 flex flex-col items-end gap-2.5 transition-[opacity,translate] duration-200 ${hidden ? "pointer-events-none translate-y-2.5 opacity-0" : ""}`}
 			inert={hidden}
 			onPointerEnter={() => void loadChatDrawer()}
 			onFocus={() => void loadChatDrawer()}
 			onTouchStart={() => void loadChatDrawer()}
 		>
-			{showChannels && (
-				<ul
-					id="contact-dock"
-					className="m-0 flex list-none flex-col items-end gap-2.5 p-0"
-				>
-					{DOCK_CHANNELS.map((channel) => (
-						<li key={channel}>
-							<button
-								type="button"
-								className="group flex items-center gap-2.5 border-0 bg-transparent p-0"
-								onClick={() => {
-									setExpanded(false);
-									onOpen({ channel });
-								}}
-							>
-								<span className="rounded-full border border-edge bg-solid px-3 py-1.5 text-[13px] font-semibold text-ink shadow-glass transition-[opacity,translate] duration-200 sm:translate-x-2 sm:opacity-0 sm:group-hover/dock:translate-x-0 sm:group-hover/dock:opacity-100 sm:group-focus-within/dock:translate-x-0 sm:group-focus-within/dock:opacity-100">
-									{copy[channel]}
-								</span>
-								<span
-									className={`grid size-12 place-items-center rounded-full font-display text-lg font-extrabold text-white shadow-lift transition-transform duration-200 group-hover:scale-105 [&_.ico]:size-5 ${CHANNEL_BADGE[channel].tone}`}
-									aria-hidden="true"
-								>
-									{CHANNEL_BADGE[channel].mark}
-								</span>
+			<ul className="m-0 flex list-none flex-col items-end gap-2.5 p-0">
+				{DOCK_CHANNELS.filter((channel) => channel !== "Telegram" || pathname === "/").map((channel) => {
+					const label = channel === "Guest" ? t.storefront.chat.web : copy[channel];
+					const accessibleLabel = channel === "Guest" && unread ? `${label} · ${copy.unread(unread)}` : label;
+					const content = <>
+						<span className="rounded-full border border-edge bg-solid px-3 py-1.5 text-[13px] font-semibold text-ink shadow-glass transition-[opacity,translate] duration-200 sm:translate-x-2 sm:opacity-0 sm:group-hover/contact:translate-x-0 sm:group-hover/contact:opacity-100 sm:group-focus-visible/contact:translate-x-0 sm:group-focus-visible/contact:opacity-100">
+							{label}
+						</span>
+						<span className={`relative grid size-12 place-items-center rounded-full font-display text-lg font-extrabold text-white shadow-lift transition-transform duration-200 group-hover/contact:scale-105 [&_.ico]:size-5 ${CHANNEL_BADGE[channel].tone}`} aria-hidden="true">
+							{CHANNEL_BADGE[channel].mark}
+							{channel === "Guest" && unread > 0 && <span className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-paper bg-sen px-1.5 text-[11px] font-bold text-white">{unread}</span>}
+						</span>
+					</>;
+					return <li key={channel}>
+						{channel === "Telegram" ? (
+							<a href={TELEGRAM_BOT_URL} target="_blank" rel="noopener noreferrer" className={buttonClass} aria-label={t.storefront.chat.telegram}>
+								{content}
+							</a>
+						) : (
+							<button type="button" className={buttonClass} aria-label={accessibleLabel} onClick={() => onOpen({ channel })}>
+								{content}
 							</button>
-						</li>
-					))}
-				</ul>
-			)}
-			<button
-				type="button"
-				className="relative grid size-14 place-items-center rounded-full border-0 bg-[image:var(--grad)] text-white shadow-glow [&_.ico]:size-6"
-				aria-label={mainLabel}
-				title={mainLabel}
-				aria-expanded={narrow && !hasSession ? expanded : undefined}
-				aria-controls={narrow && !hasSession ? "contact-dock" : undefined}
-				onClick={() => {
-					if (narrow && !hasSession && !expanded) setExpanded(true);
-					else {
-						setExpanded(false);
-						onOpen();
-					}
-				}}
-			>
-				<Icon name="chat" />
-				{unread > 0 && (
-					<span className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-paper bg-sen px-1.5 text-[11px] font-bold text-white">
-						{unread}
-					</span>
-				)}
-			</button>
+						)}
+					</li>;
+				})}
+			</ul>
 		</nav>
 	);
 }
 
-const DOCK_CHANNELS: LoginCustomerChannel[] = ["Zalo", "Facebook", "Phone"];
+const DOCK_CHANNELS = ["Zalo", "Facebook", "Phone", "Telegram", "Guest"] as const;

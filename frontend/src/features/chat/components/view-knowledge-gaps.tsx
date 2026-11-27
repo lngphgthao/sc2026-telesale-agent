@@ -5,7 +5,6 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useI18n } from "@/lib/i18n/provider";
 import { Icon, type IconName } from "@/lib/icons";
-import styles from "./knowledge-gap-card.module.css";
 
 type Status = "open" | "approved" | "applied" | "verified" | "rejected";
 type Decision = "approve" | "reject" | "open" | "apply";
@@ -429,18 +428,18 @@ export function KnowledgeGapsView() {
 				className="card flex h-[max(560px,calc(100dvh-330px))] flex-col overflow-hidden"
 				aria-label={copy.title}
 			>
-				<div className={styles.content} aria-busy={busy}>
+				<div className="flex min-h-0 flex-1 flex-col overflow-hidden p-5 [&>p]:m-0 [&>p]:mb-2" aria-busy={busy}>
 					{error && (
-						<p role="alert" className={styles.error}>
+						<p role="alert" className="text-red-ink">
 							{error}
 						</p>
 					)}
 					{notice && <p role="status">{notice}</p>}
 					{busy && <p role="status">{copy.loading}</p>}
 					<div
-						className={`${styles.workspace} ${detail ? styles.hasDetail : ""}`}
+						className="grid min-h-0 flex-1 grid-cols-[minmax(235px,2fr)_minmax(0,3fr)] grid-rows-[minmax(0,1fr)] gap-[18px] max-[680px]:grid-cols-[minmax(0,1fr)]"
 					>
-						<section className={styles.list}>
+						<section className={`min-w-0 overflow-y-auto pe-1 [overflow-anchor:none] overscroll-contain ${detail ? "max-[680px]:hidden" : ""}`}>
 							<div className="field">
 								<input
 									className="search"
@@ -456,7 +455,7 @@ export function KnowledgeGapsView() {
 							{matching.map((gap) => (
 								<button
 									type="button"
-									className={styles.row}
+									className="my-2 grid w-full gap-[5px] rounded-[12px] border border-line bg-transparent p-3 text-start text-inherit [overflow-wrap:anywhere] hover:border-link aria-pressed:border-link [&_span]:text-[0.83rem] [&_span]:text-muted"
 									aria-pressed={detail?.id === gap.id}
 									disabled={busy}
 									key={gap.id}
@@ -479,7 +478,7 @@ export function KnowledgeGapsView() {
 							))}
 						</section>
 						<section
-							className={styles.detail}
+							className={`min-w-0 overflow-y-auto rounded-[14px] border bg-panel p-3.5 [overflow-anchor:none] [overflow-wrap:anywhere] overscroll-contain focus:outline-none max-[680px]:border-0 max-[680px]:p-0 [&_h3]:my-2 ${detail ? "border-line" : "border-transparent max-[680px]:hidden"}`}
 							ref={detailPanel}
 							tabIndex={-1}
 							aria-label={detail?.question ?? copy.title}
@@ -488,7 +487,7 @@ export function KnowledgeGapsView() {
 								<>
 									<button
 										type="button"
-										className={`btn small ${styles.back}`}
+										className="btn small hidden max-[680px]:inline-flex"
 										disabled={busy}
 										onClick={() => setDetail(null)}
 									>
@@ -505,7 +504,7 @@ export function KnowledgeGapsView() {
 									/>
 								</>
 							) : (
-								<p className={`sub ${styles.placeholder}`}>{copy.select}</p>
+								<p className="sub my-1">{copy.select}</p>
 							)}
 						</section>
 					</div>
@@ -544,7 +543,7 @@ function GapReview({
 				{copy.status[detail.status]}
 			</span>
 			{detail.review && (
-				<div className={styles.review}>
+				<div className="my-2 grid gap-[5px] rounded-[12px] border border-line p-3 [overflow-wrap:anywhere] [&_p]:whitespace-pre-wrap">
 					<strong>
 						{copy.reviewer}: {detail.review.reviewer}
 					</strong>
@@ -558,7 +557,7 @@ function GapReview({
 				</div>
 			)}
 			<form
-				className={styles.form}
+				className="mt-3.5 grid gap-3 [&_h4]:m-0"
 				onSubmit={(event) => {
 					event.preventDefault();
 					const action = (
@@ -593,7 +592,7 @@ function GapReview({
 					{copy.reason}
 					<input name="reason" maxLength={1000} />
 				</label>
-				<div className={styles.toolbar}>
+				<div className="my-2.5 flex flex-wrap gap-2">
 					{detail.status === "open" && (
 						<button
 							className="btn primary"
@@ -632,19 +631,19 @@ function GapReview({
 					)}
 				</div>
 			</form>
-			<section className={styles.evidence}>
+			<section className="mt-4 [&_h4]:m-0">
 				<h4>
 					{copy.evidence} ({detail.observations.length})
 				</h4>
 				{detail.observations.map((observation, index) => (
-					<div className={styles.review} key={index}>
+					<div className="my-2 grid gap-[5px] rounded-[12px] border border-line p-3 [overflow-wrap:anywhere] [&_p]:whitespace-pre-wrap" key={index}>
 						<strong>
 							{sourceName(observation.source)}{" "}
 							{observation.at &&
 								new Date(observation.at).toLocaleString(locale)}
 						</strong>
 						<h5>{copy.callInfo}</h5>
-						<dl className={styles.metadata}>
+						<dl className="my-3 grid grid-cols-[repeat(auto-fit,minmax(132px,1fr))] gap-2 [&_dd]:m-0 [&_dd]:mt-0.5 [&_dd]:font-semibold [&_dt]:text-[.85rem] [&_dt]:text-muted">
 							{[
 								[
 									copy.caller,
@@ -695,7 +694,7 @@ function GapReview({
 					</div>
 				))}
 			</section>
-			<section className={styles.evidence}>
+			<section className="mt-4 [&_h4]:m-0">
 				<h4>
 					{copy.history} ({detail.history.length})
 				</h4>
@@ -787,8 +786,8 @@ function LookupResult({
 	});
 
 	return (
-		<div className={styles.lookup}>
-			<div className={styles.lookupHead}>
+		<div className="my-1.5 rounded-[10px] border border-line bg-panel p-3">
+			<div className="flex flex-wrap items-start justify-between gap-2">
 				<strong>
 					{topicLabel ? `${copy.lookup} · ${topicLabel}` : copy.lookup}
 				</strong>
@@ -796,9 +795,9 @@ function LookupResult({
 					{copy.lookupStatus[status]}
 				</span>
 			</div>
-			{typeof error === "string" && <p className={styles.error}>{error}</p>}
+			{typeof error === "string" && <p className="text-red-ink">{error}</p>}
 			{highlights.length > 0 && (
-				<dl className={styles.facts}>
+				<dl className="my-3 grid grid-cols-[repeat(auto-fit,minmax(132px,1fr))] gap-2 [&_dd]:m-0 [&_dd]:mt-0.5 [&_dd]:font-semibold [&_dt]:text-[.85rem] [&_dt]:text-muted [&>div]:rounded-[8px] [&>div]:border [&>div]:border-line [&>div]:p-2">
 					{highlights.map(([label, value]) => (
 						<div key={label}>
 							<dt>{label}</dt>
@@ -808,7 +807,7 @@ function LookupResult({
 				</dl>
 			)}
 			{metadata.length > 0 && (
-				<dl className={styles.metadata}>
+				<dl className="my-3 grid grid-cols-[repeat(auto-fit,minmax(132px,1fr))] gap-2 [&_dd]:m-0 [&_dd]:mt-0.5 [&_dd]:font-semibold [&_dt]:text-[.85rem] [&_dt]:text-muted">
 					{metadata.map(([label, value]) => (
 						<div key={label}>
 							<dt>{label}</dt>
@@ -818,7 +817,7 @@ function LookupResult({
 				</dl>
 			)}
 			{sections.length > 0 && (
-				<section className={styles.documents} aria-label={copy.sections}>
+				<section className="[&_article]:overflow-x-auto [&_article]:border-t [&_article]:border-line [&_article]:py-2 [&_article>:first-child]:mt-0 [&_h5]:mt-3 [&_h5]:mb-1.5" aria-label={copy.sections}>
 					<h5>
 						{copy.sections} ({sections.length})
 					</h5>
