@@ -59,7 +59,65 @@ def _category_hint(value: str) -> str | None:
     return None
 
 
+_DIGIT_NAMES = ("không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín")
+
+
+def literal_model_span(value: str, core: str):
+    """Match a complete catalog model, expanding only its digits/letter names."""
+    parts = re.findall(r"[A-Za-zÀ-ỹ]+|[0-9]+|[^\w\s]", core)
+    patterns = []
+    for part in parts:
+        if part.isdigit():
+            spoken = r"\s+".join(_DIGIT_NAMES[int(c)] for c in part)
+            patterns.append(r"(?:" + re.escape(part) + "|" + spoken + ")")
+        elif part.upper() == "X":
+            patterns.append(r"(?:x|ích)")
+        elif part.upper() == "Y":
+            patterns.append(r"(?:y|wai)")
+        else:
+            patterns.append(re.escape(part))
+    return re.search(r"(?<!\w)" + r"\s*".join(patterns) + r"(?!\w)", value, re.I)
+
+
+def normalize_catalog_models(value: str, products, *, trace=None):
+    # Resolve non-overlapping occurrences against the original input.
+    candidates = []
+    for product in products:
+        if "NGỪNG BÁN" in product["name"]:
+            continue
+        core = _core(product["name"])
+        offset = 0
+        while offset < len(value):
+            match = literal_model_span(value[offset:], core)
+            if not match:
+                break
+            start, end = offset + match.start(), offset + match.end()
+            candidates.append((start, end, core, product["sku"]))
+            offset = end
+    chosen = []
+    for item in sorted(candidates, key=lambda x: (x[0], -(x[1]-x[0]))):
+        if chosen and item[0] < chosen[-1][1]:
+            continue
+        variants = {x[2].casefold() for x in candidates if x[:2] == item[:2]}
+        if len(variants) == 1:
+            chosen.append(item)
+    for start, end, core, sku in reversed(chosen):
+        if value[start:end].casefold() == core.casefold():
+            continue
+        before = value
+        value = value[:start] + core + value[end:]
+        if trace is not None:
+            trace.append({"kind": "literal_catalog_model", "status": "accepted",
+                          "span_start": start, "span_end": end, "span": before[start:end],
+                          "replacement": core, "sku": sku, "text_before": before,
+                          "text_after": value, "reason": "complete_catalog_identifier"})
+    return value
+
+
 def _best_span(value: str, core: str) -> tuple[float, int, int]:
+    literal = literal_model_span(value, core)
+    if literal:
+        return (1.0, literal.start(), literal.end())
     tokens = list(_TOKEN.finditer(value))
     target = _plain(core)
     n = len(target.split())
@@ -147,7 +205,7 @@ def correct_turn(value: str, products: tuple[dict, ...]) -> tuple[str, list[dict
                      "reason": "catalog_and_span_match" if accepted else "unknown_or_insufficient_evidence"}
             if accepted:
                 _, start, end, product, core = selected
-                trace.update(span=current[start:end], replacement=core, sku=product["sku"])
+                trace.update(span=current[start:end], span_start=start, span_end=end, replacement=core, sku=product["sku"])
                 current = current[:start] + core + current[end:]
                 trace["text_after"] = current
             decisions.append(trace)

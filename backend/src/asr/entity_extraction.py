@@ -7,20 +7,21 @@ from collections import Counter
 from datetime import date
 from .catalog import get_products
 from .entity_primitives import extract_entities, MONEY_RE, money_values
-from .build_turns import _parse_vi_number
+from .build_turns import _parse_vi_number, number_to_words
 
 
-_WORD = r"(?:không|một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín|mười|mươi|trăm|nghìn|ngàn|triệu)"
+_WORD = r"(?:không|linh|lẻ|một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín|mười|mươi|trăm|nghìn|ngàn|triệu)"
 _NUMBER = rf"(?:\d+|{_WORD})(?:\s+(?:\d+|{_WORD})){{0,12}}"
 _SPOKEN_MONEY = re.compile(rf"\b{_NUMBER}\b", re.I)
 _NUMBER_WORDS = ("không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín")
 _ROLES = (
+    ("saving_vnd", re.compile(r"tiết kiệm|saving|giảm được", re.I)),
     ("min_free_ship_vnd", re.compile(r"đơn\s+từ|miễn\s+phí\s+vận\s+chuyển", re.I)),
     ("bulky_fee_vnd", re.compile(r"phụ\s+thu|hàng\s+cồng\s+kềnh", re.I)),
-    ("competitor_price_vnd", re.compile(r"bên\s+kia|bên\s+khác|chỗ\s+khác|đối\s+thủ", re.I)),
+    ("competitor_price_vnd", re.compile(r"bên\s+kia|bên\s+khác|chỗ\s+khác|cửa\s+hàng\s+khác|shop\s+khác|đối\s+thủ", re.I)),
     ("budget_vnd", re.compile(r"ngân\s+sách|tài\s+chính|(?:tầm|tâm|cầm)\s+giá|\btầm\b|hạn\s+mức", re.I)),
     ("list_price", re.compile(r"giá\s+(?:niêm\s+yết|gốc)", re.I)),
-    ("price_vnd", re.compile(r"giá\s+(?:ưu\s+đãi|khuyến\s+mãi|bán|hiện\s+tại|chính\s+hãng|chỉ\s+còn)|(?<!tầm )(?<!tâm )(?<!cầm )giá|tổng\s+số\s+tiền", re.I)),
+    ("price_vnd", re.compile(r"giá\s+(?:ưu\s+đãi|khuyến\s+mãi|bán|hiện\s+tại|chính\s+hãng|chỉ\s+còn)|(?<!tầm )(?<!tâm )(?<!cầm )giá|tổng(?:\s+số\s+tiền)?", re.I)),
 )
 
 
@@ -29,8 +30,8 @@ def _number(phrase: str) -> int | None:
     if phrase.isdigit():
         return int(phrase)
     tokens = [(_NUMBER_WORDS[int(t)] if t.isdigit() and len(t) == 1 else t) for t in phrase.split()]
-    if any(t.isdigit() for t in tokens):
-        return None
+    tokens = [word for token in tokens for word in
+              (number_to_words(int(token)).split() if token.isdigit() else [token])]
     if "triệu" in tokens and tokens[-1] in _NUMBER_WORDS[1:] and "nghìn" not in tokens and "ngàn" not in tokens:
         head = _parse_vi_number(" ".join(tokens[:-1]))
         if head and head % 1_000_000 == 0:
@@ -62,7 +63,7 @@ def _money_role(text: str, start: int) -> tuple[str, int]:
         return "order_id", 0
     cues = [(match.end(), role) for role, pattern in _ROLES for match in pattern.finditer(prefix)]
     if not cues:
-        return "price_vnd", 0
+        return "unclassified_money", 0
     role = max(cues)[1]
     if role == "price_vnd":
         # In "bên kia giá ...", the generic word "giá" does not turn a
@@ -84,6 +85,10 @@ def _money_role(text: str, start: int) -> tuple[str, int]:
 
 
 def _catalog_skus(text: str, products: tuple[dict[str, str], ...]) -> list[str]:
+    from .corrections.engine import normalize_catalog_models
+    text = normalize_catalog_models(text, products)
+    # Gift conditions do not identify the main item being discussed.
+    text = re.split(r"\b(?:tặng|quà tặng)\b", text, maxsplit=1, flags=re.I)[0]
     plain = unicodedata.normalize("NFD", text.lower())
     plain = "".join(c for c in plain if unicodedata.category(c) != "Mn")
     plain = re.sub(r"[^\w\s]", " ", plain)
@@ -140,7 +145,7 @@ def extract_turn_entities(text: str, raw_text: str | None = None, call_date: str
     evidence = {}
     for start, _, value in _money_mentions(text):
         role, score = _money_role(text, start)
-        if role == "order_id":
+        if role in {"order_id", "unclassified_money"}:
             continue
         if role not in evidence or score > evidence[role][1]:
             evidence[role] = (value, score)
@@ -150,10 +155,13 @@ def extract_turn_entities(text: str, raw_text: str | None = None, call_date: str
     skus = _catalog_skus(text, products if products is not None else get_products())
     if len(skus) == 1:
         entities["sku"] = skus[0]
-    if re.search(r"\bthanh\s+toán\s+(?:khi\s+nhận\s+hàng|cod|cê\s+ô\s+đê)\b", text, re.I):
+    if re.search(r"\bthanh\s+toán\s+(?:bằng\s+)?(?:khi\s+nhận\s+hàng|cod|cê\s+ô\s+đê)\b", text, re.I):
         entities["payment"] = "COD"
-    if re.search(r"\b(?:cần|để|phải)\s+(?:(?:chị|anh)\s+)?hỏi\s+(?:chồng|ông\s+xã)\b", text, re.I):
-        entities["blocker"] = "can hoi chong"
+    if re.search(r"\b(?:cần|để|phải)\s+(?:(?:chị|anh|cô|chú|bác|em|tôi|mình)\s+)?hỏi\s+(?:chồng|vợ|ông\s+xã|bà\s+xã|người\s+nhà)\b", text, re.I):
+        person = re.search(r"\bhỏi\s+(chồng|vợ|ông\s+xã|bà\s+xã|người\s+nhà)\b", text, re.I)
+        target = re.sub(r"\s+", " ", person.group(1).lower()) if person else "người nhà"
+        entities["blocker"] = ("can hoi chong" if target in {"chồng", "ông xã"} else
+                               "can hoi vo" if target in {"vợ", "bà xã"} else "can hoi nguoi nha")
     elif re.search(r"\b(?:bên\s+kia|bên\s+khác|so\s+sánh\s+giá)\b", text, re.I):
         entities["blocker"] = "so sanh gia"
     if re.search(r"\b(?:nhà\s+(?:mình|chị|anh)\s+)?có\s+bé\b(?![^,.]{0,20}\bkhông\b)", text, re.I):
@@ -176,14 +184,6 @@ def extract_turn_entities(text: str, raw_text: str | None = None, call_date: str
             value = _number(matches[-1].group(1))
             if value is not None:
                 entities[key] = value
-    sizes = [(match.start(), _number(match.group(1))) for match in re.finditer(rf"\bsize\s+({_NUMBER})\b", text, re.I)]
-    sizes = [(pos, value) for pos, value in sizes if value and 20 <= value <= 60]
-    for pos, value in sizes:
-        prefix = text[max(0, pos - 35):pos]
-        if re.search(r"đổi\s+(?:lên|sang)|muốn\s+đổi\s+lên", prefix, re.I):
-            entities["size_new"] = value
-        elif "size_old" not in entities:
-            entities["size_old"] = value
     new_size = re.search(rf"\bđổi\s+lên\s+(?:size\s+)?({_NUMBER})\b", text, re.I)
     if new_size:
         value = _number(new_size.group(1))
@@ -194,19 +194,97 @@ def extract_turn_entities(text: str, raw_text: str | None = None, call_date: str
     if re.search(r"\bđổi\s+size\b.*?\bmiễn\s+phí\b", text, re.I):
         entities["exchange_fee_vnd"] = 0
 
+    # Direct evidence from spoken attributes, without filling catalog values.
+    for key, cue in {
+        "warranty_months": r"warranty months", "return_days": r"return days",
+        "room_area_m2": r"room area mét vuông", "volume_ml": r"volume ml",
+        "stages": r"stages", "max_weight_kg": r"max weight ki lô gam",
+        "saving_vnd": r"saving đồng",
+    }.items():
+        match = re.search(rf"\b(?:{cue})\b.+?\blà\s+({_NUMBER})", text, re.I)
+        if match:
+            value = _number(match.group(1))
+            if value is not None:
+                entities[key] = value
+    for color, value in {"đen":"den","den":"den","trắng":"trang","trang":"trang","xám":"xam","xam":"xam","be":"be","xanh":"xanh","đỏ":"do"}.items():
+        if re.search(rf"\bmàu\s+{color}\b", text, re.I):
+            entities["color"] = value
+    for match in re.finditer(rf"\bsize\s+(XL|XXL|XS|L|M|S|{_NUMBER})\b", text, re.I):
+        token = match.group(1).strip()
+        value = token.upper() if re.fullmatch(r"[a-z]+", token, re.I) and token.upper() in {"XL","XXL","XS","L","M","S"} else _number(token)
+        if value is None:
+            continue
+        prefix = text[max(0,match.start()-45):match.start()]
+        entities["size"] = str(value)
+        if re.search(r"đổi\s+(?:lên|sang)", prefix, re.I):
+            entities["size_new"] = value
+        else:
+            if re.search(r"(?:cũ|đã mua|đã nhận|mới nhận|đang mang|đang đi)",prefix,re.I):
+                entities["size_old"] = value
+    alpha = re.search(r"\bsize\s+(e lờ|ích lờ|mờ|ét|lờ)\b", text, re.I)
+    if alpha:
+        value = {"e lờ":"L","lờ":"L","ích lờ":"XL","mờ":"M","ét":"S"}[alpha.group(1).lower()]
+        entities["size"] = value
+        if re.search(r"đổi\s+(?:lên|sang)", text[:alpha.start()], re.I):
+            entities["size_new"] = value
+    address = re.search(r"(?:địa chỉ(?:\s+(?:là|anh ở|chị ở))?|giao (?:tới|về))\s+(.+?)(?=\s+(?:nhé|nha|mẫu|thanh toán|tổng)\b|[,.?!]|$)", text, re.I)
+    if address and re.search(r"\b(?:số|đường|phố|ngõ|quận)\b", address.group(1), re.I):
+        value = re.split(r"\s+(?:(?:một|hai|ba|\d+)\s+(?:máy|chiếc|sản phẩm)|giá|thanh toán)\b", address.group(1), maxsplit=1, flags=re.I)[0]
+        value = re.sub(r"\s+(?:ạ|nhé|nha)\s*$", "", value, flags=re.I).strip()
+        value = re.sub(rf"\bsố\s+({_NUMBER})\b", lambda m: "số " + str(_number(m.group(1))) if _number(m.group(1)) is not None else m.group(), value, flags=re.I)
+        value = re.sub(rf"\b({_NUMBER})\s+(?=đường|phố|ngõ|quận)", lambda m: str(_number(m.group(1)))+" " if _number(m.group(1)) is not None else m.group(), value, flags=re.I)
+        value = re.sub(r"\b(đường|phố)\s+(.+)", lambda m: m.group(1).lower()+" "+m.group(2).title(), value, flags=re.I)
+        entities["address"] = value
+    if re.search(r"\b(?:cả nhà|gia đình)\b",text,re.I) and not text.rstrip().endswith("?"):
+        entities["use_case"] = "gia_dinh"
+    if re.search(r"\b(?:không có (?:trẻ|bé)|chỉ (?:có )?người lớn)\b",text,re.I):
+        entities["has_children"] = False
+    elif re.search(r"\b(?:nhà có|có con|có trẻ|có bé)\b",text,re.I) and not re.search(r"\bkhông\b",text,re.I):
+        entities["has_children"] = True
+
+    # Explicit field answers are extracted from the utterance, not a catalog row.
+    for key in ("material", "features"):
+        match = re.search(rf"\b{key}\b.+?\blà\s+(.+?)(?:[.!?]|$)", text, re.I)
+        if match:
+            entities[key] = match.group(1).strip()
+    successor = re.search(r"\bsuccessor\s+sku\b.+?\blà\s+(SKU(?:[-\s][A-Z0-9]+)+)", text, re.I)
+    if successor:
+        entities["successor_sku"] = re.sub(r"\s+", "-", successor.group(1).upper())
+    gift = re.search(r"\btặng\s+kèm\s+(.+?)(?=[.!?]|\s+mẫu này\b|$)",text,re.I)
+    if gift:
+        value = gift.group(1).strip()
+        value = re.sub(rf"\b({_NUMBER})\b", lambda m: str(_number(m.group(1))) if _number(m.group(1)) is not None else m.group(), value, flags=re.I)
+        entities["gift"] = value[:1].upper()+value[1:]
+    promo = re.search(r"\b(?:mã khuyến mãi|mã ưu đãi|ưu đãi|khuyến mãi)\s+([A-Z]+-[A-Z0-9]+)\b",text,re.I)
+    if promo:
+        entities["promo_code"] = promo.group(1).upper()
+
     order = re.search(rf"\b(?:mã\s+đơn|đơn)(?:\s+(?:của|anh|chị|là|em)){{0,4}}\s+(?:ô\s+đê|od)\s+({_NUMBER})\b", text, re.I)
     if order:
         value = _number(order.group(1))
         if value is not None and value >= 1000:
             entities["order_id"] = f"OD{value}"
     expiry = re.search(rf"\b(?:đến\s+hết|hết\s+hạn)\s+ngày\s+({_NUMBER})\s+tháng\s+({_NUMBER})\b", text, re.I)
-    if expiry and call_date:
-        day, month = _number(expiry.group(1)), _number(expiry.group(2))
+    if expiry:
+        month_words = re.split(r"\s+năm\s+", expiry.group(2), maxsplit=1, flags=re.I)
+        day, month = _number(expiry.group(1)), _number(month_words[0])
+        explicit_year = _number(month_words[1]) if len(month_words) == 2 else None
+        year = explicit_year or (date.fromisoformat(call_date).year if call_date else None)
         if day and month:
             try:
-                entities["promo_expiry"] = date(date.fromisoformat(call_date).year, month, day).isoformat()
+                if year:
+                    entities["promo_expiry"] = date(year, month, day).isoformat()
+                else:
+                    date(2000, month, day)  # Validate day/month without inventing a year.
+                    entities["promo_expiry_partial"] = f"--{month:02d}-{day:02d}"
             except ValueError:
                 pass
+    for key in ("material", "features", "gift"):
+        if key in entities:
+            for pattern, replacement in ((r"\beva\b", "EVA"), (r"\bhepa\b", "HEPA"),
+                                         (r"\bh13\b", "H13"), (r"\buv\b", "UV"),
+                                         (r"\bairpure\b", "AirPure")):
+                entities[key] = re.sub(pattern, replacement, entities[key], flags=re.I)
     return entities, evidence
 
 
@@ -240,3 +318,6 @@ def attach_entities(dialogue: dict, call_date: str | None = None, *,
     dialogue["turns"] = enriched["turns"]
     dialogue["entities"] = enriched["entities"]
     dialogue["entity_relation_evidence"] = enriched["entity_relation_evidence"]
+    dialogue["entity_field_evidence"] = enriched["entity_field_evidence"]
+    if "entity_warnings" in enriched:
+        dialogue["entity_warnings"] = enriched["entity_warnings"]

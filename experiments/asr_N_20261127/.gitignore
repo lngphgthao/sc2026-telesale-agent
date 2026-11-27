@@ -1,0 +1,15 @@
+__pycache__/
+timing/
+N1a_timing/
+verification/
+reference/
+all_turns.json
+changed_turns.json
+wins.json
+losses.json
+bridges.json
+boundaries.json
+boundary_losses.json
+false_positives.json
+turns.csv
+*.log

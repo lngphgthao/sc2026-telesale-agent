@@ -39,6 +39,13 @@ _NUMBER_WORDS = {
 
 def extract_entities(hypothesis: str) -> dict:
     """Extract only values present in the ASR hypothesis; never copy ground truth."""
+    # Regional variants are accepted only in a contiguous, introduced digit sequence.
+    digit = r"(?:không|hông|hồng|một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín|\d+)"
+    hypothesis = re.sub(
+        rf"\b(?:số(?: điện thoại)?|điện thoại|sđt)\s+(?:là\s+)?({digit}(?:\s+{digit}){{7,}})\b",
+        lambda m: re.sub(r"\b(?:hông|hồng)\b", "không", m.group(), flags=re.I),
+        hypothesis, flags=re.I,
+    )
     amounts = money_values(hypothesis)
     entities = {}
     if len(amounts) == 1: entities["price_vnd"] = next(iter(amounts))
@@ -50,5 +57,6 @@ def extract_entities(hypothesis: str) -> dict:
         number = "".join(t if t.isdigit() else str(_NUMBER_WORDS[t]) for t in tokens)
         if len(number) == 10 and number.startswith("0"):
             phones.add(number)
+    phones = {p for p in phones if len(p) == 10 and p.startswith("0")}
     if len(phones) == 1: entities["phone"] = phones.pop()
     return entities

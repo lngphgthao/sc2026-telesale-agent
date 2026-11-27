@@ -9,7 +9,12 @@ streaming cùng Silero VAD vào `.models/`. Bỏ `--with-vad` nếu chỉ dùng 
 Thêm `--with-qwen` vào cùng lệnh để cài `llama-server` qua WinGet trên Windows
 (nếu chưa có) và tải Qwen3-0.6B Q8 vào `.models/qwen3-0.6b/`.
 Thêm `--with-diarization` để tải hai trọng số tách giọng của sherpa-onnx.
-Script in các đường dẫn cần đặt trong `config.env`; nó không tự sửa file cấu hình.
+Sau khi tải, script kiểm tra nạp model offline và streaming, mỗi thành phần một
+process để giải phóng bộ nhớ. `--with-vad` hoặc `--with-diarization` thêm bước
+kiểm tra Silero VAD; `--with-diarization` thêm bước kiểm tra diarization. Model
+đã đúng SHA-256 không tải lại. Zipformer kiểm tra file cần thiết đã tồn tại;
+bước nạp cuối phát hiện file không hợp lệ. Script in các đường dẫn cần đặt trong
+`config.env`; nó không tự sửa file cấu hình.
 Nhận diện SKU cần `SUPABASE_DATABASE_URL` và bảng `public.products` đã được nạp.
 Danh mục được giữ trong bộ nhớ tối đa 5 phút; nếu không tải hoặc làm mới được,
 ASR báo lỗi thay vì dùng danh mục cũ. CLI tự đọc `.env` và `config.env` ở gốc repo.
@@ -47,32 +52,73 @@ mại**, bản LICENSE được giữ cạnh checkpoint. Nếu `config.env` từ
 `.models/speaker-diarization/sherpa-onnx-reverb-diarization-v1/model.onnx` rồi khởi
 động lại backend. Không cần PyTorch/SpeechBrain cho cấu hình được chọn.
 
-Bật bằng `--diarization`. Luồng mới: Reverb xác định vùng có lời/chồng lời → Silero
-lọc vùng có tiếng nói, giữ timeline → cửa sổ embedding tối đa 3 giây → ERes2Net →
-phân cụm hai giọng → dùng đoạn >=1,5 giây, ít chồng lời làm centroid có trọng số.
-Đoạn ngắn chỉ được gán khi cosine >=0,25 và chênh hai cụm >=0,08; nếu thiếu căn cứ
-thì `speaker_id=null`. Không đủ hai đoạn sạch thì không cưỡng ép nhãn hai giọng.
-Các ngưỡng này là cấu hình thử TTS, chưa được hiệu chỉnh trên audio người thật.
+Bật bằng `--diarization`. Luồng hiện tại dùng vùng tiếng nói và khoảng nghỉ làm
+ứng viên lượt; cửa sổ embedding không tự trở thành lượt nhận dạng.
+Silero chạy không đệm để đo khoảng nghỉ; phần Reverb thấy tiếng mà Silero chưa
+bao phủ được giữ làm ứng viên chưa chắc chắn. Cửa sổ giọng dài tối đa 3 giây,
+bước 0,75 giây; cửa sổ cuối lùi trong cùng vùng, không tạo đuôi ngắn độc lập.
+Các đoạn sạch >=1,5 giây tạo đại diện hai giọng. Mọi cửa sổ được kiểm tra lại
+bằng cosine >=0,25, margin >=0,08; hai đại diện quá giống nhau (>0,85) để unknown.
+Một thay đổi giọng cần ít nhất hai cửa sổ liên tiếp hỗ trợ; cửa sổ đơn bất thường
+giữ chưa rõ. Câu ngắn độc lập vẫn giữ riêng khi chưa xác định được giọng.
+Hai vùng liên tiếp cùng giọng có thể nối khi nghỉ <=0,5 giây; khoảng nghỉ gần
+1 giây giữ ranh giới ứng viên, không tự suy người tiếp theo. Các ngưỡng chưa
+được đánh giá trên bộ audio sau lần sửa này.
 
-Các cửa sổ liên tiếp cùng giọng rõ, cách nhau <=0,35 giây được nối **trước** ASR
-để tránh cắt ngang từ. Không nối hai cửa sổ chưa rõ giọng. Sau khi nhận dạng mới
-ánh xạ giọng sang A/C theo lời thoại. Hai cụm có một vai rõ có thể suy vai đối diện;
-bằng chứng mâu thuẫn hoặc cụm giọng chưa rõ giữ `speaker=null`. `speaker_id` chỉ có
-ý nghĩa trong một file, không phải danh tính. `--single-speaker-customer` khai báo
-file một giọng khách, dùng một cụm. Không lấy nhãn từ ground truth/sidecar.
+Vùng lời độc lập <=1,5 giây có khoảng nghỉ >=120 ms trên mỗi phía có hàng xóm
+được đánh dấu `short_turn_candidate` và giải mã riêng trước khi xét ghép sau ASR.
+Đuôi ngắn nằm trong vùng liên tục không dùng luật
+này. Nếu toàn bộ text là phản hồi trong danh sách như “ừ”, “vâng”, “dạ”,
+“không”, “đúng rồi”, đồng thời vùng mục tiêu có tiếng nói, kết quả ghi
+`short_response_confirmed` và `protection_reason=protected_short_response`.
+Không cắt từ đầu câu dài, không suy vai A/C từ danh sách này. Các ngưỡng cần
+kiểm chứng bằng benchmark audio.
 
-Kết quả có `diarization_method=reverb_eres2net_vad_clean`, `diarization_spans`
-giữ các cửa sổ giọng gốc, `asr_segments` giữ đoạn đã thực sự giải mã, còn
-`decode_start`/`decode_end` ghi khoảng audio có đệm. `processing_phases_seconds`
+Trong `candidate_regions`, vùng hợp nhất được rà lại bằng RMS theo frame 10 ms.
+Khoảng yên lặng >=650 ms được giữ thành ranh giới dù Reverb đánh dấu speech;
+nếu Reverb cũng đánh dấu im lặng thì ngưỡng là 350 ms. Ngưỡng RMS theo vùng
+là 3% percentile 75, giới hạn [0,00001; 0,003]. Cần >=100 ms audio trên ngưỡng
+ở mỗi phía; giữ 40 ms mép khoảng nghỉ. Đây là ngưỡng ban đầu, chưa bảo đảm
+tổng quát cho audio nhiễu/giọng thật. Các ranh giới có `boundary_lock_before/after`
+và `pause_evidence_before/after` được giữ qua diarization, ASR và build_turns;
+chunk nội bộ của cùng lượt vẫn ghép được. Các cờ lock chỉ giữ nguồn bằng chứng:
+sau ASR, `continuation_decision` có thể xét lại khoảng nghỉ cùng giọng. Giữ riêng
+giọng chưa rõ, chuyển giọng, phản hồi độc lập và khoảng nghỉ lời thực >=0,9 giây.
+Ngưỡng ghép thường vẫn là 0,5 giây; một số dấu hiệu tiếp nối hẹp có thể cho phép
+xét ghép dưới 0,9 giây. Đây là heuristic, chưa phải bộ hiểu câu hoàn chỉnh.
+`speech_start/end` đo bằng năng lượng tương đối trong vùng mục tiêu, khác với
+`decode_start/end` chứa padding. Audio toàn số 0 bị bỏ; audio gần im lặng chỉ
+bị bỏ khi không có Silero hỗ trợ. Các vùng bỏ được lưu trong `skipped_audio_regions`.
+Ground truth không tham gia tách vùng.
+
+Benchmark hỗ trợ `--catalog-snapshot PATH` và `--qwen 0` để cố định cấu hình.
+`--mode oracle-text` đưa lời chuẩn qua cùng hậu xử lý/entity (không gọi ASR,
+không dùng entity GT làm đầu vào). Chế độ này dùng khoảng thời gian nhân tạo
+để giữ idx; chỉ dùng chẩn đoán entity, không báo chất lượng âm học hay tốc độ ASR.
+
+Ranh giới chuyển giọng nội bộ có thể dịch tối đa 80 ms đến frame ít năng lượng
+nếu có bằng chứng. ASR chia vùng dài thành đoạn <=15 giây tại điểm ít năng lượng,
+giữ `turn_group_id` để ghép lại sau giải mã; không ghép qua đoạn giải mã rỗng.
+Đệm tối đa 160 ms chỉ mở rộng input ASR và bị giới hạn bởi đoạn lân cận.
+Kết quả dùng `diarization_method=reverb_eres2net_speech_regions`, lưu
+`voice_evidence`, `boundary_reason`, `voice_reason`, `merge_reason` khi có,
+`asr_segments` và khoảng giải mã. `idx` được tạo sau bước ghép lượt.
+Vai A/C vẫn được suy từ transcript sau nhận dạng. Model ASR được cấu hình như
+trước; lần sửa này không tự chuyển checkpoint sang Cabin r2.
+
+Hai cụm có một vai rõ có thể suy vai đối diện; bằng chứng mâu thuẫn hoặc cụm
+giọng chưa rõ giữ `speaker=null`. `speaker_id` chỉ có ý nghĩa trong một file.
+`--single-speaker-customer` khai báo file một giọng khách. Không đọc GT/sidecar.
+`diarization_spans` giữ các vùng lời trước khi chia đoạn ASR. `processing_phases_seconds`
 ghi thời gian nạp model diarization, segmentation, VAD, embedding, clustering và
 ASR. Model segmentation/embedding được giữ trong bộ nhớ theo đường dẫn/cấu hình;
 đổi trọng số cần khởi động lại tiến trình. `asr_time_seconds` vẫn đo toàn bước tách
 và giải mã, không gồm FFmpeg, nạp Zipformer hoặc hậu xử lý.
 
 Các cờ `--diarization-threshold`, `--diarization-min-duration-on/off` chỉ giữ để
-lệnh cũ không lỗi; recipe mới dùng các thiết lập vùng lời cố định đã thử, không
-điều chỉnh bằng các cờ native này. Khi không phát hiện vùng lời nào mới chuyển
-về silence/Silero và ghi `fallback_silence`; thiếu model phải báo lỗi.
+lệnh cũ không lỗi; recipe dùng các thiết lập vùng lời cố định, không điều chỉnh
+bằng các cờ native này. Không phát hiện vùng lời thì trả danh sách rỗng;
+thiếu model phải báo lỗi.
 
 Ví dụ PowerShell:
 
@@ -139,7 +185,7 @@ Với file audio, `silence` vẫn là cách tách đoạn mặc định. Để *
 
 ```powershell
 $env:PYTHONPATH='backend'
-.\.venv\Scripts\python.exe -m src.asr.audio.download_vad
+.\.venv\Scripts\python.exe scripts/setup_asr.py --with-vad --skip-pip
 .\.venv\Scripts\python.exe -m src.asr 'D:\recordings\call-001.wav' --call-id call-001-silero --model-dir .models\zipformer-30m-rnnt --output-dir backend\src\asr\outputs\vad_trial --segmentation-method silero --vad-model-path .models\silero-vad\silero_vad.onnx
 ```
 
@@ -254,7 +300,7 @@ Module không đọc sidecar JSON cạnh audio, `speaker_turns`, metadata TTS ho
 - `text`, `full_text`: văn bản sau chuẩn hóa, hai tên cùng nội dung.
 - `entities`: entity cấp cuộc gọi, hoặc `{}` khi không tìm thấy.
 - `turns` **hoặc** `speaker_segments`: các đoạn gồm `idx`, `speaker`, `start`, `end`, `raw_text`, `text`, `confidence`, `role_source`, `entities`, và `callback` nếu có. Khi diarization thành công, mỗi đoạn có thêm `speaker_id` (chỉ ổn định trong cùng file). Mốc thời gian tính bằng giây; vai chưa rõ là JSON `null`.
-- `diarization_method`: `none`, `reverb_eres2net_vad_clean` hoặc `fallback_silence` cho file audio.
+- `diarization_method`: `none` hoặc `reverb_eres2net_speech_regions` cho file audio hiện tại; kết quả cũ có thể dùng `reverb_eres2net_vad_clean` hoặc `fallback_silence`.
 - `mean_confidence`: trung bình confidence các đoạn; không phải xác suất chính xác của toàn bộ cuộc gọi. Engine dùng giá trị dự phòng 0.85 khi thiếu token probability.
 - `is_empty`, `segmentation_method` (hiện là `"silence"`).
 - `audio_duration_seconds`, `asr_time_seconds`: thời lượng WAV và thời gian tách đoạn/giọng cùng giải mã; không gồm chuyển audio và lần nạp Zipformer ban đầu.
@@ -272,14 +318,14 @@ File từng cuộc chứa trực tiếp object hội thoại; file gộp bọc n
 
 ```json
 {
-  "call-001": {
-    "transcript_id": "call-001",
-    "raw_text": "hẹn gọi lại ngày mai lúc ba giờ chiều",
-    "text": "hẹn gọi lại ngày mai lúc 3 giờ chiều",
-    "entities": {},
-    "recorded_at": "2026-11-01T09:30:00+07:00",
-    "call_date": "2026-11-01"
-  }
+	"call-001": {
+		"transcript_id": "call-001",
+		"raw_text": "hẹn gọi lại ngày mai lúc ba giờ chiều",
+		"text": "hẹn gọi lại ngày mai lúc 3 giờ chiều",
+		"entities": {},
+		"recorded_at": "2026-11-01T09:30:00+07:00",
+		"call_date": "2026-11-01"
+	}
 }
 ```
 
@@ -344,6 +390,40 @@ dialogue = await run_in_threadpool(
 
 Tầng gọi cần xử lý: thiếu file (`FileNotFoundError`), ID/timestamp sai (`ValueError`), ID trùng (`FileExistsError`), lỗi FFmpeg (`subprocess.CalledProcessError`) và lỗi nạp/suy luận sherpa-onnx.
 
+## Mặc định xử lý file cuộc gọi (cập nhật sau N)
+
+Các điểm đọc code theo thứ tự luồng:
+
+- `pipeline.py`: điều phối tiền xử lý, chọn U1/U3, nhận dạng và hậu xử lý.
+- `audio/diarization.py`: điều phối Reverb, Silero, embedding và gom cụm giọng.
+- `audio/file_recovery_policy.py`: gom logic U1 và U3, gồm cổng VAD thích nghi,
+  phát hiện cầu recovery và kiểm tra khác giọng. Các ngưỡng giữ như bản đã chấm.
+- `audio/acoustic_recovery_policy.py`: chỉ re-export để tương thích import cũ,
+  không chứa một bản sao thuật toán.
+- `audio/speech_turns.py`: tạo vùng, giữ ranh giới và ghép các phần của lượt.
+- `audio/zipformer_engine.py`: cắt audio có padding, giải mã, gán vai và gom lượt.
+- `build_turns.py`, các module entity/callback/corrections: xử lý sau nhận dạng.
+
+Các file re-export ở gốc `asr` phục vụ đường import cũ. Streaming và hậu xử lý
+entity vẫn có trách nhiệm riêng; gom chúng vào diarization sẽ làm khó theo dõi hơn.
+
+CLI `python -m src.asr` và `transcribe_file()` mặc định bật diarization hai người,
+phân đoạn Silero và U3. Hai biến sau mặc định là `1` cả khi chưa khai báo;
+`config.env` cung cấp cùng cấu hình:
+
+```dotenv
+ASR_FILE_RECOVERY_ENABLED=1
+ASR_FILE_ACOUSTIC_GATE_ENABLED=1
+```
+
+CLI nạp `.env` tại gốc dự án; biến đã đặt trong tiến trình được ưu tiên.
+Đặt cờ thứ hai `0` để chạy U1; đặt cờ thứ nhất `0` để chạy E0.
+`--no-diarization` tắt tách người; `--single-speaker-customer` khai báo một khách.
+Upload giao diện vẫn truyền `diarization=False`, micro dùng OnlineRecognizer.
+Beam mặc định 4 và padding 0,16 giây. Đây là cấu hình đã chọn, không đảm bảo
+mọi audio mới đều khớp lượt GT. Benchmark K/N lưu cấu hình lịch sử;
+guard hash của runner đóng băng sẽ yêu cầu ghi nhận phiên bản nguồn mới sau thay đổi này.
+
 ## 7. Kiểm thử và giới hạn
 
 ```powershell
@@ -364,11 +444,12 @@ python make_audio.py --backend gemini                   # cần GEMINI_API_KEY
 python make_audio.py --backend recorded --recordings recordings\   # ghép bản thu thành viên
 ```
 
-Kết quả là `audio/<id>.wav` và `audio/<id>.segments.json` cạnh `ground_truth.json`. Chạy CLI ASR cho từng file với `--call-id D01` (…`D04`), chép `hypotheses.json` vào cùng thư mục rồi `python ..\evaleference_eval.py --asr .` để có WER/CER, entity accuracy và diarization. Số đo trên audio TTS hoặc audio tự thu chỉ để phân tích lỗi, không dùng xếp hạng. Bộ tự làm: M1 tổng ≥ 40 cuộc và ≥ 60 phút (M2: ≥ 100 cuộc, ≥ 3 giờ), được trộn TTS và giọng thành viên, không dùng ghi âm khách thật; ghi rõ vùng miền còn thiếu.
+Kết quả là `audio/<id>.wav` và `audio/<id>.segments.json` cạnh `ground_truth.json`. Chạy CLI ASR cho từng file với `--call-id D01` (…`D04`), chép `hypotheses.json` vào cùng thư mục rồi `python ..\eval
+eference_eval.py --asr .` để có WER/CER, entity accuracy và diarization. Số đo trên audio TTS hoặc audio tự thu chỉ để phân tích lỗi, không dùng xếp hạng. Bộ tự làm: M1 tổng ≥ 40 cuộc và ≥ 60 phút (M2: ≥ 100 cuộc, ≥ 3 giờ), được trộn TTS và giọng thành viên, không dùng ghi âm khách thật; ghi rõ vùng miền còn thiếu.
 
 Quy tắc entity của BTC:
 
-- Trường được nhắc nhiều giá trị là list trong ground truth (`entities_multi`); hypothesis khớp một phần tử bất kỳ là đúng. Pipeline luôn xuất **một giá trị vô hướng** mỗi trường; với `phone`/`order_id` mâu thuẫn, giữ giá trị nhắc sau cùng.
+- Trường được nhắc nhiều giá trị là list trong ground truth (`entities_multi`); hypothesis khớp một phần tử bất kỳ là đúng. Pipeline luôn xuất **một giá trị vô hướng** mỗi trường. `phone` và `order_id` mâu thuẫn thì bỏ trường đó, không chọn một giá trị. Địa chỉ chỉ giữ khi mọi mention cùng một chỗ; khi đó ưu tiên bản có “đường” hoặc “phố”.
 - Bản chặt theo lượt ghép `turns[].idx` của hypothesis với ground truth. `idx` hiện là số thứ tự segment ASR (segment rỗng bị bỏ qua), nên chỉ báo cáo `entity_accuracy_per_turn` khi segment khớp một-một với lượt thoại.
 
 Các quy tắc chuẩn hóa, suy luận vai và entity giữ giới hạn của nguồn. Một key tiền có thể chỉ giữ một giá trị tổng hợp; lỗi ASR có thể còn trong `text`. Danh mục sản phẩm đọc từ Supabase và cache 5 phút; thiếu kết nối thì bước gắn SKU báo lỗi. Không dùng transcript tham chiếu để sửa kết quả audio mới.
