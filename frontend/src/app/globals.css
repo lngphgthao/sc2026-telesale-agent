@@ -89,6 +89,49 @@
 	--font-display: var(--display);
 
 	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+	/* Storefront motion (keyframes below). Names carry an sf- prefix: aurora.css has its own rise/draw/sweep/bounce. */
+	--animate-sf-rise: sf-rise 0.35s var(--ease-out-expo) both;
+	--animate-sf-rise-slow: sf-rise 0.5s var(--ease-out-expo) both;
+	--animate-sf-card: sf-rise 0.7s var(--ease-out-expo) forwards;
+	--animate-sf-chip: sf-rise 0.5s var(--ease-out-expo) forwards;
+	--animate-sf-memo: sf-rise 0.6s var(--ease-out-expo) forwards;
+	--animate-sf-draw: sf-draw 2.2s var(--ease-out-expo) 0.9s forwards;
+	--animate-sf-sweep: sf-sweep 0.6s var(--ease-out-expo) forwards;
+	--animate-sf-dot: sf-dot 1s infinite;
+}
+
+@keyframes sf-rise {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes sf-draw {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+@keyframes sf-sweep {
+	to {
+		background-size: 100% 100%;
+	}
+}
+@keyframes sf-dot {
+	0%,
+	60%,
+	100% {
+		transform: none;
+		opacity: 0.5;
+	}
+	30% {
+		transform: translateY(-4px);
+		opacity: 1;
+	}
 }
 
 @layer components {

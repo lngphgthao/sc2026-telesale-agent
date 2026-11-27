@@ -13,7 +13,7 @@
 | Tên file | `<SKU>.webp` (ví dụ `SKU-AP-X.webp`), đúng chữ hoa/thường của danh mục. Danh sách SKU ở `BTC-cap-nhat-11-2026/catalog/products.json` |
 | Ảnh theo màu | `<SKU>-<màu>.webp` (ví dụ `SKU-SN-RUN1-den.webp`) |
 
-Hiện có 51 file WebP, mỗi SKU còn bán đều có ảnh chính, tổng khoảng 1,6 MB. **13 ảnh theo màu chưa được giao diện nào dùng**: trang chi tiết mới hiển thị các phiên bản dạng chữ, chưa đổi ảnh theo màu đã chọn.
+Trang chi tiết dùng ảnh `<SKU>-<màu>.webp` theo màu đang chọn, giữ nguyên ảnh khi đổi size. Nếu thiếu ảnh màu, giao diện dùng ảnh chính; nếu ảnh chính cũng lỗi thì hiện biểu tượng ngành hàng.
 
 ## Thêm hoặc thay ảnh
 

@@ -5,9 +5,19 @@ import type { CustomerChannel } from "@/features/portal/types";
 import { useI18n } from "@/lib/i18n/provider";
 import { Icon, type IconName } from "@/lib/icons";
 import { ChannelMark } from "./channel-badge";
+import { TELEGRAM_BOT_URL } from "./contact-links";
 import { CATEGORY_SLUG, type Industry } from "./industries";
 import { useOpenChat } from "./storefront-shell";
-import styles from "./storefront.module.css";
+
+/** The three hero cards share motion and elevation; each has its own box, position and delay. */
+const CARD =
+	"absolute rounded-[22px] p-3.5 opacity-0 shadow-lift animate-sf-card motion-reduce:opacity-100";
+const CARD_PLAIN = `${CARD} w-[min(330px,78%)] border border-edge bg-pop`;
+const CARD_A = `${CARD_PLAIN} top-1.5 left-0 -rotate-2 [animation-delay:.15s]`;
+const CARD_B = `${CARD_PLAIN} top-[150px] right-0 [animation-delay:.45s] max-[520px]:top-[140px]`;
+const CARD_C = `${CARD} top-[300px] left-[6%] w-[min(380px,88%)] border-[1.5px] border-transparent [background:linear-gradient(var(--pop),var(--pop))_padding-box,var(--grad-pop)_border-box] [animation-delay:.8s] max-[520px]:top-[280px] max-[520px]:left-0 max-[520px]:w-full`;
+const QUOTE =
+	"mt-2.5 rounded-[16px_16px_16px_5px] border border-line bg-hov px-3 py-[9px] text-[13px] leading-[1.5] text-body [&_mark]:animate-sf-sweep [&_mark]:rounded-[4px] [&_mark]:px-0.5 [&_mark]:font-semibold [&_mark]:text-ink [&_mark]:[background:linear-gradient(var(--said),var(--said))_no-repeat_0_100%/0%_100%]";
 
 const REACH: CustomerChannel[] = ["Zalo", "Facebook", "Phone"];
 const INDUSTRY_TILES: Array<{ key: Industry; icon: IconName; tone: string }> = [
@@ -90,58 +100,73 @@ export function HomeView() {
 								{channel === "Phone" ? copy.hotline : t.channels[channel].label}
 							</button>
 						))}
+						<a
+							href={TELEGRAM_BOT_URL}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label={t.storefront.chat.telegram}
+							className="inline-flex h-10 min-w-[124px] items-center justify-center gap-2 rounded-full border border-edge bg-hov pr-3.5 pl-2.5 text-[13px] font-semibold text-ink no-underline shadow-glass hover:bg-pop max-[520px]:min-w-0 max-[520px]:flex-1"
+						>
+							<ChannelMark channel="Telegram" />
+							Telegram
+						</a>
 					</div>
 				</div>
 
 				<div
-					className={styles.thread}
+					className="relative h-[520px] max-[1000px]:mx-auto max-[1000px]:w-full max-[1000px]:max-w-[520px] max-[520px]:h-[470px]"
 					role="img"
 					aria-label={copy.illustrationAria}
 				>
 					<svg
-						className={styles.threadLine}
+						className="pointer-events-none absolute inset-0 size-full overflow-visible"
 						viewBox="0 0 500 520"
 						preserveAspectRatio="none"
 						aria-hidden="true"
 					>
-						<path d="M120 120 C 60 200, 300 150, 330 240 S 120 290, 170 330" />
+						<path
+							d="M120 120 C 60 200, 300 150, 330 240 S 120 290, 170 330"
+							className="animate-sf-draw fill-none stroke-sen stroke-2 opacity-75 [stroke-dasharray:900] [stroke-dashoffset:900] [stroke-linecap:round] motion-reduce:[stroke-dashoffset:0]"
+						/>
 					</svg>
-					<div className={`${styles.card} ${styles.cardA}`} aria-hidden="true">
+					<div className={CARD_A} aria-hidden="true">
 						<CardHead
 							channel="Zalo"
 							label={t.channels.Zalo.label}
 							who={copy.customer}
 							time="12/10"
 						/>
-						<div className={styles.quote}>
+						<div className={`${QUOTE} [&_mark]:[animation-delay:1.1s]`}>
 							<Said parts={copy.zaloText} />
 						</div>
 					</div>
-					<div className={`${styles.card} ${styles.cardB}`} aria-hidden="true">
+					<div className={CARD_B} aria-hidden="true">
 						<CardHead
 							channel="Facebook"
 							label={t.channels.Facebook.label}
 							who={copy.customer}
 							time="03/11"
 						/>
-						<div className={styles.quote}>
+						<div className={`${QUOTE} [&_mark]:[animation-delay:1.5s]`}>
 							<Said parts={copy.fbText} />
 						</div>
 					</div>
-					<div className={`${styles.card} ${styles.cardC}`} aria-hidden="true">
+					<div className={CARD_C} aria-hidden="true">
 						<CardHead
 							channel="Phone"
 							label={copy.hotline}
 							who={copy.today}
 							time="09:41"
 						/>
-						<div className={styles.reply}>{copy.hotlineText}</div>
-						<div className={`${styles.recall} mt-2.5 flex flex-wrap gap-1.5`}>
+						<div className="mt-2.5 ml-[26px] rounded-[16px_16px_5px_16px] bg-[image:var(--grad)] px-3 py-[9px] text-[13px] leading-[1.5] text-white shadow-glow">
+							{copy.hotlineText}
+						</div>
+						<div className="mt-2.5 flex flex-wrap gap-1.5">
 							{copy.recall.map((item, index) => (
 								<span
 									key={item}
 									style={{ "--i": index } as React.CSSProperties}
-									className="inline-flex items-center gap-1 rounded-full bg-(--said) px-2.5 py-1 text-[11.5px] font-semibold text-sen-ink [&_.ico]:size-3"
+									className="inline-flex animate-sf-chip items-center gap-1 rounded-full bg-(--said) px-2.5 py-1 text-[11.5px] font-semibold text-sen-ink opacity-0 [animation-delay:calc(2.6s_+_var(--i)_*_0.15s)] motion-reduce:opacity-100 [&_.ico]:size-3"
 								>
 									<Icon name="thread" />
 									{item}
@@ -150,7 +175,7 @@ export function HomeView() {
 						</div>
 					</div>
 					<div
-						className={`${styles.memo} flex items-center gap-2.5 rounded-[16px] border border-edge bg-panel px-3.5 py-2.5 text-[12.5px] text-body shadow-glass`}
+						className={`absolute -right-[2%] -bottom-[18px] animate-sf-memo opacity-0 [animation-delay:3.2s] motion-reduce:opacity-100 max-[520px]:hidden flex items-center gap-2.5 rounded-[16px] border border-edge bg-panel px-3.5 py-2.5 text-[12.5px] text-body shadow-glass`}
 						aria-hidden="true"
 					>
 						<b className="font-display text-[22px] leading-none font-semibold text-ink">

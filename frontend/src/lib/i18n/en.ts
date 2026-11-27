@@ -181,6 +181,17 @@ export const en = {
 			warranty: (months: number) => `${months}-month warranty`,
 			noWarranty: "No warranty · 7-day returns",
 			variants: "Options",
+			color: "Color",
+			size: "Size",
+			colorNames: {
+				den: "Black",
+				trang: "White",
+				xam: "Gray",
+				be: "Beige",
+				navy: "Navy",
+			},
+			surcharge: (amount: string) =>
+				`The selected option adds ${amount} to the base price (included in the displayed price).`,
 			variantStock: (n: number) => (n > 0 ? `${n} left` : "Out of stock"),
 			priceDelta: (amount: string) => `+${amount}`,
 			ask: "Ask the assistant about this product",
@@ -225,10 +236,10 @@ export const en = {
 			Zalo: "Chat on Zalo",
 			Facebook: "Message on Facebook",
 			Phone: "Call the hotline",
+			Telegram: "Chat on Telegram",
 		},
 		chat: {
 			title: "Vectoriis assistant",
-			online: "Online · usually replies in seconds",
 			guest: "guest",
 			defaultName: "Customer",
 			introTitle: "Hi! Where would you like to chat?",
@@ -236,14 +247,9 @@ export const en = {
 				"Pick the channel you use; next time the assistant will recognise you.",
 			channelsAria: "Channel",
 			web: "Web chat",
+			telegram: "Open the Telegram bot (new tab)",
 			webNote:
 				"Start right away, no details needed. Want the assistant to remember you next time? Choose Zalo, Facebook or the hotline.",
-			hints: {
-				Zalo: "Your Zalo account ID, so the assistant knows you when you come back.",
-				Facebook: "Your Facebook (Messenger) account ID.",
-				Phone:
-					"The number you are calling from. You can type or use the full page for voice.",
-			},
 			start: "Start chatting",
 			startVia: (channel: string) => `Start chatting on ${channel}`,
 			or: "or",

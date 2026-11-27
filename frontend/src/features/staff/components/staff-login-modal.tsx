@@ -6,7 +6,15 @@ import { Icon } from "@/lib/icons";
 import { signIn } from "../actions";
 
 /** Staff sign-in as a modal over the storefront; success redirects to `next` (the staff overview by default). */
-export function StaffLoginModal({ open, next, onClose }: { open: boolean; next: string; onClose: () => void }) {
+export function StaffLoginModal({
+	open,
+	next,
+	onClose,
+}: {
+	open: boolean;
+	next: string;
+	onClose: () => void;
+}) {
 	const { t } = useI18n();
 	const copy = t.staffLogin;
 	const [error, action, pending] = useActionState(signIn, null);
@@ -37,7 +45,10 @@ export function StaffLoginModal({ open, next, onClose }: { open: boolean; next: 
 						<Icon name="lock" />
 					</span>
 					<div className="min-w-0">
-						<h2 id="staff-login-title" className="m-0 font-display text-[22px] leading-tight font-semibold tracking-[-0.025em]">
+						<h2
+							id="staff-login-title"
+							className="m-0 font-display text-[22px] leading-tight font-semibold tracking-[-0.025em]"
+						>
 							{copy.title}
 						</h2>
 						<p className="m-0 mt-1 text-[13.5px] text-muted">{copy.subtitle}</p>
@@ -53,7 +64,10 @@ export function StaffLoginModal({ open, next, onClose }: { open: boolean; next: 
 					</button>
 				</header>
 				<div className="grid gap-1.5">
-					<label htmlFor="staff-username" className="text-[12.5px] font-semibold">
+					<label
+						htmlFor="staff-username"
+						className="text-[12.5px] font-semibold"
+					>
 						{copy.username}
 					</label>
 					<input
@@ -69,7 +83,10 @@ export function StaffLoginModal({ open, next, onClose }: { open: boolean; next: 
 					/>
 				</div>
 				<div className="grid gap-1.5">
-					<label htmlFor="staff-password" className="text-[12.5px] font-semibold">
+					<label
+						htmlFor="staff-password"
+						className="text-[12.5px] font-semibold"
+					>
 						{copy.password}
 					</label>
 					<input
@@ -82,10 +99,19 @@ export function StaffLoginModal({ open, next, onClose }: { open: boolean; next: 
 						className="h-[46px] rounded-[14px] border border-line-strong bg-hov px-3.5 text-[15px] focus:border-cham-800 focus:bg-pop"
 					/>
 				</div>
-				<p className="m-0 min-h-5 text-[12.5px] font-medium text-red-ink" role="alert">
-					{error ? copy.errors[error] : ""}
-				</p>
-				<button className="btn primary h-12 w-full justify-center text-[15px]" type="submit" disabled={pending}>
+				{error && (
+					<p
+						role="alert"
+						className="m-0 min-h-5 text-[12.5px] font-medium text-red-ink"
+					>
+						{copy.errors[error]}
+					</p>
+				)}
+				<button
+					className="btn primary pt-3 h-12 w-full justify-center text-[15px]"
+					type="submit"
+					disabled={pending}
+				>
 					{pending ? copy.signingIn : copy.submit}
 				</button>
 				<p className="m-0 text-center text-xs text-muted">{copy.note}</p>

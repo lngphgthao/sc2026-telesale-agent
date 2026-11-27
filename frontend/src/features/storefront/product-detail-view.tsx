@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { ProductImage } from "@/features/catalog/product-image";
 import type { LoginCustomerChannel } from "@/features/portal/types";
 import { fmtVND } from "@/lib/api-data";
@@ -11,6 +12,7 @@ import { ChannelMark } from "./channel-badge";
 import { CATEGORY_SLUG, industryOf } from "./industries";
 import { ProductTile, useCatalogProducts, useStockState } from "./products-view";
 import { useOpenChat } from "./storefront-shell";
+import { variantForColor, variantPrice } from "./product-variants";
 
 const REACH: LoginCustomerChannel[] = ["Zalo", "Facebook", "Phone"];
 
@@ -45,14 +47,22 @@ export function ProductDetailView({ sku, initialProducts }: { sku: string; initi
 	const related = catalog
 		.filter((item) => item.sku !== product.sku && !item.discontinued && industryOf(item.category) === industry)
 		.slice(0, 4);
-	return <ProductDetail product={product} related={related} />;
+	return <ProductDetail key={product.sku} product={product} related={related} />;
 }
 
 function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
 	const { t } = useI18n();
 	const copy = t.storefront.product;
 	const openChat = useOpenChat();
-	const stock = useStockState(product);
+	const [variantSku, setVariantSku] = useState<string | undefined>(() =>
+		(product.variants.find((variant) => variant.stock > 0) ?? product.variants[0])?.variant_sku,
+	);
+	const selected = product.variants.find((variant) => variant.variant_sku === variantSku)
+		?? product.variants.find((variant) => variant.stock > 0) ?? product.variants[0];
+	const stock = useStockState(selected ? { ...product, stock: selected.stock, in_stock: selected.stock > 0 } : product);
+	const price = variantPrice(product.list_price_vnd, selected);
+	const colors = [...new Set(product.variants.flatMap((variant) => variant.color ? [variant.color] : []))];
+	const sizes = [...new Set(product.variants.flatMap((variant) => variant.size ? [variant.size] : []))];
 	const industry = industryOf(product.category);
 
 	return (
@@ -80,6 +90,7 @@ function ProductDetail({ product, related }: { product: Product; related: Produc
 			<article className="mt-5 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
 				<ProductImage
 					product={product}
+					color={selected?.color}
 					priority
 					className="aspect-square size-auto w-full rounded-card border border-edge text-7xl shadow-glass"
 				/>
@@ -97,7 +108,7 @@ function ProductDetail({ product, related }: { product: Product; related: Produc
 
 					<div className="flex flex-wrap items-end gap-x-5 gap-y-2">
 						<b className="font-display text-[34px] leading-none font-semibold tracking-[-0.03em] text-ink tabular-nums">
-							{product.list_price_vnd != null ? fmtVND(product.list_price_vnd) : t.storefront.products.priceOnRequest}
+							{price != null ? fmtVND(price) : t.storefront.products.priceOnRequest}
 						</b>
 						<span className={`inline-flex items-center gap-1.5 text-sm font-semibold before:size-2 before:rounded-full before:bg-current ${stock.tone}`}>
 							{product.discontinued ? copy.discontinued : stock.label}
@@ -120,24 +131,66 @@ function ProductDetail({ product, related }: { product: Product; related: Produc
 					)}
 
 					{product.variants.length > 0 && (
-						<div>
-							<h2 className="m-0 mb-2 text-[13px] font-semibold text-ink">{copy.variants}</h2>
-							<ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-								{product.variants.map((variant) => (
-									<li
-										key={variant.variant_sku}
-										className={`rounded-[14px] border px-3 py-2 text-[13px] ${
-											variant.stock > 0 ? "border-line-strong bg-hov text-ink" : "border-line bg-transparent text-faint"
-										}`}
-									>
-										<b className="font-semibold">{[variant.size, variant.color].filter(Boolean).join(" · ") || variant.variant_sku}</b>
-										<span className="ml-2 text-xs text-muted">
-											{copy.variantStock(variant.stock)}
-											{variant.price_delta_vnd > 0 && ` · ${copy.priceDelta(fmtVND(variant.price_delta_vnd))}`}
-										</span>
-									</li>
-								))}
-							</ul>
+						<div className="grid gap-4">
+							{colors.length > 0 && (
+								<fieldset className="m-0 min-w-0 border-0 p-0">
+									<legend className="mb-2 text-[13px] font-semibold text-ink">{copy.color}</legend>
+									<div className="flex flex-wrap gap-2">
+										{colors.map((color) => (
+											<button
+												key={color}
+												type="button"
+												aria-pressed={selected?.color === color}
+												onClick={() => setVariantSku(variantForColor(product.variants, color, selected?.size)?.variant_sku)}
+												className={`min-h-11 rounded-[14px] border px-4 py-2 text-sm font-semibold transition-colors ${selected?.color === color ? "border-ngoc-ink bg-hov text-ngoc-ink ring-1 ring-ngoc-ink" : "border-edge bg-hov text-ink hover:bg-pop"}`}
+											>
+												{copy.colorNames[color as keyof typeof copy.colorNames] ?? color}
+											</button>
+										))}
+									</div>
+								</fieldset>
+							)}
+							{sizes.length > 0 && (
+								<fieldset className="m-0 min-w-0 border-0 p-0">
+									<legend className="mb-2 text-[13px] font-semibold text-ink">{copy.size}</legend>
+									<div className="flex flex-wrap gap-2">
+										{sizes.map((size) => {
+											const variant = product.variants.find((item) => item.size === size && item.color === selected?.color);
+											return (
+												<button
+													key={size}
+													type="button"
+													disabled={!variant}
+													aria-pressed={selected?.size === size}
+													onClick={() => setVariantSku(variant?.variant_sku)}
+													className={`min-h-11 min-w-11 rounded-[14px] border px-3 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${selected?.size === size ? "border-ngoc-ink bg-hov text-ngoc-ink ring-1 ring-ngoc-ink" : "border-edge bg-hov text-ink hover:bg-pop"}`}
+												>
+													<b className="font-semibold">{size}</b>
+													{variant && variant.price_delta_vnd > 0 && <span className="ml-2 text-xs">{copy.priceDelta(fmtVND(variant.price_delta_vnd))}</span>}
+													{variant && variant.stock <= 0 && <span className="mt-1 block text-xs">{copy.variantStock(variant.stock)}</span>}
+												</button>
+											);
+										})}
+									</div>
+								</fieldset>
+							)}
+							{!colors.length && !sizes.length && (
+								<div className="flex flex-wrap gap-2" role="group" aria-label={copy.variants}>
+									{product.variants.map((variant) => (
+										<button key={variant.variant_sku} type="button" aria-pressed={selected === variant} onClick={() => setVariantSku(variant.variant_sku)} className="btn min-h-11 px-3">
+											{variant.variant_sku}
+										</button>
+									))}
+								</div>
+							)}
+							{selected && (
+								<div aria-live="polite" aria-atomic="true" className="grid gap-1 text-sm text-muted">
+									<p className="m-0">{copy.variantStock(selected.stock)}</p>
+									{selected.price_delta_vnd > 0 && (
+										<p className="m-0 font-medium text-ngoc-ink">{copy.surcharge(fmtVND(selected.price_delta_vnd))}</p>
+									)}
+								</div>
+							)}
 						</div>
 					)}
 
