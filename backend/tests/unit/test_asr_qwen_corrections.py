@@ -17,8 +17,19 @@ def reset_qwen_cooldown(monkeypatch):
 
 @pytest.fixture
 def products():
+<<<<<<< Updated upstream
     catalog = Path(__file__).parents[3] / "BTC-cap-nhat-11-2026" / "catalog" / "products.json"
     return tuple(json.loads(catalog.read_text(encoding="utf-8"))["products"])
+=======
+    # Unit tests must not depend on an old local catalog export or live Supabase.
+    return (
+        {"sku":"SKU-SN-RUN1","name":"Giày chạy bộ RunLite 1","category":"giay"},
+        {"sku":"SKU-SN-RUN2","name":"Giày chạy bộ RunLite 2 Pro","category":"giay"},
+        {"sku":"SKU-SN-SOCK","name":"Tất thể thao 3 đôi","category":"giay"},
+        {"sku":"SKU-AP-X","name":"Máy lọc không khí AirPure X","category":"may-loc"},
+        {"sku":"SKU-AP-Y","name":"Máy lọc không khí AirPure Y","category":"may-loc"},
+    )
+>>>>>>> Stashed changes
 
 
 def test_product_name_is_chosen_then_sku_is_resolved_without_editing_raw(monkeypatch, products, tmp_path):
@@ -34,7 +45,7 @@ def test_product_name_is_chosen_then_sku_is_resolved_without_editing_raw(monkeyp
     raw = "em muốn lấy run lait 2 pro size 38"
     result = finalize_segments([{"start": 0, "end": 2, "text": raw}], "qwen-test", 2, 0.1)
     turn = result["speaker_segments"][0]
-    assert seen and "run lait 2 pro" in seen[0][0]  # Input is rule-processed text.
+    assert seen and "run lait hai pro" in seen[0][0]  # Input is rule-processed text.
     assert result["raw_text"] == turn["raw_text"] == raw
     assert "RunLite 2 Pro" in turn["text"]
     assert result["text"] == result["full_text"] == turn["text"]

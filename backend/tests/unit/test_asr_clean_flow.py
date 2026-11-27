@@ -4,7 +4,7 @@ from copy import deepcopy
 import numpy as np
 import pytest
 
-from src.asr.audio.clean_diarization import cluster_embeddings, group_voice_windows, speech_regions
+from src.asr.audio.diarization import cluster_embeddings, group_voice_windows, speech_regions
 from src.asr.audio.diarization import assign_roles
 from src.asr.audio.zipformer_engine import ZipFormerEngine, MODEL_FILES
 from src.asr.entity_extraction import attach_entities

@@ -9,11 +9,15 @@ import numpy as np
 SAMPLE_RATE = 16000
 WINDOW_SIZE = 512
 PADDING_SECONDS = 0.16
+DEFAULT_VAD = Path(__file__).resolve().parents[4] / ".models" / "silero-vad" / "silero_vad.onnx"
 
 
-def split_with_silero(audio: np.ndarray, sample_rate: int, model_path: Path) -> list[dict]:
+def split_with_silero(audio: np.ndarray, sample_rate: int, model_path: Path, *,
+                      padding_seconds: float = PADDING_SECONDS) -> list[dict]:
     if sample_rate != SAMPLE_RATE or audio.ndim != 1:
         raise ValueError("Silero VAD requires mono 16 kHz audio")
+    if not np.isfinite(padding_seconds) or not 0 <= padding_seconds <= 0.5:
+        raise ValueError("Invalid VAD padding")
     path = Path(model_path).resolve()
     if not path.is_file():
         raise FileNotFoundError(path)
@@ -33,9 +37,9 @@ def split_with_silero(audio: np.ndarray, sample_rate: int, model_path: Path) -> 
     def collect() -> None:
         while not detector.empty():
             segment = detector.front
-            start = max(0, int(segment.start) - round(PADDING_SECONDS * SAMPLE_RATE))
+            start = max(0, int(segment.start) - round(padding_seconds * SAMPLE_RATE))
             end = min(len(audio), int(segment.start) + len(segment.samples)
-                      + round(PADDING_SECONDS * SAMPLE_RATE))
+                      + round(padding_seconds * SAMPLE_RATE))
             if end > start:
                 raw_spans.append((start, end))
             detector.pop()

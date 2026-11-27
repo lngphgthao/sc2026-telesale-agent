@@ -1,6 +1,7 @@
 """Audio to hypothesis; deliberately does not read adjacent metadata files."""
 from datetime import datetime
 import json
+import os
 from pathlib import Path
 import re
 import tempfile
@@ -19,9 +20,9 @@ from .zipformer_engine import ZipFormerEngine
 
 def transcribe_file(audio: Path, call_id: str, model_dir: Path,
                     recorded_at: str | None = None, *, num_threads: int = 4,
-                    segmentation_method: str = "silence",
+                    segmentation_method: str = "silero",
                     vad_model_path: Path | None = None,
-                    diarization: bool = False,
+                    diarization: bool = True,
                     single_speaker_customer: bool = False,
                     diarization_threshold: float = 0.65,
                     diarization_min_duration_on: float = 0.3,
@@ -38,9 +39,13 @@ def transcribe_file(audio: Path, call_id: str, model_dir: Path,
         if capture.utcoffset() is None:
             raise ValueError("recorded_at must include a timezone offset")
         call_date = capture.date().isoformat()
+    pipeline_started = time.perf_counter()
+    # Chuẩn hóa file về mono 16 kHz trước khi chạy phân đoạn và nhận dạng.
     with tempfile.TemporaryDirectory(prefix="asr-") as work:
+        preprocess_started = time.perf_counter()
         processed = preprocess_audio(audio, Path(work) / "audio.wav",
                                      audio_stream_index=audio_stream_index)
+        preprocess_seconds = time.perf_counter() - preprocess_started
         duration = sf.info(str(processed)).duration
         engine = ZipFormerEngine(model_dir, num_threads,
                                 segmentation_method=segmentation_method,
@@ -52,19 +57,41 @@ def transcribe_file(audio: Path, call_id: str, model_dir: Path,
                                 diarization_min_duration_off=diarization_min_duration_off,
                                 decoding_method=decoding_method, max_active_paths=max_active_paths,
                                 decode_padding_seconds=decode_padding_seconds)
+        # Chọn chính sách vùng nói: U1 là lớp nền, U3 thêm kiểm tra khác giọng.
+        # Cờ 0 vẫn cho phép chạy lại E0/U1; đầu vào một khách bỏ qua hai lớp này.
+        if (diarization and not single_speaker_customer
+                and os.getenv("ASR_FILE_RECOVERY_ENABLED", "1") == "1"):
+            from .audio.file_recovery_policy import SELECTED_POLICY
+            engine.file_recovery_policy = (
+                "U3" if os.getenv("ASR_FILE_ACOUSTIC_GATE_ENABLED", "1") == "1"
+                else SELECTED_POLICY)
+        model_started = time.perf_counter()
         engine.load_model()
+        model_seconds = time.perf_counter() - model_started
         started = time.perf_counter()
         segments = engine.transcribe(processed)
         elapsed = time.perf_counter() - started
+    postprocess_started = time.perf_counter()
+    # Các đoạn đã có chữ/giọng mới được gom lượt, chuẩn hóa và trích entity.
     dialogue = finalize_segments(segments, call_id, duration, elapsed, recorded_at,
                                  segmentation_method=segmentation_method,
                                  preserve_unknown_turns=diarization)
     dialogue["diarization_method"] = getattr(engine, "diarization_method", "none")
-    if engine.diarization_method == "reverb_eres2net_vad_clean":
+    if engine.diarization_method in {"reverb_eres2net_vad_clean", "reverb_eres2net_speech_regions"}:
         dialogue["diarization_spans"] = engine.diarization_spans
     dialogue["processing_phases_seconds"] = {
         key: round(value, 4) for key, value in getattr(engine, "processing_phases", {}).items()
     }
+    dialogue["processing_phases_seconds"].update(
+        preprocess=preprocess_seconds, asr_model_load=model_seconds,
+        postprocess=time.perf_counter()-postprocess_started,
+        pipeline=time.perf_counter()-pipeline_started,
+    )
+    dialogue["decode_timings"] = list(getattr(engine, "decode_timings", []))
+    dialogue["skipped_audio_regions"] = list(getattr(engine, "skipped_spans", []))
+    dialogue["processing_phases_seconds"].update({
+        "postprocess_"+key: value for key,value in dialogue.get("postprocessing_phases_seconds",{}).items()
+    })
     dialogue["asr_decoding"] = {
         "method": engine.decoding_method, "max_active_paths": engine.max_active_paths,
         "padding_seconds": engine.decode_padding_seconds,
@@ -78,18 +105,39 @@ def finalize_segments(segments: list[dict], call_id: str, duration: float,
                       preserve_unknown_turns: bool = False) -> dict:
     """Shared final ASR processing for file and microphone input."""
     call_date = datetime.fromisoformat(recorded_at).date().isoformat() if recorded_at else None
+    phases = {}
+    # Giữ raw_text làm bằng chứng; text phục vụ hiển thị có thể được chuẩn hóa sau.
+    started = time.perf_counter()
     dialogue = build_dialogue_turns(segments, transcript_id=call_id)
+    phases["build_turns"] = time.perf_counter() - started
     if recorded_at is not None:
         dialogue.update(recorded_at=recorded_at, call_date=call_date)
+    from .catalog import get_products
+    started = time.perf_counter()
+    products = get_products()
+    phases["catalog"] = time.perf_counter() - started
+    started = time.perf_counter()
     if qwen_enabled() and dialogue["turns"]:
-        from .catalog import get_products
-
-        products = get_products()
+        # Qwen chỉ hỗ trợ sửa chữ theo cấu hình; không quyết định người nói ở đây.
         correct_dialogue(dialogue, products)
-        attach_entities(dialogue, call_date, products=products)
-    else:
-        attach_entities(dialogue, call_date)
+    phases["qwen_correction"] = time.perf_counter() - started
+    started = time.perf_counter()
+    attach_entities(dialogue, call_date, products=products)
+    phases["entities"] = time.perf_counter() - started
+    started = time.perf_counter()
     attach_callbacks(dialogue, call_date)
+    phases["callbacks"] = time.perf_counter() - started
+    # Display text uses words; integer money/string phones remain entity values.
+    from .build_turns import normalize_numeric_text
+    started = time.perf_counter()
+    product_names = [product["name"] for product in products]
+    for turn in dialogue["turns"]:
+        turn["text"] = normalize_numeric_text(turn["text"], product_names)
+    phases["numeric_text"] = time.perf_counter() - started
+    dialogue["postprocessing_phases_seconds"] = phases
+    dialogue["text"] = dialogue["full_text"] = " ".join(
+        turn["text"] for turn in dialogue["turns"]
+    )
     dialogue.update(audio_duration_seconds=round(duration, 3),
                     asr_time_seconds=round(elapsed, 3), segmentation_method=segmentation_method)
     if not preserve_unknown_turns and any(turn["speaker"] not in ("A", "C") for turn in dialogue["turns"]):

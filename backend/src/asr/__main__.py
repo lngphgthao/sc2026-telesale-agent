@@ -16,11 +16,11 @@ def main():
     parser.add_argument("--decoding-method", choices=("greedy_search", "modified_beam_search"))
     parser.add_argument("--max-active-paths", type=int, help="Beam width; default 4")
     parser.add_argument("--decode-padding-seconds", type=float, help="Decoder-only audio padding; default 0.16")
-    parser.add_argument("--segmentation-method", choices=("silence", "silero"), default="silence")
+    parser.add_argument("--segmentation-method", choices=("silence", "silero"), default="silero")
     parser.add_argument("--vad-model-path", type=Path,
                         help="Path to silero_vad.onnx when --segmentation-method=silero")
-    parser.add_argument("--diarization", action="store_true",
-                        help="Separate an agent/customer call into two voice clusters before Zipformer decoding")
+    parser.add_argument("--diarization", action=argparse.BooleanOptionalAction, default=True,
+                        help="Separate an agent/customer call before decoding (default: on; --no-diarization disables)")
     parser.add_argument("--diarization-threshold", type=float, default=0.65,
                         help="Deprecated compatibility argument; the clean-window recipe fixes one/two clusters")
     parser.add_argument("--diarization-min-duration-on", type=float, default=0.3,

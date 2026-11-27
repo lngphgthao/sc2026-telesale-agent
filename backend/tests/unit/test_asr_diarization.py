@@ -13,6 +13,12 @@ from src.api.schemas import TranscriptionResponse
 from src.services import asr_service
 
 
+@pytest.fixture(autouse=True)
+def local_catalog(monkeypatch):
+    """Voice/turn unit tests must not require a live product database."""
+    monkeypatch.setattr("src.asr.catalog.get_products", lambda: ())
+
+
 def test_role_mapping_uses_voice_clusters_and_clear_text_anchors():
     segments = [
         {"speaker_id": 7, "text": "dạ em chào anh, em có thể giúp gì ạ"},
@@ -69,7 +75,7 @@ def test_diarizer_validates_models_and_uses_clean_recipe(monkeypatch, tmp_path, 
         timings["embedding"] = 0.01
         return [{"start": 0.0, "end": 0.6, "speaker_id": 0}]
 
-    monkeypatch.setattr("src.asr.audio.clean_diarization.separate", separate)
+    monkeypatch.setattr("src.asr.audio.diarization.separate", separate)
     timings = {}
     assert diarization.diarize(np.zeros(16000, dtype="float32"), num_speakers=num_speakers,
                               vad_model_path=vad, timings=timings)[0]["speaker_id"] == 0
@@ -138,7 +144,7 @@ def test_single_voice_cluster_keeps_voice_id_and_declared_customer_role(monkeypa
                              single_speaker_customer=True)
     engine.recognizer = Recognizer()
     turns = engine.transcribe(audio)
-    assert engine.diarization_method == "reverb_eres2net_vad_clean"
+    assert engine.diarization_method == "reverb_eres2net_speech_regions"
     assert len(turns) == 1
     assert len(turns[0]["asr_segments"]) == 1
     assert all(turn["speaker_id"] == 0 for turn in turns)
