@@ -1,0 +1,7 @@
+{
+  "primary": "Each GT turn: frozen I one-to-one geometry overlap>=50% of both intervals, role ignored. Lost->matched win, matched->lost loss; other same. Same matched status but changed counterpart separately flagged.",
+  "stop": "losses*3 >= wins, or zero wins; no claim statistical significance from this operational threshold",
+  "boundary_supplement": "Frozen I all-adjacent boundary midpoint one-to-one +/-0.25s; reporting only, not substituting primary denominator",
+  "classification": "D04-family confirmed only when blocked recovery bridge has different confident query clusters; neighboring components dominated by different GT speakers; U1 candidate spans the bridge. Association to turn via neighboring dominant GT indices; downstream effects separate.",
+  "model_calls": 0
+}
