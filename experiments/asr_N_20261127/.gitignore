@@ -1,5 +1,6 @@
 __pycache__/
 timing/
+N1a_timing/
 verification/
 reference/
 all_turns.json
