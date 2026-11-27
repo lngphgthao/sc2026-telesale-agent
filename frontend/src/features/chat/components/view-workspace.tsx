@@ -6,7 +6,6 @@ import {
 	Inbox,
 	customerName,
 	sessionLabel,
-	type SessionLabel,
 } from "@/features/chat/components/inbox";
 import { Conversation } from "@/features/chat/components/conversation";
 import { ContextPanel } from "@/features/chat/components/context-panel";
@@ -30,37 +29,208 @@ const CHANNELS = [
 	"web_chat",
 ] as const;
 
-function ShareBars({
-	title,
-	rows,
-}: {
-	title: string;
-	rows: { key: string; label: string; n: number }[];
-}) {
+/** Channel identity colours: validated categorical palette (--series-*), fixed order, never cycled. */
+const CHANNEL_SERIES: Record<(typeof CHANNELS)[number], string> = {
+	telegram: "var(--series-1)",
+	hotline: "var(--series-2)",
+	zalo_oa: "var(--series-3)",
+	chat_fanpage: "var(--series-4)",
+	web_chat: "var(--series-5)",
+};
+
+const pct = (n: number, total: number) =>
+	total ? Math.round((n / total) * 100) : 0;
+
+/** Donut geometry: radius and ring width in SVG units; a 2-unit gap separates the segments. */
+const DONUT_R = 52;
+const DONUT_W = 16;
+const DONUT_C = 2 * Math.PI * DONUT_R;
+const DONUT_GAP = 2;
+
+/**
+ * Part-to-whole across channels: a donut with the total in the middle and a legend ranked by
+ * count. Channel colours stay fixed (--series-*), so a channel keeps its colour as the ranking moves.
+ */
+function ChannelMix({ sessions }: { sessions: SessionListItem[] }) {
+	const { t } = useI18n();
+	const copy = t.workspace.home;
+	const rows = CHANNELS.map((channel) => ({
+		key: channel,
+		label: t.common.channelLabels[channel],
+		n: sessions.filter((s) => s.channel === channel).length,
+		color: CHANNEL_SERIES[channel],
+	})).sort((a, b) => b.n - a.n);
 	const total = rows.reduce((sum, row) => sum + row.n, 0);
+	const shown = rows.filter((row) => row.n > 0);
+	const gap = shown.length > 1 ? DONUT_GAP : 0;
+	let offset = 0;
+	const segments = shown.map((row) => {
+		const length = (row.n / total) * DONUT_C;
+		const segment = { ...row, dash: Math.max(length - gap, 0.5), offset };
+		offset += length;
+		return segment;
+	});
 	return (
-		<section className="card">
+		<section
+			className="card flex h-[300px] flex-col"
+			aria-labelledby="channel-mix-title"
+		>
 			<div className="card-head">
 				<div>
-					<h2>{title}</h2>
+					<h2 id="channel-mix-title">{copy.channelMix}</h2>
 				</div>
 			</div>
-			<ul className="flex flex-col gap-2 px-4 pb-4">
-				{rows.map((row) => {
-					const pct = total ? Math.round((row.n / total) * 100) : 0;
-					return (
+			<div className="flex min-h-0 flex-1 items-center gap-6 px-5 pt-2 pb-2 max-sm:flex-col max-sm:items-stretch">
+				<figure className="relative m-0 grid size-[150px] flex-none place-items-center self-center">
+					<svg
+						viewBox="0 0 128 128"
+						className="size-full -rotate-90"
+						role="img"
+						aria-label={rows.map((row) => `${row.label} ${row.n}`).join(", ")}
+					>
+						<circle
+							cx="64"
+							cy="64"
+							r={DONUT_R}
+							fill="none"
+							stroke="var(--sunk)"
+							strokeWidth={DONUT_W}
+						/>
+						{segments.map((segment) => (
+							<circle
+								key={segment.key}
+								cx="64"
+								cy="64"
+								r={DONUT_R}
+								fill="none"
+								stroke={segment.color}
+								strokeWidth={DONUT_W}
+								strokeDasharray={`${segment.dash} ${DONUT_C}`}
+								strokeDashoffset={-segment.offset}
+							>
+								<title>{`${segment.label}: ${segment.n} (${pct(segment.n, total)}%)`}</title>
+							</circle>
+						))}
+					</svg>
+					<figcaption className="absolute inset-0 grid place-content-center text-center">
+						<b className="font-display text-[30px] leading-none font-semibold tracking-[-0.03em] text-ink tabular-nums">
+							{total}
+						</b>
+						<span className="mt-1 text-[11.5px] text-muted">
+							{copy.donutLabel}
+						</span>
+					</figcaption>
+				</figure>
+				<ol className="m-0 grid min-w-0 flex-1 list-none gap-2.5 p-0">
+					{rows.map((row) => (
 						<li
 							key={row.key}
-							className="grid grid-cols-[7rem_1fr_2rem] items-center gap-2 text-sm"
+							className="grid grid-cols-[10px_minmax(0,1fr)_auto_2.75rem] items-center gap-x-2.5 gap-y-1 text-sm"
 						>
+							<span
+								className="size-2.5 rounded-[3px]"
+								style={{ background: row.color }}
+								aria-hidden="true"
+							/>
 							<span className="truncate text-ink">{row.label}</span>
-							<span className="h-1.5 bg-sunk">
+							<b className="tabular-nums text-ink">{row.n}</b>
+							<span className="text-right text-xs tabular-nums text-muted">
+								{pct(row.n, total)}%
+							</span>
+							<span
+								className="col-start-2 col-end-5 h-1 overflow-hidden rounded-full bg-sunk"
+								aria-hidden="true"
+							>
 								<span
-									className="block h-full bg-cham"
-									style={{ width: `${pct}%` }}
+									className="block h-full rounded-full"
+									style={{
+										width: `${pct(row.n, total)}%`,
+										background: row.color,
+									}}
 								/>
 							</span>
-							<b className="text-right tabular-nums">{row.n}</b>
+						</li>
+					))}
+				</ol>
+			</div>
+		</section>
+	);
+}
+
+/** A handoff waiting longer than this is flagged. */
+const HANDOFF_SLA_MS = 5 * 60 * 1000;
+
+function waitedSince(item: SessionListItem) {
+	const at = item.last_turn_at ?? item.ended_at ?? item.started_at;
+	const time = at ? Date.parse(at) : Number.NaN;
+	return Number.isNaN(time) ? null : Math.max(0, Date.now() - time);
+}
+
+/**
+ * Sessions the assistant handed to a person, oldest wait first. Read-only: taking a case needs a
+ * staff write API, so a row only opens the conversation.
+ */
+function HandoffQueue({
+	items,
+	onOpen,
+}: {
+	items: SessionListItem[];
+	onOpen: (sessionId: string) => void;
+}) {
+	const { t } = useI18n();
+	const copy = t.workspace.home.handoffQueue;
+	const rows = items
+		.map((item) => ({ item, waited: waitedSince(item) }))
+		.sort((a, b) => (b.waited ?? 0) - (a.waited ?? 0));
+	return (
+		<section
+			className="card flex h-[300px] flex-col"
+			aria-labelledby="handoff-queue-title"
+		>
+			<div className="card-head">
+				<div>
+					<h2 id="handoff-queue-title" className="flex items-center gap-2">
+						<span
+							className="size-2.5 rounded-full bg-(--red-ink)"
+							aria-hidden="true"
+						/>
+						{copy.title}
+						<span className="tag">{items.length}</span>
+					</h2>
+				</div>
+			</div>
+			{rows.length === 0 && (
+				<p className="m-0 px-5 pt-4 pb-5 text-sm text-muted">{copy.empty}</p>
+			)}
+			<ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto p-0 [&>li:first-child]:border-t-0">
+				{rows.map(({ item, waited }) => {
+					const late = waited != null && waited > HANDOFF_SLA_MS;
+					return (
+						<li key={item.session_id} className="border-t border-line">
+							<button
+								type="button"
+								className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 px-5 py-3 text-left text-sm hover:bg-hov"
+								onClick={() => onOpen(item.session_id)}
+							>
+								<span className="flex min-w-0 items-center gap-2">
+									<strong className="truncate font-semibold text-ink">
+										{customerName(item, t.workspace.inbox.unknownCustomer)}
+									</strong>
+									<span className="shrink-0 text-xs text-faint">
+										{t.common.channelLabels[item.channel ?? ""] ?? item.channel}
+									</span>
+								</span>
+								<span
+									className={`row-span-2 text-right text-xs font-semibold tabular-nums ${
+										late ? "text-(--red-ink)" : "text-muted"
+									}`}
+								>
+									{waited == null ? "—" : copy.waited(formatWait(waited, copy))}
+								</span>
+								<span className="truncate text-xs text-muted">
+									{item.last_message_preview ?? copy.noPreview}
+								</span>
+							</button>
 						</li>
 					);
 				})}
@@ -69,35 +239,19 @@ function ShareBars({
 	);
 }
 
-function ChannelMix({ sessions }: { sessions: SessionListItem[] }) {
-	const { t } = useI18n();
-	return (
-		<ShareBars
-			title={t.workspace.home.channelMix}
-			rows={CHANNELS.map((channel) => ({
-				key: channel,
-				label: t.common.channelLabels[channel],
-				n: sessions.filter((s) => s.channel === channel).length,
-			}))}
-		/>
-	);
-}
-
-const STATUS_ORDER: SessionLabel[] = ["Handoff", "Open", "Pending", "Resolved"];
-const TODO_ORDER: SessionLabel[] = ["Handoff", "Pending", "Open"];
-
-function StatusBars({ sessions }: { sessions: SessionListItem[] }) {
-	const { t } = useI18n();
-	return (
-		<ShareBars
-			title={t.workspace.home.statusTitle}
-			rows={STATUS_ORDER.map((label) => ({
-				key: label,
-				label: t.workspace.sessionLabels[label],
-				n: sessions.filter((s) => sessionLabel(s) === label).length,
-			}))}
-		/>
-	);
+function formatWait(
+	ms: number,
+	copy: {
+		minutes: (n: number) => string;
+		hours: (n: number) => string;
+		days: (n: number) => string;
+	},
+) {
+	const minutes = Math.floor(ms / 60000);
+	if (minutes < 60) return copy.minutes(Math.max(1, minutes));
+	const hours = Math.floor(minutes / 60);
+	if (hours < 24) return copy.hours(hours);
+	return copy.days(Math.floor(hours / 24));
 }
 
 export function WorkspaceView() {
@@ -125,11 +279,9 @@ export function WorkspaceView() {
 	const s = stats.data;
 	const count = (value: number | undefined) =>
 		value === undefined ? "—" : String(value);
-	// To-do order: handoffs need a person now, then callbacks due, then sessions still open.
-	const todo = recent.items
-		.map((item) => ({ item, label: sessionLabel(item) }))
-		.filter(({ label }) => label !== "Resolved")
-		.sort((a, b) => TODO_ORDER.indexOf(a.label) - TODO_ORDER.indexOf(b.label));
+	const handoffs = recent.items.filter(
+		(item) => sessionLabel(item) === "Handoff",
+	);
 	return (
 		<>
 			<div className="page-head">
@@ -143,40 +295,6 @@ export function WorkspaceView() {
 					{stats.error || recent.error}
 				</div>
 			)}
-			<section className="card mb-4">
-				<div className="card-head">
-					<div>
-						<h2>{copy.workTitle}</h2>
-					</div>
-				</div>
-				{todo.length === 0 ? (
-					<p className="px-4 pb-4 text-sm text-muted">{copy.workEmpty}</p>
-				) : (
-					<ul>
-						{todo.slice(0, 6).map(({ item, label }) => (
-							<li key={item.session_id} className="border-t border-line">
-								<button
-									type="button"
-									className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm"
-									onClick={() => w.setActiveSessionId(item.session_id)}
-								>
-									<span className="flex min-w-0 items-center gap-3">
-										<span className={`status s-${label.toLowerCase()}`}>
-											{t.workspace.sessionLabels[label]}
-										</span>
-										<span className="truncate">
-											{customerName(item, t.workspace.inbox.unknownCustomer)}
-										</span>
-									</span>
-									<span className="shrink-0 text-faint">
-										{t.common.channelLabels[item.channel ?? ""] ?? item.channel}
-									</span>
-								</button>
-							</li>
-						))}
-					</ul>
-				)}
-			</section>
 			<Kpis
 				items={[
 					{
@@ -205,12 +323,13 @@ export function WorkspaceView() {
 					},
 				]}
 			/>
-			{recent.items.length > 0 && (
-				<div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-					<ChannelMix sessions={recent.items} />
-					<StatusBars sessions={recent.items} />
-				</div>
-			)}
+			<div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+				<HandoffQueue
+					items={handoffs}
+					onOpen={(id) => w.setActiveSessionId(id)}
+				/>
+				<ChannelMix sessions={recent.items} />
+			</div>
 			<div
 				className={w.contextOpen ? "workspace" : "workspace context-collapsed"}
 			>

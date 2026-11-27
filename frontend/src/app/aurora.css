@@ -260,9 +260,6 @@ h2 {
 	stroke-linejoin: round;
 	flex-shrink: 0;
 }
-.hidden {
-	display: none !important;
-}
 [hidden] {
 	display: none !important;
 }
@@ -281,14 +278,7 @@ h2 {
 	font: 700 23px/1 var(--display);
 	letter-spacing: -0.035em;
 }
-.account-option .btn {
-	grid-column: 2;
-	justify-self: start;
-}
-.account-icon .ico {
-	width: 22px;
-	height: 22px;
-}
+
 .login-step.active {
 	display: block;
 	animation: viewIn 0.3s ease-out;
@@ -529,6 +519,7 @@ h2 {
 }
 .tag {
 	display: inline-flex;
+	align-self: flex-end;
 	align-items: center;
 	font-size: 12px;
 	font-weight: 600;
@@ -1701,12 +1692,7 @@ h2 {
 	display: block;
 	min-height: 100vh;
 }
-.customer-top-brand .avatar {
-	width: 42px;
-	height: 42px;
-	background: var(--platform-soft);
-	color: var(--platform);
-}
+
 .session-tag.ended {
 	color: var(--muted);
 	background: var(--sunk);
@@ -1721,18 +1707,13 @@ h2 {
 .customer-platform[data-channel="Phone"] .chat-brand .avatar:after {
 	content: "☎";
 }
-.customer-platform[data-channel="Facebook"] .chat-brand .avatar:after,
-.customer-platform[data-channel="Facebook"] .customer-top-brand .avatar:after {
+.customer-platform[data-channel="Facebook"] .chat-brand .avatar:after {
 	content: "f";
 	font-weight: 800;
 }
-.customer-platform[data-channel="Zalo"] .chat-brand .avatar:after,
-.customer-platform[data-channel="Zalo"] .customer-top-brand .avatar:after {
+.customer-platform[data-channel="Zalo"] .chat-brand .avatar:after {
 	content: "Z";
 	font-weight: 800;
-}
-.customer-platform[data-channel="Phone"] .customer-top-brand .avatar:after {
-	content: "☎";
 }
 
 /* ───────── Motion ───────── */
@@ -2025,13 +2006,7 @@ h2 {
 	.catalog-toolbar .search-wrap {
 		grid-column: auto;
 	}
-	.account-option .btn {
-		grid-column: 1;
-	}
-	.customer-top-actions .btn {
-		padding: 8px;
-		font-size: 12px;
-	}
+
 	.modal-body {
 		padding: 18px;
 	}
@@ -2059,6 +2034,12 @@ h2 {
 	--paper: #eaf1ff;
 	--panel: rgba(255, 255, 255, 0.66);
 	--pop: rgba(255, 255, 255, 0.88);
+	/* Opaque surface for anything layered over content (modals, palette, chat window, sticky bars):
+	   translucent glass there lets the page underneath bleed through the text. */
+	--solid: #f6f8ff;
+	/* Cursor glow: lotus pink, brighter at the core. */
+	--glow-a: rgba(255, 95, 162, 0.34);
+	--glow-b: rgba(255, 140, 190, 0.16);
 	--sunk: rgba(110, 125, 215, 0.12);
 	--ink: #12163a;
 	--muted: #545a83;
@@ -2111,6 +2092,9 @@ h2 {
 	--paper: #060a22;
 	--panel: rgba(22, 28, 82, 0.5);
 	--pop: rgba(18, 24, 72, 0.9);
+	--solid: #0d1238;
+	--glow-a: rgba(255, 111, 176, 0.3);
+	--glow-b: rgba(255, 150, 200, 0.13);
 	--sunk: rgba(130, 145, 255, 0.12);
 	--ink: #eef0ff;
 	--muted: #aab0e0;
@@ -2693,20 +2677,20 @@ kbd {
 :root {
 	--hov: rgba(255, 255, 255, 0.6);
 	--hi: rgba(255, 255, 255, 0.7);
-	--a1: #9bf2d6;
-	--a2: #bba8ff;
-	--a3: #ffbfdc;
-	--a4: #9fd4ff;
-	--a5: #fff2a8;
+	--a1: rgba(120, 230, 200, 0.55);
+	--a2: rgba(190, 160, 255, 0.5);
+	--a3: rgba(255, 170, 210, 0.45);
+	--a4: rgba(140, 200, 255, 0.55);
+	--a5: rgba(255, 226, 150, 0.45);
 }
 :root[data-theme="dark"] {
 	--hov: rgba(255, 255, 255, 0.07);
 	--hi: rgba(255, 255, 255, 0.09);
-	--a1: rgba(40, 95, 235, 0.55);
-	--a2: rgba(135, 60, 225, 0.5);
-	--a3: rgba(18, 160, 180, 0.32);
-	--a4: rgba(220, 60, 150, 0.24);
-	--a5: rgba(0, 0, 0, 0);
+	--a1: rgba(20, 160, 130, 0.35);
+	--a2: rgba(110, 70, 230, 0.42);
+	--a3: rgba(200, 60, 140, 0.3);
+	--a4: rgba(40, 90, 220, 0.42);
+	--a5: rgba(160, 120, 40, 0.22);
 }
 
 /* aurora canvas */
@@ -2720,15 +2704,43 @@ body {
 body:before {
 	content: "";
 	position: fixed;
-	inset: -25%;
+	/* Overscan so the drifting, slightly rotating layer never shows its edges. */
+	inset: -12vmax;
 	z-index: -2;
 	pointer-events: none;
+	/* Five soft blobs: mint top left, lilac top right, pink and sky along the bottom, butter centre.
+	   Positions are the viewport spots plus the 12vmax overscan. */
 	background:
-		radial-gradient(38% 38% at 14% 22%, var(--a1) 0, transparent 70%),
-		radial-gradient(34% 34% at 86% 12%, var(--a2) 0, transparent 70%),
-		radial-gradient(40% 40% at 72% 86%, var(--a3) 0, transparent 70%),
-		radial-gradient(32% 32% at 8% 88%, var(--a4) 0, transparent 70%),
-		radial-gradient(22% 22% at 50% 50%, var(--a5) 0, transparent 70%);
+		radial-gradient(
+			circle 30vmax at 23vmax 25vmax,
+			var(--a1) 0,
+			var(--a1) 35%,
+			transparent 100%
+		),
+		radial-gradient(
+			circle 30vmax at calc(100% - 21vmax) 29vmax,
+			var(--a2) 0,
+			var(--a2) 35%,
+			transparent 100%
+		),
+		radial-gradient(
+			circle 30vmax at calc(100% - 43vmax) calc(100% - 9vmax),
+			var(--a3) 0,
+			var(--a3) 35%,
+			transparent 100%
+		),
+		radial-gradient(
+			circle 30vmax at 45vmax calc(100% - 7vmax),
+			var(--a4) 0,
+			var(--a4) 35%,
+			transparent 100%
+		),
+		radial-gradient(
+			circle 20vmax at 67vmax 47vmax,
+			var(--a5) 0,
+			var(--a5) 30%,
+			transparent 100%
+		);
 	animation: drift 28s ease-in-out infinite alternate;
 }
 :root[data-theme="dark"] body:after {
@@ -2789,8 +2801,17 @@ body:before {
 }
 .modal,
 .cmdk-box {
-	background: var(--pop);
+	background: var(--solid);
 	border: 1px solid var(--edge);
+}
+/* Sticky bars sit over scrolling content, so they stay opaque too. */
+.topbar {
+	background: var(--solid);
+}
+@media (max-width: 850px) {
+	.sidebar {
+		background: var(--solid);
+	}
 }
 .toast {
 	background: rgba(22, 26, 84, 0.94);
@@ -3328,10 +3349,7 @@ h1 {
 }
 
 /* ───── Portal: aurora + floating glass ───── */
-.account-option.customer .account-icon {
-	background: linear-gradient(135deg, #ff9ccb, #ff5fa2);
-	box-shadow: 0 12px 22px -10px rgba(255, 95, 162, 0.9);
-}
+
 .login-channel.selected {
 	background: var(--pop);
 	border-color: var(--cham-600);
@@ -3459,7 +3477,6 @@ h1 {
 	box-shadow: 0 14px 26px -14px
 		color-mix(in srgb, var(--platform) 90%, transparent);
 }
-.customer-top-brand .avatar,
 .chat-brand .avatar {
 	background: linear-gradient(
 		135deg,
@@ -3538,7 +3555,4 @@ h1 {
 	background: var(--grad, linear-gradient(135deg, #4f6bff, #7c5cff));
 	border-color: transparent;
 	box-shadow: 0 8px 16px -10px rgba(79, 107, 255, 0.85);
-}
-.account-option.guest .account-icon {
-	background: var(--grad, linear-gradient(135deg, #4f6bff, #7c5cff));
 }

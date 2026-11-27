@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { CursorGlow } from "@/lib/cursor-glow";
 import { IconSprite } from "@/lib/icons";
 import { LocaleProvider } from "@/lib/i18n/provider";
 import { getLocale, getMessages } from "@/lib/i18n/server";
@@ -68,6 +69,7 @@ export default async function RootLayout({
 			</head>
 			<body>
 				<IconSprite />
+				<CursorGlow />
 				<LocaleProvider initialLocale={locale}>{children}</LocaleProvider>
 			</body>
 		</html>

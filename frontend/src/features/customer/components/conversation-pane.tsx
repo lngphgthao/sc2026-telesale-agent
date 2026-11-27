@@ -7,6 +7,8 @@ import type { CustomerChannel } from "@/features/portal/types";
 import { useI18n } from "@/lib/i18n/provider";
 import { Icon } from "@/lib/icons";
 import type { CustomerTurn } from "../types";
+import { useCatalog } from "./advice-panel";
+import { AdvisedProducts, useAdvisedByTurn } from "./advised-products";
 
 const WAVE_BARS = Array.from({ length: 34 }, (_, i) =>
 	(0.35 + Math.abs(Math.sin(i * 1.7)) * 0.65).toFixed(2),
@@ -258,7 +260,10 @@ export function ConversationPane({
 	onEnd,
 	onRestart,
 	onNotify,
+	advised = [],
 }: {
+	/** SKUs in the call brief's ``products_advised``, in order. */
+	advised?: string[];
 	channel: CustomerChannel;
 	customerName: string;
 	turns: CustomerTurn[];
@@ -283,6 +288,8 @@ export function ConversationPane({
 	const [callStarted, setCallStarted] = useState(false);
 	const [hangingUp, setHangingUp] = useState(false);
 	const [feedback, setFeedback] = useState<Record<string, FeedbackVote>>({});
+	const catalog = useCatalog();
+	const advisedAt = useAdvisedByTurn(advised, turns);
 	const callState: CallState =
 		ended || hangingUp
 			? "ended"
@@ -426,6 +433,9 @@ export function ConversationPane({
 										<MessageMarkdown text={turn.text} className="asr-text" />
 									)}
 								</div>
+								{!mine && (
+									<AdvisedProducts skus={advisedAt(turn.id)} catalog={catalog} />
+								)}
 								{!mine && !turn.isError && (
 									<TurnFeedback
 										turnId={turn.id}

@@ -187,41 +187,7 @@
 	font-size: 32px;
 	margin: 0 0 8px;
 }
-.account-options {
-	display: grid;
-	gap: 14px;
-}
-.account-option {
-	display: grid;
-	grid-template-columns: auto 1fr;
-	column-gap: 16px;
-	align-items: start;
-	padding: 20px;
-	box-shadow: var(--sh-1);
-}
-.account-option h2 {
-	margin: 2px 0 4px;
-	font-size: 18px;
-}
-.account-option p {
-	margin: 0 0 16px;
-	color: var(--muted);
-	font-size: 13.5px;
-}
-.account-icon {
-	grid-row: 1/3;
-	width: 46px;
-	height: 46px;
-	display: grid;
-	place-items: center;
-	border-radius: 14px;
-	color: #fff;
-}
-.portal-foot {
-	margin-top: 22px !important;
-	font-size: 12.5px;
-	color: var(--muted);
-}
+
 .login-step {
 	display: none;
 }
@@ -393,12 +359,8 @@
 		height: 18px;
 		font-size: 10px;
 	}
-	.account-option {
-		grid-template-columns: 1fr;
-	}
-	.account-icon {
-		grid-row: auto;
-	}
+	
+	
 }
 .thread-card {
 	--ink: #151834;
@@ -416,27 +378,7 @@
 	max-width: none;
 	margin: 0;
 }
-.account-option {
-	position: relative;
-	overflow: hidden;
-	isolation: isolate;
-}
-.account-option:before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	background: radial-gradient(
-		280px circle at var(--mx, 50%) var(--my, 0%),
-		rgba(226, 69, 123, 0.15),
-		transparent 65%
-	);
-	opacity: 0;
-	transition: opacity 0.25s;
-}
-.account-option:hover:before {
-	opacity: 1;
-}
+
 .portal-panel {
 	background: var(--panel);
 	border: 1px solid var(--edge);
@@ -499,15 +441,7 @@
 		var(--sh-2),
 		inset 0 1px 0 var(--hi);
 }
-.account-option {
-	background: var(--hov);
-	border: 1px solid var(--edge);
-	border-radius: 26px;
-}
-.account-icon {
-	background: var(--grad);
-	box-shadow: 0 12px 22px -10px rgba(79, 107, 255, 0.9);
-}
+
 .login-channel {
 	background: var(--hov);
 	border-color: var(--edge);

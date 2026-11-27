@@ -18,3 +18,13 @@ dist/
 .DS_Store
 *.log
 *.tsbuildinfo
+
+# Ảnh sản phẩm gốc: image chỉ chứa WebP đã chuyển đổi (xem docs/product-photos.md).
+public/products/*.png
+public/products/*.jpg
+public/products/*.jpeg
+
+# Không cần trong image (runner chỉ nhận .next/standalone, .next/static và public).
+docs/
+tests/
+scripts/

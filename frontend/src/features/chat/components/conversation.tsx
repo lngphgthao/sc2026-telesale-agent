@@ -180,11 +180,15 @@ export function Conversation() {
 						{formatDateTime(s?.started_at)}
 					</strong>
 				</span>
-				{outcomeName && (
-					<span className="tag blue">{copy.outcomeTag(outcomeName)}</span>
-				)}
-				{identity && (
-					<span className={`tag ${identity.cls}`}>{identity.text}</span>
+				{(outcomeName || identity) && (
+					<div className="ml-auto flex flex-wrap items-center justify-end gap-2.5">
+						{outcomeName && (
+							<span className="tag blue">{copy.outcomeTag(outcomeName)}</span>
+						)}
+						{identity && (
+							<span className={`tag ${identity.cls}`}>{identity.text}</span>
+						)}
+					</div>
 				)}
 			</div>
 			{alerts.length > 0 && (

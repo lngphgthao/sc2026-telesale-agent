@@ -3,6 +3,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { fmtVND, getCached, useApiResource } from "@/lib/api-data";
 import { factLabel, factSources, factValue, isPublicFact } from "@/lib/facts";
+import { ProductImage } from "@/features/catalog/product-image";
 import type { CustomerChannel } from "@/features/portal/types";
 import { useI18n } from "@/lib/i18n/provider";
 import { Icon } from "@/lib/icons";
@@ -35,7 +36,8 @@ const FACT_KINDS = new Set<MemoryEvent["kind"]>([
 	"fact_deleted",
 ]);
 
-function useCatalog() {
+/** Product catalog for the customer page; shared through the API cache, so callers share one request. */
+export function useCatalog() {
 	const [catalog, setCatalog] = useState<Product[]>([]);
 	useEffect(() => {
 		let cancelled = false;
@@ -197,10 +199,11 @@ export const AdvicePanel = memo(function AdvicePanel({
 				{products.length ? (
 					products.slice(0, 3).map((product) => (
 						<div className={ITEM} key={product.sku}>
-							<div className={ITEM_ART} aria-hidden="true">
-								<Icon name="box" />
-							</div>
-							<div>
+							<ProductImage
+								product={product}
+								className="size-[60px] rounded-[18px] border-0"
+							/>
+							<div className="min-w-0">
 								<strong className="block">{product.name}</strong>
 								<small className={ITEM_META}>
 									{product.list_price_vnd

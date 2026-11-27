@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { signOut } from "@/features/staff/actions";
 import { LanguageToggle, useI18n } from "@/lib/i18n/provider";
 import { Icon, ThemeIcons } from "@/lib/icons";
 import { toggleTheme } from "@/lib/theme";
@@ -10,8 +10,7 @@ import { useWorkspace } from "./workspace-provider";
 export function Topbar({ onOpenPalette }: { onOpenPalette: () => void }) {
 	const { t } = useI18n();
 	const copy = t.workspace.topbar;
-	const { view, openModal } = useWorkspace();
-	const router = useRouter();
+	const { view } = useWorkspace();
 	const kbd = useKbdLabel();
 	return (
 		<header className="topbar">
@@ -40,13 +39,11 @@ export function Topbar({ onOpenPalette }: { onOpenPalette: () => void }) {
 				>
 					<ThemeIcons />
 				</button>
-				<button
-					className="btn small"
-					type="button"
-					onClick={() => router.push("/")}
-				>
-					{copy.logout}
-				</button>
+				<form action={signOut}>
+					<button className="btn small" type="submit">
+						{copy.logout}
+					</button>
+				</form>
 			</div>
 		</header>
 	);

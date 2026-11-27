@@ -13,6 +13,23 @@
    purpose: only Vectoriis tokens exist, so an off-system colour cannot slip in. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* Categorical series palette for charts (validated with the dataviz checks: lightness band,
+   CVD separation, normal-vision floor). Fixed order; dark mode has its own steps. */
+:root {
+	--series-1: #6574ff;
+	--series-2: #0fbd8f;
+	--series-3: #d98a0b;
+	--series-4: #ff4f9a;
+	--series-5: #7c4dff;
+}
+:root[data-theme="dark"] {
+	--series-1: #7f8bff;
+	--series-2: #10b386;
+	--series-3: #d98a0b;
+	--series-4: #f2488f;
+	--series-5: #9a72ff;
+}
+
 @theme inline {
 	--color-*: initial;
 	--color-white: #fff;
@@ -20,6 +37,7 @@
 	--color-paper: var(--paper);
 	--color-panel: var(--panel);
 	--color-pop: var(--pop);
+	--color-solid: var(--solid);
 	--color-sunk: var(--sunk);
 	--color-hov: var(--hov);
 	--color-edge: var(--edge);

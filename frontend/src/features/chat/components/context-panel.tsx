@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import {
 	DataStatus,
 	LIST_MAX_AGE_MS,
@@ -189,12 +190,7 @@ function CallBrief({
 }) {
 	const { t } = useI18n();
 	const copy = t.workspace.context;
-	if (!brief)
-		return (
-			<p className="sub text-xs">
-				{copy.noBrief}
-			</p>
-		);
+	if (!brief) return <p className="sub text-xs">{copy.noBrief}</p>;
 	return (
 		<div className="brief call-brief">
 			<div className="brief-label" style={step(0)}>
@@ -279,9 +275,7 @@ function SessionDetails({ session }: { session: SessionResponse | null }) {
 					<strong>{outcome ?? "—"}</strong>
 				</div>
 			</div>
-			<p className="sub mt-2 text-xs">
-				{copy.detailsNote}
-			</p>
+			<p className="sub mt-2 text-xs">{copy.detailsNote}</p>
 		</>
 	);
 }
@@ -322,6 +316,15 @@ export function ContextPanel() {
 		undefined,
 		LIST_MAX_AGE_MS,
 	);
+	const { reload: reloadSession } = session;
+	const { reload: reloadCustomer } = customer;
+	const { reload: reloadMemory } = memory;
+	useEffect(() => {
+		if (!w.refreshKey) return;
+		reloadSession();
+		reloadCustomer();
+		reloadMemory();
+	}, [w.refreshKey, reloadSession, reloadCustomer, reloadMemory]);
 	const c = customer.data;
 	const journey: TimelineItem[] = memory.items.map((event) => ({
 		id: event.event_id,
@@ -443,15 +446,10 @@ export function ContextPanel() {
 											{verified ? "✓" : "!"}{" "}
 											{identity?.text ?? copy.identityUnknown}
 										</span>
-										<span className="text-xs">
-											{verified ? copy.confirmed : copy.restricted}
-										</span>
 									</div>
-									<p>{verified ? copy.verifiedText : copy.unverifiedText}</p>
 								</div>
 								<div className="section-title">
 									<strong>{t.common.callBrief}</strong>
-									<span className="tag blue">{copy.live}</span>
 								</div>
 								<CallBrief
 									key={w.activeSessionId}
@@ -522,9 +520,7 @@ export function ContextPanel() {
 									<strong>{copy.tabs.journey}</strong>
 									<span className="tag">{copy.events(journey.length)}</span>
 								</div>
-								<p className="sub mb-4 text-xs">
-									{copy.timelineNote}
-								</p>
+								<p className="sub mb-4 text-xs">{copy.timelineNote}</p>
 								<DataStatus
 									loading={memory.loading}
 									error={memory.error}

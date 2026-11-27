@@ -120,6 +120,7 @@ export const VIEW_PREFETCH_URLS: Record<string, string[]> = {
 	products: ["/api/products?limit=100", "/api/promotions?limit=100&status=active"],
 	promotions: ["/api/promotions?limit=100", "/api/products?limit=100"],
 	policies: ["/api/policies?limit=100"],
+	"knowledge-gaps": [],
 	evaluation: ["/api/sessions/stats"],
 };
 

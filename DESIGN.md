@@ -295,6 +295,30 @@ The product's proof that it remembers, played once, never looping:
 - **Live note (customer page):** a fact written during the chat gets the highlighter plus a margin note in lotus ink, "vừa ghi nhớ · lượt N".
 - Reduced motion shows every final state immediately.
 
+### Product Image
+Square, rounded thumbnail of a product photo from `public/products/<SKU>.webp` (800px studio shot on a pale cool-blue sweep, no logos or text; conversion rules in `frontend/docs/product-photos.md`). A discontinued SKU shows its successor's photo. With no photo the tile falls back to the industry glyph on the soft gradient, so a partial photo set never breaks a grid. Sizes: 56px in chat cards, 60px in the customer advice panel, 72px on catalog cards, 96px in the product sheet.
+
+### Handoff Queue
+Left card of the row under the four KPI tiles on the staff overview (channel mix sits beside it, both 340px tall; the queue scrolls) when the assistant has handed sessions to a person: a small red-ink dot and a count in the title, then one row per session, longest wait first, with name, channel, last message and "chờ N phút/giờ/ngày". The wait turns red-ink after 5 minutes. Read-only: rows open the conversation; the note says taking a case is not connected.
+
+### Overview Charts
+Channel mix is a donut (16-unit ring, 2-unit gaps between segments, total and "recent sessions" in the centre) beside a legend ranked by count, each row with count, share and a thin bar in the channel colour; channel colours come from the validated `--series-1…5` palette and stay fixed per channel, never cycled. Card bodies start 16px under the card head and share its 20px side padding.
+
+### Cursor Glow
+A 240px soft light under the pointer (lotus pink, brighter at the core, `--glow-a`/`--glow-b`), between the aurora and the content, easing at half the distance per frame so it moves with the cursor. Off for touch and reduced motion.
+
+### Metric Gauge
+Evaluation metrics sit in groups that follow the brief (M1, baseline A.6, ASR A.5, performance C.2, M2). Each tile shows the target from the brief as a tick on a thin track; a measured value fills the track in green when it meets the target, red when not, with an icon and "Đạt/Chưa đạt". Unmeasured metrics keep a dashed track and read "Chưa đo"; no placeholder numbers. Latency shows p50 (hollow dot) and p95 (solid dot) on one track against the p95 target.
+
+### Storefront Shell
+The public pages (`/` home, `/products` with `/products/[sku]`, `/policies`) share one floating glass header: brand left, page tabs centred with a 2.5px Live Line underline under the current page (hover previews it at 40%), language, theme and a "Staff" button right. Staff sign-in is a modal `<dialog>` over the storefront, never a separate page; staff pages reached without a session land on `/?signin=staff` with it open.
+
+### Storefront Contact Dock and Chat Window
+A stack of round channel buttons (Zalo, Facebook, hotline) fixed bottom-right with a text pill beside each; on small screens it folds behind one gradient chat button. Every contact button, "Chat now" and "Ask about this product" open the chat window in place: a 420px right-hand panel (full screen on phones) that first asks one field for the chosen channel (Zalo ID, Facebook ID or phone; web chat needs none), then runs the real assistant chat with the advised product cards and a "remembered from last time" block. Minimising keeps the session and counts new replies on the dock button; "Full page" continues the same session at `/chat`.
+
+### Background
+The aurora canvas is five large translucent blobs (mint top left, lilac top right, pink and sky along the bottom, butter centre) drifting on the 28s loop, overscanned so the slow rotation never shows an edge.
+
 ### Toasts
 Deep indigo (`rgba(22,26,84,0.94)`) with a Lotus Pink left edge; errors swap to a red edge and persist longer. Dismissable.
 

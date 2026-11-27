@@ -48,6 +48,8 @@ services:
     environment:
       BACKEND_URL: http://backend:8000
       BACKEND_INTERNAL_TOKEN: ${BACKEND_INTERNAL_TOKEN:-}
+      # Tài khoản nhân viên, mỗi dòng tạo bằng frontend/scripts/hash-password.mjs. Để trống = không ai đăng nhập được.
+      STAFF_ACCOUNTS: ${STAFF_ACCOUNTS:-}
     ports:
       - "3000:3000"
     depends_on:

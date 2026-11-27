@@ -48,7 +48,7 @@ export function CustomerExperience({
 		}
 		const current = loadCustomerSession();
 		if (!current) {
-			router.replace("/customer/login");
+			router.replace("/chat/start");
 			return;
 		}
 		setSession(current);
@@ -89,6 +89,10 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	} | null>(null);
 	const toastTimer = useRef<number | undefined>(undefined);
 	const theme = t.channels[session.channel];
+	const advisedSkus = useMemo(
+		() => (chat.callBrief?.products_advised ?? []).map((item) => item.sku),
+		[chat.callBrief],
+	);
 	const ended = chat.sessionStatus === "ended";
 	const failed = chat.sessionInitialized && Boolean(chat.startError);
 	const connecting = !chat.sessionInitialized && !failed;
@@ -283,6 +287,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 								onEnd={endSession}
 								onRestart={chat.startNewSession}
 								onNotify={(message) => notify(message, true)}
+								advised={advisedSkus}
 							/>
 							<AdvicePanel
 								channel={session.channel}
