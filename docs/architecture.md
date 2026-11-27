@@ -19,9 +19,8 @@ Frontend giữ giao diện. Proxy Next.js giữ `BACKEND_INTERNAL_TOKEN` và kh�
 - `backend/src/tools/`: tool nghiệp vụ.
 - `backend/src/memory/`: working memory, profile PostgreSQL, RAG.
 - `backend/src/services/`: client LLM, embedding, Qdrant, ASR, Telegram.
-- `data/`: dữ liệu tham chiếu. Giữ nguyên đường dẫn benchmark.
-- `generated/`: scenario và transcript đã sinh.
-- `data_gen/`: pipeline sinh dataset và audio.
+- `BTC-cap-nhat-11-2026/`: dữ liệu tham chiếu của BTC. Giữ nguyên đường dẫn benchmark.
+- `data_gen/`: pipeline sinh dataset; kết quả ở `data_gen/output/`.
 - `eval/`: runner, kiểm tra trace, chấm điểm.
 - `scripts/`: lệnh database và lệnh phát triển.
 - `backend/tests/`: unit và integration backend.

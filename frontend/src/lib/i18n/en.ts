@@ -111,7 +111,10 @@ export const en = {
 			channel: "Please choose a contact channel.",
 			missing: "Please enter both your name and your ID.",
 			phone: "Please enter a valid phone number (9–15 digits).",
+			unknown: "We have no record of this yet, so you cannot sign in with it. You can continue as a guest.",
+			unavailable: "We could not check this right now. Try again, or continue as a guest.",
 		},
+		checking: "Checking…",
 	},
 	channels: {
 		Facebook: {
@@ -214,6 +217,20 @@ export const en = {
 		connectFailed: (error: string) =>
 			`Couldn't open your consultation: ${error}`,
 		lookingUp: "Assistant is looking it up",
+		stages: {
+			identity: "Recognising you",
+			history: "Reviewing your last conversation",
+			thinking: "Reading your request",
+			lookup: "Looking up information",
+			search: "Finding suitable products",
+			price: "Checking price and stock",
+			policy: "Looking up the policy",
+			order: "Working on your order",
+			callback: "Booking a callback",
+			handoff: "Passing you to our staff",
+			compose: "Writing the reply",
+			review: "Double-checking the reply",
+		},
 		transcribing: "Transcribing your voice",
 		calloutActive:
 			"Tap the mic to speak, Stop to send, or upload an audio file.",

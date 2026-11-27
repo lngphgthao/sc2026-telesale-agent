@@ -344,7 +344,8 @@ def main(argv=None):
         summary_path.write_text(render_summary(report, args), encoding="utf-8")
         if "PYTEST_CURRENT_TEST" not in os.environ:
             from dotenv import load_dotenv
-            load_dotenv(ROOT / ".env", override=False)
+            for name in (".env", "config.env"):
+                load_dotenv(ROOT / name, override=False)
         from src.graph.langfuse_eval import publish_btc_scores
         run_id = args.out.parent.name
         manifest_path = args.trace.with_suffix(".run.json")

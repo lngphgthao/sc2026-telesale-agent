@@ -57,7 +57,6 @@ def main() -> None:
     if args.with_diarization:
         run("-m", "src.asr.audio.download_diarization")
     if args.with_qwen:
-        # Import from the project's backend without requiring a separate shell command.
         sys.path.insert(0, str(ROOT / "backend"))
         from src.asr.corrections.qwen_client import locate_server
 
@@ -72,7 +71,7 @@ def main() -> None:
             parser.exit(1, "llama-server was installed but not found. Reopen the terminal and rerun setup.\n")
         run("-m", "src.asr.corrections.download_model")
 
-    print("ASR setup complete. Model paths for backend .env:")
+    print("ASR setup complete. Model paths for config.env:")
     print("ASR_MODEL_DIR=.models/zipformer-30m-rnnt")
     print("ASR_STREAM_MODEL_DIR=.models/zipformer-30m-rnnt-streaming")
     if args.with_vad:

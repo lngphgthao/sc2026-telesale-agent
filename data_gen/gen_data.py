@@ -65,9 +65,7 @@ NOTES = {
 }
 REFERENCE_DATE = dt.date(2026, 10, 15)  # README gói BTC; KHÔNG dùng ngày hệ thống
 
-# --------------------------------------------------------------------------------------
 # 1. Số tiếng Việt (ITN ngược: số -> chữ) để sinh ground truth ASR
-# --------------------------------------------------------------------------------------
 DIGITS = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"]
 
 
@@ -110,9 +108,7 @@ def money_fmt(n: int) -> str:
     return f"{n:,}".replace(",", ".")
 
 
-# --------------------------------------------------------------------------------------
 # 2. Catalog / promotions (đọc từ data/catalog của BTC; fallback synthetic để dry-run)
-# --------------------------------------------------------------------------------------
 @dataclass
 class Variant:
     sku: str
@@ -338,9 +334,7 @@ def quote(p: Product, promos, v: Variant | None, on: dt.date, owned: set | None 
             "active_codes": [x.code for x in act]}
 
 
-# --------------------------------------------------------------------------------------
 # 3. Ngữ liệu nhỏ: tên, vùng miền, biến đổi chat/teencode
-# --------------------------------------------------------------------------------------
 HO = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Vũ", "Đặng", "Bùi", "Đỗ", "Ngô"]
 FEM = ["Hoa", "Lan", "Mai", "Thu", "Ngọc", "Hương", "Linh", "Trang", "Yến", "Hạnh", "Thảo", "Nhung"]
 MAL = ["Tuấn", "Hùng", "Minh", "Dũng", "Nam", "Long", "Phong", "Khánh", "Sơn", "Bình", "Quân", "Đạt"]
@@ -375,9 +369,7 @@ def regionalize(text: str, region: str) -> str:
     return text
 
 
-# --------------------------------------------------------------------------------------
 # 4. Dựng hành trình khách (dùng chung cho dataset và test set)
-# --------------------------------------------------------------------------------------
 class D:
     """Một cuộc: transcript đầy đủ (agent+khách) + kịch bản khách gọn cho test (script)."""
 
@@ -558,7 +550,6 @@ def order_consent_line(x: Ctx, lead: str) -> str:
 
 def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, region_seed):
     """Trả về dict: calls[] (mỗi call có D + meta) + facts/assertions cho test."""
-    # --- chọn bối cảnh ---
     gender_f = rng.random() < 0.55
     name = rng.choice(FEM if gender_f else MAL)
     hon = rng.choice(["chị", "cô"] if gender_f else ["anh", "chú"])
@@ -594,7 +585,6 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
         if persona == "khach_da_mua_doi_size":
             facts["order_id"] = f"OD{rng.randint(100000, 999999)}"
             facts["payment"] = "COD"
-        # ---- call 1
         d = D()
         d.c(f"Alo em, {hon} muốn mua {gname}.")
         d.a(f"Dạ em chào {hon}. {hon} mang size mấy ạ?", "size")
@@ -625,7 +615,6 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
             "customer_goal": f"mua {gname} size {size} màu {color_vi(var.color)}",
             "must_carry_over": [], "must_not_ask": [], **c1, "ground_truth_facts": {
                 "price_vnd": q1["price"], "in_stock": True, "promo_active": bool(q1["promo"])}}})
-        # ---- call 2
         d = D()
         if persona == "khach_da_mua_doi_size":
             new_size = rng.choice([s for s in by_size if s != size and any(v.color == var.color for v in by_size[s])] or [size])
@@ -715,7 +704,6 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
             facts.update({"competitor_price_vnd": competitor, "objection": "dat_qua"})
             carry = ["product_advised", "price_quoted_vnd", "competitor_price_vnd", "objection"]
             nask = ["product_advised", "competitor_price_vnd"]
-        # trung gian 3 cuộc: cuộc 2 vẫn lưỡng lự
         if n_calls == 3:
             d = D()
             d.a(f"Dạ em chào {hon} {name}, hôm trước bên em tư vấn {hon} mẫu {prod.name}. {hon} đã trao đổi với {partner} chưa ạ?",
@@ -726,7 +714,6 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
             calls.append({"d": d, "outcome": "hen_goi_lai", "t": {
                 "customer_goal": "vẫn đang cân nhắc", "must_carry_over": ["product_advised", "blocker"],
                 "must_not_ask": nask, "success_if": {}, "ground_truth_facts": {}}})
-        # --- cuộc cuối
         d, dl = D(), dates[-1]
         qf = quote(prod, promos, None, dl) or q2
         t_extra = {}
@@ -815,7 +802,6 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
         persona_tag = persona
         industry = "gia-dung"
 
-    # gán metadata từng cuộc
     out = []
     for i, c in enumerate(calls):
         ch = channels[i]
@@ -824,9 +810,7 @@ def build_journey(rng, persona, hard, cust, cat, promos, n_calls, channels, d1, 
     return {"calls": out, "facts": facts, "ctx": x, "persona": persona_tag, "industry": industry, "dates": dates}
 
 
-# --------------------------------------------------------------------------------------
 # 5. Sinh dataset + test set
-# --------------------------------------------------------------------------------------
 def phone_pool(rng, n, forbid):
     s = set()
     while len(s) < n:
@@ -875,10 +859,7 @@ def respeak_for_chat(x: Ctx, builder_fn):
     pass  # (số đã được chọn theo x.spoken lúc dựng; xem make_journey)
 
 
-
-# --------------------------------------------------------------------------------------
 # 4a. M2: persona bổ sung + ngành tổng quát
-# --------------------------------------------------------------------------------------
 KIND_VI = {"may-loc-khong-khi": "máy lọc không khí", "may-loc-nuoc": "máy lọc nước", "giay": "giày",
            "tai-nghe": "tai nghe", "may-hut-bui": "máy hút bụi", "noi-chien": "nồi chiên", "ao-khoac": "áo khoác",
            "tui-xach": "túi xách", "sac-du-phong": "sạc dự phòng"}
@@ -1308,16 +1289,12 @@ def finalize_spoken(j, rng):
         for t in c["d"].turns:
             if t["speaker"] == "agent":
                 continue
-            # chuyển chữ số đọc lại thành chữ số viết: chỉ xử lý SĐT / tiền thường gặp
             t["text"] = t["text"].replace(phone_to_vi(x.phone), x.phone)
         # tiền & diện tích ở chat: giữ dạng chữ (vẫn hợp lệ), entity chuẩn hóa nằm ở `entities`
     return j
 
 
-
-# --------------------------------------------------------------------------------------
 # 4b. LLM paraphrase (tuỳ chọn): đa dạng hoá lời thoại nhưng KHÔNG đổi sự kiện/ground truth
-# --------------------------------------------------------------------------------------
 import collections
 import hashlib as _hl
 import os
@@ -1375,7 +1352,6 @@ class Paraphraser:
         self.cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
         self.stats = collections.Counter()
 
-    # ---- gọi LLM -------------------------------------------------------------------
     def _post(self, url, headers, body):
         req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"content-type": "application/json", **headers})
         with urllib.request.urlopen(req, timeout=90) as r:
@@ -1451,7 +1427,6 @@ class Paraphraser:
             out[i]["text"] = n
         return changed
 
-    # ---- API dùng trong pipeline ------------------------------------------------------
     def rewrite_dialog(self, turns, persona, region):
         """Viết lại tách batch: khách dùng SYS_PROMPT_CUSTOMER, agent dùng SYS_PROMPT_AGENT."""
         out = [dict(t) for t in turns]
@@ -2007,9 +1982,7 @@ def _write_scenario(out, sc, index, n_calls):
     index.append({"scenario_id": sid, "persona": sc["persona"], "n_calls": n_calls, "hard_case": sc["hard_case"]})
 
 
-# --------------------------------------------------------------------------------------
 # 6. Audio (TTS) -> wav 16 kHz mono + segments
-# --------------------------------------------------------------------------------------
 def _silence(path: Path, seconds: float, rate=16000):
     with wave.open(str(path), "wb") as w:
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(rate)
@@ -2194,9 +2167,7 @@ def cmd_audio(a):
     print(f"[audio] {n} file -> {adir}")
 
 
-# --------------------------------------------------------------------------------------
 # 7. Validate quota M1 / PII / rò rỉ
-# --------------------------------------------------------------------------------------
 def cmd_validate(a, catp):
     cat, _ = catp
     out = Path(a.out)
@@ -2384,13 +2355,16 @@ def _asr_model_dir(explicit: str | None) -> Path:
         return Path(explicit)
     env = os.getenv("ASR_MODEL_DIR", "").strip()
     if not env:
-        env_file = Path(".env")
-        if env_file.is_file():
+        for env_file in (Path(".env"), Path("config.env")):
+            if not env_file.is_file():
+                continue
             for line in env_file.read_text(encoding="utf-8").splitlines():
                 stripped = line.strip()
                 if stripped.startswith("ASR_MODEL_DIR="):
                     env = stripped.split("=", 1)[1].strip().strip('"').strip("'")
                     break
+            if env:
+                break
     return Path(env or ".models/zipformer-30m-rnnt")
 
 
@@ -2480,25 +2454,26 @@ def cmd_review(a):
 
 
 def _load_repo_env() -> None:
-    """Đọc .env ở gốc repo nếu biến chưa có trong môi trường. Không in giá trị."""
-    env_path = Path(__file__).resolve().parents[1] / ".env"
+    """Đọc .env (key) rồi config.env (cấu hình) ở gốc repo. Không in giá trị."""
+    root = Path(__file__).resolve().parents[1]
     try:
         from dotenv import load_dotenv
     except ImportError:
         load_dotenv = None
-    if load_dotenv is not None:
-        load_dotenv(env_path, override=True)
-        return
-    if not env_path.is_file():
-        return
-    for line in env_path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#") or "=" not in stripped:
+    for env_path, override in ((root / ".env", True), (root / "config.env", False)):
+        if load_dotenv is not None:
+            load_dotenv(env_path, override=override)
             continue
-        key, value = stripped.split("=", 1)
-        key = key.strip()
-        if key and key not in os.environ:
-            os.environ[key] = value.strip().strip('"').strip("'")
+        if not env_path.is_file():
+            continue
+        for line in env_path.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or "=" not in stripped:
+                continue
+            key, value = stripped.split("=", 1)
+            key = key.strip()
+            if key and key not in os.environ:
+                os.environ[key] = value.strip().strip('"').strip("'")
 
 
 def main():

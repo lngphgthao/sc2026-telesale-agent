@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, Field
 
 from src.api.errors import ApiError
 from src.api.pagination import decode_cursor, encode_cursor, limit_param
@@ -64,6 +65,31 @@ def list_customers(
     page = remaining[:limit]
     next_cursor = encode_cursor(page[-1]["customer_id"]) if len(remaining) > limit else None
     return {"data": page, "next_cursor": next_cursor}
+
+
+class LoginLookup(BaseModel):
+    channel: Literal["Facebook", "Zalo", "Phone"]
+    identity: str = Field(min_length=1, max_length=100)
+
+
+@router.post("/customers/lookup")
+def lookup_customer(request: LoginLookup) -> Dict[str, bool]:
+    """Whether the sign-in identity belongs to a known customer. Returns no customer data."""
+    from src.tools.tool_repository import _is_valid_phone, _normalize_phone, crm_get_customer
+
+    identity = request.identity.strip()
+    if request.channel == "Phone":
+        phone = _normalize_phone(identity)
+        if not _is_valid_phone(phone):
+            return {"found": False}
+        arguments = {"phone": phone}
+    else:
+        arguments = {"zalo_id" if request.channel == "Zalo" else "fb_id": identity}
+    result = crm_get_customer.invoke(arguments)
+    if result.get("error"):
+        raise ApiError(503, "UPSTREAM_UNAVAILABLE", "Customer lookup is unavailable.")
+    # A phone shared by several profiles is still a known one; the chat asks who is calling.
+    return {"found": bool(result.get("found") or result.get("ambiguous") or result.get("identity_conflict"))}
 
 
 @router.get("/customers/{customer_id}", response_model=CustomerResponse)

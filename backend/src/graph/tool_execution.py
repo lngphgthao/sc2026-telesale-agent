@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
@@ -134,11 +135,37 @@ def promo_code_from_quote(quote):
     return None
 
 
+def _bind_variant(args, state):
+    """A parent SKU ordered although size and colour are known: order that variant, at its price.
+
+    Returns the parent's quote so payment and promo code still come from it."""
+    from src.graph.variants import known_variant, matching_variant
+    sku = args.get("sku")
+    product = None if args.get("lines") else _catalog_product(sku)
+    if not product or not product.get("variants"):
+        return None
+    context = state.get("current_call_context") or {}
+    brief = state.get("call_brief") or {}
+    texts = [str(message.content) for message in state.get("messages") or []
+             if getattr(message, "type", "") == "human"]
+    variant = matching_variant(product, known_variant(texts, context.get("slots") or {},
+                                                     brief.get("profile_facts") or {}))
+    if not variant:
+        return None
+    quote = _quote_for(state, sku)
+    final = (quote or {}).get("final_price_vnd")
+    if isinstance(final, (int, float)) and args.get("price_vnd") in (None, 0, final):
+        args["price_vnd"] = int(final) + int(variant.get("price_delta_vnd") or 0)
+    args["sku"] = variant["variant_sku"]
+    return quote
+
+
 def _complete_order_args(args, state):
     context = state.get("current_call_context") or {}
     if not args.get("sku"):
         args["sku"] = context.get("selected_sku") or context.get("interested_sku")
-    quote = _quote_for(state, args.get("sku"))
+    parent_quote = _bind_variant(args, state)
+    quote = parent_quote or _quote_for(state, args.get("sku"))
     if quote and not args.get("price_vnd") and isinstance(quote.get("final_price_vnd"), (int, float)):
         args["price_vnd"] = int(quote["final_price_vnd"])
     if not args.get("payment"):
@@ -200,7 +227,8 @@ def open_order_gaps(state: dict) -> dict | None:
         if message.name == "order.create" and result.get("order_id") and result.get("status") == "created":
             order = {"order_id": result["order_id"], "sku": str(args.get("sku") or result.get("sku") or ""),
                      "address": args.get("address") or result.get("address")}
-        elif order and message.name == "order.update" and args.get("order_id") == order["order_id"]:
+        elif (order and message.name == "order.update" and args.get("order_id") == order["order_id"]
+              and result.get("status") in {"updated", "pickup_scheduled", "pending_inspection"}):
             if args.get("action") == "update_address" and args.get("address"):
                 order["address"] = args["address"]
             elif args.get("action") in _VARIANT_ACTIONS and args.get("new_variant_sku"):
@@ -444,6 +472,40 @@ def slots_from_memory_writes(context: dict, calls: list, results: list, turn_id:
     return slots
 
 
+SEARCH_FOLLOWUP_SKUS = 3
+
+
+def search_followup(calls, results, state):
+    """Quote and stock for the top catalog.search results, in the same step.
+
+    The planner always needs both before it can recommend; asking it for them costs a whole
+    planner round. Reads only; a failed read is left out and the planner can still call it."""
+    if os.getenv("GRAPH_SEARCH_FOLLOWUP", "true").strip().lower() not in {"1", "true", "yes", "on"}:
+        return []
+    from src.graph.evidence import collect_evidence
+    from src.graph.nodes import prefetch
+    done = {(entry["name"], str((entry.get("result") or {}).get("sku") or (entry.get("args") or {}).get("sku")))
+            for entry in collect_evidence(state)}
+    done |= {(call["name"], str((call.get("args") or {}).get("sku"))) for call in calls}
+    wanted = []
+    for call, message in zip(calls, results):
+        result = json_result(message)
+        if call["name"] != "catalog.search" or not isinstance(result, dict) or result.get("error"):
+            continue
+        for item in (result.get("items") or [])[:SEARCH_FOLLOWUP_SKUS]:
+            sku = str(item.get("sku") or "") if isinstance(item, dict) else ""
+            if sku and sku not in wanted:
+                wanted.append(sku)
+    reads = [prefetch._call(name, {"sku": sku, "qty": 1} if name == "pricing.get_quote" else {"sku": sku})
+             for sku in wanted for name in ("pricing.get_quote", "inventory.check") if (name, sku) not in done]
+    if not reads:
+        return []
+    followup = prefetch._messages(reads, prefetch._run(reads, state))
+    if followup:
+        followup[0].additional_kwargs["server_followup"] = True
+    return followup
+
+
 def execute_tools_node(state):
     from src.mcp_servers import planner_tools
     known = {tool.name: tool for tool in planner_tools()}
@@ -475,6 +537,7 @@ def execute_tools_node(state):
                 results[index] = ToolMessage(content=json.dumps(result, ensure_ascii=False, default=str), name=call["name"], tool_call_id=call["id"])
         for task in pending:
             task.result()
+    results += search_followup(calls, results, state)
     from src.graph.evidence import reusable_evidence
     update = {"messages": results, "tool_evidence": reusable_evidence(state), "lookup_repair_pending": False}
     parsed = [json_result(message) for message in results]

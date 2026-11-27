@@ -15,7 +15,6 @@ export async function fetchJson<T>(
 	return body as T;
 }
 
-/** Kết thúc phiên. ``metadata`` chỉ có ở cổng khách; workspace gửi ``customerId``. */
 export async function postSessionEnd(
 	sessionId: string,
 	body: {
@@ -73,7 +72,6 @@ export function getCached<T>(url: string, maxAgeMs = 0): Promise<T> {
 	return request;
 }
 
-/** Silently refetch ``url`` every ``pollMs`` while the tab is visible (no loading state). */
 function usePoll<T>(
 	url: string | null,
 	pollMs: number | undefined,
@@ -94,7 +92,6 @@ function usePoll<T>(
 					if (active) applyRef.current(body);
 				})
 				.catch(() => {
-					// Keep the last good data; the next tick retries.
 				})
 				.finally(() => {
 					busy = false;
@@ -107,13 +104,10 @@ function usePoll<T>(
 	}, [url, pollMs]);
 }
 
-/** Catalog data (products, promotions, policies) barely changes; reuse it across page visits. */
 export const CATALOG_MAX_AGE_MS = 5 * 60 * 1000;
 
-/** Lists that change often but still benefit from stale-while-revalidate across nav. */
 export const LIST_MAX_AGE_MS = 45 * 1000;
 
-/** Prefetch URLs for each workspace section so hover/focus warms the GET cache. */
 export const VIEW_PREFETCH_URLS: Record<string, string[]> = {
 	workspace: ["/api/sessions/stats", "/api/sessions?limit=50"],
 	customers: ["/api/customers?limit=100"],
@@ -123,11 +117,9 @@ export const VIEW_PREFETCH_URLS: Record<string, string[]> = {
 	evaluation: ["/api/sessions/stats"],
 };
 
-/** Warm the shared GET cache without affecting UI loading state. */
 export function prefetchUrls(urls: string[], maxAgeMs = LIST_MAX_AGE_MS) {
 	for (const url of urls) {
 		void getCached(url, maxAgeMs).catch(() => {
-			// Prefetch is best-effort; the page fetch will surface errors.
 		});
 	}
 }
@@ -176,7 +168,6 @@ function useCachedGet<T>(url: string | null, apply: (body: T | null) => void, ma
 	return { loading, error, setError, reload };
 }
 
-/** One cursor-paged list endpoint; ``reload`` refetches from the first page. */
 export function useApiPage<T>(url: string | null, pollMs?: number, maxAgeMs?: number) {
 	const initial = peekCached<Page<T>>(url);
 	const [items, setItems] = useState<T[]>(initial?.data ?? []);
@@ -222,7 +213,6 @@ export function useApiPage<T>(url: string | null, pollMs?: number, maxAgeMs?: nu
 	};
 }
 
-/** Single-resource GET; ``null`` URL skips the request. */
 export function useApiResource<T>(
 	url: string | null,
 	pollMs?: number,
@@ -265,7 +255,6 @@ export function DataStatus({
 	return null;
 }
 
-/** Placeholder cards while a grid's first page loads (the backend can take several seconds). */
 export function SkeletonCards({ count = 6 }: { count?: number }) {
 	const { t } = useI18n();
 	return (
@@ -288,7 +277,6 @@ export function SkeletonCards({ count = 6 }: { count?: number }) {
 	);
 }
 
-/** Placeholder list rows (inbox) while the first page loads. */
 export function SkeletonRows({ count = 5 }: { count?: number }) {
 	const { t } = useI18n();
 	return (
@@ -329,10 +317,6 @@ export function LoadMore({
 	);
 }
 
-/**
- * Client-side pages over an already-loaded list: only ``pageSize`` cards render at once.
- * ``resetKey`` (filters/search) jumps back to the first page when it changes.
- */
 export function usePaged<T>(items: T[], pageSize: number, resetKey: string) {
 	const [page, setPage] = useState(0);
 	useEffect(() => setPage(0), [resetKey]);
@@ -346,7 +330,6 @@ export function usePaged<T>(items: T[], pageSize: number, resetKey: string) {
 	};
 }
 
-/** Page buttons ‹ 1 2 … n ›; hidden for a single page. ``anchor`` is scrolled into view on change. */
 export function Pager({
 	page,
 	count,
@@ -364,7 +347,6 @@ export function Pager({
 		onChange(next);
 		anchor?.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 	};
-	// Show first, last and the pages around the current one; gaps collapse to "…".
 	const pages = Array.from({ length: count }, (_, i) => i).filter(
 		(i) => i === 0 || i === count - 1 || Math.abs(i - page) <= 1,
 	);
@@ -437,7 +419,6 @@ export function personName(c: { honorific?: string | null; name?: string | null;
 
 const AVATAR_TONES = 4;
 
-/** Tông màu avatar cố định theo người (băm ``key``), để cùng một khách luôn cùng màu. */
 export function avatarTone(key: string | null | undefined) {
 	let hash = 0;
 	for (const ch of key ?? "") hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
@@ -457,7 +438,6 @@ export function formatDateTime(value: string | null | undefined) {
 			});
 }
 
-/** Thời lượng (ngày) từ ``from`` tới ``to`` tính cả hai đầu; ``null`` nếu thiếu/không hợp lệ. */
 export function daysBetween(from: string | null | undefined, to: string | null | undefined) {
 	if (!from || !to) return null;
 	const days = Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;

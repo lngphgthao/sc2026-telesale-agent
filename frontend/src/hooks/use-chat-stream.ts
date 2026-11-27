@@ -36,7 +36,6 @@ function newTurnId() {
 
 export type SessionStatus = "active" | "ending" | "ended" | "error";
 
-/** Kênh + danh tính đã biết trước (cổng khách hàng): phiên được mở tự động. */
 export type ChatConnection = {
 	scope: string;
 	channel: Channel;
@@ -79,7 +78,6 @@ function writeStoredSession(key: string, value: StoredSession | null) {
 		if (value) window.sessionStorage.setItem(key, JSON.stringify(value));
 		else window.sessionStorage.removeItem(key);
 	} catch {
-		// Keep the session in memory if browser storage is unavailable.
 	}
 }
 
@@ -148,13 +146,13 @@ export function useChatStream(connection?: ChatConnection) {
 	const storageKey = chatSessionStorageKey(connection?.scope);
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [loading, setLoading] = useState(false);
+	const [stage, setStage] = useState<string | null>(null);
 	const [callBrief, setCallBrief] = useState<CallBriefSummary | null>(null);
 	const [lastUserMessage, setLastUserMessage] = useState("");
 	// Null on first render so server and client produce identical HTML.
 	const [sessionId, setSessionId] = useState<string | null>(null);
 	const [sessionInitialized, setSessionInitialized] = useState(false);
 	const [sessionStatus, setSessionStatus] = useState<SessionStatus>("active");
-	// Ready to chat: đã khởi tạo UI/danh tính; session backend chỉ tạo khi có tin khách.
 	const sessionReady = sessionInitialized && sessionStatus !== "error";
 	const [endResult, setEndResult] = useState<EndSessionResult | null>(null);
 	const [endError, setEndError] = useState("");
@@ -243,7 +241,6 @@ export function useChatStream(connection?: ChatConnection) {
 		[loadMemoryEvents, storageKey],
 	);
 
-	// Client-only: khôi phục phiên còn active; không tạo session backend trước tin khách.
 	const initializedKeyRef = useRef<string | null>(null);
 	useEffect(() => {
 		// StrictMode: tránh khởi tạo trùng theo storageKey.
@@ -343,6 +340,7 @@ export function useChatStream(connection?: ChatConnection) {
 				{ id: assistantId, role: "assistant", text: "", timestamp: Date.now() },
 			]);
 			setLoading(true);
+			setStage(null);
 
 			abortRef.current?.abort();
 			const controller = new AbortController();
@@ -355,12 +353,30 @@ export function useChatStream(connection?: ChatConnection) {
 					),
 				);
 
-			// Typewriter: tokens fill `target`, the timer reveals it at reading speed.
+			const ackId = uid();
+			let ackTarget = "";
+			let ackShown = 0;
+			const setAckText = (visible: string) =>
+				setMessages((prev) =>
+					prev.some((m) => m.id === ackId)
+						? prev.map((m) => (m.id === ackId ? { ...m, text: visible } : m))
+						: prev.flatMap((m) =>
+								m.id === assistantId
+									? [{ id: ackId, role: "assistant" as const, text: visible, timestamp: Date.now() }, m]
+									: [m],
+							),
+				);
+
 			// Purely visual; backend TTFT/total latency are measured server-side.
 			let target = "";
 			let shown = 0;
 			let revealStart = 0;
 			const reveal = window.setInterval(() => {
+				if (ackShown < ackTarget.length) {
+					ackShown = Math.min(ackTarget.length, ackShown + REVEAL_CHARS_PER_TICK);
+					setAckText(ackTarget.slice(0, ackShown));
+					return;
+				}
 				if (shown >= target.length) return;
 				// Time-based: throttled timers (background/occluded tabs) still finish within REVEAL_MAX_MS.
 				revealStart ||= performance.now();
@@ -376,7 +392,7 @@ export function useChatStream(connection?: ChatConnection) {
 			const revealDone = () =>
 				new Promise<void>((resolve) => {
 					const check = () => {
-						if (controller.signal.aborted || shown >= target.length) resolve();
+						if (controller.signal.aborted || (shown >= target.length && ackShown >= ackTarget.length)) resolve();
 						else window.setTimeout(check, REVEAL_TICK_MS);
 					};
 					check();
@@ -484,8 +500,14 @@ export function useChatStream(connection?: ChatConnection) {
 							setCallBrief((previous) => mergeBrief(previous, next));
 							break;
 						}
+						case "status":
+							setStage(payload.stage);
+							break;
 						case "ack":
-							if (!target) setAssistantText(() => payload.text);
+							if (!ackTarget && payload.text) {
+								ackTarget = payload.text;
+								setAckText("");
+							}
 							break;
 						case "token":
 							receivedText = true;
@@ -533,9 +555,9 @@ export function useChatStream(connection?: ChatConnection) {
 				await revealDone();
 			} catch (e) {
 				window.clearInterval(reveal);
+				if (ackTarget) setAckText(ackTarget);
 				if ((e as Error).name === "AbortError") return;
 				console.error(e);
-				// Show everything received so far before appending the error note.
 				if (target) setAssistantText(() => target);
 				setCallBrief((previous) =>
 					previous
@@ -627,7 +649,6 @@ export function useChatStream(connection?: ChatConnection) {
 	const endSession = useCallback(async () => {
 		if (sessionStatus === "ending" || sessionStatus === "ended") return null;
 		if (!sessionId) {
-			// Chưa có tin khách → chưa có session backend; coi như đã kết thúc sạch.
 			const payload: EndSessionResult = {
 				session_id: "",
 				status: "empty_session",
@@ -655,7 +676,6 @@ export function useChatStream(connection?: ChatConnection) {
 				},
 				{ signal: controller.signal },
 			);
-			// Only report success after backend confirms persistence.
 			if (payload.status !== "empty_session" && !END_OK.has(payload.status)) {
 				throw new Error(
 					payload.persistence_warning || textRef.current.notPersisted,
@@ -725,6 +745,7 @@ export function useChatStream(connection?: ChatConnection) {
 	return {
 		messages,
 		loading,
+		stage,
 		lastUserMessage,
 		sessionId,
 		sessionReady,

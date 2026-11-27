@@ -2,16 +2,21 @@ import fs from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
 
-// Next chỉ tự đọc frontend/.env*. Máy chạy cả hai service dùng một .env ở root.
-// Chỉ copy ba biến này; key LLM và database không vào process của Next.
+// Next chỉ tự đọc frontend/.env*. Khi chạy cùng máy, đọc .env (key) rồi config.env (cấu hình)
+// ở gốc repo. Chỉ copy ba biến này; key LLM và database không vào process của Next.
 const ROOT_ENV_KEYS = [
 	"BACKEND_URL",
 	"BACKEND_INTERNAL_TOKEN",
 	"ASR_PUBLIC_WS_URL",
 ];
 
+// Biến đã có trong process thắng .env, .env thắng config.env.
 function loadRootEnv() {
-	const file = path.resolve(process.cwd(), "..", ".env");
+	for (const name of [".env", "config.env"]) loadEnvFile(name);
+}
+
+function loadEnvFile(name: string) {
+	const file = path.resolve(process.cwd(), "..", name);
 	if (!fs.existsSync(file)) return;
 	for (const raw of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
 		const line = raw.trim();

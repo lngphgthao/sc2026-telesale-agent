@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 import sqlite3
 
-from dotenv import load_dotenv
 from sqlalchemy import text
 
 from .postgres_store import PostgresGapStore, SCHEMA, TABLES
@@ -96,7 +95,8 @@ def import_snapshot(store, snapshot):
 
 
 def main(argv=None):
-    load_dotenv(ROOT / ".env")
+    from src.env_files import load_env_files
+    load_env_files()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=ROOT / "runs/knowledge_gap/gaps.sqlite3")
     parser.add_argument("--out", type=Path, default=ROOT / "runs/knowledge_gap/supabase-migration.json")

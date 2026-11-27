@@ -75,7 +75,6 @@ def route_after_identity(
             return "request_identity"
         return "handoff_to_human"
 
-    # Preserve the existing guest-mode fallback for other identity states.
     if attempts >= MAX_IDENTITY_ATTEMPTS:
         return "build_call_brief"
 
@@ -103,13 +102,21 @@ def route_after_call_brief(
     return destination
 
 
-
-def route_after_plan(state: AgentState) -> Literal["tools", "output_guardrail", "qa_agent"]:
+def route_after_plan(state: AgentState) -> Literal["tools", "output_guardrail"]:
     """Send requested tools to ToolNode and final responses to safety checks."""
     messages = state.get("messages", [])
     if messages and getattr(messages[-1], "tool_calls", None):
         return "tools"
-    return "qa_agent" if qa_agent.enabled() else "output_guardrail"
+    return "output_guardrail"
+
+
+def route_after_tools(state: AgentState) -> Literal["plan_step", "qa_agent"]:
+    """With the Q&A agent on, tools that settle the turn are worded by it, not by another planner round."""
+    return "qa_agent" if qa_agent.enabled() and qa_agent.ready_to_answer(state) else "plan_step"
+
+
+def route_after_qa(state: AgentState) -> Literal["output_guardrail", "plan_step"]:
+    return "output_guardrail" if qa_agent.answered(state) else "plan_step"
 
 
 def route_after_output_guardrail(
@@ -134,12 +141,13 @@ def route_after_persist_turn(
 
 
 def build_graph(checkpointer=None):
+    from src.graph.progress import announced
     from src.graph.timing import timed
 
     workflow = StateGraph(AgentState)
 
     def add_node(name: str, function: Callable[[AgentState], Dict[str, Any]]) -> None:
-        workflow.add_node(name, timed(name)(function))
+        workflow.add_node(name, announced(name, timed(name)(function)))
 
     add_node("input_guardrail", input_guardrail_node)
     add_node("normalize_input", normalize_input_node)
@@ -169,18 +177,16 @@ def build_graph(checkpointer=None):
     workflow.add_edge("normalize_input", "resolve_identity")
     workflow.add_conditional_edges("resolve_identity", route_after_identity)
     workflow.add_edge("request_identity", "finalize_reply")
-    # Deterministic quote/stock prefetch (and a clear-cut order.create) runs before the planner.
     workflow.add_conditional_edges("build_call_brief", route_after_call_brief,
                                    {"plan_step": "dispatch", "request_identity": "request_identity"})
     workflow.add_edge("dispatch", "prefetch")
     workflow.add_edge("prefetch", "plan_step")
     workflow.add_edge("safe_fallback", "finalize_reply")
 
-    workflow.add_conditional_edges("plan_step", route_after_plan, {"tools": "validate_tool_calls", "output_guardrail": "output_guardrail",
-                                                                    "qa_agent": "qa_agent"})
-    workflow.add_edge("qa_agent", "output_guardrail")
+    workflow.add_conditional_edges("plan_step", route_after_plan, {"tools": "validate_tool_calls", "output_guardrail": "output_guardrail"})
+    workflow.add_conditional_edges("qa_agent", route_after_qa, {"output_guardrail": "output_guardrail", "plan_step": "plan_step"})
     workflow.add_edge("validate_tool_calls", "tools")
-    workflow.add_edge("tools", "plan_step")
+    workflow.add_conditional_edges("tools", route_after_tools, {"plan_step": "plan_step", "qa_agent": "qa_agent"})
 
     workflow.add_conditional_edges(
         "output_guardrail",

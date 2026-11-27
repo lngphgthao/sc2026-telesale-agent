@@ -10,7 +10,6 @@ export function toggleTheme() {
 	try {
 		localStorage.setItem(THEME_KEY, next);
 	} catch {
-		// Private mode: theme still applies for this page.
 	}
 }
 
@@ -26,6 +25,5 @@ export function writeStored(key: string, value: string) {
 	try {
 		localStorage.setItem(key, value);
 	} catch {
-		// Ignore: preference just won't persist.
 	}
 }

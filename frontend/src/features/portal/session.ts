@@ -17,9 +17,8 @@ function isChannel(value: unknown): value is CustomerChannel {
 	);
 }
 
-export type LoginError = "channel" | "missing" | "phone";
+export type LoginError = "channel" | "missing" | "phone" | "unknown" | "unavailable";
 
-/** Trả mã lỗi; câu hiển thị lấy từ ``t.login.errors`` theo ngôn ngữ đang chọn. */
 export function validateCustomerLogin(input: {
 	channel: LoginCustomerChannel | null;
 	name: string;
@@ -42,7 +41,6 @@ export function validateCustomerLogin(input: {
 	return null;
 }
 
-/** Tạo hoặc tái dùng phiên Guest (web chat, không đăng nhập). */
 export function ensureGuestSession(displayName = "Khách"): CustomerSession {
 	const existing = loadCustomerSession();
 	if (existing?.channel === "Guest") return existing;
@@ -64,7 +62,6 @@ export function saveCustomerSession(session: CustomerSession) {
 	try {
 		sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
 	} catch {
-		// Phiên vẫn giữ trong bộ nhớ tab khi trình duyệt chặn storage.
 	}
 }
 
@@ -101,6 +98,5 @@ export function clearCustomerSession() {
 	try {
 		sessionStorage.removeItem(STORAGE_KEY);
 	} catch {
-		// Không còn phiên trong bộ nhớ; storage có thể đã bị chặn.
 	}
 }

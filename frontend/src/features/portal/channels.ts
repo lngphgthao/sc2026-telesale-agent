@@ -1,7 +1,6 @@
 import type { Channel, Identity } from "@/types/api";
 import type { CustomerChannel, CustomerSession } from "./types";
 
-/** Cấu hình kỹ thuật của từng kênh; nhãn và lời hiển thị nằm trong ``t.channels[id]``. */
 export type LoginChannel = {
 	id: Exclude<CustomerChannel, "Guest">;
 	mark: string;
@@ -30,6 +29,7 @@ export function chatIdentity(session: CustomerSession): Identity {
 }
 
 export function chatMetadata(session: CustomerSession) {
+	if (session.channel === "Guest") return {} as Record<string, string>;
 	return { name: session.name, ...chatIdentity(session) } as Record<string, string>;
 }
 

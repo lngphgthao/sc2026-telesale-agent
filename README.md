@@ -1,258 +1,264 @@
 # SC2026
 
-Harness agent hỗ trợ telesale tiếng Việt: backend FastAPI/LangGraph và frontend Next.js. Phạm vi từng phần: [kiến trúc](docs/architecture.md). Cách đọc các file Markdown: [docs/README.md](docs/README.md). Lệnh kiểm thử nằm ở [mục dưới](#kiểm-thử).
+Harness agent hỗ trợ telesale tiếng Việt: backend FastAPI/LangGraph và frontend Next.js. Hệ thống nhớ khách qua nhiều phiên và nhiều kênh, dựng Call Brief khi khách quay lại, tự đánh giá và cải tiến qua Knowledge Gap Loop.
+
+Tài liệu: [kiến trúc](docs/architecture.md), [luồng harness/graph](docs/graph-flow.md), [đánh giá và Knowledge Gap Loop](eval/README.md), [sinh dataset](data_gen/README.md).
 
 ## Cấu trúc thư mục
 
 ```text
 SC2026/
 ├── backend/
-│   ├── src/                     # FastAPI, agent graph, tools, memory, services
-│   ├── tests/
-│   │   ├── unit/
-│   │   └── integration/
+│   ├── src/                     # FastAPI, LangGraph harness, tools, memory, MCP servers, services
+│   ├── tests/                   # unit/ và integration/
+│   ├── data/rag_index/          # Index BM25 + cache embedding đã dựng sẵn cho RAG
 │   ├── requirements.txt
 │   └── Dockerfile
-├── frontend/
-│   ├── src/                     # Next.js app, feature UI, hooks, types
-│   └── Dockerfile
-├── data/                        # Reference catalog/policy, schemas, evaluation, ASR
-├── generated/
-│   └── scenario-dataset/        # Scenarios, transcripts, and generation artifacts
-├── data_gen/                    # Dataset, test-set, and audio generation pipeline
-├── eval/                        # Scenario runner, trace validator, evaluator
+├── frontend/                    # Next.js: chat, Call Brief, timeline bộ nhớ, trang đánh giá
+├── BTC-cap-nhat-11-2026/        # Gói dữ liệu BTC (catalog, policy, schema, test mẫu, reference_eval). Giữ nguyên
+├── data_gen/                    # Pipeline sinh dataset hội thoại + bộ test
+│   └── output/                  # dataset/ (transcript, manifest, ASR ground truth), test_set/, reports/
+├── eval/                        # Runner kịch bản, chấm điểm, latency, so sánh biến thể
 ├── scripts/
-│   ├── database/
-│   └── development/
-├── supabase/                    # Local Supabase design schema and seed
-├── tasks/                       # Dataset pipeline plan and checklist
-├── tests/                       # Cross-service and Docker smoke tests
-├── docs/                        # Architecture, spec, progress, and database notes
-├── compose.yaml
-├── .dockerignore
-├── .gitignore
-├── .env.example
-├── AGENTS.md
+│   ├── database/                # Nạp dữ liệu tham chiếu, sinh seed.sql, migration lịch sử
+│   ├── setup_asr.py             # Tải model ASR local
+│   └── prepare_bge_fp16.py      # Lưu BGE-M3 bản FP16 (tiết kiệm RAM)
+├── supabase/                    # config.toml, migrations/, seed.sql cho Supabase local
+├── tests/                       # Smoke test xuyên service và Docker
+├── docs/                        # architecture.md, graph-flow.md
+├── runs/                        # Kết quả chạy eval cục bộ (không commit)
+├── run_eval.py                  # Lệnh chấm một phát (ngày chấm BTC)
+├── compose.yaml                 # Qdrant (+ backend/frontend nếu chạy bằng Docker)
+├── config.env                   # Cấu hình hệ thống (model, cờ tính năng, RAG, timeout), được commit
+├── .env.example                 # Mẫu .env: chỉ API key, token, chuỗi kết nối database
 └── pytest.ini
 ```
 
-Quy ước tên: Python dùng `snake_case` (class dùng `PascalCase`); React component dùng `PascalCase.tsx`; hook dùng tiền tố `use-`; thư mục và tài liệu mới dùng `kebab-case`. Dữ liệu benchmark giữ nguyên tên và đường dẫn nguồn để các công cụ và kịch bản hiện có tiếp tục hoạt động.
+## Model và nhà cung cấp
 
-## Yêu cầu môi trường
+| Thành phần | Model | Chạy ở đâu |
+| --- | --- | --- |
+| LLM (planner, intake, review, tóm tắt phiên) | DeepSeek `deepseek-flash`, dự phòng OpenAI `gpt-4.1-mini` | API, `LLM_PROVIDER_ORDER=deepseek,openai` |
+| Embedding RAG | `BAAI/bge-m3` | Local (CPU hoặc GPU) |
+| Vector DB | Qdrant 1.19 | Local, Docker |
+| Bộ nhớ khách, CRM, catalog, checkpoint | PostgreSQL | Supabase local, Docker |
+| ASR | `hynt/Zipformer-30M-RNNT-6000h` (sherpa-onnx) | Local, CPU |
+| Sinh dataset (không thuộc đường chat) | Gemini / OpenAI | API |
 
-### Chạy local
+Bảng đầy đủ kèm tên biến nằm ở đầu [config.env](config.env).
 
-- Python 3.11 hoặc tương thích.
-- Node.js 20.9+ và npm.
-- Tài khoản/API key cho các dịch vụ cần dùng.
+## Cài đặt từ đầu
 
-### Chạy Docker
+Các lệnh dưới đây dùng Windows PowerShell và chạy từ gốc repo. Trên Linux/macOS, thay `.\.venv\Scripts\Activate.ps1` bằng `source .venv/bin/activate` và `$env:X="y"` bằng `export X=y`.
 
-- Docker Desktop đang chạy Linux containers.
-- Docker Compose plugin.
+### 0. Phần mềm cần có
 
-## Cấu hình biến môi trường
+- Python 3.11.
+- Node.js 20.9+ và npm. Supabase CLI được gọi qua `npx`, không cần cài riêng.
+- Docker Desktop đang chạy. Supabase local và Qdrant đều chạy trong Docker.
+- FFmpeg trong `PATH`. Chỉ cần khi xử lý file ghi âm.
+- Đĩa trống khoảng 6 GB: image Docker, BGE-M3 khoảng 2,3 GB, model ASR khoảng 135 MB.
 
-Tạo file local từ template:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Điền các giá trị thật trong `.env`:
-
-| Biến                                  | Mục đích                                                                                               |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `LLM_PROVIDER_ORDER`                  | Thứ tự chat: `openai,deepseek` hoặc `deepseek,openai`. Agent đang chạy chỉ dùng hai provider này       |
-| `OPENAI_API_KEY` / `OPENAI_MODEL`     | Chat OpenAI. Mặc định model `gpt-4.1-mini`                                                             |
-| `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL` | Chat DeepSeek. Mặc định `deepseek-flash`, thinking tắt                                                 |
-| `OPENAI_EMBEDDING_MODEL`              | Embedding RAG, mặc định `text-embedding-3-small`, 1536 chiều                                           |
-| `RAG_EMBEDDER`                        | `openai` (mặc định) hoặc `bge` (BGE-M3 local). `RAG_BGE_FALLBACK=1` mới cho BGE trả lời khi OpenAI lỗi |
-| `QDRANT_URL` / `QDRANT_API_KEY`       | Qdrant cho RAG. Compose local trỏ `http://qdrant:6333`                                                 |
-| `SUPABASE_DATABASE_URL`               | PostgreSQL cho working memory, episode và profile                                                      |
-| `SUPABASE_POOLER_URL`                 | Pooler session cho checkpointer. Không đổi sang transaction pooler 6543 nếu chưa kiểm                  |
-| `SUPABASE_URL` / `SUPABASE_KEY`       | Đọc catalog, biến thể, khuyến mãi, tồn kho                                                             |
-| `BACKEND_INTERNAL_TOKEN`              | Header `X-Internal-Token`. Bắt buộc khi `ENV=production`                                               |
-| `FRONTEND_ORIGIN`                     | Origin trình duyệt được CORS cho phép. Không dùng `*`                                                  |
-| `ENV`                                 | `development` hoặc `production`                                                                        |
-| `GEMINI_API_KEY`                      | Sinh dataset trong `data_gen`. Graph chat không gọi Gemini                                             |
-| `HOST` / `PORT`                       | Địa chỉ và port backend                                                                                |
-
-## Bộ nhớ phiên
-
-Graph ghi từng lượt, episode đã hoàn tất và profile facts vào PostgreSQL. Profile chỉ nằm ở Postgres; lớp profile không còn ghi vector sang Qdrant. Qdrant dùng cho RAG chính sách/sản phẩm. Cần `SUPABASE_DATABASE_URL` cho memory, và `QDRANT_URL` khi `RAG_RETRIEVER=combo`. Khi kết thúc phiên (`session_ended=true`), graph tổng hợp episode và ghi fact đã đi qua `memory.write`. Hội thoại thường, giá và tồn kho không tự thành profile. Dữ liệu SQLite cũ không được chuyển sang PostgreSQL.
-
-## Chạy bộ kịch bản bằng một lệnh (ngày chấm)
-
-Chuẩn bị một lần: Python 3.11, `pip install -r backend/requirements.txt`, Postgres/Supabase đã áp schema (local: `supabase start`), Qdrant (`docker compose up -d qdrant`), và `.env` tạo từ `.env.example` với API key.
-
-```powershell
-python run_eval.py --scenarios <thư_mục_kịch_bản> --config full --out trace.jsonl
-python run_eval.py --scenarios <thư_mục_kịch_bản> --config baseline_no_memory --out baseline.jsonl
-```
-
-Lệnh nạp catalog BTC nếu bảng `public.products` còn trống (chỉ với database local), tạo schema eval nếu chưa có, dựng index RAG nếu `RAG_RETRIEVER=combo` mà chưa có index, tự khởi động backend ở một cổng trống, nạp `seed_history`, chạy kịch bản rồi tắt backend. Cạnh `trace.jsonl` có `.run.json` (trạng thái), `.diagnostics.jsonl` và `.backend.log`. Mặc định dùng SSE; `--no-stream` để tắt. Catalog và chính sách luôn lấy từ gói BTC trong repo, chỉ `--scenarios` đổi theo bộ test. File trace chứa SĐT và địa chỉ thật trong tham số tool và `memory_writes` (đúng quy tắc BTC), không chia sẻ ra ngoài mục đích chấm.
-
-### Model tự host
-
-Mặc định đường chat không cần model tự host (LLM và embedding gọi API). Model local chỉ cần cho ASR hoặc khi chọn BGE; tải về `.models/`, ngoài Git:
-
-| Thành phần | Trọng số | Cách tải | Dung lượng đĩa |
-| --- | --- | --- | --- |
-| ASR (Zipformer offline + streaming) | `hynt/Zipformer-30M-RNNT-6000h` | `python scripts/setup_asr.py --with-vad` | khoảng 80 MB |
-| Tách người nói (tùy chọn) | sherpa-onnx Reverb + ERes2Net | thêm `--with-diarization` | khoảng 55 MB |
-| Sửa tên sản phẩm (tùy chọn) | `Qwen/Qwen3-0.6B-GGUF` Q8 | thêm `--with-qwen` | chưa đo |
-| Embedding local (tùy chọn: `RAG_EMBEDDER=bge`, hoặc dự phòng khi OpenAI lỗi với `RAG_BGE_FALLBACK=1`) | `BAAI/bge-m3` | tải ở lần chạy đầu, cần `HF_TOKEN` nếu bị giới hạn | khoảng 3,3 GB |
-
-ASR chạy trên CPU, không cần GPU. Cấu hình RAM/CPU tối thiểu **chưa được đo**; cần đo trên máy chấm dự kiến trước khi nộp.
-
-## Chạy backend local
-
-Trên Windows PowerShell:
+### 1. Python và frontend
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r backend/requirements.txt
-# Áp dụng migration phù hợp theo docs/database/local_and_remote.md trước khi chạy API.
+npm --prefix frontend install
+```
+
+`requirements.txt` cài `torch` bản mặc định của pip. Máy có GPU NVIDIA muốn BGE-M3 chạy trên GPU thì cài lại torch bản CUDA theo hướng dẫn ở pytorch.org, Mặc định `BGE_M3_DEVICE` để trống nên tự dùng GPU khi có CUDA, không thì dùng CPU.
+
+### 2. Cấu hình và key
+
+Thiết lập được chia làm hai file ở gốc repo:
+
+| File | Nội dung | Commit |
+| --- | --- | --- |
+| `config.env` | Toàn bộ cấu hình không bí mật: model, thứ tự provider, cờ P3/P7, RAG, timeout, đường dẫn model, URL dịch vụ. Đây là cấu hình dùng để nộp và chấm | Có |
+| `.env` | Chỉ bí mật: API key, token, chuỗi kết nối database | Không |
+
+Thứ tự ưu tiên: biến môi trường của hệ thống, rồi `.env`, rồi `config.env`. Muốn đổi một cấu hình trên máy mình thì đặt biến cùng tên trong `.env`, không cần sửa `config.env`.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Chỉ cần điền những key sau vào `.env`:
+
+| Biến | Lấy ở đâu |
+| --- | --- |
+| `DEEPSEEK_API_KEY` | Key DeepSeek. LLM chính |
+| `OPENAI_API_KEY` | Key OpenAI. LLM dự phòng |
+| `HF_TOKEN` | Tùy chọn. Chỉ cần khi Hugging Face giới hạn tải BGE-M3 |
+| `GEMINI_API_KEY` | Tùy chọn. Chỉ để sinh lại dataset |
+
+`SUPABASE_DATABASE_URL` và `SUPABASE_KEY` trong `.env.example` đã điền sẵn giá trị mặc định của Supabase local. Các giá trị này giống nhau trên mọi máy chạy `npx supabase start`. `config.env` trỏ sẵn `SUPABASE_URL` tới `http://127.0.0.1:54321` và `QDRANT_URL` tới `http://localhost:6333`. Next.js đọc `BACKEND_URL` và `BACKEND_INTERNAL_TOKEN` từ hai file này.
+
+### 3. Supabase local: schema và dữ liệu
+
+```powershell
+npx supabase start
+```
+
+`supabase start` kéo image Postgres, áp toàn bộ `supabase/migrations/`, rồi chạy `supabase/seed.sql`. Seed nạp dữ liệu từ gói BTC:
+
+- 50 khách CRM có SĐT, Zalo ID, FB ID. Một vài khách có sẵn phiên, episode và đơn hàng từ trước.
+- 40 sản phẩm, 96 biến thể, tồn kho theo ngày và 13 chương trình khuyến mãi.
+- 14 tài liệu chính sách (metadata và phiên bản).
+
+Lần đầu chạy mất vài phút để tải image. Studio xem dữ liệu ở `http://127.0.0.1:54323`. Kiểm tra trạng thái bằng `npx supabase status`.
+
+### 4. Qdrant local và index RAG
+
+```powershell
+docker compose up -d qdrant
+$env:PYTHONPATH="backend"
+python -m src.memory.semantic_rag.ingest --target all
+```
+
+Lệnh `ingest` dựng 3 collection: `policies`, `products` và `internal`. Mỗi collection gồm vector dense BGE-M3 và BM25 sparse. Sau đó lệnh kiểm tra Recall@5 trên bộ câu hỏi gán nhãn của BTC rồi trỏ alias vào bản mới. Index BM25 và cache embedding có sẵn trong `backend/data/rag_index/`, nên bước này chủ yếu ghi vector vào Qdrant. Lần đầu chạy sẽ tải BGE-M3 về cache của Hugging Face.
+
+### 5. Model local
+
+```powershell
+python scripts/setup_asr.py --with-vad   # ASR Zipformer + VAD vào .models/ (khoảng 80 MB)
+python scripts/prepare_bge_fp16.py       # Tùy chọn: BGE-M3 FP16 vào .models/bge-m3-fp16, giảm khoảng 1,4 GB RAM
+```
+
+Có thể thêm `--with-diarization` (tách người nói, khoảng 55 MB) và `--with-qwen` (sửa tên sản phẩm trong transcript ASR) vào lệnh `setup_asr.py`.
+
+### 6. Kiểm tra cài đặt
+
+```powershell
+python -m uvicorn src.api.main:app --app-dir backend --port 8000
+# Mở terminal khác:
+Invoke-RestMethod http://localhost:8000/health
+```
+
+## Chạy hệ thống
+
+Mỗi service chạy trong một terminal riêng. Supabase và Qdrant phải đang chạy (`npx supabase status`, `docker compose ps`).
+
+```powershell
+# Backend: http://localhost:8000, Swagger ở /docs
+.\.venv\Scripts\Activate.ps1
 python -m uvicorn src.api.main:app --app-dir backend --host 0.0.0.0 --port 8000 --reload
+
+# Frontend: http://localhost:3001
+npm --prefix frontend run dev
 ```
 
-Backend chạy tại:
+Kịch bản demo theo mục C.6 của đề:
 
-- Health: `http://localhost:8000/health`
-- Swagger: `http://localhost:8000/docs`
+1. Mở web, chọn kênh và nhập SĐT của một khách mới. Agent tư vấn, báo giá và khuyến mãi lấy từ tool. Khách hẹn "để hỏi người nhà". Bấm kết thúc phiên để ghi episodic và profile.
+2. Mở phiên mới với cùng SĐT. Call Brief hiện ngay, agent mở đầu bằng câu xác nhận tiếp nối, không hỏi lại thông tin đã có, rồi chốt đơn.
+3. Mở phiên thứ ba để đổi size hoặc hỏi vận đơn. Agent biết đúng đơn nào. Timeline bộ nhớ hiện ở cột hồ sơ khách.
 
-Schema hiện tại dùng chuỗi `supabase/migrations/`, bao gồm migration text ID và checkpoint có RLS. Xem [hướng dẫn migration](docs/database/local_and_remote.md) để xác nhận database đích, kiểm tra lịch sử và sao lưu trước khi áp dụng. Runner `scripts/database/run_migration.py` chỉ dành cho schema app lịch sử và sẽ dừng khi phát hiện `turns`, `episodes` hoặc `profile_fact_versions`. Backend dùng package `src` trong `backend/src`; `--app-dir backend` thêm đường dẫn đó khi Uvicorn được chạy từ repo root.
+Dữ liệu BTC lấy mốc "hôm nay" là `2026-10-15`. Catalog trên API mặc định đọc theo ngày này.
 
-### HTTP API
+## Chạy đánh giá
 
-`/api/sessions`, `/api/customers`, `/api/products`, `/api/promotions`, `/api/policies`, `/api/transcriptions`, `/api/chat` và `/api/knowledge-gaps` cần header `X-Internal-Token` khi đã đặt `BACKEND_INTERNAL_TOKEN`. `ENV=production` mà token rỗng thì process không nhận request. `/api/eval/*` dùng token riêng `X-SC2026-Eval-Token` và tắt khi eval chưa bật. `/health` không cần token. JSON dùng snake_case. Lỗi có dạng `{"error": {"code", "message", "details"}}`. Danh sách phân trang bằng `limit` (1-100) và `cursor`, trả `{"data": [...], "next_cursor"}`. Query catalog `on` mặc định `2026-10-15` chỉ cho API đọc danh mục; lượt hội thoại dùng ngày của cuộc gọi.
+### Lệnh chấm một phát (ngày chấm BTC)
 
-| Route                                                            | Mục đích                                                            |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `POST /api/sessions`                                             | Mở phiên và nhận diện khách (`channel`, `identity`), trả Call Brief |
-| `GET /api/sessions`, `GET /api/sessions/stats`                   | Hộp thư phiên và bộ đếm cho workspace                               |
-| `GET /api/sessions/{id}`, `GET /api/sessions/{id}/turns`         | Khôi phục phiên và transcript đã che PII                            |
-| `POST /api/sessions/{id}/turns`                                  | Chạy một lượt; `Accept: text/event-stream` để nhận SSE              |
-| `POST /api/sessions/{id}/end`                                    | Kết thúc phiên, ghi episodic/profile (idempotent)                   |
-| `GET /api/customers`, `GET /api/customers/{id}`                  | Danh bạ và hồ sơ khách (SĐT đã che)                                 |
-| `GET /api/customers/{id}/orders`, `/callbacks`, `/memory-events` | Đơn, lịch gọi lại, dòng thời gian bộ nhớ                            |
-| `GET /api/products`, `GET /api/promotions`                       | Danh mục, tồn kho và KM theo ngày `on`                              |
-| `GET /api/policies`, `GET /api/policies/{id}`                    | Chính sách hiện hành/hết hiệu lực (không trả tài liệu nội bộ)       |
-| `POST /api/transcriptions`                                       | ASR local cho file ghi âm (multipart `file`)                        |
-
-Ví dụ mở phiên rồi gửi một lượt:
+Cần Supabase và Qdrant đang chạy, và `.env` đã có key. Không cần tự mở backend.
 
 ```powershell
-$session = Invoke-RestMethod `
-  -Uri http://localhost:8000/api/sessions `
-  -Method Post -ContentType "application/json" `
-  -Body '{"channel":"hotline","identity":{"phone":"0912345678"}}'
-Invoke-RestMethod `
-  -Uri "http://localhost:8000/api/sessions/$($session.session_id)/turns" `
-  -Method Post -ContentType "application/json" `
-  -Body '{"turn_id":"demo-turn-1","message":"Mình muốn mua máy lọc không khí"}'
+python run_eval.py --scenarios BTC-cap-nhat-11-2026/test_set/public_sample --config full --out runs/eval/full.jsonl --run-id eval
+python run_eval.py --scenarios BTC-cap-nhat-11-2026/test_set/public_sample --config baseline_no_memory --out runs/eval/baseline.jsonl --run-id eval
+python BTC-cap-nhat-11-2026/eval/reference_eval.py --scenarios BTC-cap-nhat-11-2026/test_set/public_sample --trace runs/eval/full.jsonl --baseline runs/eval/baseline.jsonl --out runs/eval/report.json
 ```
 
-`turn_id` là idempotency key: gửi lại cùng `turn_id` và cùng nội dung sẽ phát lại lượt đã lưu. Với SSE, mỗi frame có `event: <type>` và `data: <json>` mang trường `type` (`session`, `call_brief`, `tool_call`, `token`, `memory_event`, `response`, `error`); frame cuối luôn là `{"type": "done"}`.
+`run_eval.py` chạy lần lượt các bước sau:
 
-## Chạy frontend local
+1. Nạp catalog BTC nếu `public.products` còn trống. Bước này chỉ chạy với database local.
+2. Tạo schema eval riêng (`sc2026_eval_data`) và token trong `.env.eval`. Hai thứ này tự sinh ở lần đầu.
+3. Dựng index RAG nếu chưa có.
+4. Mở backend ở một cổng trống và nạp `seed_history` của từng kịch bản.
+5. Chạy hết các lượt rồi tắt backend.
+
+Hai cấu hình `full` và `baseline_no_memory` dùng cùng model và cùng tham số. Khác biệt duy nhất là baseline không nạp bộ nhớ phiên trước. Cạnh mỗi trace có `.run.json` (trạng thái), `.diagnostics.jsonl` và `.backend.log`. Muốn chấm bộ khác, đổi `--scenarios`. Ví dụ bộ test tự sinh gồm 97 kịch bản: `data_gen/output/test_set/scenarios`.
+
+File trace chứa SĐT và địa chỉ trong tham số tool và `memory_writes`, đúng quy tắc của BTC. Không chia sẻ trace ra ngoài mục đích chấm.
+
+### Các phép đo khác
 
 ```powershell
-cd frontend
-npm install
-npm run dev
+python BTC-cap-nhat-11-2026/eval/run_rag_eval.py                 # Recall@3/@5 RAG trên 60 câu gán nhãn, ghi vào runs/rag
+python -m pytest -q                                              # Unit + integration (không gọi API thật)
 ```
 
-Mở `http://localhost:3001`. Giao diện nằm trong `frontend/src`. Trang Đánh giá chỉ điền số đã đo từ phiên đã lưu; ô chưa có lần chạy eval giữ nhãn «Chưa đo».
+Chạy từng kịch bản, kiểm tra trace, chấm latency, so sánh biến thể và chạy vòng cải tiến Knowledge Gap (vòng 0 → vòng 1): xem [eval/README.md](eval/README.md).
 
-Trình duyệt gọi Next.js. Route `frontend/src/app/api/[...path]/route.ts` thêm `X-Internal-Token` và chuyển tiếp SSE. Cùng một máy thì Next đọc `BACKEND_URL`, `BACKEND_INTERNAL_TOKEN` và `ASR_PUBLIC_WS_URL` từ `.env` ở root; mặc định backend là `http://127.0.0.1:8000`. Máy chỉ chạy frontend đặt hai biến đầu trong `frontend/.env.local`.
+## Nạp lại dữ liệu từ đầu
 
-Trong Docker Compose, frontend gọi `http://backend:8000`.
+| Muốn | Lệnh |
+| --- | --- |
+| Xóa sạch Postgres local, áp lại migration và seed | `npx supabase db reset` |
+| Sinh lại `seed.sql` sau khi đổi dữ liệu trong `BTC-cap-nhat-11-2026/` | `python scripts/database/import_reference_data.py --write-seed`, rồi `npx supabase db reset` |
+| Nạp catalog vào DB đang chạy mà không xóa bộ nhớ khách | `python scripts/database/import_reference_data.py` |
+| Dựng lại index RAG dù corpus không đổi | `$env:PYTHONPATH="backend"; python -m src.memory.semantic_rag.ingest --target all --force` |
+| Xóa toàn bộ dữ liệu Qdrant | `docker compose down -v`, rồi `docker compose up -d qdrant` và chạy lại `ingest` |
+| Dừng Supabase local | `npx supabase stop` (dữ liệu giữ lại) hoặc `npx supabase stop --no-backup` (xóa) |
 
-Build production:
-
-```powershell
-npm run build
-npm run start
-```
+`import_reference_data.py` chỉ ghi vào host `127.0.0.1` hoặc `localhost`. Muốn ghi vào database khác phải thêm `--allow-remote`.
 
 ## Chạy bằng Docker Compose
 
-Đảm bảo đã tạo `.env` và Docker Desktop đang chạy:
+Compose chạy Qdrant, backend và frontend. Supabase vẫn chạy bằng `npx supabase start` như ở bước 3. Container backend không thấy `127.0.0.1` của máy host, nên trong `.env` phải đổi `SUPABASE_DATABASE_URL` sang `postgresql://postgres:postgres@host.docker.internal:54322/postgres?sslmode=disable` và thêm `SUPABASE_URL=http://host.docker.internal:54321` để ghi đè `config.env`. Compose nạp `config.env` trước, rồi `.env`.
 
 ```powershell
 docker compose build
 docker compose up -d
 docker compose ps
-```
-
-Các service:
-
-| Service  | URL                     |
-| -------- | ----------------------- |
-| Backend  | `http://localhost:8000` |
-| Frontend | `http://localhost:3000` |
-
-Xem log:
-
-```powershell
 docker compose logs --tail=100 backend
-docker compose logs --tail=100 frontend
-```
-
-Dừng stack:
-
-```powershell
 docker compose down
 ```
 
-Kiểm tra cấu hình Compose mà không resolve giá trị biến môi trường:
+| Service | URL |
+| --- | --- |
+| Backend | `http://localhost:8000` |
+| Frontend | `http://localhost:3000` |
+| Qdrant | `http://localhost:6333/dashboard` |
+
+Container backend gắn `backend/data` (index RAG) và `.models` (ASR, BGE-M3) từ máy host. Chạy bước 4 và 5 trước khi build. Smoke test sau khi stack đã lên: `python tests/test_docker_stack.py`.
+
+Không dùng `docker compose config` khi output có thể bị chia sẻ, vì lệnh này render cả secret từ `.env`. Dùng `docker compose config --no-interpolate`.
+
+## HTTP API
+
+`/api/sessions`, `/api/customers`, `/api/products`, `/api/promotions`, `/api/policies`, `/api/transcriptions`, `/api/chat` và `/api/knowledge-gaps` cần header `X-Internal-Token` khi đã đặt `BACKEND_INTERNAL_TOKEN`. Với `ENV=production`, process không nhận request nếu token rỗng. `/api/eval/*` dùng token riêng `X-SC2026-Eval-Token` và tắt khi eval chưa bật. `/health` không cần token.
+
+JSON dùng snake_case. Lỗi có dạng `{"error": {"code", "message", "details"}}`. Danh sách phân trang bằng `limit` (1-100) và `cursor`, trả về `{"data": [...], "next_cursor"}`.
+
+| Route | Mục đích |
+| --- | --- |
+| `POST /api/sessions` | Mở phiên và nhận diện khách (`channel`, `identity`), trả Call Brief |
+| `GET /api/sessions`, `GET /api/sessions/stats` | Hộp thư phiên và bộ đếm cho workspace |
+| `GET /api/sessions/{id}`, `GET /api/sessions/{id}/turns` | Khôi phục phiên và transcript đã che PII |
+| `POST /api/sessions/{id}/turns` | Chạy một lượt; `Accept: text/event-stream` để nhận SSE |
+| `POST /api/sessions/{id}/end` | Kết thúc phiên, ghi episodic/profile (idempotent) |
+| `GET /api/customers`, `GET /api/customers/{id}` | Danh bạ và hồ sơ khách (SĐT đã che) |
+| `GET /api/customers/{id}/orders`, `/callbacks`, `/memory-events` | Đơn, lịch gọi lại, dòng thời gian bộ nhớ |
+| `GET /api/products`, `GET /api/promotions` | Danh mục, tồn kho và KM theo ngày `on` |
+| `GET /api/policies`, `GET /api/policies/{id}` | Chính sách hiện hành/hết hiệu lực (không trả tài liệu nội bộ) |
+| `POST /api/transcriptions` | ASR local cho file ghi âm (multipart `file`) |
+
+Ví dụ mở phiên rồi gửi một lượt:
 
 ```powershell
-docker compose config --no-interpolate
+$session = Invoke-RestMethod -Uri http://localhost:8000/api/sessions -Method Post -ContentType "application/json" `
+  -Body '{"channel":"hotline","identity":{"phone":"0912345678"}}'
+Invoke-RestMethod -Uri "http://localhost:8000/api/sessions/$($session.session_id)/turns" -Method Post -ContentType "application/json" `
+  -Body '{"turn_id":"demo-turn-1","message":"Mình muốn mua máy lọc không khí"}'
 ```
 
-Không dùng `docker compose config` bình thường khi output có thể được chia sẻ, vì Compose có thể render secret từ `.env`.
+`turn_id` là idempotency key: gửi lại cùng `turn_id` và cùng nội dung thì backend phát lại lượt đã lưu. Với SSE, mỗi frame có `event: <type>` và `data: <json>`, trong đó `type` là một trong `session`, `call_brief`, `tool_call`, `token`, `memory_event`, `response`, `error`. Frame cuối luôn là `{"type": "done"}`.
 
-## Kiểm thử
+## Telegram (tùy chọn)
 
-Chạy toàn bộ Python tests:
-
-```powershell
-python -m pytest -q
-```
-
-Chạy frontend build:
-
-```powershell
-npm --prefix frontend run build
-```
-
-Sau khi Compose đang chạy, chạy smoke test:
-
-```powershell
-python tests/test_docker_stack.py
-```
-
-Smoke test kiểm tra:
-
-1. Backend `/health`.
-2. Frontend page.
-3. Frontend proxy mở phiên, gửi một lượt và kết thúc phiên qua `/api/sessions`.
-
-Script chẩn đoán gọi API thật, cần credential trong `.env` và không thuộc pytest. Không chạy trong CI khi chưa có secret. `scripts/development/check_groq_models.py` chỉ kiểm tra một key Groq còn trong mẫu env; agent chat không gọi Groq.
-
-## Dữ liệu và file local
-
-`data/` giữ dữ liệu tham chiếu, chính sách, schema, ASR và evaluation ở các đường dẫn được code sử dụng. `generated/scenario-dataset/` giữ các scenario, transcript và artifacts đã sinh. Không đưa secret, cơ sở dữ liệu local, cache Qdrant/BM25 hoặc output chạy thử vào Git. Xem `.gitignore` để biết các mẫu bị bỏ qua.
-
-Runner eval, schema riêng trên database Supabase đang dùng, và lệnh trace: [eval/README.md](eval/README.md).
-
-## Telegram
-
-Worker chạy riêng, gọi `/api/sessions` và gửi `X-Internal-Token` khi token đã đặt. Giữ `TELEGRAM_PUBLIC=false` trừ khi cố ý mở bot cho mọi tài khoản. Chi tiết: [docs/telegram.md](docs/telegram.md).
+Worker chạy riêng, gọi `/api/sessions` và gửi `X-Internal-Token` khi token đã đặt. Giữ `TELEGRAM_PUBLIC=false` trừ khi cố ý mở bot cho mọi tài khoản.
 
 ```powershell
 $env:PYTHONPATH="backend"
@@ -262,9 +268,8 @@ python -m src.services.telegram_adapter
 
 ## Trước khi mở ra ngoài máy local
 
-- Đặt `ENV=production` và `BACKEND_INTERNAL_TOKEN` dài, ngẫu nhiên. Cùng giá trị trên frontend, worker Telegram và runner eval.
+- Đặt `ENV=production` và một `BACKEND_INTERNAL_TOKEN` dài, ngẫu nhiên. Frontend, worker Telegram và runner eval dùng chung giá trị này.
 - `FRONTEND_ORIGIN` liệt kê origin thật. CORS không nhận `*`.
 - Giữ `MCP_HTTP_ENABLED=false`. Năm route `/mcp/*` tạo đơn và ghi memory mà không kiểm token ứng dụng. Graph vẫn gọi tool trong process.
-- Không publish cổng 8000. Frontend là cửa ra; backend chỉ nhận kết nối từ proxy hoặc mạng riêng. Hướng dẫn nhóm: [docs/shared-backend.md](docs/shared-backend.md).
-- `TELEGRAM_PUBLIC=false` và allowlist khi dùng bot.
-- Cách đọc tài liệu: [docs/README.md](docs/README.md).
+- Không publish cổng 8000. Frontend là cửa ra; backend chỉ nhận kết nối từ proxy hoặc mạng riêng.
+- Không đưa secret, database local, cache Qdrant/BM25 hay output chạy thử vào Git. Xem `.gitignore`.

@@ -29,6 +29,8 @@ def lookup_questions(items, customer_text):
             continue
         if not isinstance(kind, str) or kind not in TOOLS or RESTRICTED.search(query):
             continue
+        if kind == "order" and not _asks_about_order(customer_text):
+            continue
         topic = item.get("topic")
         question = {"query": query.strip(), "kind": kind,
                     "topic": topic if isinstance(topic, str) and topic in TOPICS else "faq"}
@@ -37,8 +39,17 @@ def lookup_questions(items, customer_text):
     return questions
 
 
-def clarification(question):
+def _asks_about_order(text):
+    return bool(re.search(r"\b(?:don|van don|giao hang|nhan hang|dat hang|tracking|ship)\b|hang.*(?:den|toi)|bao gio.*(?:giao|den|toi)", norm(text)))
+
+
+def clarification(question, state=None):
     if question["kind"] == "order":
+        if state is not None:
+            from src.graph.tool_execution import _created_order
+            orders = (state.get("call_brief") or {}).get("orders")
+            if not orders and not _created_order(state) and not _asks_about_order(_latest_customer_text(state)):
+                return ""
         return "Mình cho em xin mã đơn hàng cần kiểm tra nhé."
     return "Mình cho em xin tên mẫu hoặc mã sản phẩm cần kiểm tra nhé."
 
@@ -54,8 +65,17 @@ def missing_lookup_identifier(name, args, state):
         # No product in the question or the message ("có máy nào phù hợp không"): the product this
         # conversation is about, or a candidate this turn's catalog.search returned, is a valid target.
         targets = [{"sku": sku} for sku in sorted(_untargeted_skus(state))] or targets
-    return not any(target and all(_same_target(key, args.get(key), value) for key, value in target.items())
-                   for target in targets)
+    if any(target and all(_same_target(key, args.get(key), value) for key, value in target.items())
+           for target in targets):
+        return False
+    if kind in {"price", "stock"}:
+        # The product matcher read the name in the whole message (speech transcripts spell it
+        # "ax bốn mươi"): quoting that product is not a guess.
+        from src.graph.nodes.prefetch import _latest_customer_text as normalized_text, named_product
+        named = named_product(normalized_text(state))
+        if named and _same_target("sku", args.get("sku"), named):
+            return False
+    return True
 
 
 def _same_target(key, given, expected):

@@ -5,11 +5,13 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import threading
 from contextlib import contextmanager
 from typing import Any, Iterator
 
 from src.eval.trace_export import mask
+from src.graph.privacy import _ADDRESS_STREET
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +28,20 @@ def _mask_sdk(*, data: Any, **kwargs: Any) -> Any:
     return _mask_payload(data)
 
 
+# Trace rời khỏi máy nên che chặt hơn file trace chấm điểm: mọi dãy 9-19 chữ số và địa chỉ có số nhà.
+_LONG_DIGITS = re.compile(r"(?<![\w-])\d{9,19}(?![\w-])")
+_ADDRESS_WARD = re.compile(
+    r"(?i)(?<![\w/.,-])\d{1,5}[a-z]?(?:/\d{1,4}[a-z]?)*\s+[^\d\n.?!,;:{}\"]{2,40},\s*"
+    r"(?:phường|phuong|xã|quận|quan|huyện|huyen)(?!\w)[^\n.?!{}\"]{0,80}"
+)
+
+
+def _mask_text(value: str) -> str:
+    value = _ADDRESS_STREET.sub("[ADDRESS]", mask(value))
+    value = _ADDRESS_WARD.sub("[ADDRESS]", value)
+    return _LONG_DIGITS.sub("[ID]", value)
+
+
 def _mask_payload(value: Any) -> Any:
     return _redact_confidential(mask(value))
 
@@ -38,6 +54,8 @@ def _redact_confidential(value: Any) -> Any:
         }
     if isinstance(value, list):
         return [_redact_confidential(item) for item in value]
+    if isinstance(value, str):
+        return _mask_text(value)
     return value
 
 
@@ -45,7 +63,7 @@ def _mask_attribute(value: str) -> str:
     try:
         parsed = json.loads(value)
     except json.JSONDecodeError:
-        return mask(value)
+        return _mask_text(value)
     masked = _mask_payload(parsed)
     if masked == parsed:
         return value

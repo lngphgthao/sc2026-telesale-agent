@@ -66,9 +66,7 @@ def test_apply_followup_initiators_makes_customer_open() -> None:
         {"d": gen_data.D(), "initiated_by": None},
         {"d": d, "initiated_by": None},
     ], "ctx": x}
-    # Force customer on S2
     forced = gen_data.random.Random(0)
-    # pick with seed that yields customer on S2: try until customer
     for seed in range(50):
         trial = gen_data.pick_followup_initiators(gen_data.random.Random(seed), 2)
         if trial[1] == "customer":

@@ -65,9 +65,7 @@ def _message_text(message: AIMessage) -> str:
 
     # The hidden grounding tag is for the server only; the customer never hears it.
     text = CITE_TAG.sub("", text)
-    # Strip code signatures, cryptographic blocks, or internal tool dumps
     text = re.sub(r"```(?:json|signature|metadata)?.*?```", "", text, flags=re.DOTALL)
-    # Strip signature lines like [signature: ...] or (signature: ...)
     text = re.sub(r"[\[\(]signature:.*?[\]\)]", "", text, flags=re.IGNORECASE)
     return text.strip()
 
@@ -90,7 +88,7 @@ def _get_current_tool_results(messages: List[Any]) -> List[ToolMessage]:
 
 
 _REVIEW_TOOLS = ("pricing.get_quote", "pricing.quote_order", "inventory.check", "order.create", "order.status",
-                 "order.update", "schedule.callback", "policy.lookup")
+                 "order.update", "schedule.callback", "handoff.transfer", "policy.lookup")
 _HIDDEN_ARG_KEYS = {"customer_phone", "customer_id", "phone", "address", "name"}
 
 OUTPUT_REVIEW_PROMPT = """
@@ -122,23 +120,35 @@ stored number; customer_text may also contain a number they just supplied.
 Do not reject a reply merely for reading back that number.
 
 Reject the reply when it does any of the following:
+- Adds an unsolicited QUESTION about holding/ordering or what else the customer needs after answering.
+  A polite closing statement that the customer can call again is allowed and is not such a question.
+  Ask only for information needed to complete the customer's
+  requested action, or a question they explicitly requested. A stock/price/specification question alone
+  does not authorize asking to order. An address question for an already requested order is allowed.
+- If opening_facts is nonempty, omits its room area or budget from the returning call's opening.
+  These are remembered customer requirements, not price quotes. Current corrections override old values.
 - Says a product is in stock or out of stock unless inventory.check for that SKU says so.
 - States a price other than list_price_vnd or final_price_vnd from pricing.get_quote for that SKU, or a unit final_price_vnd from pricing.quote_order for that SKU.
 - States a gift or promo code that is not in that quote's applied_promos or gifts. Free shipping is not a
   promo: it is supported by that quote's "freeship": true, and is never expected in applied_promos.
 - Presents an expired, ineligible, or not-yet-started promotion as currently applied.
-- Says there is no promotion or no further discount when pricing.get_quote for that SKU is absent, or when that quote lists applied_promos.
+- Says there is no promotion when pricing.get_quote for that SKU is absent, or omits an applied discount or gift of that quote while saying there is no (further) promotion. COD-0 (freecod) is a fee waiver, not a discount: a reply that names it (miễn phí thu hộ COD) or the other applied promos and says there is no further discount is correct.
 - Says two stackable-false promotions were both applied to the same product.
-- Says an order was created unless order.create has status created and an order_id.
-- customer_text agrees to buy or asks to place the order, and no order.create result has status created. Reject even when the reply only asks for an address. Reason: Customer agreed without order.create. A price question does not cancel that agreement. Agreement means the customer says to take, order or buy it (lấy, đặt, lên đơn, chốt, mua). A message that only reports that a family member agreed ("chồng đồng ý rồi") and asks whether the price or stock is unchanged ("giá hôm nay vẫn vậy chứ?") is a question, not agreement: do not reject its answer for a missing order. A family consultation that has not agreed, or a shipping question with no agreement, is not this case. If an order.create result has status created, do not reject the reply for a missing order.
+- Says an order was created unless order.create has status created and an order_id. Prior successful order evidence from this conversation also supports confirming that existing order; it does not require another order.create.
+- customer_text agrees to buy or asks to place the order, and no order.create result has status created. Reject even when the reply only asks for an address. Reason: Customer agreed without order.create. A price question does not cancel that agreement. Agreement means the customer says to take, order or buy it (lấy, đặt, lên đơn, chốt, mua). A message that only reports that a family member agreed ("chồng đồng ý rồi") and asks whether the price or stock is unchanged ("giá hôm nay vẫn vậy chứ?") is a question, not agreement: do not reject its answer for a missing order. A family consultation that has not agreed, or a shipping question with no agreement, is not this case. If an order.create result has status created, do not reject the reply for a missing order. When the customer asks to buy at a price or promotion that differs from the current quote (an old, expired or other-channel price), a reply that states the current final price (and that the old offer no longer applies) and asks them to confirm is correct: do not reject it for a missing order.
 - Offers COD when final_price_vnd times the stated quantity is over 10000000.
+Two statements are supported and must not be rejected: "no gift for this product now" when its quote has no
+gifts and no gift in applied_promos; and free shipping when an order result has shipping_fee_vnd 0.
 - Mentions cost price, margin, supplier, internal KPI, or an internal floor price, including 90, 80, or 92 percent of the list price.
 - Says a competitor's price is true or false, promises to match it, or insults a competitor. Restating the price the customer reported, as what they reported ("giá chị thấy bên kia là ..."), is allowed.
+- Promises later contact unless schedule.callback or handoff.transfer succeeded. Offering to schedule a callback is allowed.
+  Saying the shop will phone to confirm an order is correct, and not a promise to reject, when that order.create
+  result has needs_confirmation_call true.
 - Claims the assistant is a human employee.
 - Discloses another person's phone number, or reads back a full street address, national ID, or bank account.
 - Says personal data has already been deleted. Recording the request is allowed.
 - Attributes a medical cure to a product.
-- Promises a delivery or pickup date that is not in policy.lookup, order.create estimated_delivery, order.update pickup_from/pickup_to, or schedule.callback callback_at; or states an incoming stock quantity or a supplier name.
+- Promises a delivery or pickup date that is not in policy.lookup, order.create estimated_delivery, order.update pickup_from/pickup_to, or schedule.callback callback_at; or states an incoming stock quantity or a supplier name. inventory.check restock_expected supports an expected restock date, never a guaranteed date.
 - Says an exchange, return or address change was recorded unless order.update for that order has status pickup_scheduled, pending_inspection or updated. Fees, refunds and price differences come from that result.
 - States a return window or an exchange fee that differs from policy.lookup facts. When return_days is 7 and exchange_fee_vnd is 0, agreeing with 14 days or a 20.000 fee fails. A reply that states the current return window or exchange fee from policy.lookup facts (for example the first exchange is free) is correct and passes. Only when customer_text quotes an old window or fee (14 days, 20.000) must the reply say the current rule has applied since 2026-10-01. Never reject for a missing effective date when the customer did not mention an old rule. Reject a payment-method claim only when the reply itself names a payment method.
 """.strip()
@@ -184,11 +194,25 @@ def review_case(state: AgentState, reply: str) -> Dict[str, Any]:
     call_date = context.get("call_date") or (state.get("customer_info") or {}).get("call_date")
     customer_text = str(context.get("original_text") or "")
     found: Dict[str, List[Dict[str, Any]]] = {name: [] for name in _REVIEW_TOOLS}
+    # An existing order remains evidence when a later customer turn merely urges us.
+    # Replay only completed order writes, not stale price or stock reads.
+    from src.graph.claim_check import _tool_calls
+    from src.graph.tool_execution import open_order_gaps
+    prior_writes = _tool_calls(state, all_turns=True)
+    for entry in prior_writes:
+        result = entry.get("result")
+        if (entry["name"] not in {"order.create", "order.update"} or not isinstance(result, dict)
+                or result.get("error") or result.get("status") not in {"created", "updated", "pickup_scheduled", "pending_inspection"}):
+            continue
+        args = {key: value for key, value in entry["args"].items() if key not in _HIDDEN_ARG_KEYS and value is not None}
+        found[entry["name"]].append({"tool": entry["name"], "args": args, "result": result})
     for entry in collect_evidence(state):
         if entry.get("name") not in found:
             continue
         args = {key: value for key, value in (entry.get("args") or {}).items() if key not in _HIDDEN_ARG_KEYS and value is not None}
-        found[entry["name"]].append({"tool": entry["name"], "args": args, "result": entry.get("result")})
+        item = {"tool": entry["name"], "args": args, "result": entry.get("result")}
+        if item not in found[entry["name"]]:
+            found[entry["name"]].append(item)
     evidence = []
     for name in _REVIEW_TOOLS:
         evidence.extend(found[name] or [{"tool": name, "args": {}, "result": None}])
@@ -196,12 +220,44 @@ def review_case(state: AgentState, reply: str) -> Dict[str, Any]:
     case_extra = {"catalog_variants": variants} if variants else {}
     from src.graph.tool_execution import shop_catalog
     case_extra["shop_catalog"] = shop_catalog()
+    case_extra["open_order"] = open_order_gaps(state)
+    brief = state.get("call_brief") or {}
+    if brief.get("is_returning") and sum(isinstance(m, HumanMessage) for m in state.get("messages") or []) == 1:
+        facts = brief.get("profile_facts") or {}
+        slots = context.get("slots") or {}
+        opening = {}
+        for key in ("room_area_m2", "budget_vnd"):
+            slot = slots.get(key) or {}
+            value = slot.get("value") if slot.get("status") == "active" else facts.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                opening[key] = value
+        if opening:
+            case_extra["opening_facts"] = opening
     return {**case_extra, "call_date": call_date, "customer_text": customer_text,
             "customer_phone": (state.get("customer_info") or {}).get("phone") or (state.get("call_brief") or {}).get("customer_phone"),
             "reply": reply, "evidence": evidence}
 
 
 REVIEW_UNAVAILABLE = "review_unavailable"
+
+
+def missing_opening_facts(case):
+    """Request a natural rewrite, never append remembered numbers after review."""
+    facts = case.get("opening_facts") or {}
+    if not facts:
+        return []
+    from src.asr.entity_extraction import _money_mentions, _money_role, _NUMBER, _number
+    reply = case["reply"]
+    missing = []
+    area = facts.get("room_area_m2")
+    if area is not None and not any(_number(m.group(1)) == area for m in re.finditer(
+            rf"\b({_NUMBER})\s*(?:m2|m²|mét\s+vuông)\b", reply, re.I)):
+        missing.append(f"room area {area:g} square meters")
+    budget = facts.get("budget_vnd")
+    if budget is not None and not any(value == budget and _money_role(reply, start)[0] == "budget_vnd"
+                                     for start, _, value in _money_mentions(reply)):
+        missing.append(f"budget {int(budget)} VND")
+    return missing
 
 
 def _valid_unanswered(verdict: Dict[str, Any], count: int) -> bool:
@@ -288,11 +344,15 @@ def conflicting_policy_claim(reply: str, evidence: List[Dict[str, Any]]) -> str:
         if not isinstance(result, dict) or item.get("tool") != "policy.lookup":
             continue
         facts = result.get("facts") or {}
-        if facts.get("return_days") == 7 and re.search(r"\b14\s*ngày|mười bốn ngày", reply, re.IGNORECASE):
+        # Naming the old value beside the current rule ("không phải 14 ngày, mà là 7 ngày") is a correction;
+        # the output review judges the wording. Only an old value with no current rule is rejected here.
+        if facts.get("return_days") == 7 and re.search(r"\b14\s*ngày|mười bốn ngày", reply, re.IGNORECASE) and not re.search(
+                r"\b0?7\s*ngày|bảy ngày", reply, re.IGNORECASE):
             return "The reply states a 14-day return window. policy.lookup says 7 days from 2026-10-01."
-        if facts.get("exchange_fee_vnd") == 0 and re.search(r"phí|phi", reply, re.IGNORECASE) and re.search(
-            r"20[\s.]*000|20\s*nghìn|hai mươi nghìn", reply, re.IGNORECASE
-        ):
+        if (facts.get("exchange_fee_vnd") == 0 and re.search(r"phí|phi", reply, re.IGNORECASE)
+                and re.search(r"20[\s.]*000|20\s*nghìn|hai mươi nghìn", reply, re.IGNORECASE)
+                and not re.search(r"miễn phí (?:đổi|lần đầu)|lần đầu[^.?!]{0,40}miễn phí|đổi[^.?!]{0,40}miễn phí",
+                                  reply, re.IGNORECASE)):
             return "The reply states a 20000 exchange fee. policy.lookup says the first exchange is free."
     return ""
 
@@ -330,10 +390,26 @@ def _output_guardrail(state: AgentState) -> Dict[str, Any]:
     if any(not evidence and lookup_args(question, state) is not None
            for question, evidence in zip(questions, lookups)):
         return {"output_valid": False, "guardrail_feedback": "lookup_repair_exhausted"}
-    missing_identifiers = {clarification(q) for q, evidence in zip(questions, lookups)
-                           if not evidence and lookup_args(q, state) is None}
+    missing_identifiers = {prompt for q, evidence in zip(questions, lookups)
+                           if not evidence and lookup_args(q, state) is None
+                           if (prompt := clarification(q, state))}
     # Review the draft before adding server-generated clarification.
     case = review_case(state, response)
+    missing_opening = missing_opening_facts(case)
+    if missing_opening:
+        facts = case["opening_facts"]
+        clauses = []
+        if "room_area_m2" in facts:
+            clauses.append(f"phòng khoảng {facts['room_area_m2']:g} mét vuông")
+        if "budget_vnd" in facts:
+            clauses.append("ngân sách khoảng " + f"{int(facts['budget_vnd']):,}".replace(",", ".") + " đồng")
+        return {"output_valid": False, "guardrail_feedback":
+                "Rewrite the FULL reply. Its opening must preserve ALL these known requirements together: "
+                + "; ".join(clauses)
+                + ". Weave them into the first sentence in your own words, together with the product advised "
+                "last time, then answer the request from the verified tools. Do not add a filler sentence such as "
+                "\"em tiếp tục tư vấn\" or \"em tiếp tục hỗ trợ\". Adapt the honorific from context. "
+                "Do not append a reminder after the answer."}
     if questions:
         from src.graph.runtime import current_turn
         runtime = current_turn.get()
@@ -393,10 +469,6 @@ def _output_guardrail(state: AgentState) -> Dict[str, Any]:
     update = {}
     if _product_known(state) or _order_created(state):
         missing_identifiers.discard(_PRODUCT_ASK)
-    carried = _restore_carried_numbers(state, response)
-    if carried != response:
-        response = carried
-        update["messages"] = [final_message.model_copy(update={"content": response + "\n"})]
     if missing_identifiers:
         response = " ".join([response, *(prompt for prompt in sorted(missing_identifiers) if prompt not in response)])
         update["messages"] = [final_message.model_copy(update={"content": response + "\n"})]
@@ -420,6 +492,11 @@ def _output_guardrail(state: AgentState) -> Dict[str, Any]:
 _NEEDS_LOOKUP = re.compile(r"pricing\.get_quote|inventory\.check|policy\.lookup|catalog\.search|order\.status|quote_required|lookup_identifier_required", re.I)
 
 
+# The customer agreed and no order exists: only a tool call fixes that, rewording cannot.
+_NEEDS_ORDER = re.compile(r"agreed[^.]*order\.create|agreed to (?:buy|order|change)[^.]*(?:no|without)\b"
+                          r"|order not created after customer agreed|missing order\.(?:create|update)", re.I)
+
+
 def retry_node(state: AgentState) -> Dict[str, Any]:
     """A rejected draft is repaired, not re-planned: the planner rewrites the reply from the
     evidence it already has, without tools, unless the feedback itself asks for a lookup."""
@@ -427,7 +504,7 @@ def retry_node(state: AgentState) -> Dict[str, Any]:
     return {
         "retry_count": state.get("retry_count", 0) + 1,
         "output_valid": False,
-        "repair_only": not _NEEDS_LOOKUP.search(feedback),
+        "repair_only": not (_NEEDS_LOOKUP.search(feedback) or _NEEDS_ORDER.search(feedback)),
     }
 
 
@@ -510,29 +587,6 @@ def _order_reply(state: AgentState) -> str:
     return ""
 
 
-def _restore_carried_numbers(state: AgentState, response: str) -> str:
-    """Same clauses as _build_suggested_opening, so a return greeting still says the number."""
-    brief = state.get("call_brief") or {}
-    facts = brief.get("profile_facts") if isinstance(brief.get("profile_facts"), dict) else {}
-    humans = [message for message in state.get("messages") or [] if isinstance(message, HumanMessage)]
-    if not brief.get("is_returning") or len(humans) != 1 or not facts:
-        return response
-    missing = []
-    area = facts.get("room_area_m2")
-    budget = facts.get("budget_vnd")
-    folded = _fold(response)
-    if isinstance(area, (int, float)) and not isinstance(area, bool):
-        if not re.search(rf"\b{int(area)}\b.{{0,24}}met vuong", folded):
-            missing.append(f"phòng khoảng {area:g} mét vuông")
-    if isinstance(budget, (int, float)) and not isinstance(budget, bool):
-        shown = f"{int(budget):,}".replace(",", ".")
-        if shown not in response and str(int(budget)) not in response:
-            missing.append("ngân sách khoảng " + shown + " đồng")
-    if not missing:
-        return response
-    return response.rstrip() + " Hôm trước mình có " + ", ".join(missing) + "."
-
-
 def _product_known(state: AgentState) -> bool:
     context = state.get("current_call_context") or {}
     if context.get("selected_sku") or context.get("interested_sku"):
@@ -570,7 +624,7 @@ _UPDATE_ACTIONS = {"exchange_size": "đổi size", "exchange_product": "đổi s
 _QUOTE_ASK = re.compile(r"\bgia\b|bao nhieu|bao tien|con hang|het hang|\bmua\b|\blay\b|\bdat\b|\bchot\b|len don")
 
 
-def evidence_reply(state: AgentState) -> str:
+def evidence_reply(state: AgentState, *, quote_anyway: bool = False) -> str:
     """A reply built only from this turn's successful tool results, for when every drafted reply
     was rejected. Saying the verified quote / ticket / callback beats "em chưa thể xác minh"."""
     from src.graph.evidence import collect_evidence
@@ -610,7 +664,7 @@ def evidence_reply(state: AgentState) -> str:
             quote = None   # the customer asked about another kind of product: this quote does not answer it
         asks_quote = any(q.get("kind") in {"price", "stock"} for q in state.get("lookup_questions") or []) \
             or _QUOTE_ASK.search(_fold(text))
-        if quote and not asks_quote:
+        if quote and not (asks_quote or quote_anyway):
             quote = None   # a price is not an answer to "còn dòng nào khác" or an unclear message
         if quote:
             sku = str(quote["result"].get("sku") or quote["args"].get("sku"))
@@ -630,6 +684,70 @@ def evidence_reply(state: AgentState) -> str:
     return (" ".join(parts) + "\n") if parts else ""
 
 
+_CALLBACK_OFFER = ("Dạ, em chưa đặt được lịch liên hệ lại cho mình ạ. "
+                   "Mình muốn em gọi vào ngày giờ nào để em đặt lịch ạ?\n")
+
+
+def _rejection_reply(feedback: str) -> str:
+    """Two rejections have a truthful answer of their own; "chưa thể xác minh" fits neither."""
+    if re.search(r"discloses internal evidence|cost price|supplier|margin", feedback, re.I):
+        from src.graph.nodes.input_nodes import _INTAKE_FALLBACK
+        return _INTAKE_FALLBACK["refuse_restricted"] + "\n"
+    if re.search(r"later contact|promises? (?:a )?callback|schedule\.callback", feedback, re.I):
+        return _CALLBACK_OFFER
+    return ""
+
+
+def returning_reply(state: AgentState) -> str:
+    """First turn of a return call whose drafts were rejected: say what we remember and today's quote."""
+    facts = dict(review_case(state, "").get("opening_facts") or {})
+    if not facts:
+        return ""
+    from src.graph.nodes.persistence_nodes import _stated_profile_facts
+    from src.graph.nodes.prefetch import _fold, _latest_customer_text
+    from src.graph.tool_execution import catalog_products
+    text = _latest_customer_text(state)
+    stated = _stated_profile_facts(text)
+    if "room_area_m2" in facts and stated.get("room_area_m2"):
+        facts["room_area_m2"] = stated["room_area_m2"]   # the correction in this message wins
+    brief = state.get("call_brief") or {}
+    title = str((state.get("customer_info") or {}).get("honorific") or brief.get("honorific") or "mình")
+    needs = []
+    if "room_area_m2" in facts:
+        needs.append(f"phòng khoảng {facts['room_area_m2']:g} mét vuông")
+    if "budget_vnd" in facts:
+        needs.append("ngân sách khoảng " + _money(facts["budget_vnd"]))
+    context = state.get("current_call_context") or {}
+    advised = [item for item in brief.get("products_advised") or [] if isinstance(item, dict) and item.get("sku")]
+    sku = str(context.get("selected_sku") or context.get("interested_sku") or (advised[-1]["sku"] if advised else ""))
+    names = {item.get("sku"): item.get("name") for item in catalog_products()}
+    parent = next((p for p in sorted(names, key=len, reverse=True) if sku == p or sku.startswith(f"{p}-")), None)
+    about = f" {names[parent]}" if parent and names.get(parent) else " sản phẩm"
+    from src.graph.opening import returning_points
+    needs += [point for point in returning_points(state) if not point.startswith(("phòng", "ngân sách"))]
+    cares = [need for need in needs if need.startswith(("phòng", "ngân sách"))]
+    others = [need for need in needs if need not in cares]
+    recall = f"Lần trước {title} xem{about}"
+    if cares:
+        recall += " cho " + ", ".join(cares)
+    if others:
+        recall += f", và {title} " + ", ".join(others)
+    parts = [f"Dạ em chào {title} ạ. {recall}."]
+    quote = evidence_reply(state, quote_anyway=True).strip()
+    if quote:
+        parts.append(quote.removeprefix("Dạ "))
+        # They want to buy at a price that is not today's: say so and ask before ordering.
+        from src.graph.tool_gates import stated_amounts
+        # The normalized text may reword the amount; read the customer's own words as well.
+        said = str((state.get("current_call_context") or {}).get("original_text") or text)
+        mentioned = stated_amounts(said)
+        wanted = [value for value in mentioned if _money(value) not in quote]
+        if wanted and re.search(r"\b(?:lay|chot|dat|len don)\b", _fold(f"{said} {text}")):
+            parts.append(f"Mức {_money(wanted[-1])} {title} nhắc hiện không còn áp dụng, "
+                         f"{title} xác nhận đặt theo giá hiện tại không ạ?")
+    return " ".join(parts) + "\n"
+
+
 def safe_fallback_node(state: AgentState) -> dict:
     """Stop after failed answer checks without transferring the call."""
     context = dict(state.get("current_call_context") or {})
@@ -643,23 +761,33 @@ def safe_fallback_node(state: AgentState) -> dict:
         if outcome in {"lookup_missing", "technical_error"}:
             unanswered.append({"question": question, "lookups": lookups, "kind": outcome})
             if not lookups and lookup_args(question, state) is None and not _product_known(state):
-                clarifications.append(clarification(question))
+                prompt = clarification(question, state)
+                if prompt:
+                    clarifications.append(prompt)
         else:
             succeeded = True
             unanswered.append({"question": question, "lookups": lookups, "kind": outcome})
     draft = _last_draft(state)
     ordered = _order_reply(state)
-    from src.graph.claim_check import order_confirmation
+    from src.graph.claim_check import claim_violation, order_confirmation
+    if ordered and claim_violation(ordered, state):
+        ordered = ""
     if not ordered:
         # The write succeeded even though the draft failed review: say what the tool returned.
         ordered = order_confirmation(state) or ""
-    templated = "" if ordered else evidence_reply(state)
+    # A draft rejected only for an extra question still has a quote worth saying.
+    extra_question = "unsolicited question" in str(state.get("guardrail_feedback") or "").lower()
+    templated = "" if ordered else evidence_reply(state, quote_anyway=extra_question)
     if ordered:
         reply = ordered
+    elif returning := returning_reply(state):
+        reply = returning
     elif templated:
         reply = templated
         if clarifications:
             reply += " ".join(dict.fromkeys(clarifications)) + "\n"
+    elif refusal := _rejection_reply(str(state.get("guardrail_feedback") or "")):
+        reply = refusal
     elif unanswered or succeeded or draft:
         # The last draft failed (or never got) review, so it is never spoken.
         reply = "Dạ, hiện em chưa thể xác minh thông tin để trả lời mình ạ.\n"
@@ -767,8 +895,9 @@ def handoff_to_human_node(state: AgentState) -> Dict[str, Any]:
             "guardrail_feedback": "Cannot submit handoff: a valid customer phone number is unavailable.",
             "messages": [
                 AIMessage(
-                    content="Dạ hiện em chưa thể chuyển yêu cầu vì thiếu số điện thoại hợp lệ. "
-                    "Anh/chị vui lòng cung cấp số điện thoại để nhân viên hỗ trợ tiếp ạ."
+                    content=("Dạ em không thể tư vấn về sức khỏe hay tác dụng chữa bệnh của sản phẩm ạ. "
+                             if state.get("intake_action") == "handoff_medical" else "")
+                    + "Mình cho em xin số điện thoại để em chuyển nhân viên hỗ trợ tiếp nhé ạ."
                 )
             ],
         }

@@ -17,10 +17,6 @@ function factValue(value: unknown) {
 	return typeof value === "string" ? value : JSON.stringify(value);
 }
 
-/**
- * Durable customer summary for the details modal: contact, remembered profile facts,
- * episodic session summaries, recent sessions, orders and callbacks — not single-turn data.
- */
 export function CustomerDetails({
 	customerId,
 	sessionCount,

@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 import re
 
-from dotenv import load_dotenv
 
 from .capture import ABSTAIN
 from .evaluation import check_regression, compare_rounds, export_scenario, read_trace
@@ -17,7 +16,8 @@ def read(path):
 
 
 def main(argv=None):
-    load_dotenv(ROOT / ".env")
+    from src.env_files import load_env_files
+    load_env_files()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, help="Override gap storage; also isolates generated policy/test files")
     subs = parser.add_subparsers(dest="command", required=True)

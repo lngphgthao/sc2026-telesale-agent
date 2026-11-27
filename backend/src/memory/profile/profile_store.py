@@ -56,7 +56,6 @@ class ProfileStore:
                 raise ValueError("Each profile fact must include a value.")
             # CCCD and account numbers are never stored; phone and delivery address are allowed.
             clean = {"key": key.strip(), "value": mask_identifiers(fact["value"], key.strip())}
-            # Preserve provenance extras when callers supply them.
             for extra in ("source_kind", "confidence", "source_event_id", "op", "valid_until"):
                 if fact.get(extra) is not None:
                     clean[extra] = fact[extra]
@@ -65,7 +64,6 @@ class ProfileStore:
         if not fact_list:
             return []
 
-        # Profile facts are committed only in PostgreSQL.
         updated_at = datetime.now(timezone.utc).isoformat()
         return self._get_postgres_store().save_profile_facts(
             customer_id=customer_id,

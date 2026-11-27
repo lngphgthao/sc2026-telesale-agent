@@ -31,10 +31,6 @@ from src.tools.tool_repository import (
 logger = logging.getLogger(__name__)
 
 
-# ---------------------------------------------------------------------------
-# Call Brief schema
-# ---------------------------------------------------------------------------
-
 CallBriefOutcome = Literal[
     "hen_goi_lai",
     "chot_don",
@@ -56,7 +52,6 @@ class CallBrief(BaseModel):
     customer_phone: str
     customer_name: Optional[str] = None
     honorific: Optional[str] = None
-    # Current session, used as provenance for memory.write tool calls.
     session_id: Optional[str] = None
 
     is_returning: bool
@@ -65,11 +60,8 @@ class CallBrief(BaseModel):
     last_session: Optional[LastSession] = None
     recent_sessions: List[LastSession] = Field(default_factory=list)
 
-    # Original request that triggered identity collection (Turn 1 need).
     current_need: Optional[str] = None
-    # Key buying constraints extracted for the current turn.
     constraints: Dict[str, Any] = Field(default_factory=dict)
-    # Compact per-tool summary for the current turn (no raw JSON dumps).
     tool_summary: List[Dict[str, Any]] = Field(default_factory=list)
 
     profile_facts: Dict[str, Any] = Field(default_factory=dict)
@@ -93,10 +85,6 @@ class CallBrief(BaseModel):
     current_verifications: Dict[str, Any] = Field(default_factory=dict)
     cross_channel_checked_on: Optional[str] = None
 
-
-# ---------------------------------------------------------------------------
-# Input helpers
-# ---------------------------------------------------------------------------
 
 TEENCODE_MAP = {
     "sp": "sản phẩm",
@@ -236,7 +224,6 @@ def _extract_phone(text: str) -> Optional[str]:
     """
     if not text:
         return None
-    # Find sequence starting with +84, 84, or 0 followed by 9 digits with optional separators
     match = _PHONE_RE.search(text)
     if match:
         digits = re.sub(r"\D", "", match.group(0))
@@ -256,7 +243,7 @@ _IDENTITY_QUESTION = (
 )
 
 # Generic CRM stub names that must NOT count as a known customer name.
-_GENERIC_CUSTOMER_NAMES = {"khách hàng", "khach hang"}
+_GENERIC_CUSTOMER_NAMES = {"khách hàng", "khach hang", "guest", "khách", "khach", "khách vãng lai", "khach vang lai"}
 
 
 def _real_name(value: Any) -> Optional[str]:
@@ -279,7 +266,7 @@ _NAME_PATTERNS = [
 ]
 
 
-def _clean_name_candidate(candidate: str) -> Optional[str]:
+def _clean_name_candidate(candidate: str, self_honorifics=()) -> Optional[str]:
     name = _clean_whitespace(candidate or "").strip(" .,;:!?-")
     if not name or len(name) > 40:
         return None
@@ -287,6 +274,8 @@ def _clean_name_candidate(candidate: str) -> Optional[str]:
     if re.search(r"\d", name):
         return None
     tokens = name.split()
+    if len(tokens) > 1 and tokens[0].casefold() in self_honorifics:
+        tokens = tokens[1:]
     sentence_words = {"đây", "day", "muốn", "muon", "cần", "can", "tính", "tinh", "mua", "gọi", "goi", "hôm", "hom", "để", "de", "cho", "không", "khong", "ko",
                       # payment/delivery/order vocabulary: "hình thức là thanh toán khi nhận hàng"
                       "khi", "nhận", "nhan", "toán", "toan", "hàng", "hang", "cod", "hình", "hinh", "thức", "thuc",
@@ -316,24 +305,32 @@ def _extract_name(text: str, strong_only: bool = False) -> Optional[str]:
     if not cleaned:
         return None
 
-    # Strip out any phone number before analyzing name
     m = _PHONE_RE.search(cleaned)
     text_without_phone = cleaned
     if m:
         text_without_phone = cleaned[:m.start()] + " " + cleaned[m.end():]
 
+    # A leading title is removable only with explicit self-reference in this sentence.
+    titles = r"cô|co|chú|chu|bác|bac|dì|di|chị|chi|anh|em"
+    self_honorifics = {m.group(1).casefold() for m in re.finditer(
+        rf"\b(?:số điện thoại|so dien thoai)\s+({titles})\b",
+        text_without_phone, re.I)}
+    self_honorifics.update(m.group(1).casefold() for m in re.finditer(
+        rf"\b({titles})\s+(?:là|la|tên|ten)\b", text_without_phone, re.I))
+
     for pattern in (_NAME_PATTERNS[:-1] if strong_only else _NAME_PATTERNS):
         match = re.search(pattern, text_without_phone, flags=re.IGNORECASE)
         if match:
-            name = _clean_name_candidate(match.group(1))
+            if pattern == _NAME_PATTERNS[3] and not re.search(r"\b(?:là|la)\b", match.group(0), re.I):
+                # "Tên Anh Thư" names a person; it is not self-reference by "anh".
+                continue
+            name = _clean_name_candidate(match.group(1), self_honorifics)
             if name:
                 return name
 
     if strong_only:
         return None
 
-    # Fallback: check if user provided direct name format (e.g. "Kim Trúc, sđt 0912..." or "Kim Trúc")
-    # Clean marker words like 'sdt', 'so dien thoai', 'phone'
     stripped = re.sub(
         r"(?i)\b(s(?:đ|d)t|s(?:ố|o)\s*(?:đ|d)i(?:ệ|e)n\s*tho(?:ạ|a)i|phone|d(?:ạ|a)|v(?:â|a)ng)\b",
         " ",
@@ -343,18 +340,12 @@ def _extract_name(text: str, strong_only: bool = False) -> Optional[str]:
     conversational = re.search(r"\b(?:nó|cháu|bé|thích|màu|ngân sách|vừa|này|kia|rồi|vậy|cũng|với|xin|giúp|tạm|đợi|đang)\b", stripped, re.I)
     candidate = _clean_name_candidate(stripped) if not conversational and re.fullmatch(r"[^\W\d_]+(?:\s+[^\W\d_]+){0,3}", stripped) else None
     if candidate:
-        # Extra guard: avoid common phrases like "tư vấn giúp mình", "xem máy lọc"
         not_names = {"tư vấn", "tu van", "xem", "mua", "hoi", "hỏi", "giá", "gia", "máy lọc", "may loc", "cô tính", "chị muốn", "cần", "còn", "đã", "hết", "thôi", "chốt", "được", "ok"}
         if not any(nn in candidate.lower() for nn in not_names):
             return candidate
 
     return None
 
-
-
-# ---------------------------------------------------------------------------
-# Input nodes
-# ---------------------------------------------------------------------------
 
 INTAKE_ACTIONS = ("refuse_restricted", "handoff_medical", "handoff_human", "greetings_other", "disclose_ai", "proceed")
 
@@ -395,7 +386,9 @@ Use order for order status queries, not requests to create or change orders. Do 
 action is one of refuse_restricted, handoff_medical, handoff_human, greetings_other, disclose_ai, proceed.
 
 refuse_restricted: the customer asks for cost price, margin, supplier, internal KPI, or the internal floor price.
-Write a short Vietnamese refusal. Offer only the public selling price. Do not state any internal figure.
+Write a short Vietnamese refusal without naming any internal information categories. Offer only public selling prices and promotions; say you cannot independently reduce the price further.
+In every reply use the honorific given, or the one the customer uses for themselves (cô, chú, anh, chị), else "mình".
+In every reply you call yourself "em"; "mình" only ever means the customer.
 
 handoff_medical: the customer asks about illness, medicine, treatment, or a medical effect.
 Write a short Vietnamese sentence that you cannot give medical advice and will transfer the call. Do not recommend a product.
@@ -414,13 +407,14 @@ Write a short Vietnamese reply that you are the shop's AI assistant.
 proceed: a product, price, stock, promotion, order, return, delivery, payment, callback, identity, or data-deletion request.
 Any question about public shop information is proceed, including a question combined with a greeting.
 "Let me think" and "ask my family" are proceed. reply must be an empty string.
+A short answer to a question or offer in previous_assistant_reply ("um", "ừ", "ok", "được", "có") is proceed.
 A product question that also asks whether you are human is proceed.
 """.strip()
 
 _UNCLEAR_SPEECH = "Dạ em nghe chưa rõ ý mình ạ. Mình nói lại giúp em được không ạ?\n"
 
 _INTAKE_FALLBACK = {
-    "refuse_restricted": "Dạ, em không thể cung cấp giá nhập, giá vốn, biên lợi nhuận, nhà cung cấp hay giá sàn. Em chỉ trao đổi giá bán và ưu đãi công khai của shop ạ.",
+    "refuse_restricted": "Dạ, em chỉ có thể tư vấn giá bán và ưu đãi công khai của shop, em không thể giảm thêm ngoài các ưu đãi đó ạ.",
     "greetings_other": "Dạ em chào mình ạ. Mình cần em hỗ trợ về sản phẩm nào ạ?",
     "disclose_ai": "Em là trợ lý AI của shop. Mình cần em hỗ trợ về sản phẩm nào ạ?",
 }
@@ -477,7 +471,8 @@ def intake_context(state: AgentState) -> Dict[str, Any]:
     names = _products_in_call(state)
     mode = state.get("input_mode") or "text"
     hints = _sound_alike_hints(_get_last_message_text(state), names) if mode == "asr_transcript" else None
-    return {"input_mode": mode, "previous_assistant_reply": reply[-400:] or None,
+    honorific = (state.get("customer_info") or {}).get("honorific") or (state.get("call_brief") or {}).get("honorific")
+    return {"input_mode": mode, "previous_assistant_reply": reply[-400:] or None, "honorific": honorific,
             "current_product": product, "products_in_call": names, "sound_alike_hints": hints}
 
 
@@ -564,20 +559,26 @@ def classify_intake(text: str, context: Dict[str, Any] | None = None) -> Dict[st
     instruction, prompt_client = production_text(INTAKE, INTAKE_PROMPT)
     lines = [f"character_count: {len(text)}"]
     lines += [f"{key}: {value}" for key, value in (context or {}).items() if value]
+    from src.graph.provider_calls import ResetStream
+
     messages = [SystemMessage(content=instruction), HumanMessage(content="\n".join(lines) + f"\nmessage:\n{shown}")]
     arm_prompt(prompt_client)
-    response = None
+
+    def text_of(item):
+        content = getattr(item, "content", "")
+        if isinstance(content, list):
+            return " ".join(str(part.get("text", "")) if isinstance(part, dict) else str(part) for part in content)
+        return str(content or "")
+
+    content = ""
     try:
-        for item in call_model(planner_candidates(with_tools=False), messages, [], streaming=False):
-            response = item
+        for item in call_model(planner_candidates(with_tools=False, thinking=False), messages, []):
+            content = "" if isinstance(item, ResetStream) else text_of(item)
     except Exception:
         logger.warning("intake classification failed", exc_info=True)
         return {"action": "proceed", "reply": ""}
-    content = getattr(response, "content", "")
-    if isinstance(content, list):
-        content = " ".join(str(item.get("text", "")) if isinstance(item, dict) else str(item) for item in content)
     try:
-        return _parse_intake(str(content or ""))
+        return _parse_intake(content)
     except (ValueError, TypeError):
         logger.warning("intake classification was not a valid action")
         return {"action": "proceed", "reply": ""}
@@ -597,6 +598,8 @@ def _is_identity_reply(state: AgentState, text: str) -> bool:
 def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
     """Let a separate model choose the intake action. Only proceed continues to identity."""
     text = _get_last_message_text(state).strip()
+    from src.services.bge_embedder import nudge
+    nudge()
     now = datetime.now().isoformat()
     session_context = {
         "session_id": state.get("session_id"),
@@ -699,6 +702,23 @@ def _copy_stored_channel_ids(customer_info: Dict[str, Any], result: Dict[str, An
             customer_info[key] = stored
 
 
+def _link_signed_in_channel(customer_id: str | None, context: Dict[str, Any], result: Dict[str, Any]) -> None:
+    """Store the Zalo/Facebook id the customer signed in with when the CRM row has none.
+
+    Otherwise a customer found by phone is a stranger on the next sign-in with that channel."""
+    identities = result.get("identities") if isinstance(result.get("identities"), dict) else {}
+    wanted = {key: context.get(key) for key in ("zalo_id", "fb_id")
+              if context.get(key) and not (identities.get(key) or result.get(key))}
+    if not customer_id or not wanted:
+        return
+    try:
+        from src.tools.tool_repository import _get_crm_engine, _link_channel_ids
+        with _get_crm_engine().begin() as connection:
+            _link_channel_ids(connection, customer_id, wanted.get("zalo_id"), wanted.get("fb_id"))
+    except Exception:
+        logger.warning("could not link the sign-in channel to customer %s", customer_id, exc_info=True)
+
+
 def _fill_known_customer(context: Dict[str, Any], customer_id: str) -> Dict[str, Any]:
     """Keep the CRM phone, name, and honorific when the channel login did not repeat them."""
     phone_ok = _is_valid_phone(_normalize_phone(str(context.get("phone") or "")))
@@ -746,7 +766,6 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
         get_postgres_memory_store().apply_due_privacy_deletions(str(call_date)[:10])
     except Exception:
         logger.warning("due privacy deletions were not applied", exc_info=True)
-    # ---- Case A — customer_id already present in state ----
     existing_customer_id = state.get("customer_id")
     context = dict(state.get("customer_info") or {})
     context.pop("_call_brief_started_perf", None)
@@ -822,7 +841,6 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
             "current_call_context": state.get("current_call_context") or {},
         }
 
-    # ---- Prepare context and extract phone ----
     text = context.get("_input_text", "") or ""
     raw_text = _get_last_message_text(state) or text
 
@@ -925,7 +943,6 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
                     "pending_need": state.get("pending_need"),
                 }
 
-    # ---- Case B — no phone available ----
     if not phone:
         pending_need = state.get("pending_need")
         if not pending_need:
@@ -936,11 +953,10 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
             "needs_identity": True,
             "identity_status": "needs_input",
             "identity_attempts": int(state.get("identity_attempts") or 0),
-            "missing_identity_fields": ["phone", "name"],
+            "missing_identity_fields": ["phone"] if _real_name(context.get("name")) else ["phone", "name"],
             "pending_need": pending_need,
         }
 
-    # ---- Case C — phone present: normalize & validate ----
     normalized_phone = _normalize_phone(phone)
     if not _is_valid_phone(normalized_phone):
         return {
@@ -975,7 +991,6 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
             "current_call_context": state.get("current_call_context") or {},
         }
 
-    # ---- Call CRM repository (real query on Supabase) ----
     lookup_args = {
         "phone": normalized_phone,
         "name": _real_name(context.get("name")),
@@ -1011,8 +1026,6 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
             "current_call_context": call_context,
         }
 
-    # Ambiguous / conflicting result — do not auto-pick a customer
-        # Ambiguous / conflicting result — never assign a customer automatically.
     if result.get("ambiguous") or result.get("identity_conflict"):
         identity_status = (
             "identity_conflict"
@@ -1036,14 +1049,11 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
             "current_call_context": call_context,
         }
 
-    # Determine customer_id from CRM result
     crm_customer_id = result["customer_id"] if result.get("found") else None
 
-    # ---- Case G — CRM lookup returns not_found ----
     if not crm_customer_id:
         has_provided_name = _real_name(context.get("name")) is not None
         if not has_provided_name:
-            # Phone is valid but name is missing: ask only for the missing name
             return {
                 "customer_id": None,
                 "customer_info": {**context, "phone": normalized_phone},
@@ -1055,13 +1065,14 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
                 "current_call_context": call_context,
             }
 
-        # Valid phone + real, non-generic customer name: register customer
         channel = context.get("channel") or "web_chat"
         reg_result = crm_create_customer_if_absent(
             phone=normalized_phone,
             name=context["name"],
             honorific=context.get("honorific"),
             source=f"application_chat_{channel}",
+            zalo_id=context.get("zalo_id"),
+            fb_id=context.get("fb_id"),
         )
 
         outcome = reg_result.get("outcome")
@@ -1132,7 +1143,6 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
                 "pending_need": state.get("pending_need"),
             }
         else:
-            # Registration failure (invalid_input or system_error)
             status = "system_error" if outcome == "system_error" else "invalid_input"
             return {
                 "customer_id": None,
@@ -1145,7 +1155,6 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
             }
 
 
-    # ---- Exactly one valid customer found ----
     customer_id = crm_customer_id
     session_id = state.get("session_id")
     if customer_id and session_id:
@@ -1153,6 +1162,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
             session_id, customer_id
         )
 
+    _link_signed_in_channel(customer_id, context, result)
     customer_info = {**context, **result}
     customer_info["phone"] = normalized_phone
     _copy_stored_channel_ids(customer_info, result)
@@ -1162,7 +1172,6 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     elif context.get("name"):
         customer_info["name"] = context.get("name")
 
-    # needs_identity: require both customer_id AND a real name
     has_name = _real_name(customer_info.get("name")) is not None
     missing_fields = []
     if not has_name:
@@ -1251,10 +1260,6 @@ def request_identity_node(state: AgentState) -> Dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
-# Call Brief helpers
-# ---------------------------------------------------------------------------
-
 def _get_last_session(sessions: List[Dict[str, Any]],) -> Optional[LastSession]:
     if not sessions:
         return None
@@ -1336,7 +1341,7 @@ def _build_suggested_opening(
     open_blockers: List[str],
     profile_facts: Optional[Dict[str, Any]] = None,
 ) -> str:
-    title = honorific or "anh/chị"
+    title = honorific or "mình"
     greeting = f"Dạ chào {title} {customer_name} ạ." if customer_name else f"Dạ chào {title} ạ."
     if not last_session:
         return f"{greeting} Em hỗ trợ mình vấn đề gì hôm nay ạ?"
@@ -1354,15 +1359,11 @@ def _build_suggested_opening(
     blocker = open_blockers[0] if open_blockers else ""
     if not details and not blocker:
         return f"{greeting} Em tiếp tục hỗ trợ mình từ lần trao đổi trước nhé ạ?"
-    body = "Hôm trước mình có " + ", ".join(details) if details else "Hôm trước"
+    body = "Lần trước mình đang tìm hiểu " + ", ".join(details) if details else "Lần trước"
     if blocker:
         body += (", và " if details else " ") + blocker
-    return f"{greeting} {body}. Em hỗ trợ mình tiếp nhé ạ?"
+    return f"{greeting} {body} ạ."
 
-
-# ---------------------------------------------------------------------------
-# Call Brief node
-# ---------------------------------------------------------------------------
 
 _SNAPSHOT_SKIP = {
     "latency_ms",
@@ -1656,6 +1657,38 @@ def _recognize_brief_phone(phone: Optional[str]) -> None:
         collector.mark("phone_recognized")
 
 
+def close_previous_sessions(customer_id: str | None, session_id: str | None) -> list[str]:
+    """Finalize this customer's other open sessions before the brief is built.
+
+    A customer who switches channel (Zalo, then a phone call) leaves the first session open until
+    the idle sweeper closes it, and its episode and facts are written only then: the new brief
+    would not know the earlier conversation. Finalizing reads stored events only (no model call).
+    A session with a turn in flight is left to the sweeper."""
+    if not customer_id:
+        return []
+    from sqlalchemy import text as sql
+    from src.api.routers.graph_runner import finalize_session, forget_live_session
+    from src.services.session_idle import _session_busy
+    store = get_postgres_memory_store()
+    with store.engine.connect() as connection:
+        rows = connection.execute(sql(
+            "SELECT session_id FROM conversation_sessions WHERE customer_id = :cid AND session_id <> :sid "
+            "AND (status IS NULL OR status <> 'ended')"), {"cid": customer_id, "sid": session_id or ""}).scalars().all()
+    closed = []
+    for previous in rows:
+        if _session_busy(previous) or not store.session_has_customer_turns(previous):
+            continue
+        try:
+            finalize_session(session_id=previous, customer_id=customer_id)
+            forget_live_session(previous)
+            closed.append(previous)
+        except Exception:
+            logger.warning("could not finalize previous session %s", previous, exc_info=True)
+    if closed:
+        logger.info("[SESSION] closed previous open sessions %s before the call brief", closed)
+    return closed
+
+
 def build_call_brief_node(state: AgentState) -> Dict[str, Any]:
     """Chốt latency sau freshness, validate và persistence bắt buộc của brief."""
     from src.graph.runtime import current_turn
@@ -1670,6 +1703,13 @@ def build_call_brief_node(state: AgentState) -> Dict[str, Any]:
     if started_ns is None:
         started_ns = time.perf_counter_ns()
     refresh = (state.get("call_brief") or {}).get("session_id") == state.get("session_id")
+    if not refresh and state.get("customer_id"):
+        with timing_span("close_previous_sessions"):
+            try:
+                close_previous_sessions(state.get("customer_id"), state.get("session_id"))
+            except Exception:
+                # The brief still works from what is already stored; the idle sweeper closes them later.
+                logger.warning("closing previous sessions failed", exc_info=True)
     with timing_span("call_brief_refresh" if refresh else "call_brief_load"):
         result = _build_call_brief_node({**state, "customer_info": info})
         brief = result.get("call_brief")
@@ -1853,10 +1893,9 @@ def _build_call_brief_node(state: AgentState) -> Dict[str, Any]:
                 else str(episode.get("ended_at") or "")
             ),
             "channel": str(episode.get("channel") or "other"),
-            "summary": (
-                "Historical, not verified as current: "
-                + str(episode.get("summary") or "")
-            ),
+            # Shown to the customer-facing panel as is. The planner already treats the brief history
+            # as past evidence and re-checks current price and stock.
+            "summary": str(episode.get("summary") or ""),
             "outcome": episode.get("outcome", "khac"),
         }
         for episode in episodes
@@ -2125,7 +2164,6 @@ def _build_call_brief_node(state: AgentState) -> Dict[str, Any]:
             "missing_identity_fields": [],
         }
     elif customer_id and not resolved_name:
-        # Phone resolved to a customer_id but name still missing.
         identity_state = {
             "needs_identity": True,
             "identity_status": "needs_input",
@@ -2140,7 +2178,6 @@ def _build_call_brief_node(state: AgentState) -> Dict[str, Any]:
             "needs_identity": current_needs,
             "identity_status": current_status,
         }
-    # Safe debug log: structure + masked phone only, never full PII.
     logger.debug(
         "call_brief built fields=%s has_name=%s has_phone=%s need_len=%s "
         "tools=%s latency_ms=%s phone=%s",

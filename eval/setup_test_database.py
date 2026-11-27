@@ -36,7 +36,8 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     from src.eval.environment import ensure_local_settings
     ensure_local_settings(args.env_file)
-    load_dotenv(ROOT / ".env", override=False)
+    for name in (".env", "config.env"):
+        load_dotenv(ROOT / name, override=False)
     load_dotenv(args.env_file, override=True)
     os.environ["SC2026_EVAL_ENABLED"] = "true"
     from src.eval.environment import (configure_test_environment, data_schema, reference_digest,

@@ -16,6 +16,24 @@ import { PortalFrame } from "./portal-frame";
 
 const REQUIRED = <span style={{ color: "var(--red)" }}>*</span>;
 
+async function checkKnownCustomer(
+	channel: LoginCustomerChannel,
+	identity: string,
+): Promise<"found" | "unknown" | "unavailable"> {
+	try {
+		const response = await fetch("/api/customers/lookup", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ channel, identity }),
+		});
+		if (!response.ok) return "unavailable";
+		const body = (await response.json()) as { found?: boolean };
+		return body.found ? "found" : "unknown";
+	} catch {
+		return "unavailable";
+	}
+}
+
 export function CustomerLogin() {
 	const { t } = useI18n();
 	const router = useRouter();
@@ -25,6 +43,7 @@ export function CustomerLogin() {
 	const [name, setName] = useState("");
 	const [identity, setIdentity] = useState("");
 	const [error, setError] = useState<LoginError | null>(null);
+	const [checking, setChecking] = useState(false);
 
 	const selected = LOGIN_CHANNELS.find((item) => item.id === channel);
 	const copy = selected ? t.channels[selected.id] : null;
@@ -36,8 +55,9 @@ export function CustomerLogin() {
 		window.setTimeout(() => identityRef.current?.focus(), 0);
 	};
 
-	const submit = (event: FormEvent<HTMLFormElement>) => {
+	const submit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
+		if (checking) return;
 		const problem = validateCustomerLogin({ channel, name, identity });
 		if (problem) {
 			setError(problem);
@@ -46,6 +66,16 @@ export function CustomerLogin() {
 			return;
 		}
 		if (!channel) return;
+		// Only an identity the shop already knows may sign in; anyone else continues as a guest.
+		setError(null);
+		setChecking(true);
+		const outcome = await checkKnownCustomer(channel, identity.trim());
+		setChecking(false);
+		if (outcome !== "found") {
+			setError(outcome);
+			identityRef.current?.focus();
+			return;
+		}
 		saveCustomerSession({
 			name: name.trim(),
 			channel,
@@ -138,8 +168,8 @@ export function CustomerLogin() {
 				<div className="login-error" role="alert">
 					{error ? t.login.errors[error] : ""}
 				</div>
-				<button className="btn primary login-submit" type="submit">
-					{t.login.submit}
+				<button className="btn primary login-submit" type="submit" disabled={checking}>
+					{checking ? t.login.checking : t.login.submit}
 				</button>
 				<button
 					type="button"

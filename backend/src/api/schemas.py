@@ -15,8 +15,6 @@ IdentityStatus = Literal["resolved", "ambiguous", "not_found", "needs_input"]
 MemoryLayer = Literal["working", "profile", "episodic", "system"]
 
 
-# -- shared -------------------------------------------------------------------
-
 class ErrorDetail(BaseModel):
     code: str
     message: str
@@ -66,8 +64,6 @@ class CustomerSummary(BaseModel):
     honorific: Optional[str] = None
     phone_masked: Optional[str] = None
 
-
-# -- sessions -----------------------------------------------------------------
 
 class Identity(BaseModel):
     phone: Optional[str] = Field(default=None, max_length=20)
@@ -164,8 +160,6 @@ class SessionStats(BaseModel):
     latency: LatencyStats = Field(default_factory=LatencyStats)
 
 
-# -- turns --------------------------------------------------------------------
-
 class TurnCreateRequest(BaseModel):
     """``turn_id`` là idempotency key do client sinh một lần và dùng lại khi retry."""
 
@@ -202,8 +196,6 @@ class SessionEndResult(BaseModel):
     persistence_warning: Optional[str] = None
 
 
-# -- memory timeline ------------------------------------------------------------
-
 class MemoryEvent(BaseModel):
     event_id: str
     occurred_at: Optional[str] = None
@@ -226,8 +218,6 @@ class MemoryEventsPage(BaseModel):
     data: List[MemoryEvent]
     next_cursor: Optional[str] = None
 
-
-# -- customers ----------------------------------------------------------------
 
 class ProfileFactItem(BaseModel):
     key: str
@@ -305,8 +295,6 @@ class CallbacksPage(BaseModel):
     next_cursor: Optional[str] = None
 
 
-# -- products -----------------------------------------------------------------
-
 class ProductVariant(BaseModel):
     variant_sku: str
     size: Optional[str] = None
@@ -370,8 +358,6 @@ class PromotionsPage(BaseModel):
     next_cursor: Optional[str] = None
 
 
-# -- policies -----------------------------------------------------------------
-
 PolicyStatus = Literal["current", "expired"]
 
 
@@ -398,8 +384,6 @@ class PolicyDetail(PolicyItem):
     content: str
     versions: List[PolicyVersion] = Field(default_factory=list)
 
-
-# -- transcriptions -------------------------------------------------------------
 
 class TranscriptionSegment(BaseModel):
     start_ms: int

@@ -57,7 +57,7 @@ def enabled() -> bool:
 @tool(SWITCH_TOOL)
 def switch_planner(planner: Literal["consultation", "order", "care"], reason: str = "") -> str:
     """Hand this turn to another planner when the request needs rules or tools you do not have.
-    Call it alone, before any other tool or reply."""
+    Call it alone, before any other tool or reply. Never switch to the planner you already are."""
     return planner
 
 
@@ -85,10 +85,11 @@ _bound: dict[tuple, Any] = {}
 
 def candidates(tools: list) -> list:
     """Provider candidates bound to this planner's tools, in the configured order."""
-    from src.config import PROVIDER_ORDER, deepseek_llm, openai_llm
+    from src.config import PROVIDER_ORDER, deepseek_planner_llm, openai_llm
+    from src.graph.nodes.planner import _capped_deepseek
 
     limit = int(os.getenv("PLANNER_MAX_OUTPUT_TOKENS", "0"))
-    models = {"deepseek": (os.getenv("DEEPSEEK_MODEL", "deepseek-flash"), deepseek_llm),
+    models = {"deepseek": (os.getenv("DEEPSEEK_MODEL", "deepseek-flash"), deepseek_planner_llm),
               "openai": (os.getenv("OPENAI_MODEL", "gpt-4.1-mini"), openai_llm)}
     result = []
     for provider in PROVIDER_ORDER:
@@ -98,6 +99,9 @@ def candidates(tools: list) -> list:
         key = (provider, model_name, limit, tuple(item.name for item in tools))
         if key not in _bound:
             bound = model.bind_tools(tools)
-            _bound[key] = bound.bind(max_tokens=limit) if limit > 0 else bound
+            if provider == "deepseek":
+                _bound[key] = _capped_deepseek(bound)
+            else:
+                _bound[key] = bound.bind(max_tokens=limit) if limit > 0 else bound
         result.append((provider, model_name, _bound[key]))
     return result

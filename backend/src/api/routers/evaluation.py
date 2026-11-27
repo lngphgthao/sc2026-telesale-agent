@@ -48,7 +48,8 @@ def status(x_sc2026_eval_token: str | None = Header(default=None)):
     from src.api.main import APPLICATION_SHA256, application_source_sha256
     from src.graph.builder import graph, GRAPH_RECURSION_LIMIT
     from src.graph.nodes.planner import MAX_PLANNER_STEPS
-    from src.config import deepseek_llm, openai_llm, PROVIDER_ORDER
+    from src.config import deepseek_llm, openai_llm, PROVIDER_ORDER, PLANNER_THINKING
+    from src.services.bge_embedder import primary_is_bge
     from src.eval.environment import runtime_reference_digest
     from src.knowledge_gap.store import GapStore
     return {
@@ -70,13 +71,16 @@ def status(x_sc2026_eval_token: str | None = Header(default=None)):
             "deepseek": os.getenv("DEEPSEEK_MODEL", "deepseek-flash"),
             "deepseek_enabled": deepseek_llm is not None,
             "deepseek_base_url": os.getenv("DEEPSEEK_BASE_URL") or os.getenv("DEEPSEEK_API_BASE") or "https://api.deepseek.com",
-            "deepseek_thinking": "disabled", "deepseek_temperature": 0.3, "deepseek_max_retries": 0,
+            "deepseek_thinking": "planner" if PLANNER_THINKING else "disabled",
+            "deepseek_reasoning_effort": os.getenv("DEEPSEEK_REASONING_EFFORT", "high") if PLANNER_THINKING else None,
+            "deepseek_thinking_timeout_seconds": float(os.getenv("DEEPSEEK_THINKING_TIMEOUT_SECONDS", "60")),
+            "deepseek_temperature": 0.3, "deepseek_max_retries": 0,
             "deepseek_timeout_seconds": float(os.getenv("DEEPSEEK_REQUEST_TIMEOUT_SECONDS") or os.getenv("LLM_REQUEST_TIMEOUT_SECONDS", "15")),
             "openai": os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
             "openai_enabled": openai_llm is not None,
             "openai_temperature": 0.3, "openai_max_retries": 0,
             "openai_timeout_seconds": float(os.getenv("OPENAI_REQUEST_TIMEOUT_SECONDS") or os.getenv("LLM_REQUEST_TIMEOUT_SECONDS", "15")),
-            "embedding": os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"),
+            "embedding": "bge-m3" if primary_is_bge() else os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"),
         },
         "capabilities": {"full_graph": graph.checkpointer_enabled and any(client is not None for client in (deepseek_llm, openai_llm)), "baseline_memory_gate": True,
                          "at_most_once_turns": True, "trace_from_same_execution": True, "export_diagnostics_v2": True,

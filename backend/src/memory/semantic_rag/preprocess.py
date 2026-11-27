@@ -124,8 +124,8 @@ def _index_collection(
 
 def index_policies_only() -> None:
     """Replace the policies collection with the visibility catalog."""
-    from dotenv import load_dotenv
-    load_dotenv()
+    from src.env_files import load_env_files
+    load_env_files()
     store = QdrantVectorStore()
     dense = OpenAIDenseEmbedder()
     sparse_pol = BM25SparseEmbedder(index_dir="data/processed/bm25_policies")
@@ -143,11 +143,9 @@ def main() -> None:
     sparse_pol = BM25SparseEmbedder(index_dir="data/processed/bm25_policies")
     sparse_prod = BM25SparseEmbedder(index_dir="data/processed/bm25_products")
 
-    # Index Policies. Files outside the visibility catalog, including the review note, are omitted.
     policy_files = [POLICY_ROOT / item["meta"]["source_file"] for item in policy_documents(POLICY_ROOT)]
     _index_collection("policies", policy_files, dense, sparse_pol, store)
 
-    # Index Products
     product_files = list(PRODUCT_ROOT.glob("products*.json"))
     _index_collection("products", product_files, dense, sparse_prod, store)
 

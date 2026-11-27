@@ -31,7 +31,6 @@ class SimpleSplitter:
             if cur_len + line_len > self.chunk_size and cur_lines:
                 chunks.append("\n".join(cur_lines).strip())
                 
-                # Retain tail lines fitting within chunk_overlap length
                 overlap_lines: List[str] = []
                 overlap_len = 0
                 for prev_line in reversed(cur_lines):
@@ -115,7 +114,6 @@ class MarkdownChunker:
 
         sections: List[Dict[str, Any]] = []
         
-        # Capture preamble text before the first heading
         if matches[0].start() > 0:
             preamble = text[:matches[0].start()].strip()
             if preamble:

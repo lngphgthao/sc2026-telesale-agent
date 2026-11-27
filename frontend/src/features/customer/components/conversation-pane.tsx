@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useStreamingAsr } from "@/hooks/use-streaming-asr";
 import { MessageMarkdown } from "@/features/chat/components/message-markdown";
 import type { CustomerChannel } from "@/features/portal/types";
+import { MESSAGES } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import { Icon } from "@/lib/icons";
 import type { CustomerTurn } from "../types";
@@ -19,7 +20,6 @@ function clock(seconds: number) {
 	return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-/** Seconds elapsed while ``running``; keeps the last value once it stops. */
 function useElapsed(running: boolean) {
 	const [seconds, setSeconds] = useState(0);
 	useEffect(() => {
@@ -35,7 +35,6 @@ function useElapsed(running: boolean) {
 	return seconds;
 }
 
-/** Total seconds spent ``running``; pauses when it stops and resumes from there. */
 function useAccumulatedElapsed(running: boolean, reset: boolean) {
 	const [seconds, setSeconds] = useState(0);
 	const banked = useRef(0);
@@ -71,7 +70,6 @@ function CallHero({
 }: {
 	state: CallState;
 	busy: boolean;
-	/** Mic is capturing; wave/rings only run in this state. */
 	recording: boolean;
 	onStart: () => void;
 	onStop: () => void;
@@ -85,7 +83,6 @@ function CallHero({
 		live && recording,
 		state === "idle" || state === "connecting",
 	);
-	// The full hero only greets the caller; during/after a call the transcript needs the room.
 	const compact = live || state === "ended";
 	const status =
 		live && recording
@@ -244,7 +241,6 @@ function TypingTurn({
 	mine?: boolean;
 	label: string;
 }) {
-	const seconds = useElapsed(true);
 	return (
 		<article
 			className={`chat-turn ${mine ? "customer" : "bot"} typing`}
@@ -263,7 +259,7 @@ function TypingTurn({
 						<i />
 					</span>
 					<span className="typing-note">
-						{label} · {seconds}s
+						{label}
 					</span>
 				</div>
 			</div>
@@ -304,6 +300,8 @@ export function ConversationPane({
 }) {
 	const { t } = useI18n();
 	const copy = t.customer;
+	// Trạng thái của trợ lý luôn là tiếng Việt, cùng ngôn ngữ với câu trả lời.
+	const agentCopy = MESSAGES.vi.customer;
 	const theme = t.channels[channel];
 	const phone = channel === "Phone";
 	const listRef = useRef<HTMLDivElement>(null);
@@ -326,7 +324,6 @@ export function ConversationPane({
 		setHangingUp(false);
 		onRestart();
 	};
-	// Phone input only opens once the call is running; other channels are always open.
 	const closed = ended || hangingUp || (phone && !callStarted);
 	const recorder = useStreamingAsr({
 		onFinal: onStreamFinal,
@@ -412,7 +409,12 @@ export function ConversationPane({
 			>
 				{turns.map((turn) => {
 					if (turn.pending)
-						return <TypingTurn key={turn.id} label={copy.lookingUp} />;
+						return (
+							<TypingTurn
+								key={turn.id}
+								label={(turn.stage && (agentCopy.stages as Record<string, string>)[turn.stage]) || agentCopy.lookingUp}
+							/>
+						);
 					const mine = turn.from === "customer";
 					return (
 						<article

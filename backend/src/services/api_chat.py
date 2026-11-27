@@ -63,6 +63,28 @@ class _CanonicalTools(Runnable):
 
 
 class APIChatOpenAI(ChatOpenAI):
+    # DeepSeek thinking mode returns `reasoning_content` and requires it back on later requests
+    # that carry tools. ChatOpenAI drops the field, so keep it in `additional_kwargs`.
+    def _thinking(self) -> bool:
+        return ((self.extra_body or {}).get("thinking") or {}).get("type") == "enabled"
+
+    def _create_chat_result(self, response, generation_info=None):
+        result = super()._create_chat_result(response, generation_info)
+        raw = response if isinstance(response, dict) else response.model_dump()
+        for generation, choice in zip(result.generations, raw.get("choices") or []):
+            reasoning = (choice.get("message") or {}).get("reasoning_content")
+            if reasoning:
+                generation.message.additional_kwargs["reasoning_content"] = reasoning
+        return result
+
+    def _convert_chunk_to_generation_chunk(self, chunk, default_chunk_class, base_generation_info):
+        generation = super()._convert_chunk_to_generation_chunk(chunk, default_chunk_class, base_generation_info)
+        choices = chunk.get("choices") or []
+        reasoning = (choices[0].get("delta") or {}).get("reasoning_content") if choices else None
+        if generation is not None and reasoning:
+            generation.message.additional_kwargs["reasoning_content"] = reasoning
+        return generation
+
     def _get_request_payload(self, input_, *, stop=None, **kwargs):
         payload = super()._get_request_payload(input_, stop=stop, **kwargs)
         # History can still contain tool calls when no new tools are bound.
@@ -75,6 +97,11 @@ class APIChatOpenAI(ChatOpenAI):
                     function["name"] = re.sub(r"[^a-zA-Z0-9_-]", "__", function["name"])
             if message.get("role") == "tool" and message.get("name"):
                 message["name"] = re.sub(r"[^a-zA-Z0-9_-]", "__", message["name"])
+        if self._thinking():
+            # Server-written turns (prefetch, templates) have no reasoning; send an empty one.
+            for original, message in zip(self._convert_input(input_).to_messages(), messages):
+                if message.get("role") == "assistant":
+                    message["reasoning_content"] = original.additional_kwargs.get("reasoning_content", "")
         payload["messages"] = messages
         return payload
 

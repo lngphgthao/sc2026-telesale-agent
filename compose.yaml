@@ -4,6 +4,7 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     env_file:
+      - config.env
       - .env
     ports:
       - "8000:8000"
@@ -17,7 +18,8 @@ services:
       qdrant:
         condition: service_healthy
     volumes:
-      - ./data:/app/data
+      - ./backend/data:/app/data
+      - ./.models:/app/.models
     healthcheck:
       test:
         [

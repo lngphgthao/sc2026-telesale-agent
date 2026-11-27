@@ -6,10 +6,11 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 import uvicorn
-from dotenv import load_dotenv
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-load_dotenv()
+from src.env_files import load_env_files
+
+load_env_files()
 from src.eval.environment import load_local_settings
 load_local_settings()
 from src.config import close_shared_connections, get_shared_connections
@@ -119,6 +120,22 @@ def warm_local_embedder() -> None:
             warm()
     except Exception:
         logger.warning("BGE-M3 warmup failed", exc_info=True)
+    warm_retrieval()
+
+
+def warm_retrieval() -> None:
+    """Open the search indexes (BM25, Qdrant, catalog) once, so the first customer search does not.
+
+    The first catalog.search of a fresh process took 2-4.5 s against about 0.2 s afterwards."""
+    try:
+        from src.tools.tool_repository import _get_catalog_engine, rag_combo_enabled
+        if not rag_combo_enabled():
+            return
+        engine = _get_catalog_engine()
+        engine.search_products("máy lọc không khí")
+        engine.retriever.retrieve_policies("đổi trả")
+    except Exception:
+        logger.warning("Retrieval warmup failed", exc_info=True)
 
 
 @asynccontextmanager

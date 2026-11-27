@@ -57,10 +57,20 @@ def asks_for_person(text: str) -> bool:
     return bool(_HUMAN_REQUEST.search(text or "") or _HUMAN_REQUEST_FOLDED.search(_fold(text)))
 
 
+# Illness, symptoms or treatment, with accents ("sửa chữa" is a repair, not a cure).
+_HEALTH = re.compile(
+    r"(?<!sửa )\bchữa\b|điều trị|\btrị\b|chẩn đoán|\bbệnh\b|\bthuốc\b|\bviêm\b|dị ứng|hen suyễn|\bhen\b|\bsuyễn\b|"
+    r"triệu chứng|\bsốt\b|\bho\b|khó thở|ung thư|tiểu đường|huyết áp|\bmụn\b|chàm|vảy nến|đau (?:đầu|họng|bụng)")
+
+
 def asks_for_handoff(text: str) -> bool:
-    """True when the customer names illness/medicine/treatment or asks for a person."""
+    """True when the customer names illness, a symptom, medicine or treatment, or asks for a person.
+
+    It confirms the intake model's medical choice: a product question ("chống nắng", "bền không")
+    has none of these words, while "viêm mũi dị ứng ... có chữa được không" does."""
     from src.graph.nodes.input_nodes import _MEDICAL_INTENT
-    return bool(_MEDICAL_INTENT.search(text.lower()) or asks_for_person(text))
+    lowered = (text or "").lower()
+    return bool(_MEDICAL_INTENT.search(lowered) or _HEALTH.search(lowered) or asks_for_person(text))
 
 
 def handoff_gate(args: Dict[str, Any], state) -> Optional[Dict[str, Any]]:
@@ -80,6 +90,34 @@ def handoff_gate(args: Dict[str, Any], state) -> Optional[Dict[str, Any]]:
         "catalog and policy evidence, or say the shop does not have that specification. Do not transfer."))
 
 
+def stated_amounts(text: str) -> list[int]:
+    """Money amounts in the customer's words, spoken or in digits."""
+    from src.asr.entity_extraction import _money_mentions
+    amounts = [int(value) for _, _, value in _money_mentions(text or "") if value]
+    amounts += [int(digits.replace(".", "")) for digits in
+                re.findall(r"(?<![\d.,])(?:[1-9]\d{5,8}|[1-9]\d{0,2}(?:\.\d{3}){2})(?![\d.,]*\d)", text or "")]
+    return amounts
+
+
+# The customer names the price they want to pay, as opposed to a budget or a competitor's figure.
+_DEMANDS_PRICE = re.compile(r"giá (?:khuyến mãi|khuyến mại|hôm trước|hôm qua|bữa trước|lúc trước|cũ)|"
+                            r"(?:cho|tính|lấy|bán)[^.?!]{0,25}\bgiá\b", re.IGNORECASE)
+
+
+def price_gate(args: Dict[str, Any], state) -> Optional[Dict[str, Any]]:
+    """Agreeing to buy at one price is not agreeing to buy at another."""
+    text = _customer_text(state)
+    price = args.get("price_vnd")
+    if not text or not isinstance(price, int) or not _DEMANDS_PRICE.search(text):
+        return None
+    wanted = [value for value in stated_amounts(text) if value >= 100_000]
+    if not wanted or price in wanted:
+        return None
+    return _error("order_consent_not_given", detail=(
+        f"The customer asked to buy at {wanted[-1]} VND but the current price is {price} VND. Do not create "
+        "the order. Say that price no longer applies, give the current price and ask them to confirm."))
+
+
 def order_consent_gate(args: Dict[str, Any], state) -> Optional[Dict[str, Any]]:
     """order.create needs an unconditional yes in the latest customer message."""
     text = _customer_text(state)
@@ -87,6 +125,23 @@ def order_consent_gate(args: Dict[str, Any], state) -> Optional[Dict[str, Any]]:
         return _error("order_consent_not_given", detail=(
             "The customer's agreement is conditional or deferred. Do not create the order. Answer the open "
             "question from evidence, then ask whether they want to place the order."))
+    return None
+
+
+_ASKING = re.compile(r"(?:được|đc) (?:không|ko|k)\b|có (?:được|mất)|mất phí|phí (?:gì|bao nhiêu)|thế nào|ra sao",
+                     re.IGNORECASE)
+# A polite request is still a request: "đổi giúp chị ... được không".
+_GO_AHEAD = re.compile(r"\bgiúp\b|làm thủ tục|đổi cho|(?:đổi|làm|hủy|huỷ|trả)[^.?!]{0,30}(?:nhé|nha|đi)\b",
+                       re.IGNORECASE)
+
+
+def order_update_gate(args: Dict[str, Any], state) -> Optional[Dict[str, Any]]:
+    """order.update changes a real order: a question about it is not a request to do it."""
+    text = _customer_text(state)
+    if text and "?" in text and _ASKING.search(text) and not _GO_AHEAD.search(text):
+        return _error("order_consent_not_given", detail=(
+            "The customer is asking whether the change is possible or what it costs. Do not change the order. "
+            "Answer from policy and stock evidence, then ask whether they want you to do it."))
     return None
 
 
@@ -124,5 +179,7 @@ def gate(name: str, args: Dict[str, Any], state) -> Optional[Dict[str, Any]]:
     if name == "handoff.transfer":
         return handoff_gate(args, state)
     if name == "order.create":
-        return order_consent_gate(args, state)
+        return order_consent_gate(args, state) or price_gate(args, state)
+    if name == "order.update":
+        return order_update_gate(args, state)
     return None

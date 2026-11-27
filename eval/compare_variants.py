@@ -79,7 +79,7 @@ def measure(scenarios: dict, trace: Path) -> dict:
         "input tokens": sum(int(item.get("input_tokens") or 0) for item in usage),
         "output tokens": sum(int(item.get("output_tokens") or 0) for item in usage),
         "turns with rejected draft": sum(bool(item.get("guardrail_feedback_history")) for item in evidence),
-        "fallback replies": sum(item.get("reply_source") == "safe_fallback" for item in evidence),
+        "fallback replies": sum(item.get("reply_source") == "fallback" for item in evidence),
         "planner switches": sum("switched_to" in (item.get("router_decision") or {}) for item in evidence),
         "Q&A outcomes": dict(Counter((item.get("qa_agent") or {}).get("outcome") for item in evidence if item.get("qa_agent"))),
         "failed": sorted(f"{item['scenario']}/{item['call']}" for item in result["task_success_rate"]["failures"]),

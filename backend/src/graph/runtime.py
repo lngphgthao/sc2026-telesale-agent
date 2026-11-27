@@ -58,13 +58,33 @@ class TurnRuntime:
     # Template acknowledgement: its own event, never part of the reply or of answer timing.
     on_ack: Callable[[str], None] | None = None
     ack_ns: int | None = None
+    ack_line: str = ""
+    honorific: str = ""   # set once identity is known; the opening line addresses the customer with it
 
-    def acknowledge(self, text: str) -> None:
+    on_status: Callable[[str], None] | None = None
+    last_status: str | None = None
+
+    def status(self, stage: str | None) -> None:
+        """A generic progress stage for the UI; repeated or unknown stages are not sent."""
+        with self.lock:
+            if not self.on_status or not stage or stage == self.last_status:
+                return
+            self.last_status = stage
+        self.on_status(stage)
+
+    def acknowledge(self, text: str) -> bool:
+        # Sent under the lock: the timer thread must not speak after the answer or a finished turn.
         with self.lock:
             if not self.on_ack or self.ack_ns is not None or self.emitted_segments:
-                return
+                return False
             self.ack_ns = time.perf_counter_ns()
-        self.on_ack(text)
+            self.ack_line = text
+            self.on_ack(text)
+            return True
+
+    def close_acknowledgement(self) -> None:
+        with self.lock:
+            self.on_ack = None
 
     def __post_init__(self):
         from src.graph.privacy import PrivacyVault

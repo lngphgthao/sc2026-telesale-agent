@@ -858,7 +858,8 @@ def main(argv: list[str] | None = None) -> int:
 
     from dotenv import load_dotenv
 
-    load_dotenv(PROJECT_ROOT / ".env")
+    for name in (".env", "config.env"):
+        load_dotenv(PROJECT_ROOT / name, override=False)
     database_url = (os.getenv("SUPABASE_DATABASE_URL") or os.getenv("DATABASE_URL") or "").strip()
     if not database_url:
         print("[IMPORT] Thiếu SUPABASE_DATABASE_URL.")

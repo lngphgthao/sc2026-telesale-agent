@@ -6,7 +6,7 @@ import time
 
 from src.graph.timing import timed
 from src.eval.context import scope
-from src.eval.trace_export import prepare_trace, sensitive_values, mask_known
+from src.eval.trace_export import prepare_trace, sensitive_values, mask_known, mask as mask_text
 from src.eval.trace_extractors import extract_claims, extract_facts_used, extract_questions
 from src.eval.service import digest
 
@@ -100,13 +100,15 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
     from src.graph.evidence import reusable_evidence
     reused = [entry for entry in reusable_evidence(state) if entry["source_turn_id"] != state.get("turn_id")]
     extraction_calls = calls + [{"name": entry["name"], "args": entry["args"], "result": entry["result"]} for entry in reused]
-    # TTFT is the first model token. Publication can be later because the reply
-    # stays buffered until review; that release time is total, not TTFT.
+    # TTFT is the opening line or the first model token, whichever comes first. The reply
+    # itself stays buffered until review; its release time is total, not TTFT.
     token_ns = runtime.first_token_ns if runtime and runtime.first_token_ns else None
     if token_ns is None and runtime and runtime.first_answer_ns:
         token_ns = runtime.first_answer_ns
     if token_ns is None:
         token_ns = ended_ns
+    if runtime and runtime.ack_ns:
+        token_ns = min(token_ns, runtime.ack_ns)
     ttft_ms = max(0, (token_ns - started_ns) // 1_000_000)
     extraction_started = time.perf_counter_ns()
     fact_calls = calls or _tool_calls(messages)
@@ -170,14 +172,13 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
         "cache_hits": runtime.cache_hits if runtime else 0,
         "planner_steps": runtime.planner_steps if runtime else None,
         "repair_steps": runtime.repair_steps if runtime else None,
-        # Why the output guardrail rejected drafts this turn (stage + reason), in order.
         "guardrail_feedback_history": list(runtime.guardrail_feedback_history) if runtime else [],
         "final_guardrail_feedback": state.get("guardrail_feedback"),
         "prefetch": dict(runtime.prefetch) if runtime else {},
         "router_decision": dict(runtime.router_decision) if runtime else {},
         "qa_agent": dict(runtime.qa_agent) if runtime else {},
-        # Time to the template acknowledgement, kept apart from TTFT and completion latency.
         "ack_ms": max(0, (runtime.ack_ns - started_ns) // 1_000_000) if runtime and runtime.ack_ns else None,
+        "ack_text": mask_text(runtime.ack_line) if runtime and runtime.ack_line else None,
         "phase_latency_ms": runtime.phases if runtime else {},
         "provider_events": runtime.provider_events if runtime else [],
         "database_metrics": runtime.database_metrics if runtime else {},

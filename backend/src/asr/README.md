@@ -9,10 +9,10 @@ streaming cùng Silero VAD vào `.models/`. Bỏ `--with-vad` nếu chỉ dùng 
 Thêm `--with-qwen` vào cùng lệnh để cài `llama-server` qua WinGet trên Windows
 (nếu chưa có) và tải Qwen3-0.6B Q8 vào `.models/qwen3-0.6b/`.
 Thêm `--with-diarization` để tải hai trọng số tách giọng của sherpa-onnx.
-Script in các đường dẫn cần đặt trong `.env`; nó không ghi đè `.env` đang có.
+Script in các đường dẫn cần đặt trong `config.env`; nó không tự sửa file cấu hình.
 Nhận diện SKU cần `SUPABASE_DATABASE_URL` và bảng `public.products` đã được nạp.
 Danh mục được giữ trong bộ nhớ tối đa 5 phút; nếu không tải hoặc làm mới được,
-ASR báo lỗi thay vì dùng danh mục cũ. CLI tự đọc `.env` ở gốc repo.
+ASR báo lỗi thay vì dùng danh mục cũ. CLI tự đọc `.env` và `config.env` ở gốc repo.
 FFmpeg cần được cài và có trong `PATH` trước khi chạy lệnh này.
 
 ## Hai đường nhận audio
@@ -42,7 +42,7 @@ file và micro vẫn là đầu vào một khách hàng, không bật diarizatio
 Cài `python scripts/setup_asr.py --with-diarization` (thêm `--skip-pip` nếu đã có
 onnxruntime/scipy). Setup tải Reverb segmentation, ERes2Net và Silero VAD; kiểm tra
 SHA256, lưu trọng số ngoài Git trong `.models/`. **Reverb có giấy phép phi thương
-mại**, bản LICENSE được giữ cạnh checkpoint. Nếu `.env` từng trỏ segmentation cũ,
+mại**, bản LICENSE được giữ cạnh checkpoint. Nếu `config.env` từng trỏ segmentation cũ,
 đổi `ASR_DIARIZATION_SEGMENTATION_MODEL` sang
 `.models/speaker-diarization/sherpa-onnx-reverb-diarization-v1/model.onnx` rồi khởi
 động lại backend. Không cần PyTorch/SpeechBrain cho cấu hình được chọn.
@@ -156,7 +156,7 @@ $env:PYTHONPATH='backend'
 .\.venv\Scripts\python.exe -m src.asr.streaming.download_model
 ```
 
-Đặt `ASR_STREAM_MODEL_DIR=.models/zipformer-30m-rnnt-streaming` trong `.env` của backend. Trọng số nằm trong `.models/` và không được commit. Khi frontend và backend ở hai máy khác nhau, đặt `ASR_PUBLIC_WS_URL` trong môi trường **frontend** thành URL WebSocket mà trình duyệt truy cập được, ví dụ `wss://api.example.com/api/transcriptions/stream`; đặt `FRONTEND_ORIGIN` của backend theo đúng origin frontend. Nếu đặt `BACKEND_INTERNAL_TOKEN`, cả frontend và backend phải dùng cùng token để tạo/kiểm tra ticket WebSocket ngắn hạn. Với Docker Compose local, URL mặc định là `ws://localhost:8000/api/transcriptions/stream`.
+Đặt `ASR_STREAM_MODEL_DIR=.models/zipformer-30m-rnnt-streaming` trong `config.env`. Trọng số nằm trong `.models/` và không được commit. Khi frontend và backend ở hai máy khác nhau, đặt `ASR_PUBLIC_WS_URL` trong môi trường **frontend** thành URL WebSocket mà trình duyệt truy cập được, ví dụ `wss://api.example.com/api/transcriptions/stream`; đặt `FRONTEND_ORIGIN` của backend theo đúng origin frontend. Nếu đặt `BACKEND_INTERNAL_TOKEN`, cả frontend và backend phải dùng cùng token để tạo/kiểm tra ticket WebSocket ngắn hạn. Với Docker Compose local, URL mặc định là `ws://localhost:8000/api/transcriptions/stream`.
 
 Trình duyệt cần quyền micro và secure context (HTTPS hoặc localhost). Nút `Nói trực tiếp` nằm cạnh `Tải audio`; bấm `Dừng ghi` để chốt và gửi văn bản vào chat. Cả hai API phiên âm đều không tự ghi `hypotheses.json`; CLI vẫn dùng `write_hypothesis` cho lần chạy đánh giá.
 
@@ -215,7 +215,7 @@ $env:PYTHONPATH='backend'
 
 Lệnh tải đúng bốn file cần thiết của revision đã ghim vào `.models/zipformer-30m-rnnt`, kiểm tra file không rỗng rồi in đường dẫn `ASR_MODEL_DIR`. Thư mục `.models/` bị Git bỏ qua; mỗi máy phải chạy lệnh này hoặc sao chép bốn file model vào đúng thư mục. Nếu đã có sẵn thư mục chứa bốn file, dùng `--from-dir 'đường-dẫn-thư-mục-model'` để sao chép từ đó. `--offline` chỉ dùng được khi Hugging Face cache nhận diện được snapshot của revision này.
 
-Trong file `.env` ở gốc repo, đặt `ASR_MODEL_DIR=.models/zipformer-30m-rnnt` khi khởi động backend từ gốc repo, rồi khởi động lại backend. Nếu chạy backend từ thư mục khác, dùng đường dẫn tuyệt đối mà lệnh setup in ra. Với Docker, mount thư mục `.models` từ host vào `/app/.models` và đặt `ASR_MODEL_DIR=/app/.models/zipformer-30m-rnnt`; image không chứa trọng số.
+Trong file `config.env` ở gốc repo, đặt `ASR_MODEL_DIR=.models/zipformer-30m-rnnt` khi khởi động backend từ gốc repo, rồi khởi động lại backend. Nếu chạy backend từ thư mục khác, dùng đường dẫn tuyệt đối mà lệnh setup in ra. Với Docker, mount thư mục `.models` từ host vào `/app/.models` và đặt `ASR_MODEL_DIR=/app/.models/zipformer-30m-rnnt`; image không chứa trọng số.
 
 ## 2. Input
 

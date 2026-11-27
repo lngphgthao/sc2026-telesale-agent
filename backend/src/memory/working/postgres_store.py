@@ -190,7 +190,6 @@ def _decode_json(value: Any) -> Any:
     return value
 
 
-
 def _bounded_limit(limit: int, default: int = 10) -> int:
     return max(1, min(int(limit or default), 1000))
 
@@ -1382,7 +1381,6 @@ class PostgresMemoryStore:
                 raise SessionOwnershipError(
                     "Session contains a working event assigned to a different customer."
                 )
-            # Update the session record (only this session, not others).
             session_updates = ["customer_id = :customer_id"]
             if "updated_at" in session_columns:
                 session_updates.append("updated_at = :updated_at")
@@ -1432,7 +1430,6 @@ class PostgresMemoryStore:
                 return
             if not event_columns:
                 return
-            # Backfill legacy working events.
             rows = connection.execute(
                 text(
                     """

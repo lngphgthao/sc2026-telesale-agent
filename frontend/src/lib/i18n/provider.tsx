@@ -37,7 +37,6 @@ const OPTIONS: { value: Locale; label: string; name: string }[] = [
 	{ value: "en", label: "EN", name: "English" },
 ];
 
-/** Nút chọn VI/EN; tên ngôn ngữ luôn viết bằng chính ngôn ngữ đó. */
 export function LanguageToggle({ className = "" }: { className?: string }) {
 	const { locale, t, setLocale } = useI18n();
 	return (

@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from threading import Lock
 from typing import Any, Dict, Optional
 
-from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_groq import ChatGroq
 from src.services.api_chat import APIChatOpenAI as ChatOpenAI
@@ -13,7 +12,9 @@ from src.services.api_chat import APIChatOpenAI as ChatOpenAI
 from src.services.openai_embedder import OpenAIDenseEmbedder
 from src.services.vector_store import QdrantVectorStore
 
-load_dotenv(override=False)
+from src.env_files import load_env_files
+
+load_env_files()
 # Graph state contains trusted CRM data. Keep observability in local masked traces.
 os.environ["LANGCHAIN_TRACING_V2"] = "false"
 os.environ["LANGSMITH_TRACING"] = "false"
@@ -41,15 +42,20 @@ def _build_groq_llm(model_name: str, api_key: Optional[str]):
     )
 
 
-def _build_deepseek_llm(model_name: str, api_key: Optional[str]):
+def _build_deepseek_llm(model_name: str, api_key: Optional[str], *, thinking: bool = False):
     if not api_key:
         return None
+    timeout = float(os.getenv("DEEPSEEK_REQUEST_TIMEOUT_SECONDS") or os.getenv("LLM_REQUEST_TIMEOUT_SECONDS", "15"))
+    extra_body: Dict[str, Any] = {"thinking": {"type": "disabled"}}
+    if thinking:
+        timeout = float(os.getenv("DEEPSEEK_THINKING_TIMEOUT_SECONDS", "60"))
+        extra_body = {"thinking": {"type": "enabled"},
+                      "reasoning_effort": os.getenv("DEEPSEEK_REASONING_EFFORT", "high")}
     return ChatOpenAI(
         model=model_name, api_key=api_key,
         base_url=os.getenv("DEEPSEEK_BASE_URL") or os.getenv("DEEPSEEK_API_BASE") or "https://api.deepseek.com",
-        temperature=0.3, max_retries=0,
-        timeout=float(os.getenv("DEEPSEEK_REQUEST_TIMEOUT_SECONDS") or os.getenv("LLM_REQUEST_TIMEOUT_SECONDS", "15")),
-        extra_body={"thinking": {"type": "disabled"}}, stream_usage=True, use_responses_api=False,
+        temperature=0.3, max_retries=0, timeout=timeout,
+        extra_body=extra_body, stream_usage=True, use_responses_api=False,
     )
 
 
@@ -109,6 +115,13 @@ llm = None
 deepseek_llm = _build_deepseek_llm(os.getenv("DEEPSEEK_MODEL", "deepseek-flash"), os.getenv("DEEPSEEK_API_KEY"))
 openai_llm = _build_openai_llm(os.getenv("OPENAI_MODEL", "gpt-4.1-mini"), os.getenv("OPENAI_API_KEY"))
 groq_llm = None
+
+# Thinking is for the planner only: intake, reviews, Q&A and memory summaries stay fast.
+PLANNER_THINKING = os.getenv("DEEPSEEK_PLANNER_THINKING", "false").strip().lower() in {"1", "true", "yes", "on"}
+deepseek_planner_llm = (
+    _build_deepseek_llm(os.getenv("DEEPSEEK_MODEL", "deepseek-flash"), os.getenv("DEEPSEEK_API_KEY"), thinking=True)
+    if PLANNER_THINKING else deepseek_llm
+)
 
 
 def get_chat_llm():

@@ -86,7 +86,6 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 	const failed = chat.sessionInitialized && Boolean(chat.startError);
 	const connecting = !chat.sessionInitialized && !failed;
 
-	/** Errors stay on screen longer than notices; both can be closed. */
 	const notify = (message: string, error = false) => {
 		window.clearTimeout(toastTimer.current);
 		setToast({ message, error });
@@ -104,15 +103,19 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 		if (chat.startError) notify(chat.startError, true);
 	}, [chat.startError]);
 
-	const turns: CustomerTurn[] = chat.messages.map((message) => {
+	const lastId = chat.messages[chat.messages.length - 1]?.id;
+	const turns: CustomerTurn[] = chat.messages
+		.filter((message) => message.text || message.id === lastId || message.role !== "assistant")
+		.map((message) => {
 		const pending =
-			message.role === "assistant" && !message.text && chat.loading;
+			message.role === "assistant" && !message.text && chat.loading && message.id === lastId;
 		return {
 			id: message.id,
 			from: message.role === "user" ? "customer" : "assistant",
 			text: message.text,
 			time: formatTurnTime(new Date(message.timestamp ?? Date.now())),
 			pending,
+			stage: pending ? chat.stage : null,
 			isError: message.isError,
 			audioUrl: message.audioUrl,
 			asr:

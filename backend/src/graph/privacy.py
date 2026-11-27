@@ -14,7 +14,12 @@ _PHONE = re.compile(r"(?<!\w)(?:\+?84|0)[ .()-]?\d(?:[ .()-]?\d){8,9}(?!\d)")
 _EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
 _ID = re.compile(r"(?<!\d)\d{12}(?!\d)")
 _SECRET = re.compile(r"(?i)\b(api[_-]?key|token|secret|password|authorization)\b\s*[:=]\s*\S+")
-_BANK = re.compile(r"(?i)((?:số tài khoản|so tai khoan|stk|cccd|cmnd)\s*[:\-]?\s*)(\d[\d .-]{5,23}\d)")
+# Giữa từ khóa và dãy số có thể có chữ ("số tài khoản hoàn tiền 0123..."); dừng ở hết câu hoặc khi chuyển sang SĐT.
+_BANK = re.compile(
+    r"(?i)((?:số tài khoản|so tai khoan|stk|cccd|cmnd|căn cước)"
+    r"(?:(?!sđt|sdt|điện thoại|dien thoai)[^\d\n.?!]){0,40}?)"
+    r"(?<!\d)(\d[\d .-]{5,23}\d)"
+)
 # Phần thân địa chỉ: chữ thường, chấp nhận viết tắt có dấu chấm (TP., P., Q.) mà không dừng ở đó.
 _ADDR_BODY = r"(?:(?<![\wÀ-ỹ])(?:TP|Tp|tp|P|p|Q|q|TX|tx|H|h|X|x)\.|[^.!?\n])"
 _ADDRESS_HEAD = (

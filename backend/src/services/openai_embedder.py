@@ -7,11 +7,12 @@ from collections import OrderedDict
 from typing import Any, List, Optional
 
 import requests
-from dotenv import load_dotenv
 
 from src.graph.timing import timed, timing_span
 
-load_dotenv()
+from src.env_files import load_env_files
+
+load_env_files()
 
 API_URL = "https://api.openai.com/v1/embeddings"
 DEFAULT_MODEL = "text-embedding-3-small"

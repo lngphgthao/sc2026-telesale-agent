@@ -267,6 +267,8 @@ def _stated_profile_facts(text: str) -> Dict[str, Any]:
             value += 500_000
         found["budget_vnd"] = int(value)
     found.update(_stated_objections(text, folded))
+    from src.graph.variants import stated_variant
+    found.update(stated_variant(text))
     return found
 
 
@@ -418,7 +420,17 @@ def _price_was_spoken(amount, spoken: str) -> bool:
     if not isinstance(amount, (int, float)) or isinstance(amount, bool):
         return False
     shown = f"{int(amount):,}".replace(",", ".")
-    return shown in spoken or str(int(amount)) in spoken
+    if shown in spoken or str(int(amount)) in spoken:
+        return True
+    # "5 triệu 200 nghìn" is the same price said aloud; missing it forgot the product on the next call.
+    from src.asr.entity_extraction import _money_mentions
+    mentions = sorted(_money_mentions(spoken))
+    if any(value == int(amount) for _, _, value in mentions):
+        return True
+    # Digits come back in two pieces ("5 triệu" + "200 nghìn"): join neighbours.
+    return any(first + second == int(amount) and first % 1_000_000 == 0 and second < 1_000_000
+               and not spoken[end:start].strip()
+               for (_, end, first), (start, _, second) in zip(mentions, mentions[1:]))
 
 
 def episode_quote_columns(payload: Dict[str, Any]) -> Dict[str, Any]:

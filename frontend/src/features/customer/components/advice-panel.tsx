@@ -36,7 +36,6 @@ function useCatalog() {
 	return catalog;
 }
 
-/** Active profile facts; refetched whenever the live stream reports a fact change. */
 function useProfileFacts(customerId: string | null, factEvents: number) {
 	const profile = useApiResource<CustomerResponse>(
 		customerId ? `/api/customers/${encodeURIComponent(customerId)}` : null,

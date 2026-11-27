@@ -60,24 +60,3 @@ def test_chat_clients_exclude_gemini_and_groq(monkeypatch):
     assert _load()._llm_clients() == [
         {"max_tokens": 300}, {"max_tokens": 300}]
 
-
-def test_ablation_mrr_excludes_queries_without_relevance_and_uses_top5():
-    spec = importlib.util.spec_from_file_location("rag_ablation", ROOT / "scripts/development/rag_ablation.py")
-    ablation = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(ablation)
-    questions = [
-        {"qid": "a", "type": "multi_hop", "relevant_chunk_ids": ["DT-01", "DT-02"]},
-        {"qid": "b", "type": "single", "relevant_chunk_ids": ["BH-01"]},
-        {"qid": "c", "type": "unanswerable", "relevant_chunk_ids": []},
-    ]
-    rows = {
-        "a": {"retrieved_chunk_ids": ["WRONG", "DT-01", "DT-02"]},
-        "b": {"retrieved_chunk_ids": ["WRONG"] * 5 + ["BH-01"]},
-        "c": {"retrieved_chunk_ids": []},
-    }
-    result = ablation.score(questions, rows)
-    assert result["mrr_denominator"] == 2
-    assert result["mrr_at_5"] == 0.25
-    assert result["rag"]["recall@3"] == 50.0
-    assert result["rag"]["multi_hop_full_recall@3"] == 100.0
-    assert result["rag"]["abstain_rate_unanswerable"] is None

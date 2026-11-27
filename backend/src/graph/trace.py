@@ -140,7 +140,6 @@ class GraphTrace:
             logging.ERROR,
         )
 
-    # -- node events -------------------------------------------------------
 
     def debug_event(self, event: Any) -> None:
         """Consume one LangGraph ``stream_mode='debug'`` event."""
@@ -184,7 +183,6 @@ class GraphTrace:
         else:
             self._emit(message)
 
-    # -- summaries (sanitized) --------------------------------------------
 
     def _summarize(self, name: str, result: Any) -> str:
         if not isinstance(result, dict):
@@ -222,7 +220,6 @@ class GraphTrace:
             if result.get("handoff_reason"):
                 parts.append(f"reason={result['handoff_reason']}")
         elif name == "persist_turn":
-            # turn_number comes back from the real append_turn DB write.
             if result.get("turn_number") is not None:
                 parts.append(f"event_written=yes turn_number={result['turn_number']}")
             if result.get("is_handoff"):
@@ -294,7 +291,6 @@ class GraphTrace:
             lines.append(f"+{hidden} more")
         return sanitize("; ".join(lines), 200)
 
-    # -- persistence -------------------------------------------------------
 
     def finalize(
         self,
@@ -323,6 +319,5 @@ class GraphTrace:
             " ".join(parts),
             logging.WARNING if status == "failed" else logging.INFO,
         )
-
 
 

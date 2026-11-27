@@ -53,7 +53,7 @@ def mask(value: Any) -> Any:
     if isinstance(value, list):
         return [mask(x) for x in value]
     if isinstance(value, dict):
-        if value.get("key") in _pii_keys and value.get("value") is not None:
+        if isinstance(value.get("key"), str) and value["key"] in _pii_keys and value.get("value") is not None:
             value = {**value, "value": "[REDACTED]"}
         customer_object = any(key in value for key in ("customer_id", "customer_phone", "phone", "honorific"))
         return {

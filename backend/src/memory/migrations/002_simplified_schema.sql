@@ -1,5 +1,5 @@
 -- Migration: 002_simplified_schema.sql
--- Target: 14 tables per docs/SC2026_database_schema_simplified.md
+-- Target: 14 tables
 -- Gate: drops stay commented until preflight COUNT(*)=0 + backup +
 -- code refactor all pass. No CASCADE. Live REST preflight 2026-10-19:
 -- customer_identities=0, customer_addresses=0, candidates=0, history=0;

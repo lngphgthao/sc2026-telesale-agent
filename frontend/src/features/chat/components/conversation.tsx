@@ -17,10 +17,8 @@ import { StatusTag, channelIcon, customerName, sessionLabel } from "./inbox";
 import { MessageMarkdown } from "./message-markdown";
 import { useWorkspace } from "./workspace-provider";
 
-/** Live refresh: đủ nhanh cho inbox vận hành, tránh đúp request với ContextPanel. */
 const LIVE_POLL_MS = 10000;
 
-/** Class màu của nhãn danh tính; chữ nằm ở ``t.workspace.conversation.identity``. */
 export const IDENTITY_TAG_CLASS: Record<IdentityStatus, string> = {
 	resolved: "green",
 	ambiguous: "amber",
@@ -249,7 +247,6 @@ export function Conversation() {
 const REVERIFY_WARNING =
 	"Historical prices, stock, promotions, and policies must be re-verified before advising.";
 
-/** Cảnh báo lấy từ Call Brief thật: ưu đãi đã hết hạn, hoặc giá/chính sách cũ chưa được kiểm lại. */
 function commitmentAlerts(
 	brief: SessionResponse["call_brief"],
 	copy: {
@@ -266,9 +263,6 @@ function commitmentAlerts(
 	return alerts;
 }
 
-/**
- * Copilot cho nhân viên. Câu gợi ý lấy từ Call Brief; soạn thảo chỉ sao chép, chưa gửi ra kênh khách.
- */
 function CopilotComposer({ suggestion }: { suggestion: string }) {
 	const { t } = useI18n();
 	const copy = t.workspace.conversation;

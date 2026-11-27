@@ -1,6 +1,5 @@
 import argparse
 from pathlib import Path
-from dotenv import load_dotenv
 
 from .pipeline import transcribe_file, write_hypothesis
 
@@ -34,7 +33,8 @@ def main():
     args = parser.parse_args()
     if args.single_speaker_customer and not args.diarization:
         parser.error("--single-speaker-customer requires --diarization")
-    load_dotenv(Path(__file__).resolve().parents[3] / ".env")
+    from src.env_files import load_env_files
+    load_env_files()
     dialogue = transcribe_file(args.audio, args.call_id, args.model_dir,
                                args.recorded_at, num_threads=args.num_threads,
                                segmentation_method=args.segmentation_method,

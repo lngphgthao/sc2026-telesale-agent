@@ -175,7 +175,6 @@ def _restore_identity_from_events(events) -> Dict[str, Any]:
     restored: Dict[str, Any] = {}
     attempts = 0
     restored_customer_id: Optional[str] = None
-    # missing_fields and pending_need: latest-event wins (most up-to-date state).
     missing: list = []
     pending_need: Optional[str] = None
     for event in events or []:
@@ -191,7 +190,6 @@ def _restore_identity_from_events(events) -> Dict[str, Any]:
         if "customer_id" in identity:
             restored_customer_id = identity["customer_id"]
         attempts = int(identity.get("identity_attempts") or 0)
-        # Missing fields / pending_need: latest event overrides earlier ones.
         if identity.get("missing_identity_fields") is not None:
             missing = list(identity["missing_identity_fields"])
         if identity.get("pending_need"):
@@ -217,11 +215,13 @@ def invoke_customer_turn(**kwargs) -> Dict[str, Any]:
     on_reply = kwargs.pop("on_reply_ready", None)
     kwargs.pop("on_tool_result", None)
     on_ack = kwargs.pop("on_ack", None)
+    on_status = kwargs.pop("on_status", None)
     runtime = TurnRuntime(session_id=kwargs.get("session_id") or "", turn_id=kwargs.get("turn_id") or "", call_date=call_date,
                           customer_text=kwargs["message"], started_ns=kwargs.get("request_started_ns") or time.perf_counter_ns(),
                           identity=info, on_segment=kwargs.pop("on_answer_segment", None) or on_reply)
     runtime.eval_metadata = kwargs.get("eval_metadata") or {}
     runtime.on_ack = on_ack
+    runtime.on_status = on_status
     runtime.recognize_phone(info.get("phone"), runtime.started_ns)
     from src.graph.nodes.input_nodes import _extract_phone
     runtime.recognize_phone(_extract_phone(kwargs["message"]), runtime.started_ns)
@@ -230,6 +230,9 @@ def invoke_customer_turn(**kwargs) -> Dict[str, Any]:
     kwargs["customer_info"] = info
     token = current_turn.set(runtime)
     install_log_filter()
+    from src.graph import ack
+    opening = None if kwargs.get("session_ended") else ack.start(
+        runtime, runtime.session_id, kwargs["message"], lambda: str(info.get("honorific") or ""))
     try:
         result = _invoke_customer_turn_impl(**kwargs)
         result["_execution_status"] = {"status": "incomplete" if runtime.incomplete_reason or runtime.infrastructure_errors else "completed",
@@ -247,6 +250,9 @@ def invoke_customer_turn(**kwargs) -> Dict[str, Any]:
             get_postgres_memory_store().finish_turn_execution(runtime.turn_id, None)
         raise
     finally:
+        if opening:
+            opening.cancel()
+        runtime.close_acknowledgement()
         current_turn.reset(token)
 
 
@@ -456,7 +462,6 @@ def _invoke_customer_turn_impl(
             raise
         trace.run_end(status="success")
         if final_state is None:
-            # Parity with the previous invoke() behaviour on an empty stream.
             final_state = initial_state
         if final_state.get("reply_source") not in {"intake", "identity", "handoff", "fallback"} and not (final_state.get("reply_source") == "planner" and final_state.get("output_valid")):
             raise RuntimeError("Graph returned a reply without publication approval")
@@ -482,6 +487,8 @@ def _invoke_customer_turn_impl(
         else runtime.first_answer_ns if runtime and runtime.first_answer_ns
         else ended_ns
     )
+    if runtime and runtime.ack_ns:
+        measured_first_ns = min(measured_first_ns, runtime.ack_ns)
     final_state["_latency"] = {"ttft_ms": int(max(0, (measured_first_ns - request_started_ns) // 1_000_000)),
                                "total_ms": int(max(0, (ended_ns - request_started_ns) // 1_000_000))}
     collector = current_timing.get()

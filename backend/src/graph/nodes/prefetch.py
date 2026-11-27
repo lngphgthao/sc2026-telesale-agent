@@ -224,13 +224,20 @@ def _order_args(state: Dict[str, Any], sku: str, text: str, quote: Dict[str, Any
             args["payment"] = method
             break
     original = (state.get("current_call_context") or {}).get("original_text") or text
-    match = _ADDRESS.search(_fold(original))
+    # Preserve character offsets when folding Vietnamese accents.
+    import unicodedata
+    address_text = "".join(
+        "".join(c for c in unicodedata.normalize("NFD", char.lower().replace("đ", "d"))
+                if unicodedata.category(c) != "Mn") for char in str(original))
+    match = _ADDRESS.search(address_text)
     if match:
-        # Take the same span from the original text so diacritics are kept.
-        words = len(match.group("addr").split())
-        tail = re.search(r"(?:giao|gửi|ship|chuyển)\s*(?:hàng\s*)?(?:về|đến|tới|cho)\s+(?:địa chỉ\s+)?(.*)", str(original), re.I)
-        if tail:
-            args["address"] = " ".join(tail.group(1).split()[:words]).strip(" ,.;")
+        start, end = match.span("addr")
+        payment = re.search(r"\b(?:thanh toan|tra tien|cod|chuyen khoan|momo|zalo ?pay)\b", address_text[start:end])
+        if payment:
+            end = start + payment.start()
+        address = str(original)[start:end].strip(" ,.;")
+        if address:
+            args["address"] = address
     return args
 
 

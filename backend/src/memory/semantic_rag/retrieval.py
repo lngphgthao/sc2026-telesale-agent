@@ -31,7 +31,7 @@ def _env_int(name: str, default: int) -> int:
     return value if value > 0 else default
 
 
-# Chunks kept after RRF, and the per-branch prefetch multiple (see docs/rag-architecture.md).
+# Chunks kept after RRF, and the per-branch prefetch multiple.
 POOL = _env_int("RAG_POLICY_POOL", 30)
 PREFETCH_FACTOR = _env_int("RAG_PREFETCH_FACTOR", 5)
 
@@ -90,7 +90,6 @@ class RagRetriever:
         self.root = root
         self._sparse: Dict[str, BM25SparseEmbedder] = {}
 
-    # -- index lookup ---------------------------------------------------
     def _entry(self, logical: str) -> Dict[str, Any]:
         entry = index_manifest.read_manifest(self.root).get("collections", {}).get(logical)
         if not entry:
@@ -111,7 +110,9 @@ class RagRetriever:
         entry = None if collection else self._entry(logical)
         target = collection or index_manifest.alias_name(logical)
         sparse = self._sparse_for(bm25_dir or entry["bm25_dir"])
-        vector, model = self.embedder.embed_query(query)
+        from src.graph.timing import timing_span
+        with timing_span("retrieval.embed"):
+            vector, model = self.embedder.embed_query(query)
         dense_name = DENSE
         if model == "bge-m3":
             dense_name = "dense_bge"
@@ -133,7 +134,6 @@ class RagRetriever:
                 return False
         return vector_name in cache[target]
 
-    # -- policies -------------------------------------------------------
     def _policy_section(self, section_id: str, collection: Optional[str] = None,
                         query: str = "", on: Optional[str] = None) -> Optional[Dict[str, Any]]:
         """Fetch a cited section if the customer may hear it under the same rules as a search hit."""
@@ -172,7 +172,6 @@ class RagRetriever:
         return {"status": "ok" if retrieved else "no_evidence", "degraded": False,
                 "embedder": model, "retrieved": retrieved}
 
-    # -- products -------------------------------------------------------
     def retrieve_products(self, query: str, top_k: int = POOL, category: Optional[str] = None) -> List[Dict[str, Any]]:
         """Shortlist products; raises on failure so the caller can mark `degraded`."""
         must: List[Any] = []

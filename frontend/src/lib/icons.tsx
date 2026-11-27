@@ -43,12 +43,10 @@ export function Icon({
 	);
 }
 
-/** Vectoriis mark. The icon's opaque pixels take the theme gradient; the leaf stays transparent. */
 export function BrandMark() {
 	return <div className="brand-mark" />;
 }
 
-/** Moon/sun pair; aurora.css shows the right one for the current theme via the button id. */
 export function ThemeIcons() {
 	return (
 		<>

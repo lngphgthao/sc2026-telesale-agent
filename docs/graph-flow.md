@@ -1,6 +1,6 @@
 # Luồng xử lý hội thoại của graph
 
-Đối chiếu ngày **2026-11-10**, branch `fix/graph`, HEAD `f170ae9`. Tài liệu mô tả code hiện tại cho thành viên phát triển, kiểm thử và demo. Phạm vi yêu cầu liên quan là R11–R20 và R29–R30 trong [đặc tả](spec/requirements.md). Các giới hạn phát hiện khi review được ghi ở mục 10.
+Đối chiếu ngày **2026-11-10**, branch `fix/graph`, HEAD `f170ae9`. Tài liệu mô tả code hiện tại cho thành viên phát triển, kiểm thử và demo. Phạm vi yêu cầu liên quan là mục C.1–C.2 của đề bài. Các giới hạn phát hiện khi review được ghi ở mục 10.
 
 Cập nhật **2026-11-26** (branch `feat/new_graph`): mục 3 (sơ đồ node) và mục 3.1 (tên theo harness, gateway, dispatcher, fast ack) đã đối chiếu lại với code. Các mục còn lại **chưa** đối chiếu lại. Bản cập nhật P0 trong working tree bổ sung cổng phát sau kiểm duyệt và timing protocol v2.
 
@@ -103,9 +103,9 @@ flowchart TD
 
 ### 3.1 Tên theo harness và các phần mới
 
-| Tên trong [kế hoạch harness](agent-harness-plan.md) | Code hiện tại |
+| Tên trong kế hoạch harness | Code hiện tại |
 |---|---|
-| Gateway | [api/gateway/](../backend/src/api/gateway/): `rate_limit`, `dedup`, `pii_tagging`, gọi từ router chat/sessions. Chưa có xác thực người dùng cuối |
+| Gateway | [api/gateway/](../backend/src/api/gateway): `rate_limit`, `dedup`, `pii_tagging`, gọi từ router chat/sessions. Chưa có xác thực người dùng cuối |
 | Intake Router | `input_guardrail`: luật deterministic trước, model sau |
 | Planner Dispatcher | node `dispatch`, [router.py](../backend/src/graph/router.py). **Shadow mode**: chỉ ghi `planner_route`, `plan_step` vẫn là planner duy nhất với toàn bộ tool |
 | Retrieval Gate | `lookup_gate.py` và node `prefetch` |
@@ -211,7 +211,7 @@ sequenceDiagram
     end
 ```
 
-Graph gọi MCP trong cùng process qua `create_connected_server_and_client_session`. Năm server là `mcp-crm`, `mcp-catalog`, `mcp-memory`, `mcp-order` và `mcp-knowledge`. HTTP `/mcp/...` chỉ mount khi `MCP_HTTP_ENABLED=true` và không kiểm token ứng dụng. Tool giả trong test có thể được gọi local. [MCP implementation](../backend/src/mcp_servers/__init__.py)
+Graph gọi MCP trong cùng process qua `create_connected_server_and_client_session`. Năm server là `mcp-crm`, `mcp-catalog`, `mcp-memory`, `mcp-order` và `mcp-knowledge`. HTTP `/mcp/...` chỉ mount khi `MCP_HTTP_ENABLED=true` và không kiểm token ứng dụng. Tool giả trong test có thể được gọi local. [MCP implementation](../backend/src/mcp_servers.py)
 
 Các ràng buộc ở [tool_execution.py](../backend/src/graph/tool_execution.py) cần giữ khi thay đổi flow.
 
@@ -316,4 +316,4 @@ Các file test để thành viên tra theo vấn đề.
 | Vì sao câu trả lời bị từ chối hoặc chuyển người? | [safety_nodes.py](../backend/src/graph/nodes/safety_nodes.py) |
 | Vì sao phiên sau thiếu fact? | [persistence_nodes.py](../backend/src/graph/nodes/persistence_nodes.py), [Postgres store](../backend/src/memory/working/postgres_store.py) |
 | Vì sao request replay, stream hoặc khôi phục khác dự kiến? | [graph_runner.py](../backend/src/api/routers/graph_runner.py), [sessions.py](../backend/src/api/routers/sessions.py) |
-| Cần xem checklist nghiệm thu ở đâu? | [m1-todo.md](m1-todo.md), [eval README](../eval/README.md) |
+| Cần xem checklist nghiệm thu ở đâu? | [eval README](../eval/README.md) |

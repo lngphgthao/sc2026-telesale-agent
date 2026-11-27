@@ -43,7 +43,6 @@ class HybridSearchEngine:
             else get_shared_connections().dense_embedder
         )
 
-        # Load saved BM25 sparse indexes or use the supplied embedders.
         bm25_prod_dir = os.path.join(BASE_DIR, "data", "processed", "bm25_products")
         bm25_pol_dir = os.path.join(BASE_DIR, "data", "processed", "bm25_policies")
 

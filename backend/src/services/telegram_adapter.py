@@ -15,7 +15,6 @@ import sqlite3
 import time
 
 import httpx
-from dotenv import load_dotenv
 from pydantic import BaseModel, Field, ValidationError
 
 logger = logging.getLogger(__name__)
@@ -287,7 +286,8 @@ def main() -> None:
         help="Kiểm tra kết nối, không nhận/gửi chat",
     )
     args = parser.parse_args()
-    load_dotenv(ROOT / ".env", override=False)
+    from src.env_files import load_env_files
+    load_env_files()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     # httpx log request URL có bot token; không bật HTTP debug khi chạy worker.
     logging.getLogger("httpx").setLevel(logging.WARNING)

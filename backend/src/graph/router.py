@@ -18,14 +18,18 @@ PLANNERS = ("consultation", "order", "care")
 
 # Matched on lowercase text with diacritics: folding would merge "đặt" (order) with "đắt" (price).
 _CARE = re.compile(
-    r"gọi lại|hẹn (?:em|bữa|hôm|mai|lúc)|khiếu nại|phàn nàn|bảo hành|bị (?:lỗi|hỏng|hư|vỡ|rách)|không lên nguồn|"
+    # "gọi lại" alone is also how a returning customer opens ("chị gọi lại lấy cái..."): require a callback shape.
+    r"gọi lại (?:cho |giúp )?(?:chị|anh|em|cô|chú|mình|bác)\b|(?:rồi|sau)[^.?!]{0,20}gọi lại|hẹn gọi lại|"
+    r"gọi lại (?:sau|chiều|sáng|trưa|tối|mai|lúc)|"
+    r"đổi (?:lên |xuống |sang )?size|(?:hơi|bị) (?:chật|rộng)|làm thủ tục đổi|"
+    r"hẹn (?:em|bữa|hôm|mai|lúc)|khiếu nại|phàn nàn|bảo hành|bị (?:lỗi|hỏng|hư|vỡ|rách)|không lên nguồn|"
     r"trả (?:lại|hàng)|đổi (?:trả|hàng|máy|size)|hoàn tiền|hủy đơn|huỷ đơn|xo[áa] (?:thông tin|dữ liệu|hết)|"
     r"đắt (?:quá|thế|vậy)|để (?:chị|anh|cô|chú|em|mình)? ?(?:suy nghĩ|hỏi|bàn|tính)|"
     r"gặp (?:người|nhân viên|quản lý)")
 _ORDER = re.compile(
     r"chốt|lên đơn|đặt (?:hàng|mua|đơn|luôn|cho)|(?:^|\W)(?:ok|oke|ừ|vậy|thôi)\W+(?:chị|anh|cô|chú|em|mình) lấy|"
     r"(?:chị|anh|cô|chú|mình|em) (?:lấy|mua) (?:cái|máy|đôi|con|luôn|nó|một|1)|\bcod\b|ship (?:về|cho)|giao (?:về|tới|đến)|"
-    r"đổi địa chỉ")
+    r"đổi địa chỉ|\blấy (?:cái|máy|đôi|con)\b")
 _NOT_BUYING = re.compile(r"(?:chưa|không|ko|đừng) (?:muốn )?(?:chốt|lấy|mua|đặt)")
 
 
@@ -53,16 +57,25 @@ def choose_planner(state: Dict[str, Any]) -> tuple[str, str]:
     gaps = open_order_gaps(state)
     if gaps and gaps.get("missing"):
         return "order", "open_order_gaps"
+    # Nothing in this message points elsewhere: stay with the planner already handling the call.
+    previous = state.get("planner_route")
+    if previous in ("order", "care"):
+        return previous, "sticky"
     return "consultation", "lookups" if state.get("lookup_questions") else "default"
 
 
-def fast_ack_enabled() -> bool:
-    return os.getenv("FAST_ACK_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"}
+_ACTION = re.compile(r"\b(?:đổi|trả lại|trả hàng|hoàn tiền|hủy|huỷ|xo[áa]|lấy|chốt|đặt|lên đơn|khiếu nại|hẹn)\b")
 
 
-def ack_text(state: Dict[str, Any]) -> str:
-    honorific = str((state.get("call_brief") or {}).get("honorific") or "").strip().lower()
-    return f"Dạ, em kiểm tra giúp {honorific if honorific in {'anh', 'chị', 'cô', 'chú', 'bác'} else 'mình'} ngay ạ."
+def wants_action(state: Dict[str, Any]) -> bool:
+    """The customer asks to buy, change, cancel, book or complain: a tool is still due.
+
+    A question about it ("đổi size được không?") or a deferral ("để chị hỏi ông xã") is not."""
+    from src.graph.tool_gates import _GO_AHEAD
+    text = _customer_text(state)
+    if _NOT_BUYING.search(text) or not (_ORDER.search(text) or _ACTION.search(text)):
+        return False
+    return "?" not in text or bool(_GO_AHEAD.search(text))
 
 
 def dispatch_node(state: Dict[str, Any]) -> Dict[str, Any]:
@@ -72,9 +85,8 @@ def dispatch_node(state: Dict[str, Any]) -> Dict[str, Any]:
     runtime = current_turn.get()
     if runtime:
         runtime.router_decision = {"planner": planner, "reason": reason}
-        # Only turns that are about to look something up or write an order are worth announcing.
-        if fast_ack_enabled() and (planner == "order" or state.get("lookup_questions")):
-            runtime.acknowledge(ack_text(state))
+        runtime.honorific = str((state.get("customer_info") or {}).get("honorific")
+                                or (state.get("call_brief") or {}).get("honorific") or "")
     from src.graph import planners
     logger.info("[GATE] dispatcher=%s planner=%s reason=%s", "active" if planners.enabled() else "shadow", planner, reason)
     return {"planner_route": planner, "planner_route_reason": reason, "planner_switched": False}

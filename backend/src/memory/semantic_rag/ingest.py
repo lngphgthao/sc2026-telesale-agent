@@ -212,6 +212,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     dense = OpenAIDenseEmbedder()
     from src.services.embedding_guard import default_embedder
 
+    os.environ.setdefault("QDRANT_TIMEOUT", "60")   # bulk writes take longer than a query
     store = None if args.dry_run else QdrantVectorStore()
     policies = policy_records()
     validate = None

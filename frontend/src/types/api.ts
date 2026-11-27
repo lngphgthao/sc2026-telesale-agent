@@ -176,6 +176,7 @@ export type ChatStreamEvent =
 	| { type: "token"; delta: string }
 	// Template acknowledgement shown while tools run; it is not part of the reply.
 	| { type: "ack"; text: string }
+	| { type: "status"; stage: string }
 	| {
 			type: "tool_call";
 			name: string;

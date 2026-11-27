@@ -17,10 +17,8 @@ import {
 	type StatusFilter,
 } from "./workspace-provider";
 
-/** Khóa trạng thái (cũng là class CSS ``s-*``); chữ hiển thị nằm ở ``t.workspace.sessionLabels``. */
 export type SessionLabel = "Open" | "Pending" | "Handoff" | "Resolved";
 
-/** Trạng thái suy ra từ ``status``/``outcome``/``has_handoff`` của phiên. */
 export function sessionLabel(
 	item: Pick<SessionListItem, "status" | "outcome" | "has_handoff">,
 ): SessionLabel {
@@ -37,7 +35,6 @@ export function customerName(
 	return item.customer ? personName(item.customer) : unknown;
 }
 
-/** Modifier ``channel-icon`` và glyph theo kênh backend. */
 export function channelIcon(ch: string | null): { cls: string; mark: string } {
 	if (ch === "telegram") return { cls: "web", mark: "✈" };
 	if (ch === "hotline") return { cls: "phone", mark: "☎" };

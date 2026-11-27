@@ -52,7 +52,7 @@ def prepare_database() -> None:
         engine.dispose()
     if products is None:
         raise RuntimeError("Application tables are missing. Apply the schema first (local: `supabase start`; "
-                           "see docs/database/local_and_remote.md)")
+                           "see supabase/migrations)")
     if products == 0:
         _step("loading the BTC catalog into the empty database (local databases only)")
         _script("scripts/database/import_reference_data.py")
@@ -143,7 +143,8 @@ def main(argv=None) -> int:
     sys.path[:0] = [str(ROOT / "backend"), str(ROOT), str(ROOT / "eval")]
     os.chdir(ROOT)
     from dotenv import load_dotenv
-    load_dotenv(ROOT / ".env")
+    for name in (".env", "config.env"):
+        load_dotenv(ROOT / name, override=False)
     from src.eval.environment import ensure_local_settings, load_local_settings
     ensure_local_settings(args.env_file)
     load_local_settings(args.env_file)

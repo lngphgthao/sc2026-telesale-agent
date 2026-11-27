@@ -165,7 +165,7 @@ async def configure_async_checkpoint_connection(connection) -> None:
 def configure_test_environment() -> None:
     if not enabled():
         raise RuntimeError("SC2026_EVAL_ENABLED=true is required")
-    application = dotenv_values(ROOT / ".env")
+    application = {**dotenv_values(ROOT / "config.env"), **dotenv_values(ROOT / ".env")}
     target = (os.getenv("SC2026_EVAL_DATABASE_URL") or os.getenv("SUPABASE_DATABASE_URL") or
               os.getenv("DATABASE_URL") or application.get("SUPABASE_DATABASE_URL") or application.get("DATABASE_URL") or "")
     token = os.getenv("SC2026_EVAL_TOKEN", "")

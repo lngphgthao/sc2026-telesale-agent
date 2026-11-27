@@ -47,7 +47,7 @@ Mỗi phần tử gồm `session_id`, `date`, `channel`, `summary`, `outcome` v�
 | `../backend/src/eval/`                            | Context ngày gọi, isolation, retry và exporter trong backend                     |
 | `../BTC-cap-nhat-11-2026/eval/`                   | Bộ chấm BTC nguyên bản, không sao chép sang `eval/`                              |
 | `../BTC-cap-nhat-11-2026/test_set/public_sample/` | Scenario BTC: 7 scenario, 39 lượt                                                |
-| `../tests/test_set/`                              | Bộ scenario bổ sung của dự án: 51 scenario, 380 lượt                             |
+| `../data_gen/output/test_set/scenarios/`          | Bộ scenario tự sinh của dự án: 97 scenario, 62 ca khó                            |
 
 Tài liệu: [scenario format](../BTC-cap-nhat-11-2026/schemas/scenario_format.md), [trace schema](../BTC-cap-nhat-11-2026/schemas/trace_log.schema.json), [latency BTC](../BTC-cap-nhat-11-2026/eval/huong-dan-do-latency.md), [evaluator BTC](../BTC-cap-nhat-11-2026/eval/reference_eval.py), [mock tools tham chiếu](../BTC-cap-nhat-11-2026/eval/mock_tools.py).
 
@@ -72,7 +72,7 @@ Thứ tự planner: DeepSeek `deepseek-flash` → Gemini → Groq. Full/baseline
 
 ## Smoke một scenario, hai cuộc gọi
 
-Chạy từ PowerShell trong `D:\SC2026\eval`. Với bộ riêng có thể đổi đường dẫn thành `..\tests\test_set` và chọn `SC-004`.
+Chạy từ PowerShell trong `D:\SC2026\eval`. Với bộ riêng có thể đổi đường dẫn thành `..\tests\test_set` và chọn `SC-04`.
 
 ```powershell
 cd D:\SC2026\eval
@@ -118,7 +118,7 @@ python -X utf8 evaluate.py --scenarios ..\tests\test_set --trace "..\runs\$run\f
 
 ## Bộ test sinh tự động (`data_gen/output/test_set`, 97 kịch bản)
 
-Bộ này do `data_gen` sinh (xem [data_gen/README.md](../data_gen/README.md) và [docs/testset-fix-plan.md](../docs/testset-fix-plan.md)). Kịch bản nằm ở `data_gen/output/test_set/scenarios`.
+Bộ này do `data_gen` sinh (xem [data_gen/README.md](../data_gen/README.md)). Kịch bản nằm ở `data_gen/output/test_set/scenarios`.
 
 ### 1. Sinh lại bộ test (khi sửa generator)
 
@@ -134,8 +134,8 @@ python -m data_gen testset --level m2 --data-dir BTC-cap-nhat-11-2026 --out data
 
 ### 2. Chuẩn bị backend
 
-- Qdrant chạy local trên Docker (`sc2026-qdrant-1`, cổng 6333). `.env` phải có `QDRANT_URL=http://localhost:6333`. Collection `products`, `policies`, `internal` là alias trỏ tới `kb_*_v3` (dense 1536 chiều, khớp `OpenAIDenseEmbedder`). Không chạy `semantic_rag.ingest` vào thư mục local khi không cần: lệnh đó đổi `backend/data/rag_index/manifest.json` và xoá BM25 bản cũ.
-- Khởi động lại backend sau mỗi lần sửa code hoặc `.env`:
+- Qdrant chạy local trên Docker (`sc2026-qdrant-1`, cổng 6333). `config.env` đặt sẵn `QDRANT_URL=http://localhost:6333`. Collection `products`, `policies`, `internal` là alias trỏ tới `kb_*_v3` (dense 1536 chiều, khớp `OpenAIDenseEmbedder`). Không chạy `semantic_rag.ingest` vào thư mục local khi không cần: lệnh đó đổi `backend/data/rag_index/manifest.json` và xoá BM25 bản cũ.
+- Khởi động lại backend sau mỗi lần sửa code hoặc `.env`/`config.env`:
 
 ```powershell
 cd D:\SC2026
@@ -247,10 +247,10 @@ $publicRun = "p1-local-public-$stamp"
 $privateRun = "p1-local-private-$stamp"
 
 .\.venv\Scripts\python.exe -X utf8 eval/run_scenarios.py --scenarios BTC-cap-nhat-11-2026/test_set/public_sample --scenario SAMPLE-01 --config full --stream --pretty --run-id $publicRun --run-dir "runs/$publicRun" --backend http://127.0.0.1:8003 --timeout 180 --transport-retries 0
-.\.venv\Scripts\python.exe -X utf8 eval/run_scenarios.py --scenarios tests/test_set --scenario SC-028 --scenario SC-050 --scenario SC-052 --config full --stream --pretty --run-id $privateRun --run-dir "runs/$privateRun" --backend http://127.0.0.1:8003 --timeout 180 --transport-retries 0
+.\.venv\Scripts\python.exe -X utf8 eval/run_scenarios.py --scenarios data_gen/output/test_set/scenarios --scenario SC-28 --scenario SC-50 --scenario SC-52 --config full --stream --pretty --run-id $privateRun --run-dir "runs/$privateRun" --backend http://127.0.0.1:8003 --timeout 180 --transport-retries 0
 
 .\.venv\Scripts\python.exe -X utf8 eval/validate_trace.py "runs/$publicRun/full.jsonl" --scenarios BTC-cap-nhat-11-2026/test_set/public_sample --scenario SAMPLE-01 --config full
-.\.venv\Scripts\python.exe -X utf8 eval/validate_trace.py "runs/$privateRun/full.jsonl" --scenarios tests/test_set --scenario SC-028 --scenario SC-050 --scenario SC-052 --config full
+.\.venv\Scripts\python.exe -X utf8 eval/validate_trace.py "runs/$privateRun/full.jsonl" --scenarios data_gen/output/test_set/scenarios --scenario SC-28 --scenario SC-50 --scenario SC-52 --config full
 ```
 
 `latency_report.py` so sánh hai manifest theo logical turn chung và xuất JSON, không tạo Markdown. Đây là so sánh trước/sau code, khác với `--compare-to` của runner dành cho full/baseline. Ví dụ dùng baseline P0-local đã chạy trong workspace này.
@@ -274,7 +274,22 @@ Extractor hiện dùng quy tắc bảo thủ, cần audit các nhãn `questions`
 
 ## Knowledge Gap Loop
 
-Vòng cải tiến M1 có hướng dẫn riêng tại [docs/knowledge-gap-loop.md](../docs/knowledge-gap-loop.md).
+Cơ chế cải tiến M1: câu agent không trả lời được → gap → người duyệt xác nhận nguồn → kiến thức bổ sung + test regression → đo lại trên cùng bộ golden. Gap lưu ở Supabase (`public.knowedge_gap*`), xem và duyệt trên web tại **Chính sách → Tài liệu nội bộ cho nhân viên → Câu hỏi chưa giải đáp**, hoặc bằng CLI (chạy từ gốc repo, `$env:PYTHONPATH="backend"`):
+
+```powershell
+# Vòng 0 trên bộ golden giữ nguyên
+python eval/run_scenarios.py --scenarios BTC-cap-nhat-11-2026/test_set/public_sample --config full --out runs/kg-round0/full.jsonl
+# Xem gap, tách câu gap thành scenario riêng (không thêm vào golden)
+python -m src.knowledge_gap list --out runs/knowledge_gap/pending.json
+python -m src.knowledge_gap export-scenario GAP-XXXXXXXXXXXX --out runs/kg-scenarios
+# Người duyệt: approve (kèm nguồn, câu trả lời, checks regex) hoặc reject
+python -m src.knowledge_gap review GAP-XXXXXXXXXXXX --decision approve --reviewer "Tên" --answer-file runs/answer.txt --checks-file runs/checks.json --source "Nguồn đã xác nhận"
+# Vòng 1 và so sánh
+python eval/run_scenarios.py --scenarios BTC-cap-nhat-11-2026/test_set/public_sample --config full --out runs/kg-round1/full.jsonl
+python -m src.knowledge_gap compare-rounds --scenarios BTC-cap-nhat-11-2026/test_set/public_sample --before runs/kg-round0/full.jsonl --after runs/kg-round1/full.jsonl --before-manifest runs/kg-round0/full.run.json --after-manifest runs/kg-round1/full.run.json --out runs/kg-comparison.json
+```
+
+Trạng thái gap: `open → approved → applied → verified`. Giá, tồn kho, trạng thái đơn, thông tin nội bộ và câu y tế không được duyệt thành chính sách. `KNOWLEDGE_GAP_ENABLED=false` tắt thu gap.
 Ca gap mới nằm ngoài bộ golden; dùng `python -m src.knowledge_gap compare-rounds`
 để so cùng cấu hình giữa hai vòng. Cặp full/baseline trong mỗi vòng phải dùng
 cùng snapshot phần bổ sung đã duyệt.

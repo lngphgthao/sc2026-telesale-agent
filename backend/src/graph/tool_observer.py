@@ -43,9 +43,6 @@ _READ_CACHE_TOOLS = {
 }
 ensure_privacy_filter(logger)
 
-# ---------------------------------------------------------------------------
-# Configuration
-# ---------------------------------------------------------------------------
 
 _LEVEL_MAP = {"silent": 99, "off": 99, "warn": 30, "warning": 30, "info": 20, "debug": 10}
 _QUERY_MAX_CHARS = int(os.getenv("TOOL_LOG_QUERY_MAX", "200"))
@@ -57,10 +54,6 @@ def _min_level() -> int:
     raw = os.getenv("TOOL_LOG_LEVEL", "info").strip().lower()
     return _LEVEL_MAP.get(raw, 20)
 
-
-# ---------------------------------------------------------------------------
-# Sanitization
-# ---------------------------------------------------------------------------
 
 _LENGTH_KEYS = frozenset({"session_id"})
 
@@ -90,10 +83,6 @@ def _sanitize_args(args: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
-# ---------------------------------------------------------------------------
-# Result summarization
-# ---------------------------------------------------------------------------
-
 _STATUS_SUCCESS = "success"
 _STATUS_EMPTY = "success_empty"
 _STATUS_ERROR = "error"
@@ -112,12 +101,10 @@ def _classify_result(tool_name: str, result: Any) -> tuple[str, str, int]:
         text = _sanitize(str(result), _RESULT_PREVIEW_CHARS)
         return _STATUS_SUCCESS, text, 0
 
-    # Error field present and non-null.
     error_val = result.get("error")
     if error_val:
         return _STATUS_ERROR, _sanitize(str(error_val), 200), 0
 
-    # catalog.search / list-returning tools.
     for list_key in ("items", "products", "results"):
         if list_key in result and isinstance(result[list_key], list):
             items = result[list_key]
@@ -144,7 +131,6 @@ def _classify_result(tool_name: str, result: Any) -> tuple[str, str, int]:
             return status, _sanitize(summary, _RESULT_PREVIEW_CHARS), count
 
 
-    # Single-item tools (pricing.get_quote, inventory.check, etc.)
     if "final_price_vnd" in result:
         sku = result.get("sku") or "?"
         price = result.get("final_price_vnd")
@@ -160,13 +146,8 @@ def _classify_result(tool_name: str, result: Any) -> tuple[str, str, int]:
     if result.get("status") == "error":
         return _STATUS_ERROR, _sanitize(str(result), 200), 0
 
-    # Generic dict — cap and return.
     return _STATUS_SUCCESS, _sanitize(str(result), _RESULT_PREVIEW_CHARS), 1
 
-
-# ---------------------------------------------------------------------------
-# Observer context (injected per graph run)
-# ---------------------------------------------------------------------------
 
 class _ToolContext:
     """Lightweight per-run context passed to wrapped tools."""
@@ -204,10 +185,6 @@ def set_run_context(
 def current_session_id() -> Optional[str]:
     return _active_ctx.get().session_id
 
-
-# ---------------------------------------------------------------------------
-# Core logging functions
-# ---------------------------------------------------------------------------
 
 def _log_tool_start(
     tool_name: str,
@@ -275,10 +252,6 @@ def _log_tool_end(
         )
 
 
-# ---------------------------------------------------------------------------
-# Decorator / wrapper
-# ---------------------------------------------------------------------------
-
 def _persist_tool_call(
     tool_name: str,
     arguments: Dict[str, Any],
@@ -342,7 +315,6 @@ def observe_tool(tool_fn: Any) -> Any:
     tool_name: str = getattr(tool_fn, "name", None) or getattr(tool_fn, "__name__", "unknown")
 
     if original_invoke is not None:
-        # LangChain StructuredTool: patch the invoke method.
         @wraps(original_invoke)
         def _patched_invoke(input_args: Any, *args_rest: Any, **kwargs: Any) -> Any:
             from src.eval.context import scope
@@ -443,17 +415,12 @@ def observe_tool(tool_fn: Any) -> Any:
     return tool_fn
 
 
-
 def observe_tools(tools: Sequence[Any]) -> List[Any]:
     """Apply ``observe_tool`` to a list of tools and return the same list."""
     for tool in tools:
         observe_tool(tool)
     return list(tools)
 
-
-# ---------------------------------------------------------------------------
-# Catalog.search specific detail logger (called from tool_repository)
-# ---------------------------------------------------------------------------
 
 def log_catalog_search_detail(
     *,

@@ -6,6 +6,7 @@ export type CustomerTurn = {
 	audioUrl?: string;
 	asr?: boolean;
 	pending?: boolean;
+	stage?: string | null;
 	isError?: boolean;
 };
 

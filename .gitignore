@@ -50,10 +50,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Editor. Commit .cursor/rules/; plans và settings.json ở lại máy.
-.cursor/*
-!.cursor/rules/
-!.cursor/rules/**
+# Editor.
+.cursor/
 .vscode/
 .idea/
 *.log
@@ -67,15 +65,14 @@ reports/
 *.pdf
 .write.lock
 graphify-out/
+generated/
 
 # Next ghi lại frontend/AGENTS.md mỗi lần npm run dev. AGENTS.md ở root vẫn được track.
 frontend/AGENTS.md
 
-# Run eval. Giữ một snapshot mẫu; mọi run khác bị bỏ.
+# Run eval: chỉ lưu cục bộ, không commit.
 eval/runs/
-!runs/
-runs/*
-!runs/test-20261120-012421
+runs/
 # Bộ test do data_gen sinh: push cả test_set và báo cáo đi kèm (hard_cases.md, llm_stats.json).
 # Rule "reports/" ở trên chặn mọi thư mục reports, nên mở lại riêng thư mục này.
 !data_gen/output/reports/

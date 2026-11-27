@@ -1,4 +1,3 @@
-/* Skin Aurora glass của ứng dụng. Sửa trực tiếp file này. */
 /* ───────── Fonts (self-hosted, Vietnamese-complete) ───────── */
 @font-face {
 	font-family: "Be Vietnam Pro";
@@ -5307,7 +5306,7 @@ h1 {
 	border-color: var(--edge);
 }
 
-/* entrance: one orchestrated rise per view */
+/* View entrance animation */
 .view.active .kpi,
 .view.active .bento > *,
 .view.active .workspace > *,

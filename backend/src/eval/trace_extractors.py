@@ -289,6 +289,7 @@ _CODE_PHRASES: dict[str, str] = {
     "can_hoi_vo": r"(?:\bvo\b|chi nha|ba xa)",
     "can_suy_nghi": r"suy nghi|can nhac|xem them|tinh them|quyet dinh",
     "can_so_sanh": r"so sanh|tham khao them|xem them",
+    "so_sanh_gia": r"so sanh|tham khao them|ben (?:kia|khac)|shop khac|cho khac",
     "dat_qua": r"\bdat\b|gia cao|cao hon|re hon|chenh|giam them|ben kia|cho khac",
     "so_gia": r"\bdat\b|gia cao|cao hon|re hon|chenh",
 }
@@ -373,6 +374,8 @@ def extract_facts_used(agent_text: str, tool_calls: list[dict[str, Any]], call_b
             if slot == "room_area_m2":
                 if unit == "m2" or "met vuong" in nearby:
                     return True
+            elif slot == "competitor_price_vnd" and re.search(r"ben (?:kia|khac)|shop khac|cho khac|doi thu", nearby):
+                return True
             elif slot.endswith("_vnd"):
                 prefix = _norm(agent_text[:match.start()])
                 last_budget = prefix.rfind("ngan sach")

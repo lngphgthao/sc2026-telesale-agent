@@ -54,11 +54,11 @@ class QdrantVectorStore:
         self.path = path or os.getenv("QDRANT_PATH")
 
         if self.url:
-            self.client = QdrantClient(url=self.url, api_key=self.api_key, timeout=int(os.getenv("QDRANT_TIMEOUT", "60")))
+            self.client = QdrantClient(url=self.url, api_key=self.api_key, # A customer turn must not hang on a stuck Qdrant; the ingest CLI raises this for bulk writes.
+                                       timeout=int(os.getenv("QDRANT_TIMEOUT", "5")))
         elif self.path:
             self.client = QdrantClient(path=self.path)
         else:
-            # Use local storage when no Qdrant server or explicit path is configured.
             default_path = os.path.join(
                 os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                 "data", "qdrant_storage"
@@ -252,9 +252,7 @@ class QdrantVectorStore:
             results.append(item)
         return results
 
-    # ------------------------------------------------------------------
     # Versioned collections with a dense vector per embedding model.
-    # ------------------------------------------------------------------
 
     def create_model_collection(self, name: str, dense_dims: Dict[str, int], recreate: bool = False) -> None:
         """Create a collection with one named dense vector per model plus `sparse`."""

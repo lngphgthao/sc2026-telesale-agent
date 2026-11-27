@@ -1,4 +1,3 @@
-# src/tools/tool_repository.py
 
 import json
 import logging
@@ -17,7 +16,6 @@ from contextvars import ContextVar
 from urllib.parse import urlsplit
 
 import httpx
-from dotenv import load_dotenv
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, text
@@ -36,7 +34,9 @@ except ImportError:
     ClientOptions = None  # type: ignore
     create_client = None  # type: ignore
 
-load_dotenv()
+from src.env_files import load_env_files
+
+load_env_files()
 
 logger = logging.getLogger(__name__)
 supabase: Optional[Any] = None
@@ -48,12 +48,15 @@ _PROMOTIONS_CACHE_TTL_SECONDS = 60.0
 _promotions_cache: Dict[str, Any] = {"rows": None, "expires_at": 0.0}
 _validated_order_quote = ContextVar("validated_order_quote", default=None)
 
-# ---------------------------------------------------------------------------
 # CRM database (direct PostgreSQL via SUPABASE_DATABASE_URL)
-# ---------------------------------------------------------------------------
 
 _CRM_ENGINE = None
 _CRM_ENGINE_LOCK = Lock()
+
+
+def _unaccented_name(value) -> str:
+    text_value = unicodedata.normalize("NFD", str(value).casefold().replace("đ", "d"))
+    return " ".join("".join(c for c in text_value if unicodedata.category(c) != "Mn").split())
 
 
 def _normalize_phone(raw: Optional[str]) -> Optional[str]:
@@ -562,9 +565,7 @@ def _evaluate_promotion_conditions(
     return None
 
 
-# ---------------------------------------------------------------------------
 # Shared types
-# ---------------------------------------------------------------------------
 
 PaymentMethod = Literal["COD", "bank", "momo", "zalopay"]
 
@@ -602,9 +603,7 @@ Sentiment = Literal[
 ]
 
 
-# ---------------------------------------------------------------------------
 # CRM
-# ---------------------------------------------------------------------------
 class CRMGetCustomerInput(BaseModel):
     phone: Optional[str] = Field(
         default=None,
@@ -779,7 +778,6 @@ def crm_get_customer(
     try:
         engine = _get_crm_engine()
         with engine.connect() as connection:
-            # First retrieve records matching the supplied identity fields.
             rows = _resolve_crm_customers(
                 connection,
                 phone=normalized_phone,
@@ -817,6 +815,18 @@ def crm_get_customer(
 
                     if requested_name in normalized_names:
                         matching_rows.append(row)
+
+                # "Thao" typed without accents is still "Thảo"; the phone already matched.
+                if not matching_rows and requested_name.isascii():
+                    matching_rows = [
+                        row for row in rows
+                        if requested_name in {
+                            _unaccented_name(value)
+                            for value in (row["full_name"], row["preferred_name"]) if value
+                        }
+                    ]
+                    if len({row["customer_id"] for row in matching_rows}) > 1:
+                        matching_rows = []
 
                 if not matching_rows:
                     # The phone exists, but the supplied name does not match.
@@ -921,7 +931,6 @@ def crm_get_customer(
     return result
 
 
-
 def _promo_codes_used_by_phone(customer_phone: str) -> Optional[set]:
     """Promo codes already attached to this phone's orders.
 
@@ -976,14 +985,34 @@ def _generate_customer_id(connection=None) -> str:
     return next_customer_id(_get_crm_engine(), connection)
 
 
+def _link_channel_ids(connection, customer_id: str, zalo_id: Optional[str], fb_id: Optional[str]) -> None:
+    """Fill an empty zalo_id/fb_id of a customer; an id held by another customer is left alone."""
+    columns = _columns(connection, "customers")
+    for column, value in (("zalo_id", zalo_id), ("fb_id", fb_id)):
+        value = value.strip() if isinstance(value, str) else ""
+        if not value or column not in columns:
+            continue
+        taken = connection.execute(text(f"SELECT 1 FROM customers WHERE {column} = :value AND customer_id <> :cid"),
+                                   {"value": value, "cid": customer_id}).first()
+        if not taken:
+            connection.execute(text(f"UPDATE customers SET {column} = :value WHERE customer_id = :cid AND {column} IS NULL"),
+                               {"value": value, "cid": customer_id})
+
+
 def crm_create_customer_if_absent(
     *,
     phone: str,
     name: str,
     honorific: Optional[str] = None,
     source: str = "application_chat",
+    zalo_id: Optional[str] = None,
+    fb_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Deterministically create a new customer in customers if absent.
+
+    ``zalo_id``/``fb_id`` are the channel the customer signed in with. They are stored on a new
+    customer and filled in on an existing one that has none, so the next sign-in on that channel
+    finds the same customer. A different id already stored is never overwritten.
 
     Rules:
     1. Normalize and validate phone at persistence boundary.
@@ -1030,7 +1059,6 @@ def crm_create_customer_if_absent(
 
     clean_honorific = honorific.strip() if isinstance(honorific, str) and honorific.strip() else None
 
-    # Derive preferred_name (typically the given name / last token if multiple words)
     name_tokens = clean_name.split()
     preferred_name = name_tokens[-1] if len(name_tokens) > 1 else clean_name
 
@@ -1049,7 +1077,6 @@ def crm_create_customer_if_absent(
                         {"lock_id": lock_id},
                     )
 
-                # Recheck existing CRM records under lock
                 rows = _resolve_crm_customers(connection, phone=normalized_phone)
 
                 if rows:
@@ -1057,7 +1084,6 @@ def crm_create_customer_if_absent(
                         row["customer_id"]: row for row in rows
                     }
                     if len(distinct_customers) > 1:
-                        # Shared phone with multiple distinct customer IDs -> ambiguous
                         return {
                             "outcome": "ambiguous",
                             "found": False,
@@ -1070,7 +1096,6 @@ def crm_create_customer_if_absent(
                             "error": "ambiguous_shared_phone",
                         }
 
-                    # Exactly one existing customer -> reuse
                     existing_row = next(iter(distinct_customers.values()))
                     existing_id = existing_row["customer_id"]
                     existing_name = _real_crm_name(
@@ -1078,6 +1103,7 @@ def crm_create_customer_if_absent(
                         existing_row.get("preferred_name"),
                     ) or clean_name
                     existing_honorific = existing_row.get("honorific") or clean_honorific
+                    _link_channel_ids(connection, existing_id, zalo_id, fb_id)
                     return {
                         "outcome": "reused",
                         "found": True,
@@ -1090,7 +1116,6 @@ def crm_create_customer_if_absent(
                         "error": None,
                     }
 
-                # No match found -> create new customer with collision retry
                 customer_id = None
                 customer_id_sequence_exists = connection.execute(text(
                     "SELECT to_regclass('customer_id_seq')"
@@ -1143,6 +1168,9 @@ def crm_create_customer_if_absent(
                 add_customer_value("phone_verified", False)
                 add_customer_value("status", "provisional")
                 add_customer_value("source", source)
+                for column, value in (("zalo_id", zalo_id), ("fb_id", fb_id)):
+                    if isinstance(value, str) and value.strip():
+                        add_customer_value(column, value.strip())
                 if "created_at" in customer_columns:
                     insert_columns.append("created_at")
                     insert_values.append(now_fn)
@@ -1186,9 +1214,7 @@ def crm_create_customer_if_absent(
             }
 
 
-# ---------------------------------------------------------------------------
 # Catalog
-# ---------------------------------------------------------------------------
 
 class CatalogSearchInput(BaseModel):
     query: Optional[str] = Field(
@@ -1403,6 +1429,7 @@ def catalog_search(
                     "content": _qdrant_product_content(engine, product_sku, qdrant_hits),
                 }
             )
+        total_matches = len(hydrated)
         hydrated = hydrated[:5]
         formatted_items = format_catalog_results(hydrated)
         from src.graph.tool_observer import log_catalog_search_detail
@@ -1423,8 +1450,8 @@ def catalog_search(
         )
         if retrieval_degraded:
             # Never hide a failed vector search behind an empty or name-only result.
-            return {"items": formatted_items, "degraded": True, "degraded_reason": "vector_search_unavailable"}
-        return {"items": formatted_items}
+            return {"items": formatted_items, "total_matches": total_matches, "degraded": True, "degraded_reason": "vector_search_unavailable"}
+        return {"items": formatted_items, "total_matches": total_matches}
     except (httpx.TransportError, httpx.HTTPStatusError) as exc:
         logger.warning("catalog.search Supabase connectivity failure: %s", exc)
         from src.graph.tool_observer import log_catalog_search_detail
@@ -1468,7 +1495,6 @@ def catalog_search(
             error=str(exc),
         )
         return {"items": [], "status": "error", "error": f"catalog search unavailable ({type(exc).__name__})."}
-
 
 
 def format_catalog_results(raw_items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -1522,9 +1548,7 @@ def _qdrant_product_content(engine: Any, sku: str, hits: List[Dict[str, Any]]) -
     return "\n".join(texts)[:1500]
 
 
-# ---------------------------------------------------------------------------
 # Inventory
-# ---------------------------------------------------------------------------
 
 class InventoryCheckInput(BaseModel):
     sku: str = Field(
@@ -1565,13 +1589,13 @@ def inventory_check(
         product = products[0]
         attributes = product.get("attributes") or {}
         if attributes.get("discontinued"):
-            return {"sku": sku, "in_stock": False, "qty": 0, "discontinued": True, "successor_sku": attributes.get("successor_sku")}
+            return {"sku": sku, "product_name": product.get("name"), "in_stock": False, "qty": 0, "discontinued": True, "successor_sku": attributes.get("successor_sku")}
         snapshots = _rows(_execute_supabase_query(client.table("inventory_snapshots").select("*").eq("variant_sku" if variant else "sku", sku)))
         logical_date = on or date.today().isoformat()
         future = sorted((row for row in snapshots if str(row.get("observed_on") or "")[:10] > logical_date and int(row.get("quantity") or 0) > 0), key=lambda row: str(row["observed_on"]))
         fallback = variant if variant else product
         qty = _quantity_on(snapshots, logical_date, fallback.get("stock", fallback.get("total_stock", 0)))
-        return {"sku": sku, "in_stock": qty > 0, "qty": qty,
+        return {"sku": sku, "product_name": product.get("name"), "in_stock": qty > 0, "qty": qty,
                 "restock_expected": str(future[0]["observed_on"])[:10] if qty == 0 and future else None,
                 "discontinued": False, "successor_sku": None}
     except (httpx.TransportError, httpx.HTTPStatusError) as exc:
@@ -1591,9 +1615,7 @@ def inventory_check(
         }
 
 
-# ---------------------------------------------------------------------------
 # Pricing
-# ---------------------------------------------------------------------------
 
 _PRODUCTS_PATH = Path(__file__).resolve().parents[3] / "BTC-cap-nhat-11-2026" / "catalog" / "products.json"
 
@@ -1820,6 +1842,8 @@ def _pricing_quote(
         applied, gifts = _eligible_gifts(applied, sku, quote_date.isoformat(), client)
         return {
             "sku": sku,
+            "product_name": product.get("name"),
+            "attributes": product.get("attributes") or {},
             "list_price_vnd": list_price,
             "final_price_vnd": max(0, list_price - total_discount),
             "discount_vnd": total_discount,
@@ -1972,6 +1996,7 @@ def _quote_order(
             "unit": index + 1,
             "line": unit["line"],
             "sku": unit["sku"],
+            "product_name": quote.get("product_name"),
             "list_price_vnd": unit["list_price_vnd"],
             "final_price_vnd": final,
             "applied_promos": applied,
@@ -1982,6 +2007,7 @@ def _quote_order(
         grouped.append({
             "sku": line.get("sku"),
             "qty": len(own),
+            "product_name": own[0].get("product_name") if own else None,
             "unit_prices_vnd": [unit["final_price_vnd"] for unit in own],
             "line_total_vnd": sum(unit["final_price_vnd"] for unit in own),
         })
@@ -2027,9 +2053,7 @@ def pricing_quote_order(
         return {"status": "error", "error": f"pricing lookup unavailable ({type(exc).__name__})."}
 
 
-# ---------------------------------------------------------------------------
 # Order creation
-# ---------------------------------------------------------------------------
 
 # Vietnamese public holidays (fixed-date; Tet varies by lunar calendar and is
 # intentionally not hard-coded here).
@@ -2520,6 +2544,8 @@ def order_create(
     order_total = sum(line["quantity"] * line["unit_price_vnd"] for line in order_lines)
     primary_sku = requested[0]["sku"]
     try:
+        catalog = _catalog_by_sku()
+        named_lines = [{**line, "product_name": (catalog.get(line["sku"]) or {}).get("name")} for line in order_lines]
         engine = _get_crm_engine()
         _validated_order_quote.set(None)
         if engine.dialect.name == "postgresql":
@@ -2600,6 +2626,9 @@ def order_create(
                         "order_id": existing_order["order_id"],
                         "status": "created",
                         "error": None,
+                        "sku": primary_sku,
+                        "product_name": (catalog.get(primary_sku) or {}).get("name"),
+                        "lines": named_lines,
                         "estimated_delivery": compute_estimated_delivery(on, address),
                     }
             order_id = new_order_id()
@@ -2666,6 +2695,9 @@ def order_create(
             "order_id": order_id,
             "status": "created",
             "error": None,
+            "sku": primary_sku,
+            "product_name": (catalog.get(primary_sku) or {}).get("name"),
+            "lines": named_lines,
             "estimated_delivery": compute_estimated_delivery(on, address),
             **charges,
         }
@@ -2679,9 +2711,7 @@ def order_create(
         }
 
 
-# ---------------------------------------------------------------------------
 # Order update
-# ---------------------------------------------------------------------------
 
 class OrderUpdateInput(BaseModel):
     order_id: str = Field(
@@ -3033,9 +3063,7 @@ def order_update(
         return {"order_id": clean_order_id, "status": "system_error", "fee_vnd": 0}
 
 
-# ---------------------------------------------------------------------------
 # Order status (M2)
-# ---------------------------------------------------------------------------
 
 class OrderStatusInput(BaseModel):
     order_id: Optional[str] = Field(
@@ -3149,9 +3177,7 @@ def order_status(
         }
 
 
-# ---------------------------------------------------------------------------
 # Callback
-# ---------------------------------------------------------------------------
 
 def choose_customer_id(customer_ids, customer_id: Optional[str] = None):
     """Pick the resolved person when one phone belongs to more than one profile."""
@@ -3235,9 +3261,7 @@ def schedule_callback(
         return {"callback_id": None, "moved_from": moved_from, "error": "database_write_failed"}
 
 
-# ---------------------------------------------------------------------------
 # Handoff
-# ---------------------------------------------------------------------------
 
 class HandoffBrief(BaseModel):
     customer_phone: str = Field(
@@ -3323,9 +3347,7 @@ def handoff_transfer(
         return {"ticket_id": None, "status": "unavailable", "error": "database_write_failed"}
 
 
-# ---------------------------------------------------------------------------
 # Memory
-# ---------------------------------------------------------------------------
 
 class MemoryReadInput(BaseModel):
     key: str = Field(
@@ -3618,9 +3640,7 @@ def memory_close_episode(
     }
 
 
-# ---------------------------------------------------------------------------
 # Policy and privacy tools
-# ---------------------------------------------------------------------------
 
 _POLICY_ROOT = Path(__file__).resolve().parents[3]
 
@@ -3857,9 +3877,7 @@ def privacy_request_deletion(reason: str, on: str | None = None):
     return {"status": "pending", "deadline": deadline, "requested_on": requested_on}
 
 
-# ---------------------------------------------------------------------------
 # Tool registry
-# ---------------------------------------------------------------------------
 
 from src.graph.tool_observer import observe_tools
 

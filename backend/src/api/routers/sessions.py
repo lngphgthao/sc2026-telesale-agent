@@ -242,9 +242,6 @@ def list_session_turns(
     return {"data": data, "next_cursor": next_cursor}
 
 
-# -- turns --------------------------------------------------------------------
-
-
 def _reply_chunks(text: str, words_per_chunk: int = 3) -> Iterator[str]:
     words = re.findall(r"\S+\s*", text)
     for index in range(0, len(words), words_per_chunk):
@@ -351,6 +348,7 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
         on_reply_ready: Optional[Callable] = None,
         on_tool_result: Optional[Callable] = None,
         on_ack: Optional[Callable] = None,
+        on_status: Optional[Callable] = None,
     ) -> Dict[str, Any]:
         state = invoke_customer_turn(
             customer_id=request.customer_id or session.get("customer_id"),
@@ -367,6 +365,7 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
             on_reply_ready=on_reply_ready,
             on_tool_result=on_tool_result,
             **({"on_ack": on_ack} if on_ack else {}),
+            **({"on_status": on_status} if on_status else {}),
         )
         response = response_from_graph(state)
         if collector:
@@ -406,6 +405,7 @@ def create_turn(session_id: str, request: TurnCreateRequest, http_request: Reque
                 on_reply_ready=on_reply_ready,
                 on_tool_result=lambda tool: events.put({"type": "tool_call", **tool}),
                 on_ack=lambda text: events.put({"type": "ack", "text": text}),
+                on_status=lambda stage: events.put({"type": "status", "stage": stage}),
             )
             if not tokens_sent:
                 emit_tokens(result["reply"])
@@ -467,9 +467,6 @@ def _replay_stream(replay: Dict[str, Any]) -> Iterator[str]:
         yield _sse({"type": "token", "delta": chunk})
     yield _sse({"type": "response", **replay})
     yield _SSE_DONE
-
-
-# -- end ----------------------------------------------------------------------
 
 
 @router.post("/sessions/{session_id}/end", response_model=SessionEndResult)

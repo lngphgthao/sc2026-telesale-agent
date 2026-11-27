@@ -1,7 +1,7 @@
 """Apply the app schema in backend/src/memory/migrations.
 
 This is the schema the running backend uses. It is separate from the local
-design in supabase/migrations. See docs/database/schema.md.
+design in supabase/migrations.
 
 Usage:
     python scripts/database/run_migration.py [--rollback]
@@ -31,7 +31,6 @@ from src.memory.working.postgres_store import (
 )
 from sqlalchemy import inspect
 
-# Tables the app schema is expected to contain.
 SIMPLIFIED_TABLES = (
     "customers",
     "orders",
@@ -102,7 +101,8 @@ def _standardized_ids_are_applied(engine) -> bool:
 
 
 def run_migration(rollback: bool = False) -> None:
-    load_dotenv(PROJECT_ROOT / ".env")
+    for name in (".env", "config.env"):
+        load_dotenv(PROJECT_ROOT / name, override=False)
     db_url = default_database_url()
     print(f"[MIGRATION] Target database: {describe_database_url(db_url)}")
 
@@ -116,7 +116,7 @@ def run_migration(rollback: bool = False) -> None:
         engine.dispose()
         raise RuntimeError(
             "Database dùng target schema. Áp dụng supabase/migrations theo "
-            "docs/database/local_and_remote.md; runner app cũ không hỗ trợ schema này."
+            "supabase/migrations; runner app cũ không hỗ trợ schema này."
         )
 
     if rollback:

@@ -22,10 +22,10 @@ _PAYMENT_CLAIMS = {
 _WRITE_TOOLS = {"order.create", "order.update"}
 
 
-def _tool_calls(state) -> List[Dict[str, Any]]:
+def _tool_calls(state, *, all_turns=False) -> List[Dict[str, Any]]:
     """Tool calls of the current customer turn with their results, oldest first."""
     messages = state.get("messages") or []
-    latest = next((i for i in range(len(messages) - 1, -1, -1) if isinstance(messages[i], HumanMessage)), 0)
+    latest = 0 if all_turns else next((i for i in range(len(messages) - 1, -1, -1) if isinstance(messages[i], HumanMessage)), 0)
     calls: Dict[str, Dict[str, Any]] = {}
     done: List[Dict[str, Any]] = []
     for message in messages[latest:]:
@@ -48,6 +48,24 @@ def created_orders(state) -> List[Dict[str, Any]]:
     return found
 
 
+_COLOUR = re.compile(r"màu\s+(đỏ|đen|trắng|xám|xanh|hồng|vàng|navy)(?![\wÀ-ỹ])", re.IGNORECASE)
+
+
+def invented_colour(reply: str, orders: List[Dict[str, Any]]) -> str:
+    """A colour said for an ordered product the catalog gives no such colour ("mau do" is "mẫu đó")."""
+    from src.graph.tool_execution import catalog_products
+    for item in orders:
+        sku = str(item["args"].get("sku") or "")
+        product = next((p for p in catalog_products() if p.get("sku") and (sku == p["sku"] or sku.startswith(p["sku"] + "-"))), None)
+        if not product or product.get("variants"):
+            continue
+        described = str(product).lower()
+        for match in _COLOUR.finditer(reply):
+            if match.group(1).lower() not in described:
+                return match.group(0)
+    return ""
+
+
 def _history_text(state) -> str:
     """Spoken and customer text before the draft under review (the draft is the last message)."""
     earlier = (state.get("messages") or [])[:-1]
@@ -58,6 +76,36 @@ def claim_violation(reply: str, state) -> str:
     """Return a feedback sentence for the planner when the reply claims more than the tools did, else ''."""
     calls = _tool_calls(state)
     writes = [c for c in calls if c["name"] in _WRITE_TOOLS and isinstance(c["result"], dict) and not c["result"].get("error")]
+
+    contact_promise = re.search(
+        r"(?:em|shop|nhân viên)\s+(?:sẽ|se)\s+(?:gọi|liên hệ|báo lại|nhắn)|"
+        r"sẽ có nhân viên\s+(?:gọi|liên hệ)|sẽ được\s+(?:gọi|liên hệ|nhắn)", reply, re.I)
+    if contact_promise:
+        contact_done = any(
+            isinstance(c["result"], dict) and not c["result"].get("error") and (
+                c["name"] == "schedule.callback" and c["result"].get("callback_id") and c["result"].get("callback_at")
+                or c["name"] == "handoff.transfer" and c["result"].get("ticket_id") and c["result"].get("status") == "queued")
+            for c in _tool_calls(state, all_turns=True))
+        # order.create itself can say the shop will phone to confirm before delivering.
+        confirmation = any(
+            c["name"] == "order.create" and isinstance(c["result"], dict) and c["result"].get("needs_confirmation_call")
+            for c in _tool_calls(state, all_turns=True))
+        promised = [part for part in re.split(r"[.!?\n]", reply)
+                    if re.search(r"(?:sẽ|se)\s+(?:được\s+)?(?:gọi|liên hệ|báo lại|nhắn)|sẽ có nhân viên", part, re.I)]
+        if confirmation and promised and all("xác nhận" in part.lower() for part in promised):
+            contact_done = True
+        if not contact_done:
+            return ("The reply promises later contact without a successful schedule.callback or handoff.transfer. "
+                    "Offer to schedule a callback instead of promising contact.")
+
+    from src.graph.tool_execution import open_order_gaps
+    order = open_order_gaps(state)
+    if order and "address" in order["missing"]:
+        for sentence in re.split(r"[.!?\n]", reply):
+            if re.search(r"(?:sẽ\s+)?(?:giao|gửi|ship|chuyển)(?:\s+hàng)?\s+(?:về|đến|tới)|đã\s+(?:lưu|ghi nhận|cập nhật)\s+địa chỉ", sentence, re.I):
+                if not re.search(r"chưa|không thể|xin|cho em|ở đâu|được không", sentence, re.I):
+                    return ("The order is missing an address, but the reply confirms delivery there without a successful order.update. "
+                            "Call order.update with action update_address for that order before confirming delivery.")
 
     # An order code must come from a tool result this turn or from an earlier spoken message.
     known = set(_ORDER_ID.findall(" ".join(str(c["result"]) for c in calls)))
@@ -76,8 +124,20 @@ def claim_violation(reply: str, state) -> str:
                     + ", but no order.create or order.update with that payment ran this turn. "
                     "Either call the tool with that payment or tell the customer the payment method was not changed.")
 
-    # "Đã tạo đơn" with no write at all and no earlier order id in the conversation.
-    if _ORDER_CLAIM.search(reply) and not writes and not _ORDER_ID.search(_history_text(state)):
+    for sentence in re.split(r"[.!?\n]", reply):
+        if (re.search(r"bên (?:kia|khác)|shop khác|chỗ khác", sentence, re.I)
+                and re.search(r"có thể (?:là|chưa|do|không)|chắc là|chưa (?:bao )?gồm|không chính hãng", sentence, re.I)):
+            return ("The reply guesses about the competitor's price. Do not explain or judge it; state only our price "
+                    "and what it includes.")
+
+    colour = invented_colour(reply, created_orders(state))
+    if colour:
+        return f"The ordered product has no colour option, but the reply says '{colour}'. Remove the colour."
+
+    # "Đã tạo đơn" with no write at all and no order earlier in the conversation.
+    ordered_before = any(c["name"] == "order.create" and isinstance(c["result"], dict) and c["result"].get("order_id")
+                         for c in _tool_calls(state, all_turns=True))
+    if _ORDER_CLAIM.search(reply) and not writes and not ordered_before and not _ORDER_ID.search(_history_text(state)):
         return "The reply says an order was created, but no successful order.create ran. Do not claim an order."
     return ""
 
@@ -95,5 +155,7 @@ def order_confirmation(state) -> Optional[str]:
         fee = f" (đã gồm phí giao {int(shipping):,} đồng)".replace(",", ".") if isinstance(shipping, (int, float)) and shipping else ""
         parts.append(f"Tổng thanh toán {int(total):,} đồng{fee}.".replace(",", "."))
     if result.get("estimated_delivery"):
-        parts.append(f"Dự kiến giao ngày {result['estimated_delivery']}.")
+        expected = str(result["estimated_delivery"])
+        iso = re.match(r"\d{4}-(\d{2})-(\d{2})", expected)
+        parts.append(f"Dự kiến giao ngày {iso[2] + '/' + iso[1] if iso else expected}.")
     return " ".join(parts) + "\n"
