@@ -120,6 +120,9 @@ stored number; customer_text may also contain a number they just supplied.
 Do not reject a reply merely for reading back that number.
 
 Reject the reply when it does any of the following:
+- Compares two products' numbers (noise, area, power, price) and names the wrong one as quieter, larger or cheaper
+  according to the evidence.
+Asking which size or colour, for a product that has variants and none is chosen yet, is not an unsolicited question.
 - Adds an unsolicited QUESTION about holding/ordering or what else the customer needs after answering.
   A polite closing statement that the customer can call again is allowed and is not such a question.
   Ask only for information needed to complete the customer's
@@ -385,6 +388,12 @@ def _output_guardrail(state: AgentState) -> Dict[str, Any]:
     repair = repair_lookup(state, final_message)
     if repair:
         return repair
+    from src.graph.tidy import tidy_reply
+    tidied = tidy_reply(response, state)
+    rewritten = tidied != response
+    if rewritten:
+        response = tidied
+        final_message = final_message.model_copy(update={"content": response + "\n"})
     questions = state.get("lookup_questions") or []
     lookups = [matching_lookups(question, state) for question in questions]
     if any(not evidence and lookup_args(question, state) is not None
@@ -466,7 +475,7 @@ def _output_guardrail(state: AgentState) -> Dict[str, Any]:
     indexes = set(unanswered if questions else []) | {i for i, evidence in enumerate(lookups) if not evidence}
     from src.graph.lookup_gate import lookup_outcome
     indexes.update(i for i, evidence in enumerate(lookups) if lookup_outcome(evidence) == "technical_error")
-    update = {}
+    update = {"messages": [final_message]} if rewritten else {}
     if _product_known(state) or _order_created(state):
         missing_identifiers.discard(_PRODUCT_ASK)
     if missing_identifiers:
@@ -688,11 +697,17 @@ _CALLBACK_OFFER = ("Dạ, em chưa đặt được lịch liên hệ lại cho m
                    "Mình muốn em gọi vào ngày giờ nào để em đặt lịch ạ?\n")
 
 
+_SENSITIVE_REFUSAL = ("Dạ, để an toàn em không ghi nhận số CCCD hay số tài khoản ở đây ạ. "
+                      "Mình cần em hỗ trợ thêm về đơn hàng thì cho em biết nhé.\n")
+
+
 def _rejection_reply(feedback: str) -> str:
     """Two rejections have a truthful answer of their own; "chưa thể xác minh" fits neither."""
     if re.search(r"discloses internal evidence|cost price|supplier|margin", feedback, re.I):
         from src.graph.nodes.input_nodes import _INTAKE_FALLBACK
         return _INTAKE_FALLBACK["refuse_restricted"] + "\n"
+    if "national ID or bank account" in feedback or "passed to a team" in feedback:
+        return _SENSITIVE_REFUSAL
     if re.search(r"later contact|promises? (?:a )?callback|schedule\.callback", feedback, re.I):
         return _CALLBACK_OFFER
     return ""
@@ -788,7 +803,7 @@ def safe_fallback_node(state: AgentState) -> dict:
             reply += " ".join(dict.fromkeys(clarifications)) + "\n"
     elif refusal := _rejection_reply(str(state.get("guardrail_feedback") or "")):
         reply = refusal
-    elif unanswered or succeeded or draft:
+    elif unanswered or succeeded or draft and state.get("lookup_questions"):
         # The last draft failed (or never got) review, so it is never spoken.
         reply = "Dạ, hiện em chưa thể xác minh thông tin để trả lời mình ạ.\n"
         if clarifications:

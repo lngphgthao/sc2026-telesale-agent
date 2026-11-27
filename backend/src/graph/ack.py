@@ -13,7 +13,7 @@ import unicodedata
 
 _TITLES = ("anh", "chị", "cô", "chú", "bác")
 # Only self-reference: "gọi cho chị Dung" must not turn the caller into "chị".
-_SELF = re.compile(r"(?:^\W*(?:(?:alo|a lô|chào)(?: em| shop)?\W+)?|\bsố điện thoại\s+)(anh|chị|cô|chú|bác)\b", re.I)
+_SELF = re.compile(r"(?:^\W*(?:(?:alo|a lô|chào)(?: em| shop)?\W+)?|\bsố điện thoại\s+)(anh|chị|cô|chú|bác)\b(?!\s+ơi)", re.I)
 _CLOSING = re.compile(r"\b(?:cam on|tam biet|bye|chao em nhe|thoi nhe|chua mua dau)\b")
 _ORDER = re.compile(r"\b(?:chot|dat|lay|mua|len don|giao ve|giao toi|giao den|doi|huy|tra lai|tra hang|dia chi)\b")
 _QUESTION = re.compile(r"\?|\b(?:gia|bao nhieu|con hang|het hang|bao hanh|khuyen mai|giam|tang|chinh sach|"

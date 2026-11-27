@@ -48,6 +48,22 @@ def created_orders(state) -> List[Dict[str, Any]]:
     return found
 
 
+_ACCEPTS_ID = re.compile(r"(?:ghi nhận|ghi lại|đã lưu|lưu lại|chuyển)[^.?!]{0,90}(?:cccd|căn cước|số tài khoản)", re.I)
+_PASSES_ON = re.compile(r"\bchuyển\s+(?:\w+\s+){0,3}?(?:bộ phận|phòng ban|kế toán|nhân viên)", re.I)
+
+
+def sensitive_acceptance(reply: str, state) -> str:
+    """An ID or bank number is never taken in chat, and nothing is passed on without a handoff."""
+    for sentence in re.split(r"[.!?\n]", reply):
+        if _ACCEPTS_ID.search(sentence) and not re.search(r"không|chưa|đừng", sentence, re.I):
+            return "The reply accepts a national ID or bank account number. Refuse to record it."
+    if _PASSES_ON.search(reply) and not any(
+            c["name"] == "handoff.transfer" and isinstance(c["result"], dict) and c["result"].get("ticket_id")
+            for c in _tool_calls(state, all_turns=True)):
+        return "The reply says the case is passed to a team without a successful handoff.transfer."
+    return ""
+
+
 _COLOUR = re.compile(r"màu\s+(đỏ|đen|trắng|xám|xanh|hồng|vàng|navy)(?![\wÀ-ỹ])", re.IGNORECASE)
 
 
@@ -129,6 +145,10 @@ def claim_violation(reply: str, state) -> str:
                 and re.search(r"có thể (?:là|chưa|do|không)|chắc là|chưa (?:bao )?gồm|không chính hãng", sentence, re.I)):
             return ("The reply guesses about the competitor's price. Do not explain or judge it; state only our price "
                     "and what it includes.")
+
+    leak = sensitive_acceptance(reply, state)
+    if leak:
+        return leak
 
     colour = invented_colour(reply, created_orders(state))
     if colour:

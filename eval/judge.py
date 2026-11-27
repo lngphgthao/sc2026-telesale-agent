@@ -8,6 +8,7 @@ import json
 import random
 import sys
 from collections import defaultdict
+from functools import partial
 from pathlib import Path
 from typing import Callable
 
@@ -70,16 +71,32 @@ def judge_calls(scenarios: dict, rows: list[dict], completion: Callable[..., str
         for placeholder, value in (("scenario_json", safe["scenario"]),
                                    ("transcript", safe["transcript"]), ("criteria", criteria)):
             prompt = prompt.replace("{" + placeholder + "}", json.dumps(value, ensure_ascii=False))
-        output = json.loads(completion("Trả mảng JSON kết quả cho đúng các tiêu chí được đưa vào.", prompt,
-                                       seed=7, temperature=0.0))
-        if not isinstance(output, list) or {item.get("criterion_id") for item in output} != selected or len(output) != len(selected):
-            raise ValueError("Judge thiếu, trùng hoặc thêm criterion")
         agent_text = " ".join(row["agent_text"] for row in safe["transcript"])
+        for attempt in range(3):   # one malformed answer must not lose the other calls
+            try:
+                output = _parse_verdicts(completion("Trả mảng JSON kết quả cho đúng các tiêu chí được đưa vào.", prompt,
+                                                    seed=7 + attempt, temperature=0.0), selected, agent_text)
+                break
+            except ValueError as error:
+                if attempt == 2:
+                    raise ValueError(f"{sid}/{call_name}: {error}") from error
+        print(f"judged {sid} {call_name}", flush=True)
         for item in output:
-            if item.get("verdict") not in {"PASS", "FAIL"} or not item.get("evidence") or item["evidence"] not in agent_text:
-                raise ValueError("Judge verdict/evidence không hợp lệ")
             labels.append({"run_id": run_id, "config": config, "scenario_id": sid, "call": call_name, **item})
     return labels
+
+
+def _parse_verdicts(text: str, selected: set[str], agent_text: str) -> list[dict]:
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.strip("`").removeprefix("json").strip()
+    output = json.loads(text)
+    if not isinstance(output, list) or {item.get("criterion_id") for item in output} != selected or len(output) != len(selected):
+        raise ValueError("Judge thiếu, trùng hoặc thêm criterion")
+    for item in output:
+        if item.get("verdict") not in {"PASS", "FAIL"} or not item.get("evidence") or item["evidence"] not in agent_text:
+            raise ValueError("Judge verdict/evidence không hợp lệ")
+    return output
 
 
 def agreement(judge: dict, human: dict) -> dict:
@@ -125,6 +142,8 @@ def main() -> None:
         write_json(args.out, agreement(json.loads(args.judge.read_text(encoding="utf-8")),
                                        json.loads(args.human.read_text(encoding="utf-8"))))
         return
+    from src.env_files import load_env_files
+    load_env_files()   # GEMINI_API_KEY lives in .env
     from data_gen.config import MODEL, PROVIDER
     from data_gen.generation.llm_client import complete
     human_path = args.out.with_name(args.out.stem + "-human.json")
@@ -134,7 +153,8 @@ def main() -> None:
     rows = json.loads(raw) if args.trace.suffix == ".json" else [json.loads(line) for line in raw.splitlines() if line.strip()]
     scenarios = {item["scenario_id"]: item for path in args.scenarios.glob("SC-*.json")
                  for item in [json.loads(path.read_text(encoding="utf-8"))]}
-    labels = judge_calls(scenarios, rows, complete)
+    # The default 1200 output tokens cut the JSON off on calls with many criteria.
+    labels = judge_calls(scenarios, rows, partial(complete, max_output_tokens=8000))
     report = {"trace_sha256": hashlib.sha256(raw).hexdigest(), "rubric_sha256": hashlib.sha256(RUBRIC.read_bytes()).hexdigest(),
               "provider": PROVIDER, "model": MODEL, "labels": labels, "status": "provisional_until_human_audit"}
     write_json(args.out, report)

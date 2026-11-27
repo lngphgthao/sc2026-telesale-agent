@@ -482,7 +482,7 @@ export const vi: Messages = {
 		},
 		evaluation: {
 			notice:
-				"Chỉ điền số đã đo được. Ô còn lại chưa có lần chạy eval hoặc baseline, không phải số nghiệm thu.",
+				"Số tự động từ một lần chạy trên bộ test riêng, nhãn câu hỏi và khẳng định chưa rà tay; chưa phải số nghiệm thu.",
 			unavailable: "Chưa đo",
 			m1Title: "Chỉ số M1",
 			m1Sub:
@@ -490,7 +490,15 @@ export const vi: Messages = {
 			baselineTitle: "So với baseline không bộ nhớ",
 			baselineSub:
 				"Cùng bộ test, cùng model. Chỉ khác việc nạp bộ nhớ phiên trước.",
-			baselineEmpty: "Chưa có cặp lần chạy baseline và hệ thống.",
+			source: (run: string, date: string, scenarios: number, turns: number) =>
+				`Lần chạy ${run} ngày ${date}: ${scenarios} kịch bản, ${turns} lượt.`,
+			ragOldNote: (questions: number, date: string) => `${questions} câu · đo ngày ${date}, chưa chạy lại`,
+			costValueNote: (offPeak: string) => `Giá giờ cao điểm; ngoài giờ $${offPeak}. Chỉ tính token mô hình`,
+			answerP50: "Câu trả lời thật p50",
+			answerP95: "Câu trả lời thật p95",
+			answerNote: "Không tính câu mở lời cố định",
+			toolValueNote: (precision: string, recall: string, labeled: number, total: number) =>
+				`F1 · precision ${precision}, recall ${recall} · tạm tính trên ${labeled}/${total} lượt được gán nhãn`,
 			noMemory: "Không bộ nhớ",
 			withMemory: "Có bộ nhớ",
 			lowerBetter: "RQR và HR thấp hơn thì tốt hơn",

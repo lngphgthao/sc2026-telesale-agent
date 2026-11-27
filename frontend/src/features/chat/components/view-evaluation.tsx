@@ -1,39 +1,10 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { DataStatus, LIST_MAX_AGE_MS, useApiResource } from "@/lib/api-data";
+import { useEffect, type ReactNode } from "react";
+import summary from "@/features/chat/data/eval-summary.json";
 import { useI18n } from "@/lib/i18n/provider";
-import type { SessionStats } from "@/types/api";
 
 type EvalCopy = ReturnType<typeof useI18n>["t"]["workspace"]["evaluation"];
-
-function useAnimatedNumber(value: number | null) {
-	const [shown, setShown] = useState(value);
-	useEffect(() => {
-		if (value == null) {
-			setShown(null);
-			return;
-		}
-		const reduce = window.matchMedia(
-			"(prefers-reduced-motion: reduce)",
-		).matches;
-		if (reduce) {
-			setShown(value);
-			return;
-		}
-		const start = performance.now();
-		let frame = 0;
-		const tick = (now: number) => {
-			const k = Math.min(1, (now - start) / 900);
-			const eased = 1 - (1 - k) ** 3;
-			setShown(k >= 1 ? value : value * eased);
-			if (k < 1) frame = requestAnimationFrame(tick);
-		};
-		frame = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(frame);
-	}, [value]);
-	return shown;
-}
 
 function Stat({
 	label,
@@ -58,31 +29,6 @@ function Stat({
 			/>
 		</div>
 	);
-}
-
-function Milliseconds({
-	value,
-	format,
-}: {
-	value: number | null;
-	format: (n: number) => string;
-}) {
-	const shown = useAnimatedNumber(value);
-	if (shown == null) return "—";
-	return format(Math.round(shown));
-}
-
-function Calls({
-	value,
-	format,
-}: {
-	value: number | null;
-	format: (n: number) => string;
-}) {
-	const shown = useAnimatedNumber(value);
-	if (shown == null || value == null) return "—";
-	const settled = Math.abs(shown - value) < 0.05 ? value : shown;
-	return format(Number(settled.toFixed(2)));
 }
 
 /** Cột so sánh baseline. Cột chưa có số giữ chiều cao 0, không vẽ phần trăm giả. */
@@ -134,48 +80,59 @@ function BaselineChart({
 	);
 }
 
-function gap(copy: EvalCopy, index: number, label: string, note: string) {
+/** Một ô số; `value` null là chưa đo, không điền số giả. */
+function cell(copy: EvalCopy, index: number, label: string, note: string, value: string | null) {
 	return (
-		<Stat
-			key={label}
-			delay={index}
-			label={label}
-			value={copy.unavailable}
-			note={note}
-		/>
+		<Stat key={label} delay={index} label={label} value={value ?? copy.unavailable} note={note} />
 	);
 }
 
-/** Dashboard chỉ số trong đề. Độ trễ và Calls-to-Close lấy từ phiên đã lưu. */
+/** Dashboard chỉ số trong đề. Số lấy từ `eval-summary.json`, sinh từ artifact của lần chạy eval. */
 export function EvaluationView() {
-	const { t } = useI18n();
+	const { t, locale } = useI18n();
 	const copy = t.workspace.evaluation;
-	const stats = useApiResource<SessionStats>(
-		"/api/sessions/stats",
-		undefined,
-		LIST_MAX_AGE_MS,
-	);
-	const latency = stats.data?.latency;
-	const calls = stats.data?.calls_to_close;
+	const number = (value: number, digits = 1) =>
+		new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
+	const percent = (value: number) => `${number(value)}%`;
+	const { system, baseline, latency_ms: latency, rag } = summary;
 	const quality = [
-		[copy.rqr, copy.rqrNote],
-		[copy.ccr, copy.ccrNote],
-		[copy.tsr, copy.tsrNote],
-		[copy.hr, copy.hrNote],
-		[copy.hrPrice, copy.hrPriceNote],
-		[copy.wer, copy.werNote],
-		[copy.cer, copy.cerNote],
-		[copy.entityPhone, copy.entityPhoneNote],
-		[copy.entityMoney, copy.entityMoneyNote],
+		[copy.rqr, copy.rqrNote, percent(system.rqr)],
+		[copy.ccr, copy.ccrNote, percent(system.ccr)],
+		[copy.tsr, copy.tsrNote, percent(system.tsr)],
+		[copy.hr, copy.hrNote, percent(system.hr)],
+		[copy.hrPrice, copy.hrPriceNote, percent(system.hr_price)],
+		[copy.wer, copy.werNote, null],
+		[copy.cer, copy.cerNote, null],
+		[copy.entityPhone, copy.entityPhoneNote, null],
+		[copy.entityMoney, copy.entityMoneyNote, null],
 	] as const;
 	const extra = [
-		[copy.toolAccuracy, copy.toolNote],
-		[copy.recall3, copy.recall3Note],
-		[copy.recall5, copy.recall5Note],
-		[copy.cost, copy.costNote],
-		[copy.agreement, copy.agreementNote],
-		[copy.ttfaP95, copy.ttfaNote],
-		[copy.brief, copy.briefNote],
+		summary.tool_calls
+			? [
+					copy.toolAccuracy,
+					copy.toolValueNote(
+						percent(summary.tool_calls.precision),
+						percent(summary.tool_calls.recall),
+						summary.tool_calls.labeled_turns,
+						summary.tool_calls.total_turns,
+					),
+					percent(summary.tool_calls.f1),
+				]
+			: [copy.toolAccuracy, copy.toolNote, null],
+		[copy.recall3, copy.ragOldNote(rag.questions, rag.measured_on), percent(rag.recall_at_3)],
+		[copy.recall5, copy.ragOldNote(rag.questions, rag.measured_on), percent(rag.recall_at_5)],
+		[copy.cost, copy.costValueNote(number(summary.cost_per_call_usd.off_peak, 4)), `$${number(summary.cost_per_call_usd.peak, 4)}`],
+		[copy.agreement, copy.agreementNote, null],
+		[copy.ttfaP95, copy.ttfaNote, null],
+		[copy.brief, copy.briefNote, latency.call_brief_p95 == null ? null : copy.ms(latency.call_brief_p95)],
+	] as [string, string, string | null][];
+	const performance = [
+		[copy.ttftP50, copy.ttftNote(summary.customer_turns), latency.ttft_p50],
+		[copy.ttftP95, copy.ttftNote(summary.customer_turns), latency.ttft_p95],
+		[copy.answerP50, copy.answerNote, latency.answer_p50],
+		[copy.answerP95, copy.answerNote, latency.answer_p95],
+		[copy.totalP50, copy.totalNote(summary.customer_turns), latency.total_p50],
+		[copy.totalP95, copy.totalNote(summary.customer_turns), latency.total_p95],
 	] as const;
 	return (
 		<>
@@ -185,15 +142,14 @@ export function EvaluationView() {
 				</div>
 			</div>
 			<div className="banner" role="note">
-				{copy.notice}
+				{copy.notice} {copy.source(summary.run, summary.date, summary.scenarios, summary.turns)}
 			</div>
-			<DataStatus loading={stats.loading && !stats.data} error={stats.error} />
 
 			<section className="eval-section">
 				<h2>{copy.m1Title}</h2>
 				<p className="eval-lede">{copy.m1Sub}</p>
 				<div className="eval-grid">
-					{quality.map(([label, note], index) => gap(copy, index, label, note))}
+					{quality.map(([label, note, value], index) => cell(copy, index, label, note, value))}
 				</div>
 			</section>
 
@@ -206,10 +162,10 @@ export function EvaluationView() {
 				</div>
 				<BaselineChart
 					columns={[
-						{ key: "RQR", sub: copy.cmpRqr, baseline: null, system: null },
-						{ key: "CCR", sub: copy.cmpCcr, baseline: null, system: null },
-						{ key: "TSR", sub: copy.cmpTsr, baseline: null, system: null },
-						{ key: "HR", sub: copy.cmpHr, baseline: null, system: null },
+						{ key: "RQR", sub: copy.cmpRqr, baseline: baseline.rqr, system: system.rqr },
+						{ key: "CCR", sub: copy.cmpCcr, baseline: baseline.ccr, system: system.ccr },
+						{ key: "TSR", sub: copy.cmpTsr, baseline: baseline.tsr, system: system.tsr },
+						{ key: "HR", sub: copy.cmpHr, baseline: baseline.hr_price, system: system.hr_price },
 					]}
 				/>
 				<div className="cmp-legend">
@@ -223,81 +179,26 @@ export function EvaluationView() {
 					</span>
 					<span>{copy.lowerBetter}</span>
 				</div>
-				<p className="eval-lede eval-compare-note">{copy.baselineEmpty}</p>
 				<div className="eval-grid eval-grid-pair">
-					<Stat
-						delay={0}
-						label={copy.rqrDrop}
-						value={copy.unavailable}
-						note={copy.rqrDropNote}
-					/>
-					<Stat
-						delay={1}
-						label={copy.turns}
-						value={copy.unavailable}
-						note={copy.turnsNote}
-					/>
+					{cell(copy, 0, copy.rqrDrop, copy.rqrDropNote, percent(summary.rqr_relative_reduction))}
+					{cell(copy, 1, copy.turns, copy.turnsNote, number(summary.turns_per_call, 2))}
 				</div>
 			</section>
 
 			<section className="eval-section">
 				<h2>{copy.performanceTitle}</h2>
 				<div className="eval-grid">
-					<Stat
-						delay={0}
-						label={copy.ttftP50}
-						value={
-							<Milliseconds
-								value={latency?.ttft_p50_ms ?? null}
-								format={copy.ms}
-							/>
-						}
-						note={copy.ttftNote(latency?.ttft_samples ?? 0)}
-					/>
-					<Stat
-						delay={1}
-						label={copy.ttftP95}
-						value={
-							<Milliseconds
-								value={latency?.ttft_p95_ms ?? null}
-								format={copy.ms}
-							/>
-						}
-						note={copy.ttftNote(latency?.ttft_samples ?? 0)}
-					/>
-					<Stat
-						delay={2}
-						label={copy.totalP50}
-						value={
-							<Milliseconds value={latency?.p50_ms ?? null} format={copy.ms} />
-						}
-						note={copy.totalNote(latency?.samples ?? 0)}
-					/>
-					<Stat
-						delay={3}
-						label={copy.totalP95}
-						value={
-							<Milliseconds value={latency?.p95_ms ?? null} format={copy.ms} />
-						}
-						note={copy.totalNote(latency?.samples ?? 0)}
-					/>
+					{performance.map(([label, note, value], index) =>
+						cell(copy, index, label, note, value == null ? null : copy.ms(value)),
+					)}
 				</div>
 			</section>
 
 			<section className="eval-section">
 				<h2>{copy.m2Title}</h2>
 				<div className="eval-grid">
-					<Stat
-						delay={0}
-						label={copy.callsToClose}
-						value={
-							<Calls value={calls?.average ?? null} format={copy.callsValue} />
-						}
-						note={copy.callsNote(calls?.customers ?? 0)}
-					/>
-					{extra.map(([label, note], index) =>
-						gap(copy, index + 1, label, note),
-					)}
+					{cell(copy, 0, copy.callsToClose, copy.callsNote(summary.closed), copy.callsValue(summary.calls_to_close))}
+					{extra.map(([label, note, value], index) => cell(copy, index + 1, label, note, value))}
 				</div>
 			</section>
 		</>

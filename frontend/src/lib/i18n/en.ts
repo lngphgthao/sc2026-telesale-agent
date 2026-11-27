@@ -501,7 +501,7 @@ export const en = {
 		},
 		evaluation: {
 			notice:
-				"A cell is filled only when it has been measured. The rest have no eval or baseline run yet, and are not acceptance results.",
+				"Automatic figures from a single run on our own test set; question and claim labels are not hand-audited. Not acceptance figures.",
 			unavailable: "Not measured",
 			m1Title: "M1 metrics",
 			m1Sub:
@@ -509,7 +509,15 @@ export const en = {
 			baselineTitle: "Against the no-memory baseline",
 			baselineSub:
 				"Same test set and model. The only difference is whether prior-session memory is loaded.",
-			baselineEmpty: "No paired baseline and system run yet.",
+			source: (run: string, date: string, scenarios: number, turns: number) =>
+				`Run ${run} on ${date}: ${scenarios} scenarios, ${turns} turns.`,
+			ragOldNote: (questions: number, date: string) => `${questions} questions · measured ${date}, not rerun`,
+			costValueNote: (offPeak: string) => `Peak rate; off-peak $${offPeak}. Model tokens only`,
+			answerP50: "Real answer p50",
+			answerP95: "Real answer p95",
+			answerNote: "Excludes the fixed opening line",
+			toolValueNote: (precision: string, recall: string, labeled: number, total: number) =>
+				`F1 · precision ${precision}, recall ${recall} · provisional, ${labeled}/${total} turns labelled`,
 			noMemory: "No memory",
 			withMemory: "With memory",
 			lowerBetter: "Lower is better for RQR and HR",

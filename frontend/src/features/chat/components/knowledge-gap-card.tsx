@@ -34,7 +34,7 @@ const labels = {
 		answer: "Câu trả lời đã xác nhận", source: "Nguồn xác nhận", checks: "Cụm từ cần có trong câu trả lời kiểm thử (mỗi dòng một cụm)",
 		reason: "Lý do xử lý (không bắt buộc)", approve: "Duyệt", reject: "Từ chối", reopen: "Mở lại", apply: "Thử áp dụng lại",
 		failed: "Chưa áp dụng được. Bạn có thể thử lại.", error: "Không thực hiện được yêu cầu.",
-		ineligible: "Mục này cần rà soát bước tra cứu hoặc lỗi công cụ. Nút Duyệt chỉ dành cho câu trả lời có thể bổ sung vào kho kiến thức.",
+		ineligible: "Mục này chỉ để kỹ thuật xem: lỗi tra cứu, lỗi công cụ hoặc giá, tồn kho. Không bổ sung được vào kho kiến thức.",
 		evidence: "Các lượt ghi nhận", history: "Lịch sử xử lý", lookup: "Kết quả tra cứu",
 		callInfo: "Thông tin cuộc gọi", caller: "Mã khách ẩn danh", unknownCaller: "Chưa có thông tin khách", session: "Mã phiên", turn: "Lượt hội thoại", channel: "Kênh liên hệ", scenario: "Kịch bản", run: "Lần chạy Eval", config: "Cấu hình", call: "Cuộc gọi", customerQuestion: "Khách đã hỏi",
 		reply: "Trợ lý đã trả lời", lookupEmpty: "Lượt này chưa có kết quả tra cứu.", select: "Chọn một câu hỏi để xem chi tiết.",
@@ -46,7 +46,7 @@ const labels = {
 		topics: { faq: "Câu hỏi thường gặp", returns: "Đổi trả", warranty: "Bảo hành", delivery: "Giao hàng", promotions: "Khuyến mãi", spec_appliance: "Thông số gia dụng", spec_fashion: "Thông tin thời trang", holiday: "Lịch nghỉ", order: "Đơn hàng", stock: "Tồn kho", price: "Giá sản phẩm" },
 		facts: { return_days: "Thời hạn đổi trả", exchange_fee_vnd: "Phí đổi hàng", old_policy_superseded: "Đã thay thế chính sách cũ", warranty_months: "Thời hạn bảo hành", final_price_vnd: "Giá sau ưu đãi", list_price_vnd: "Giá niêm yết", in_stock: "Còn hàng", quantity: "Số lượng", shipping_fee_vnd: "Phí giao hàng", total_vnd: "Tổng thanh toán" },
 		conversation: "Hội thoại", evaluation_execution: "Eval", reviewer: "Người duyệt",
-		status: { open: "Chờ xử lý", approved: "Chờ áp dụng", applied: "Đã áp dụng", verified: "Đã xác minh", rejected: "Đã từ chối" },
+		status: { open: "Chờ xử lý", approved: "Chờ áp dụng", applied: "Đã áp dụng", verified: "Đã xác minh", rejected: "Đã từ chối", technical: "Lỗi tra cứu/kỹ thuật" },
 		kind: { missing_knowledge: "Thiếu kiến thức", retrieval_review: "Cần rà kết quả tra cứu", lookup_missing: "Thiếu bước tra cứu", technical_error: "Lỗi công cụ" },
 		actions: { created: "Ghi nhận", approve: "Duyệt", applied: "Áp dụng", reject: "Từ chối", open: "Mở lại", verified: "Xác minh" },
 	},
@@ -59,7 +59,7 @@ const labels = {
 		answer: "Confirmed answer", source: "Verification source", checks: "Required test phrases (one per line)",
 		reason: "Reason (optional)", approve: "Approve", reject: "Reject", reopen: "Reopen", apply: "Retry applying",
 		failed: "Could not apply the change. You can retry.", error: "The request could not be completed.",
-		ineligible: "Review the lookup step or tool error. Approve is available for answers that can be added to the knowledge base.",
+		ineligible: "For engineers only: a lookup or tool problem, or a price or stock question. It cannot become knowledge.",
 		evidence: "Observations", history: "Review history", lookup: "Lookup result",
 		callInfo: "Call information", caller: "Anonymous customer reference", unknownCaller: "Customer information unavailable", session: "Session ID", turn: "Conversation turn", channel: "Contact channel", scenario: "Scenario", run: "Evaluation run", config: "Configuration", call: "Call", customerQuestion: "Customer question",
 		reply: "Assistant reply", lookupEmpty: "No lookup result for this turn.", select: "Select a question to view its details.",
@@ -71,17 +71,19 @@ const labels = {
 		topics: { faq: "Frequently asked questions", returns: "Returns and exchanges", warranty: "Warranty", delivery: "Delivery", promotions: "Promotions", spec_appliance: "Appliance specifications", spec_fashion: "Fashion specifications", holiday: "Holidays", order: "Orders", stock: "Inventory", price: "Product price" },
 		facts: { return_days: "Return window", exchange_fee_vnd: "Exchange fee", old_policy_superseded: "Previous policy superseded", warranty_months: "Warranty period", final_price_vnd: "Discounted price", list_price_vnd: "List price", in_stock: "In stock", quantity: "Quantity", shipping_fee_vnd: "Shipping fee", total_vnd: "Order total" },
 		conversation: "Conversation", evaluation_execution: "Eval", reviewer: "Reviewer",
-		status: { open: "Pending review", approved: "Pending application", applied: "Applied", verified: "Verified", rejected: "Rejected" },
+		status: { open: "Pending review", approved: "Pending application", applied: "Applied", verified: "Verified", rejected: "Rejected", technical: "Lookup/technical issues" },
 		kind: { missing_knowledge: "Missing knowledge", retrieval_review: "Review retrieval", lookup_missing: "Missing lookup", technical_error: "Tool error" },
 		actions: { created: "Recorded", approve: "Approved", applied: "Applied", reject: "Rejected", open: "Reopened", verified: "Verified" },
 	},
 };
 
 type Copy = (typeof labels)[keyof typeof labels];
-const filters = ["open", "applied", "rejected"] as const;
+const filters = ["open", "applied", "rejected", "technical"] as const;
 const isApplied = (status: Status) => status === "applied" || status === "verified";
 const isPending = (status: Status) => status === "open" || status === "approved";
-const filterFor = (status: Status) => status === "rejected" ? "rejected" : isApplied(status) ? "applied" : "open";
+// The review queue holds only what an operator can act on; other pending gaps are agent faults.
+const filterFor = (gap: Gap) => gap.status === "rejected" ? "rejected" : isApplied(gap.status) ? "applied"
+	: gap.status === "open" && !gap.can_publish ? "technical" : "open";
 
 async function api<T>(path = "", body?: object): Promise<T> {
 	const response = await fetch("/api/knowledge-gaps" + path, {
@@ -147,13 +149,13 @@ export function KnowledgeGapCard() {
 			});
 			setDetail(gap);
 			setGaps((items) => items?.map((item) => item.id === gap.id ? gap : item) ?? [gap]);
-			setFilter(filterFor(gap.status));
+			setFilter(filterFor(gap));
 			setNotice(apply_error ? copy.failed : copy.status[gap.status]);
 		});
 	}
 
 	const matching = (gaps ?? []).filter((gap) =>
-		filterFor(gap.status) === filter
+		filterFor(gap) === filter
 		&& `${gap.id} ${gap.question}`.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)),
 	);
 
@@ -166,7 +168,7 @@ export function KnowledgeGapCard() {
 				</div>
 				<p className="policy-audience">{copy.description}</p>
 				<div className="policy-meta">
-					<div><label>{copy.status.open}</label><strong>{gaps?.filter((gap) => isPending(gap.status)).length ?? "—"}</strong></div>
+					<div><label>{copy.status.open}</label><strong>{gaps?.filter((gap) => filterFor(gap) === "open").length ?? "—"}</strong></div>
 					<div><label>{copy.status.applied}</label><strong>{gaps?.filter((gap) => isApplied(gap.status)).length ?? "—"}</strong></div>
 				</div>
 				<div className="card-foot">
@@ -241,6 +243,7 @@ function GapReview({ detail, copy, locale, busy, submit, sourceName }: {
 				if (action === "approve" || action === "reject" || action === "open")
 					submit(action, new FormData(event.currentTarget));
 			}}>
+				{detail.status === "open" && !detail.can_publish ? <p className="sub">{copy.ineligible}</p> : <>
 				<h4>{copy.reviewTitle}</h4>
 				{canApprove && <>
 					<p className="sub">{copy.reviewHint}</p>
@@ -248,7 +251,6 @@ function GapReview({ detail, copy, locale, busy, submit, sourceName }: {
 					<label className="field">{copy.source}<input name="source" required maxLength={1000} /></label>
 					<label className="field">{copy.checks}<textarea name="checks" required maxLength={3000} /></label>
 				</>}
-				{detail.status === "open" && !canApprove && <p className="sub">{copy.ineligible}</p>}
 				<label className="field">{copy.reason}<input name="reason" maxLength={1000} /></label>
 				<div className={styles.toolbar}>
 					{detail.status === "open" && <button className="btn primary" type="submit" value="approve" disabled={busy || !canApprove}>{copy.approve}</button>}
@@ -256,6 +258,7 @@ function GapReview({ detail, copy, locale, busy, submit, sourceName }: {
 					{pending && <button className="btn" type="submit" value="reject" formNoValidate disabled={busy}>{copy.reject}</button>}
 					{!pending && <button className="btn" type="submit" value="open" disabled={busy}>{copy.reopen}</button>}
 				</div>
+				</>}
 			</form>
 			<section className={styles.evidence}>
 				<h4>{copy.evidence} ({detail.observations.length})</h4>
