@@ -19,6 +19,24 @@ function isChannel(value: unknown): value is CustomerChannel {
 
 export type LoginError = "channel" | "missing" | "phone" | "unknown" | "unavailable";
 
+export async function checkKnownCustomer(
+	channel: LoginCustomerChannel,
+	identity: string,
+): Promise<"found" | "unknown" | "unavailable"> {
+	try {
+		const response = await fetch("/api/customers/lookup", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ channel, identity }),
+		});
+		if (!response.ok) return "unavailable";
+		const body = (await response.json()) as { found?: boolean };
+		return body.found === true ? "found" : "unknown";
+	} catch {
+		return "unavailable";
+	}
+}
+
 export function validateCustomerLogin(input: {
 	channel: LoginCustomerChannel | null;
 	name: string;

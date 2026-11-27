@@ -289,9 +289,12 @@ export function ConversationPane({
 	onRestart,
 	onNotify,
 	advised = [],
+	active = true,
 }: {
-	/** SKUs in the call brief's ``products_advised``, in order. */
+	/** Inline product cards; omit when the sidebar already displays the recommendations. */
 	advised?: string[];
+	/** A hidden popup must release the microphone without ending the call. */
+	active?: boolean;
 	channel: CustomerChannel;
 	customerName: string;
 	turns: CustomerTurn[];
@@ -339,15 +342,15 @@ export function ConversationPane({
 		setHangingUp(false);
 		onRestart();
 	};
-	const closed = ended || hangingUp || (phone && !callStarted);
+	const closed = !active || ended || hangingUp || (phone && !callStarted);
 	const recorder = useStreamingAsr({
 		onFinal: onStreamFinal,
 		onError: onNotify,
 	});
 	const { cancel } = recorder;
 	useEffect(() => {
-		if (ended) cancel();
-	}, [ended, cancel]);
+		if (ended || !active) cancel();
+	}, [ended, active, cancel]);
 	const stopCall = () => {
 		recorder.cancel();
 		setHangingUp(true);
@@ -471,8 +474,8 @@ export function ConversationPane({
 										<MessageMarkdown text={turn.text} className="asr-text" />
 									)}
 								</div>
-								{!mine && (
-									<AdvisedProducts skus={cards[turn.id] ?? []} catalog={catalog} />
+								{!mine && cards[turn.id] && (
+									<AdvisedProducts skus={cards[turn.id]} catalog={catalog} />
 								)}
 								{!mine && !turn.isError && (
 									<TurnFeedback
@@ -487,7 +490,7 @@ export function ConversationPane({
 				})}
 				{transcribing && <TypingTurn mine label={copy.transcribing} />}
 			</div>
-			{!phone && (
+			{!phone && !ended && !turns.some((turn) => turn.from === "customer") && (
 				<div className="quick-replies" aria-label={copy.suggestionsAria}>
 					{copy.quickReplies.map((reply) => (
 						<button

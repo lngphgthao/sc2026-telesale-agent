@@ -40,7 +40,7 @@ export function Topbar({ onOpenPalette }: { onOpenPalette: () => void }) {
 					<ThemeIcons />
 				</button>
 				<form action={signOut}>
-					<button className="btn small" type="submit">
+					<button className="btn small justify-center text-center" type="submit">
 						{copy.logout}
 					</button>
 				</form>

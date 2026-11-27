@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/provider";
 import { LOGIN_CHANNELS } from "../channels";
 import {
+	checkKnownCustomer,
 	ensureGuestSession,
 	saveCustomerSession,
 	validateCustomerLogin,
@@ -15,24 +16,6 @@ import type { LoginCustomerChannel } from "../types";
 import { PortalFrame } from "./portal-frame";
 
 const REQUIRED = <span style={{ color: "var(--red-ink)" }}>*</span>;
-
-async function checkKnownCustomer(
-	channel: LoginCustomerChannel,
-	identity: string,
-): Promise<"found" | "unknown" | "unavailable"> {
-	try {
-		const response = await fetch("/api/customers/lookup", {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ channel, identity }),
-		});
-		if (!response.ok) return "unavailable";
-		const body = (await response.json()) as { found?: boolean };
-		return body.found ? "found" : "unknown";
-	} catch {
-		return "unavailable";
-	}
-}
 
 export function CustomerLogin({
 	initialChannel = null,

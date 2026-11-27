@@ -1,12 +1,13 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ProductImage } from "@/features/catalog/product-image";
 import { MessageMarkdown } from "@/features/chat/components/message-markdown";
 import { useCatalog } from "@/features/customer/components/advice-panel";
 import { advisedByReply } from "@/features/customer/components/advised-match";
-import { MicButton } from "@/features/customer/components/conversation-pane";
+import { ConversationPane } from "@/features/customer/components/conversation-pane";
+import { formatTurnTime, type CustomerTurn } from "@/features/customer/types";
 import { AdvisedProducts } from "@/features/customer/components/advised-products";
 import {
 	chatChannel,
@@ -15,6 +16,7 @@ import {
 	chatScope,
 } from "@/features/portal/channels";
 import {
+	checkKnownCustomer,
 	clearCustomerSession,
 	ensureGuestSession,
 	loadCustomerSession,
@@ -27,7 +29,6 @@ import type {
 	LoginCustomerChannel,
 } from "@/features/portal/types";
 import { useChatStream } from "@/hooks/use-chat-stream";
-import { useStreamingAsr } from "@/hooks/use-streaming-asr";
 import { fmtVND } from "@/lib/api-data";
 import { useI18n } from "@/lib/i18n/provider";
 import { Icon } from "@/lib/icons";
@@ -59,8 +60,6 @@ const INTRO_CHANNELS: CustomerChannel[] = [
 	"Facebook",
 	"Phone",
 ];
-/** Zalo and Facebook account ids: letters, digits, dot, dash, underscore. */
-const ACCOUNT_ID = /^[\w.-]{3,64}$/;
 
 type Props = {
 	open: boolean;
@@ -215,7 +214,7 @@ export function ChatDrawer({ open, request, onMinimize, onReply }: Props) {
 				/>
 			) : (
 				<IntroStage
-					key={`${request?.nonce}:${channel}`}
+					key={request?.nonce}
 					channel={channel}
 					setChannel={setChannel}
 					product={product}
@@ -299,27 +298,46 @@ function IntroStage({
 }) {
 	const { t } = useI18n();
 	const copy = t.storefront.chat;
+	const [name, setName] = useState("");
 	const [identity, setIdentity] = useState("");
 	const [error, setError] = useState("");
+	const [checking, setChecking] = useState(false);
+	const nameRef = useRef<HTMLInputElement>(null);
+	const identityRef = useRef<HTMLInputElement>(null);
+	const requestId = useRef(0);
+	useEffect(() => () => { requestId.current += 1; }, []);
 	const field = channel === "Guest" ? null : t.channels[channel];
 
 	const startGuest = () => onStart(ensureGuestSession(t.channels.Guest.label));
-	const submit = (event?: React.FormEvent) => {
+	const submit = async (event?: React.FormEvent) => {
 		event?.preventDefault();
+		if (checking) return;
 		if (channel === "Guest" || !field) return startGuest();
 		const value = identity.trim();
 		const loginChannel = channel as LoginCustomerChannel;
 		const problem = validateCustomerLogin({
 			channel: loginChannel,
-			name: copy.defaultName,
+			name,
 			identity: value,
 		});
-		if (problem === "missing" || !value)
-			return setError(copy.errors.missing(field.identityLabel));
-		if (problem === "phone") return setError(copy.errors.phone);
-		if (channel !== "Phone" && !ACCOUNT_ID.test(value))
-			return setError(copy.errors.id(field.identityLabel));
-		onStart({ name: copy.defaultName, channel, identity: value });
+		if (problem) {
+			setError(t.login.errors[problem]);
+			if (!name.trim()) nameRef.current?.focus();
+			else identityRef.current?.focus();
+			return;
+		}
+		const currentRequest = ++requestId.current;
+		setError("");
+		setChecking(true);
+		const outcome = await checkKnownCustomer(loginChannel, value);
+		if (currentRequest !== requestId.current) return;
+		setChecking(false);
+		if (outcome !== "found") {
+			setError(t.login.errors[outcome]);
+			identityRef.current?.focus();
+			return;
+		}
+		onStart({ name: name.trim(), channel, identity: value });
 	};
 
 	return (
@@ -343,8 +361,10 @@ function IntroStage({
 							key={item}
 							type="button"
 							aria-pressed={channel === item}
+							disabled={checking}
 							onClick={() => {
 								setChannel(item);
+								setIdentity("");
 								setError("");
 							}}
 							className={`flex h-[60px] flex-col items-center justify-center gap-1 rounded-[12px] border-0 text-xs font-semibold transition-colors ${
@@ -361,6 +381,21 @@ function IntroStage({
 				{product && <AttachedProduct product={product} onDetach={onDetach} />}
 				{field ? (
 					<form className="grid gap-1.5" onSubmit={submit} noValidate>
+						<label htmlFor="storefront-name" className="text-[12.5px] font-semibold text-ink">{t.login.name}</label>
+						<input
+							ref={nameRef}
+							id="storefront-name"
+							type="text"
+							autoComplete="name"
+							required
+							disabled={checking}
+							className="mb-2 h-[46px] w-full rounded-[14px] border border-line-strong bg-hov px-3.5 text-[15px] text-ink focus:border-cham-800 focus:bg-pop"
+							placeholder={t.login.namePlaceholder}
+							value={name}
+							aria-describedby="storefront-identity-error"
+							aria-invalid={Boolean(error) && !name.trim()}
+							onChange={(event) => { setName(event.target.value); if (error) setError(""); }}
+						/>
 						<label
 							htmlFor="storefront-identity"
 							className="text-[12.5px] font-semibold text-ink"
@@ -368,6 +403,9 @@ function IntroStage({
 							{field.identityLabel}
 						</label>
 						<input
+							ref={identityRef}
+							required
+							disabled={checking}
 							id="storefront-identity"
 							className="h-[46px] w-full rounded-[14px] border border-line-strong bg-hov px-3.5 text-[15px] text-ink focus:border-cham-800 focus:bg-pop"
 							type={channel === "Phone" ? "tel" : "text"}
@@ -378,7 +416,7 @@ function IntroStage({
 							placeholder={field.identityPlaceholder}
 							value={identity}
 							aria-invalid={Boolean(error)}
-							aria-describedby="storefront-identity-hint storefront-identity-error"
+							aria-describedby="storefront-identity-error"
 							onChange={(event) => {
 								setIdentity(event.target.value);
 								if (error) setError("");
@@ -404,9 +442,10 @@ function IntroStage({
 				<button
 					type="button"
 					className="btn primary h-12 w-full justify-center text-[15px]"
-					onClick={() => submit()}
+					disabled={checking}
+					onClick={() => void submit()}
 				>
-					{field ? copy.startVia(field.label) : copy.start}
+					{checking ? t.login.checking : field ? copy.startVia(field.label) : copy.start}
 				</button>
 				{field && (
 					<>
@@ -415,6 +454,7 @@ function IntroStage({
 							type="button"
 							className="btn h-12 w-full justify-center text-[15px]"
 							onClick={startGuest}
+							disabled={checking}
 						>
 							{copy.startGuest}
 						</button>
@@ -425,48 +465,59 @@ function IntroStage({
 	);
 }
 
-function PhoneComposer({
-	active,
-	onSend,
-}: {
-	active: boolean;
-	onSend: (text: string) => void;
+function PhoneConversation({ chat, session, open, advised, history }: {
+	chat: ReturnType<typeof useChatStream>;
+	session: CustomerSession;
+	open: boolean;
+	advised: string[];
+	history: ReactNode;
 }) {
 	const { t } = useI18n();
 	const [error, setError] = useState("");
-	const recorder = useStreamingAsr({
-		onFinal: (text) => {
-			if (active && text.trim()) onSend(text.trim());
-		},
-		onError: setError,
-	});
-	const { cancel } = recorder;
-	useEffect(() => {
-		if (!active) cancel();
-	}, [active, cancel]);
-
+	const ended = chat.sessionStatus === "ended";
+	const failed = chat.sessionInitialized && Boolean(chat.startError);
+	const busy = chat.loading || chat.transcribing || !chat.sessionInitialized || chat.sessionStatus === "ending";
+	const ready = open && chat.sessionInitialized && chat.sessionStatus === "active" && !busy;
+	const turns: CustomerTurn[] = chat.messages.map((message) => ({
+		id: message.id,
+		from: message.role === "user" ? "customer" : "assistant",
+		text: message.text,
+		time: formatTurnTime(new Date(message.timestamp ?? Date.now())),
+		pending: message.role === "assistant" && !message.text && chat.loading,
+		isError: message.isError,
+		audioUrl: message.audioUrl,
+		asr: message.role === "user" && Boolean(message.asr || message.audioUrl),
+	}));
 	return (
-		<div className="grid gap-2" aria-label={t.customer.composerAria}>
-			<MicButton
-				disabled={!active}
-				recorder={{
-					...recorder,
-					start: () => {
-						setError("");
-						return recorder.start();
-					},
+		<div className="flex min-h-0 flex-1 flex-col overflow-hidden [--platform:#08875f] [--platform-soft:var(--ngoc-soft)] [--platform-ink:#fff] [&_.customer-chat]:min-h-0 [&_.customer-chat]:flex-1 [&_.customer-chat]:rounded-none [&_.chat-brand]:hidden [&_.customer-messages]:min-h-0 [&_.customer-messages]:overflow-y-auto [&_.call-hero]:shrink-0 [&_.call-hero]:p-3 [&_.call-avatar]:hidden [&_.wave]:hidden [&_.mic-btn]:min-h-10 [&_.mic-btn]:px-3 [&_.mic-btn]:py-2 [&_.mic-btn-icon]:size-5 [&_.upload-button]:min-h-10 [&_.upload-button]:p-2">
+			{(error || chat.startError || chat.endError) && <p role="alert" className="m-0 p-3 text-sm text-red-ink">{error || chat.startError || chat.endError}</p>}
+			{history && <details className="max-h-[35dvh] shrink-0 overflow-y-auto border-b border-line p-3"><summary className="cursor-pointer text-sm font-semibold text-ink">{t.storefront.chat.memoryTitle}</summary>{history}</details>}
+			<ConversationPane
+				channel="Phone"
+				customerName={chat.customer?.name || session.name}
+				turns={turns}
+				active={open}
+				ended={ended}
+				busy={busy || !open}
+				connecting={!chat.sessionInitialized && !failed}
+				failed={failed}
+				transcribing={chat.transcribing}
+				onSend={() => {}}
+				onStreamFinal={(text) => { if (ready) void chat.sendMessage(text, undefined, "asr_transcript"); }}
+				onUpload={(file) => {
+					if (!ready) return;
+					if (!file.type.startsWith("audio/") && !/\.(wav|mp3|m4a|ogg|webm)$/i.test(file.name)) {
+						setError(t.customer.chooseAudio);
+						return;
+					}
+					setError("");
+					void chat.transcribeAndSend(file, file.name);
 				}}
+				onEnd={chat.endSession}
+				onRestart={() => { setError(""); chat.startNewSession(); }}
+				onNotify={setError}
+				advised={advised}
 			/>
-			{recorder.partial && (
-				<p className="m-0 text-sm text-muted" role="status">
-					{t.customer.hearing(recorder.partial)}
-				</p>
-			)}
-			{error && (
-				<p className="m-0 text-sm text-red-ink" role="alert">
-					{error}
-				</p>
-			)}
 		</div>
 	);
 }
@@ -549,15 +600,7 @@ function ChatStage({
 		if (result || chat.sessionStatus === "ended") onEnded();
 	};
 
-	return (
-		<>
-			<div
-				ref={listRef}
-				className={`${CHAT_BODY} flex flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-[18px]`}
-				aria-live="polite"
-				aria-busy={chat.loading}
-			>
-				{remembered.length > 0 && (
+	const memory = (remembered.length > 0 && (
 					<div className={`${MEMORY} rounded-[18px] px-3.5 py-3`}>
 						<div className="flex items-center gap-2 text-[12.5px] font-bold text-sen-ink [&_.ico]:size-3.5">
 							<Icon name="thread" />
@@ -577,7 +620,19 @@ function ChatStage({
 							))}
 						</ul>
 					</div>
-				)}
+				));
+
+	if (session.channel === "Phone") return <PhoneConversation chat={chat} session={session} open={open} advised={advised} history={memory} />;
+
+	return (
+		<>
+			<div
+				ref={listRef}
+				className={`${CHAT_BODY} flex flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-[18px]`}
+				aria-live="polite"
+				aria-busy={chat.loading}
+			>
+				{memory}
 				{chat.messages.length === 0 && (
 					<div className={`${BUBBLE_BOT} max-w-[86%] self-start`}>
 						{product ? copy.greetingProduct(product.name) : copy.greeting}
@@ -677,7 +732,7 @@ function ChatStage({
 					</div>
 				) : (
 					<>
-						{session.channel !== "Phone" && !chat.loading && (
+						{!chat.loading && !ended && !chat.messages.some((message) => message.role === "user") && (
 							<div className="mb-2.5 flex flex-wrap gap-1.5">
 								{copy.suggestions.map((text) => (
 									<button
@@ -692,14 +747,7 @@ function ChatStage({
 								))}
 							</div>
 						)}
-						{session.channel === "Phone" ? (
-							<PhoneComposer
-								active={open && ready && !chat.loading}
-								onSend={(text) =>
-									void chat.sendMessage(text, undefined, "asr_transcript")
-								}
-							/>
-						) : (
+
 							<form
 								className="flex items-center gap-2 rounded-[18px] border border-line-strong bg-hov py-1.5 pr-1.5 pl-3.5 focus-within:border-cham-800 focus-within:bg-pop"
 								onSubmit={(event) => {
@@ -727,7 +775,6 @@ function ChatStage({
 									<Icon name="send" />
 								</button>
 							</form>
-						)}
 						<div className="mt-2 flex items-center justify-between gap-2 text-[11.5px] text-faint">
 							<span>{copy.foot}</span>
 							<span className="flex items-center gap-3">

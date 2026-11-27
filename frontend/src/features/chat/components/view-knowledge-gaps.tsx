@@ -394,7 +394,7 @@ export function KnowledgeGapsView() {
 				</div>
 			</div>
 			<div
-				className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3"
+				className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-4"
 				role="group"
 				aria-label={copy.title}
 			>

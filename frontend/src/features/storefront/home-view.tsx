@@ -20,6 +20,7 @@ const QUOTE =
 	"mt-2.5 rounded-[16px_16px_16px_5px] border border-line bg-hov px-3 py-[9px] text-[13px] leading-[1.5] text-body [&_mark]:animate-sf-sweep [&_mark]:rounded-[4px] [&_mark]:px-0.5 [&_mark]:font-semibold [&_mark]:text-ink [&_mark]:[background:linear-gradient(var(--said),var(--said))_no-repeat_0_100%/0%_100%]";
 
 const REACH: CustomerChannel[] = ["Zalo", "Facebook", "Phone"];
+const REACH_PILL = "inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-full border border-edge bg-hov px-2 text-xs font-semibold whitespace-nowrap text-ink no-underline shadow-glass hover:bg-pop sm:gap-2 sm:px-3 sm:text-[13px]";
 const INDUSTRY_TILES: Array<{ key: Industry; icon: IconName; tone: string }> = [
 	{
 		key: "gia-dung",
@@ -87,16 +88,16 @@ export function HomeView() {
 							<Icon name="arrow" />
 						</Link>
 					</div>
-					<div className="mt-6 flex flex-wrap items-center gap-2 text-[13px] text-muted">
-						<span className="max-[520px]:w-full">{copy.reachVia}</span>
+					<div className="mt-6 grid grid-cols-4 items-center gap-2 text-[13px] text-muted">
+						<span className="col-span-4">{copy.reachVia}</span>
 						{REACH.map((channel) => (
 							<button
 								key={channel}
 								type="button"
-								className="inline-flex h-10 min-w-[124px] items-center justify-center gap-2 rounded-full border border-edge bg-hov pr-3.5 pl-2.5 text-[13px] font-semibold text-ink shadow-glass hover:bg-pop max-[520px]:min-w-0 max-[520px]:flex-1"
+								className={REACH_PILL}
 								onClick={() => openChat({ channel })}
 							>
-								<ChannelMark channel={channel} />
+								<ChannelMark channel={channel} className="size-4 text-[10px] max-[399px]:hidden sm:size-5" />
 								{channel === "Phone" ? copy.hotline : t.channels[channel].label}
 							</button>
 						))}
@@ -105,9 +106,9 @@ export function HomeView() {
 							target="_blank"
 							rel="noopener noreferrer"
 							aria-label={t.storefront.chat.telegram}
-							className="inline-flex h-10 min-w-[124px] items-center justify-center gap-2 rounded-full border border-edge bg-hov pr-3.5 pl-2.5 text-[13px] font-semibold text-ink no-underline shadow-glass hover:bg-pop max-[520px]:min-w-0 max-[520px]:flex-1"
+							className={REACH_PILL}
 						>
-							<ChannelMark channel="Telegram" />
+							<ChannelMark channel="Telegram" className="size-4 text-[10px] max-[399px]:hidden sm:size-5" />
 							Telegram
 						</a>
 					</div>
