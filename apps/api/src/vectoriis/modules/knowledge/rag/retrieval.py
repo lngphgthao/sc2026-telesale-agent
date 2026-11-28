@@ -1,6 +1,6 @@
 """Question-level retrieval over the versioned Qdrant collections (`combo-x1`).
 
-Dense vector: OpenAI. Sparse
+Dense vector: configured BGE-M3 or OpenAI. Sparse
 vector: BM25S, always loaded strictly so a missing artifact is an error rather
 than a silent dense-only search.
 """
@@ -12,7 +12,8 @@ from qdrant_client import models
 
 from vectoriis.agent.timing import timed
 from vectoriis.modules.knowledge.rag import index_manifest
-from vectoriis.modules.knowledge.rag.rag_ranking import drop_expired, keep_sections, mentions_old_policy, section_docs, section_id_of, xref_slots
+from vectoriis.modules.knowledge.rag.rag_ranking import mentions_old_policy, section_id_of
+from vectoriis.modules.knowledge.rag.question_pipeline import _rrf_order, _section_docs, retrieve_sections
 from vectoriis.integrations.embeddings.bm25s_embedder import BM25SparseEmbedder
 from vectoriis.integrations.embeddings.embedding_guard import EmbeddingUnavailable, GuardedEmbedder
 
@@ -29,8 +30,9 @@ def _env_int(name: str, default: int) -> int:
     return value if value > 0 else default
 
 
-# Chunks kept after RRF, and the per-branch prefetch multiple.
-POOL = _env_int("RAG_POLICY_POOL", 30)
+# Policy candidates match the benchmark; product shortlist size stays unchanged.
+POOL = 30
+POLICY_POOL = _env_int("RAG_POLICY_POOL", 12)
 PREFETCH_FACTOR = _env_int("RAG_PREFETCH_FACTOR", 5)
 
 
@@ -103,14 +105,17 @@ class RagRetriever:
         return self._sparse[bm25_dir]
 
     @timed("retrieval.search")
-    def _search(self, logical: str, query: str, top_k: int, query_filter: models.Filter,
-                collection: Optional[str] = None, bm25_dir: Optional[str] = None):
+    def _search(self, logical: str, query: str, top_k: int, query_filter: Optional[models.Filter],
+                collection: Optional[str] = None, bm25_dir: Optional[str] = None,
+                query_embedding: Optional[tuple] = None):
         entry = None if collection else self._entry(logical)
         target = collection or index_manifest.alias_name(logical)
         sparse = self._sparse_for(bm25_dir or entry["bm25_dir"])
         from vectoriis.agent.timing import timing_span
-        with timing_span("retrieval.embed"):
-            vector, model = self.embedder.embed_query(query)
+        if query_embedding is None:
+            with timing_span("retrieval.embed"):
+                query_embedding = self.embedder.embed_query(query)
+        vector, model = query_embedding
         dense_name = DENSE
         if model == "bge-m3":
             dense_name = "dense_bge"
@@ -132,6 +137,42 @@ class RagRetriever:
                 return False
         return vector_name in cache[target]
 
+    def _ranked_search(self, query: str, top_k: int, logicals: tuple,
+                       query_filter: Optional[models.Filter],
+                       collection: Optional[str] = None, bm25_dir: Optional[str] = None):
+        """Hybrid candidates, then dense cosine and TF-IDF/RRF shared with evaluation.
+
+        Cosine is scored only over the hybrid candidates, under the same eligibility
+        filter. This avoids the benchmark's old 1000-point truncation and ensures
+        clause queries cannot widen the customer-visible source scope.
+        """
+        from vectoriis.agent.timing import timing_span
+        with timing_span("retrieval.embed"):
+            vector, model = self.embedder.embed_query(query)
+        using = "dense_bge" if model == "bge-m3" else DENSE
+        scored = []
+        for logical in logicals:
+            hits, hit_model = self._search(logical, query, top_k, query_filter, collection, bm25_dir,
+                                           query_embedding=(vector, model))
+            if hit_model != model:
+                raise EmbeddingUnavailable("embedding model changed during candidate ranking")
+            if not hits:
+                continue
+            candidate_filter = models.Filter(must=[
+                *([query_filter] if query_filter is not None else []),
+                _match_any("chunk_id", [hit["chunk_id"] for hit in hits]),
+            ])
+            dense = self.store.client.query_points(
+                collection_name=collection or index_manifest.alias_name(logical),
+                query=vector, using=using, query_filter=candidate_filter,
+                limit=len(hits), with_payload=["chunk_id"],
+            )
+            cosine = {point.payload["chunk_id"]: point.score for point in dense.points}
+            # Missing candidates must not be reintroduced after eligibility filtering.
+            scored.extend((cosine[hit["chunk_id"]], hit) for hit in hits if hit["chunk_id"] in cosine)
+        scored.sort(key=lambda item: -item[0])
+        return _rrf_order(query, _section_docs([hit for _, hit in scored[:top_k]])), model
+
     def _policy_section(self, section_id: str, collection: Optional[str] = None,
                         query: str = "", on: Optional[str] = None) -> Optional[Dict[str, Any]]:
         """Fetch a cited section if the customer may hear it under the same rules as a search hit."""
@@ -144,16 +185,23 @@ class RagRetriever:
         merged["embedding_text"] = "\n".join(dict.fromkeys(str(r.get("embedding_text") or "") for r in rows))
         return merged
 
-    def retrieve_policies(self, query: str, on: Optional[str] = None, k: int = 5, pool: int = POOL,
+    def retrieve_policies(self, query: str, on: Optional[str] = None, k: int = 5, pool: int = POLICY_POOL,
                           collection: Optional[str] = None, bm25_dir: Optional[str] = None) -> Dict[str, Any]:
-        """Return the `combo-x1` top-k sections for one customer question."""
+        """Benchmark ranking and clause retrieval, restricted to eligible customer policies."""
         try:
-            docs, model = self._search("policies", query, pool, policy_filter(query, on), collection, bm25_dir)
-            docs = section_docs(docs)
-            if not on:  # a pinned date already chose the version in force; only an undated search drops expired
-                docs = drop_expired(query, docs)
-            kept = keep_sections(docs, k)
-            final = xref_slots(kept, lambda sid: self._policy_section(sid, collection, query, on), slots=1, limit=k) if kept else []
+            # Decide eligibility from the full question once, including date/old-policy
+            # intent; a clause must never broaden or accidentally change that policy.
+            query_filter = policy_filter(query, on)
+            models_used = []
+
+            def search(text: str, limit: int):
+                docs, used_model = self._ranked_search(text, limit, ("policies",), query_filter, collection, bm25_dir)
+                models_used.append(used_model)
+                # Defense in depth for payloads, including test/adaptor stores.
+                return [doc for doc in docs if _eligible(doc, query, on)]
+
+            final = retrieve_sections(query, search, k=k, candidates=pool)
+            model = models_used[-1]
         except (EmbeddingUnavailable, RagIndexError) as exc:
             logger.warning("policy retrieval degraded: %s", exc)
             return {"status": "degraded", "degraded": True, "error": type(exc).__name__, "retrieved": [], "embedder": None}

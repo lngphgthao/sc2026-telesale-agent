@@ -4,6 +4,10 @@ Hệ thống trợ lý tư vấn bán hàng qua điện thoại bằng tiếng V
 
 Hệ thống được triển khai bằng Docker. **Quy trình thiết lập và đánh giá được trình bày tại mục 1–3.**
 
+## Dataset (audio và testset)
+
+Tải bộ dữ liệu audio và testset tại [Google Drive — Dataset SC2026](https://drive.google.com/drive/folders/1GW-IH6duAshUC2v_Pqka_umyLHGllWZz).
+
 ## Yêu cầu môi trường
 
 - Git và Docker (Docker Desktop hoặc Docker Engine kèm Compose v2). Không yêu cầu cài đặt riêng Python, Node.js hoặc Supabase.
