@@ -31,14 +31,14 @@ Khách (web, hotline, chat)
 
 ### Công nghệ và model
 
-| Thành phần | Công nghệ | Chạy ở đâu |
-| --- | --- | --- |
-| LLM (lập kế hoạch, kiểm tra, tóm tắt) | DeepSeek `deepseek-flash` | API, cần key |
-| Embedding | `BAAI/bge-m3` | Tại máy (CPU hoặc GPU) |
-| ASR | `hynt/Zipformer-30M-RNNT-6000h` (sherpa-onnx) | Tại máy (CPU) |
-| Vector DB | Qdrant 1.19 | Docker |
-| Cơ sở dữ liệu | PostgreSQL 17 + PostgREST | Docker |
-| Backend, frontend | FastAPI, LangGraph, Next.js | Docker |
+| Thành phần                            | Công nghệ                                     | Chạy ở đâu             |
+| ------------------------------------- | --------------------------------------------- | ---------------------- |
+| LLM (lập kế hoạch, kiểm tra, tóm tắt) | DeepSeek `deepseek-flash`                     | API, cần key           |
+| Embedding                             | `BAAI/bge-m3`                                 | Tại máy (CPU hoặc GPU) |
+| ASR                                   | `hynt/Zipformer-30M-RNNT-6000h` (sherpa-onnx) | Tại máy (CPU)          |
+| Vector DB                             | Qdrant 1.19                                   | Docker                 |
+| Cơ sở dữ liệu                         | PostgreSQL 17 + PostgREST                     | Docker                 |
+| Backend, frontend                     | FastAPI, LangGraph, Next.js                   | Docker                 |
 
 Không dùng TTS khi chạy hệ thống.
 
@@ -53,19 +53,19 @@ Mọi lệnh chạy từ thư mục gốc của repo, dùng được trên Power
 - Mạng Internet ở lần chạy đầu.
 - Cổng 3000, 8000 và 6333 còn trống.
 
-| Phần cứng | Tối thiểu (CPU) | Khuyến nghị (GPU) |
-| --- | --- | --- |
-| CPU | 6 nhân / 12 luồng | 6 nhân trở lên |
-| RAM cấp cho Docker | 3,5 GB (chạy được nhưng chậm) | 8 GB |
-| GPU | Không cần | NVIDIA, từ 4 GB VRAM |
-| Đĩa trống | 15 GB | 30 GB |
+| Phần cứng          | Tối thiểu (CPU)               | Khuyến nghị (GPU)    |
+| ------------------ | ----------------------------- | -------------------- |
+| CPU                | 6 nhân / 12 luồng             | 6 nhân trở lên       |
+| RAM cấp cho Docker | 3,5 GB (chạy được nhưng chậm) | 8 GB                 |
+| GPU                | Không cần                     | NVIDIA, từ 4 GB VRAM |
+| Đĩa trống          | 15 GB                         | 30 GB                |
 
 **Khi chấm hãy cấp tối thiểu 8 GB RAM cho Docker hoặc dùng GPU.** Xem [RAM và độ trễ](#ram-cấp-cho-docker-ảnh-hưởng-đến-độ-trễ).
 
 ### Bước 1. Lấy mã nguồn và điền key
 
 ```sh
-git clone https://github.com/tuannvhust/SC2026.git
+git clone https://github.com/sudocodewtmhcmc/sudocode-26-team-10.git
 cd SC2026
 cp .env.example .env
 ```
@@ -129,11 +129,11 @@ docker compose run --rm eval --scenarios reference/test_set/public_sample --conf
 docker compose run --rm --no-deps --entrypoint python eval reference/eval/reference_eval.py --scenarios reference/test_set/public_sample --trace runs/eval/full.jsonl --baseline runs/eval/baseline.jsonl --out runs/eval/report.json
 ```
 
-| Lệnh | Kết quả trong `runs/eval/` |
-| --- | --- |
-| 1 | `full.jsonl`: trace có bộ nhớ |
-| 2 | `baseline.jsonl`: trace không nạp bộ nhớ phiên trước, cùng model và tham số |
-| 3 | In bảng chỉ số và ghi `report.json` |
+| Lệnh | Kết quả trong `runs/eval/`                                                  |
+| ---- | --------------------------------------------------------------------------- |
+| 1    | `full.jsonl`: trace có bộ nhớ                                               |
+| 2    | `baseline.jsonl`: trace không nạp bộ nhớ phiên trước, cùng model và tham số |
+| 3    | In bảng chỉ số và ghi `report.json`                                         |
 
 Cạnh mỗi trace có `.run.json` (trạng thái), `.diagnostics.jsonl` và `.backend.log`.
 
@@ -145,10 +145,10 @@ docker compose run --rm -v "/duong/dan/bo_an:/app/btc" eval --scenarios btc --co
 
 Trên Windows ghi dạng `-v "D:/btc/bo_an:/app/btc"`.
 
-| Tùy chọn | Tác dụng |
-| --- | --- |
+| Tùy chọn               | Tác dụng                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------ |
 | `--scenario SAMPLE-01` | Chỉ chạy một kịch bản (khi chấm, các kịch bản không chạy bị tính là không đạt) |
-| `--overwrite` | Ghi đè file kết quả đã có |
+| `--overwrite`          | Ghi đè file kết quả đã có                                                      |
 
 Kết quả luôn nằm trong `runs/` trên máy host; `--out trace.jsonl` được ghi thành `runs/trace.jsonl`. Đường dẫn dùng dấu `/`, kể cả trên Windows.
 
@@ -175,23 +175,20 @@ Chi tiết hành vi runner: [docs/ASR_RUN.md](docs/ASR_RUN.md).
 ## Dùng thử trên web (không bắt buộc)
 
 1. Tạo tài khoản đăng nhập (mật khẩu từ 10 ký tự):
-
    ```sh
-   docker compose run --rm staff admin
+    docker compose run --rm staff admin
    ```
-
 2. Lệnh in ra một dòng dạng `admin|admin||...`. Thêm vào `.env` thành `STAFF_ACCOUNTS=<dòng đó>`.
 3. Bật hệ thống:
-
    ```sh
-   docker compose up -d
+    docker compose up -d
    ```
 
-| Địa chỉ | Nội dung |
-| --- | --- |
-| `http://localhost:3000` | Web |
-| `http://localhost:8000/docs` | Swagger của backend |
-| `http://localhost:6333/dashboard` | Qdrant |
+| Địa chỉ                           | Nội dung            |
+| --------------------------------- | ------------------- |
+| `http://localhost:3000`           | Web                 |
+| `http://localhost:8000/docs`      | Swagger của backend |
+| `http://localhost:6333/dashboard` | Qdrant              |
 
 Kịch bản thử:
 
@@ -205,11 +202,11 @@ Dữ liệu BTC lấy "hôm nay" là `2026-10-15`.
 
 Không cần tải tay: bước 4 tự tải. LLM dùng API DeepSeek nên không có trọng số.
 
-| Model | Dùng cho | Nguồn | Dung lượng | Lưu ở |
-| --- | --- | --- | --- | --- |
-| `BAAI/bge-m3` | Embedding RAG | Hugging Face | khoảng 2,3 GB | volume `huggingface_cache` |
-| `hynt/Zipformer-30M-RNNT-6000h` và bản streaming | ASR | Hugging Face | khoảng 80 MB | `.models/` |
-| Silero VAD, Reverb, ERes2Net | Tách đoạn, tách người nói | GitHub releases của `k2-fsa/sherpa-onnx` | khoảng 50 MB | `.models/` |
+| Model                                            | Dùng cho                  | Nguồn                                    | Dung lượng    | Lưu ở                      |
+| ------------------------------------------------ | ------------------------- | ---------------------------------------- | ------------- | -------------------------- |
+| `BAAI/bge-m3`                                    | Embedding RAG             | Hugging Face                             | khoảng 2,3 GB | volume `huggingface_cache` |
+| `hynt/Zipformer-30M-RNNT-6000h` và bản streaming | ASR                       | Hugging Face                             | khoảng 80 MB  | `.models/`                 |
+| Silero VAD, Reverb, ERes2Net                     | Tách đoạn, tách người nói | GitHub releases của `k2-fsa/sherpa-onnx` | khoảng 50 MB  | `.models/`                 |
 
 Muốn tải trước (ví dụ trước khi ngắt mạng): `docker compose run --rm init`. Bị Hugging Face giới hạn tải thì thêm `HF_TOKEN` vào `.env`. Phiên bản và SHA256 của model ASR: [model_assets.json](apps/api/src/vectoriis/modules/speech/model_assets.json).
 
@@ -224,37 +221,37 @@ Embedding BGE-M3, Qdrant, PostgreSQL và backend cùng dùng chung phần RAM c�
 
 ## Lệnh thường dùng và sự cố
 
-| Muốn | Lệnh |
-| --- | --- |
-| Xem tiến độ tải model và dựng index | `docker compose logs -f init` |
-| Xem log backend | `docker compose logs --tail=100 backend` |
-| Tắt, giữ dữ liệu | `docker compose down` |
-| Làm lại từ đầu (xóa database, index, cache model) | `docker compose down -v` |
-| Cập nhật sau khi đổi code | `docker compose build` |
+| Muốn                                              | Lệnh                                     |
+| ------------------------------------------------- | ---------------------------------------- |
+| Xem tiến độ tải model và dựng index               | `docker compose logs -f init`            |
+| Xem log backend                                   | `docker compose logs --tail=100 backend` |
+| Tắt, giữ dữ liệu                                  | `docker compose down`                    |
+| Làm lại từ đầu (xóa database, index, cache model) | `docker compose down -v`                 |
+| Cập nhật sau khi đổi code                         | `docker compose build`                   |
 
-| Triệu chứng | Cách xử lý |
-| --- | --- |
-| `port is already allocated` | Tắt chương trình đang giữ cổng 3000, 8000 hoặc 6333 |
-| `env file .env not found` | Làm bước 1 |
-| Agent chỉ trả câu chung chung, log báo lỗi 401 hoặc 402 | Key DeepSeek sai hoặc hết số dư |
-| Rất chậm hoặc container bị tắt giữa chừng | Tăng RAM cho Docker, hoặc dùng GPU |
-| Không đăng nhập được web | Chưa đặt `STAFF_ACCOUNTS`, hoặc chưa chạy lại `docker compose up -d` sau khi đặt |
+| Triệu chứng                                             | Cách xử lý                                                                       |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `port is already allocated`                             | Tắt chương trình đang giữ cổng 3000, 8000 hoặc 6333                              |
+| `env file .env not found`                               | Làm bước 1                                                                       |
+| Agent chỉ trả câu chung chung, log báo lỗi 401 hoặc 402 | Key DeepSeek sai hoặc hết số dư                                                  |
+| Rất chậm hoặc container bị tắt giữa chừng               | Tăng RAM cho Docker, hoặc dùng GPU                                               |
+| Không đăng nhập được web                                | Chưa đặt `STAFF_ACCOUNTS`, hoặc chưa chạy lại `docker compose up -d` sau khi đặt |
 
 Không chia sẻ output của `docker compose config`: lệnh này in cả key trong `.env`.
 
 ## Cấu trúc dự án
 
-| Thư mục | Nội dung |
-| --- | --- |
-| `apps/api/` | Backend: agent, bộ nhớ, tool, RAG, ASR |
-| `apps/web/` | Giao diện Next.js |
-| `tools/evaluation/` | Chạy kịch bản và chấm điểm |
-| `tools/data-generation/` | Sinh dataset hội thoại |
-| `reference/` | Gói dữ liệu BTC |
-| `datasets/` | Dataset và bộ test của nhóm |
-| `supabase/` | Schema, migration, dữ liệu mẫu |
-| `compose.yaml`, `compose.gpu.yaml`, `docker/` | Chạy bằng Docker |
-| `config.env` | Cấu hình không bí mật |
+| Thư mục                                       | Nội dung                               |
+| --------------------------------------------- | -------------------------------------- |
+| `apps/api/`                                   | Backend: agent, bộ nhớ, tool, RAG, ASR |
+| `apps/web/`                                   | Giao diện Next.js                      |
+| `tools/evaluation/`                           | Chạy kịch bản và chấm điểm             |
+| `tools/data-generation/`                      | Sinh dataset hội thoại                 |
+| `reference/`                                  | Gói dữ liệu BTC                        |
+| `datasets/`                                   | Dataset và bộ test của nhóm            |
+| `supabase/`                                   | Schema, migration, dữ liệu mẫu         |
+| `compose.yaml`, `compose.gpu.yaml`, `docker/` | Chạy bằng Docker                       |
+| `config.env`                                  | Cấu hình không bí mật                  |
 
 Compose gồm: `db` và `migrate` (database), `rest` và `supabase-api` (API kiểu Supabase, chỉ trong mạng nội bộ), `qdrant`, `init` (tải model, dựng index rồi thoát), `backend`, `frontend`; `eval` và `staff` chỉ chạy khi gọi.
 
