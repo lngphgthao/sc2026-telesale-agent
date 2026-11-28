@@ -156,6 +156,14 @@ Tạo tài khoản đăng nhập với mật khẩu có tối thiểu 10 ký t�
 
 Lệnh ở bước 1 trả về một chuỗi có định dạng `admin|admin||...`. Gán chuỗi này cho biến `STAFF_ACCOUNTS` trong `.env`.
 
+Nếu chạy frontend trực tiếp bằng npm, có thể tạo và lưu tài khoản vào `.env` ở gốc repo bằng một lệnh (nhập mật khẩu khi được hỏi):
+
+```sh
+npm --prefix apps/web run staff:setup -- admin
+```
+
+Thêm `--generate` để tạo mật khẩu ngẫu nhiên và hiển thị một lần trong terminal. Lệnh chỉ lưu hash có salt, giữ nguyên cấu hình khác và không ghi đè tài khoản đã tồn tại. Frontend đọc `STAFF_ACCOUNTS` ở phía server; khởi động lại `npm --prefix apps/web run dev` sau khi setup.
+
 ### Bước 3. Khởi động hệ thống
 
 ```sh
