@@ -6,6 +6,7 @@
 		"dev": "next dev -p 3000",
 		"build": "next build",
 		"start": "next start -p 3000",
+		"staff:setup": "node scripts/setup-staff.mjs",
 		"typecheck": "tsc --noEmit --incremental false",
 		"test": "node scripts/test.mjs"
 	},
