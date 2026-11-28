@@ -21,6 +21,7 @@ from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, text
 from vectoriis.agent.timing import timed, timing_span
+from vectoriis.agent.addressing import stored_honorific
 from vectoriis.common.identifiers import new_order_id, next_callback_id, next_customer_id, next_request_id, next_ticket_id
 try:
     from supabase import Client, ClientOptions, create_client
@@ -1052,7 +1053,7 @@ def crm_create_customer_if_absent(
             "error": "invalid_name",
         }
 
-    clean_honorific = honorific.strip() if isinstance(honorific, str) and honorific.strip() else None
+    clean_honorific = stored_honorific(honorific)
 
     name_tokens = clean_name.split()
     preferred_name = name_tokens[-1] if len(name_tokens) > 1 else clean_name
