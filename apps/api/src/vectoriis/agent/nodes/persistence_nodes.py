@@ -112,9 +112,13 @@ def _tool_results(messages: List[BaseMessage]) -> List[Dict[str, Any]]:
 
 
 def _identity_snapshot(state: AgentState) -> Dict[str, Any]:
+    from vectoriis.agent.addressing import stored_honorific
+
     customer_info = state.get("customer_info") or {}
     fields = ("phone", "name", "honorific", "channel", "zalo_id", "fb_id", "identities")
     identity = {key: customer_info[key] for key in fields if key in customer_info}
+    if "honorific" in identity:
+        identity["honorific"] = stored_honorific(identity["honorific"])
     identity["customer_id"] = state.get("customer_id")
     identity["identity_attempts"] = int(state.get("identity_attempts") or 0)
     identity["needs_identity"] = bool(state.get("needs_identity"))

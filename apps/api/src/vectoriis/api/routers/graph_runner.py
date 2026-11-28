@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import ast
 import json
 import logging
@@ -206,6 +208,9 @@ def invoke_customer_turn(**kwargs) -> Dict[str, Any]:
     from vectoriis.agent.guardrails.privacy import install_log_filter
     info = dict(kwargs.get("customer_info") or {})
     info.pop("_call_brief_started_perf", None)
+    # The BTC data has its own "today"; with the real date every promotion in it has expired.
+    if not info.get("call_date") and os.getenv("BUSINESS_DATE", "").strip():
+        info["call_date"] = os.getenv("BUSINESS_DATE").strip()
     call_date = str(info.get("call_date") or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date().isoformat())
     on_reply = kwargs.pop("on_reply_ready", None)
     kwargs.pop("on_tool_result", None)

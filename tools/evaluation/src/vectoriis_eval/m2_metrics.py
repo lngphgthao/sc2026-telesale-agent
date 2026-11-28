@@ -22,9 +22,37 @@ def logical_key(row: dict) -> tuple:
     return tuple(row[key] for key in ("run_id", "config", "scenario_id", "call", "turn"))
 
 
+def _assign_calls(actual: list[dict], targets: list[dict], name_only_count: int = 0) -> dict[int, int]:
+    """Maximum one-to-one matching; required name matches precede optional exact matches."""
+    assigned: dict[int, int] = {}
+
+    def exact(target: dict, call: dict) -> bool:
+        return official.args_match(target.get("args_match", {}), call.get("args", {}))
+
+    def match(target_index: int, visited: set[int]) -> bool:
+        target = targets[target_index]
+        # Prefer correct parameters even when this metric only requires the tool name.
+        candidates = sorted(range(len(actual)), key=lambda index: not exact(target, actual[index]))
+        for actual_index in candidates:
+            call = actual[actual_index]
+            if (actual_index in visited or call["name"] != target["name"]
+                    or (target_index >= name_only_count and not exact(target, call))):
+                continue
+            visited.add(actual_index)
+            if actual_index not in assigned or match(assigned[actual_index], visited):
+                assigned[actual_index] = target_index
+                return True
+        return False
+
+    for index in range(len(targets)):
+        match(index, set())
+    return assigned
+
+
 def tool_metrics(rows: list[dict], labels: list[dict], trace_sha256: str) -> dict:
     """Ghép một-một từng lần gọi, giữ FP/FN và tham số thành hai kết quả riêng."""
     expected = {}
+    allowed = {}
     for label in labels:
         key = logical_key(label)
         if key in expected:
@@ -34,7 +62,11 @@ def tool_metrics(rows: list[dict], labels: list[dict], trace_sha256: str) -> dic
         if label.get("complete") is not True or not isinstance(label.get("expected_tools"), list):
             raise ValueError("Nhãn phải mô tả đầy đủ tools, gồm danh sách rỗng khi không cần tool")
         expected[key] = label["expected_tools"]
+        if not isinstance(label.get("allowed_tools", []), list):
+            raise ValueError("allowed_tools phải là danh sách tool được phép, không bắt buộc")
+        allowed[key] = label.get("allowed_tools", [])
     tp = fp = fn = args_ok = args_n = labeled_turns = 0
+    allowed_calls = actual_calls = 0
     missing = []
     for row in rows:
         key = logical_key(row)
@@ -44,27 +76,16 @@ def tool_metrics(rows: list[dict], labels: list[dict], trace_sha256: str) -> dic
         labeled_turns += 1
         actual = list(row.get("tool_calls", []))
         targets = expected[key]
-        actual_names = Counter(call["name"] for call in actual)
-        expected_names = Counter(call["name"] for call in targets)
-        tp += sum((actual_names & expected_names).values())
-        fp += sum((actual_names - expected_names).values())
-        fn += sum((expected_names - actual_names).values())
+        assigned = _assign_calls(actual, targets + allowed[key], name_only_count=len(targets))
+        required_matches = sum(index < len(targets) for index in assigned.values())
+        optional_matches = len(assigned) - required_matches
+        tp += required_matches
+        allowed_calls += optional_matches
+        actual_calls += len(actual)
+        fp += len(actual) - len(assigned)
+        fn += len(targets) - required_matches
         args_n += len(targets)
-        assigned = {}
-
-        def match(target_index: int, visited: set[int]) -> bool:
-            target = targets[target_index]
-            for actual_index, call in enumerate(actual):
-                if (actual_index in visited or call["name"] != target["name"]
-                        or not official.args_match(target.get("args_match", {}), call.get("args", {}))):
-                    continue
-                visited.add(actual_index)
-                if actual_index not in assigned or match(assigned[actual_index], visited):
-                    assigned[actual_index] = target_index
-                    return True
-            return False
-
-        args_ok += sum(match(index, set()) for index in range(len(targets)))
+        args_ok += len(_assign_calls(actual, targets))
     precision = tp / (tp + fp) if tp + fp else None
     recall = tp / (tp + fn) if tp + fn else None
     f1 = 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else None
@@ -75,6 +96,8 @@ def tool_metrics(rows: list[dict], labels: list[dict], trace_sha256: str) -> dic
             "tp": tp, "fp": fp, "fn": fn,
             "parameter_exact_match": args_ok / args_n if args_n else None,
             "matched_parameters": args_ok, "expected_calls": args_n,
+            "actual_calls": actual_calls, "allowed_calls": allowed_calls,
+            "allowed_tools_policy": "one_to_one_name_and_args; ignored_in_precision_recall; absence_not_fn",
             "labeled_turns": labeled_turns, "unlabeled_turns": len(missing),
             "status": "reviewed" if rows and not missing else "provisional"}
 
