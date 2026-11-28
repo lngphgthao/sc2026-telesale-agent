@@ -52,7 +52,7 @@ sequenceDiagram
     A-->>C: JSON hoặc các sự kiện SSE
 ```
 
-Các bước chuẩn bị cần chú ý trong [graph_runner.py](../backend/src/api/routers/graph_runner.py).
+Các bước chuẩn bị cần chú ý trong [graph_runner.py](../apps/api/src/vectoriis/api/routers/graph_runner.py).
 
 1. Xác nhận hoặc tạo session và cấp `turn_id`. Với lượt đủ điều kiện, durable execution record kiểm tra fingerprint để phát lại kết quả đã hoàn tất và ngăn thực thi lặp.
 2. Ưu tiên live state trong process. Nếu thiếu, đọc tối đa 20 event của phiên để dựng lại hội thoại, identity, context và evidence. Dòng được đặt trước cho lượt hiện tại được loại khỏi lịch sử.
@@ -64,7 +64,7 @@ Các bước chuẩn bị cần chú ý trong [graph_runner.py](../backend/src/a
 
 ## 3. Sơ đồ node và các nhánh
 
-Tên trong sơ đồ khớp với node đăng ký ở [builder.py](../backend/src/graph/builder.py). Nhãn trên mũi tên mô tả quyết định của hàm routing.
+Tên trong sơ đồ khớp với node đăng ký ở [builder.py](../apps/api/src/vectoriis/agent/builder.py). Nhãn trên mũi tên mô tả quyết định của hàm routing.
 
 ```mermaid
 flowchart TD
@@ -105,9 +105,9 @@ flowchart TD
 
 | Tên trong kế hoạch harness | Code hiện tại |
 |---|---|
-| Gateway | [api/gateway/](../backend/src/api/gateway): `rate_limit`, `dedup`, `pii_tagging`, gọi từ router chat/sessions. Chưa có xác thực người dùng cuối |
+| Gateway | [api/gateway/](../apps/api/src/vectoriis/api/gateway): `rate_limit`, `dedup`, `pii_tagging`, gọi từ router chat/sessions. Chưa có xác thực người dùng cuối |
 | Intake Router | `input_guardrail`: luật deterministic trước, model sau |
-| Planner Dispatcher | node `dispatch`, [router.py](../backend/src/graph/router.py). **Shadow mode**: chỉ ghi `planner_route`, `plan_step` vẫn là planner duy nhất với toàn bộ tool |
+| Planner Dispatcher | node `dispatch`, [router.py](../apps/api/src/vectoriis/agent/router.py). **Shadow mode**: chỉ ghi `planner_route`, `plan_step` vẫn là planner duy nhất với toàn bộ tool |
 | Retrieval Gate | `lookup_gate.py` và node `prefetch` |
 | Policy Guardrail | `tool_gates.py` cùng `tools/shared_rules.py` |
 | Tool Deduplication | `evidence.py` |
@@ -115,7 +115,7 @@ flowchart TD
 
 **Gateway.** `/api/chat` và `/api/sessions/{id}/turns` trả `429` kèm `Retry-After` khi vượt hạn mức theo phiên, khách hoặc IP; request eval có token hợp lệ được miễn. Bộ đếm nằm trong bộ nhớ của từng process, và IP là của proxy hoặc worker Telegram chứ không phải của khách cuối. Cùng nội dung gửi lại trong cùng phiên khi lượt đầu còn chạy (trong `GATEWAY_DEBOUNCE_SECONDS`): `/api/chat` không có khóa idempotency trả chung một kết quả, API lượt trả `409 TURN_IN_PROGRESS`. Gateway không sửa payload; access log của uvicorn được che PII.
 
-**Dispatcher.** Chọn `care` (khiếu nại, đổi trả, bảo hành, phản đối, hẹn gọi lại), `order` (chốt, giao hàng, đơn còn thiếu thông tin) hoặc `consultation` (mặc định). Quyết định nằm ở state, log `[GATE]` và `eval_evidence.router_decision`. Đo lệch bằng `python eval/router_report.py <trace.jsonl>`; nhãn tham chiếu suy từ tool đã chạy nên chỉ là ước lượng.
+**Dispatcher.** Chọn `care` (khiếu nại, đổi trả, bảo hành, phản đối, hẹn gọi lại), `order` (chốt, giao hàng, đơn còn thiếu thông tin) hoặc `consultation` (mặc định). Quyết định nằm ở state, log `[GATE]` và `eval_evidence.router_decision`. Đo lệch bằng `python -m vectoriis_eval.router_report <trace.jsonl>`; nhãn tham chiếu suy từ tool đã chạy nên chỉ là ước lượng.
 
 **Fast Ack.** Trong cùng node, nếu lượt là `order` hoặc có câu hỏi cần tra, SSE phát một câu template bằng sự kiện `ack` riêng (không phải `delta`/`token`, không vào transcript, trace hay guardrail). `eval_evidence.ack_ms` đo riêng với TTFT. Tắt bằng `FAST_ACK_ENABLED=false`.
 
@@ -159,7 +159,7 @@ flowchart TD
 
 Trong guest mode, `invoke_checked` chỉ cho qua nhóm `catalog.search`, `inventory.check`, `policy.lookup` và `handoff.transfer`. Các tool còn lại trả `identity_required`. Bản thân handoff vẫn cần SĐT hợp lệ trước khi gửi được yêu cầu.
 
-Code nhận diện nằm ở [input_nodes.py](../backend/src/graph/nodes/input_nodes.py). Các quyết định nhánh nằm ở `route_after_identity` và `route_after_call_brief` trong builder.
+Code nhận diện nằm ở [input_nodes.py](../apps/api/src/vectoriis/agent/nodes/input_nodes.py). Các quyết định nhánh nằm ở `route_after_identity` và `route_after_call_brief` trong builder.
 
 ## 6. State, brief và bộ nhớ
 
@@ -181,7 +181,7 @@ Ba lớp memory phục vụ các thời điểm khác nhau.
 
 `build_call_brief` ưu tiên brief hợp lệ của cùng phiên, rồi snapshot có sẵn, sau đó đọc profile và tối đa năm episode gần nhất. Một số lần đọc profile/episode được chạy song song. Brief có thông tin nguồn, trạng thái memory và cảnh báo khi chỉ tải được một phần. Giá/tồn của sản phẩm đã tư vấn có bước xác minh hiện tại khi dựng brief. `refresh_call_brief` chỉ cập nhật từ state hiện có.
 
-`update_context` hiện giữ và chuyển tiếp structured facts, bản gốc và bản chuẩn hóa của tin nhắn. Việc đọc ý định và chọn tool thuộc planner. Giá, khuyến mại, tồn kho và lịch callback cần đối chiếu kết quả nghiệp vụ. [State](../backend/src/graph/state.py), [context](../backend/src/graph/context.py) và [evidence](../backend/src/graph/evidence.py) là các điểm đọc tiếp.
+`update_context` hiện giữ và chuyển tiếp structured facts, bản gốc và bản chuẩn hóa của tin nhắn. Việc đọc ý định và chọn tool thuộc planner. Giá, khuyến mại, tồn kho và lịch callback cần đối chiếu kết quả nghiệp vụ. [State](../apps/api/src/vectoriis/agent/state.py), [context](../apps/api/src/vectoriis/agent/context.py) và [evidence](../apps/api/src/vectoriis/agent/evidence.py) là các điểm đọc tiếp.
 
 ## 7. Planner, tool và MCP
 
@@ -211,9 +211,9 @@ sequenceDiagram
     end
 ```
 
-Graph gọi MCP trong cùng process qua `create_connected_server_and_client_session`. Năm server là `mcp-crm`, `mcp-catalog`, `mcp-memory`, `mcp-order` và `mcp-knowledge`. HTTP `/mcp/...` chỉ mount khi `MCP_HTTP_ENABLED=true` và không kiểm token ứng dụng. Tool giả trong test có thể được gọi local. [MCP implementation](../backend/src/mcp_servers.py)
+Graph gọi MCP trong cùng process qua `create_connected_server_and_client_session`. Năm server là `mcp-crm`, `mcp-catalog`, `mcp-memory`, `mcp-order` và `mcp-knowledge`. HTTP `/mcp/...` chỉ mount khi `MCP_HTTP_ENABLED=true` và không kiểm token ứng dụng. Tool giả trong test có thể được gọi local. [MCP implementation](../apps/api/src/vectoriis/integrations/mcp.py)
 
-Các ràng buộc ở [tool_execution.py](../backend/src/graph/tool_execution.py) cần giữ khi thay đổi flow.
+Các ràng buộc ở [tool_execution.py](../apps/api/src/vectoriis/agent/tool_execution.py) cần giữ khi thay đổi flow.
 
 - `on` lấy từ ngày nghiệp vụ của request. Customer và provenance phải khớp phiên đã resolve.
 - Read tool chạy song song tối đa hai worker. Trước write, executor chờ read đang chạy xong. Write trong một batch được thực thi tuần tự.
@@ -233,11 +233,11 @@ Planner hiện trả câu tiếng Việt dạng prose. Khi model trả `tool_cal
 
 `output_guardrail` chạy sau planner, kiểm cấu trúc phản hồi, một số mâu thuẫn policy bằng code và gọi DeepSeek review câu trả lời theo evidence. Review chỉ dùng client DeepSeek trực tiếp, nên thiếu client hoặc lỗi review dẫn đến verdict không đạt. Khi verdict không đạt, graph tăng retry và cho planner sửa tối đa hai lần. Khi hết retry, một quyết định model riêng chọn handoff nếu cần người, còn lại dùng `safe_fallback`.
 
-`finalize_reply` kiểm nguồn phản hồi trước persistence. Các nhánh intake, hỏi danh tính, handoff và fallback có nguồn riêng; planner phải có `output_valid=True`. Cổng cuối trong graph runner kiểm lại quyền phát và đối chiếu nội dung đã phát với phản hồi cuối. Source được reset đầu mỗi lượt, replay dùng kết quả đã lưu. Timing protocol v2 và cách đọc span được mô tả trong [hướng dẫn eval](../eval/README.md).
+`finalize_reply` kiểm nguồn phản hồi trước persistence. Các nhánh intake, hỏi danh tính, handoff và fallback có nguồn riêng; planner phải có `output_valid=True`. Cổng cuối trong graph runner kiểm lại quyền phát và đối chiếu nội dung đã phát với phản hồi cuối. Source được reset đầu mỗi lượt, replay dùng kết quả đã lưu. Timing protocol v2 và cách đọc span được mô tả trong [hướng dẫn eval](../tools/evaluation/README.md).
 
 ### Handoff
 
-Handoff tạo brief gồm nội dung đã trao đổi, sản phẩm/giá lịch sử, vấn đề còn mở và hướng xử lý tiếp. Chỉ thông báo gửi thành công khi tool trả `queued` hoặc `success`. Nếu thiếu SĐT hợp lệ, node hỏi bổ sung và lưu lượt. `handoff_state` cùng durable effect giúp dùng lại yêu cầu đã gửi trong cùng phiên. [Safety nodes](../backend/src/graph/nodes/safety_nodes.py)
+Handoff tạo brief gồm nội dung đã trao đổi, sản phẩm/giá lịch sử, vấn đề còn mở và hướng xử lý tiếp. Chỉ thông báo gửi thành công khi tool trả `queued` hoặc `success`. Nếu thiếu SĐT hợp lệ, node hỏi bổ sung và lưu lượt. `handoff_state` cùng durable effect giúp dùng lại yêu cầu đã gửi trong cùng phiên. [Safety nodes](../apps/api/src/vectoriis/agent/nodes/safety_nodes.py)
 
 ## 9. Lưu lượt và đóng phiên
 
@@ -261,7 +261,7 @@ Có hai đường đóng phiên.
 1. **API end phiên** gọi `finalize_session` rồi `persist_call_node`, đọc kết quả để trả trạng thái `finalized`, `already_finalized` hoặc `empty_session` cùng warning nếu có.
 2. **Request mang `session_ended=True`** có thể tạo daemon thread qua `schedule_session_commit` sau graph. Thread giữ context request/eval và ghi episode/profile nền. Cờ được đặt ở state phản hồi chưa đủ xác nhận thread ghi thành công.
 
-`persist_call_node` đọc tối đa 1.000 event, tổng hợp episode, gọi `memory.close_episode`, lưu episode rồi commit profile fact đủ điều kiện. Nếu đã có episode với cùng tập event ID thì trả `already_finalized`. Profile có thể gặp lỗi sau khi episode đã lưu và trả `persistence_warning`. Nguồn để kiểm tra thứ tự và trường hợp lỗi là [persistence_nodes.py](../backend/src/graph/nodes/persistence_nodes.py).
+`persist_call_node` đọc tối đa 1.000 event, tổng hợp episode, gọi `memory.close_episode`, lưu episode rồi commit profile fact đủ điều kiện. Nếu đã có episode với cùng tập event ID thì trả `already_finalized`. Profile có thể gặp lỗi sau khi episode đã lưu và trả `persistence_warning`. Nguồn để kiểm tra thứ tự và trường hợp lỗi là [persistence_nodes.py](../apps/api/src/vectoriis/agent/nodes/persistence_nodes.py).
 
 ## 10. Kết quả review và giới hạn hiện tại
 
@@ -299,21 +299,21 @@ Bốn sơ đồ đã được đối chiếu với luồng code, gồm đủ 14 
 
 Các file test để thành viên tra theo vấn đề.
 
-- [Graph controls](../backend/tests/unit/test_graph_controls.py) cho ngân sách, tool boundary, privacy, evidence và guardrail.
-- [Graph regressions](../backend/tests/unit/test_graph_regressions.py) cho identity, context, cache và các lỗi đã gặp.
-- [Graph workflow](../backend/tests/integration/test_graph_workflow.py) cho routing, stream và vòng đời lượt/phiên.
-- [API contracts](../backend/tests/integration/test_api_contracts.py) cho HTTP, replay, SSE và end session trên SQLite cô lập.
-- [Session lifecycle](../backend/tests/integration/test_session_lifecycle.py) cho điều kiện mở/đóng và sở hữu phiên.
+- [Graph controls](../apps/api/tests/unit/test_graph_controls.py) cho ngân sách, tool boundary, privacy, evidence và guardrail.
+- [Graph regressions](../apps/api/tests/unit/test_graph_regressions.py) cho identity, context, cache và các lỗi đã gặp.
+- [Graph workflow](../apps/api/tests/integration/test_graph_workflow.py) cho routing, stream và vòng đời lượt/phiên.
+- [API contracts](../apps/api/tests/integration/test_api_contracts.py) cho HTTP, replay, SSE và end session trên SQLite cô lập.
+- [Session lifecycle](../apps/api/tests/integration/test_session_lifecycle.py) cho điều kiện mở/đóng và sở hữu phiên.
 
 ## 12. Đọc code theo câu hỏi
 
 | Câu hỏi của thành viên | Đọc ở đâu |
 |---|---|
-| Vì sao graph rẽ vào nhánh này? | [builder.py](../backend/src/graph/builder.py) |
-| Vì sao hỏi lại tên/SĐT hoặc không nạp lịch sử? | [input_nodes.py](../backend/src/graph/nodes/input_nodes.py) |
-| Model nhận context gì và vì sao chọn tool? | [planner.py](../backend/src/graph/nodes/planner.py) |
-| Vì sao tool bị chặn hoặc được gọi lại từ cache? | [tool_execution.py](../backend/src/graph/tool_execution.py), [evidence.py](../backend/src/graph/evidence.py) |
-| Vì sao câu trả lời bị từ chối hoặc chuyển người? | [safety_nodes.py](../backend/src/graph/nodes/safety_nodes.py) |
-| Vì sao phiên sau thiếu fact? | [persistence_nodes.py](../backend/src/graph/nodes/persistence_nodes.py), [Postgres store](../backend/src/memory/working/postgres_store.py) |
-| Vì sao request replay, stream hoặc khôi phục khác dự kiến? | [graph_runner.py](../backend/src/api/routers/graph_runner.py), [sessions.py](../backend/src/api/routers/sessions.py) |
-| Cần xem checklist nghiệm thu ở đâu? | [eval README](../eval/README.md) |
+| Vì sao graph rẽ vào nhánh này? | [builder.py](../apps/api/src/vectoriis/agent/builder.py) |
+| Vì sao hỏi lại tên/SĐT hoặc không nạp lịch sử? | [input_nodes.py](../apps/api/src/vectoriis/agent/nodes/input_nodes.py) |
+| Model nhận context gì và vì sao chọn tool? | [planner.py](../apps/api/src/vectoriis/agent/nodes/planner.py) |
+| Vì sao tool bị chặn hoặc được gọi lại từ cache? | [tool_execution.py](../apps/api/src/vectoriis/agent/tool_execution.py), [evidence.py](../apps/api/src/vectoriis/agent/evidence.py) |
+| Vì sao câu trả lời bị từ chối hoặc chuyển người? | [safety_nodes.py](../apps/api/src/vectoriis/agent/nodes/safety_nodes.py) |
+| Vì sao phiên sau thiếu fact? | [persistence_nodes.py](../apps/api/src/vectoriis/agent/nodes/persistence_nodes.py), [Postgres store](../apps/api/src/vectoriis/modules/memory/working/postgres_store.py) |
+| Vì sao request replay, stream hoặc khôi phục khác dự kiến? | [graph_runner.py](../apps/api/src/vectoriis/api/routers/graph_runner.py), [sessions.py](../apps/api/src/vectoriis/api/routers/sessions.py) |
+| Cần xem checklist nghiệm thu ở đâu? | [eval README](../tools/evaluation/README.md) |

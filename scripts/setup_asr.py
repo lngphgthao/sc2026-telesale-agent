@@ -94,7 +94,6 @@ def install_diarization() -> None:
 
 def run(*args: str, python: Path | None = None) -> None:
     env = os.environ.copy()
-    env["PYTHONPATH"] = str(ROOT / "backend")
     command = [str(python or VENV_PYTHON), *args]
     print("Running:", " ".join(command), flush=True)
     subprocess.run(command, cwd=ROOT, env=env, check=True)
@@ -126,17 +125,16 @@ def main() -> None:
         subprocess.run([sys.executable, "-m", "venv", str(ROOT / ".venv")],
                        cwd=ROOT, check=True)
     if not args.skip_pip:
-        run("-m", "pip", "install", "-r", "backend/requirements.txt")
+        run("-m", "pip", "install", "-e", "./apps/api")
 
-    run("-m", "src.asr.download_model")
-    run("-m", "src.asr.streaming.download_model")
+    run("-m", "vectoriis.modules.speech.download_model")
+    run("-m", "vectoriis.modules.speech.streaming.download_model")
     if args.with_vad or args.with_diarization:
         install_vad()
     if args.with_diarization:
         install_diarization()
     if args.with_qwen:
-        sys.path.insert(0, str(ROOT / "backend"))
-        from src.asr.corrections.qwen_client import locate_server
+        from vectoriis.modules.speech.corrections.qwen_client import locate_server
 
         if not locate_server():
             winget = shutil.which("winget") if os.name == "nt" else None
@@ -147,17 +145,17 @@ def main() -> None:
                            cwd=ROOT, check=True)
         if not locate_server():
             parser.exit(1, "llama-server was installed but not found. Reopen the terminal and rerun setup.\n")
-        run("-m", "src.asr.corrections.download_model")
+        run("-m", "vectoriis.modules.speech.corrections.download_model")
 
     # Verify in the project venv, one component per process to release model memory.
     checks = [
-        ("offline ASR", "from src.asr.audio.zipformer_engine import ZipFormerEngine; from pathlib import Path; ZipFormerEngine(Path('.models/zipformer-30m-rnnt')).load_model()"),
-        ("streaming ASR", "from src.asr.streaming.recognizer import load_recognizer; load_recognizer('.models/zipformer-30m-rnnt-streaming')"),
+        ("offline ASR", "from vectoriis.modules.speech.audio.zipformer_engine import ZipFormerEngine; from pathlib import Path; ZipFormerEngine(Path('.models/zipformer-30m-rnnt')).load_model()"),
+        ("streaming ASR", "from vectoriis.modules.speech.streaming.recognizer import load_recognizer; load_recognizer('.models/zipformer-30m-rnnt-streaming')"),
     ]
     if args.with_vad or args.with_diarization:
         checks.append(("Silero VAD", "import sherpa_onnx; c=sherpa_onnx.VadModelConfig(); c.silero_vad.model='.models/silero-vad/silero_vad.onnx'; c.sample_rate=16000; sherpa_onnx.VoiceActivityDetector(c, buffer_size_in_seconds=35)"))
     if args.with_diarization:
-        checks.append(("diarization", "from src.asr.audio.diarization import _Models, SEGMENTATION_MODEL, EMBEDDING_MODEL; _Models(str(SEGMENTATION_MODEL), str(EMBEDDING_MODEL), 2)"))
+        checks.append(("diarization", "from vectoriis.modules.speech.audio.diarization import _Models, SEGMENTATION_MODEL, EMBEDDING_MODEL; _Models(str(SEGMENTATION_MODEL), str(EMBEDDING_MODEL), 2)"))
     for name, code in checks:
         print(f"Checking {name}...", flush=True)
         try:

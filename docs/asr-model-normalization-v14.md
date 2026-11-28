@@ -12,7 +12,7 @@ Scope: first proposal, product names and identifiers only.
   Offsets are relative to text_before in each trace entry; edits run right-to-left.
 - Raw ASR remains unchanged.
 
-Validation: tests under backend/tests/unit/test_asr_model_mentions.py plus existing
+Validation: tests under apps/api/tests/unit/test_asr_model_mentions.py plus existing
 entity, model correction and shoe regression suites. Test output:
 runs/asr-v14-model-fix/tests.txt. Pre-edit source backups are in that directory.
 

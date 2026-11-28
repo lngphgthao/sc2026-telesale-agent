@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "BTC-cap-nhat-11-2026" / "eval" / "run_rag_eval.py"
+SCRIPT = ROOT / "reference" / "eval" / "run_rag_eval.py"
 
 
 def _load():
@@ -55,7 +55,7 @@ def test_chat_clients_exclude_gemini_and_groq(monkeypatch):
         def bind(self, **kwargs):
             return kwargs
 
-    monkeypatch.setitem(sys.modules, "src.config", SimpleNamespace(
+    monkeypatch.setitem(sys.modules, "vectoriis.bootstrap", SimpleNamespace(
         deepseek_llm=Client(), openai_llm=Client(), llm=Client(), groq_llm=Client()))
     assert _load()._llm_clients() == [
         {"max_tokens": 300}, {"max_tokens": 300}]

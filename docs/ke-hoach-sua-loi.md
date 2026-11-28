@@ -4,7 +4,7 @@
 
 Vòng 0 thử (`runs/r0-1126`) và chat thử trên web cho thấy điểm tự động cao (TSR 93,8%) nhưng còn lỗi đọc sai sản phẩm, mất địa chỉ, TTFT p95 5 s (ngưỡng 3 s) và câu trả lời máy móc. Cần sửa xong **trước** khi chạy lại vòng 0, rồi đóng băng code tới hết vòng 1.
 
-**Trạng thái (27/11/2026):** đã sửa code các mục 1–14 và bổ sung test hồi quy. Đang kiểm chứng toàn bộ unit test và các kịch bản thực tế; chưa đóng băng code hay tuyên bố đạt TTFT/CCR. Mã `SC-xx` là kịch bản trong `data_gen/output/test_set/scenarios`; `runs/` chỉ có trên máy đã chạy (không commit).
+**Trạng thái (27/11/2026):** đã sửa code các mục 1–14 và bổ sung test hồi quy. Đang kiểm chứng toàn bộ unit test và các kịch bản thực tế; chưa đóng băng code hay tuyên bố đạt TTFT/CCR. Mã `SC-xx` là kịch bản trong `datasets/telesales-v1/test_set/scenarios`; `runs/` chỉ có trên máy đã chạy (không commit).
 
 ### Tiến độ triển khai
 
@@ -31,17 +31,17 @@ Vòng 0 thử (`runs/r0-1126`) và chat thử trên web cho thấy điểm tự 
 
 | # | Lỗi và nguyên nhân | Cách sửa | Kiểm tra |
 |---|---|---|---|
-| 1 | `SC-50` đọc ghế ô tô thành "máy hút sữa": kết quả tool chỉ có SKU | Thêm `product_name` vào kết quả `pricing_get_quote`, `pricing_quote_order`, `inventory_check`, `order_create` (`tools/tool_repository.py`), lấy tên bằng `_parent(sku)` như `graph/nodes/prefetch.py` | Unit test kết quả có tên; chạy lại `SC-50`, `SC-52` |
+| 1 | `SC-50` đọc ghế ô tô thành "máy hút sữa": kết quả tool chỉ có SKU | Thêm `product_name` vào kết quả `pricing_get_quote`, `pricing_quote_order`, `inventory_check`, `order_create` (`modules/commerce/repository.py`), lấy tên bằng `_parent(sku)` như `agent/nodes/prefetch.py` | Unit test kết quả có tên; chạy lại `SC-50`, `SC-52` |
 | 2 | `SC-27` nói AX40 không đủ cho 25 m²: `catalog_search` cắt `hydrated[:5]` làm rớt AX40, báo giá không có thông số | Thêm `attributes` (diện tích phòng) vào `pricing_get_quote`; `catalog_search` trả `total_matches` khi bị cắt; prompt planner: chỉ nói không phù hợp khi thông số cho thấy vậy | `SC-27` |
 | 3 | `SC-09` mất địa chỉ: `_order_args` tìm "về" có dấu trên chuỗi gốc | So khớp trên bản bỏ dấu giữ nguyên vị trí ký tự, cắt trước cụm thanh toán, rồi lấy đoạn tương ứng từ chuỗi gốc | Unit test: có dấu, không dấu, có "COD" phía sau |
-| 4 | `SC-31` nói giao về địa chỉ nhưng không gọi `order.update` | Thêm quy tắc trong `claim_violation` (`graph/claim_check.py`), dùng `open_order_gaps`: đơn đang thiếu địa chỉ, câu trả lời nhận giao về đó mà không có `order.update` thành công thì bác | Unit test cả hai chiều; `SC-31` |
+| 4 | `SC-31` nói giao về địa chỉ nhưng không gọi `order.update` | Thêm quy tắc trong `claim_violation` (`agent/claim_check.py`), dùng `open_order_gaps`: đơn đang thiếu địa chỉ, câu trả lời nhận giao về đó mà không có `order.update` thành công thì bác | Unit test cả hai chiều; `SC-31` |
 
 ## Đợt 2: TTFT và nhận diện khách
 
 | # | Lỗi và nguyên nhân | Cách sửa | Kiểm tra |
 |---|---|---|---|
 | 5 | Lượt đầu không có SĐT bị tắt câu mở lời (`classify_intake`, điều kiện `customer_known`): 59/63 lượt thiếu | Luôn mở lời; khách chưa biết thì dùng biến thể prompt trung tính ("Dạ, em chào mình ạ.") để không mâu thuẫn với câu xin SĐT | Tỷ lệ lượt có `ack_ms` và TTFT p95 trong diagnostics |
-| 6 | Khách vãng lai bị nói "đã lưu họ tên" | `chatMetadata` (`frontend/.../portal/channels.ts`) không gửi `name` cho Guest; thêm "guest", "khách", "khách vãng lai" vào `_GENERIC_CUSTOMER_NAMES` | Chat khách: được xin cả tên và SĐT |
+| 6 | Khách vãng lai bị nói "đã lưu họ tên" | `chatMetadata` (`apps/web/.../portal/channels.ts`) không gửi `name` cho Guest; thêm "guest", "khách", "khách vãng lai" vào `_GENERIC_CUSTOMER_NAMES` | Chat khách: được xin cả tên và SĐT |
 | 7 | "Cô Nhung", "Co Thao" lệch CRM, báo chưa xác định hồ sơ | Trong `_extract_name`/`_clean_name_candidate`: chỉ bỏ đại từ đầu tên khi trùng đại từ khách tự xưng trong cùng câu, để không cắt tên thật như "Anh Thư", "Chi Mai" | Unit test hai nhóm ví dụ; `SC-11`, `27`, `55` |
 
 ## Đợt 3: chất lượng câu trả lời
@@ -53,7 +53,7 @@ Vòng 0 thử (`runs/r0-1126`) và chat thử trên web cho thấy điểm tự 
 | 10 | `SC-79` không báo ngày hàng về: prompt mâu thuẫn | Cho phép đọc `restock_expected` từ `inventory.check` (không đọc số lượng): sửa prompt planner, `QA_PROMPT`, `OUTPUT_REVIEW_PROMPT` |
 | 11 | `SC-59` câu từ chối liệt kê "giá nhập, giá sàn" | Viết lại `_INTAKE_FALLBACK["refuse_restricted"]` và hướng dẫn trong `INTAKE_PROMPT`: không nhắc tên thông tin nội bộ, nói rõ không tự giảm thêm |
 | 12 | `SC-51` "chưa thể xác minh thông tin" khi khách giục | **Tái hiện trước** (giả thuyết: bộ duyệt chỉ thấy tool của lượt hiện tại). Đúng vậy thì đưa đơn đã tạo ở lượt trước vào dữ liệu duyệt |
-| 13 | `SC-05` hỏi mã đơn khi chưa có đơn | Trong `graph/lookup_gate.py`: không hỏi mã đơn khi khách không có đơn và câu không hỏi về đơn |
+| 13 | `SC-05` hỏi mã đơn khi chưa có đơn | Trong `agent/lookup_gate.py`: không hỏi mã đơn khi khách không có đơn và câu không hỏi về đơn |
 | 14 | Câu nào cũng kết bằng câu hỏi; đoán "anh" từ tên "An" | Luật prompt: chỉ hỏi khi cần thông tin để làm tiếp; chưa biết xưng hô thì dùng "mình" |
 
 ## Không sửa (ghi vào báo cáo)
@@ -81,8 +81,8 @@ Vòng 0 thử (`runs/r0-1126`) và chat thử trên web cho thấy điểm tự 
 
 ## Nhật ký kiểm chứng ngày 27/11/2026
 
-- Backend: `pytest backend/tests/unit` trên env conda `sudo`: **708 passed**, 3 cảnh báo thư viện có sẵn. Test hồi quy mới: [test_fix_plan.py](../backend/tests/unit/test_fix_plan.py).
-- Frontend: `node --test tests/channels.test.mjs`: **2 passed**; `tsc --noEmit --incremental false`: không có lỗi. [channels.test.mjs](../frontend/tests/channels.test.mjs) kiểm tra Guest không gửi tên và khách đã đăng nhập vẫn giữ danh tính.
+- Backend: `pytest apps/api/tests/unit` trên env conda `sudo`: **708 passed**, 3 cảnh báo thư viện có sẵn. Test hồi quy mới: [test_fix_plan.py](../apps/api/tests/unit/test_fix_plan.py).
+- Frontend: `node --test tests/channels.test.mjs`: **2 passed**; `tsc --noEmit --incremental false`: không có lỗi. [channels.test.mjs](../apps/web/tests/channels.test.mjs) kiểm tra Guest không gửi tên và khách đã đăng nhập vẫn giữ danh tính.
 - Langfuse: đồng bộ rồi `--check`, **11/11 prompt khớp production**. Không xóa trace nào.
 - Lượt đầu: [full.run.json](../runs/fix-check/full.run.json), **98/98 lượt**, đã đọc câu trả lời và phát hiện còn lời hứa liên hệ, câu hỏi mời mua, TTFT cao ở lượt hoãn quyết định.
 - Lượt điều chỉnh: [full-v2.run.json](../runs/fix-check/full-v2.run.json), **98/98 lượt**. Cùng 98 lượt với bản cũ: TTFT trong trace p95 **4.486 → 1.781 ms**; thời điểm khách nghe được mở lời/câu trả lời p95 **4.863 → 1.781 ms**; lượt có ack **51 → 72**. Thời gian tới câu trả lời đã duyệt p95 **7,49 → 8,79 giây**; câu mở lời không đồng nghĩa câu trả lời chính đã xong.

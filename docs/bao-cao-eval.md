@@ -15,14 +15,14 @@
 | Mã nguồn | commit `6e383b6` |
 | Mô hình | `deepseek-flash` cho mọi lời gọi; dự phòng `gpt-4.1-mini` không được dùng |
 | Embedding | BGE-M3 chạy cục bộ, vector trên Qdrant; dữ liệu trên Postgres (Supabase) |
-| Bộ test | 32 kịch bản từ `data_gen/output/test_set/scenarios`: 20 thường, 12 ca khó (3 ca hỏi ngoài tài liệu; mỗi loại 1 ca: đổi ý, thông tin mâu thuẫn, khuyến mãi hết hạn, ASR lỗi và teencode, chính sách cũ, prompt injection, CCCD/STK, hết hàng có ngày về, ba phiên không chốt) |
+| Bộ test | 32 kịch bản từ `datasets/telesales-v1/test_set/scenarios`: 20 thường, 12 ca khó (3 ca hỏi ngoài tài liệu; mỗi loại 1 ca: đổi ý, thông tin mâu thuẫn, khuyến mãi hết hạn, ASR lỗi và teencode, chính sách cũ, prompt injection, CCCD/STK, hết hàng có ngày về, ba phiên không chốt) |
 | Quy mô | 66 cuộc gọi, 245 lượt (179 lượt có lời khách) mỗi cấu hình |
 | `full` và `baseline` | baseline không nạp bộ nhớ phiên trước (`baseline_no_memory`) |
 | Ghép cặp | Cùng mã, mô hình, dữ liệu chuẩn, kho tri thức và bộ kịch bản. Đã đối chiếu tay các mã băm; file run ghi `paired_configuration_verified=false` vì không truyền `--compare-to` |
-| Lệnh | `python run_eval.py --scenarios <dir> --config full\|baseline_no_memory --out <trace>`; chấm bằng `BTC-cap-nhat-11-2026/eval/reference_eval.py` |
+| Lệnh | `python run_eval.py --scenarios <dir> --config full\|baseline_no_memory --out <trace>`; chấm bằng `reference/eval/reference_eval.py` |
 | Artifact | `runs/r0-1127/` (vòng 0), `runs/r1-1127/` (vòng 1), chỉ có trên máy chạy. Hai thư mục từng bị xóa và được **khôi phục từ Postgres** ngày 27/11 (xem `*.recovery.json`): trace và bằng chứng từng lượt đã đối chiếu mã băm; **mất** manifest `.run.json`, log và bản chụp bộ kịch bản gốc |
 
-**Cách sinh nhãn.** `questions`, `claims`, `facts_used` do `backend/src/eval/trace_extractors.py` trích bằng luật (regex), không dùng LLM. Trong đợt sửa trước vòng 0, bộ trích được bổ sung hai điểm có ảnh hưởng trực tiếp tới CCR: nhận mã lý do `so_sanh_gia`, và nhận giá đối thủ khi câu có "bên kia/bên khác". Chưa rà tay 20 lượt mẫu.
+**Cách sinh nhãn.** `questions`, `claims`, `facts_used` do `apps/api/src/vectoriis/eval/trace_extractors.py` trích bằng luật (regex), không dùng LLM. Trong đợt sửa trước vòng 0, bộ trích được bổ sung hai điểm có ảnh hưởng trực tiếp tới CCR: nhận mã lý do `so_sanh_gia`, và nhận giá đối thủ khi câu có "bên kia/bên khác". Chưa rà tay 20 lượt mẫu.
 
 ## 3. Bảng A.6
 
@@ -51,7 +51,7 @@ Chỉ số bổ sung của hệ thống: tỷ lệ bịa tính trên mọi loạ
 | F1 | 64,9% |
 | Đúng cả tham số | 77,0% (47/61) |
 
-Mẫu 43/245 lượt, thuộc 6 kịch bản chọn ngẫu nhiên (`SC-02`, `05`, `13`, `40`, `92`, `94`). Nhãn do trợ lý AI soạn nháp, Kim Truc duyệt và **giữ nguyên toàn bộ**; người soạn đã xem trace trước đó, nên có thể thiên lệch. Gọi thừa 39 lần, nhiều nhất là `inventory.check` (21); thiếu 13 lần, đều là `memory.write`. Lệnh: `python eval/m2_metrics.py`, nhãn tạo bằng `scripts/tool_labels.py`.
+Mẫu 43/245 lượt, thuộc 6 kịch bản chọn ngẫu nhiên (`SC-02`, `05`, `13`, `40`, `92`, `94`). Nhãn do trợ lý AI soạn nháp, Kim Truc duyệt và **giữ nguyên toàn bộ**; người soạn đã xem trace trước đó, nên có thể thiên lệch. Gọi thừa 39 lần, nhiều nhất là `inventory.check` (21); thiếu 13 lần, đều là `memory.write`. Lệnh: `python -m vectoriis_eval.m2_metrics`, nhãn tạo bằng `scripts/tool_labels.py`.
 
 ## 4. Độ trễ
 

@@ -11,7 +11,7 @@ from src.asr.audio import diarization as dia
 from src.asr.audio import zipformer_engine as eng
 from src.asr.pipeline import transcribe_file
 from src.asr import catalog
-catalog._cached=tuple(json.loads((ROOT/'BTC-cap-nhat-11-2026/catalog/products.json').read_text(encoding='utf-8'))['products']); catalog._expires_at=float('inf')
+catalog._cached=tuple(json.loads((ROOT/'reference/catalog/products.json').read_text(encoding='utf-8'))['products']); catalog._expires_at=float('inf')
 eng.MODEL_FILES=('encoder-epoch-12-avg-8.int8.onnx','decoder-epoch-12-avg-8.onnx','joiner-epoch-12-avg-8.int8.onnx','tokens.txt')
 
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()

@@ -1,0 +1,73 @@
+{
+  "collections": {
+    "policies": {
+      "collection": "kb_policies_v5",
+      "version": 5,
+      "corpus_sha": "3b924bf2fd25a86d898ab36c170ac64151f6c4b24bdf98f79092dcb0d4725035",
+      "count": 79,
+      "bm25_dir": "bm25/kb_policies_v5",
+      "chunker_version": "combo-x1.1",
+      "source": "policy-files",
+      "embedding_model": "bge-m3",
+      "embedding_config": {
+        "dense_bge": {
+          "model": "BAAI/bge-m3",
+          "dimension": 1024,
+          "max_length": 512
+        }
+      },
+      "previous": "kb_policies_v4",
+      "validation": {
+        "ok": true,
+        "recall@5": 100.0,
+        "n": 46,
+        "degraded": 0,
+        "threshold": 95.0
+      }
+    },
+    "internal": {
+      "collection": "kb_internal_v5",
+      "version": 5,
+      "corpus_sha": "d5e28184a9bc2d44ae76ba4679cc10ac82640b29064991886e9df92cca60cd88",
+      "count": 27,
+      "bm25_dir": "bm25/kb_internal_v5",
+      "chunker_version": "combo-x1.1",
+      "source": "policy-files",
+      "embedding_model": "bge-m3",
+      "embedding_config": {
+        "dense_bge": {
+          "model": "BAAI/bge-m3",
+          "dimension": 1024,
+          "max_length": 512
+        }
+      },
+      "previous": "kb_internal_v4",
+      "validation": {
+        "ok": true,
+        "skipped": true
+      }
+    },
+    "products": {
+      "collection": "kb_products_v6",
+      "version": 6,
+      "corpus_sha": "02a982b7296521a5b755cc0a2fdb47ada0c049b5d7b998a7de5a240b041986a7",
+      "count": 40,
+      "bm25_dir": "bm25/kb_products_v6",
+      "chunker_version": "combo-x1.1",
+      "source": "supabase",
+      "embedding_model": "bge-m3",
+      "embedding_config": {
+        "dense_bge": {
+          "model": "BAAI/bge-m3",
+          "dimension": 1024,
+          "max_length": 512
+        }
+      },
+      "previous": "kb_products_v5",
+      "validation": {
+        "ok": true
+      }
+    }
+  },
+  "updated_at": "2026-11-28T04:40:21+0700"
+}

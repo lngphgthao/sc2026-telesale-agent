@@ -8,15 +8,14 @@ Chạy từ gốc repo:
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
-from src.env_files import load_env_files
+from vectoriis.settings import load_env_files
 
 load_env_files()
 
 from langfuse import Langfuse
 
-from src.graph import langfuse_prompts as names
-from src.graph.nodes import input_nodes, persistence_nodes, planner, safety_nodes
+from vectoriis.agent.prompts import langfuse_prompts as names
+from vectoriis.agent.nodes import input_nodes, persistence_nodes, planner, safety_nodes
 
 PROMPTS = {
     names.PLANNER: (planner.PLANNER_SYSTEM_PROMPT, {}),

@@ -1,5 +1,5 @@
-# Secret và env local. Mẫu được commit: .env.example, .env.eval.example, frontend/.env.example.
-# Khớp cả .env ở root lẫn frontend/.env và frontend/.env.local.
+# Secret và env local. Mẫu được commit: .env.example, .env.eval.example, apps/web/.env.example.
+# Khớp cả .env ở root lẫn apps/web/.env và apps/web/.env.local.
 .env
 .env.*
 .env*.local
@@ -37,9 +37,9 @@ data/memory/
 
 # Build và dependency frontend.
 node_modules/
-frontend/node_modules/
+apps/web/node_modules/
 .next/
-frontend/.next/
+apps/web/.next/
 .turbo/
 out/
 dist/
@@ -67,8 +67,8 @@ reports/
 graphify-out/
 generated/
 
-# Next ghi lại frontend/AGENTS.md mỗi lần npm run dev. AGENTS.md ở root vẫn được track.
-frontend/AGENTS.md
+# Next ghi lại apps/web/AGENTS.md mỗi lần npm run dev. AGENTS.md ở root vẫn được track.
+apps/web/AGENTS.md
 
 # Run eval: chỉ lưu cục bộ, không commit.
 eval/runs/

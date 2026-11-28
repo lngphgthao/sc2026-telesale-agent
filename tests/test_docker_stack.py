@@ -1,4 +1,4 @@
-"""Smoke-test the Docker Compose frontend/backend connection."""
+"""Smoke-test the Docker Compose apps/web/backend connection."""
 
 from __future__ import annotations
 
@@ -6,12 +6,13 @@ import json
 import os
 import sys
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request, HTTPCookieProcessor, build_opener
 
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000").rstrip("/")
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/")
 TIMEOUT_SECONDS = 120
+opener = build_opener(HTTPCookieProcessor())
 
 
 def request(url: str, method: str = "GET", payload: dict | None = None) -> tuple[int, bytes]:
@@ -22,7 +23,7 @@ def request(url: str, method: str = "GET", payload: dict | None = None) -> tuple
         headers["Content-Type"] = "application/json"
 
     try:
-        with urlopen(
+        with opener.open(
             Request(url, data=body, headers=headers, method=method),
             timeout=TIMEOUT_SECONDS,
         ) as response:
@@ -43,8 +44,11 @@ def check(name: str, url: str, method: str = "GET", payload: dict | None = None)
 
 
 def main() -> int:
+    global opener
+    opener = build_opener(HTTPCookieProcessor())
     try:
         check("backend health", f"{BACKEND_URL}/health")
+        check("backend RAG readiness", f"{BACKEND_URL}/health/ready")
         check("frontend page", FRONTEND_URL)
         session = json.loads(
             check("frontend-to-backend session", f"{FRONTEND_URL}/api/sessions", "POST", {"channel": "web_chat"})

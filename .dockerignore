@@ -17,6 +17,7 @@
 # Python environments, bytecode, and caches
 .venv/
 .conda/
+.models/
 __pycache__/
 *.py[cod]
 *.so
@@ -35,7 +36,8 @@ coverage/
 *.sqlite3
 supabase/
 data/memory/
-backend/src/asr/outputs/
+apps/api/data/
+apps/api/src/vectoriis/asr/outputs/
 data/qdrant_storage/
 data/processed/
 runs/
@@ -44,15 +46,18 @@ generated/
 
 # Repository-only tooling, tests, datasets, and documentation
 tests/
-backend/tests/
+apps/api/tests/
 scripts/
 docs/
-data_gen/
+tools/
+datasets/
+experiments/
+graphify-out/
 *.pdf
 *.dump.md
 *.log
 
 # Frontend (built with its own isolated Docker context)
-frontend/
+apps/web/
 node_modules/
 .next/

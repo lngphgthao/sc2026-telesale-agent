@@ -1,4 +1,4 @@
-"""Apply the app schema in backend/src/memory/migrations.
+"""Apply the app schema in apps/api/src/vectoriis/modules/memory/migrations.
 
 This is the schema the running backend uses. It is separate from the local
 design in supabase/migrations.
@@ -21,14 +21,9 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
-BACKEND_ROOT = PROJECT_ROOT / "backend"
-if str(BACKEND_ROOT) not in sys.path:
-    sys.path.insert(0, str(BACKEND_ROOT))
+from vectoriis.paths import PACKAGE_ROOT
 
-from src.memory.working.postgres_store import (
-    default_database_url,
-    describe_database_url,
-)
+from vectoriis.modules.memory.working.postgres_store import default_database_url, describe_database_url
 from sqlalchemy import inspect
 
 SIMPLIFIED_TABLES = (
@@ -106,7 +101,7 @@ def run_migration(rollback: bool = False) -> None:
     db_url = default_database_url()
     print(f"[MIGRATION] Target database: {describe_database_url(db_url)}")
 
-    migration_dir = BACKEND_ROOT / "src" / "memory" / "migrations"
+    migration_dir = PACKAGE_ROOT / "modules" / "memory" / "migrations"
     from sqlalchemy import create_engine
 
     engine = create_engine(db_url)

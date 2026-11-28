@@ -12,24 +12,25 @@ Frontend giữ giao diện. Proxy Next.js giữ `BACKEND_INTERNAL_TOKEN` và kh�
 
 ## Ai sở hữu thư mục nào
 
-- `frontend/src/app/`: route Next.js và proxy API.
-- `frontend/src/features/`: giao diện theo tính năng.
-- `backend/src/api/`: schema HTTP, dependency và router.
-- `backend/src/graph/`: state, node, routing, trace.
-- `backend/src/tools/`: tool nghiệp vụ.
-- `backend/src/memory/`: working memory, profile PostgreSQL, RAG.
-- `backend/src/services/`: client LLM, embedding, Qdrant, ASR, Telegram.
-- `BTC-cap-nhat-11-2026/`: dữ liệu tham chiếu của BTC. Giữ nguyên đường dẫn benchmark.
-- `data_gen/`: pipeline sinh dataset; kết quả ở `data_gen/output/`.
-- `eval/`: runner, kiểm tra trace, chấm điểm.
+- `apps/web/src/app/`: route Next.js và proxy API.
+- `apps/web/src/features/`: giao diện theo tính năng.
+- `apps/api/src/vectoriis/api/`: schema HTTP, dependency và router.
+- `apps/api/src/vectoriis/agent/`: graph, state, node, routing, trace; `guardrails/` (kiểm tra câu trả lời, cổng tool, PII) và `prompts/`.
+- `apps/api/src/vectoriis/modules/`: nghiệp vụ theo miền: `commerce` (catalog, tồn kho, giá, đơn), `customers` (profile), `memory` (working, migrations), `knowledge` (RAG, Knowledge Gap), `speech` (ASR), `conversations` (phiên).
+- `apps/api/src/vectoriis/integrations/`: ranh giới với dịch vụ ngoài: `llm`, `embeddings`, `qdrant`, `mcp`, `langfuse`, `telegram`.
+- `apps/api/src/vectoriis/bootstrap.py`, `settings.py`, `common/`: khởi tạo client dùng chung, nạp env, định danh và che dữ liệu nhạy cảm.
+- `apps/api/src/vectoriis/eval/`: hook của runtime cho chế độ đánh giá (scope, cô lập, xuất trace); không phải evaluator.
+- `reference/`: dữ liệu tham chiếu của BTC; các lệnh benchmark dùng đường dẫn này.
+- `tools/data-generation/`: pipeline sinh dataset; kết quả ở `datasets/telesales-v1/`.
+- `tools/evaluation/`: runner, kiểm tra trace, chấm điểm (`vectoriis_eval`).
 - `scripts/`: lệnh database và lệnh phát triển.
-- `backend/tests/`: unit và integration backend.
+- `apps/api/tests/`: unit và integration backend.
 - `tests/`: smoke xuyên service và Docker.
 
-Package Python tên `src`. Lệnh từ root repo cần `backend` trên `PYTHONPATH`. Container backend tự đặt đường này.
+Package Python là `vectoriis`, source ở `apps/api/src/vectoriis/`. Cài bằng `python -m pip install -e ./apps/api`, rồi chạy `python -m uvicorn vectoriis.api.app:app --port 8000`; không cần đặt `PYTHONPATH`. Docker cài package vào virtualenv và đặt `VECTORIIS_ROOT=/app` để tìm dữ liệu tham chiếu, model và cấu hình ngoài package.
 
 ## Ranh giới khi có người ngoài gọi được
 
-Chat đang chạy dùng OpenAI và DeepSeek theo `LLM_PROVIDER_ORDER`. Embedding RAG mặc định là OpenAI; BGE-M3 chỉ khi được bật. Profile khách nằm ở PostgreSQL.
+Chat mặc định chỉ dùng DeepSeek (`LLM_PROVIDER_ORDER=deepseek`); có thể cấu hình một hoặc cả hai provider DeepSeek/OpenAI. Embedding RAG mặc định là BGE-M3 local (`dense_bge`, 1024 chiều), không cần OpenAI key. Profile khách nằm ở PostgreSQL.
 
-`ENV=production` bắt buộc `BACKEND_INTERNAL_TOKEN`, tắt `/docs`, và từ chối `/api` nếu token rỗng. CORS chỉ origin trong `FRONTEND_ORIGIN`. MCP HTTP tắt trừ khi `MCP_HTTP_ENABLED=true`; graph không cần mount đó. Eval dùng token và schema riêng, xem [eval/README.md](../eval/README.md).
+`ENV=production` bắt buộc `BACKEND_INTERNAL_TOKEN`, tắt `/docs`, và từ chối `/api` nếu token rỗng. CORS chỉ origin trong `FRONTEND_ORIGIN`. MCP HTTP tắt trừ khi `MCP_HTTP_ENABLED=true`; graph không cần mount đó. Eval dùng token và schema riêng, xem [tools/evaluation/README.md](../tools/evaluation/README.md).

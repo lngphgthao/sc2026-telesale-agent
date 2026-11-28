@@ -1,7 +1,7 @@
 # ASR postprocessing and evaluation
 
 The production inference path never reads evaluation ground truth or TTS sidecars.
-BTC-cap-nhat-11-2026/eval/reference_eval.py is unchanged.
+reference/eval/reference_eval.py is unchanged.
 
 ## Changes
 
