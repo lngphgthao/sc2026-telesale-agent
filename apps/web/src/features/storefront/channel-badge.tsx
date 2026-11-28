@@ -1,5 +1,5 @@
-import type { CustomerChannel } from "@/features/portal/types";
-import { Icon } from "@/lib/icons";
+import type { CustomerChannel } from "@/features/authentication/portal/types";
+import { Icon } from "@/components/ui/icons";
 
 /** Round channel marks: brand blue for Zalo and Facebook, jade for the hotline, the live gradient for web chat. */
 export const CHANNEL_BADGE: Record<

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { STAFF_COOKIE, readSession } from "@/features/staff/auth";
+import { STAFF_COOKIE, readSession } from "@/features/authentication/auth";
 
 /**
  * Staff pages require a valid signed session cookie; anything else goes to the home page with the

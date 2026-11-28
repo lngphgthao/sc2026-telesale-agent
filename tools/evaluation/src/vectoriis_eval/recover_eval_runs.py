@@ -46,7 +46,7 @@ if args.verify:
             provenance_path.write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         system = report["system"]
         if run_id == "r1-1127":
-            saved = json.loads((ROOT / "apps/web/src/features/chat/data/eval-summary.json").read_text(encoding="utf-8"))
+            saved = json.loads((ROOT / "apps/web/src/features/evaluation/data/eval-summary.json").read_text(encoding="utf-8"))
             for block, saved_block in ((system, saved["system"]), (report["baseline"], saved["baseline"])):
                 actual = {"rqr": block["repeat_question_rate"]["value"], "ccr": block["context_carryover_rate"]["value"],
                           "tsr": block["task_success_rate"]["value"], "hr": block["hallucination_rate"]["value"],

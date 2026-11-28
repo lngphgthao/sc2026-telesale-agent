@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
 import vm from "node:vm";
-import { advisedByReply } from "../src/features/customer/components/advised-match.ts";
-import { formatTurnTime } from "../src/features/customer/types.ts";
+import { advisedByReply } from "../src/features/conversations/customer/components/advised-match.ts";
+import { formatTurnTime } from "../src/features/conversations/customer/types.ts";
 
 const require = createRequire(import.meta.url);
 const { loadBindings, transform } = require("next/dist/build/swc");
@@ -22,8 +22,8 @@ const modules = {
 		useEffect() {},
 	},
 	"next/navigation": { useRouter: () => ({}) },
-	"@/hooks/use-chat-stream": { useChatStream: () => chat },
-	"@/hooks/use-streaming-asr": { useStreamingAsr: () => ({ phase: "idle", cancel() {} }) },
+	"@/features/conversations/hooks/use-chat-stream": { useChatStream: () => chat },
+	"@/features/conversations/hooks/use-streaming-asr": { useStreamingAsr: () => ({ phase: "idle", cancel() {} }) },
 	"@/lib/i18n": { MESSAGES: { vi: { customer: {} } } },
 	"@/lib/i18n/provider": { useI18n: () => ({ t: {
 		common: {},
@@ -34,11 +34,11 @@ const modules = {
 	"./advised-match": { advisedByReply },
 	"./advised-products": { AdvisedProducts: function AdvisedProducts() {} },
 	"../types": { formatTurnTime },
-	"@/features/portal/channels": { chatScope: () => "guest", chatChannel: () => "web_chat", chatIdentity: () => ({}), chatMetadata: () => ({}) },
+	"@/features/authentication/portal/channels": { chatScope: () => "guest", chatChannel: () => "web_chat", chatIdentity: () => ({}), chatMetadata: () => ({}) },
 };
 
 async function load(file, extra = "") {
-	const { code } = await transform(readFileSync(new URL(`../src/features/customer/components/${file}`, import.meta.url), "utf8") + extra, {
+	const { code } = await transform(readFileSync(new URL(`../src/features/conversations/customer/components/${file}`, import.meta.url), "utf8") + extra, {
 		filename: file,
 		jsc: { parser: { syntax: "typescript", tsx: true }, transform: { react: { runtime: "automatic" } } },
 		module: { type: "commonjs" },

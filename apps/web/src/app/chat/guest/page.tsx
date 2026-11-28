@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CustomerExperience } from "@/features/customer/components/customer-experience";
-import { ensureGuestSession } from "@/features/portal/session";
-import type { CustomerSession } from "@/features/portal/types";
+import { CustomerExperience } from "@/features/conversations/customer/components/customer-experience";
+import { ensureGuestSession } from "@/features/authentication/portal/session";
+import type { CustomerSession } from "@/features/authentication/portal/types";
 import { useI18n } from "@/lib/i18n/provider";
 
 export default function GuestCustomerPage() {

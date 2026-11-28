@@ -4,8 +4,8 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss";
 @import "./aurora.css" layer(components);
-@import "../features/portal/portal.css" layer(components);
-@import "../features/customer/customer.css" layer(components);
+@import "../features/authentication/portal/portal.css" layer(components);
+@import "../features/conversations/customer/customer.css" layer(components);
 
 /* The design tokens live as CSS variables in aurora.css (light + [data-theme="dark"]). Tailwind
    utilities read them through this map, so `bg-panel`, `text-muted`, `rounded-card`,

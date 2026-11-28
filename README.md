@@ -2,43 +2,45 @@
 
 Harness agent hỗ trợ telesale tiếng Việt: backend FastAPI/LangGraph và frontend Next.js. Hệ thống nhớ khách qua nhiều phiên và nhiều kênh, dựng Call Brief khi khách quay lại, tự đánh giá và cải tiến qua Knowledge Gap Loop.
 
-Tài liệu: [kiến trúc](docs/architecture.md), [luồng harness/graph](docs/graph-flow.md), [đánh giá và Knowledge Gap Loop](tools/evaluation/README.md), [sinh dataset](tools/data-generation/README.md).
+Tài liệu: [kiến trúc](docs/architecture/overview.md), [luồng harness/graph](docs/architecture/graph-flow.md), [đánh giá và Knowledge Gap Loop](tools/evaluation/README.md), [sinh dataset](tools/data-generation/README.md).
 
-Bàn giao: [bảng nghiệm thu theo đề](docs/acceptance.md), [cách chạy kiểm thử và CI](docs/testing.md). Test qua chưa đồng nghĩa đã đạt nghiệm thu nghiệp vụ hoặc benchmark.
+Bàn giao: [bảng nghiệm thu theo đề](docs/acceptance/checklist.md), [cách chạy kiểm thử và CI](docs/development/testing.md). Test qua chưa đồng nghĩa đã đạt nghiệm thu nghiệp vụ hoặc benchmark.
 
-Restructure: [các đợt di chuyển và trạng thái](docs/restructure.md).
+Restructure: [các đợt di chuyển và trạng thái](docs/development/restructure.md).
 
 ## Cấu trúc thư mục
 
 ```text
 SC2026/
 ├── apps/
-│   ├── api/
-│   │   ├── src/vectoriis/       # Package API, agent, tools, memory và tích hợp
+│   ├── api/                     # Backend FastAPI/LangGraph (package `vectoriis`)
+│   │   ├── src/vectoriis/
+│   │   │   ├── api/             # app.py, router, schema HTTP, gateway
+│   │   │   ├── agent/           # graph, node, guardrails, prompts
+│   │   │   ├── modules/         # commerce, customers, memory, knowledge, speech, conversations
+│   │   │   ├── integrations/    # llm, embeddings, qdrant, mcp, langfuse, telegram
+│   │   │   ├── eval/            # hook runtime cho chế độ đánh giá
+│   │   │   └── common/, bootstrap.py, settings.py, paths.py
 │   │   ├── tests/               # unit/ và integration/
 │   │   ├── data/rag_index/      # Index BM25 + cache embedding đã dựng sẵn cho RAG
-│   │   ├── requirements.txt
-│   │   ├── pyproject.toml       # Metadata và cấu hình cài package
 │   │   └── Dockerfile
 │   └── web/                     # Next.js: chat, Call Brief, timeline bộ nhớ, trang đánh giá
-├── reference/                   # Gói dữ liệu BTC: catalog, policy, schema, test mẫu, reference_eval
 ├── tools/
-│   ├── data-generation/         # Pipeline sinh dataset hội thoại + bộ test (vectoriis_datagen)
-│   └── evaluation/              # Runner kịch bản, chấm điểm, latency, so sánh biến thể (vectoriis_eval)
-├── datasets/telesales-v1/       # dataset/ (transcript, manifest, ASR ground truth), test_set/, reports/
-├── scripts/
-│   ├── database/                # Nạp dữ liệu tham chiếu, sinh seed.sql, migration lịch sử
-│   ├── setup_asr.py             # Tải model ASR local
-│   └── prepare_bge_fp16.py      # Lưu BGE-M3 bản FP16 (tiết kiệm RAM)
-├── supabase/                    # config.toml, migrations/, seed.sql cho Supabase local
-├── tests/                       # Smoke test xuyên service và Docker
-├── docs/                        # architecture.md, graph-flow.md
+│   ├── data-generation/         # Sinh dataset hội thoại + bộ test (vectoriis_datagen)
+│   └── evaluation/              # Runner kịch bản, chấm điểm, latency, so sánh (vectoriis_eval)
+├── reference/                   # Gói dữ liệu BTC: catalog, policy, schema, test mẫu, reference_eval
+├── datasets/telesales-v1/       # Transcript, manifest, ASR ground truth, test_set/, reports/
+├── supabase/                    # config.toml, migrations/, seed.sql, schema-target/, legacy-app-migrations/
+├── contracts/openapi.json       # Hợp đồng HTTP, sinh bằng scripts/export_openapi.py
+├── scripts/                     # setup.py (khởi tạo), database/, setup_asr.py, export_openapi.py
+├── tests/                       # Test xuyên dịch vụ (e2e/) và test cấp repo
+├── docs/                        # architecture/, acceptance/, development/
 ├── runs/                        # Kết quả chạy eval cục bộ (không commit)
-├── run_eval.py                  # Điểm vào chấm một phát (ngày chấm BTC), gọi vectoriis_eval.run_eval
+├── run_eval.py                  # Điểm vào chấm một phát (ngày chấm BTC)
 ├── compose.yaml                 # Điều phối container API, web và Qdrant
-├── config.env                   # Cấu hình hệ thống (model, cờ tính năng, RAG, timeout), được commit
+├── config.env                   # Cấu hình không bí mật (model, cờ tính năng, RAG, timeout), được commit
 ├── .env.example                 # Mẫu .env: chỉ API key, token, chuỗi kết nối database
-└── pytest.ini
+└── pyproject.toml               # Cấu hình pytest chung
 ```
 
 ## Model và nhà cung cấp
@@ -54,19 +56,15 @@ SC2026/
 
 Bảng đầy đủ kèm tên biến nằm ở đầu [config.env](config.env).
 
-## Cài đặt từ đầu
+## Cài đặt và chạy
 
-Các lệnh dưới đây dùng Windows PowerShell và chạy từ gốc repo. Trên Linux/macOS, thay `.\.venv\Scripts\Activate.ps1` bằng `source .venv/bin/activate` và `$env:X="y"` bằng `export X=y`.
+Lệnh dưới đây dùng PowerShell, chạy từ gốc repo. Trên Linux/macOS dùng `source .venv/bin/activate` thay cho `Activate.ps1`.
 
-### 0. Phần mềm cần có
+### 1. Cần có sẵn
 
-- Python 3.11.
-- Node.js 20.9+ và npm. Supabase CLI được gọi qua `npx`, không cần cài riêng.
-- Docker Desktop đang chạy. Supabase local và Qdrant đều chạy trong Docker.
-- FFmpeg trong `PATH`. Chỉ cần khi xử lý file ghi âm.
-- Khi build Docker lần đầu nên dành ít nhất 20 GB đĩa trống cho image và build cache: bộ Torch mặc định trên Linux kéo thêm CUDA dù Compose hiện chạy CPU. BGE-M3 khoảng 2,3 GB và model ASR khoảng 135 MB chiếm thêm dung lượng. Đây là dự trù, không phải image đã được tối ưu dung lượng.
+Python 3.11+, Node.js 20.9+ (kèm npm), Docker Desktop đang chạy, FFmpeg (chỉ khi xử lý ghi âm). Dành khoảng 20 GB đĩa trống cho image Docker và model.
 
-### 1. Python và frontend
+### 2. Cài thư viện
 
 ```powershell
 python -m venv .venv
@@ -75,96 +73,56 @@ pip install -e ./apps/api
 npm --prefix apps/web ci
 ```
 
-`requirements.txt` cài `torch` bản mặc định của pip. Máy có GPU NVIDIA muốn BGE-M3 chạy trên GPU thì cài lại torch bản CUDA theo hướng dẫn ở pytorch.org, Mặc định `BGE_M3_DEVICE` để trống nên tự dùng GPU khi có CUDA, không thì dùng CPU.
+Chạy eval hoặc sinh dữ liệu thì cài thêm: `pip install -e ./tools/evaluation -e ./tools/data-generation`.
 
-### 2. Cấu hình và key
-
-Thiết lập được chia làm hai file ở gốc repo:
-
-| File | Nội dung | Commit |
-| --- | --- | --- |
-| `config.env` | Toàn bộ cấu hình không bí mật: model, thứ tự provider, cờ P3/P7, RAG, timeout, đường dẫn model, URL dịch vụ. Đây là cấu hình dùng để nộp và chấm | Có |
-| `.env` | Chỉ bí mật: API key, token, chuỗi kết nối database | Không |
-
-Thứ tự ưu tiên: biến môi trường của hệ thống, rồi `.env`, rồi `config.env`. Muốn đổi một cấu hình trên máy mình thì đặt biến cùng tên trong `.env`, không cần sửa `config.env`.
+### 3. Điền key
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Chỉ cần điền những key sau vào `.env`:
+Mở `.env` và điền `DEEPSEEK_API_KEY` (LLM chính). Các biến còn lại để mặc định: `.env` chỉ chứa bí mật, mọi cấu hình khác nằm trong `config.env` (đã commit). Muốn đổi một cấu hình trên máy mình, đặt biến cùng tên trong `.env`.
 
-| Biến | Lấy ở đâu |
+### 4. Khởi tạo dữ liệu
+
+```powershell
+python scripts/setup.py
+```
+
+Script này tự làm theo thứ tự: bật Supabase local (schema và dữ liệu mẫu), nạp catalog nếu trống, bật Qdrant, dựng index RAG, tải model ASR. Bước nào đã xong thì bỏ qua, không xóa dữ liệu. Lần đầu mất vài phút vì tải image Docker và model BGE-M3 (khoảng 2,3 GB).
+
+| Lệnh | Tác dụng |
 | --- | --- |
-| `DEEPSEEK_API_KEY` | Key DeepSeek. LLM chính |
-| `OPENAI_API_KEY` | Để trống khi dùng DeepSeek + BGE mặc định. Chỉ điền nếu chủ động bật OpenAI |
-| `HF_TOKEN` | Tùy chọn. Chỉ cần khi Hugging Face giới hạn tải BGE-M3 |
-| `GEMINI_API_KEY` | Tùy chọn. Chỉ để sinh lại dataset |
+| `python scripts/setup.py --check` | Chỉ kiểm tra môi trường, không thay đổi gì |
+| `python scripts/setup.py --skip-rag --skip-models` | Bỏ qua các bước nặng |
 
-`SUPABASE_DATABASE_URL` và `SUPABASE_KEY` trong `.env.example` đã điền sẵn giá trị mặc định của Supabase local. Các giá trị này giống nhau trên mọi máy chạy `npx supabase start`. `config.env` trỏ sẵn `SUPABASE_URL` tới `http://127.0.0.1:54321` và `QDRANT_URL` tới `http://localhost:6333`. Next.js đọc `BACKEND_URL` và `BACKEND_INTERNAL_TOKEN` từ hai file này.
+Muốn chạy từng bước tay, hoặc nạp lại từ đầu: xem [Nạp lại dữ liệu từ đầu](#nạp-lại-dữ-liệu-từ-đầu).
 
-### 3. Supabase local: schema và dữ liệu
+### 5. Chạy
 
-```powershell
-npx supabase start
-```
-
-`supabase start` kéo image Postgres, áp toàn bộ `supabase/migrations/`, rồi chạy `supabase/seed.sql`. Seed nạp dữ liệu từ gói BTC:
-
-- 50 khách CRM có SĐT, Zalo ID, FB ID. Một vài khách có sẵn phiên, episode và đơn hàng từ trước.
-- 40 sản phẩm, 96 biến thể, tồn kho theo ngày và 13 chương trình khuyến mãi.
-- 14 tài liệu chính sách (metadata và phiên bản).
-
-Lần đầu chạy mất vài phút để tải image. Studio xem dữ liệu ở `http://127.0.0.1:54323`. Kiểm tra trạng thái bằng `npx supabase status`.
-
-### 4. Qdrant local và index RAG
+Mở hai terminal (đã kích hoạt `.venv` ở terminal đầu):
 
 ```powershell
-docker compose up -d qdrant
-python -m vectoriis.modules.knowledge.rag.ingest --target all
+python -m uvicorn vectoriis.api.app:app --port 8000   # Backend: http://localhost:8000 (Swagger: /docs)
+npm --prefix apps/web run dev                         # Frontend: http://localhost:3000
 ```
 
-Lệnh `ingest` dựng 3 collection: `policies`, `products` và `internal`. Mỗi collection gồm vector `dense_bge` 1024 chiều và BM25 sparse. Sau đó lệnh kiểm tra Recall@5 trên bộ câu hỏi gán nhãn của BTC rồi trỏ alias vào bản mới. Lần đầu chạy sẽ tải BGE-M3 về cache của Hugging Face; không gọi OpenAI khi `RAG_EMBEDDER=bge`.
+Kiểm tra backend: `Invoke-RestMethod http://localhost:8000/health`.
 
-Ingest chỉ tái sử dụng index nếu corpus, model/cấu hình embedding, BM25, alias, số chiều và số điểm thực tế khớp. Manifest dùng đường dẫn BM25 tương đối nên đọc được sau khi đổi máy hoặc chạy container; manifest cũ được chuyển đường dẫn khi đọc và yêu cầu dựng lại một lần để ghi danh tính model. Các collection cũ được giữ để rollback, không tự động xóa khi ingest. Chỉ chạy một tiến trình ingest tại một thời điểm.
+### Dùng thử
 
-### 5. Model local
+1. Mở web, chọn kênh, nhập SĐT của khách mới. Agent tư vấn bằng giá và khuyến mãi lấy từ tool. Bấm kết thúc phiên để lưu bộ nhớ.
+2. Mở phiên mới với cùng SĐT: Call Brief hiện ngay, agent chào tiếp nối và không hỏi lại thông tin đã có.
+3. Mở phiên thứ ba để đổi size hoặc hỏi đơn. Timeline bộ nhớ hiện ở cột hồ sơ khách.
 
-```powershell
-python scripts/setup_asr.py --with-vad   # ASR Zipformer + VAD vào .models/ (khoảng 80 MB)
-python scripts/prepare_bge_fp16.py       # Tùy chọn: BGE-M3 FP16 vào .models/bge-m3-fp16, giảm khoảng 1,4 GB RAM
-```
+Dữ liệu BTC lấy "hôm nay" là `2026-10-15`; catalog trên API mặc định theo ngày này.
 
-Có thể thêm `--with-diarization` (tách người nói, khoảng 55 MB) và `--with-qwen` (sửa tên sản phẩm trong transcript ASR) vào lệnh `setup_asr.py`.
+### Tùy chọn
 
-### 6. Kiểm tra cài đặt
-
-```powershell
-python -m uvicorn vectoriis.api.app:app --port 8000
-# Mở terminal khác:
-Invoke-RestMethod http://localhost:8000/health
-```
-
-## Chạy hệ thống
-
-Mỗi service chạy trong một terminal riêng. Supabase và Qdrant phải đang chạy (`npx supabase status`, `docker compose ps`).
-
-```powershell
-# Backend: http://localhost:8000, Swagger ở /docs
-.\.venv\Scripts\Activate.ps1
-python -m uvicorn vectoriis.api.app:app --host 0.0.0.0 --port 8000 --reload
-
-# Frontend: http://localhost:3001
-npm --prefix apps/web run dev
-```
-
-Kịch bản demo theo mục C.6 của đề:
-
-1. Mở web, chọn kênh và nhập SĐT của một khách mới. Agent tư vấn, báo giá và khuyến mãi lấy từ tool. Khách hẹn "để hỏi người nhà". Bấm kết thúc phiên để ghi episodic và profile.
-2. Mở phiên mới với cùng SĐT. Call Brief hiện ngay, agent mở đầu bằng câu xác nhận tiếp nối, không hỏi lại thông tin đã có, rồi chốt đơn.
-3. Mở phiên thứ ba để đổi size hoặc hỏi vận đơn. Agent biết đúng đơn nào. Timeline bộ nhớ hiện ở cột hồ sơ khách.
-
-Dữ liệu BTC lấy mốc "hôm nay" là `2026-10-15`. Catalog trên API mặc định đọc theo ngày này.
+- **GPU:** `requirements.txt` cài `torch` bản mặc định. Máy có GPU NVIDIA muốn BGE-M3 chạy trên GPU thì cài lại torch CUDA theo pytorch.org.
+- **Giảm RAM:** `python scripts/prepare_bge_fp16.py` lưu BGE-M3 bản FP16 (tiết kiệm khoảng 1,4 GB).
+- **ASR nâng cao:** `python scripts/setup_asr.py --with-vad --with-diarization --with-qwen` (tách người nói, sửa tên sản phẩm trong transcript).
+- **Key khác trong `.env`:** `HF_TOKEN` (khi Hugging Face giới hạn tải model), `GEMINI_API_KEY` (chỉ để sinh lại dataset), `OPENAI_API_KEY` (chỉ khi chủ động bật OpenAI).
 
 ## Chạy đánh giá
 
@@ -199,6 +157,18 @@ python -m pytest -q                                              # Unit + integr
 
 Chạy từng kịch bản, kiểm tra trace, chấm latency, so sánh biến thể và chạy vòng cải tiến Knowledge Gap (vòng 0 → vòng 1): xem [tools/evaluation/README.md](tools/evaluation/README.md).
 
+## Xử lý sự cố thường gặp
+
+| Triệu chứng | Nguyên nhân và cách xử lý |
+| --- | --- |
+| `ModuleNotFoundError: vectoriis` (hoặc `vectoriis_eval`) | Chưa cài package vào virtualenv đang dùng: `pip install -e ./apps/api` (và `-e ./tools/evaluation -e ./tools/data-generation`) |
+| `npx supabase start` lỗi hoặc treo | Docker Desktop chưa chạy, hoặc cổng 54321–54324 đang bị chiếm. Kiểm tra bằng `npx supabase status` |
+| `/health/ready` trả 503, agent không tra được chính sách | Index RAG chưa dựng hoặc lệch model: `python -m vectoriis.modules.knowledge.rag.ingest --target all` |
+| Catalog và danh sách sản phẩm trống | Bảng `products` chưa có dữ liệu: `python scripts/database/import_reference_data.py` |
+| Agent không trả lời, log báo thiếu key | `DEEPSEEK_API_KEY` trống trong `.env` |
+| Upload ghi âm lỗi | Thiếu FFmpeg trong `PATH` hoặc chưa chạy `python scripts/setup_asr.py --with-vad` |
+| Không rõ môi trường thiếu gì | `python scripts/setup.py --check` |
+
 ## Nạp lại dữ liệu từ đầu
 
 | Muốn | Lệnh |
@@ -214,7 +184,7 @@ Chạy từng kịch bản, kiểm tra trace, chấm latency, so sánh biến th
 
 ## Chạy bằng Docker Compose
 
-Compose chạy Qdrant, backend và frontend. Supabase vẫn chạy bằng `npx supabase start` như ở bước 3. Container mặc định gọi Supabase local qua `host.docker.internal`, không phải đổi các biến `SUPABASE_*` dùng khi chạy trên host. Nếu dùng database khác, đặt `DOCKER_DATABASE_URL`, `DOCKER_SUPABASE_URL` và tùy chọn `DOCKER_POOLER_URL` trong `.env`. Compose nạp `config.env` trước, rồi `.env`, sau đó áp các URL dành riêng cho container.
+Compose chạy Qdrant, backend và frontend. Supabase vẫn chạy bằng `npx supabase start` (bước 4 ở trên). Container mặc định gọi Supabase local qua `host.docker.internal`, không phải đổi các biến `SUPABASE_*` dùng khi chạy trên host. Nếu dùng database khác, đặt `DOCKER_DATABASE_URL`, `DOCKER_SUPABASE_URL` và tùy chọn `DOCKER_POOLER_URL` trong `.env`. Compose nạp `config.env` trước, rồi `.env`, sau đó áp các URL dành riêng cho container.
 
 ```powershell
 docker compose build
@@ -230,7 +200,7 @@ docker compose down
 | Frontend | `http://localhost:3000` |
 | Qdrant | `http://localhost:6333/dashboard` |
 
-Container backend gắn `apps/api/data` (index RAG) và `.models` (ASR, bản BGE FP16 tùy chọn) từ máy host. BGE chuẩn dùng volume `huggingface_cache`; lần đầu container có thể cần tải model, cache host không tự xuất hiện trong container. Image có FFmpeg/ffprobe và catalog/policy/schema BTC cần cho runtime. Chạy bước 4 và 5 trước khi build.
+Container backend gắn `apps/api/data` (index RAG) và `.models` (ASR, bản BGE FP16 tùy chọn) từ máy host. BGE chuẩn dùng volume `huggingface_cache`; lần đầu container có thể cần tải model, cache host không tự xuất hiện trong container. Image có FFmpeg/ffprobe và catalog/policy/schema BTC cần cho runtime. Chạy `python scripts/setup.py` trước khi build.
 
 Health check Compose dùng `/health/ready` để kiểm tra RAG theo model đang cấu hình, không bắt OpenAI key khi dùng BGE. `/health` chỉ kiểm tra process. Readiness chưa thay thế phép thử ASR/LLM/DB hoặc đo chất lượng RAG. Smoke test sau khi stack đã lên: `python tests/test_docker_stack.py`; script giữ cookie phiên khách giữa các request.
 

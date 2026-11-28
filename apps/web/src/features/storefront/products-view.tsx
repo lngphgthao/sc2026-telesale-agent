@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ProductImage } from "@/features/catalog/product-image";
-import { fmtVND, useApiResource } from "@/lib/api-data";
+import { fmtVND, useApiResource } from "@/lib/api/api-data";
 import { useI18n } from "@/lib/i18n/provider";
-import { Icon } from "@/lib/icons";
+import { Icon } from "@/components/ui/icons";
 import type { Product, ProductsPage } from "@/types/api";
 import { CATEGORY_SLUG, INDUSTRIES, type Industry } from "./industries";
 import { useOpenChat } from "./storefront-shell";

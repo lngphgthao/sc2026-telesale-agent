@@ -50,7 +50,7 @@ Next từ chối build khi phiên bản đang dùng có lỗ hổng đã công b
 | `/fonts/*` | `Cache-Control: public, max-age=31536000, immutable` (cấu hình trong `next.config.ts`; đổi font thì **đổi tên file**) |
 | Danh mục sản phẩm đọc ở server | Next cache 5 phút (`revalidate: 300`) |
 | Phản hồi `/api` | Không cache ở proxy; `knowledge-gaps` có `no-store` |
-| Cache dữ liệu ở trình duyệt | Trong bộ nhớ, theo URL, xem `lib/api-data.tsx` |
+| Cache dữ liệu ở trình duyệt | Trong bộ nhớ, theo URL, xem `lib/api/api-data.tsx` |
 
 ## Chuyển hướng URL cũ
 

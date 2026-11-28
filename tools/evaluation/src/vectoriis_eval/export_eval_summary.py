@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 
 from vectoriis.paths import REPO_ROOT as ROOT
-OUT = ROOT / "apps/web/src/features/chat/data/eval-summary.json"
+OUT = ROOT / "apps/web/src/features/evaluation/data/eval-summary.json"
 
 # deepseek-flash, USD per 1M tokens, peak rates. Source: api-docs.deepseek.com/quick_start/pricing
 PRICE = {"cache_hit": 0.006, "cache_miss": 0.3, "output": 1.2, "checked_on": "2026-11-27"}

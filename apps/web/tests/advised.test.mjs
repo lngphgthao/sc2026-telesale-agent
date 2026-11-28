@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { advisedByReply } from "../src/features/customer/components/advised-match.ts";
+import { advisedByReply } from "../src/features/conversations/customer/components/advised-match.ts";
 
 const catalog = [
 	{ sku: "SKU-AF-XM", name: "Nồi chiên không dầu Xiaomi 4.5L" },

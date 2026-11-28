@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ProductImage } from "@/features/catalog/product-image";
-import type { LoginCustomerChannel } from "@/features/portal/types";
-import { fmtVND } from "@/lib/api-data";
+import type { LoginCustomerChannel } from "@/features/authentication/portal/types";
+import { fmtVND } from "@/lib/api/api-data";
 import { useI18n } from "@/lib/i18n/provider";
-import { Icon } from "@/lib/icons";
+import { Icon } from "@/components/ui/icons";
 import type { Product } from "@/types/api";
 import { ChannelMark } from "./channel-badge";
 import { CATEGORY_SLUG, industryOf } from "./industries";

@@ -1,4 +1,4 @@
-import { WorkspaceView } from "@/features/chat/components/view-workspace";
+import { WorkspaceView } from "@/features/conversations/components/view-workspace";
 
 export default function WorkspacePage() {
 	return <WorkspaceView />;

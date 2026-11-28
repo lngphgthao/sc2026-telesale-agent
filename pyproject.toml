@@ -1,0 +1,4 @@
+# Cấu hình chung cho kho mã. Mỗi package Python có pyproject riêng:
+# apps/api, tools/evaluation, tools/data-generation.
+[tool.pytest.ini_options]
+testpaths = ["apps/api/tests", "tools/data-generation/tests", "tests"]

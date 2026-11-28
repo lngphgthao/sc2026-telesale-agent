@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
-import { STAFF_COOKIE, readSession } from "@/features/staff/auth";
-import { CHAT_COOKIE, CHAT_TTL_S, customerAccess, grantToken, readGrant } from "@/lib/api-access";
-import { backendHeaders, backendUnavailable, backendUrl } from "@/lib/backend";
+import { STAFF_COOKIE, readSession } from "@/features/authentication/auth";
+import { CHAT_COOKIE, CHAT_TTL_S, customerAccess, grantToken, readGrant } from "@/lib/api/api-access";
+import { backendHeaders, backendUnavailable, backendUrl } from "@/lib/api/backend";
 import { isHttps } from "@/lib/secure-cookie";
 
 export const runtime = "nodejs";

@@ -4,13 +4,13 @@ import { createRequire } from "node:module";
 import test from "node:test";
 import vm from "node:vm";
 import { TELEGRAM_BOT_URL } from "../src/features/storefront/contact-links.ts";
-import { advisedByReply } from "../src/features/customer/components/advised-match.ts";
+import { advisedByReply } from "../src/features/conversations/customer/components/advised-match.ts";
 
 const require = createRequire(import.meta.url);
 const { loadBindings, transform } = require("next/dist/build/swc");
 await loadBindings();
-const types = await import("../src/features/portal/types.ts");
-const { code: sessionSource } = await transform(readFileSync(new URL("../src/features/portal/session.ts", import.meta.url), "utf8"), {
+const types = await import("../src/features/authentication/portal/types.ts");
+const { code: sessionSource } = await transform(readFileSync(new URL("../src/features/authentication/portal/session.ts", import.meta.url), "utf8"), {
 	filename: "session.ts", jsc: { parser: { syntax: "typescript" } }, module: { type: "commonjs" },
 });
 const portalSession = {};
@@ -53,27 +53,27 @@ function drawer(savedSession, request, runtime = {}) {
 				}
 			},
 		},
-		"@/features/portal/session": {
+		"@/features/authentication/portal/session": {
 			validateCustomerLogin: portalSession.validateCustomerLogin,
 			checkKnownCustomer: runtime.lookup ?? (async () => "found"),
 			loadCustomerSession: () => savedSession,
 			saveCustomerSession: (session) => { savedSession = session; },
 		},
-		"@/features/portal/channels": {
+		"@/features/authentication/portal/channels": {
 			chatScope: (session) => `${session.channel}:${session.identity}`,
 			chatChannel: (channel) => channel,
 			chatIdentity: (session) => ({ phone: session.identity }),
 			chatMetadata: () => ({}),
 		},
-		"@/hooks/use-chat-stream": { useChatStream: () => runtime.chat },
-		"@/hooks/use-streaming-asr": { useStreamingAsr: (events) => {
+		"@/features/conversations/hooks/use-chat-stream": { useChatStream: () => runtime.chat },
+		"@/features/conversations/hooks/use-streaming-asr": { useStreamingAsr: (events) => {
 			runtime.asrEvents = events;
 			return runtime.recorder;
 		} },
-		"@/features/customer/components/conversation-pane": { ConversationPane: function ConversationPane() {} },
-		"@/features/customer/types": { formatTurnTime: () => "12:00" },
-		"@/features/customer/components/advice-panel": { useCatalog: () => [] },
-		"@/features/customer/components/advised-match": { advisedByReply },
+		"@/features/conversations/customer/components/conversation-pane": { ConversationPane: function ConversationPane() {} },
+		"@/features/conversations/customer/types": { formatTurnTime: () => "12:00" },
+		"@/features/conversations/customer/components/advice-panel": { useCatalog: () => [] },
+		"@/features/conversations/customer/components/advised-match": { advisedByReply },
 		"./contact-links": { TELEGRAM_BOT_URL },
 		"@/lib/i18n/provider": { useI18n: () => ({ t: {
 			storefront: { chat: { suggestions: [], startVia: (channel) => channel } },

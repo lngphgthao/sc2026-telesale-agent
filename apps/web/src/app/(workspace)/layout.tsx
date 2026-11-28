@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
-import { WorkspaceShell } from "@/features/chat/components/workspace-shell";
-import { STAFF_COOKIE, readSession } from "@/features/staff/auth";
+import { WorkspaceShell } from "@/features/conversations/components/workspace-shell";
+import { STAFF_COOKIE, readSession } from "@/features/authentication/auth";
 
 export default async function WorkspaceLayout({
 	children,

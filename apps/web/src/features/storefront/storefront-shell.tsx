@@ -10,11 +10,11 @@ import {
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { CustomerChannel } from "@/features/portal/types";
+import type { CustomerChannel } from "@/features/authentication/portal/types";
 import { LanguageToggle, useI18n } from "@/lib/i18n/provider";
-import { BRAND_TAGLINE, BrandMark, BrandWordmark, Icon, ThemeIcons } from "@/lib/icons";
+import { BRAND_TAGLINE, BrandMark, BrandWordmark, Icon, ThemeIcons } from "@/components/ui/icons";
 import { toggleTheme } from "@/lib/theme";
-import { StaffLoginModal } from "@/features/staff/components/staff-login-modal";
+import { StaffLoginModal } from "@/features/authentication/components/staff-login-modal";
 import { CHANNEL_BADGE } from "./channel-badge";
 import { TELEGRAM_BOT_URL } from "./contact-links";
 

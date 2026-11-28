@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
-import { Icon } from "@/lib/icons";
+import { Icon } from "@/components/ui/icons";
 import { POLICY_DOCS, type PolicyClause } from "./policies-content";
 import { useOpenChat } from "./storefront-shell";
 

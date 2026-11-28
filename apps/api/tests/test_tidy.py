@@ -1,4 +1,4 @@
-"""Ca lỗi trong docs/bao-cao-eval.md mục 6, chặn bằng code thay vì chỉ dặn trong prompt."""
+"""Ca lỗi trong docs/acceptance/eval-report.md mục 6, chặn bằng code thay vì chỉ dặn trong prompt."""
 import json
 
 import pytest

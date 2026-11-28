@@ -1,4 +1,4 @@
-"""Apply the app schema in apps/api/src/vectoriis/modules/memory/migrations.
+"""Apply the legacy app schema in supabase/legacy-app-migrations (not applied by the Supabase CLI).
 
 This is the schema the running backend uses. It is separate from the local
 design in supabase/migrations.
@@ -21,7 +21,6 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
-from vectoriis.paths import PACKAGE_ROOT
 
 from vectoriis.modules.memory.working.postgres_store import default_database_url, describe_database_url
 from sqlalchemy import inspect
@@ -101,7 +100,7 @@ def run_migration(rollback: bool = False) -> None:
     db_url = default_database_url()
     print(f"[MIGRATION] Target database: {describe_database_url(db_url)}")
 
-    migration_dir = PACKAGE_ROOT / "modules" / "memory" / "migrations"
+    migration_dir = PROJECT_ROOT / "supabase" / "legacy-app-migrations"
     from sqlalchemy import create_engine
 
     engine = create_engine(db_url)

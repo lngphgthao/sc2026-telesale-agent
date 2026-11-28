@@ -17,4 +17,4 @@ where = ["src"]
 include = ["vectoriis*"]
 
 [tool.setuptools.package-data]
-vectoriis = ["eval/*.sql", "modules/memory/migrations/*.sql"]
+vectoriis = ["eval/*.sql"]

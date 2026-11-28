@@ -1,4 +1,4 @@
-import type { IconName } from "@/lib/icons";
+import type { IconName } from "@/components/ui/icons";
 import type { Locale } from "@/lib/i18n";
 
 /**

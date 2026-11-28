@@ -3,18 +3,18 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ProductImage } from "@/features/catalog/product-image";
-import { MessageMarkdown } from "@/features/chat/components/message-markdown";
-import { useCatalog } from "@/features/customer/components/advice-panel";
-import { advisedByReply } from "@/features/customer/components/advised-match";
-import { ConversationPane } from "@/features/customer/components/conversation-pane";
-import { formatTurnTime, type CustomerTurn } from "@/features/customer/types";
-import { AdvisedProducts } from "@/features/customer/components/advised-products";
+import { MessageMarkdown } from "@/features/conversations/components/message-markdown";
+import { useCatalog } from "@/features/conversations/customer/components/advice-panel";
+import { advisedByReply } from "@/features/conversations/customer/components/advised-match";
+import { ConversationPane } from "@/features/conversations/customer/components/conversation-pane";
+import { formatTurnTime, type CustomerTurn } from "@/features/conversations/customer/types";
+import { AdvisedProducts } from "@/features/conversations/customer/components/advised-products";
 import {
 	chatChannel,
 	chatIdentity,
 	chatMetadata,
 	chatScope,
-} from "@/features/portal/channels";
+} from "@/features/authentication/portal/channels";
 import {
 	checkKnownCustomer,
 	clearCustomerSession,
@@ -22,16 +22,16 @@ import {
 	loadCustomerSession,
 	saveCustomerSession,
 	validateCustomerLogin,
-} from "@/features/portal/session";
+} from "@/features/authentication/portal/session";
 import type {
 	CustomerChannel,
 	CustomerSession,
 	LoginCustomerChannel,
-} from "@/features/portal/types";
-import { useChatStream } from "@/hooks/use-chat-stream";
-import { fmtVND } from "@/lib/api-data";
+} from "@/features/authentication/portal/types";
+import { useChatStream } from "@/features/conversations/hooks/use-chat-stream";
+import { fmtVND } from "@/lib/api/api-data";
 import { useI18n } from "@/lib/i18n/provider";
-import { Icon } from "@/lib/icons";
+import { Icon } from "@/components/ui/icons";
 import type { Product } from "@/types/api";
 import { ChannelMark } from "./channel-badge";
 import type { ChatRequest } from "./storefront-shell";

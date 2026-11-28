@@ -27,7 +27,7 @@ Lưu ý khi đọc số:
 
 ## Đã làm
 
-1. **Danh mục đọc ở server** (`lib/catalog.server.ts`): `/products` và `/products/[sku]` có nội dung ngay trong HTML. Bỏ trạng thái "đang tải" (nguyên nhân CLS 0,295) và một lượt gọi API sau khi hydrate. Backend lỗi thì tự lấy lại ở trình duyệt.
+1. **Danh mục đọc ở server** (`lib/api/catalog.server.ts`): `/products` và `/products/[sku]` có nội dung ngay trong HTML. Bỏ trạng thái "đang tải" (nguyên nhân CLS 0,295) và một lượt gọi API sau khi hydrate. Backend lỗi thì tự lấy lại ở trình duyệt.
 2. **Khung chat nạp theo nhu cầu**: luồng chat, thư viện Markdown và tải danh mục chỉ được nạp khi khách chạm cụm nút liên hệ hoặc mở chat, thay vì nằm trong lần tải đầu của mọi trang storefront (giảm khoảng 50 KB JS và phần lớn TBT ở trang chủ).
 3. **Mỗi màn hình nhân viên một chunk**: `staff/[section]` từng import cả 6 màn hình cùng lúc.
 4. **Ảnh**: bộ ảnh đầu tiên nạp ngay ở độ ưu tiên cao (ứng viên LCP), phần còn lại lazy; ảnh gốc 90 MB PNG không còn bị đóng gói, thay bằng 1,6 MB WebP.

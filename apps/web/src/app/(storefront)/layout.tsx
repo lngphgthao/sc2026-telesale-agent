@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { STAFF_COOKIE, readSession } from "@/features/staff/auth";
+import { STAFF_COOKIE, readSession } from "@/features/authentication/auth";
 import { StorefrontShell } from "@/features/storefront/storefront-shell";
 
 /** Public storefront: home, products and policies share one header, contact dock and chat window. */

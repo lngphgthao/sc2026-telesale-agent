@@ -36,10 +36,10 @@ URL cũ (`/san-pham`, `/chinh-sach`, `/customer…`, `/workspace`, `/customers`�
 
 | Cơ chế | Dùng cho | Ghi chú |
 |---|---|---|
-| Đọc ở server (`lib/catalog.server.ts`) | `/products`, `/products/[sku]` | Danh mục nằm sẵn trong HTML, không có trạng thái "đang tải" nên không xê dịch bố cục. Next cache phản hồi 5 phút. Backend lỗi thì trả `null` và view tự lấy lại ở trình duyệt |
-| `useApiResource` / `useApiPage` (`lib/api-data.tsx`) | Mọi view nhân viên | Cache theo URL trong bộ nhớ, tùy chọn polling (`pollMs`), `reload()` |
+| Đọc ở server (`lib/api/catalog.server.ts`) | `/products`, `/products/[sku]` | Danh mục nằm sẵn trong HTML, không có trạng thái "đang tải" nên không xê dịch bố cục. Next cache phản hồi 5 phút. Backend lỗi thì trả `null` và view tự lấy lại ở trình duyệt |
+| `useApiResource` / `useApiPage` (`lib/api/api-data.tsx`) | Mọi view nhân viên | Cache theo URL trong bộ nhớ, tùy chọn polling (`pollMs`), `reload()` |
 | `useChatStream` (`hooks/use-chat-stream.ts`) | Khung chat và `/chat` | Mở phiên, gửi lượt qua SSE, khôi phục phiên từ `sessionStorage`, kết thúc phiên |
-| `WorkspaceProvider` (`features/chat/components/workspace-provider.tsx`) | `/staff` | Phiên đang chọn, bộ lọc, modal, toast, `refreshKey` để các danh sách tải lại sau khi ghi |
+| `WorkspaceProvider` (`features/conversations/components/workspace-provider.tsx`) | `/staff` | Phiên đang chọn, bộ lọc, modal, toast, `refreshKey` để các danh sách tải lại sau khi ghi |
 
 Kiểu dữ liệu trong `src/types/api.ts` phản chiếu schema backend (`apps/api/src/vectoriis/api/schemas.py`); đổi schema thì sửa cả hai nơi.
 
@@ -63,4 +63,4 @@ Mã của khung chat (luồng chat, Markdown, tải danh mục) **không nằm t
 
 - **Trang khách:** tạo `app/(storefront)/<tên>/page.tsx` (vỏ chung tự áp dụng), thêm vào `NAV` trong `storefront-shell.tsx` và chữ trong `i18n`.
 - **Màn hình nhân viên:** thêm một dòng vào `SECTION_VIEWS` ở `app/(workspace)/staff/[section]/page.tsx` (mỗi màn hình được nạp riêng), mục điều hướng ở `sidebar.tsx`, khóa trong `ViewKey` và `SECTION_VIEWS` của `workspace-provider.tsx`. Proxy đã chặn cả nhánh `/staff`.
-- **Route công khai mới gọi `/api`:** phải thêm quy tắc ở `lib/api-access.ts`, nếu không khách nhận 401.
+- **Route công khai mới gọi `/api`:** phải thêm quy tắc ở `lib/api/api-access.ts`, nếu không khách nhận 401.

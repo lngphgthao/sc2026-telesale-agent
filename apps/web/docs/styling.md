@@ -8,7 +8,7 @@ Hệ thống thiết kế đầy đủ (màu, chữ, bóng, thành phần, nguy�
 |---|---|
 | `src/app/aurora.css` | Nguồn token (`:root` và `:root[data-theme="dark"]`), `@font-face`, nền aurora, các thành phần cũ (`.card`, `.btn`, `.modal`, `.sidebar`…). Được nạp vào `@layer components` |
 | `src/app/globals.css` | `@import "tailwindcss"`, khối `@theme` ánh xạ token sang tiện ích Tailwind (`bg-panel`, `text-muted`, `rounded-card`…), CSS dùng chung của workspace |
-| `src/features/portal/portal.css`, `src/features/customer/customer.css` | CSS của đăng nhập khách và giao diện chat đầy đủ |
+| `src/features/authentication/portal/portal.css`, `src/features/conversations/customer/customer.css` | CSS của đăng nhập khách và giao diện chat đầy đủ |
 | `src/features/storefront/storefront.module.css` | CSS Module cho storefront: khung chat, hình minh họa trang chủ (cần keyframes, pseudo-element) |
 
 Quy ước: **component mới viết bằng tiện ích Tailwind**; chỉ dùng CSS Module khi cần keyframes hoặc pseudo-element; không thêm class vào `aurora.css`. Đây là bộ CSS cũ đang được chuyển dần sang Tailwind.
@@ -36,7 +36,7 @@ Mọi màu mới phải khai báo cho **cả hai chủ đề** (`:root` và `:ro
 - **Thẻ nằm trên nền aurora** dùng `--panel`: nền mờ, viền sáng `--edge`, vạch sáng phía trên (`--hi`) và bóng chàm (quy tắc "Lit Pane" trong DESIGN.md).
 - **Gradient chỉ cho trạng thái đang hoạt động** (mục điều hướng đang chọn, nút chính, bong bóng của trợ lý, gạch chân tab). Không dùng làm trang trí.
 - **Màu trạng thái** (xanh ngọc, hổ phách, đỏ) luôn đi kèm biểu tượng và chữ, dùng dạng nền nhạt với chữ `-ink`.
-- Tôn trọng `prefers-reduced-motion`: quy tắc toàn cục đã đưa mọi animation về 0, và glow con trỏ tự tắt (`lib/cursor-glow.tsx`).
+- Tôn trọng `prefers-reduced-motion`: quy tắc toàn cục đã đưa mọi animation về 0, và glow con trỏ tự tắt (`components/ui/cursor-glow.tsx`).
 
 ## Font
 

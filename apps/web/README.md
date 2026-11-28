@@ -2,7 +2,7 @@
 
 Ứng dụng web của Vectoriis: **cửa hàng công khai** (trang chủ, sản phẩm, chính sách, khung chat với trợ lý) và **không gian nhân viên** (tổng quan, khách hàng, sản phẩm, khuyến mãi, chính sách, câu hỏi chưa giải đáp, đánh giá). Next.js cũng đóng vai trò lớp proxy `/api/*` tới backend FastAPI.
 
-Tổng quan toàn hệ thống ở [../../docs/architecture.md](../../docs/architecture.md); backend dùng chung qua Tailscale ở [docs/configuration-and-deployment.md](docs/configuration-and-deployment.md).
+Tổng quan toàn hệ thống ở [../../docs/architecture/overview.md](../../docs/architecture/overview.md); backend dùng chung qua Tailscale ở [docs/configuration-and-deployment.md](docs/configuration-and-deployment.md).
 
 ## Công nghệ
 
@@ -55,14 +55,15 @@ src/
 │  └─ globals.css          Tailwind, ánh xạ token sang tiện ích, CSS dùng chung
 ├─ features/
 │  ├─ storefront/          header, khung chat, trang chủ, sản phẩm, chính sách
-│  ├─ chat/                không gian nhân viên (hộp thư, hội thoại, các view)
-│  ├─ customer/            giao diện chat đầy đủ của khách
-│  ├─ portal/              đăng nhập khách theo kênh, phiên khách
-│  ├─ staff/               đăng nhập nhân viên (xác thực ở lớp Next)
-│  └─ catalog/             ảnh sản phẩm dùng chung
-├─ hooks/                  useChatStream (SSE), ASR streaming
-├─ lib/                    api-data (fetch + cache), api-access (quyền /api), i18n, theme, icons
-├─ types/api.ts            kiểu dữ liệu phản chiếu schema backend
+│  ├─ conversations/       không gian nhân viên (hộp thư, hội thoại), chat của khách (customer/), hooks SSE/ASR
+│  ├─ authentication/      đăng nhập nhân viên (xác thực ở lớp Next), đăng nhập khách theo kênh (portal/)
+│  ├─ customers/           danh bạ và hồ sơ khách
+│  ├─ catalog/             ảnh sản phẩm, view sản phẩm, khuyến mãi, chính sách
+│  ├─ knowledge-gaps/      vòng Knowledge Gap
+│  └─ evaluation/          trang đánh giá và số liệu eval-summary.json
+├─ components/ui/          icons, cursor-glow dùng chung
+├─ lib/                    api/ (fetch + cache, quyền /api, proxy backend), i18n, theme
+├─ types/api.ts            kiểu dữ liệu viết tay phản chiếu schema backend (chưa sinh từ contracts/openapi.json)
 └─ proxy.ts                chặn /staff khi chưa đăng nhập
 public/  fonts/ favicon/ products/ (ảnh WebP)
 scripts/ hash-password.mjs
@@ -88,4 +89,4 @@ docs/    tài liệu của frontend
 1. `npm run typecheck` sạch.
 2. `npm run build` thành công (Next từ chối build khi phiên bản có lỗ hổng đã công bố; chạy `npm audit` và nâng Next nếu cần).
 3. Chạy bản build với backend thật và đi qua: trang chủ, mở khung chat từ một thẻ sản phẩm, đăng nhập nhân viên, `/staff`.
-4. `npm test` chạy toàn bộ test trên Node.js 22.16.0+ (CI dùng 22.16.0). Runner dùng cờ `--experimental-strip-types` để đọc các module `.ts` và tự tìm file test trên cả Windows/Linux. Xem [hướng dẫn kiểm thử](../../docs/testing.md).
+4. `npm test` chạy toàn bộ test trên Node.js 22.16.0+ (CI dùng 22.16.0). Runner dùng cờ `--experimental-strip-types` để đọc các module `.ts` và tự tìm file test trên cả Windows/Linux. Xem [hướng dẫn kiểm thử](../../docs/development/testing.md).

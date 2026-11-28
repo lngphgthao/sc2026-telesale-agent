@@ -4,7 +4,7 @@ Backend chưa xác thực nhân viên. Mọi kiểm soát ở đây nằm ở **
 
 ## Đăng nhập nhân viên
 
-Mã nguồn: `src/features/staff/` (`auth.ts`, `actions.ts`, `components/staff-login-modal.tsx`) và `src/proxy.ts`.
+Mã nguồn: `src/features/authentication/` (`auth.ts`, `actions.ts`, `components/staff-login-modal.tsx`) và `src/proxy.ts`.
 
 | | |
 |---|---|
@@ -33,7 +33,7 @@ Nhập mật khẩu (từ 10 ký tự) khi được hỏi, rồi dán dòng in r
 
 ## Quyền truy cập `/api/*`
 
-Quy tắc ở `src/lib/api-access.ts`, áp dụng trong `src/app/api/[...path]/route.ts`.
+Quy tắc ở `src/lib/api/api-access.ts`, áp dụng trong `src/app/api/[...path]/route.ts`.
 
 | Người gọi | Được phép |
 |---|---|

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CustomerExperience } from "@/features/customer/components/customer-experience";
+import { CustomerExperience } from "@/features/conversations/customer/components/customer-experience";
 import { getMessages } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {

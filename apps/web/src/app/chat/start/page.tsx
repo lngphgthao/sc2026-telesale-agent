@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { CustomerLogin } from "@/features/portal/components/customer-login";
-import { LOGIN_CUSTOMER_CHANNELS, type LoginCustomerChannel } from "@/features/portal/types";
+import { CustomerLogin } from "@/features/authentication/portal/components/customer-login";
+import { LOGIN_CUSTOMER_CHANNELS, type LoginCustomerChannel } from "@/features/authentication/portal/types";
 import { getMessages } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {

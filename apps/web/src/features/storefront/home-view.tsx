@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import type { CustomerChannel } from "@/features/portal/types";
+import type { CustomerChannel } from "@/features/authentication/portal/types";
 import { useI18n } from "@/lib/i18n/provider";
-import { Icon, type IconName } from "@/lib/icons";
+import { Icon, type IconName } from "@/components/ui/icons";
 import { ChannelMark } from "./channel-badge";
 import { TELEGRAM_BOT_URL } from "./contact-links";
 import { CATEGORY_SLUG, type Industry } from "./industries";

@@ -327,7 +327,7 @@ def _normalized_database_url(database_url: str):
 class PostgresMemoryStore:
     """Persist graph state and customer profile facts in SQL databases.
 
-    Simplified schema: all DDL is owned by vectoriis/modules/memory/migrations/*.sql.
+    Simplified schema: all DDL is owned by supabase/legacy-app-migrations/*.sql.
     This runtime never creates tables or indexes.
     """
 

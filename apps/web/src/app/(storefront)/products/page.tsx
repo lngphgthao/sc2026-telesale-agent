@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { industryFromSlug } from "@/features/storefront/industries";
 import { ProductsView } from "@/features/storefront/products-view";
-import { loadCatalog } from "@/lib/catalog.server";
+import { loadCatalog } from "@/lib/api/catalog.server";
 import { getMessages } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
