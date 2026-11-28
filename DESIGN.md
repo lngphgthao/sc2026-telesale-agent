@@ -65,12 +65,6 @@ typography:
     fontSize: "12.5px"
     fontWeight: 600
     lineHeight: 1.3
-  accent-serif:
-    fontFamily: "Playfair Display, Georgia, serif"
-    fontSize: "1.03em"
-    fontWeight: 500
-    lineHeight: 1
-    letterSpacing: "-0.025em"
 rounded:
   xs: "5px"
   sm: "10px"
@@ -178,13 +172,13 @@ Dark mode is a full sibling, not an inversion: a near-black indigo night (#060a2
 A cool indigo-and-sky palette where hue is light: indigo carries action, lotus pink carries "you", jade, brass and red carry status, and the neutrals are tinted blue rather than grey.
 
 ### Primary
-- **Signal Indigo** (#4a58f2): the brand voice. Solid fallback for primary buttons, active chips, agent bubbles and active nav; in practice these render the **Live Line gradient** (`linear-gradient(135deg, #4457f0, #7547f0)`). Also the theme color.
+- **Signal Indigo** (#4a58f2): the brand voice. Solid fallback for primary buttons, active chips, agent bubbles and active nav; in practice these render the **Live Line gradient** (`linear-gradient(135deg, #3b63e8, #6a2be0)`). Also the theme color.
 - **Deep Signal Indigo** (#3a45d6): link and text-on-light role (`--link`), focused search border, blue tags' text.
 - **Bright Indigo** (#6574ff): focus ring color (`--focus`: 3px glass-white gap, then 2px indigo).
 - **Indigo Wash / Indigo Mist** (#eef1ff / #e2e6ff): soft-button and blue-tag backgrounds.
 
 ### Secondary
-- **Lotus Pink** (#ff4f9a) with **Lotus Ink** (#c21e6b): the "self" and emphasis accent: the agent's own avatar, toast edge, the pop gradient (`#2db7ff → #4f6bff → #ff5fa2`) used once on the portal headline. Soft and line variants at 14% / 42% alpha.
+- **Lotus Pink** (#ff4f9a) with **Lotus Ink** (#c21e6b): the "self" and emphasis accent: the agent's own avatar, toast edge, the pop gradient (`#4a8cff → #6a4cff → #8b2cf5`). Soft and line variants at 14% / 42% alpha.
 
 ### Tertiary
 - **Jade** (#0fbd8f / ink #066f55): success, open/confirmed status.
@@ -211,7 +205,7 @@ A cool indigo-and-sky palette where hue is light: indigo carries action, lotus p
 
 **Display Font:** Bricolage Grotesque (with Be Vietnam Pro, system sans)
 **Body Font:** Be Vietnam Pro (with ui-sans-serif, system-ui, Segoe UI)
-**Accent Font:** Playfair Display italic (with Georgia), portal headline only
+**No italics:** headings and emphasis stay upright in the display or body font.
 
 **Character:** a quirky, optically-sized grotesque for anything you scan (headings, KPI numbers, avatars) over a sturdy Vietnamese-native sans for anything you read. All three families are self-hosted woff2 with Vietnamese, Latin-ext and Latin subsets.
 
@@ -225,7 +219,7 @@ A cool indigo-and-sky palette where hue is light: indigo carries action, lotus p
 ### Named Rules
 **The Two Voices Rule.** Bricolage speaks in numbers and headings; Be Vietnam Pro speaks in sentences. Never set paragraphs or Vietnamese body copy in Bricolage.
 
-**The One Serif Moment Rule.** Playfair italic appears once, inside the portal headline's `<em>`, filled with the pop gradient. It is not a general emphasis style.
+**The Upright Ink Rule.** Headlines are one font in Night Ink: no serif accent, no italic, no gradient-filled words.
 
 ## Layout
 
@@ -335,7 +329,7 @@ Deep indigo (`rgba(22,26,84,0.94)`) with a Lotus Pink left edge; errors swap to 
 ### Don't:
 - **Don't** put the gradient on idle or decorative elements; it would dilute the one "live" signal.
 - **Don't** use neutral grey; neutrals are indigo-tinted (Hairline is indigo at 15%, not black).
-- **Don't** set body copy or Vietnamese paragraphs in Bricolage Grotesque or Playfair Display.
+- **Don't** set body copy or Vietnamese paragraphs in Bricolage Grotesque.
 - **Don't** introduce square corners or hard 1px dark borders on glass.
 - **Don't** use saturated status colors as fills behind text; use the soft wash with its `-ink` text.
 - **Don't** loop decorative motion in the workspace; each animation marks one event (a session opening, a fact written, a fact changed) and then rests.

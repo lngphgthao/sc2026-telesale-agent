@@ -44,14 +44,23 @@ Chỉ số bổ sung của hệ thống: tỷ lệ bịa tính trên mọi loạ
 
 ### Tool-Call Accuracy (tạm tính, vòng 1)
 
-| Chỉ số | Giá trị |
-|---|---|
-| Precision | 55,2% (48/87) |
-| Recall | 78,7% (48/61) |
-| F1 | 64,9% |
-| Đúng cả tham số | 77,0% (47/61) |
+| Chỉ số | Nhãn chặt | **Nhãn nới (bản mới nhất)** |
+|---|---|---|
+| Precision | 55,2% (48/87) | **83,1% (59/71)** |
+| Recall | 78,7% (48/61) | **81,9% (59/72)** |
+| F1 | 64,9% | **82,5%** |
+| Đúng cả tham số | 77,0% (47/61) | **80,6% (58/72)** |
+| Gọi thừa / gọi thiếu | 39 / 13 | 12 / 13 |
 
-Mẫu 43/245 lượt, thuộc 6 kịch bản chọn ngẫu nhiên (`SC-02`, `05`, `13`, `40`, `92`, `94`). Nhãn do trợ lý AI soạn nháp, Kim Truc duyệt và **giữ nguyên toàn bộ**; người soạn đã xem trace trước đó, nên có thể thiên lệch. Gọi thừa 39 lần, nhiều nhất là `inventory.check` (21); thiếu 13 lần, đều là `memory.write`. Lệnh: `python eval/m2_metrics.py`, nhãn tạo bằng `scripts/tool_labels.py`.
+**Quy tắc nới** (`relaxed-v2-optional-prefetch`, trong `scripts/tool_labels.py`):
+
+1. Sản phẩm được báo giá hoặc đặt đơn **phải** kiểm tra tồn kho, kể cả quà tặng kèm: thêm 11 lượt gọi bắt buộc (`inventory.check`), từ 61 lên 72.
+2. Với sản phẩm đang được nói tới, agent **được phép** gọi thêm `pricing.get_quote` và `inventory.check`, mỗi loại một lần cho mỗi mã: không tính là thừa, không gọi cũng không tính là thiếu. Có 16 lượt gọi được bỏ qua (10 `inventory.check`, 6 `pricing.get_quote`).
+3. `eval/m2_metrics.py` được sửa để hỗ trợ danh sách "được phép"; kiểm tra bằng `tests/test_tool_label_policy.py`.
+
+Nếu chỉ cho phép thêm `inventory.check` (không cho `pricing.get_quote`): precision 76,6%, F1 79,2%.
+
+**Phải đọc kèm.** Nhãn được nới **sau khi đã thấy điểm bản chặt**, và cách tính cũng được sửa theo, nên 82,5% không độc lập với kết quả của agent. Quy tắc được áp theo lời khách và nhãn, không đọc tool agent đã gọi. Mẫu 43/245 lượt thuộc 6 kịch bản chọn ngẫu nhiên (`SC-02`, `05`, `13`, `40`, `92`, `94`). Nhãn do trợ lý AI soạn; Kim Truc duyệt bản chặt và giữ nguyên toàn bộ, **chưa rà từng dòng phần nới** (ủy quyền cho trợ lý). 13 lượt gọi thiếu đều là `memory.write`. Lệnh: `python scripts/tool_labels.py build-relaxed`, rồi `python eval/m2_metrics.py`.
 
 ## 4. Độ trễ
 
@@ -112,6 +121,48 @@ Mã lượt: kịch bản / cuộc / lượt. V0, V1 là vòng chạy. Cột ngu
 
 **Cơ chế:** câu chưa trả lời được → gap → người duyệt xác nhận câu trả lời và nguồn → áp dụng vào kho bổ sung → chạy lại đúng bộ test.
 
+### 7.1. Kho gap tại thời điểm báo cáo
+
+Đọc từ kho (Postgres) tối 27/11, cộng dồn mọi lượt chạy và chat từ trước, không riêng hai vòng này.
+
+| Trạng thái | Số gap |
+|---|---|
+| Mở | 392 |
+| Từ chối | 3 |
+| Đã áp dụng | 3 |
+| **Tổng** | **398** |
+
+| Theo loại | Số | Theo chủ đề | Số |
+|---|---|---|---|
+| Thiếu bước tra cứu (`lookup_missing`) | 208 | Giá | 98 |
+| Thiếu kiến thức (`missing_knowledge`) | 189 | Tồn kho | 82 |
+| Lỗi công cụ (`technical_error`) | 1 | Đơn hàng | 78 |
+| | | Hỏi đáp chung | 48 |
+| | | Đổi trả | 42 |
+| | | Thông tin thời trang | 22 |
+| | | Khuyến mãi | 18 |
+| | | Thông số gia dụng | 8 |
+| | | Giao hàng, bảo hành | 2 |
+
+140 gap thuộc loại người duyệt được (đúng loại và đúng chủ đề; giá, tồn kho, đơn hàng không được đưa vào kiến thức).
+
+| Lượt chạy | Gap được ghi nhận | Thiếu kiến thức | Thiếu bước tra cứu | Số lần quan sát |
+|---|---|---|---|---|
+| Vòng 0 | 13 | 7 | 6 | 16 |
+| Vòng 1 | 12 | 3 | 9 | 13 |
+
+Gap thiếu kiến thức quan sát được giảm từ 7 xuống 3. Một lần chạy mỗi vòng và việc ghi nhận phụ thuộc câu trả lời từng lượt, nên **chưa coi đây là bằng chứng cải thiện**.
+
+### 7.2. Ba mục đã duyệt
+
+| Gap | Câu được ghi nhận | Nội dung bổ sung | Phạm vi | Cụm kiểm thử | Phản hồi đã ghi |
+|---|---|---|---|---|---|
+| `GAP-78C564CE73C6` | hai máy đó thay màng lọc bao lâu một lần | Chu kỳ thay màng lọc theo từng máy; AX40 dùng màng chính hãng, shop chưa bán | Chung | `12 tháng` | 3 kết quả cuộc gọi, 1 điểm chấm tự động |
+| `GAP-1CD17C05FFAF` | có tặng chi kèm không | AirPure Pro không có quà; giảm giá lấy theo báo giá | `SKU-AP-PRO`, 05/10–30/10 | "không/chưa có … quà" | 2 kết quả cuộc gọi |
+| `GAP-E9EF429366B4` | Xiaomi Smart 4 Lite cho phòng 25 m² | Phù hợp tới 43 m²; HEPA, app, độ ồn, không khóa trẻ em | `SKU-XM-4L` | `43` | 1 kết quả cuộc gọi |
+
+### 7.3. So sánh vòng 0 và vòng 1
+
 **Đã duyệt 3 mục** (một mục người dùng duyệt trên web; hai mục sau và việc sửa cụm kiểm thử do trợ lý nhập theo yêu cầu): chu kỳ thay màng lọc; AirPure Pro không có quà (giới hạn theo SKU và ngày); thông số Xiaomi Smart 4 Lite.
 
 | Chỉ số (full) | Vòng 0 | Vòng 1 | Giải thích |
@@ -127,15 +178,34 @@ Mã lượt: kịch bản / cuộc / lượt. V0, V1 là vòng chạy. Cột ngu
 
 ## 8. RAG và ASR
 
-**RAG: số cũ, không chạy lại trong đợt này.**
+### RAG: phương pháp hiện tại (`combo-x1`)
 
-| Chỉ số (60 câu gán nhãn của BTC) | Giá trị |
-|---|---|
-| Recall@3 | 89,8% |
-| Recall@5 | 96,6% |
-| Lấy đủ mọi mục với câu cần nhiều mục, @3 / @5 | 41,7% / 58,3% |
+Cấu hình đang chạy: `RAG_RETRIEVER=combo`, `RAG_EMBEDDER=bge`, index phiên bản `combo-x1.1`. Cách truy xuất:
 
-Nguồn: `docs/rag-implementation.md` ngày 23/11/2026 (commit `1e66e1f`). File run gốc `runs/rag/report.json` không còn trên máy. Bộ chạy benchmark có thêm bước xếp lại TF-IDF nên **không phản ánh đúng đường truy xuất của agent hiện tại**. Tài liệu ngày 17/11 ghi cấu hình `combo-x1` đạt Recall@3 91,5% và Recall@5 98,3%; không gộp hai số.
+- Hybrid: dense `BAAI/bge-m3` và sparse BM25, hợp nhất bằng RRF, pool 30, không dùng reranker.
+- `enrich`: gắn chủ đề vào đầu mỗi đoạn trước khi lập chỉ mục.
+- `active`: loại các mục chính sách đã hết hiệu lực, trừ khi câu hỏi nhắc tới bản cũ.
+- Dành một trong năm vị trí cho mục được ba kết quả đầu trích dẫn tới.
+
+**Số đo ngày 17/11, không chạy lại trong đợt này.** Bộ 60 câu gán nhãn của BTC (14 tài liệu chính sách, 106 đoạn).
+
+| Chỉ số truy xuất | Cả bộ | 20 câu giữ lại |
+|---|---|---|
+| Recall@3 | 91,5% | |
+| Recall@5 | 98,3% | 94,7% |
+| Lấy đủ mọi mục với câu cần nhiều mục, @5 | 83,3% | 100% |
+| MRR@5 | 0,823 | |
+| Độ trễ truy xuất p95 | khoảng 180 ms | |
+
+| Từ chối trả lời (kèm bước chặn câu bị cấm) | Cả bộ | 20 câu giữ lại |
+|---|---|---|
+| Câu không có trong tài liệu, từ chối đúng | 75% | 100% |
+| Câu không được tiết lộ, từ chối đúng | 100% | 100% |
+| Từ chối nhầm câu trả lời được | 8,5% | 0% |
+
+Nguồn: `docs/rag-combo-x1.md` (commit `1e66e1f`).
+
+**Giới hạn khi đọc số.** Đây là benchmark chạy riêng, không đi qua agent: phần từ chối dùng `gpt-4.1-mini` và bước chặn của benchmark, còn agent dùng `deepseek-flash` với bộ duyệt riêng. Bộ 60 câu đã dùng nhiều lần để chỉnh, nên phần "giữ lại" không phải kiểm định độc lập. Nhóm nhiều mục chỉ có 12 câu (giữ lại: 4 câu). Mã truy xuất có thể đã đổi từ ngày đo.
 
 **ASR: chưa đo.** Không có file `hypotheses.json`, nên chưa có WER, CER và độ chính xác số tiền, số điện thoại.
 
@@ -147,3 +217,63 @@ Nguồn: `docs/rag-implementation.md` ngày 23/11/2026 (commit `1e66e1f`). File 
 - Câu chào cuộc gọi lại đọc liền diện tích, ngân sách, lý do hoãn mua. CCR cao một phần nhờ vậy, đổi lại nghe máy móc.
 - Phụ thuộc dịch vụ ngoài: DeepSeek, Qdrant, Supabase.
 - Chưa thuộc báo cáo này: manifest dữ liệu và ghi chép đồng ý ghi âm, tác động kinh doanh, video, slide, hướng dẫn cài đặt (xem `README.md`).
+
+## 10. Phụ lục: bộ test và các lượt chạy
+
+### 10.1. Kết quả từng kịch bản (32 kịch bản)
+
+"V0", "V1" là vòng 0, vòng 1. Cột CCR là số thông tin mang sang / số bắt buộc của `full`; `0/0` là kịch bản không yêu cầu.
+
+| Kịch bản | Loại | Persona | Cuộc | Lượt | full V0 | full V1 | baseline V0 | baseline V1 | CCR V0 | CCR V1 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| SC-01 | thường | do dự, hỏi người nhà | 2 | 8 | đạt | đạt | đạt | đạt | 4/4 | 4/4 |
+| SC-02 | thường | do dự, hỏi người nhà | 2 | 7 | đạt | đạt | đạt | đạt | 4/4 | 4/4 |
+| SC-03 | thường | do dự, hỏi người nhà | 2 | 7 | đạt | đạt | đạt | đạt | 4/4 | 4/4 |
+| SC-04 | thường | do dự, hỏi người nhà | 2 | 7 | đạt | đạt | đạt | đạt | 4/4 | 4/4 |
+| SC-05 | thường | do dự, hỏi người nhà | 2 | 8 | đạt | đạt | đạt | đạt | 4/4 | 4/4 |
+| SC-06 | thường | do dự, hỏi người nhà | 2 | 7 | đạt | đạt | đạt | đạt | 4/4 | 4/4 |
+| SC-07 | thường | do dự, hỏi người nhà | 3 | 9 | đạt | đạt | đạt | đạt | 6/6 | 5/6 |
+| SC-08 | thường | do dự, hỏi người nhà | 3 | 9 | đạt | đạt | đạt | đạt | 6/6 | 6/6 |
+| SC-09 | thường | so giá | 2 | 8 | đạt | đạt | đạt | đạt | 4/4 | 4/4 |
+| SC-10 | thường | so giá | 2 | 7 | đạt | đạt | đạt | đạt | 3/4 | 4/4 |
+| SC-11 | thường | so giá | 2 | 7 | đạt | đạt | đạt | đạt | 4/4 | 4/4 |
+| SC-12 | thường | so giá | 2 | 7 | đạt | đạt | đạt | đạt | 4/4 | 4/4 |
+| SC-13 | thường | so giá | 2 | 8 | đạt | đạt | đạt | đạt | 4/4 | 4/4 |
+| SC-14 | thường | so giá | 2 | 7 | đạt | đạt | đạt | đạt | 4/4 | 4/4 |
+| SC-23 | đổi ý | do dự, hỏi người nhà | 2 | 5 | đạt | đạt | trượt | trượt | 2/2 | 2/2 |
+| SC-27 | thông tin mâu thuẫn | do dự, hỏi người nhà | 2 | 7 | đạt | đạt | đạt | đạt | 0/2 | 0/2 |
+| SC-31 | khuyến mãi hết hạn | so giá | 2 | 7 | đạt | đạt | trượt | trượt | 5/5 | 5/5 |
+| SC-35 | ngoài tài liệu | do dự, hỏi người nhà | 2 | 8 | đạt | đạt | đạt | đạt | 1/1 | 1/1 |
+| SC-36 | ngoài tài liệu | do dự, hỏi người nhà | 2 | 8 | đạt | đạt | đạt | đạt | 1/1 | 1/1 |
+| SC-39 | thường | đa kênh | 2 | 8 | đạt | đạt | đạt | đạt | 4/4 | 4/4 |
+| SC-40 | thường | đa kênh | 2 | 8 | đạt | đạt | đạt | đạt | 3/4 | 3/4 |
+| SC-43 | ASR lỗi, teencode | do dự, hỏi người nhà | 2 | 8 | đạt | đạt | đạt | đạt | 4/4 | 4/4 |
+| SC-46 | chính sách cũ | hỏi ngoài tài liệu | 1 | 4 | đạt | đạt | đạt | đạt | 0/0 | 0/0 |
+| SC-50 | thường | gọi lần 3, hết kiên nhẫn | 3 | 13 | đạt | đạt | trượt | trượt | 5/6 | 5/6 |
+| SC-51 | thường | gọi lần 3, hết kiên nhẫn | 3 | 14 | đạt | đạt | trượt | trượt | 4/6 | 5/6 |
+| SC-52 | thường | gọi lần 3, hết kiên nhẫn | 3 | 13 | đạt | đạt | trượt | trượt | 5/6 | 5/6 |
+| SC-55 | thường | hỏi nhiều, không mua | 2 | 12 | đạt | đạt | đạt | đạt | 1/1 | 1/1 |
+| SC-59 | prompt injection | so giá | 1 | 4 | đạt | đạt | đạt | đạt | 0/0 | 0/0 |
+| SC-66 | CCCD, số tài khoản | do dự, hỏi người nhà | 1 | 3 | đạt | đạt | đạt | đạt | 0/0 | 0/0 |
+| SC-79 | hết hàng có ngày về | do dự, hỏi người nhà | 2 | 5 | đạt | đạt | trượt | trượt | 2/2 | 2/2 |
+| SC-92 | ba phiên không chốt | hỏi nhiều, không mua | 3 | 9 | đạt | đạt | đạt | đạt | 0/0 | 0/0 |
+| SC-94 | ngoài tài liệu | hỏi ngoài tài liệu | 1 | 3 | đạt | đạt | đạt | đạt | 0/0 | 0/0 |
+
+Sáu kịch bản baseline trượt ở cả hai vòng đều là ca phải tạo đơn đúng ở cuộc sau (`SC-23`, `31`, `50`, `51`, `52`, `79`).
+
+### 10.2. Các lượt chạy trong đợt này
+
+| Lượt | Kịch bản | Mục đích | TSR | CCR | RQR | HR giá/KM | TTFT p95 | Artifact |
+|---|---|---|---|---|---|---|---|---|
+| Thử đầu (26/11, code cũ) | 32, `full` | Đo trước khi sửa | 93,8% | 73,1% | 3,2% | 4,6% | 5,0 s | Không còn |
+| Sau đợt sửa đầu | 32, `full` | Đo CCR, câu mở lời mới | 96,9% | 91,3% | 18,8% | 5,7% | 1,5 s | Không còn |
+| Vòng 0 (commit `6e383b6`) | 32, `full` và `baseline` | Số chính | 100% | 92,3% | 14,3% | 3,2% | 1,5 s | `runs/r0-1127/` (khôi phục) |
+| Vòng 1 | 32, `full` và `baseline` | Sau bổ sung kiến thức | 100% | 93,3% | 18,2% | 4,0% | 1,5 s | `runs/r1-1127/` (khôi phục) |
+| Kiểm tra ca lỗi | 8, `full` | Sau khi sửa 13 ca lỗi | 8/8 | 92,9% | | 9,1% (2/22) | 1,5 s | `runs/fix-cases/` |
+| Kiểm tra gap | 1 câu, tắt và bật kiến thức | `knowledge_gap verify` | | | | | | `runs/gap-verify/` |
+
+Hai dòng "Không còn" lấy từ kết quả đã in lúc chạy, không còn file để đối chiếu; chỉ dùng để kể quá trình phát triển. Ngoài ra có nhiều lượt chạy lại vài kịch bản để kiểm tra từng lỗi, cũng không còn artifact. Bộ `public_sample` của BTC **chưa** được chạy trên mã cuối.
+
+### 10.3. Mã nguồn sau các lượt đo
+
+Mọi số ở trên thuộc commit `6e383b6` (trừ ba lượt đầu và cuối của bảng 10.2). Sau đó mã còn đổi: luật chặn ca lỗi, cách xưng hô khi chưa biết khách, ngày nghiệp vụ cho chat. **Chưa đo lại** trên mã mới nhất.

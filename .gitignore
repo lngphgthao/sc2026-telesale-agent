@@ -3,6 +3,7 @@
 .env
 .env.*
 .env*.local
+/frontend/env.local
 !.env.example
 !.env.eval.example
 
@@ -16,6 +17,8 @@ __pycache__/
 *.so
 *.egg-info/
 .pytest_cache/
+# Thư mục tạm pytest bỏ lại ở root khi bị ngắt giữa chừng.
+pytest-cache-files-*/
 .mypy_cache/
 .ruff_cache/
 .cache/
@@ -52,6 +55,9 @@ pnpm-debug.log*
 
 # Editor.
 .cursor/
+.gemini/
+.impeccable/
+.github/hooks/impeccable.json
 .vscode/
 .idea/
 *.log
@@ -73,6 +79,8 @@ frontend/AGENTS.md
 # Run eval: chỉ lưu cục bộ, không commit.
 eval/runs/
 runs/
+# reference_eval.py ghi file này ra thư mục đang đứng nếu không truyền --out.
+/report.json
 # Bộ test do data_gen sinh: push cả test_set và báo cáo đi kèm (hard_cases.md, llm_stats.json).
 # Rule "reports/" ở trên chặn mọi thư mục reports, nên mở lại riêng thư mục này.
 !data_gen/output/reports/

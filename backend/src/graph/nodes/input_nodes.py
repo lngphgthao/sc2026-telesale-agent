@@ -234,6 +234,20 @@ def _extract_phone(text: str) -> Optional[str]:
     return None
 
 
+_PHONE_ATTEMPT = re.compile(r"(?<![^\W_])(?:\+?84|0)(?:[\s.\-]?\d){5,12}(?!\d)|"
+                            r"(?:sđt|sdt|điện thoại|dien thoai)\D{0,20}\d(?:[\s.\-]?\d){4,12}", re.I)
+_WRONG_PHONE_QUESTION = ("Dạ số điện thoại mình gửi chưa đúng 10 số ạ. "
+                         "Mình kiểm tra và gửi lại giúp em nhé ạ?")
+
+
+def _mistyped_phone(text: str) -> bool:
+    """A number meant as a phone that is not one, such as 8 digits. A 12-digit ID is not a phone."""
+    if not text or _extract_phone(text):
+        return False
+    match = _PHONE_ATTEMPT.search(text)
+    return bool(match) and len(re.sub(r"\D", "", match.group(0))) < 12
+
+
 # Max times we ask for name+phone before falling back to guest mode.
 MAX_IDENTITY_ATTEMPTS = 3
 
@@ -1242,6 +1256,11 @@ def request_identity_node(state: AgentState) -> Dict[str, Any]:
     if attempts > 1 and (state.get("current_call_context") or {}).get("slots", {}).get("budget_vnd"):
         question = "Em đã ghi nhận nhu cầu và ngân sách của mình. Để tra đúng hồ sơ, mình bổ sung giúp em họ tên đã đăng ký nhé ạ?"
 
+
+    # Say what is wrong instead of repeating the same request for a number already sent.
+    if ("phone" in (missing or ["phone"]) and identity_status not in {"ambiguous", "identity_conflict"}
+            and _mistyped_phone(_get_last_message_text(state))):
+        question = _WRONG_PHONE_QUESTION
 
     pending_need = state.get("pending_need") or _clean_whitespace(
         customer_info.get("_input_text", "") or ""

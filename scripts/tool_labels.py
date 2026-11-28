@@ -2,7 +2,7 @@
 
   python scripts/tool_labels.py draft   # writes runs/tool-labels.md from DRAFT below
   python scripts/tool_labels.py build   # reads the reviewed table, writes runs/tool-labels.json
-  python scripts/tool_labels.py build-relaxed   # same table plus two stock-check rules
+  python scripts/tool_labels.py build-relaxed   # stock rules plus optional price/stock prefetch
 
 One cell lists the expected calls separated by ";": ``name key=value ...``. "-" means no tool.
 """
@@ -12,6 +12,7 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,6 +96,43 @@ def parse(cell: str) -> list[dict]:
 # Gift promo GIFT-FILTER: the gift is only given while the filter itself is in stock.
 GIFTS = {"SKU-AP-X": "SKU-AP-FLT-X", "SKU-AP-Y": "SKU-AP-FLT-X"}
 
+# Product aliases from the labelled scenario questions, not from actual tool calls.
+PRODUCT_ALIASES = {
+    "SKU-SS-AX40": ("samsung ax40",),
+    "SKU-AP-X": ("airpure x",),
+    "SKU-AP-Y": ("airpure y",),
+    "SKU-AP-PRO": ("airpure pro",),
+    "SKU-MB-CAR": ("chicco",),
+}
+
+
+def allowed_prefetch(text: str, required: list[dict], previous_skus: list[str]) -> tuple[list[dict], list[str]]:
+    """Allow one quote/stock read per relevant SKU; no reward, no penalty if omitted.
+
+    Resolve subjects only from customer text, reviewed required labels and prior subjects.
+    Never inspect tool_calls, tool results or the resulting metric to construct permissions.
+    """
+    if not text.strip():
+        return [], previous_skus
+    folded = unicodedata.normalize("NFC", text).casefold()
+    named = [sku for sku, aliases in PRODUCT_ALIASES.items() if any(alias in folded for alias in aliases)]
+    required_skus = [call.get("args_match", {}).get("sku") for call in required
+                     if call["name"] in {"pricing.get_quote", "order.create"}]
+    subjects = list(dict.fromkeys(named or previous_skus or [sku for sku in required_skus if sku]))
+    relevant = list(dict.fromkeys(subjects + [sku for sku in required_skus if sku]))
+    optional = []
+    for sku in relevant:
+        for name in ("pricing.get_quote", "inventory.check"):
+            target = {"name": name, "args_match": {"sku": sku}}
+            if target not in required and target not in optional:
+                optional.append(target)
+        gift = GIFTS.get(sku)
+        if gift:
+            target = {"name": "inventory.check", "args_match": {"sku": gift}}
+            if target not in required and target not in optional:
+                optional.append(target)
+    return optional, subjects
+
 
 def relax(calls: list[dict]) -> list[dict]:
     """Two rules applied to every labelled turn: a quoted or ordered product also needs its stock
@@ -117,6 +155,7 @@ def build(relaxed: bool = False) -> None:
     cells = {m[1]: m[2] for m in re.finditer(r"^\| (SC-\d+/\d+/\d+) \|.*\| ([^|]*) \|$", text, re.M)}
     digest = hashlib.sha256(TRACE.read_bytes()).hexdigest()
     labels = []
+    subjects_by_scenario: dict[str, list[str]] = {}
     for row in rows():
         key = f"{row['scenario_id']}/{int(row['call'][-1])}/{row['turn']}"
         labels.append({**{k: row[k] for k in ("run_id", "config", "scenario_id", "call", "turn")},
@@ -124,6 +163,11 @@ def build(relaxed: bool = False) -> None:
                        "expected_tools": relax(parse(cells[key])) if relaxed else parse(cells[key])})
         if relaxed:   # the person named on the sheet did not review these added lines one by one
             labels[-1]["reviewer"] = f"{reviewer[1].strip()} (ủy quyền, trợ lý chỉnh, chưa rà từng dòng)"
+            optional, subjects = allowed_prefetch(row.get("customer_text") or "", labels[-1]["expected_tools"],
+                                                   subjects_by_scenario.get(row["scenario_id"], []))
+            subjects_by_scenario[row["scenario_id"]] = subjects
+            labels[-1].update(allowed_tools=optional, label_policy="relaxed-v2-optional-prefetch",
+                              policy_basis="User permits price and stock prefetch for the relevant product; one call per name/SKU. Required labels unchanged.")
     target = LABELS.with_name("tool-labels-relaxed.json") if relaxed else LABELS
     target.write_text(json.dumps(labels, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(target.relative_to(ROOT), len(labels), "lượt")

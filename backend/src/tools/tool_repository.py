@@ -20,6 +20,7 @@ from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, text
 from src.graph.timing import timed, timing_span
+from src.graph.addressing import stored_honorific
 from src.memory.ids import (
     new_order_id,
     next_callback_id,
@@ -1057,7 +1058,7 @@ def crm_create_customer_if_absent(
             "error": "invalid_name",
         }
 
-    clean_honorific = honorific.strip() if isinstance(honorific, str) and honorific.strip() else None
+    clean_honorific = stored_honorific(honorific)
 
     name_tokens = clean_name.split()
     preferred_name = name_tokens[-1] if len(name_tokens) > 1 else clean_name

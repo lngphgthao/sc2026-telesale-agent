@@ -39,11 +39,11 @@ Memory with provenance. Every remembered fact traces back to the session and tur
 - Bilingual UI via `frontend/src/lib/i18n` (`vi.ts`, `en.ts`).
 - PII is masked in transcripts and customer directory (phone numbers redacted); privacy protections must not be weakened.
 - API contracts, SSE streaming and the error shape `{"error": {"code", "message", "details"}}` are fixed by the backend.
-- Undecided: whether the English tagline "Remember every voice. Become their first choice." (from `frontend/ui_refactor/CREATIVE_DIRECTION.md`) is a binding brand line.
 
 ## Brand Commitments
 
 - Name: **Vectoriis**.
+- Logo: headset around a violet-to-blue "V" plus the wordmark (`frontend/public/brand/`, light and dark variants). Tagline, kept in English in both locales: "Call Smarter. Serve Better."
 - Vietnamese is the primary language; English is a full translation of it.
 
 ## Evidence on Hand
