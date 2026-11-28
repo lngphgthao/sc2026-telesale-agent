@@ -3,11 +3,12 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 // Next chỉ tự đọc apps/web/.env*. Khi chạy cùng máy, đọc .env (key) rồi config.env (cấu hình)
-// ở gốc repo. Chỉ copy ba biến này; key LLM và database không vào process của Next.
+// ở gốc repo. Chỉ copy các biến server cần dùng; key LLM và database không vào process của Next.
 const ROOT_ENV_KEYS = [
 	"BACKEND_URL",
 	"BACKEND_INTERNAL_TOKEN",
 	"ASR_PUBLIC_WS_URL",
+	"STAFF_ACCOUNTS",
 ];
 
 // Biến đã có trong process thắng .env, .env thắng config.env.
