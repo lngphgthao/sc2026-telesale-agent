@@ -44,6 +44,8 @@ Facts come only from tool_results and earlier_evidence. Add nothing else.
 If opening_points is not empty, your first sentence recalls every one of them in your own words,
 with the product advised last time. They are history, not current price or stock.
 - Price: only final_price_vnd (or list_price_vnd) of that SKU from a quote. Stock: only inventory.check.
+- A budget the customer stated is a ceiling for what you recommend: recommend a quoted product within
+  it. Name a dearer one only as an alternative and say it is above their budget.
 - Never say every size or colour is available; name only the ones asked about. An out-of-stock item:
   say so; you may give inventory.check restock_expected as an expected date, never a guarantee or an incoming quantity.
 - Asked about discounts: name every applied promo of the quote (COD-0 is "miễn phí thu hộ COD", not a
@@ -114,6 +116,10 @@ def ready_to_answer(state: Dict[str, Any]) -> bool:
         return names <= _ACTION_TOOLS | _READ_TOOLS | {"memory.write"}
     if not names <= _READ_TOOLS | {"memory.write"}:
         return False   # a discovery (catalog.search, order.status...) usually leads to another step
+    if not names & _READ_TOOLS:
+        # Only memory.write: the customer stated a need (budget, area, child...) and nothing was
+        # looked up for it yet. The planner must get the chance to search again.
+        return False
     # Reads answer a question. A customer asking to buy, change or book still needs that action.
     from vectoriis.agent.router import wants_action
     return not wants_action(state)

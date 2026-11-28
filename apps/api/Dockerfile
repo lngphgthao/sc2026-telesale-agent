@@ -56,6 +56,8 @@ RUN mkdir -p /app/data /app/runs
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV VECTORIIS_ROOT=/app
+# Thư mục được gắn ra máy host: run_eval ghi trace vào đây.
+ENV SC2026_OUTPUT_DIR=runs
 
 EXPOSE 8000
 

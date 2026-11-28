@@ -142,7 +142,13 @@ def main(argv=None) -> int:
     ensure_local_settings(args.env_file)
     load_local_settings(args.env_file)
 
-    out = args.out.resolve()
+    out = args.out
+    # In Docker only SC2026_OUTPUT_DIR is mounted to the host: keep `--out trace.jsonl` from being lost.
+    output_dir = os.getenv("SC2026_OUTPUT_DIR")
+    if output_dir and not out.is_absolute() and out.parts[0] != output_dir:
+        out = Path(output_dir) / out
+        _step(f"writing the trace to {out.as_posix()}")
+    out = out.resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     try:
         prepare_database()
