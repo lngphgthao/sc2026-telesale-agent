@@ -4,9 +4,9 @@ Hệ thống trợ lý tư vấn bán hàng qua điện thoại bằng tiếng V
 
 Hệ thống được triển khai bằng Docker. **Quy trình thiết lập và đánh giá được trình bày tại mục 1–3.**
 
-## Dataset (audio và testset)
+## Dữ liệu và báo cáo
 
-Tải bộ dữ liệu audio và testset tại [Google Drive — Dataset SC2026](https://drive.google.com/drive/folders/1GW-IH6duAshUC2v_Pqka_umyLHGllWZz).
+Tải bộ dữ liệu audio, testset và báo cáo tại [Google Drive — Dữ liệu và báo cáo SC2026](https://drive.google.com/drive/folders/1GW-IH6duAshUC2v_Pqka_umyLHGllWZz).
 
 ## Yêu cầu môi trường
 
