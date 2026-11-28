@@ -180,6 +180,8 @@ Gap thiếu kiến thức quan sát được giảm từ 7 xuống 3. Một lầ
 
 ### RAG: phương pháp hiện tại (`combo-x1`)
 
+**Cập nhật mã ngày 28/11:** luồng khách đã chuyển sang xếp cosine + RRF với TF-IDF và tách tối đa ba vế, dùng chung thuật toán với `reference/eval/run_rag_eval.py`. Vẫn giữ bộ lọc quyền/hiệu lực và chỉ tìm `policies`; benchmark chấm `policies+internal`. Bước dành một vị trí cho mục dẫn chiếu đã được thay. Mô tả `combo-x1` và số đo ngày 17/11 bên dưới là lịch sử, chưa phải kết quả đo lại pipeline mới. Xem [README](../../README.md#pipeline-truy-xuất-chính-sách).
+
 Cấu hình đang chạy: `RAG_RETRIEVER=combo`, `RAG_EMBEDDER=bge`, index phiên bản `combo-x1.1`. Cách truy xuất:
 
 - Hybrid: dense `BAAI/bge-m3` và sparse BM25, hợp nhất bằng RRF, pool 30, không dùng reranker.

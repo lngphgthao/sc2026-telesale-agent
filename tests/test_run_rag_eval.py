@@ -65,15 +65,17 @@ def test_search_combines_collections_by_dense_score_without_visibility_filter(mo
     from types import SimpleNamespace
 
     rag = _load()
-    monkeypatch.setitem(sys.modules, "vectoriis.modules.knowledge.rag", SimpleNamespace(
-        index_manifest=SimpleNamespace(alias_name=lambda name: f"test_{name}")))
+    from vectoriis.modules.knowledge.rag.retrieval import RagRetriever
+    from vectoriis.modules.knowledge.rag import index_manifest
+    monkeypatch.setattr(index_manifest, "alias_name", lambda name: f"test_{name}")
     calls = []
     hits = {
         "policies": [{"chunk_id": "VC-01", "embedding_text": "alpha", "score": 100}],
         "internal": [{"chunk_id": "NB-01", "embedding_text": "alpha", "score": 1}],
     }
 
-    def search(logical, query, top_k, query_filter):
+    def search(logical, query, top_k, query_filter, collection=None, bm25_dir=None, query_embedding=None):
+        assert query_embedding == ([0.1, 0.2], "bge-m3")
         calls.append((logical, query_filter))
         return hits[logical], "bge-m3"
 
@@ -85,11 +87,10 @@ def test_search_combines_collections_by_dense_score_without_visibility_filter(mo
             payload={"chunk_id": hits[logical][0]["chunk_id"]},
             score=0.9 if logical == "internal" else 0.3)])
 
-    engine = SimpleNamespace(
+    engine = RagRetriever(
         embedder=SimpleNamespace(embed_query=lambda query: ([0.1, 0.2], "bge-m3")),
-        store=SimpleNamespace(client=SimpleNamespace(query_points=query_points)),
-        _search=search,
-    )
+        store=SimpleNamespace(client=SimpleNamespace(query_points=query_points)))
+    monkeypatch.setattr(engine, "_search", search)
     result = rag._search(engine, "alpha", 2)
     assert calls == [("policies", None), ("internal", None)]
     assert [doc["chunk_id"] for doc in result] == ["NB-01", "VC-01"]
