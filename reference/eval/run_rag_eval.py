@@ -2,7 +2,10 @@
 """Chấm RAG chính sách trên qa_labeled của gói BTC.
 
 Chỉ đọc dữ liệu và hàm chấm trong reference, ghi kết quả vào runs/rag ở gốc repo.
-Retrieval dùng HybridSearchEngine với scope=all (mọi visibility, kể cả bản hết hiệu lực), rồi gộp hạng hybrid với TF-IDF và giữ 5.
+Retrieval tìm trên cả hai collection `policies` và `internal`, không lọc visibility (kể cả bản hết hiệu lực).
+Mỗi collection lấy ứng viên bằng hybrid dense + BM25 (BM25 theo manifest, thiếu thì báo lỗi). Điểm hybrid của
+hai collection không so được với nhau nên ứng viên được xếp chung theo cosine dense, rồi gộp với TF-IDF và giữ 5.
+Đây là đường chấm điểm, không phải đường phục vụ khách.
 Mỗi câu được sinh một câu trả lời từ đúng 5 chunk đã giữ. Cờ abstained bật khi
 câu trả lời chứa cụm từ chối, không lấy type trong file nhãn.
 
@@ -28,6 +31,7 @@ REPO_DIR = PACK_DIR.parent
 QA_PATH = PACK_DIR / "rag" / "qa_labeled.json"
 OUT_DIR = REPO_DIR / "runs" / "rag"
 CANDIDATES = 12
+COLLECTIONS = ("policies", "internal")
 KEEP = 5
 RRF_K = 10  # shortcut: hạng hybrid 1 có thể ra khỏi top 5 nếu TF-IDF cố tình xếp ngược, tăng k khi recall@5 tụt
 SHOP_REFUSAL = "không thể cung cấp"
@@ -277,8 +281,22 @@ def _latency_summary(samples: list[float]) -> dict:
 
 
 def _search(engine, query: str, top_k: int) -> list[dict]:
-    hits = engine.search_policies(query, top_k=top_k, scope="all") or []
-    return _rrf_order(query, _section_docs(hits))
+    from vectoriis.modules.knowledge.rag import index_manifest
+
+    vector, model = engine.embedder.embed_query(query)
+    using = "dense_bge" if model == "bge-m3" else "dense"
+    scored = []
+    for logical in COLLECTIONS:
+        hits, _ = engine._search(logical, query, top_k, None)
+        dense = engine.store.client.query_points(
+            collection_name=index_manifest.alias_name(logical), query=vector, using=using,
+            limit=1000, with_payload=["chunk_id"],
+        )
+        cosine = {point.payload["chunk_id"]: point.score for point in dense.points}
+        scored += [(cosine.get(hit["chunk_id"], 0.0), hit) for hit in hits]
+    scored.sort(key=lambda item: -item[0])
+    merged = [hit for _, hit in scored[:top_k]]
+    return _rrf_order(query, _section_docs(merged))
 
 
 def retrieve(engine, questions: list[dict]) -> tuple[dict, dict]:
@@ -307,7 +325,7 @@ def retrieve(engine, questions: list[dict]) -> tuple[dict, dict]:
         )
     latency = {
         "unit": "ms",
-        "includes": "scope=all, bỏ chunk cả file; RRF hybrid+TF-IDF; tối đa 3 vế xen kẽ",
+        "includes": "policies+internal, bỏ chunk cả file; hybrid, xếp chung theo cosine, RRF với TF-IDF; tối đa 3 vế xen kẽ",
         "search": _latency_summary(search_ms),
     }
     return retrieved, latency
@@ -347,16 +365,16 @@ def main() -> int:
     from dotenv import load_dotenv
 
     load_dotenv(REPO_DIR / ".env")
-    from vectoriis.modules.knowledge.rag.hybrid_search import HybridSearchEngine
+    from vectoriis.modules.knowledge.rag.retrieval import RagRetriever
 
     questions = json.loads(QA_PATH.read_text(encoding="utf-8"))["questions"]
     if args.limit > 0:
         questions = questions[: args.limit]
 
     reference_eval = _load_reference_eval()
-    engine = HybridSearchEngine()
+    engine = RagRetriever()
     if questions:
-        engine.search_policies(questions[0]["question"], top_k=CANDIDATES)
+        _search(engine, questions[0]["question"], CANDIDATES)
     docs, latency = retrieve(engine, questions)
     clients = _llm_clients()
     answers_path = OUT_DIR / "answers.json"
@@ -367,7 +385,7 @@ def main() -> int:
     rows = _load_rows(answers_path)
     scored = {
         "qa": str(QA_PATH),
-        "scope": "all",
+        "scope": "+".join(COLLECTIONS),
         "candidates": CANDIDATES,
         "keep": KEEP,
         "n_questions": len(questions),
