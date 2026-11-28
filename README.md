@@ -4,6 +4,10 @@ Hệ thống trợ lý tư vấn bán hàng qua điện thoại bằng tiếng V
 
 Hệ thống được triển khai bằng Docker. **Quy trình thiết lập và đánh giá được trình bày tại mục 1–3.**
 
+## Tài liệu hệ thống:
+
+Tài liệu hệ thống của Team 10 được báo cáo đầy đủ trong [Team 10 - Report](SUDOCODE2026_Team10_Report.pdf).
+
 ## Dataset (audio và testset)
 
 Tải bộ dữ liệu audio và testset tại [Google Drive — Dataset SC2026](https://drive.google.com/drive/folders/1GW-IH6duAshUC2v_Pqka_umyLHGllWZz).
