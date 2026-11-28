@@ -1,0 +1,23 @@
+# Chạy BGE-M3 trên GPU NVIDIA. Dùng kèm compose.yaml:
+#   docker compose -f compose.yaml -f compose.gpu.yaml up -d --build
+# hoặc đặt COMPOSE_FILE trong .env (xem README) để các lệnh docker compose tự dùng file này.
+x-gpu: &gpu
+  image: sc2026-api:gpu
+  environment:
+    BGE_M3_DEVICE: cuda
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: 1
+            capabilities: [gpu]
+
+services:
+  init:
+    <<: *gpu
+    build:
+      args:
+        TORCH_INDEX_URL: https://download.pytorch.org/whl/cu126
+  backend: *gpu
+  eval: *gpu

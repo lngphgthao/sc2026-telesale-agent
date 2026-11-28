@@ -34,7 +34,8 @@ coverage/
 *.db
 *.sqlite
 *.sqlite3
-supabase/
+supabase/.temp/
+supabase/.branches/
 data/memory/
 apps/api/data/
 apps/api/src/vectoriis/asr/outputs/
@@ -44,13 +45,12 @@ runs/
 reports/
 generated/
 
-# Repository-only tooling, tests, datasets, and documentation
+# Repository-only tests and documentation
 tests/
 apps/api/tests/
-scripts/
 docs/
-tools/
-datasets/
+**/__pycache__/
+**/*.egg-info/
 experiments/
 graphify-out/
 *.pdf

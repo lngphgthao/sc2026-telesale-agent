@@ -10,7 +10,7 @@ Chat và eval dùng một backend cổng **8000**, cùng database Supabase. Dữ
 
 ## Một lệnh
 
-Từ gốc repo, `run_eval.py` tự chuẩn bị schema eval và index, bật backend, chạy và xuất trace (xem [README](../../README.md#chạy-bộ-kịch-bản-bằng-một-lệnh-ngày-chấm)):
+Từ gốc repo, `run_eval.py` tự chuẩn bị schema eval và index, bật backend, chạy và xuất trace (xem [README](../../README.md#2-chấm-kịch-bản)):
 
 ```powershell
 python run_eval.py --scenarios <thư_mục> --config full --out runs\demo\full.jsonl --run-id demo

@@ -16,15 +16,12 @@ ENV PATH="/opt/venv/bin:$PATH"
 # Install Python dependencies
 COPY apps/api/requirements.txt ./requirements.txt
 COPY apps/api/src/vectoriis/modules/speech/requirements.txt ./src/asr/requirements.txt
+# Mặc định cài torch bản CPU trước để không kéo theo vài GB thư viện CUDA;
+# compose.gpu.yaml đổi TORCH_INDEX_URL sang bản CUDA.
+ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
 RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir torch --index-url "$TORCH_INDEX_URL" && \
     pip install --no-cache-dir -r requirements.txt
-
-# Install the application as a wheel, independently of its source checkout path.
-FROM dependencies AS builder
-COPY apps/api/pyproject.toml ./apps/api/pyproject.toml
-COPY apps/api/requirements.txt ./apps/api/requirements.txt
-COPY apps/api/src ./apps/api/src
-RUN pip wheel --no-cache-dir --no-deps --wheel-dir /wheels ./apps/api
 
 # Stage 2: Lean Production Runner (No compilers or cached build files)
 FROM python:3.11-slim AS runtime
@@ -39,16 +36,22 @@ COPY --from=dependencies /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 FROM runtime AS runner
-COPY --from=builder /wheels /wheels
-RUN pip install --no-cache-dir --no-deps --force-reinstall /wheels/*.whl && rm -rf /wheels
+# Cài editable để mã nguồn nằm trong /app như trên máy phát triển: runner ASR ghi hash
+# từng file nguồn theo đường dẫn tương đối với gốc repo.
+COPY apps/api/pyproject.toml apps/api/requirements.txt ./apps/api/
+COPY apps/api/src ./apps/api/src
+RUN pip install --no-cache-dir --no-deps -e ./apps/api
 
-# Application code is installed in /opt/venv. Indexes and models are mounted
-# by Compose; reference resources are copied separately from the package.
-COPY reference/catalog ./reference/catalog
-COPY reference/policy ./reference/policy
-COPY reference/schemas ./reference/schemas
-COPY reference/rag ./reference/rag
-RUN mkdir -p /app/data
+# Indexes and models are mounted by Compose.
+COPY config.env run_eval.py ./
+COPY reference ./reference
+COPY datasets ./datasets
+# Cùng image này chạy bước init và eval: cần script, công cụ chấm và schema eval.
+COPY scripts ./scripts
+COPY tools ./tools
+COPY supabase/schema-target ./supabase/schema-target
+RUN pip install --no-cache-dir -e ./tools/data-generation -e ./tools/evaluation
+RUN mkdir -p /app/data /app/runs
 
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1

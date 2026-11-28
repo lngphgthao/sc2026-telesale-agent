@@ -1,0 +1,2 @@
+# Chạy trong container Linux: giữ LF kể cả khi checkout trên Windows.
+docker/**/*.sh text eol=lf

@@ -1,0 +1,212 @@
+# Chạy khi phát triển và tham khảo kỹ thuật
+
+Cách chạy bằng Docker (dành cho người chấm) nằm ở [README](../../README.md). Tài liệu này dành cho người sửa code: chạy trực tiếp trên host, không đóng gói app.
+
+## Cấu trúc thư mục
+
+```text
+SC2026/
+├── apps/
+│   ├── api/                     # Backend FastAPI/LangGraph (package `vectoriis`)
+│   │   ├── src/vectoriis/
+│   │   │   ├── api/             # app.py, router, schema HTTP, gateway
+│   │   │   ├── agent/           # graph, node, guardrails, prompts
+│   │   │   ├── modules/         # commerce, customers, memory, knowledge, speech, conversations
+│   │   │   ├── integrations/    # llm, embeddings, qdrant, mcp, langfuse, telegram
+│   │   │   ├── eval/            # hook runtime cho chế độ đánh giá
+│   │   │   └── common/, bootstrap.py, settings.py, paths.py
+│   │   ├── tests/               # unit/ và integration/
+│   │   ├── data/rag_index/      # Index BM25 + cache embedding đã dựng sẵn cho RAG
+│   │   └── Dockerfile
+│   └── web/                     # Next.js: chat, Call Brief, timeline bộ nhớ, trang đánh giá
+├── tools/
+│   ├── data-generation/         # Sinh dataset hội thoại + bộ test (vectoriis_datagen)
+│   └── evaluation/              # Runner kịch bản, chấm điểm, latency, so sánh (vectoriis_eval)
+├── reference/                   # Gói dữ liệu BTC: catalog, policy, schema, test mẫu, reference_eval
+├── datasets/telesales-v1/       # Transcript, manifest, ASR ground truth, test_set/, reports/
+├── supabase/                    # config.toml, migrations/, seed.sql, schema-target/, legacy-app-migrations/
+├── contracts/openapi.json       # Hợp đồng HTTP, sinh bằng scripts/export_openapi.py
+├── scripts/                     # setup.py (khởi tạo), database/, setup_asr.py, export_openapi.py
+├── tests/                       # Test xuyên dịch vụ (e2e/) và test cấp repo
+├── docs/                        # architecture/, acceptance/, development/
+├── runs/                        # Kết quả chạy eval cục bộ (không commit)
+├── run_eval.py                  # Điểm vào chấm một phát (ngày chấm BTC)
+├── compose.yaml                 # Toàn bộ hệ thống: database, Qdrant, khởi tạo, API, web, eval
+├── docker/                      # Script khởi tạo database cho Compose
+├── config.env                   # Cấu hình không bí mật (model, cờ tính năng, RAG, timeout), được commit
+├── .env.example                 # Mẫu .env: chỉ API key, token, chuỗi kết nối database
+└── pyproject.toml               # Cấu hình pytest chung
+```
+
+## Chạy khi phát triển (không đóng gói app)
+
+Lệnh dưới đây dùng PowerShell, chạy từ gốc repo. Trên Linux/macOS dùng `source .venv/bin/activate` thay cho `Activate.ps1`.
+
+### 1. Cần có sẵn
+
+Python 3.11+, Node.js 20.9+ (kèm npm), Docker Desktop đang chạy, FFmpeg (chỉ khi xử lý ghi âm). Dành khoảng 20 GB đĩa trống cho image Docker và model.
+
+### 2. Cài thư viện
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ./apps/api
+npm --prefix apps/web ci
+```
+
+Chạy eval hoặc sinh dữ liệu thì cài thêm: `pip install -e ./tools/evaluation -e ./tools/data-generation`.
+
+### 3. Điền key
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Mở `.env` và điền `DEEPSEEK_API_KEY` (LLM chính). Các biến còn lại để mặc định: `.env` chỉ chứa bí mật, mọi cấu hình khác nằm trong `config.env` (đã commit). Muốn đổi một cấu hình trên máy mình, đặt biến cùng tên trong `.env`.
+
+### 4. Khởi tạo dữ liệu
+
+```powershell
+python scripts/setup.py
+```
+
+Script này tự làm theo thứ tự: bật Supabase local (schema và dữ liệu mẫu), nạp catalog nếu trống, bật Qdrant, dựng index RAG, tải model ASR. Bước nào đã xong thì bỏ qua, không xóa dữ liệu. Lần đầu mất vài phút vì tải image Docker và model BGE-M3 (khoảng 2,3 GB).
+
+| Lệnh | Tác dụng |
+| --- | --- |
+| `python scripts/setup.py --check` | Chỉ kiểm tra môi trường, không thay đổi gì |
+| `python scripts/setup.py --skip-rag --skip-models` | Bỏ qua các bước nặng |
+
+Muốn chạy từng bước tay, hoặc nạp lại từ đầu: xem [Nạp lại dữ liệu từ đầu](#nạp-lại-dữ-liệu-từ-đầu).
+
+### 5. Chạy
+
+Mở hai terminal (đã kích hoạt `.venv` ở terminal đầu):
+
+```powershell
+python -m uvicorn vectoriis.api.app:app --port 8000   # Backend: http://localhost:8000 (Swagger: /docs)
+npm --prefix apps/web run dev                         # Frontend: http://localhost:3000
+```
+
+Kiểm tra backend: `Invoke-RestMethod http://localhost:8000/health`.
+
+### Dùng thử
+
+1. Mở web, chọn kênh, nhập SĐT của khách mới. Agent tư vấn bằng giá và khuyến mãi lấy từ tool. Bấm kết thúc phiên để lưu bộ nhớ.
+2. Mở phiên mới với cùng SĐT: Call Brief hiện ngay, agent chào tiếp nối và không hỏi lại thông tin đã có.
+3. Mở phiên thứ ba để đổi size hoặc hỏi đơn. Timeline bộ nhớ hiện ở cột hồ sơ khách.
+
+Dữ liệu BTC lấy "hôm nay" là `2026-10-15`; catalog trên API mặc định theo ngày này.
+
+### Tùy chọn
+
+- **GPU:** `requirements.txt` cài `torch` bản mặc định. Máy có GPU NVIDIA muốn BGE-M3 chạy trên GPU thì cài lại torch CUDA theo pytorch.org.
+- **Giảm RAM:** `python scripts/prepare_bge_fp16.py` lưu BGE-M3 bản FP16 (tiết kiệm khoảng 1,4 GB).
+- **ASR nâng cao:** `python scripts/setup_asr.py --with-vad --with-diarization --with-qwen` (tách người nói, sửa tên sản phẩm trong transcript).
+- **Key khác trong `.env`:** `HF_TOKEN` (khi Hugging Face giới hạn tải model), `GEMINI_API_KEY` (chỉ để sinh lại dataset), `OPENAI_API_KEY` (chỉ khi chủ động bật OpenAI).
+
+## Chạy đánh giá
+
+### Chạy trực tiếp trên máy phát triển
+
+Cách dưới đây chạy trên host: cần đã làm xong mục [Chạy khi phát triển](#chạy-khi-phát-triển-không-đóng-gói-app) (Supabase, Qdrant đang chạy, `.env` đã có key). Không cần tự mở backend.
+
+```powershell
+python run_eval.py --scenarios reference/test_set/public_sample --config full --out runs/eval/full.jsonl --run-id eval
+python run_eval.py --scenarios reference/test_set/public_sample --config baseline_no_memory --out runs/eval/baseline.jsonl --run-id eval
+python reference/eval/reference_eval.py --scenarios reference/test_set/public_sample --trace runs/eval/full.jsonl --baseline runs/eval/baseline.jsonl --out runs/eval/report.json
+```
+
+`run_eval.py` chạy lần lượt các bước sau:
+
+1. Nạp catalog BTC nếu `public.products` còn trống. Bước này chỉ chạy với database local.
+2. Tạo schema eval riêng (`sc2026_eval_data`) và token trong `.env.eval`. Hai thứ này tự sinh ở lần đầu.
+3. Dựng index RAG nếu chưa có.
+4. Mở backend ở một cổng trống và nạp `seed_history` của từng kịch bản.
+5. Chạy hết các lượt rồi tắt backend.
+
+Hai cấu hình `full` và `baseline_no_memory` dùng cùng model và cùng tham số. Khác biệt duy nhất là baseline không nạp bộ nhớ phiên trước. Cạnh mỗi trace có `.run.json` (trạng thái), `.diagnostics.jsonl` và `.backend.log`. Muốn chấm bộ khác, đổi `--scenarios`. Ví dụ bộ test tự sinh gồm 97 kịch bản: `datasets/telesales-v1/test_set/scenarios`.
+
+File trace chứa SĐT và địa chỉ trong tham số tool và `memory_writes`, đúng quy tắc của BTC. Không chia sẻ trace ra ngoài mục đích chấm.
+
+### Các phép đo khác
+
+```powershell
+python reference/eval/run_rag_eval.py                 # Recall@3/@5 RAG trên 60 câu gán nhãn, ghi vào runs/rag
+python -m pytest -q                                              # Unit + integration (không gọi API thật)
+```
+
+Chạy từng kịch bản, kiểm tra trace, chấm latency, so sánh biến thể và chạy vòng cải tiến Knowledge Gap (vòng 0 → vòng 1): xem [tools/evaluation/README.md](../../tools/evaluation/README.md).
+
+## Xử lý sự cố thường gặp
+
+| Triệu chứng | Nguyên nhân và cách xử lý |
+| --- | --- |
+| `ModuleNotFoundError: vectoriis` (hoặc `vectoriis_eval`) | Chưa cài package vào virtualenv đang dùng: `pip install -e ./apps/api` (và `-e ./tools/evaluation -e ./tools/data-generation`) |
+| `npx supabase start` lỗi hoặc treo | Docker Desktop chưa chạy, hoặc cổng 54321–54324 đang bị chiếm. Kiểm tra bằng `npx supabase status` |
+| `/health/ready` trả 503, agent không tra được chính sách | Index RAG chưa dựng hoặc lệch model: `python -m vectoriis.modules.knowledge.rag.ingest --target all` |
+| Catalog và danh sách sản phẩm trống | Bảng `products` chưa có dữ liệu: `python scripts/database/import_reference_data.py` |
+| Agent không trả lời, log báo thiếu key | `DEEPSEEK_API_KEY` trống trong `.env` |
+| Upload ghi âm lỗi | Thiếu FFmpeg trong `PATH` hoặc chưa chạy `python scripts/setup_asr.py --with-vad` |
+| Không rõ môi trường thiếu gì | `python scripts/setup.py --check` |
+
+## Nạp lại dữ liệu từ đầu
+
+| Muốn | Lệnh |
+| --- | --- |
+| Xóa sạch Postgres local, áp lại migration và seed | `npx supabase db reset` |
+| Sinh lại `seed.sql` sau khi đổi dữ liệu trong `reference/` | `python scripts/database/import_reference_data.py --write-seed`, rồi `npx supabase db reset` |
+| Nạp catalog vào DB đang chạy mà không xóa bộ nhớ khách | `python scripts/database/import_reference_data.py` |
+| Dựng lại index RAG dù corpus không đổi | `python -m vectoriis.modules.knowledge.rag.ingest --target all --force` |
+| Xóa toàn bộ dữ liệu Qdrant | `docker compose rm -sf qdrant`, `docker volume rm sc2026_qdrant_storage`, rồi `docker compose up -d qdrant` và chạy lại `ingest` |
+| Dừng Supabase local | `npx supabase stop` (dữ liệu giữ lại) hoặc `npx supabase stop --no-backup` (xóa) |
+
+`import_reference_data.py` chỉ ghi vào host `127.0.0.1` hoặc `localhost`. Muốn ghi vào database khác phải thêm `--allow-remote`.
+
+## HTTP API
+
+`/api/sessions`, `/api/customers`, `/api/products`, `/api/promotions`, `/api/policies`, `/api/transcriptions`, `/api/chat` và `/api/knowledge-gaps` cần header `X-Internal-Token` khi đã đặt `BACKEND_INTERNAL_TOKEN`. Với `ENV=production`, process không nhận request nếu token rỗng. `/api/eval/*` dùng token riêng `X-SC2026-Eval-Token` và tắt khi eval chưa bật. `/health` không cần token.
+
+JSON dùng snake_case. Lỗi có dạng `{"error": {"code", "message", "details"}}`. Danh sách phân trang bằng `limit` (1-100) và `cursor`, trả về `{"data": [...], "next_cursor"}`.
+
+| Route | Mục đích |
+| --- | --- |
+| `POST /api/sessions` | Mở phiên và nhận diện khách (`channel`, `identity`), trả Call Brief |
+| `GET /api/sessions`, `GET /api/sessions/stats` | Hộp thư phiên và bộ đếm cho workspace |
+| `GET /api/sessions/{id}`, `GET /api/sessions/{id}/turns` | Khôi phục phiên và transcript đã che PII |
+| `POST /api/sessions/{id}/turns` | Chạy một lượt; `Accept: text/event-stream` để nhận SSE |
+| `POST /api/sessions/{id}/end` | Kết thúc phiên, ghi episodic/profile (idempotent) |
+| `GET /api/customers`, `GET /api/customers/{id}` | Danh bạ và hồ sơ khách (SĐT đã che) |
+| `GET /api/customers/{id}/orders`, `/callbacks`, `/memory-events` | Đơn, lịch gọi lại, dòng thời gian bộ nhớ |
+| `GET /api/products`, `GET /api/promotions` | Danh mục, tồn kho và KM theo ngày `on` |
+| `GET /api/policies`, `GET /api/policies/{id}` | Chính sách hiện hành/hết hiệu lực (không trả tài liệu nội bộ) |
+| `POST /api/transcriptions` | ASR local cho file ghi âm (multipart `file`) |
+
+Ví dụ mở phiên rồi gửi một lượt:
+
+```powershell
+$session = Invoke-RestMethod -Uri http://localhost:8000/api/sessions -Method Post -ContentType "application/json" `
+  -Body '{"channel":"hotline","identity":{"phone":"0912345678"}}'
+Invoke-RestMethod -Uri "http://localhost:8000/api/sessions/$($session.session_id)/turns" -Method Post -ContentType "application/json" `
+  -Body '{"turn_id":"demo-turn-1","message":"Mình muốn mua máy lọc không khí"}'
+```
+
+`turn_id` là idempotency key: gửi lại cùng `turn_id` và cùng nội dung thì backend phát lại lượt đã lưu. Với SSE, mỗi frame có `event: <type>` và `data: <json>`, trong đó `type` là một trong `session`, `call_brief`, `tool_call`, `token`, `memory_event`, `response`, `error`. Frame cuối luôn là `{"type": "done"}`.
+
+## Telegram (tùy chọn)
+
+Worker chạy riêng, gọi `/api/sessions` và gửi `X-Internal-Token` khi token đã đặt. Giữ `TELEGRAM_PUBLIC=false` trừ khi cố ý mở bot cho mọi tài khoản.
+
+```powershell
+python -m vectoriis.integrations.telegram.adapter --check
+python -m vectoriis.integrations.telegram.adapter
+```
+
+## Trước khi mở ra ngoài máy local
+
+- Đặt `ENV=production` và một `BACKEND_INTERNAL_TOKEN` dài, ngẫu nhiên. Frontend, worker Telegram và runner eval dùng chung giá trị này.
+- `FRONTEND_ORIGIN` liệt kê origin thật. CORS không nhận `*`.
+- Giữ `MCP_HTTP_ENABLED=false`. Năm route `/mcp/*` tạo đơn và ghi memory mà không kiểm token ứng dụng. Graph vẫn gọi tool trong process.
+- Không publish cổng 8000. Frontend là cửa ra; backend chỉ nhận kết nối từ proxy hoặc mạng riêng.
+- Không đưa secret, database local, cache Qdrant/BM25 hay output chạy thử vào Git. Xem `.gitignore`.

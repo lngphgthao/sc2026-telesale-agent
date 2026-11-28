@@ -1,11 +1,11 @@
 {
   "collections": {
     "policies": {
-      "collection": "kb_policies_v5",
-      "version": 5,
-      "corpus_sha": "3b924bf2fd25a86d898ab36c170ac64151f6c4b24bdf98f79092dcb0d4725035",
+      "collection": "kb_policies_v7",
+      "version": 7,
+      "corpus_sha": "112ff1438e0cf3f9032a0877604ae83315798d1ada6d775e37f7fe3c688978c5",
       "count": 79,
-      "bm25_dir": "bm25/kb_policies_v5",
+      "bm25_dir": "bm25/kb_policies_v7",
       "chunker_version": "combo-x1.1",
       "source": "policy-files",
       "embedding_model": "bge-m3",
@@ -16,7 +16,7 @@
           "max_length": 512
         }
       },
-      "previous": "kb_policies_v4",
+      "previous": "kb_policies_v6",
       "validation": {
         "ok": true,
         "recall@5": 100.0,
@@ -69,5 +69,5 @@
       }
     }
   },
-  "updated_at": "2026-11-28T04:40:21+0700"
+  "updated_at": "2026-11-28T10:37:34+0000"
 }
