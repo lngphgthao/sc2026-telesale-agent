@@ -2,11 +2,15 @@
 
 U1 chọn vùng Silero từ xác suất toàn cuộc; U3 chỉ chặn cầu recovery
 khi hai vùng kề cầu có bằng chứng khác giọng. Không dùng chữ, vai hay GT."""
+
 import numpy as np
 from functools import lru_cache
 from pathlib import Path
-# U1 là lớp nền; U3 bổ sung bộ lọc âm học phía sau.
+
+# Đây là lớp nền khi chỉ bật recovery. Mặc định sản phẩm do pipeline chọn U3;
+# SELECTED_POLICY không có nghĩa U1 là cấu hình mặc định của sản phẩm.
 SELECTED_POLICY = 'U1'
+
 
 def controller(probs, on, off, min_sil=0.2):
     # Hysteresis: ngưỡng vào/ra khác nhau tránh bật/tắt liên tục vì nhiễu.
@@ -47,7 +51,9 @@ def _vad_session(model_path):
     options.inter_op_num_threads = 1
     return ort.InferenceSession(model_path, sess_options=options, providers=['CPUExecutionProvider'])
 
-def adaptive_regions(audio, sample_rate, model_path, original, *, padding_seconds=0.0, num_threads=4):
+def adaptive_regions(
+    audio, sample_rate, model_path, original, *, padding_seconds=0.0, num_threads=4
+):
     session = _vad_session(str(Path(model_path).resolve()))
     # Trạng thái Silero được tạo mới cho từng cuộc; chỉ session model được cache.
     h = np.zeros((2, 1, 64), np.float32)
@@ -69,12 +75,24 @@ def adaptive_regions(audio, sample_rate, model_path, original, *, padding_second
     else:
         intervals = controller(probs, on, off)
         pad = round(padding_seconds * sample_rate)
-        regions = [dict(start=max(0, a - pad) / sample_rate, end=min(len(audio), b + pad) / sample_rate) for a, b in intervals]
+        regions = [
+            dict(
+                start=max(0, a - pad) / sample_rate,
+                end=min(len(audio), b + pad) / sample_rate,
+            )
+            for a, b in intervals
+        ]
     return (regions, bool(gate))
+
+
 NEARBY_GAP = 0.05
 
 def filter_bridges(regions):
-    vad = sorted([(i, r) for i, r in enumerate(regions) if r.get('boundary_reason') != 'reverb_only_speech'], key=lambda x: x[1]['start'])
+    vad = sorted(
+        [(i, r) for i, r in enumerate(regions)
+         if r.get('boundary_reason') != 'reverb_only_speech'],
+        key=lambda x: x[1]['start'],
+    )
     # Nhóm các vùng Silero nối sát nhau, rồi tìm chuỗi recovery bắc qua khe nghỉ.
     components = []
     for i, r in vad:
@@ -83,7 +101,11 @@ def filter_bridges(regions):
             components[-1]['indices'].append(i)
         else:
             components.append(dict(start=r['start'], end=r['end'], indices=[i]))
-    recovery = sorted([(i, r) for i, r in enumerate(regions) if r.get('boundary_reason') == 'reverb_only_speech'], key=lambda x: x[1]['start'])
+    recovery = sorted(
+        [(i, r) for i, r in enumerate(regions)
+         if r.get('boundary_reason') == 'reverb_only_speech'],
+        key=lambda x: x[1]['start'],
+    )
     blocked = set()
     bridges = []
     for left, right in zip(components, components[1:]):
@@ -99,10 +121,23 @@ def filter_bridges(regions):
                 path.append(i)
         if path and right['start'] <= reach + NEARBY_GAP:
             blocked.update(path)
-            bridges.append(dict(left=left, right=right, recovery_indices=path, reason='recovery_chain_erases_original_Silero_gap_via_existing_50ms_union'))
-    return ([r for i, r in enumerate(regions) if i not in blocked], dict(components=components, bridges=bridges, blocked_indices=sorted(blocked), blocked_regions=[regions[i] for i in sorted(blocked)]))
+            bridges.append(dict(
+                left=left, right=right, recovery_indices=path,
+                reason='recovery_chain_erases_original_Silero_gap_via_existing_50ms_union',
+            ))
+    return (
+        [r for i, r in enumerate(regions) if i not in blocked],
+        dict(
+            components=components, bridges=bridges,
+            blocked_indices=sorted(blocked),
+            blocked_regions=[regions[i] for i in sorted(blocked)],
+        ),
+    )
 
-def filter_recovery(regions, vad_spans, speech, overlap, duration, audio, sample_rate, models, num_speakers, cluster_embeddings):
+def filter_recovery(
+    regions, vad_spans, speech, overlap, duration, audio, sample_rate, models,
+    num_speakers, cluster_embeddings,
+):
     """U3 audio-only prepass, identical to the frozen sandbox eligibility rule.
 
     Unknown/same cluster keeps U1. The final diarizer still embeds/clusters
@@ -116,21 +151,37 @@ def filter_recovery(regions, vad_spans, speech, overlap, duration, audio, sample
         return regions
     # Prepass dùng vùng U1 chưa lọc để tạo bank giọng trước khi quyết định chặn cầu.
     # Không truyền recovery_filter ở đây, tránh đệ quy vào chính U3.
-    pre_regions = candidate_regions(vad_spans, speech, duration, audio=audio, sample_rate=sample_rate)
+    pre_regions = candidate_regions(
+        vad_spans, speech, duration, audio=audio, sample_rate=sample_rate
+    )
     windows = voice_windows(pre_regions, overlap)
     if not windows:
         return regions
-    bank = np.stack([models.embed(audio[round(w['start'] * sample_rate):round(w['end'] * sample_rate)]) for w in windows])
+    bank = np.stack([
+        models.embed(audio[round(w['start'] * sample_rate):round(w['end'] * sample_rate)])
+        for w in windows
+    ])
     banklabels = cluster_embeddings(bank, windows, num_speakers)
     # Query là nguyên vùng Silero ở hai đầu cầu, không kéo thêm lời người bên cạnh.
-    ids = sorted({q['left']['indices'][-1] for q in bridges} | {q['right']['indices'][0] for q in bridges})
+    ids = sorted(
+        {q['left']['indices'][-1] for q in bridges}
+        | {q['right']['indices'][0] for q in bridges}
+    )
     queries, vectors = ([], [])
     for i in ids:
         region = regions[i]
         mask = overlap[int(region['start'] * 100):int(np.ceil(region['end'] * 100))]
-        queries.append(dict(start=region['start'], end=region['end'], overlap_fraction=float(mask.mean()) if len(mask) else 0))
-        vectors.append(models.embed(audio[round(region['start'] * sample_rate):round(region['end'] * sample_rate)]))
-    labels = conservative_labels(np.concatenate([bank, np.stack(vectors)]), windows + queries, banklabels + [None] * len(queries), num_speakers)[len(bank):]
+        queries.append(dict(
+            start=region['start'], end=region['end'],
+            overlap_fraction=float(mask.mean()) if len(mask) else 0,
+        ))
+        vectors.append(models.embed(
+            audio[round(region['start'] * sample_rate):round(region['end'] * sample_rate)]
+        ))
+    labels = conservative_labels(
+        np.concatenate([bank, np.stack(vectors)]), windows + queries,
+        banklabels + [None] * len(queries), num_speakers,
+    )[len(bank):]
     # Chỉ chặn khi cả hai nhãn đều rõ và khác nhau; null/cùng giọng giữ U1.
     lookup = dict(zip(ids, labels))
     blocked = set()

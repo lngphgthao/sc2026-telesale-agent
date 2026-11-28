@@ -255,6 +255,22 @@ def enrich_contextual_entities(dialogue: dict, products: tuple[dict, ...],
         if "phone" not in entities and re.search(rf"\b(?:số|điện thoại|sđt)\b.*?{digit}(?:\s+{digit}){{6,}}\b", raw, re.I):
             turn["entity_warnings"] = [{"field": "phone", "status": "needs_confirmation",
                                        "reason": "no_unique_complete_phone_in_raw"}]
+        # Contextual cue recovery never rewrites transcript, roles or timing.
+        # The conversation aggregator below consumes the supported values.
+        from .entity_cue_recovery import recover_entity_cues, recover_t4_entities
+        cue_evidence = recover_entity_cues(turn, previous, entities)
+        cue_evidence += recover_t4_entities(turn, enriched['turns'][:position], entities)
+        if cue_evidence:
+            turn['entity_cue_recovery_evidence'] = cue_evidence
+            for event in cue_evidence:
+                if event['rule_id'] == 'T4.order_id':
+                    for item in money_evidence:
+                        if (item['turn_idx'] == turn['idx'] and item['role'] == 'unclassified_money'
+                                and item['value'] == int(event['value'][2:])
+                                and item['source'] == 'text'
+                                and (item['start'], item['end']) == (event['source_start'], event['source_end'])):
+                            item['role'] = 'order_id'
+                            item['inference'] = 'T4.order_id'
         for field, value in entities.items():
             field_evidence.append({"field": field, "value": value, "turn_idx": turn["idx"],
                                    "speaker": turn.get("speaker"), "evidence_text": text,

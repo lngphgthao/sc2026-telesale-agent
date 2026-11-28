@@ -30,7 +30,8 @@ def transcribe_file(audio: Path, call_id: str, model_dir: Path,
                     audio_stream_index: int | None = None,
                     decoding_method: str | None = None,
                     max_active_paths: int | None = None,
-                    decode_padding_seconds: float | None = None) -> dict:
+                    decode_padding_seconds: float | None = None,
+                    asr_engine: ZipFormerEngine | None = None) -> dict:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", call_id):
         raise ValueError("call_id must be 1-128 ASCII letters, digits, _ or -")
     call_date = None
@@ -47,7 +48,7 @@ def transcribe_file(audio: Path, call_id: str, model_dir: Path,
                                      audio_stream_index=audio_stream_index)
         preprocess_seconds = time.perf_counter() - preprocess_started
         duration = sf.info(str(processed)).duration
-        engine = ZipFormerEngine(model_dir, num_threads,
+        engine = asr_engine if asr_engine is not None else ZipFormerEngine(model_dir, num_threads,
                                 segmentation_method=segmentation_method,
                                 vad_model_path=vad_model_path,
                                 enable_diarization=diarization,
@@ -57,6 +58,13 @@ def transcribe_file(audio: Path, call_id: str, model_dir: Path,
                                 diarization_min_duration_off=diarization_min_duration_off,
                                 decoding_method=decoding_method, max_active_paths=max_active_paths,
                                 decode_padding_seconds=decode_padding_seconds)
+        if asr_engine is not None and (
+                asr_engine.model_dir != Path(model_dir).resolve()
+                or asr_engine.num_threads != num_threads
+                or asr_engine.segmentation_method != segmentation_method
+                or asr_engine.diarization_enabled != diarization
+                or asr_engine.single_speaker_customer != single_speaker_customer):
+            raise ValueError('Shared ASR engine configuration does not match this file request')
         # Chọn chính sách vùng nói: U1 là lớp nền, U3 thêm kiểm tra khác giọng.
         # Cờ 0 vẫn cho phép chạy lại E0/U1; đầu vào một khách bỏ qua hai lớp này.
         if (diarization and not single_speaker_customer

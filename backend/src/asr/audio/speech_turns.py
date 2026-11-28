@@ -10,6 +10,9 @@ import re
 import unicodedata
 
 SAME_VOICE_MAX_GAP = 0.5
+# Y: selected on dev70 for post-decoder continuation only. Do not widen the
+# pre-ASR region/window grouping above: it would change the audio ASR hears.
+CONTINUATION_MAX_GAP = 0.6
 SHORT_TURN_MAX_SECONDS = 1.5
 SHORT_TURN_MIN_PAUSE = 0.12
 SHORT_RESPONSES = frozenset({
@@ -64,7 +67,7 @@ def continuation_decision(previous, following):
     incomplete = (left in {"alo em", "a lô em", "em ơi"}
                   or right in {"em", "ạ", "nhé", "nha"}
                   or right.startswith(("để anh ", "để chị ", "chưa ", "anh vẫn ", "chị vẫn ", "chú vẫn ")))
-    if gap <= SAME_VOICE_MAX_GAP or incomplete:
+    if gap <= CONTINUATION_MAX_GAP or incomplete:
         return True, "same_voice_continuation"
     return False, "pause_without_continuation_evidence"
 

@@ -1,0 +1,5 @@
+# Minimal environment for the offline BTC CLI; backend/requirements.txt is for the full app.
+-r backend/src/asr/requirements.txt
+python-dotenv>=1.0.0
+SQLAlchemy>=2.0,<3
+-e .

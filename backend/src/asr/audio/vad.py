@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 import numpy as np
 
@@ -10,6 +12,20 @@ SAMPLE_RATE = 16000
 WINDOW_SIZE = 512
 PADDING_SECONDS = 0.16
 DEFAULT_VAD = Path(__file__).resolve().parents[4] / ".models" / "silero-vad" / "silero_vad.onnx"
+_BATCH_DETECTORS = ContextVar('asr_batch_vad_detectors', default=None)
+
+
+@contextmanager
+def reuse_silero_detectors():
+    """Reuse weights in a sequential batch, resetting speech state per file.
+
+    Outside this scoped batch the existing per-file behavior is unchanged.
+    """
+    token = _BATCH_DETECTORS.set({})
+    try:
+        yield
+    finally:
+        _BATCH_DETECTORS.reset(token)
 
 
 def split_with_silero(audio: np.ndarray, sample_rate: int, model_path: Path, *,
@@ -31,7 +47,14 @@ def split_with_silero(audio: np.ndarray, sample_rate: int, model_path: Path, *,
     config.silero_vad.min_speech_duration = 0.2
     config.silero_vad.max_speech_duration = 30
     config.sample_rate = SAMPLE_RATE
-    detector = sherpa_onnx.VoiceActivityDetector(config, buffer_size_in_seconds=35)
+    pool = _BATCH_DETECTORS.get()
+    detector = pool.get(str(path)) if pool is not None else None
+    if detector is None:
+        detector = sherpa_onnx.VoiceActivityDetector(config, buffer_size_in_seconds=35)
+        if pool is not None:
+            pool[str(path)] = detector
+    else:
+        detector.reset()
     raw_spans = []
 
     def collect() -> None:
