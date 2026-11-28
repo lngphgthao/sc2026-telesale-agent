@@ -1,0 +1,36 @@
+{
+  "scenario_id": "SC-52",
+  "customer_phone": "0985406947",
+  "customer_name": "Hương",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-01",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi về máy lọc không khí AirPure X.",
+        "Cô định chi khoảng 5 triệu.",
+        "Dùng cho cả nhà thôi em.",
+        "Máy này bảo hành bao nhiêu tháng vậy em?",
+        "Để cô suy nghĩ thêm chút đã, lát nữa em gọi lại nhé.",
+        "Số điện thoại cô là 0985406947, tên cô là Hương."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "days_later": 6,
+      "customer_turns": [
+        "Chưa đâu, em vẫn đang xem xét thêm, mai em gọi lại sau nhé."
+      ]
+    },
+    "call_3": {
+      "channel": "hotline",
+      "days_later": 6,
+      "customer_turns": [
+        "Lần thứ ba rồi đấy em, cô không muốn phải hỏi lại nữa đâu, chốt luôn nhé.",
+        "Ừ, nhanh nhanh lên em.",
+        "Giao về số 68 đường Nguyễn Trãi, thanh toán COD nhé."
+      ]
+    }
+  }
+}

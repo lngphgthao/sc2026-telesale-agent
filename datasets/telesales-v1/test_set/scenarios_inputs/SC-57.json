@@ -1,0 +1,32 @@
+{
+  "scenario_id": "SC-57",
+  "customer_phone": "0996528575",
+  "customer_name": "Dũng",
+  "honorific": "anh",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-10",
+      "customer_turns": [
+        "Alo em, anh muốn hỏi về máy lọc nước Kangaroo 10 lõi.",
+        "Anh dự định chi khoảng 7 triệu.",
+        "Dùng cho cả gia đình thôi em.",
+        "Máy này có bao nhiêu stages vậy em?",
+        "Máy này bảo hành mấy tháng vậy em?",
+        "Cho anh xin thông tin coi thử, anh chưa mua nha.",
+        "Số điện thoại anh là 0996528575, tên anh Dũng."
+      ]
+    },
+    "call_2": {
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.dung.803",
+      "days_later": 6,
+      "customer_turns": [
+        "Shop ơi, số 0996528575 đây, trước anh có gọi hotline rồi, giờ nhắn tiếp nè.",
+        "Anh hoi them vai thu duoc hong?",
+        "Mẫu này còn hàng hông em?",
+        "thôi anh chưa mua, cảm ơn em nha."
+      ]
+    }
+  }
+}

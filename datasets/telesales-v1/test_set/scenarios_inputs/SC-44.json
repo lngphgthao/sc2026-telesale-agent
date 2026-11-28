@@ -1,0 +1,39 @@
+{
+  "scenario_id": "SC-44",
+  "customer_phone": "0975858009",
+  "customer_name": "Linh",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-04",
+      "input_mode": "asr_transcript",
+      "customer_turns_asr": [
+        "alo em cô muốn hỏi máy lọc không khí e pua pro cho phòng khoảng ba mươi lăm mét vuông ngân sách khoảng chín triệu nhà có em bé",
+        "được rồi cô để hỏi chồng rồi cô gọi lại sau nghe",
+        "số điện thoại cô là không chín bảy năm tám năm tám không không chín cô tên linh"
+      ],
+      "customer_turns": [
+        "Alo em, cô muốn hỏi máy lọc không khí AirPure Pro cho phòng khoảng 35 mét vuông, ngân sách khoảng 9 triệu, nhà có em bé.",
+        "Được rồi, cô để hỏi chồng rồi cô gọi lại sau nghe.",
+        "Số điện thoại cô là 0975858009, cô tên Linh."
+      ]
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.3411576974",
+      "days_later": 4,
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "shop ơi, mình là số 0975858009, hôm trước có gọi hotline r, giờ inbox tiếp đây.",
+        "co goi lai ve airpure pro hom truoc. chong co dong y roi, gia hom nay van giu nguyen chu em?",
+        "u, co lay mau do. giao ve so 79 duong nguyen trai, co thanh toan cod nghe."
+      ],
+      "customer_turns": [
+        "Shop ơi, mình là số 0975858009, hôm trước có gọi hotline rồi, giờ nhắn tiếp đây.",
+        "Cô gọi lại về AirPure Pro hôm trước. Chồng cô đồng ý rồi, giá hôm nay vẫn giữ nguyên chứ em?",
+        "Ừ, cô lấy mẫu đó. Giao về số 79 đường Nguyễn Trãi, cô thanh toán COD nghe."
+      ]
+    }
+  }
+}

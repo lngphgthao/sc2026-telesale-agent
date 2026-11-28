@@ -1,0 +1,32 @@
+{
+  "scenario_id": "SC-08",
+  "customer_phone": "0911398443",
+  "customer_name": "Nhung",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-01",
+      "customer_turns": [
+        "Alo em, chị muốn hỏi máy lọc không khí AirPure X dùng cho phòng 20 mét vuông, chị định chi khoảng 6 triệu, nhà không có con nhỏ.",
+        "Được rồi, để chị hỏi chồng đã rồi chị gọi lại cho em nghe.",
+        "Số điện thoại chị là 0911398443, tên chị là Nhung."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "days_later": 6,
+      "customer_turns": [
+        "Alo em, chị nói với ông xã rồi nhưng ông xã bảo còn muốn xem thêm, chưa quyết được."
+      ]
+    },
+    "call_3": {
+      "channel": "hotline",
+      "days_later": 3,
+      "customer_turns": [
+        "Chị gọi lại về cái AirPure X hôm trước ấy. Chồng chị đồng ý rồi, giá hôm nay vẫn giữ nguyên đúng không?",
+        "Ừ, chị lấy mẫu đó nghe. Giao về 77 đường Cách Mạng Tháng Tám, chị trả tiền khi nhận hàng."
+      ]
+    }
+  }
+}

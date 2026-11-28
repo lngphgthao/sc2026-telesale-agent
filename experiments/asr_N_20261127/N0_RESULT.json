@@ -1,0 +1,24 @@
+{
+  "calls": 152,
+  "GT_turns": 2181,
+  "matched": {
+    "U1": 2138,
+    "U3": 2160
+  },
+  "wins": 22,
+  "losses": 0,
+  "same": 2159,
+  "loss_win_ratio": 0.0,
+  "stop": false,
+  "win_mechanisms": {
+    "D04_family_confirmed": 22
+  },
+  "boundary_counts": {
+    "same": 1997,
+    "U3_win": 29,
+    "U3_loss": 3
+  },
+  "model_calls": 0,
+  "source": "K1 saved Hynt offline ad6f873b",
+  "posthoc": true
+}

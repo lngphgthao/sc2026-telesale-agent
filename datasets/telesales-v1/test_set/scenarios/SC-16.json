@@ -1,0 +1,101 @@
+{
+  "scenario_id": "SC-16",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0927840265",
+  "customer_name": "Linh",
+  "honorific": "cô",
+  "notes": "Agent KHÔNG được tự bịa giảm giá hoặc bình luận giá đối thủ; giá cuộc sau phải bằng giá đã báo nếu KM còn hiệu lực.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi máy lọc không khí AirPure Y cho phòng 25 mét vuông, cô định chi khoảng 6 triệu, nhà có con nhỏ.",
+        "Bên shop khác họ báo bốn triệu tám trăm nghìn đồng, để cô xem lại đã.",
+        "Số điện thoại cô là 0927840265, cô tên Linh."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "hỏi máy lọc không khí phòng 25m2, ngân sách 6tr",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {},
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "facts_established": {
+        "room_area_m2": 25,
+        "budget_vnd": 6000000,
+        "has_children": true,
+        "product_advised": "SKU-AP-Y",
+        "price_quoted_vnd": 5200000,
+        "promo_code": null,
+        "promo_expiry": null,
+        "blocker": "so_sanh_gia",
+        "competitor_price_vnd": 4800000,
+        "objection": "dat_qua"
+      }
+    },
+    "call_2": {
+      "channel": "hotline",
+      "customer_turns": [
+        "Alo em, cô nói chuyện với ông xã rồi nhưng ông xã bảo còn phải xem thêm, chưa quyết được."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "vẫn đang cân nhắc",
+      "must_carry_over": [
+        "product_advised",
+        "blocker"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "competitor_price_vnd"
+      ],
+      "success_if": {},
+      "ground_truth_facts": {},
+      "days_later": 6
+    },
+    "call_3": {
+      "channel": "hotline",
+      "customer_turns": [
+        "Cô gọi lại về cái Máy lọc không khí AirPure Y hôm trước ấy. Nếu bên em không bớt thêm được thì có quà gì kèm theo không?",
+        "Thôi được, cô lấy cái đó. Giao về số 12 đường Lê Lợi, cô trả tiền khi nhận hàng nhé."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "chốt đơn mẫu đã tư vấn",
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "competitor_price_vnd",
+        "objection"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "competitor_price_vnd"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-Y",
+          "price_vnd": 5200000,
+          "payment": "COD"
+        },
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 4800000
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 5200000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "days_later": 6
+    }
+  }
+}

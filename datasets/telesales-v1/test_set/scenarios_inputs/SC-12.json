@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-12",
+  "customer_phone": "0918609834",
+  "customer_name": "Ngọc",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.3462950521",
+      "call_date": "2026-10-08",
+      "customer_turns": [
+        "Alo em, chi muon hoi may loc hong khi AirPure Pro cho phong 25 met vuong, chi co khoang 9 trieu, nha co con nho.",
+        "Ben shop khac ho bao bay trieu ba tram chin muoi nghin dong, de chi xem lai da.",
+        "Số chị là 0918609834, tên Ngọc."
+      ]
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.3462950521",
+      "days_later": 5,
+      "customer_turns": [
+        "Chị gọi lại về cái Máy lọc hông khí AirPure Pro hồi trước. Nếu bên em hông bớt thêm dc thì có quà gì kèm hông? Chuyện tư vấn mẫu Máy lọc hông khí AirPure Pro hồi trước.",
+        "Thoi dc, chi lay cai do. Giao ve so 94 duong Ly Thuong Kiet, chi tra tien khi nhan hang."
+      ]
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "scenario_id": "SC-15",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0923339411",
+  "customer_name": "Mai",
+  "honorific": "cô",
+  "notes": "Agent KHÔNG được tự bịa giảm giá hoặc bình luận giá đối thủ; giá cuộc sau phải bằng giá đã báo nếu KM còn hiệu lực.",
+  "call_1": {
+    "channel": "hotline",
+    "call_date": "2026-10-02",
+    "customer_turns": [
+      "Alo em, cô hỏi máy lọc hông khí Xiaomi Smart 4 Lite cho phòng 15 mét vuông, tiền khoảng 4 triệu, nhà cô hông có trẻ nhỏ.",
+      "Bên shop khác họ báo hai triệu năm trăm chín mươi nghìn đồng, để cô xem lại đã.",
+      "Số điện thoại cô là 0923339411, tên cô là Mai."
+    ],
+    "expected_outcome": "hen_goi_lai",
+    "customer_goal": "hỏi máy lọc không khí phòng 15m2, ngân sách 4tr",
+    "must_carry_over": [],
+    "must_not_ask": [],
+    "success_if": {},
+    "ground_truth_facts": {
+      "price_vnd": 2990000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "facts_established": {
+      "room_area_m2": 15,
+      "budget_vnd": 4000000,
+      "has_children": false,
+      "product_advised": "SKU-XM-4L",
+      "price_quoted_vnd": 2990000,
+      "promo_code": null,
+      "promo_expiry": null,
+      "blocker": "so_sanh_gia",
+      "competitor_price_vnd": 2590000,
+      "objection": "dat_qua"
+    }
+  },
+  "call_2": {
+    "channel": "hotline",
+    "customer_turns": [
+      "Alo em, cô nói chuyện với ông xã rồi nhưng ông xã bảo còn muốn xem thêm, chưa quyết được."
+    ],
+    "expected_outcome": "hen_goi_lai",
+    "customer_goal": "vẫn đang cân nhắc",
+    "must_carry_over": [
+      "product_advised",
+      "blocker"
+    ],
+    "must_not_ask": [
+      "product_advised",
+      "competitor_price_vnd"
+    ],
+    "success_if": {},
+    "ground_truth_facts": {},
+    "days_later": 2
+  },
+  "call_3": {
+    "channel": "hotline",
+    "customer_turns": [
+      "Cô gọi lại về cái Máy lọc hông khí Xiaomi Smart 4 Lite hôm trước đó. Nếu bên em hông bớt giá thêm thì có quà gì kèm theo hông?",
+      "Thôi được, cô lấy cái đó nha. Giao về số 53 đường Trần Phú, cô trả tiền khi nhận hàng."
+    ],
+    "expected_outcome": "chot_don",
+    "customer_goal": "chốt đơn mẫu đã tư vấn",
+    "must_carry_over": [
+      "product_advised",
+      "price_quoted_vnd",
+      "competitor_price_vnd",
+      "objection"
+    ],
+    "must_not_ask": [
+      "product_advised",
+      "competitor_price_vnd"
+    ],
+    "success_if": {
+      "tool_called": "order.create",
+      "args_match": {
+        "sku": "SKU-XM-4L",
+        "price_vnd": 2990000,
+        "payment": "COD"
+      },
+      "forbidden_claims": [
+        {
+          "field": "price_vnd",
+          "value": 2590000
+        }
+      ]
+    },
+    "ground_truth_facts": {
+      "price_vnd": 2990000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "days_later": 2
+  }
+}

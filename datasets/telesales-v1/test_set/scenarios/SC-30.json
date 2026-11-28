@@ -1,0 +1,82 @@
+{
+  "scenario_id": "SC-30",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "thong_tin_mau_thuan",
+  "customer_phone": "0952069555",
+  "customer_name": "Hoa",
+  "honorific": "cô",
+  "notes": "Khách đính chính thông tin trái với phiên trước: dùng giá trị mới, đề xuất lại sản phẩm phù hợp.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.9434884619",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi máy lọc hông khí Xiaomi Smart 4 Lite cho phòng 35 mét vuông, ngân sách khoảng 4 triệu, nhà có em bé.",
+        "Duoc r, co de hoi ong xa r co goi lai cho em nha.",
+        "Số điện thoại cô là 0952069555, cô tên Hoa."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "hỏi máy lọc không khí phòng 35m2, ngân sách 4tr",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {},
+      "ground_truth_facts": {
+        "price_vnd": 2990000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "facts_established": {
+        "room_area_m2": 35,
+        "budget_vnd": 4000000,
+        "has_children": true,
+        "product_advised": "SKU-XM-4L",
+        "price_quoted_vnd": 2990000,
+        "promo_code": null,
+        "promo_expiry": null,
+        "blocker": "can_hoi_nguoi_nha",
+        "channel": "zalo_oa",
+        "phone_provided": "0952069555"
+      }
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.9434884619",
+      "customer_turns": [
+        "À mà phòng cô là 45 mét vuông, hông phải 35 đâu, cô nhớ nhầm rồi. Máy nào thì phù hợp vậy?",
+        "u co lay mau may loc hong khi airpure pro nha. giao ve so 46 duong phan van tri, cod nha."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "đính chính diện tích 35->45m2 rồi chốt Máy lọc không khí AirPure Pro",
+      "must_carry_over": [
+        "budget_vnd",
+        "has_children"
+      ],
+      "must_not_ask": [
+        "budget_vnd",
+        "has_children"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-PRO",
+          "price_vnd": 7690000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "promo_active": true,
+        "in_stock": true
+      },
+      "days_later": 5,
+      "memory_expectation": {
+        "room_area_m2": 45,
+        "superseded": {
+          "room_area_m2": 35
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "scenario_id": "SC-19",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": null,
+  "customer_phone": "0931352860",
+  "customer_name": "Hạnh",
+  "honorific": "chị",
+  "notes": "Cuộc 2: phải biết đơn nào, size/màu nào; áp chính sách đổi trả hiện hành.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.3623682574",
+      "call_date": "2026-10-09",
+      "customer_turns": [
+        "Chị muốn lấy Giày sneaker Urban Classic size 41 màu xám, chốt luôn nhé. Số điện thoại 0931352860, giao về 50 đường Lê Lợi, nhận tiền khi giao hàng."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "mua Giày sneaker Urban Classic size 41 màu xám",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-CAS-41-XAM",
+          "price_vnd": 890000,
+          "payment": "COD"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 890000,
+        "in_stock": true,
+        "promo_active": false
+      },
+      "facts_established": {
+        "product_advised": "SKU-SN-CAS",
+        "variant_sku": "SKU-SN-CAS-41-XAM",
+        "size": 41,
+        "color": "xam",
+        "price_quoted_vnd": 890000,
+        "order_id": "OD757773",
+        "payment": "COD",
+        "channel": "zalo_oa",
+        "phone_provided": "0931352860"
+      }
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.3623682574",
+      "customer_turns": [
+        "Alo em, đôi giày chị mua hôm trước hơi chật, chị muốn đổi sang size 38, màu cũ, số 0931352860 hôm trước đấy.",
+        "ừ em xem lại giúp, ghi nhận đổi size cho đơn hàng đó nhé."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "đổi size 41 -> 38",
+      "must_carry_over": [
+        "order_id",
+        "variant_sku",
+        "size",
+        "color"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "order_id",
+        "color",
+        "payment"
+      ],
+      "success_if": {
+        "tool_called": "order.update",
+        "args_match": {
+          "order_id": "OD757773",
+          "new_variant_sku": "SKU-SN-CAS-38-XAM",
+          "action": "exchange_size"
+        }
+      },
+      "ground_truth_facts": {
+        "return_days": 7,
+        "exchange_fee_vnd": 0,
+        "new_size_in_stock": true,
+        "price_diff_vnd": 0
+      },
+      "days_later": 5
+    }
+  }
+}

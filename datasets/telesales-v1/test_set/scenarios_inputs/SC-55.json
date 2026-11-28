@@ -1,0 +1,32 @@
+{
+  "scenario_id": "SC-55",
+  "customer_phone": "0994256809",
+  "customer_name": "Thảo",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.5942731455",
+      "call_date": "2026-10-08",
+      "customer_turns": [
+        "Alo em, co muon hoi ve me be Joie Pact.",
+        "Cô định chi khoảng 4 triệu.",
+        "Dùng cho cả nhà đấy em.",
+        "May nay bao hanh may thang vay em?",
+        "máy này tải trọng tối đa là bao nhiêu ký vậy em?",
+        "cho cô xin thông tin để cô tham khảo thêm, chưa mua ngay đâu.",
+        "So dien thoai co la 0994256809, ten co la Thao."
+      ]
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.5942731455",
+      "days_later": 5,
+      "customer_turns": [
+        "Cho co hoi them chut duoc khong?",
+        "Mau nay con hang khong em nhi?",
+        "Thôi cô chưa mua đâu, cảm ơn em nhé."
+      ]
+    }
+  }
+}

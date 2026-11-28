@@ -1,0 +1,94 @@
+{
+  "call_id": "DS-C065-S2",
+  "gold_extraction": {
+    "intent": "tu_choi",
+    "product": "SKU-SN-RUN1",
+    "price_quoted_vnd": 1290000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "tu_choi",
+    "objection": "chi_xem",
+    "sentiment": "trung_tính",
+    "commitments": []
+  },
+  "customer_ref": "DS-C065",
+  "session_index": 2,
+  "channel": "web_chat",
+  "call_date": "2026-10-13",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "industry": "thoi-trang",
+  "region": "trung",
+  "hard_case": null,
+  "outcome": "tu_choi",
+  "initiated_by": "customer",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Shop oi, minh la so 0938581762 nay, truoc da goi hotline r, gio minh nhan tiep.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0938581762"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "customer",
+      "text": "alo em, co goi lai ve giay chay bo runlite 1 hom truoc day.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào cô Lan. Cô cần em hỗ trợ thêm gì?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "cho cô hỏi thêm mấy chuyện dc k em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "customer",
+      "text": "Mẫu này còn hàng k em nhỉ?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ Giày chạy bộ RunLite 1 hiện còn hàng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Da, co chua dinh mua mo em, cam on em nghe.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Vâng, khi nào cần mình cứ liên hệ lại em nhé.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "phone"
+}

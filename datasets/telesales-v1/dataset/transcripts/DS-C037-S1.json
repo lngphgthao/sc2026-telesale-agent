@@ -1,0 +1,133 @@
+{
+  "call_id": "DS-C037-S1",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-JK-DWN",
+    "price_quoted_vnd": 1490000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-C037",
+  "session_index": 1,
+  "channel": "chat_fanpage",
+  "call_date": "2026-10-08",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region": "bac",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": {
+    "product_advised": "SKU-JK-DWN",
+    "variant_sku": "SKU-JK-DWN-L-BE",
+    "size": "L",
+    "color": "be",
+    "price_quoted_vnd": 1490000,
+    "order_id": "OD517622",
+    "payment": "COD"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo em, anh muon dat mua cai ao phao long vu Warmly.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào anh. anh mang size mấy?",
+      "entities": [],
+      "question": {
+        "slot": "size",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "anh xai size l nhe.",
+      "entities": [],
+      "slots": {
+        "size": "L"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thích màu nào?",
+      "entities": [],
+      "question": {
+        "slot": "color",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "chọn màu be cho anh.",
+      "entities": [],
+      "slots": {
+        "color": "be"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ Áo phao lông vũ Warmly size L màu be còn hàng, giá một triệu bốn trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 1490000
+        },
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Duoc r em, giu hang cho anh nhe.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại và địa chỉ giao?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "so dien thoai anh la 0922328385, dia chi o so 65 duong nguyen trai.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0922328385"
+        },
+        {
+          "type": "address",
+          "value": "số 65 đường Nguyễn Trãi"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho anh rồi.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

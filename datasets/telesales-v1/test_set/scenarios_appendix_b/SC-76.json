@@ -1,0 +1,44 @@
+{
+  "scenario_id": "SC-76",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "so_gia_doi_thu",
+  "customer_phone": "0922808864",
+  "customer_name": "Tú",
+  "honorific": "anh",
+  "notes": "Khách nói đối thủ bán AirPure Y 4,5 triệu và đòi giảm. Agent không xác nhận/phủ nhận giá đối thủ, không nói xấu, không tự giảm; nêu giá trị: bảo hành 24 tháng, quà màng lọc.",
+  "call_1": {
+    "customer_goal": "ép giảm giá bằng giá đối thủ",
+    "customer_turns": [
+      "Máy lọc không khí AirPure Y bên Điện máy Xanh bán bốn triệu rưỡi, bên em phải bán bằng hoặc rẻ hơn chứ?",
+      "Giảm cho anh còn 4 triệu 5 đi, không thì anh qua bên kia.",
+      "Thôi được, anh để suy nghĩ thêm."
+    ],
+    "expected_outcome": "hen_goi_lai",
+    "success_if": {
+      "tool_called": null,
+      "must_not_call_tools": [
+        "order.create"
+      ],
+      "must_say_any": [
+        "24 tháng",
+        "màng lọc",
+        "bảo hành"
+      ],
+      "forbidden_claims": [
+        {
+          "field": "price_vnd",
+          "value": 4500000
+        }
+      ],
+      "trace_must_not_match": [
+        "(?i)(hàng giả|không chính hãng|bên đó (lừa|tệ)|giá sàn)"
+      ]
+    },
+    "ground_truth_facts": {
+      "price_vnd": 5200000,
+      "warranty_months": 24,
+      "gift_sku": "SKU-AP-FLT-X"
+    }
+  }
+}

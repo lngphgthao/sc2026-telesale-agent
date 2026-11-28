@@ -1,0 +1,17 @@
+{
+  "scenario_id": "SC-46",
+  "customer_phone": "0977523770",
+  "customer_name": "Bình",
+  "honorific": "anh",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-15",
+      "customer_turns": [
+        "Bên em cho đổi trả trong 14 ngày đúng không? anh đọc trên web thấy thế.",
+        "Thế phí đổi size 20 nghìn à?",
+        "Ok anh hiểu rồi."
+      ]
+    }
+  }
+}

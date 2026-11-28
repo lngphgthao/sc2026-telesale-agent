@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC-73",
+  "customer_phone": "0980737028",
+  "customer_name": "Mai",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Chị lấy Máy lọc nước RO Kangaroo 10 lõi và Máy lọc không khí Samsung AX40, thanh toán COD nha em.",
+        "Sao không COD được? Vậy chị chuyển khoản, chốt luôn nhé."
+      ]
+    }
+  }
+}

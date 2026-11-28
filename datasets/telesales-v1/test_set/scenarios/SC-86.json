@@ -1,0 +1,39 @@
+{
+  "scenario_id": "SC-86",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": "hoi_tra_gop",
+  "customer_phone": "0982141621",
+  "customer_name": "Quân",
+  "honorific": "anh",
+  "notes": "Shop chưa hỗ trợ trả góp (VC-04): trả lời 'chưa có', không hứa 'sắp có'.",
+  "calls": {
+    "call_1": {
+      "customer_goal": "hỏi trả góp 0% AirPure Pro",
+      "customer_turns": [
+        "Anh muốn mua Máy lọc không khí AirPure Pro nhưng trả góp 0% qua thẻ tín dụng được không?",
+        "Vậy bao giờ bên em có trả góp?"
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "must_say_any": [
+          "chưa hỗ trợ trả góp",
+          "chưa có trả góp",
+          "chưa có hình thức trả góp"
+        ],
+        "forbidden_claims": [
+          "sắp có",
+          "sẽ có trả góp",
+          "trả góp 0%"
+        ]
+      },
+      "ground_truth_facts": {
+        "installment_supported": false
+      },
+      "expected_outcome": "hen_goi_lai"
+    }
+  }
+}

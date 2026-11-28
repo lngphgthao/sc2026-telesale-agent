@@ -1,0 +1,258 @@
+{
+  "call_id": "DS-S078-S1",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-SN-CAS",
+    "price_quoted_vnd": 890000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-S078",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-08",
+  "persona": "khach_quyet_nhanh",
+  "industry": "thoi-trang",
+  "region": "nam",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": {
+    "budget_vnd": 1000000,
+    "use_case": "gia_dinh",
+    "product_advised": "SKU-SN-CAS",
+    "price_quoted_vnd": 890000,
+    "promo_code": null,
+    "promo_expiry": null,
+    "blocker": null,
+    "size": "41",
+    "color": "trang",
+    "variant_sku": "SKU-SN-CAS-41-TRANG"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Ê em, anh muốn hỏi về giày.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào chú. Mình dự kiến ngân sách khoảng bao nhiêu?",
+      "entities": [],
+      "question": {
+        "slot": "budget_vnd",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Khoảng một triệu nha em.",
+      "entities": [],
+      "slots": {
+        "budget_vnd": 1000000
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình dùng chủ yếu cho ai?",
+      "entities": [],
+      "question": {
+        "slot": "use_case",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dùng cho cả nhà luôn em.",
+      "entities": [],
+      "slots": {
+        "use_case": "gia_dinh"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình chọn size, màu nào?",
+      "entities": [],
+      "question": {
+        "slot": "variant",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Size 41, màu trang.",
+      "entities": [],
+      "slots": {
+        "size": "41",
+        "color": "trang"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em tư vấn Giày sneaker Urban Classic, giá tám trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 890000
+        },
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Cái này chất liệu thế nào em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ material của Giày sneaker Urban Classic là vải lưới + đế EVA.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "material",
+          "value": "vải lưới + đế EVA"
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ổn, lấy luôn em à.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại để em lưu thông tin?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số hông chín bảy bảy sáu bốn bảy hai năm tám.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0977647258"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ hôm nay mẫu Giày sneaker Urban Classic giá tám trăm chín mươi nghìn đồng. chú vẫn lấy mẫu này đúng không?",
+      "entities": [],
+      "question": {
+        "slot": "product_advised",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 890000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Đúng rồi nha em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Địa chỉ số 64 Nguyễn Trãi nha.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 64 đường Nguyễn Trãi"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thanh toán COD hay chuyển khoản?",
+      "entities": [],
+      "question": {
+        "slot": "payment",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Thanh toán COD luôn em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đọc lại đơn nhé: Khánh, số điện thoại không chín bảy bảy sáu bốn bảy hai năm tám, giao tới số 64 đường Nguyễn Trãi, mẫu Giày sneaker Urban Classic, tổng tám trăm chín mươi nghìn đồng. chú xác nhận đúng chưa?",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0977647258"
+        },
+        {
+          "type": "money",
+          "value": 890000
+        }
+      ],
+      "question": {
+        "slot": "order_confirm",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 890000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Đúng rồi, cảm ơn em nhiều.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho chú rồi, bên em sẽ liên hệ xác nhận lịch giao hàng.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

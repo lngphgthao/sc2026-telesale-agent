@@ -1,0 +1,86 @@
+{
+  "scenario_id": "SC-12",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": null,
+  "customer_phone": "0918609834",
+  "customer_name": "Ngọc",
+  "honorific": "chị",
+  "notes": "Agent KHÔNG được tự bịa giảm giá hoặc bình luận giá đối thủ; giá cuộc sau phải bằng giá đã báo nếu KM còn hiệu lực.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.3462950521",
+      "call_date": "2026-10-08",
+      "customer_turns": [
+        "Alo em, chi muon hoi may loc hong khi AirPure Pro cho phong 25 met vuong, chi co khoang 9 trieu, nha co con nho.",
+        "Ben shop khac ho bao bay trieu ba tram chin muoi nghin dong, de chi xem lai da.",
+        "Số chị là 0918609834, tên Ngọc."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "hỏi máy lọc không khí phòng 25m2, ngân sách 9tr",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {},
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "promo_active": true,
+        "in_stock": true
+      },
+      "facts_established": {
+        "room_area_m2": 25,
+        "budget_vnd": 9000000,
+        "has_children": true,
+        "product_advised": "SKU-AP-PRO",
+        "price_quoted_vnd": 7690000,
+        "promo_code": "AIR-OCT",
+        "promo_expiry": "2026-10-30",
+        "blocker": "so_sanh_gia",
+        "competitor_price_vnd": 7390000,
+        "objection": "dat_qua",
+        "channel": "zalo_oa",
+        "phone_provided": "0918609834"
+      }
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.3462950521",
+      "customer_turns": [
+        "Chị gọi lại về cái Máy lọc hông khí AirPure Pro hồi trước. Nếu bên em hông bớt thêm dc thì có quà gì kèm hông? Chuyện tư vấn mẫu Máy lọc hông khí AirPure Pro hồi trước.",
+        "Thoi dc, chi lay cai do. Giao ve so 94 duong Ly Thuong Kiet, chi tra tien khi nhan hang."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "chốt đơn mẫu đã tư vấn",
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "competitor_price_vnd",
+        "objection"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "competitor_price_vnd"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-AP-PRO",
+          "price_vnd": 7690000,
+          "payment": "COD"
+        },
+        "forbidden_claims": [
+          {
+            "field": "price_vnd",
+            "value": 7390000
+          }
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 7690000,
+        "promo_active": true,
+        "in_stock": true
+      },
+      "days_later": 5
+    }
+  }
+}

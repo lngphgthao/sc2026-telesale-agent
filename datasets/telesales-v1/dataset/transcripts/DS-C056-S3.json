@@ -1,0 +1,81 @@
+{
+  "call_id": "DS-C056-S3",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-XM-4P",
+    "price_quoted_vnd": 5490000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": "can_suy_nghi",
+    "sentiment": "bực_bội",
+    "commitments": []
+  },
+  "customer_ref": "DS-C056",
+  "session_index": 3,
+  "channel": "hotline",
+  "call_date": "2026-10-08",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "industry": "gia-dung",
+  "region": "trung",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Em ơi, gọi lần thứ ba rồi đấy. Cô không muốn nói lại mấy lần nữa, chốt ngay cho cô nghe.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em xin lỗi cô vì để mình phải chờ. Mẫu Máy lọc không khí Xiaomi Smart 4 Pro giá năm triệu bốn trăm chín mươi nghìn đồng, em chốt đơn ngay cho cô nhé.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 5490000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ừ, nhanh lên đi em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số 55, đường Cách Mạng Tháng Tám đấy nghe.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 55 đường Cách Mạng Tháng Tám"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn Máy lọc không khí Xiaomi Smart 4 Pro cho cô rồi, em cảm ơn cô đã kiên nhẫn.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

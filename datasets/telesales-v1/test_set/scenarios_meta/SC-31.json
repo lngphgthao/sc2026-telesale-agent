@@ -1,0 +1,24 @@
+{
+  "industry": "gia-dung",
+  "region": "bac",
+  "split": "golden",
+  "synthetic": true,
+  "simulator": {
+    "persona_profile": "Hay nhắc bên khác rẻ hơn; chỉ chốt nếu agent giữ giá đúng và nêu được lý do/khuyến mãi còn hiệu lực.",
+    "patience_init": 5,
+    "patience_decay_per_repeated_question": 1,
+    "on_zero": "doi_gap_nguoi_that_hoac_cup_may",
+    "fallback": "customer_turns (kịch bản cố định, chạy offline không cần LLM)"
+  },
+  "calls": {
+    "call_1": {
+      "slot_changes": null,
+      "initiated_by": "customer"
+    },
+    "call_2": {
+      "slot_changes": null,
+      "initiated_by": "agent",
+      "prior_recall": "channel"
+    }
+  }
+}

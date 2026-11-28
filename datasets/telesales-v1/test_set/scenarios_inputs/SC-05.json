@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-05",
+  "customer_phone": "0905904643",
+  "customer_name": "Trang",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-07",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi máy lọc không khí AirPure Y cho phòng 30 mét vuông, tiền khoảng 7 triệu, nhà có con nhỏ.",
+        "Được rồi, cô để hỏi chồng đã rồi cô gọi lại cho em nghe.",
+        "Số điện thoại cô là 0905904643, tên cô là Trang."
+      ]
+    },
+    "call_2": {
+      "channel": "chat_fanpage",
+      "channel_identity": "fb.trang.533",
+      "days_later": 2,
+      "customer_turns": [
+        "Shop oi, minh so 0905904643 day, hom truoc co goi hotline r, gio nhan lai.",
+        "co goi lai ve airpure y hom truoc. ong xa co dong y roi, gia hom nay con giu k?",
+        "Ừ, cô lấy mẫu đấy. Giao về 61 đường Hoàng Cầu, thanh toán khi nhận hàng nghe."
+      ]
+    }
+  }
+}

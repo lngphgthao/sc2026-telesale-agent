@@ -1,1 +1,0 @@
-{"run_id":"test-run","config":"full","scenario_id":"fixture-01","call":"call_2","turn":1,"customer_text":"Cho tôi gọi [PHONE]","agent_text":"Dạ em hỗ trợ ạ.","questions":[],"claims":[],"tool_calls":[{"name":"crm.get_customer","args":{"phone":"[REDACTED]"},"result":{"email":"[REDACTED]"}}],"latency":{"ttft_ms":2,"total_ms":2}}

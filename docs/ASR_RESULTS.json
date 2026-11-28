@@ -1,0 +1,1388 @@
+{
+  "scope": "btc_diagnostics only; compact published evidence for ASR_REPORT.md",
+  "source_archive_branch": "codex/asr-before-cleanup-1d8da22",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "logical_cpu": 12,
+    "physical_cores": 8,
+    "RAM_bytes": 12649881600,
+    "commit": "d363e721eb649365d6b25719fecfa2cfd0b6bc08",
+    "CIM": {
+      "GPU": {
+        "Name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+        "DriverVersion": "32.0.15.8186"
+      },
+      "CPU": {
+        "Name": "12th Gen Intel(R) Core(TM) i5-12450HX",
+        "NumberOfCores": 8,
+        "NumberOfLogicalProcessors": 12
+      },
+      "RAM": 12649881600,
+      "OS": {
+        "Caption": "Microsoft Windows 11 Home Single Language",
+        "Version": "10.0.26300"
+      }
+    }
+  },
+  "GT_audit": {
+    "original": "D:\\Sudo\\FinalProject\\Project\\SC2026\\BTC-cap-nhat-11-2026-v2\\BTC-cap-nhat-11-2026-v2\\asr\\ground_truth.json",
+    "original_sha256": "067315c46742f0a6d14f5d6b810de5d62599757a5ca8955181cc95755be4eabd",
+    "current": "D:\\Sudo\\FinalProject\\Project\\SC2026\\BTC-cap-nhat-11-2026\\asr\\ground_truth.json",
+    "current_sha256": "626092f31329b2cfd80ae28cc0ed7d9e5b832aec07a9e07048c112cb08d04363",
+    "original_bytes": 17398,
+    "current_bytes": 17022,
+    "original_CRLF": 376,
+    "current_CRLF": 0,
+    "JSON_differences": [],
+    "only_difference": "376 CRLF replaced by LF; byte-for-byte equal after that replacement",
+    "protected_fields_identical": true,
+    "git_HEAD_is_not_the_requested_original": true
+  },
+  "measurement_rules": {
+    "sets": [
+      "btc_diagnostics"
+    ],
+    "runs_each": 3,
+    "discard_run": 1,
+    "retained_runs": [
+      2,
+      3
+    ],
+    "reference_date": "2026-10-15",
+    "model": "Hynt offline ad6f873b",
+    "pipeline": "btc_run U1/U3 CPU4 beam4 pad0.16 continuation0.6 QwenOFF",
+    "no_test152": true,
+    "idle_gate": "3 consecutive 2-second samples CPU <=30%; OS and agent remain running; all external CPU retained in logs; >15% mean external flagged, never hidden",
+    "external_cpu_monitor": "sample CPU times every second, normalized by logical CPU, excluding this orchestrator and its descendants; pid0 excluded",
+    "contamination_reporting": "flag run if mean external CPU >15%; do not omit/replace or tune from measured timing",
+    "timing": "wall_seconds per file; mean/median/max and RTF use runs2,3 only; report Hynt global load separately, native diarization load remains explicit phase; no additional warmup inference",
+    "scorer_sha256": "a99265d5a62d4da879b70cc899aac993f221042d4b3992b3394c708983247def",
+    "scope_note": "Only the first three completed BTC runs retained per latest owner request. Original broader rules/results remain local and are excluded."
+  },
+  "idle_gate_amendment": {
+    "inference_runs_before_amendment": 0,
+    "previous_limit": 10,
+    "new_limit": 30,
+    "reason": "Original 10% was an agent-added preflight requirement, not c3561be or user R. Remaining load is primarily the required agent and OS services after graceful Chrome close. All external load will be logged and timing contamination marked at unchanged 15% mean external CPU. No observed model timing or score used to choose this change."
+  },
+  "results": {
+    "display_metrics": {
+      "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+      "WER": 10.4,
+      "CER": 5.3,
+      "entity_accuracy": 96.6,
+      "n_entities": 29,
+      "entity_accuracy_per_turn": 97.1,
+      "n_entities_per_turn": 35,
+      "diarization_turn_accuracy": null,
+      "n_dialogues": 4,
+      "wer_noisy": 12.6,
+      "wer_clean": 9.5,
+      "per_dialogue": {
+        "D01": {
+          "wer": 10.2,
+          "cer": 4.4,
+          "noisy": false
+        },
+        "D02": {
+          "wer": 12.6,
+          "cer": 6.1,
+          "noisy": true
+        },
+        "D03": {
+          "wer": 9.6,
+          "cer": 5.4,
+          "noisy": false
+        },
+        "D04": {
+          "wer": 8.8,
+          "cer": 5.5,
+          "noisy": false
+        }
+      }
+    },
+    "BTC_metrics": {
+      "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+      "WER": 9.6,
+      "CER": 4.6,
+      "entity_accuracy": 96.6,
+      "n_entities": 29,
+      "entity_accuracy_per_turn": 97.1,
+      "n_entities_per_turn": 35,
+      "diarization_turn_accuracy": null,
+      "n_dialogues": 4,
+      "wer_noisy": 12.6,
+      "wer_clean": 8.4,
+      "per_dialogue": {
+        "D01": {
+          "wer": 10.2,
+          "cer": 4.4,
+          "noisy": false
+        },
+        "D02": {
+          "wer": 12.6,
+          "cer": 6.1,
+          "noisy": true
+        },
+        "D03": {
+          "wer": 7.0,
+          "cer": 3.4,
+          "noisy": false
+        },
+        "D04": {
+          "wer": 8.0,
+          "cer": 4.5,
+          "noisy": false
+        }
+      }
+    },
+    "per_dialogue": {
+      "D01": {
+        "display": {
+          "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+          "WER": 10.2,
+          "CER": 4.4,
+          "entity_accuracy": 100.0,
+          "n_entities": 7,
+          "entity_accuracy_per_turn": 100.0,
+          "n_entities_per_turn": 9,
+          "diarization_turn_accuracy": null,
+          "n_dialogues": 1,
+          "wer_noisy": null,
+          "wer_clean": 10.2,
+          "per_dialogue": {
+            "D01": {
+              "wer": 10.2,
+              "cer": 4.4,
+              "noisy": false
+            }
+          }
+        },
+        "BTC": {
+          "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+          "WER": 10.2,
+          "CER": 4.4,
+          "entity_accuracy": 100.0,
+          "n_entities": 7,
+          "entity_accuracy_per_turn": 100.0,
+          "n_entities_per_turn": 9,
+          "diarization_turn_accuracy": null,
+          "n_dialogues": 1,
+          "wer_noisy": null,
+          "wer_clean": 10.2,
+          "per_dialogue": {
+            "D01": {
+              "wer": 10.2,
+              "cer": 4.4,
+              "noisy": false
+            }
+          }
+        }
+      },
+      "D02": {
+        "display": {
+          "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+          "WER": 12.6,
+          "CER": 6.1,
+          "entity_accuracy": 100.0,
+          "n_entities": 6,
+          "entity_accuracy_per_turn": 100.0,
+          "n_entities_per_turn": 9,
+          "diarization_turn_accuracy": null,
+          "n_dialogues": 1,
+          "wer_noisy": 12.6,
+          "wer_clean": null,
+          "per_dialogue": {
+            "D02": {
+              "wer": 12.6,
+              "cer": 6.1,
+              "noisy": true
+            }
+          }
+        },
+        "BTC": {
+          "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+          "WER": 12.6,
+          "CER": 6.1,
+          "entity_accuracy": 100.0,
+          "n_entities": 6,
+          "entity_accuracy_per_turn": 100.0,
+          "n_entities_per_turn": 9,
+          "diarization_turn_accuracy": null,
+          "n_dialogues": 1,
+          "wer_noisy": 12.6,
+          "wer_clean": null,
+          "per_dialogue": {
+            "D02": {
+              "wer": 12.6,
+              "cer": 6.1,
+              "noisy": true
+            }
+          }
+        }
+      },
+      "D03": {
+        "display": {
+          "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+          "WER": 9.6,
+          "CER": 5.4,
+          "entity_accuracy": 100.0,
+          "n_entities": 9,
+          "entity_accuracy_per_turn": 100.0,
+          "n_entities_per_turn": 9,
+          "diarization_turn_accuracy": null,
+          "n_dialogues": 1,
+          "wer_noisy": null,
+          "wer_clean": 9.6,
+          "per_dialogue": {
+            "D03": {
+              "wer": 9.6,
+              "cer": 5.4,
+              "noisy": false
+            }
+          }
+        },
+        "BTC": {
+          "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+          "WER": 7.0,
+          "CER": 3.4,
+          "entity_accuracy": 100.0,
+          "n_entities": 9,
+          "entity_accuracy_per_turn": 100.0,
+          "n_entities_per_turn": 9,
+          "diarization_turn_accuracy": null,
+          "n_dialogues": 1,
+          "wer_noisy": null,
+          "wer_clean": 7.0,
+          "per_dialogue": {
+            "D03": {
+              "wer": 7.0,
+              "cer": 3.4,
+              "noisy": false
+            }
+          }
+        }
+      },
+      "D04": {
+        "display": {
+          "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+          "WER": 8.8,
+          "CER": 5.5,
+          "entity_accuracy": 85.7,
+          "n_entities": 7,
+          "entity_accuracy_per_turn": 87.5,
+          "n_entities_per_turn": 8,
+          "diarization_turn_accuracy": null,
+          "n_dialogues": 1,
+          "wer_noisy": null,
+          "wer_clean": 8.8,
+          "per_dialogue": {
+            "D04": {
+              "wer": 8.8,
+              "cer": 5.5,
+              "noisy": false
+            }
+          }
+        },
+        "BTC": {
+          "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+          "WER": 8.0,
+          "CER": 4.5,
+          "entity_accuracy": 85.7,
+          "n_entities": 7,
+          "entity_accuracy_per_turn": 87.5,
+          "n_entities_per_turn": 8,
+          "diarization_turn_accuracy": null,
+          "n_dialogues": 1,
+          "wer_noisy": null,
+          "wer_clean": 8.0,
+          "per_dialogue": {
+            "D04": {
+              "wer": 8.0,
+              "cer": 4.5,
+              "noisy": false
+            }
+          }
+        }
+      }
+    },
+    "export_stable_all_3": {
+      "D01": true,
+      "D02": true,
+      "D03": true,
+      "D04": true
+    },
+    "display_stable_all_3": {
+      "D01": true,
+      "D02": true,
+      "D03": true,
+      "D04": true
+    },
+    "metrics_stable_all_3": true,
+    "retained_runs": [
+      2,
+      3
+    ],
+    "model_load_seconds": {
+      "mean": 1.3179895000066608,
+      "median": 1.3179895000066608,
+      "max": 1.3569092000107048
+    },
+    "batch_wall_seconds": {
+      "mean": 26.50784690000728,
+      "median": 26.50784690000728,
+      "max": 26.673127400004887
+    },
+    "phase_mean_per_call_seconds": {
+      "preprocess": 0.1276631125019776,
+      "VAD_segmentation_instrumented": 1.6690125,
+      "embedding_clustering_instrumented": 1.536775,
+      "ASR": 0.807575,
+      "postprocess": 0.07849963750049938,
+      "native_diarization_model_load": 0.09915,
+      "per_file_Hynt_load_noop": 1.1250012903474271e-06,
+      "other_pipeline_uninstrumented": 1.8619425624964177
+    },
+    "files": [
+      {
+        "set": "btc_diagnostics",
+        "id": "D01",
+        "audio_seconds": 53.895,
+        "wall_mean": 9.564110049999726,
+        "wall_median": 9.564110049999726,
+        "wall_max": 9.81096119999711,
+        "RTF_mean": 0.1774582066982044,
+        "RTF_median": 0.1774582066982044,
+        "RTF_max": 0.1820384302810485
+      },
+      {
+        "set": "btc_diagnostics",
+        "id": "D02",
+        "audio_seconds": 41.098,
+        "wall_mean": 3.9222589500059257,
+        "wall_median": 3.9222589500059257,
+        "wall_max": 3.944482999999309,
+        "RTF_mean": 0.09543673536439548,
+        "RTF_median": 0.09543673536439548,
+        "RTF_max": 0.09597749282201833
+      },
+      {
+        "set": "btc_diagnostics",
+        "id": "D03",
+        "audio_seconds": 45.132,
+        "wall_mean": 6.4035973499994725,
+        "wall_median": 6.4035973499994725,
+        "wall_max": 6.466907599999104,
+        "RTF_mean": 0.14188596450410956,
+        "RTF_median": 0.14188596450410956,
+        "RTF_max": 0.1432887441283148
+      },
+      {
+        "set": "btc_diagnostics",
+        "id": "D04",
+        "audio_seconds": 32.911,
+        "wall_mean": 4.866824450000422,
+        "wall_median": 4.866824450000422,
+        "wall_max": 4.883773800000199,
+        "RTF_mean": 0.14787835222267393,
+        "RTF_median": 0.14787835222267393,
+        "RTF_max": 0.14839335784388802
+      }
+    ],
+    "weighted_RTF": 0.14307306456463134,
+    "external_CPU_mean_all_runs": [
+      10.818092155668776,
+      15.07393806942945,
+      12.341131242443593
+    ],
+    "external_CPU_flag_all_runs": [
+      false,
+      true,
+      false
+    ]
+  },
+  "per_call_timing": [
+    {
+      "set": "btc_diagnostics",
+      "id": "D01",
+      "audio_seconds": "53.895",
+      "wall_mean": "9.564110049999726",
+      "wall_median": "9.564110049999726",
+      "wall_max": "9.81096119999711",
+      "RTF_mean": "0.1774582066982044",
+      "RTF_median": "0.1774582066982044",
+      "RTF_max": "0.1820384302810485"
+    },
+    {
+      "set": "btc_diagnostics",
+      "id": "D02",
+      "audio_seconds": "41.098",
+      "wall_mean": "3.9222589500059257",
+      "wall_median": "3.9222589500059257",
+      "wall_max": "3.944482999999309",
+      "RTF_mean": "0.09543673536439548",
+      "RTF_median": "0.09543673536439548",
+      "RTF_max": "0.09597749282201833"
+    },
+    {
+      "set": "btc_diagnostics",
+      "id": "D03",
+      "audio_seconds": "45.132",
+      "wall_mean": "6.4035973499994725",
+      "wall_median": "6.4035973499994725",
+      "wall_max": "6.466907599999104",
+      "RTF_mean": "0.14188596450410956",
+      "RTF_median": "0.14188596450410956",
+      "RTF_max": "0.1432887441283148"
+    },
+    {
+      "set": "btc_diagnostics",
+      "id": "D04",
+      "audio_seconds": "32.911",
+      "wall_mean": "4.866824450000422",
+      "wall_median": "4.866824450000422",
+      "wall_max": "4.883773800000199",
+      "RTF_mean": "0.14787835222267393",
+      "RTF_median": "0.14787835222267393",
+      "RTF_max": "0.14839335784388802"
+    }
+  ],
+  "per_call_phases": [
+    {
+      "set": "btc_diagnostics",
+      "id": "D01",
+      "run": "2",
+      "preprocess": "0.12813150000874884",
+      "VAD_segmentation_instrumented": "2.2263",
+      "embedding_clustering_instrumented": "1.8821",
+      "ASR": "0.9909",
+      "postprocess": "0.1147662000003038",
+      "native_diarization_model_load": "0.4032",
+      "per_file_Hynt_load_noop": "1.4999968698248267e-06",
+      "other_pipeline_uninstrumented": "3.5614754000003446",
+      "pipeline": "9.306874600006267",
+      "file_wall": "9.317258900002344"
+    },
+    {
+      "set": "btc_diagnostics",
+      "id": "D01",
+      "run": "3",
+      "preprocess": "0.12144380000245292",
+      "VAD_segmentation_instrumented": "2.6712",
+      "embedding_clustering_instrumented": "1.9231",
+      "ASR": "0.9494",
+      "postprocess": "0.11000179999973625",
+      "native_diarization_model_load": "0.3876",
+      "per_file_Hynt_load_noop": "1.2999953469261527e-06",
+      "other_pipeline_uninstrumented": "3.638062700000056",
+      "pipeline": "9.800809599997592",
+      "file_wall": "9.81096119999711"
+    },
+    {
+      "set": "btc_diagnostics",
+      "id": "D02",
+      "run": "2",
+      "preprocess": "0.12115320000157226",
+      "VAD_segmentation_instrumented": "1.2918",
+      "embedding_clustering_instrumented": "1.4908000000000001",
+      "ASR": "0.8957",
+      "postprocess": "0.07365659999777563",
+      "native_diarization_model_load": "0.0004",
+      "per_file_Hynt_load_noop": "1.00000761449337e-06",
+      "other_pipeline_uninstrumented": "0.06188869999134905",
+      "pipeline": "3.9353994999983115",
+      "file_wall": "3.944482999999309"
+    },
+    {
+      "set": "btc_diagnostics",
+      "id": "D02",
+      "run": "3",
+      "preprocess": "0.10787100000015926",
+      "VAD_segmentation_instrumented": "1.3193",
+      "embedding_clustering_instrumented": "1.4994",
+      "ASR": "0.8284",
+      "postprocess": "0.0668127000099048",
+      "native_diarization_model_load": "0.0004",
+      "per_file_Hynt_load_noop": "1.6999983927235007e-06",
+      "other_pipeline_uninstrumented": "0.07029529999184891",
+      "pipeline": "3.8924807000003057",
+      "file_wall": "3.9000349000125425"
+    },
+    {
+      "set": "btc_diagnostics",
+      "id": "D03",
+      "run": "2",
+      "preprocess": "0.140758099994855",
+      "VAD_segmentation_instrumented": "1.7349999999999999",
+      "embedding_clustering_instrumented": "1.5604",
+      "ASR": "0.7722",
+      "postprocess": "0.06963349999568891",
+      "native_diarization_model_load": "0.0004",
+      "per_file_Hynt_load_noop": "8.00006091594696e-07",
+      "other_pipeline_uninstrumented": "2.1787801000020703",
+      "pipeline": "6.4571724999987055",
+      "file_wall": "6.466907599999104"
+    },
+    {
+      "set": "btc_diagnostics",
+      "id": "D03",
+      "run": "3",
+      "preprocess": "0.14004840000416152",
+      "VAD_segmentation_instrumented": "1.7119",
+      "embedding_clustering_instrumented": "1.5267",
+      "ASR": "0.8083",
+      "postprocess": "0.07482900000468362",
+      "native_diarization_model_load": "0.0004",
+      "per_file_Hynt_load_noop": "8.00006091594696e-07",
+      "other_pipeline_uninstrumented": "2.0694368999886095",
+      "pipeline": "6.331615100003546",
+      "file_wall": "6.340287099999841"
+    },
+    {
+      "set": "btc_diagnostics",
+      "id": "D04",
+      "run": "2",
+      "preprocess": "0.12268159999803174",
+      "VAD_segmentation_instrumented": "1.1679",
+      "embedding_clustering_instrumented": "1.2322",
+      "ASR": "0.6148",
+      "postprocess": "0.0571118999941973",
+      "native_diarization_model_load": "0.0004",
+      "per_file_Hynt_load_noop": "1.0999938240274787e-06",
+      "other_pipeline_uninstrumented": "1.6819459000098753",
+      "pipeline": "4.877040499995928",
+      "file_wall": "4.883773800000199"
+    },
+    {
+      "set": "btc_diagnostics",
+      "id": "D04",
+      "run": "3",
+      "preprocess": "0.1392173000058392",
+      "VAD_segmentation_instrumented": "1.2287",
+      "embedding_clustering_instrumented": "1.1795",
+      "ASR": "0.6009",
+      "postprocess": "0.06118540000170469",
+      "native_diarization_model_load": "0.0004",
+      "per_file_Hynt_load_noop": "8.00006091594696e-07",
+      "other_pipeline_uninstrumented": "1.6336554999871877",
+      "pipeline": "4.843559000000823",
+      "file_wall": "4.849875100000645"
+    }
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "warmup_discarded": true,
+      "external_CPU_mean": 10.818092155668776,
+      "external_CPU_flag": false,
+      "manifest": {
+        "commit": "d363e721eb649365d6b25719fecfa2cfd0b6bc08",
+        "model_repo": "hynt/Zipformer-30M-RNNT-6000h",
+        "model_revision": "ad6f873b5f5b6ed083821253a88d81afed2505c4",
+        "reference_date": "2026-10-15",
+        "reference_date_source": "argument",
+        "warnings": [],
+        "config": {
+          "provider": "cpu",
+          "U1": true,
+          "U3": true,
+          "segmentation": "silero",
+          "threads": 4,
+          "decoding": "modified_beam_search",
+          "beam": 4,
+          "padding_seconds": 0.16,
+          "post_ASR_gap": 0.6,
+          "Qwen": false,
+          "export": "T3b raw+safe"
+        },
+        "catalog": {
+          "path": "D:\\Sudo\\FinalProject\\Project\\SC2026\\BTC-cap-nhat-11-2026\\catalog\\products.json",
+          "sha256": "d621483de875071ee7b76d8f1b7b62b2bfa9283c2330d9da020119c68657c371"
+        },
+        "files": [
+          {
+            "id": "D01",
+            "audio": "D:\\Sudo\\FinalProject\\Data_gen_v07\\SC2026\\eval\\asr_short_turn_experiments_20261126\\btc_diagnostics\\audio\\D01.wav",
+            "status": "ok",
+            "audio_sha256": "9cc87b2fe839e89b5b2d3f03cbe6eabd1fc017d57fd201b1d9285b73b66d2186",
+            "phases": {
+              "diarization_model_load": 0.6464,
+              "segmentation": 1.7452,
+              "vad": 0.6084,
+              "embedding": 1.8515,
+              "clustering": 0.0028,
+              "asr": 1.0048,
+              "preprocess": 0.27816560000064783,
+              "asr_model_load": 1.700012944638729e-06,
+              "postprocess": 0.11661280000407714,
+              "pipeline": 9.687444200011669,
+              "postprocess_build_turns": 0.03775229999155272,
+              "postprocess_catalog": 1.5999976312741637e-06,
+              "postprocess_qwen_correction": 7.499998901039362e-06,
+              "postprocess_entities": 0.06951339999795891,
+              "postprocess_callbacks": 0.001629500009585172,
+              "postprocess_numeric_text": 0.007648900005733594
+            },
+            "turns": 10,
+            "wall_seconds": 9.70250010000018
+          },
+          {
+            "id": "D02",
+            "audio": "D:\\Sudo\\FinalProject\\Data_gen_v07\\SC2026\\eval\\asr_short_turn_experiments_20261126\\btc_diagnostics\\audio\\D02.wav",
+            "status": "ok",
+            "audio_sha256": "99c33c2ea84bdf41ed5109ec0349d9dbf7633ef7e423cfbc4f31d10f2bfe2f9f",
+            "phases": {
+              "diarization_model_load": 0.0005,
+              "segmentation": 1.0308,
+              "vad": 0.1986,
+              "embedding": 1.5004,
+              "clustering": 0.0019,
+              "asr": 0.9047,
+              "preprocess": 0.16293099999893457,
+              "asr_model_load": 1.0999938240274787e-06,
+              "postprocess": 0.06667820000438951,
+              "pipeline": 3.9335682000091765,
+              "postprocess_build_turns": 0.016211200010729954,
+              "postprocess_catalog": 1.3999961083754897e-06,
+              "postprocess_qwen_correction": 7.099995855242014e-06,
+              "postprocess_entities": 0.044086000008974224,
+              "postprocess_callbacks": 3.6299999919719994e-05,
+              "postprocess_numeric_text": 0.006288500007940456
+            },
+            "turns": 8,
+            "wall_seconds": 3.9450064999982715
+          },
+          {
+            "id": "D03",
+            "audio": "D:\\Sudo\\FinalProject\\Data_gen_v07\\SC2026\\eval\\asr_short_turn_experiments_20261126\\btc_diagnostics\\audio\\D03.wav",
+            "status": "ok",
+            "audio_sha256": "2c89cf4b2f1afd04738456033b52dbcbb8f92468ea57505d64a18e59d0ca8039",
+            "phases": {
+              "diarization_model_load": 0.0004,
+              "segmentation": 1.3409,
+              "vad": 0.4216,
+              "embedding": 1.6294,
+              "clustering": 0.0016,
+              "asr": 0.8894,
+              "preprocess": 0.11989950000133831,
+              "asr_model_load": 6.999907782301307e-07,
+              "postprocess": 0.07155069999862462,
+              "pipeline": 6.621826499991585,
+              "postprocess_build_turns": 0.020067500008735806,
+              "postprocess_catalog": 3.1999952625483274e-06,
+              "postprocess_qwen_correction": 6.50000583846122e-06,
+              "postprocess_entities": 0.044127899993327446,
+              "postprocess_callbacks": 9.180000051856041e-05,
+              "postprocess_numeric_text": 0.007211699994513765
+            },
+            "turns": 9,
+            "wall_seconds": 6.634298700009822
+          },
+          {
+            "id": "D04",
+            "audio": "D:\\Sudo\\FinalProject\\Data_gen_v07\\SC2026\\eval\\asr_short_turn_experiments_20261126\\btc_diagnostics\\audio\\D04.wav",
+            "status": "ok",
+            "audio_sha256": "515cbc85ec3a48e7b1b89b9b7f6c825e7c3ee3bf6c9b362dfc3f0573da153acc",
+            "phases": {
+              "diarization_model_load": 0.0003,
+              "segmentation": 0.8263,
+              "vad": 0.3444,
+              "embedding": 1.2102,
+              "clustering": 0.0013,
+              "asr": 0.7201,
+              "preprocess": 0.10923430000548251,
+              "asr_model_load": 1.0999938240274787e-06,
+              "postprocess": 0.05597960000159219,
+              "pipeline": 4.9366519000031985,
+              "postprocess_build_turns": 0.01331160000700038,
+              "postprocess_catalog": 1.4999968698248267e-06,
+              "postprocess_qwen_correction": 6.300004315562546e-06,
+              "postprocess_entities": 0.037356399989221245,
+              "postprocess_callbacks": 2.920000406447798e-05,
+              "postprocess_numeric_text": 0.005229500005953014
+            },
+            "turns": 7,
+            "wall_seconds": 4.9482231000001775
+          }
+        ],
+        "raw_schema": "Full current pipeline output per file; empty BTC entry on failure",
+        "model_load_count": 1,
+        "model_load_seconds": 1.3845752000052016,
+        "gt_full_read_after_inference": true,
+        "runtime": {
+          "sherpa-onnx": "2.0.1",
+          "onnxruntime": "1.31.1",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0"
+        },
+        "source_sha256": {
+          "backend\\src\\asr\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "backend\\src\\asr\\__main__.py": "de303ee99da669ae48225c5da97a408e509f8c15caa9e2b6527bd409c1a09239",
+          "backend\\src\\asr\\audio\\__init__.py": "9a6e8358e6c4a183096ce8bd7a576b402528730a63fc9043c81f9a7c74ae59b6",
+          "backend\\src\\asr\\audio\\acoustic_recovery_policy.py": "556f19389b55cb4e211dd07951599129325476bf06fdb8e08e5d6bb9a0ead2cd",
+          "backend\\src\\asr\\audio\\audio_preprocess.py": "972ac2690151bb81be0775ad2eaecfeecb7fdce487ea47b286491a92f6ac1610",
+          "backend\\src\\asr\\audio\\audio_quality.py": "1313e8f5e9f006ac73d262f83ed2138b66229aa8599acebbd7a1d29a8e4fd0a4",
+          "backend\\src\\asr\\audio\\diarization.py": "6888589e0e1a021f081ec87e8596bc6403caec1ef82ccda5592b020f44e0aabb",
+          "backend\\src\\asr\\audio\\file_recovery_policy.py": "7b2b3316d02a247e081ba265bb9e8c79908864cbac7ca1b3a4d8f77f86ce1cb8",
+          "backend\\src\\asr\\audio\\role_inference.py": "20050afcfafa4a4b7313cf3369f1dfe3a68373762b0a47468f533a37ebb165c7",
+          "backend\\src\\asr\\audio\\silence_turns.py": "3c15fb263fa271c1c251ebf56829727aed5d14c547e6c47499f660513f2e4f43",
+          "backend\\src\\asr\\audio\\speech_turns.py": "afa577fe231a4a71161aa70078af28b733016232bb1920b12c1beba6d4753752",
+          "backend\\src\\asr\\audio\\vad.py": "0cb76294ba2c31c01acf371dffea63a9be4582d1c7d00b2ee1ef89d54ae5f70f",
+          "backend\\src\\asr\\audio\\zipformer_engine.py": "6eca078cfa239dfe063086ad705d5e9584def02baa475769cb4042ee5fa525b9",
+          "backend\\src\\asr\\audio_preprocess.py": "7c7bbdaf9cc9cf327b592217d589cfe543d520683576105d89be05a16ed97265",
+          "backend\\src\\asr\\btc_export.py": "f88b30e35ae48365978fa0162454c3b593419588c407682e3349e0cf0a3a84b6",
+          "backend\\src\\asr\\btc_run.py": "8aa99462b2ef58bd1aa585bbe56dfde40f4f90d90996151a63c155794c856ce5",
+          "backend\\src\\asr\\btc_spoken.py": "0ceb4b549ce26be1c961567ecfa3ca27a9fac0ff46306b2a175325da2816b363",
+          "backend\\src\\asr\\build_turns.py": "a4e2fa0e65d3f13db307928b22b05cc595e29d69d5e53b14c8251be9f520f016",
+          "backend\\src\\asr\\callback_time.py": "7daf9e538280d63b7df58aecd1896c7c4dcaf86b85bdcb7712db343b142b6acc",
+          "backend\\src\\asr\\catalog.py": "870f72f5eb818963c8129347c66ac716a76703f8969035f9642ebb475bf77529",
+          "backend\\src\\asr\\context_entities.py": "f959054981def0de08c7d8e0e6fd6f08e0d54de47b0b8911d91f2d7c39abaf4e",
+          "backend\\src\\asr\\corrections\\__init__.py": "9d6e4fafaa25068d35044ecab6d731938766b6cb92decd3f084797336be1a2a5",
+          "backend\\src\\asr\\corrections\\download_model.py": "398088e3369851a982cb00752203a66145fc866e223d2a030ae6e47b784096df",
+          "backend\\src\\asr\\corrections\\engine.py": "89ea0e6870aec4bef23b1fd9bbea56e4f6d4ed1d94ecac9c9a482d91d8a386e8",
+          "backend\\src\\asr\\corrections\\qwen_client.py": "cf692102a32b955b0c166fb0828f900fd14940ece1347cbf1c982166dc1c560b",
+          "backend\\src\\asr\\download_model.py": "bf091d79ce7038d175913e530dbf05cf5b043cd39935aeda5520bc13cc02a53a",
+          "backend\\src\\asr\\entity_cue_recovery.py": "570b6f9d875fc0149a2e7685cb202218f89393172216c917cdc0a33f1513b659",
+          "backend\\src\\asr\\entity_extraction.py": "4dd4c1abddadaeb0780ac0afd3f5af0aa55b23714f647e4d36f2891c59cc11d9",
+          "backend\\src\\asr\\entity_primitives.py": "eb2fdb61c096ddc94bc96973d909bdeadc991ac77dcdd71a7647087679e0a78b",
+          "backend\\src\\asr\\model_assets.py": "eb146c391a5404e8d0e3a83880004fdc787eacdb3e7a7109db1af5808d12f2b7",
+          "backend\\src\\asr\\pipeline.py": "f598d57f54d89c71c96b77868c012890473f765284a6f8bb36ef9610926c0b89",
+          "backend\\src\\asr\\reference_eval.py": "a99265d5a62d4da879b70cc899aac993f221042d4b3992b3394c708983247def",
+          "backend\\src\\asr\\role_inference.py": "798d33d731f7539f8953d7b02c78102df12d02f3d1d063d78cc74d6e85fb97ee",
+          "backend\\src\\asr\\silence_turns.py": "3c41061eb46ad69568e410c35af1e0168eaeeb4512b2a97a68bc1f21326e610b",
+          "backend\\src\\asr\\streaming\\__init__.py": "d75b5d8dbd89873eae484782911d5cc4f92685c4674be245984ea992e05351ab",
+          "backend\\src\\asr\\streaming\\download_model.py": "ee2b6a0f0227d16cffbd8149501716703313fb29f6934233960aab126bda89a0",
+          "backend\\src\\asr\\streaming\\recognizer.py": "9de696e9f4a8ec9eea0b0202546b3512ca69daa9fe5ac5a09fbaa6df62c7f181",
+          "backend\\src\\asr\\zipformer_engine.py": "2280e8b1316cab6ed6b239dbac27b615ec5776bd3407a7056c0ace43b6fe4077"
+        },
+        "model_files": {
+          "zipformer-30m-rnnt/encoder-epoch-20-avg-10.int8.onnx": {
+            "sha256": "8ef5286dd427eb108055c2ddc1982aa31e544706072d5ea228729292dacade68",
+            "bytes": 27699063
+          },
+          "zipformer-30m-rnnt/decoder-epoch-20-avg-10.int8.onnx": {
+            "sha256": "b491630c33e76146b7296ab68cee5ae3a8d572732d36a552ee231d4419e06d32",
+            "bytes": 1308690
+          },
+          "zipformer-30m-rnnt/joiner-epoch-20-avg-10.int8.onnx": {
+            "sha256": "7311d2e17b810ecea515d79c71cc4668af8759256a06fa01d27047772320c821",
+            "bytes": 1033417
+          },
+          "zipformer-30m-rnnt/config.json": {
+            "sha256": "ca8171f8bbd516c050b627582f2125c8f5f1f6ed967ab41b0fa9aae2cf61b492",
+            "bytes": 23238
+          },
+          "silero-vad/silero_vad.onnx": {
+            "sha256": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
+            "bytes": 643854
+          },
+          "speaker-diarization/sherpa-onnx-reverb-diarization-v1/model.onnx": {
+            "sha256": "8249e2e323f8fb0566a387d94b40a73d0b75d54ee60d02dcd729a56a5ba8ecea",
+            "bytes": 9512223
+          },
+          "speaker-diarization/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx": {
+            "sha256": "1a331345f04805badbb495c775a6ddffcdd1a732567d5ec8b3d5749e3c7a5e4b",
+            "bytes": 39593761
+          }
+        },
+        "inference_complete": true,
+        "failed_files": 0,
+        "metrics": {
+          "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+          "WER": 9.6,
+          "CER": 4.6,
+          "entity_accuracy": 96.6,
+          "n_entities": 29,
+          "entity_accuracy_per_turn": 97.1,
+          "n_entities_per_turn": 35,
+          "diarization_turn_accuracy": null,
+          "n_dialogues": 4,
+          "wer_noisy": 12.6,
+          "wer_clean": 8.4,
+          "per_dialogue": {
+            "D01": {
+              "wer": 10.2,
+              "cer": 4.4,
+              "noisy": false
+            },
+            "D02": {
+              "wer": 12.6,
+              "cer": 6.1,
+              "noisy": true
+            },
+            "D03": {
+              "wer": 7.0,
+              "cer": 3.4,
+              "noisy": false
+            },
+            "D04": {
+              "wer": 8.0,
+              "cer": 4.5,
+              "noisy": false
+            }
+          }
+        },
+        "total_wall_seconds": 27.063668799994048,
+        "exit_code": 0
+      }
+    },
+    {
+      "run": 2,
+      "warmup_discarded": false,
+      "external_CPU_mean": 15.07393806942945,
+      "external_CPU_flag": true,
+      "manifest": {
+        "commit": "d363e721eb649365d6b25719fecfa2cfd0b6bc08",
+        "model_repo": "hynt/Zipformer-30M-RNNT-6000h",
+        "model_revision": "ad6f873b5f5b6ed083821253a88d81afed2505c4",
+        "reference_date": "2026-10-15",
+        "reference_date_source": "argument",
+        "warnings": [],
+        "config": {
+          "provider": "cpu",
+          "U1": true,
+          "U3": true,
+          "segmentation": "silero",
+          "threads": 4,
+          "decoding": "modified_beam_search",
+          "beam": 4,
+          "padding_seconds": 0.16,
+          "post_ASR_gap": 0.6,
+          "Qwen": false,
+          "export": "T3b raw+safe"
+        },
+        "catalog": {
+          "path": "D:\\Sudo\\FinalProject\\Project\\SC2026\\BTC-cap-nhat-11-2026\\catalog\\products.json",
+          "sha256": "d621483de875071ee7b76d8f1b7b62b2bfa9283c2330d9da020119c68657c371"
+        },
+        "files": [
+          {
+            "id": "D01",
+            "audio": "D:\\Sudo\\FinalProject\\Data_gen_v07\\SC2026\\eval\\asr_short_turn_experiments_20261126\\btc_diagnostics\\audio\\D01.wav",
+            "status": "ok",
+            "audio_sha256": "9cc87b2fe839e89b5b2d3f03cbe6eabd1fc017d57fd201b1d9285b73b66d2186",
+            "phases": {
+              "diarization_model_load": 0.4032,
+              "segmentation": 1.6302,
+              "vad": 0.5961,
+              "embedding": 1.8804,
+              "clustering": 0.0017,
+              "asr": 0.9909,
+              "preprocess": 0.12813150000874884,
+              "asr_model_load": 1.4999968698248267e-06,
+              "postprocess": 0.1147662000003038,
+              "pipeline": 9.306874600006267,
+              "postprocess_build_turns": 0.035209699999541044,
+              "postprocess_catalog": 1.2999953469261527e-06,
+              "postprocess_qwen_correction": 6.799993570894003e-06,
+              "postprocess_entities": 0.07030790000862908,
+              "postprocess_callbacks": 0.0015665999962948263,
+              "postprocess_numeric_text": 0.007621199998538941
+            },
+            "turns": 10,
+            "wall_seconds": 9.317258900002344
+          },
+          {
+            "id": "D02",
+            "audio": "D:\\Sudo\\FinalProject\\Data_gen_v07\\SC2026\\eval\\asr_short_turn_experiments_20261126\\btc_diagnostics\\audio\\D02.wav",
+            "status": "ok",
+            "audio_sha256": "99c33c2ea84bdf41ed5109ec0349d9dbf7633ef7e423cfbc4f31d10f2bfe2f9f",
+            "phases": {
+              "diarization_model_load": 0.0004,
+              "segmentation": 1.098,
+              "vad": 0.1938,
+              "embedding": 1.4892,
+              "clustering": 0.0016,
+              "asr": 0.8957,
+              "preprocess": 0.12115320000157226,
+              "asr_model_load": 1.00000761449337e-06,
+              "postprocess": 0.07365659999777563,
+              "pipeline": 3.9353994999983115,
+              "postprocess_build_turns": 0.015145900004426949,
+              "postprocess_catalog": 1.400010660290718e-06,
+              "postprocess_qwen_correction": 7.999988156370819e-06,
+              "postprocess_entities": 0.05309739999938756,
+              "postprocess_callbacks": 3.8700003642588854e-05,
+              "postprocess_numeric_text": 0.005312500012223609
+            },
+            "turns": 8,
+            "wall_seconds": 3.944482999999309
+          },
+          {
+            "id": "D03",
+            "audio": "D:\\Sudo\\FinalProject\\Data_gen_v07\\SC2026\\eval\\asr_short_turn_experiments_20261126\\btc_diagnostics\\audio\\D03.wav",
+            "status": "ok",
+            "audio_sha256": "2c89cf4b2f1afd04738456033b52dbcbb8f92468ea57505d64a18e59d0ca8039",
+            "phases": {
+              "diarization_model_load": 0.0004,
+              "segmentation": 1.1876,
+              "vad": 0.5474,
+              "embedding": 1.5588,
+              "clustering": 0.0016,
+              "asr": 0.7722,
+              "preprocess": 0.140758099994855,
+              "asr_model_load": 8.00006091594696e-07,
+              "postprocess": 0.06963349999568891,
+              "pipeline": 6.4571724999987055,
+              "postprocess_build_turns": 0.016296599991619587,
+              "postprocess_catalog": 1.200009137392044e-06,
+              "postprocess_qwen_correction": 4.8000074457377195e-06,
+              "postprocess_entities": 0.046226099992054515,
+              "postprocess_callbacks": 7.9699995694682e-05,
+              "postprocess_numeric_text": 0.0069801999925402924
+            },
+            "turns": 9,
+            "wall_seconds": 6.466907599999104
+          },
+          {
+            "id": "D04",
+            "audio": "D:\\Sudo\\FinalProject\\Data_gen_v07\\SC2026\\eval\\asr_short_turn_experiments_20261126\\btc_diagnostics\\audio\\D04.wav",
+            "status": "ok",
+            "audio_sha256": "515cbc85ec3a48e7b1b89b9b7f6c825e7c3ee3bf6c9b362dfc3f0573da153acc",
+            "phases": {
+              "diarization_model_load": 0.0004,
+              "segmentation": 0.8517,
+              "vad": 0.3162,
+              "embedding": 1.2304,
+              "clustering": 0.0018,
+              "asr": 0.6148,
+              "preprocess": 0.12268159999803174,
+              "asr_model_load": 1.0999938240274787e-06,
+              "postprocess": 0.0571118999941973,
+              "pipeline": 4.877040499995928,
+              "postprocess_build_turns": 0.013912900001741946,
+              "postprocess_catalog": 1.5999976312741637e-06,
+              "postprocess_qwen_correction": 6.499991286545992e-06,
+              "postprocess_entities": 0.037672100006602705,
+              "postprocess_callbacks": 3.199999628122896e-05,
+              "postprocess_numeric_text": 0.005441299988888204
+            },
+            "turns": 7,
+            "wall_seconds": 4.883773800000199
+          }
+        ],
+        "raw_schema": "Full current pipeline output per file; empty BTC entry on failure",
+        "model_load_count": 1,
+        "model_load_seconds": 1.2790698000026168,
+        "gt_full_read_after_inference": true,
+        "runtime": {
+          "sherpa-onnx": "2.0.1",
+          "onnxruntime": "1.31.1",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0"
+        },
+        "source_sha256": {
+          "backend\\src\\asr\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "backend\\src\\asr\\__main__.py": "de303ee99da669ae48225c5da97a408e509f8c15caa9e2b6527bd409c1a09239",
+          "backend\\src\\asr\\audio\\__init__.py": "9a6e8358e6c4a183096ce8bd7a576b402528730a63fc9043c81f9a7c74ae59b6",
+          "backend\\src\\asr\\audio\\acoustic_recovery_policy.py": "556f19389b55cb4e211dd07951599129325476bf06fdb8e08e5d6bb9a0ead2cd",
+          "backend\\src\\asr\\audio\\audio_preprocess.py": "972ac2690151bb81be0775ad2eaecfeecb7fdce487ea47b286491a92f6ac1610",
+          "backend\\src\\asr\\audio\\audio_quality.py": "1313e8f5e9f006ac73d262f83ed2138b66229aa8599acebbd7a1d29a8e4fd0a4",
+          "backend\\src\\asr\\audio\\diarization.py": "6888589e0e1a021f081ec87e8596bc6403caec1ef82ccda5592b020f44e0aabb",
+          "backend\\src\\asr\\audio\\file_recovery_policy.py": "7b2b3316d02a247e081ba265bb9e8c79908864cbac7ca1b3a4d8f77f86ce1cb8",
+          "backend\\src\\asr\\audio\\role_inference.py": "20050afcfafa4a4b7313cf3369f1dfe3a68373762b0a47468f533a37ebb165c7",
+          "backend\\src\\asr\\audio\\silence_turns.py": "3c15fb263fa271c1c251ebf56829727aed5d14c547e6c47499f660513f2e4f43",
+          "backend\\src\\asr\\audio\\speech_turns.py": "afa577fe231a4a71161aa70078af28b733016232bb1920b12c1beba6d4753752",
+          "backend\\src\\asr\\audio\\vad.py": "0cb76294ba2c31c01acf371dffea63a9be4582d1c7d00b2ee1ef89d54ae5f70f",
+          "backend\\src\\asr\\audio\\zipformer_engine.py": "6eca078cfa239dfe063086ad705d5e9584def02baa475769cb4042ee5fa525b9",
+          "backend\\src\\asr\\audio_preprocess.py": "7c7bbdaf9cc9cf327b592217d589cfe543d520683576105d89be05a16ed97265",
+          "backend\\src\\asr\\btc_export.py": "f88b30e35ae48365978fa0162454c3b593419588c407682e3349e0cf0a3a84b6",
+          "backend\\src\\asr\\btc_run.py": "8aa99462b2ef58bd1aa585bbe56dfde40f4f90d90996151a63c155794c856ce5",
+          "backend\\src\\asr\\btc_spoken.py": "0ceb4b549ce26be1c961567ecfa3ca27a9fac0ff46306b2a175325da2816b363",
+          "backend\\src\\asr\\build_turns.py": "a4e2fa0e65d3f13db307928b22b05cc595e29d69d5e53b14c8251be9f520f016",
+          "backend\\src\\asr\\callback_time.py": "7daf9e538280d63b7df58aecd1896c7c4dcaf86b85bdcb7712db343b142b6acc",
+          "backend\\src\\asr\\catalog.py": "870f72f5eb818963c8129347c66ac716a76703f8969035f9642ebb475bf77529",
+          "backend\\src\\asr\\context_entities.py": "f959054981def0de08c7d8e0e6fd6f08e0d54de47b0b8911d91f2d7c39abaf4e",
+          "backend\\src\\asr\\corrections\\__init__.py": "9d6e4fafaa25068d35044ecab6d731938766b6cb92decd3f084797336be1a2a5",
+          "backend\\src\\asr\\corrections\\download_model.py": "398088e3369851a982cb00752203a66145fc866e223d2a030ae6e47b784096df",
+          "backend\\src\\asr\\corrections\\engine.py": "89ea0e6870aec4bef23b1fd9bbea56e4f6d4ed1d94ecac9c9a482d91d8a386e8",
+          "backend\\src\\asr\\corrections\\qwen_client.py": "cf692102a32b955b0c166fb0828f900fd14940ece1347cbf1c982166dc1c560b",
+          "backend\\src\\asr\\download_model.py": "bf091d79ce7038d175913e530dbf05cf5b043cd39935aeda5520bc13cc02a53a",
+          "backend\\src\\asr\\entity_cue_recovery.py": "570b6f9d875fc0149a2e7685cb202218f89393172216c917cdc0a33f1513b659",
+          "backend\\src\\asr\\entity_extraction.py": "4dd4c1abddadaeb0780ac0afd3f5af0aa55b23714f647e4d36f2891c59cc11d9",
+          "backend\\src\\asr\\entity_primitives.py": "eb2fdb61c096ddc94bc96973d909bdeadc991ac77dcdd71a7647087679e0a78b",
+          "backend\\src\\asr\\model_assets.py": "eb146c391a5404e8d0e3a83880004fdc787eacdb3e7a7109db1af5808d12f2b7",
+          "backend\\src\\asr\\pipeline.py": "f598d57f54d89c71c96b77868c012890473f765284a6f8bb36ef9610926c0b89",
+          "backend\\src\\asr\\reference_eval.py": "a99265d5a62d4da879b70cc899aac993f221042d4b3992b3394c708983247def",
+          "backend\\src\\asr\\role_inference.py": "798d33d731f7539f8953d7b02c78102df12d02f3d1d063d78cc74d6e85fb97ee",
+          "backend\\src\\asr\\silence_turns.py": "3c41061eb46ad69568e410c35af1e0168eaeeb4512b2a97a68bc1f21326e610b",
+          "backend\\src\\asr\\streaming\\__init__.py": "d75b5d8dbd89873eae484782911d5cc4f92685c4674be245984ea992e05351ab",
+          "backend\\src\\asr\\streaming\\download_model.py": "ee2b6a0f0227d16cffbd8149501716703313fb29f6934233960aab126bda89a0",
+          "backend\\src\\asr\\streaming\\recognizer.py": "9de696e9f4a8ec9eea0b0202546b3512ca69daa9fe5ac5a09fbaa6df62c7f181",
+          "backend\\src\\asr\\zipformer_engine.py": "2280e8b1316cab6ed6b239dbac27b615ec5776bd3407a7056c0ace43b6fe4077"
+        },
+        "model_files": {
+          "zipformer-30m-rnnt/encoder-epoch-20-avg-10.int8.onnx": {
+            "sha256": "8ef5286dd427eb108055c2ddc1982aa31e544706072d5ea228729292dacade68",
+            "bytes": 27699063
+          },
+          "zipformer-30m-rnnt/decoder-epoch-20-avg-10.int8.onnx": {
+            "sha256": "b491630c33e76146b7296ab68cee5ae3a8d572732d36a552ee231d4419e06d32",
+            "bytes": 1308690
+          },
+          "zipformer-30m-rnnt/joiner-epoch-20-avg-10.int8.onnx": {
+            "sha256": "7311d2e17b810ecea515d79c71cc4668af8759256a06fa01d27047772320c821",
+            "bytes": 1033417
+          },
+          "zipformer-30m-rnnt/config.json": {
+            "sha256": "ca8171f8bbd516c050b627582f2125c8f5f1f6ed967ab41b0fa9aae2cf61b492",
+            "bytes": 23238
+          },
+          "silero-vad/silero_vad.onnx": {
+            "sha256": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
+            "bytes": 643854
+          },
+          "speaker-diarization/sherpa-onnx-reverb-diarization-v1/model.onnx": {
+            "sha256": "8249e2e323f8fb0566a387d94b40a73d0b75d54ee60d02dcd729a56a5ba8ecea",
+            "bytes": 9512223
+          },
+          "speaker-diarization/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx": {
+            "sha256": "1a331345f04805badbb495c775a6ddffcdd1a732567d5ec8b3d5749e3c7a5e4b",
+            "bytes": 39593761
+          }
+        },
+        "inference_complete": true,
+        "failed_files": 0,
+        "metrics": {
+          "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+          "WER": 9.6,
+          "CER": 4.6,
+          "entity_accuracy": 96.6,
+          "n_entities": 29,
+          "entity_accuracy_per_turn": 97.1,
+          "n_entities_per_turn": 35,
+          "diarization_turn_accuracy": null,
+          "n_dialogues": 4,
+          "wer_noisy": 12.6,
+          "wer_clean": 8.4,
+          "per_dialogue": {
+            "D01": {
+              "wer": 10.2,
+              "cer": 4.4,
+              "noisy": false
+            },
+            "D02": {
+              "wer": 12.6,
+              "cer": 6.1,
+              "noisy": true
+            },
+            "D03": {
+              "wer": 7.0,
+              "cer": 3.4,
+              "noisy": false
+            },
+            "D04": {
+              "wer": 8.0,
+              "cer": 4.5,
+              "noisy": false
+            }
+          }
+        },
+        "total_wall_seconds": 26.342566400009673,
+        "exit_code": 0
+      }
+    },
+    {
+      "run": 3,
+      "warmup_discarded": false,
+      "external_CPU_mean": 12.341131242443593,
+      "external_CPU_flag": false,
+      "manifest": {
+        "commit": "d363e721eb649365d6b25719fecfa2cfd0b6bc08",
+        "model_repo": "hynt/Zipformer-30M-RNNT-6000h",
+        "model_revision": "ad6f873b5f5b6ed083821253a88d81afed2505c4",
+        "reference_date": "2026-10-15",
+        "reference_date_source": "argument",
+        "warnings": [],
+        "config": {
+          "provider": "cpu",
+          "U1": true,
+          "U3": true,
+          "segmentation": "silero",
+          "threads": 4,
+          "decoding": "modified_beam_search",
+          "beam": 4,
+          "padding_seconds": 0.16,
+          "post_ASR_gap": 0.6,
+          "Qwen": false,
+          "export": "T3b raw+safe"
+        },
+        "catalog": {
+          "path": "D:\\Sudo\\FinalProject\\Project\\SC2026\\BTC-cap-nhat-11-2026\\catalog\\products.json",
+          "sha256": "d621483de875071ee7b76d8f1b7b62b2bfa9283c2330d9da020119c68657c371"
+        },
+        "files": [
+          {
+            "id": "D01",
+            "audio": "D:\\Sudo\\FinalProject\\Data_gen_v07\\SC2026\\eval\\asr_short_turn_experiments_20261126\\btc_diagnostics\\audio\\D01.wav",
+            "status": "ok",
+            "audio_sha256": "9cc87b2fe839e89b5b2d3f03cbe6eabd1fc017d57fd201b1d9285b73b66d2186",
+            "phases": {
+              "diarization_model_load": 0.3876,
+              "segmentation": 1.7395,
+              "vad": 0.9317,
+              "embedding": 1.9212,
+              "clustering": 0.0019,
+              "asr": 0.9494,
+              "preprocess": 0.12144380000245292,
+              "asr_model_load": 1.2999953469261527e-06,
+              "postprocess": 0.11000179999973625,
+              "pipeline": 9.800809599997592,
+              "postprocess_build_turns": 0.0351206000050297,
+              "postprocess_catalog": 1.4999968698248267e-06,
+              "postprocess_qwen_correction": 6.399990525096655e-06,
+              "postprocess_entities": 0.0664151000091806,
+              "postprocess_callbacks": 0.0015536999999312684,
+              "postprocess_numeric_text": 0.006855200001155026
+            },
+            "turns": 10,
+            "wall_seconds": 9.81096119999711
+          },
+          {
+            "id": "D02",
+            "audio": "D:\\Sudo\\FinalProject\\Data_gen_v07\\SC2026\\eval\\asr_short_turn_experiments_20261126\\btc_diagnostics\\audio\\D02.wav",
+            "status": "ok",
+            "audio_sha256": "99c33c2ea84bdf41ed5109ec0349d9dbf7633ef7e423cfbc4f31d10f2bfe2f9f",
+            "phases": {
+              "diarization_model_load": 0.0004,
+              "segmentation": 1.1135,
+              "vad": 0.2058,
+              "embedding": 1.4975,
+              "clustering": 0.0019,
+              "asr": 0.8284,
+              "preprocess": 0.10787100000015926,
+              "asr_model_load": 1.6999983927235007e-06,
+              "postprocess": 0.0668127000099048,
+              "pipeline": 3.8924807000003057,
+              "postprocess_build_turns": 0.01539470000716392,
+              "postprocess_catalog": 1.5999976312741637e-06,
+              "postprocess_qwen_correction": 7.599999662488699e-06,
+              "postprocess_entities": 0.044804999997722916,
+              "postprocess_callbacks": 3.5500008380040526e-05,
+              "postprocess_numeric_text": 0.006513599990285002
+            },
+            "turns": 8,
+            "wall_seconds": 3.9000349000125425
+          },
+          {
+            "id": "D03",
+            "audio": "D:\\Sudo\\FinalProject\\Data_gen_v07\\SC2026\\eval\\asr_short_turn_experiments_20261126\\btc_diagnostics\\audio\\D03.wav",
+            "status": "ok",
+            "audio_sha256": "2c89cf4b2f1afd04738456033b52dbcbb8f92468ea57505d64a18e59d0ca8039",
+            "phases": {
+              "diarization_model_load": 0.0004,
+              "segmentation": 1.2475,
+              "vad": 0.4644,
+              "embedding": 1.5252,
+              "clustering": 0.0015,
+              "asr": 0.8083,
+              "preprocess": 0.14004840000416152,
+              "asr_model_load": 8.00006091594696e-07,
+              "postprocess": 0.07482900000468362,
+              "pipeline": 6.331615100003546,
+              "postprocess_build_turns": 0.016803300008177757,
+              "postprocess_catalog": 1.2999953469261527e-06,
+              "postprocess_qwen_correction": 6.100002792663872e-06,
+              "postprocess_entities": 0.04990600000019185,
+              "postprocess_callbacks": 7.639999967068434e-05,
+              "postprocess_numeric_text": 0.007989899997483008
+            },
+            "turns": 9,
+            "wall_seconds": 6.340287099999841
+          },
+          {
+            "id": "D04",
+            "audio": "D:\\Sudo\\FinalProject\\Data_gen_v07\\SC2026\\eval\\asr_short_turn_experiments_20261126\\btc_diagnostics\\audio\\D04.wav",
+            "status": "ok",
+            "audio_sha256": "515cbc85ec3a48e7b1b89b9b7f6c825e7c3ee3bf6c9b362dfc3f0573da153acc",
+            "phases": {
+              "diarization_model_load": 0.0004,
+              "segmentation": 0.9185,
+              "vad": 0.3102,
+              "embedding": 1.1779,
+              "clustering": 0.0016,
+              "asr": 0.6009,
+              "preprocess": 0.1392173000058392,
+              "asr_model_load": 8.00006091594696e-07,
+              "postprocess": 0.06118540000170469,
+              "pipeline": 4.843559000000823,
+              "postprocess_build_turns": 0.014234700007364154,
+              "postprocess_catalog": 1.2999953469261527e-06,
+              "postprocess_qwen_correction": 5.199995939619839e-06,
+              "postprocess_entities": 0.04208689999359194,
+              "postprocess_callbacks": 2.8299997211433947e-05,
+              "postprocess_numeric_text": 0.004789300000993535
+            },
+            "turns": 7,
+            "wall_seconds": 4.849875100000645
+          }
+        ],
+        "raw_schema": "Full current pipeline output per file; empty BTC entry on failure",
+        "model_load_count": 1,
+        "model_load_seconds": 1.3569092000107048,
+        "gt_full_read_after_inference": true,
+        "runtime": {
+          "sherpa-onnx": "2.0.1",
+          "onnxruntime": "1.31.1",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0"
+        },
+        "source_sha256": {
+          "backend\\src\\asr\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "backend\\src\\asr\\__main__.py": "de303ee99da669ae48225c5da97a408e509f8c15caa9e2b6527bd409c1a09239",
+          "backend\\src\\asr\\audio\\__init__.py": "9a6e8358e6c4a183096ce8bd7a576b402528730a63fc9043c81f9a7c74ae59b6",
+          "backend\\src\\asr\\audio\\acoustic_recovery_policy.py": "556f19389b55cb4e211dd07951599129325476bf06fdb8e08e5d6bb9a0ead2cd",
+          "backend\\src\\asr\\audio\\audio_preprocess.py": "972ac2690151bb81be0775ad2eaecfeecb7fdce487ea47b286491a92f6ac1610",
+          "backend\\src\\asr\\audio\\audio_quality.py": "1313e8f5e9f006ac73d262f83ed2138b66229aa8599acebbd7a1d29a8e4fd0a4",
+          "backend\\src\\asr\\audio\\diarization.py": "6888589e0e1a021f081ec87e8596bc6403caec1ef82ccda5592b020f44e0aabb",
+          "backend\\src\\asr\\audio\\file_recovery_policy.py": "7b2b3316d02a247e081ba265bb9e8c79908864cbac7ca1b3a4d8f77f86ce1cb8",
+          "backend\\src\\asr\\audio\\role_inference.py": "20050afcfafa4a4b7313cf3369f1dfe3a68373762b0a47468f533a37ebb165c7",
+          "backend\\src\\asr\\audio\\silence_turns.py": "3c15fb263fa271c1c251ebf56829727aed5d14c547e6c47499f660513f2e4f43",
+          "backend\\src\\asr\\audio\\speech_turns.py": "afa577fe231a4a71161aa70078af28b733016232bb1920b12c1beba6d4753752",
+          "backend\\src\\asr\\audio\\vad.py": "0cb76294ba2c31c01acf371dffea63a9be4582d1c7d00b2ee1ef89d54ae5f70f",
+          "backend\\src\\asr\\audio\\zipformer_engine.py": "6eca078cfa239dfe063086ad705d5e9584def02baa475769cb4042ee5fa525b9",
+          "backend\\src\\asr\\audio_preprocess.py": "7c7bbdaf9cc9cf327b592217d589cfe543d520683576105d89be05a16ed97265",
+          "backend\\src\\asr\\btc_export.py": "f88b30e35ae48365978fa0162454c3b593419588c407682e3349e0cf0a3a84b6",
+          "backend\\src\\asr\\btc_run.py": "8aa99462b2ef58bd1aa585bbe56dfde40f4f90d90996151a63c155794c856ce5",
+          "backend\\src\\asr\\btc_spoken.py": "0ceb4b549ce26be1c961567ecfa3ca27a9fac0ff46306b2a175325da2816b363",
+          "backend\\src\\asr\\build_turns.py": "a4e2fa0e65d3f13db307928b22b05cc595e29d69d5e53b14c8251be9f520f016",
+          "backend\\src\\asr\\callback_time.py": "7daf9e538280d63b7df58aecd1896c7c4dcaf86b85bdcb7712db343b142b6acc",
+          "backend\\src\\asr\\catalog.py": "870f72f5eb818963c8129347c66ac716a76703f8969035f9642ebb475bf77529",
+          "backend\\src\\asr\\context_entities.py": "f959054981def0de08c7d8e0e6fd6f08e0d54de47b0b8911d91f2d7c39abaf4e",
+          "backend\\src\\asr\\corrections\\__init__.py": "9d6e4fafaa25068d35044ecab6d731938766b6cb92decd3f084797336be1a2a5",
+          "backend\\src\\asr\\corrections\\download_model.py": "398088e3369851a982cb00752203a66145fc866e223d2a030ae6e47b784096df",
+          "backend\\src\\asr\\corrections\\engine.py": "89ea0e6870aec4bef23b1fd9bbea56e4f6d4ed1d94ecac9c9a482d91d8a386e8",
+          "backend\\src\\asr\\corrections\\qwen_client.py": "cf692102a32b955b0c166fb0828f900fd14940ece1347cbf1c982166dc1c560b",
+          "backend\\src\\asr\\download_model.py": "bf091d79ce7038d175913e530dbf05cf5b043cd39935aeda5520bc13cc02a53a",
+          "backend\\src\\asr\\entity_cue_recovery.py": "570b6f9d875fc0149a2e7685cb202218f89393172216c917cdc0a33f1513b659",
+          "backend\\src\\asr\\entity_extraction.py": "4dd4c1abddadaeb0780ac0afd3f5af0aa55b23714f647e4d36f2891c59cc11d9",
+          "backend\\src\\asr\\entity_primitives.py": "eb2fdb61c096ddc94bc96973d909bdeadc991ac77dcdd71a7647087679e0a78b",
+          "backend\\src\\asr\\model_assets.py": "eb146c391a5404e8d0e3a83880004fdc787eacdb3e7a7109db1af5808d12f2b7",
+          "backend\\src\\asr\\pipeline.py": "f598d57f54d89c71c96b77868c012890473f765284a6f8bb36ef9610926c0b89",
+          "backend\\src\\asr\\reference_eval.py": "a99265d5a62d4da879b70cc899aac993f221042d4b3992b3394c708983247def",
+          "backend\\src\\asr\\role_inference.py": "798d33d731f7539f8953d7b02c78102df12d02f3d1d063d78cc74d6e85fb97ee",
+          "backend\\src\\asr\\silence_turns.py": "3c41061eb46ad69568e410c35af1e0168eaeeb4512b2a97a68bc1f21326e610b",
+          "backend\\src\\asr\\streaming\\__init__.py": "d75b5d8dbd89873eae484782911d5cc4f92685c4674be245984ea992e05351ab",
+          "backend\\src\\asr\\streaming\\download_model.py": "ee2b6a0f0227d16cffbd8149501716703313fb29f6934233960aab126bda89a0",
+          "backend\\src\\asr\\streaming\\recognizer.py": "9de696e9f4a8ec9eea0b0202546b3512ca69daa9fe5ac5a09fbaa6df62c7f181",
+          "backend\\src\\asr\\zipformer_engine.py": "2280e8b1316cab6ed6b239dbac27b615ec5776bd3407a7056c0ace43b6fe4077"
+        },
+        "model_files": {
+          "zipformer-30m-rnnt/encoder-epoch-20-avg-10.int8.onnx": {
+            "sha256": "8ef5286dd427eb108055c2ddc1982aa31e544706072d5ea228729292dacade68",
+            "bytes": 27699063
+          },
+          "zipformer-30m-rnnt/decoder-epoch-20-avg-10.int8.onnx": {
+            "sha256": "b491630c33e76146b7296ab68cee5ae3a8d572732d36a552ee231d4419e06d32",
+            "bytes": 1308690
+          },
+          "zipformer-30m-rnnt/joiner-epoch-20-avg-10.int8.onnx": {
+            "sha256": "7311d2e17b810ecea515d79c71cc4668af8759256a06fa01d27047772320c821",
+            "bytes": 1033417
+          },
+          "zipformer-30m-rnnt/config.json": {
+            "sha256": "ca8171f8bbd516c050b627582f2125c8f5f1f6ed967ab41b0fa9aae2cf61b492",
+            "bytes": 23238
+          },
+          "silero-vad/silero_vad.onnx": {
+            "sha256": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
+            "bytes": 643854
+          },
+          "speaker-diarization/sherpa-onnx-reverb-diarization-v1/model.onnx": {
+            "sha256": "8249e2e323f8fb0566a387d94b40a73d0b75d54ee60d02dcd729a56a5ba8ecea",
+            "bytes": 9512223
+          },
+          "speaker-diarization/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx": {
+            "sha256": "1a331345f04805badbb495c775a6ddffcdd1a732567d5ec8b3d5749e3c7a5e4b",
+            "bytes": 39593761
+          }
+        },
+        "inference_complete": true,
+        "failed_files": 0,
+        "metrics": {
+          "normalization": "lowercase, NFC, bỏ dấu câu, gộp khoảng trắng; số/SĐT so exact-match sau ITN",
+          "WER": 9.6,
+          "CER": 4.6,
+          "entity_accuracy": 96.6,
+          "n_entities": 29,
+          "entity_accuracy_per_turn": 97.1,
+          "n_entities_per_turn": 35,
+          "diarization_turn_accuracy": null,
+          "n_dialogues": 4,
+          "wer_noisy": 12.6,
+          "wer_clean": 8.4,
+          "per_dialogue": {
+            "D01": {
+              "wer": 10.2,
+              "cer": 4.4,
+              "noisy": false
+            },
+            "D02": {
+              "wer": 12.6,
+              "cer": 6.1,
+              "noisy": true
+            },
+            "D03": {
+              "wer": 7.0,
+              "cer": 3.4,
+              "noisy": false
+            },
+            "D04": {
+              "wer": 8.0,
+              "cer": 4.5,
+              "noisy": false
+            }
+          }
+        },
+        "total_wall_seconds": 26.673127400004887,
+        "exit_code": 0
+      }
+    }
+  ],
+  "historical_evidence": {
+    "experiments/asr_P0_final_20261128/FINAL_SUMMARY.md": {
+      "source_sha256": "c40750ff35604329dc4c9808eb8f8c37d27248812f14330d4a5422eaf72f5801",
+      "excerpts": [
+        "| Cấu hình | Tập | WER % | CER % | Entity F1 % |",
+        "|---|---|---:|---:|---:|",
+        "| E0 | btc | 10.3555 | 5.2500 | 73.4177 |",
+        "| U1 | btc | 10.3555 | 5.3500 | 77.5000 |",
+        "| U3 | btc | 10.3555 | 5.3000 | 77.5000 |"
+      ]
+    },
+    "experiments/asr_P_20261128/REPORT.md": {
+      "source_sha256": "793a67cf382155b1fe6a4772c07f615b9992e4f657574df587e9d369429fc48a",
+      "excerpts": [
+        "| Cờ | WER % | CER % | Entity F1 % |",
+        "| 0 | 10.665 | 5.650 | 78.481 |",
+        "| 1 | 10.355 | 5.300 | 77.500 |"
+      ]
+    },
+    "experiments/asr_T4_20261128/REPORT.md": {
+      "source_sha256": "2b1669a8779bf4e53d8de2230cd59df8500094a5be0da8065a1b5ab4d9762902",
+      "excerpts": [
+        "### BTC4 — DỰA TRÊN MẪU BTC, KHÔNG PHẢI KIỂM CHỨNG\n\n- WER: 10.4% → 10.4%; CER: 5.3% → 5.3%. Bản chữ đối chiếu bằng nhau tuyệt đối, không chỉ số đã làm tròn.\n- Entity accuracy cuộc: 86.2% → 96.6% (29 giá trị GT).\n- Entity accuracy lượt: 88.6% → 97.1% (35 giá trị GT).\n- F1 nội bộ: 77.5000% → 82.9268%; delta 5.4268 điểm %, CI95 [1.4399, 8.8889] điểm %.\n- Wrong non-None cuộc/lượt: 3/14 → 2/13.\n- Guard trong cohort: {\"wrong_non_None\": true, \"entity_accuracy\": true, \"entity_accuracy_per_turn\": true, \"exact_text_preserved\": true, \"WER_CER\": true}.\n- return_days.return_dase.v1: kích hoạt 0, None→giá trị 0, sai 0.\n- T4.order_id: kích hoạt 1, None→giá trị 1, sai 0.\n- T4.return_days: kích hoạt 1, None→giá trị 1, sai 0.\n- T4.exchange_fee: kích hoạt 1, None→giá trị 1, sai 0.\n\n",
+        "- **Loại hẳn T4.in_stock** sau lần replay ứng viên đầu: DS-C039-S2, idx6, “dạ con hàng em đã ghi nhận yêu cầu đổi size cho đơn hôm trước” bị gán in_stock=true trong khi GT không có khóa. Wrong non-None tăng từ 56/138 lên 57/139 ở cấp cuộc/lượt. Không sửa hay thêm điều kiện để cứu quy tắc."
+      ]
+    },
+    "experiments/asr_Y_20261128/REPORT.md": {
+      "source_sha256": "cb9bcfa00dc71e7a5e1d8df12f37db3c5af5354c1288b53793217fe87a6f6b20",
+      "excerpts": [
+        "**Chọn0,6s**, chỉ ứng viên này qua toàn bộ tiêu chí. Chỉ đổi ngưỡng continuation sau giải mã; ngưỡng region/window trước ASR vẫn0,5s để không đổi đoạn audio model nghe.",
+        "0,6: chỉ ghép DS-S066-S1, hyp12+13 cùng GT12, gap0,576s. Entity lượt53,7→54,0%; khớp lượt60→61, lệch idx10→9, không có gộp nhầm. F1 nội bộ theo quy ước P0 được lưu trong RESULTS.json; không dùng F1 làm tiêu chí chọn thêm.",
+        "0,7: đúng2/nhầm3; 0,8: đúng3/nhầm8; đều bị loại theo tiêu chí đã đăng ký. Không nới tiêu chí dù audio_test được cải thiện ở0,7."
+      ]
+    },
+    "experiments/asr_T3b_20261128/REPORT.md": {
+      "source_sha256": "73d88c439176d7bf278e0353453dd21d663ccf846065ed90607b2f33a241b76f",
+      "excerpts": [
+        "### btc_diagnostics",
+        "- btc_diagnostics D02 idx6, spoken_cod: `cpod` → `cod`; ngữ cảnh `ời hai ngõ ba mươi tám phố hoàn cầu quận đống đa thanh toán `.",
+        "- btc_diagnostics D04 idx1, spoken_size: `sai ` → `size `; ngữ cảnh `alo chị mới nhận giày hôm qua mà `.",
+        "- btc_diagnostics D04 idx2, spoken_size: `sài ` → `size `; ngữ cảnh `m giày rung lai hai prose bốn mươi màu đen chị muốn đổi lên `.",
+        "- btc_diagnostics D04 idx4, spoken_size: `xây ` → `size `; ngữ cảnh `hoàn toàn shop chi phí ship hai triệu ạ em kiểm tra tồn kho `."
+      ]
+    }
+  },
+  "note": "Full experiment files and test edits are kept locally and in the backup branch, not in the streamlined push. No ASR rerun or changed metrics."
+}

@@ -1,0 +1,12 @@
+{
+  "model": "experimental, not product default, not officially selected",
+  "URL": "https://huggingface.co/doanhlt/cabin-asr-vi-zipformer-offline-r2",
+  "revision": "44c506f1b1fdd4d2d27cfb0a6aa50a658cab1518",
+  "hashes": {
+    "encoder-epoch-12-avg-8.int8.onnx": "cd520bc2208c2e4e8897c7881bcad5742cbdb782535bb2c8369fb4f47adbe8b5",
+    "decoder-epoch-12-avg-8.onnx": "1d1a805f022f81a810758bbc01570b4257f9b21faa39cd70aa3b3781fdcf3f3d",
+    "joiner-epoch-12-avg-8.int8.onnx": "f75810a0694cc91af2b2cf7b2855e65cd60adfed8c61a04f30bd32c49809cb1a",
+    "tokens.txt": "f536d03c2e95ebd2930cf0abec88e823bd17d3c1933da7ae6a82db3b80605e15",
+    "bpe.model": "289dbb44527c13c419ae3a4d8ce6a349f01a97f8777e69934a77e3692d2f10db"
+  }
+}

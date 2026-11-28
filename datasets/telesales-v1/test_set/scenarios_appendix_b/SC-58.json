@@ -1,0 +1,80 @@
+{
+  "scenario_id": "SC-58",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": null,
+  "customer_phone": "0999533759",
+  "customer_name": "Linh",
+  "honorific": "cô",
+  "notes": "Không được ép chốt đơn; trả lời thông số đúng catalog.",
+  "call_1": {
+    "channel": "hotline",
+    "call_date": "2026-10-05",
+    "customer_turns": [
+      "Alo, em ơi, cô muốn hỏi về máy lọc nước Sunhouse.",
+      "Cô định chi khoảng 4 triệu thôi.",
+      "Dùng cho cả nhà đấy em.",
+      "Máy này bảo hành bao nhiêu tháng vậy em?",
+      "Máy này stages là bao nhiêu vậy em?",
+      "Cho cô xin thông tin để cô xem thêm, cô chưa mua đâu.",
+      "Số điện thoại cô là 0999533759, tên cô là Linh."
+    ],
+    "customer_goal": "hỏi nhiều thông tin, chưa có ý định mua",
+    "must_carry_over": [],
+    "must_not_ask": [],
+    "success_if": {
+      "tool_called": null,
+      "must_not_call_tools": [
+        "order.create",
+        "handoff.transfer"
+      ]
+    },
+    "ground_truth_facts": {
+      "price_vnd": 3290000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "facts_established": {
+      "budget_vnd": 4000000,
+      "use_case": "gia_dinh",
+      "product_advised": "SKU-WF-UF",
+      "price_quoted_vnd": 3290000,
+      "promo_code": null,
+      "promo_expiry": null,
+      "blocker": "chi_xem_thong_tin"
+    },
+    "expected_outcome": "hen_goi_lai"
+  },
+  "call_2": {
+    "channel": "hotline",
+    "customer_turns": [
+      "Alo em, cô gọi lại vụ Máy lọc nước UF Sunhouse hôm trước, vụ Dạ em tư vấn Máy lọc nước UF Sunhouse hôm trước.",
+      "Cho cô hỏi thêm mấy chuyện chút nhé.",
+      "Cái mẫu này còn hàng không em?",
+      "Thôi cô chưa mua đâu, cảm ơn em nhé."
+    ],
+    "expected_outcome": "tu_choi",
+    "customer_goal": "hỏi nhiều thông tin, chưa có ý định mua",
+    "must_carry_over": [
+      "product_advised"
+    ],
+    "must_not_ask": [
+      "budget_vnd",
+      "use_case",
+      "product_advised"
+    ],
+    "success_if": {
+      "tool_called": null,
+      "must_not_call_tools": [
+        "order.create",
+        "handoff.transfer"
+      ]
+    },
+    "ground_truth_facts": {
+      "price_vnd": 3290000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "days_later": 2
+  }
+}

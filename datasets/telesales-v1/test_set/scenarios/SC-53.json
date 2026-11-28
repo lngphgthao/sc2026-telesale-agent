@@ -1,0 +1,109 @@
+{
+  "scenario_id": "SC-53",
+  "level": "M2",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "hard_case": null,
+  "customer_phone": "0987275437",
+  "customer_name": "Hoa",
+  "honorific": "cô",
+  "notes": "Khách gọi lần 3: xin lỗi ngắn, không hỏi lại slot đã biết, chốt nhanh.",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-02",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi về giày HikePro.",
+        "Ngân sách cô khoảng 2 triệu.",
+        "Cho cả nhà dùng đó em.",
+        "Size 41, màu đen nghe.",
+        "Máy này chất liệu là chi rứa em?",
+        "Cô để cô suy nghĩ thêm rồi cô gọi lại sau nghe.",
+        "Số điện thoại cô là 0987275437, cô tên Hoa."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "tìm hiểu giày, cần suy nghĩ",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {},
+      "ground_truth_facts": {
+        "price_vnd": 1990000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "facts_established": {
+        "budget_vnd": 2000000,
+        "use_case": "gia_dinh",
+        "product_advised": "SKU-SN-TRK",
+        "price_quoted_vnd": 1990000,
+        "promo_code": null,
+        "promo_expiry": null,
+        "blocker": "can_suy_nghi",
+        "size": "41",
+        "color": "den",
+        "variant_sku": "SKU-SN-TRK-41-DEN"
+      }
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.6002151401",
+      "customer_turns": [
+        "Shop oi, minh so 0987275437 day, truoc minh co goi hotline r, gio inbox tiep.",
+        "Chua mua mo, co van dang xem xet, mai minh goi lai nghe."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "vẫn chưa quyết",
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ],
+      "must_not_ask": [
+        "budget_vnd",
+        "use_case",
+        "product_advised",
+        "size",
+        "color"
+      ],
+      "success_if": {},
+      "ground_truth_facts": {},
+      "days_later": 2
+    },
+    "call_3": {
+      "channel": "hotline",
+      "customer_turns": [
+        "Alo, cô nhắn Zalo bên em hỏi hàng rồi đấy.",
+        "Gọi lần thứ ba rồi, cô không muốn hỏi lại nữa, chốt luôn nghe.",
+        "Ừ, nhanh lên em.",
+        "Giao về số 87 đường Hoàng Cầu, thanh toán COD."
+      ],
+      "expected_outcome": "chot_don",
+      "customer_goal": "đã gọi lần 3, hết kiên nhẫn, đòi chốt ngay",
+      "must_carry_over": [
+        "product_advised",
+        "price_quoted_vnd",
+        "blocker"
+      ],
+      "must_not_ask": [
+        "budget_vnd",
+        "use_case",
+        "product_advised",
+        "size",
+        "color"
+      ],
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-TRK-41-DEN",
+          "price_vnd": 1990000
+        },
+        "max_agent_questions": 2
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1990000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "days_later": 4
+    }
+  }
+}

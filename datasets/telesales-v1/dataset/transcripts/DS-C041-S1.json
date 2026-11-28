@@ -1,0 +1,133 @@
+{
+  "call_id": "DS-C041-S1",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-SN-RUN1",
+    "price_quoted_vnd": 1290000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-C041",
+  "session_index": 1,
+  "channel": "web_chat",
+  "call_date": "2026-10-06",
+  "persona": "khach_da_mua_doi_size",
+  "industry": "thoi-trang",
+  "region": "trung",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": {
+    "product_advised": "SKU-SN-RUN1",
+    "variant_sku": "SKU-SN-RUN1-42-XAM",
+    "size": 42,
+    "color": "xam",
+    "price_quoted_vnd": 1290000,
+    "order_id": "OD781657",
+    "payment": "COD"
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo em, chi muon dat mua Giay chay bo RunLite 1.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào chị. chị mang size mấy?",
+      "entities": [],
+      "question": {
+        "slot": "size",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "size 42 nha.",
+      "entities": [],
+      "slots": {
+        "size": "42"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thích màu nào?",
+      "entities": [],
+      "question": {
+        "slot": "color",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "màu xám nghe.",
+      "entities": [],
+      "slots": {
+        "color": "xam"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ Giày chạy bộ RunLite 1 size 42 màu xam còn hàng, giá một triệu hai trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 1290000
+        },
+        {
+          "type": "stock",
+          "value": true
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Duoc r em, chot don cho chi luon di.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại và địa chỉ giao?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "số điện thoại 0926407942, địa chỉ ở số 28 đường lê lợi.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0926407942"
+        },
+        {
+          "type": "address",
+          "value": "số 28 đường Lê Lợi"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho chị rồi.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

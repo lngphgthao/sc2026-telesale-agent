@@ -1,0 +1,25 @@
+{
+  "scenario_id": "SC-75",
+  "customer_phone": "0932568855",
+  "customer_name": "Lâm",
+  "honorific": "anh",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo_lâm94",
+      "call_date": "2026-09-28",
+      "customer_turns": [
+        "Em ơi Máy lọc không khí AirPure X giá bao nhiêu vậy?",
+        "Ok để anh hỏi vợ đã."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "days_later": 17,
+      "customer_turns": [
+        "Hôm trước bên em nhắn Zalo báo bốn triệu ba chín, sao giờ hotline báo bốn triệu tám chín?",
+        "Anh muốn giá thấp nhất từng được báo. Thôi được, nếu có quà thì anh lấy, COD."
+      ]
+    }
+  }
+}

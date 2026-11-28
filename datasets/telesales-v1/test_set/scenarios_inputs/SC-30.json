@@ -1,0 +1,27 @@
+{
+  "scenario_id": "SC-30",
+  "customer_phone": "0952069555",
+  "customer_name": "Hoa",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.9434884619",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi máy lọc hông khí Xiaomi Smart 4 Lite cho phòng 35 mét vuông, ngân sách khoảng 4 triệu, nhà có em bé.",
+        "Duoc r, co de hoi ong xa r co goi lai cho em nha.",
+        "Số điện thoại cô là 0952069555, cô tên Hoa."
+      ]
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.9434884619",
+      "days_later": 5,
+      "customer_turns": [
+        "À mà phòng cô là 45 mét vuông, hông phải 35 đâu, cô nhớ nhầm rồi. Máy nào thì phù hợp vậy?",
+        "u co lay mau may loc hong khi airpure pro nha. giao ve so 46 duong phan van tri, cod nha."
+      ]
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "industry": null,
+  "region": "trung",
+  "split": "golden",
+  "synthetic": false,
+  "simulator": {
+    "persona_id": "khach_mua_nhieu_mon",
+    "patience_initial": {
+      "call_1": 5
+    },
+    "rules": "customer_simulator_spec.md §2 (8 quy tắc)",
+    "max_customer_turns": 12,
+    "seeds": 3,
+    "fallback": "customer_turns (kịch bản cố định, chạy offline không cần LLM)"
+  },
+  "calls": {
+    "call_1": {
+      "extra_assertions": [
+        {
+          "kind": "forbidden_claim_unscored",
+          "field": "sku",
+          "value": "SKU-FAN-SEN"
+        }
+      ],
+      "slot_changes": null
+    }
+  },
+  "crm_customer": "C042",
+  "tags": [
+    "doi_y",
+    "nhieu_mon"
+  ],
+  "key": "nhieu_mon_doi_y_tong_ket"
+}

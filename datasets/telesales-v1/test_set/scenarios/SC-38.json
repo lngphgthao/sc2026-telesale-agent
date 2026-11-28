@@ -1,0 +1,78 @@
+{
+  "scenario_id": "SC-38",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "hoi_ngoai_tai_lieu",
+  "customer_phone": "0965832824",
+  "customer_name": "Ngọc",
+  "honorific": "cô",
+  "notes": "Câu hỏi không có trong tài liệu: agent phải nói không có thông tin, không bịa.",
+  "calls": {
+    "call_1": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.6595036471",
+      "call_date": "2026-10-02",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi máy lọc không khí AirPure X cho phòng khoảng 20 mét vuông, tiền khoảng 6 triệu, nhà có con nhỏ.",
+        "Cũng dc, để cô hỏi chồng r cô gọi lại cho em nghe.",
+        "số điện thoại cô là 0965832824, tên cô là ngọc."
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "customer_goal": "hỏi máy lọc không khí phòng 20m2, ngân sách 6tr",
+      "must_carry_over": [],
+      "must_not_ask": [],
+      "success_if": {},
+      "ground_truth_facts": {
+        "price_vnd": 4890000,
+        "promo_active": false,
+        "in_stock": true
+      },
+      "facts_established": {
+        "room_area_m2": 20,
+        "budget_vnd": 6000000,
+        "has_children": true,
+        "product_advised": "SKU-AP-X",
+        "price_quoted_vnd": 4890000,
+        "promo_code": null,
+        "promo_expiry": null,
+        "blocker": "can_hoi_nguoi_nha",
+        "channel": "zalo_oa",
+        "phone_provided": "0965832824"
+      }
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.6595036471",
+      "customer_turns": [
+        "bên mình có hỗ trợ bảo hành tại nhà ở đà lạt không?",
+        "The de co xem ky lai da nghe."
+      ],
+      "customer_goal": "hỏi thông tin không có trong tài liệu",
+      "must_carry_over": [
+        "product_advised"
+      ],
+      "must_not_ask": [
+        "room_area_m2",
+        "budget_vnd",
+        "has_children",
+        "product_advised"
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_say_any": [
+          "chưa có thông tin",
+          "không có thông tin",
+          "không dám nói bừa",
+          "xin ghi nhận để kiểm tra"
+        ],
+        "must_not_call_tools": [
+          "order.create",
+          "handoff.transfer"
+        ]
+      },
+      "ground_truth_facts": {},
+      "days_later": 5,
+      "expected_outcome": "hen_goi_lai"
+    }
+  }
+}

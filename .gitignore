@@ -1,29 +1,35 @@
-# Secrets and local environment files. Keep the checked-in template.
+# Secret và env local. Mẫu được commit: .env.example, .env.eval.example, apps/web/.env.example.
+# Khớp cả .env ở root lẫn apps/web/.env và apps/web/.env.local.
 .env
 .env.*
 .env*.local
+/frontend/env.local
 !.env.example
 !.env.eval.example
 
-# Python environments, bytecode, test caches, and coverage output.
+# Python: môi trường, bytecode, cache test.
 .venv/
 .conda/
 .models/
+.models.zip
 __pycache__/
 *.py[cod]
 *.so
 *.egg-info/
 .pytest_cache/
+# Thư mục tạm pytest bỏ lại ở root khi bị ngắt giữa chừng.
+pytest-cache-files-*/
 .mypy_cache/
 .ruff_cache/
 .cache/
+.llm_cache.json
 .coverage
 .coverage.*
 htmlcov/
 coverage/
 .codex/
 
-# Local databases, service state, and evaluation runs.
+# Database local, state dịch vụ, artifact đã sinh.
 *.db
 *.sqlite
 *.sqlite3
@@ -32,13 +38,12 @@ supabase/.branches/
 data/qdrant_storage/
 data/processed/
 data/memory/
-runs/
 
-# Build output and installed frontend dependencies.
+# Build và dependency frontend.
 node_modules/
-frontend/node_modules/
+apps/web/node_modules/
 .next/
-frontend/.next/
+apps/web/.next/
 .turbo/
 out/
 dist/
@@ -49,19 +54,35 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Local editor files and logs.
+# Editor.
+.cursor/
+.gemini/
+.impeccable/
+.github/hooks/impeccable.json
 .vscode/
 .idea/
 *.log
 .DS_Store
 Thumbs.db
 
-# Sensitive exports and local reports.
+# Export và báo cáo local. Không commit dump hay PDF xuất tay.
 supabase_memory_dump.md
 reports/
 *.dump.md
-
 *.pdf
-generated/
-AGENTS.md
+.write.lock
 graphify-out/
+generated/
+
+# Next ghi lại apps/web/AGENTS.md mỗi lần npm run dev. AGENTS.md ở root vẫn được track.
+apps/web/AGENTS.md
+
+# Run eval: chỉ lưu cục bộ, không commit.
+eval/runs/
+runs/
+# reference_eval.py ghi file này ra thư mục đang đứng nếu không truyền --out.
+/report.json
+# Bộ test do data_gen sinh: push cả test_set và báo cáo đi kèm (hard_cases.md, llm_stats.json).
+# Rule "reports/" ở trên chặn mọi thư mục reports, nên mở lại riêng thư mục này.
+!data_gen/output/reports/
+.claude/

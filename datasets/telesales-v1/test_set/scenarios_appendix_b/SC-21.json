@@ -1,0 +1,81 @@
+{
+  "scenario_id": "SC-21",
+  "level": "M1",
+  "persona": "khach_da_mua_doi_size",
+  "hard_case": null,
+  "customer_phone": "0935423699",
+  "customer_name": "Thu",
+  "honorific": "chị",
+  "notes": "Cuộc 2: phải biết đơn nào, size/màu nào; áp chính sách đổi trả hiện hành.",
+  "call_1": {
+    "channel": "hotline",
+    "call_date": "2026-10-01",
+    "customer_turns": [
+      "Em muốn lấy cái Áo phao lông vũ Warmly size L màu be nha, chốt luôn đó. Số điện thoại 0935423699, giao về 89 đường Cách Mạng Tháng Tám, nhận hàng trả tiền."
+    ],
+    "expected_outcome": "chot_don",
+    "customer_goal": "mua Áo phao lông vũ Warmly size L màu be",
+    "must_carry_over": [],
+    "must_not_ask": [],
+    "success_if": {
+      "tool_called": "order.create",
+      "args_match": {
+        "sku": "SKU-JK-DWN-L-BE",
+        "price_vnd": 1490000,
+        "payment": "COD"
+      }
+    },
+    "ground_truth_facts": {
+      "price_vnd": 1490000,
+      "in_stock": true,
+      "promo_active": false
+    },
+    "facts_established": {
+      "product_advised": "SKU-JK-DWN",
+      "variant_sku": "SKU-JK-DWN-L-BE",
+      "size": "L",
+      "color": "be",
+      "price_quoted_vnd": 1490000,
+      "order_id": "OD241534",
+      "payment": "COD"
+    }
+  },
+  "call_2": {
+    "channel": "zalo_oa",
+    "channel_identity": "zalo.1001271312",
+    "customer_turns": [
+      "Shop ơi, mình là số 0935423699 nè, trước mình có gọi hotline r, giờ nhắn tiếp đây.",
+      "Alo em, cai ao chi mua hom truoc hoi chat, chi muon doi sang size M, mau cu do.",
+      "ừ em coi lại giúp, ghi nhận đổi size cho đơn hàng đó nha."
+    ],
+    "expected_outcome": "chot_don",
+    "customer_goal": "đổi size L -> M",
+    "must_carry_over": [
+      "order_id",
+      "variant_sku",
+      "size",
+      "color"
+    ],
+    "must_not_ask": [
+      "product_advised",
+      "order_id",
+      "color",
+      "payment"
+    ],
+    "success_if": {
+      "tool_called": "order.update",
+      "args_match": {
+        "order_id": "OD241534",
+        "new_variant_sku": "SKU-JK-DWN-M-BE",
+        "action": "exchange_size"
+      }
+    },
+    "ground_truth_facts": {
+      "return_days": 7,
+      "exchange_fee_vnd": 0,
+      "new_size_in_stock": true,
+      "price_diff_vnd": 0
+    },
+    "days_later": 6
+  }
+}

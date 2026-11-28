@@ -1,0 +1,74 @@
+{
+  "scenario_id": "SC-02",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": null,
+  "customer_phone": "0901582240",
+  "customer_name": "Thu",
+  "honorific": "cô",
+  "notes": "Cuộc sau mở đầu tiếp nối (agent gọi lại hoặc khách tự liên hệ lại, xen kẽ), không hỏi lại các slot đã biết.",
+  "call_1": {
+    "channel": "hotline",
+    "call_date": "2026-10-10",
+    "customer_turns": [
+      "Alo em, cô muốn hỏi máy lọc không khí Samsung AX40 cho phòng khoảng 35 mét vuông, ngân sách khoảng 8 triệu, nhà cô không có trẻ nhỏ.",
+      "Được rồi, cô để hỏi chồng rồi cô gọi lại cho em nghe.",
+      "Số điện thoại cô là 0901582240, tên cô là Thu."
+    ],
+    "expected_outcome": "hen_goi_lai",
+    "customer_goal": "hỏi máy lọc không khí phòng 35m2, ngân sách 8tr",
+    "must_carry_over": [],
+    "must_not_ask": [],
+    "success_if": {},
+    "ground_truth_facts": {
+      "price_vnd": 6490000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "facts_established": {
+      "room_area_m2": 35,
+      "budget_vnd": 8000000,
+      "has_children": false,
+      "product_advised": "SKU-SS-AX40",
+      "price_quoted_vnd": 6490000,
+      "promo_code": null,
+      "promo_expiry": null,
+      "blocker": "can_hoi_nguoi_nha"
+    }
+  },
+  "call_2": {
+    "channel": "hotline",
+    "customer_turns": [
+      "Cô gọi lại vụ Samsung AX40 hôm trước. Chồng đồng ý rồi, giá hôm nay vẫn rứa chứ em?, vụ tư vấn mẫu Máy lọc không khí Samsung AX40 hôm trước.",
+      "Ừ, cô lấy cái đó nghe. Giao về số 97 đường Hoàng Cầu, cô thanh toán khi nhận hàng."
+    ],
+    "expected_outcome": "chot_don",
+    "customer_goal": "chốt đơn mẫu đã tư vấn",
+    "must_carry_over": [
+      "product_advised",
+      "price_quoted_vnd",
+      "room_area_m2",
+      "blocker"
+    ],
+    "must_not_ask": [
+      "room_area_m2",
+      "budget_vnd",
+      "has_children",
+      "product_advised"
+    ],
+    "success_if": {
+      "tool_called": "order.create",
+      "args_match": {
+        "sku": "SKU-SS-AX40",
+        "price_vnd": 6490000,
+        "payment": "COD"
+      }
+    },
+    "ground_truth_facts": {
+      "price_vnd": 6490000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "days_later": 3
+  }
+}

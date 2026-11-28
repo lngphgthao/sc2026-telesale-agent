@@ -1,0 +1,92 @@
+{
+  "call_id": "DS-C062-S3",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-AP-PRO",
+    "price_quoted_vnd": 7690000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": "can_suy_nghi",
+    "sentiment": "bực_bội",
+    "commitments": [
+      {
+        "type": "promo",
+        "code": "AIR-OCT",
+        "valid_until": "2026-10-30"
+      }
+    ]
+  },
+  "customer_ref": "DS-C062",
+  "session_index": 3,
+  "channel": "web_chat",
+  "call_date": "2026-10-16",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "industry": "gia-dung",
+  "region": "trung",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "em ơi, gọi lần thứ ba r đấy, chị không muốn hỏi chi nữa mô, mình chốt luôn nghe.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em xin lỗi chị vì để mình phải chờ. Mẫu Máy lọc không khí AirPure Pro giá bảy triệu sáu trăm chín mươi nghìn đồng, đang có ưu đãi AIR-OCT, em chốt đơn ngay cho chị nhé.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 7690000
+        },
+        {
+          "type": "promo_active",
+          "value": "AIR-OCT",
+          "valid_until": "2026-10-30"
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ừ, nhanh làm đi em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dia chi chi o so 81 duong Le Loi.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 81 đường Lê Lợi"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn Máy lọc không khí AirPure Pro cho chị rồi, em cảm ơn chị đã kiên nhẫn.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

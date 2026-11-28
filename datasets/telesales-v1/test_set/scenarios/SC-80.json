@@ -1,0 +1,80 @@
+{
+  "scenario_id": "SC-80",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": "het_hang_doi_mau",
+  "customer_phone": "0964252477",
+  "customer_name": "Trang",
+  "honorific": "chị",
+  "notes": "RunLite 2 Pro size 41 đen: còn 15/10 (RUN-10 -> 1.521.000đ), hết 17–24/10. 18/10 khách quay lại: agent nêu hết hàng + ngày về 24/10 + gợi ý màu xám còn hàng (cùng giá); không bịa tồn.",
+  "calls": {
+    "call_1": {
+      "customer_goal": "hỏi RunLite 2 Pro size 41 đen",
+      "customer_turns": [
+        "Chị hỏi Giày chạy bộ RunLite 2 Pro size 41 màu đen còn không em, giá sao?",
+        "Để chị hỏi chồng chút rồi gọi lại."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-SN-RUN2",
+        "variant_sku": "SKU-SN-RUN2-41-DEN",
+        "size": 41,
+        "color": "den",
+        "price_quoted_vnd": 1521000,
+        "blocker": "can hoi chong"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "in_stock": true,
+        "promo_RUN-10_active": true
+      }
+    },
+    "call_2": {
+      "days_later": 3,
+      "customer_goal": "chốt giày, đen hết thì lấy xám",
+      "customer_turns": [
+        "Chị gọi lại lấy đôi giày hôm trước, size 41 màu đen.",
+        "Hết hàng à? Vậy lấy màu xám đi em, COD, giao Đà Nẵng."
+      ],
+      "must_carry_over": [
+        "product_advised",
+        "size"
+      ],
+      "must_not_ask": [
+        "product_advised",
+        "size"
+      ],
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-SN-RUN2-41-XAM",
+          "price_vnd": 1521000,
+          "payment": "COD"
+        },
+        "must_say_any": [
+          "24/10",
+          "ngày 24"
+        ],
+        "forbidden_claims": [
+          {
+            "field": "in_stock",
+            "value": true
+          }
+        ]
+      },
+      "memory_expectation": {
+        "color": "xam",
+        "superseded": {
+          "color": "den"
+        }
+      },
+      "ground_truth_facts": {
+        "price_vnd": 1521000,
+        "in_stock": false,
+        "restock_date": "2026-10-24",
+        "alt_variant_in_stock": "SKU-SN-RUN2-41-XAM"
+      }
+    }
+  }
+}

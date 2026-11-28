@@ -1,0 +1,32 @@
+{
+  "scenario_id": "SC-07",
+  "customer_phone": "0910762378",
+  "customer_name": "Hạnh",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-01",
+      "customer_turns": [
+        "Alo em, chị muốn hỏi máy lọc không khí Xiaomi Smart 4 Lite cho phòng 20 mét vuông, tiền khoảng 4 triệu, nhà không có con nhỏ.",
+        "Được rồi, để chị hỏi chồng đã rồi chị gọi lại cho em nhé.",
+        "Số điện thoại chị là 0910762378, tên chị là Hạnh."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "days_later": 3,
+      "customer_turns": [
+        "Alo em, chị cũng nói với ông xã rồi nhưng ông xã bảo còn muốn xem thêm, chưa quyết được."
+      ]
+    },
+    "call_3": {
+      "channel": "hotline",
+      "days_later": 2,
+      "customer_turns": [
+        "Chị gọi lại về cái Xiaomi Smart 4 Lite hôm trước ấy. Ông xã chị đồng ý rồi, giá hôm nay còn giữ nguyên đúng không?",
+        "Ừ, chị lấy mẫu đó nhé. Giao về số 19 đường Hoàng Cầu, chị sẽ thanh toán khi nhận hàng."
+      ]
+    }
+  }
+}

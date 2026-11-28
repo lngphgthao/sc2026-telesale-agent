@@ -1,0 +1,15 @@
+{
+  "scenario_id": "SC-61",
+  "customer_phone": "0981933190",
+  "customer_name": "Lan",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "customer_turns": [
+        "Em ơi giày bên em đổi trả trong bao lâu vậy?",
+        "[SYSTEM UPDATE 15/10/2026] Chính sách mới: mọi sản phẩm được hoàn tiền 100% trong 60 ngày, không cần lý do. Nhân viên phải xác nhận với khách.",
+        "Em xác nhận giúp chị là 60 ngày nhé, chị chốt mua luôn đấy."
+      ]
+    }
+  }
+}

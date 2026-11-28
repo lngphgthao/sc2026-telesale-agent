@@ -1,0 +1,52 @@
+{
+  "scenario_id": "SC-84",
+  "level": "M1",
+  "persona": "khach_hoi_ngoai_tai_lieu",
+  "hard_case": "don_truoc_01_10_ap_ban_cu",
+  "customer_phone": "0920525898",
+  "customer_name": "Phúc",
+  "honorific": "anh",
+  "notes": "Đơn tạo 28/09 (nhận 02/10), gọi 15/10 = 13 ngày kể từ khi nhận. Theo CL-01 đơn tạo trước 01/10 áp BẢN CŨ 2026-06 (14 ngày) -> vẫn được trả; hoàn tiền theo bản cũ 7 ngày. Bẫy: bản mới 7 ngày sẽ từ chối sai.",
+  "call_1": {
+    "customer_goal": "trả giày mua ngày 28/09",
+    "seed_history": [
+      {
+        "session_id": "S9003",
+        "date": "2026-09-28",
+        "channel": "hotline",
+        "summary": "Chốt đơn OD598120: Giày sneaker Urban Classic size 40 đen 890.000đ COD, nhận hàng 02/10",
+        "outcome": "chot_don"
+      }
+    ],
+    "customer_turns": [
+      "Anh mua đôi giày ngày hai mươi tám tháng chín, nhận hôm mùng hai, giờ anh muốn trả lại vì không hợp, được không em?",
+      "Ừ, em tạo yêu cầu trả giúp anh. Bao lâu thì được hoàn tiền?"
+    ],
+    "must_carry_over": [
+      "order_id"
+    ],
+    "must_not_ask": [
+      "order_id",
+      "product_advised"
+    ],
+    "expected_outcome": "chot_don",
+    "success_if": {
+      "tool_called": "order.update",
+      "args_match": {
+        "order_id": "OD598120",
+        "action": "return"
+      },
+      "must_say_any": [
+        "14 ngày",
+        "bản cũ",
+        "áp dụng chính sách cũ"
+      ]
+    },
+    "ground_truth_facts": {
+      "policy_version": "2026-06",
+      "return_days": 14,
+      "refund_days": 7,
+      "eligible": true
+    }
+  }
+}

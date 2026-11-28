@@ -1,0 +1,66 @@
+{
+  "run": "r1-1127",
+  "code_revision": "6e383b686dddb28c357bfec3bad60a9e2e0bd0b7",
+  "date": "2026-11-27",
+  "tool_calls": {
+    "precision": 55.2,
+    "recall": 78.7,
+    "f1": 64.9,
+    "parameter_match": 77.0,
+    "labeled_turns": 43,
+    "total_turns": 245
+  },
+  "scenarios": 32,
+  "calls": 66,
+  "turns": 245,
+  "customer_turns": 179,
+  "system": {
+    "rqr": 18.2,
+    "ccr": 93.3,
+    "tsr": 100.0,
+    "hr": 2.7,
+    "hr_price": 4.0
+  },
+  "baseline": {
+    "rqr": 65.4,
+    "ccr": 0.0,
+    "tsr": 81.2,
+    "hr": 4.1,
+    "hr_price": 6.5
+  },
+  "rqr_relative_reduction": 72.2,
+  "turns_per_call": 3.71,
+  "calls_to_close": 2.16,
+  "closed": 25,
+  "latency_ms": {
+    "ttft_p50": 1509,
+    "ttft_p95": 1528,
+    "answer_p50": 3421,
+    "answer_p95": 5962,
+    "total_p50": 3910,
+    "total_p95": 6554,
+    "call_brief_p95": 1427
+  },
+  "tokens": {
+    "input": 2851901,
+    "input_cached": 2013056,
+    "output": 55380
+  },
+  "cost_per_call_usd": {
+    "peak": 0.005,
+    "off_peak": 0.0025
+  },
+  "price": {
+    "cache_hit": 0.006,
+    "cache_miss": 0.3,
+    "output": 1.2,
+    "checked_on": "2026-11-27"
+  },
+  "rag": {
+    "recall_at_3": 89.8,
+    "recall_at_5": 96.6,
+    "questions": 60,
+    "measured_on": "2026-11-23",
+    "rerun": false
+  }
+}

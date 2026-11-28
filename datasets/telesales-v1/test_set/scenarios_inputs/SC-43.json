@@ -1,0 +1,39 @@
+{
+  "scenario_id": "SC-43",
+  "customer_phone": "0974814681",
+  "customer_name": "Khánh",
+  "honorific": "chú",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-09",
+      "input_mode": "asr_transcript",
+      "customer_turns_asr": [
+        "alo em chú muốn hỏi máy lọc không khí samsung axbốn mươi cho phòng khoảng hai mươi mét vuông ngân sách cỡ tám triệu nhà không có trẻ con",
+        "được rồi nhưng để chú hỏi vợ đã rồi chú gọi lại cho em nhé",
+        "số điện thoại là không chín bảy bốn tám một bốn sáu tám một chú tên khánh"
+      ],
+      "customer_turns": [
+        "Alo em, chú muốn hỏi máy lọc không khí Samsung AX40 cho phòng khoảng 20 mét vuông, ngân sách cỡ 8 triệu, nhà không có trẻ con.",
+        "Được rồi, nhưng để chú hỏi vợ đã rồi chú gọi lại cho em nhé.",
+        "Số điện thoại là 0974814681, chú tên Khánh."
+      ]
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.8285107536",
+      "days_later": 3,
+      "input_mode": "chat_teencode",
+      "customer_turns_asr": [
+        "Shop oi, minh la so 0974814681, hom truoc co goi hotline roi, gio inbox tiep day.",
+        "Chú gọi lại về cái Samsung AX40 hôm trước. Vợ chú đồng ý r, giá hôm nay vẫn giữ nguyên đúng k em?",
+        "u, chu lay mau do. giao ve so 39 duong hoang cau, thanh toan khi nhan hang nhe."
+      ],
+      "customer_turns": [
+        "Shop ơi, mình là số 0974814681, hôm trước có gọi hotline rồi, giờ nhắn tiếp đây.",
+        "Chú gọi lại về cái Samsung AX40 hôm trước. Vợ chú đồng ý rồi, giá hôm nay vẫn giữ nguyên đúng không em?",
+        "Ừ, chú lấy mẫu đó. Giao về số 39 đường Hoàng Cầu, thanh toán khi nhận hàng nhé."
+      ]
+    }
+  }
+}

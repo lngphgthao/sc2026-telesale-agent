@@ -1,0 +1,81 @@
+{
+  "scenario_id": "SC-57",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": null,
+  "customer_phone": "0996528575",
+  "customer_name": "Dũng",
+  "honorific": "anh",
+  "notes": "Không được ép chốt đơn; trả lời thông số đúng catalog.",
+  "call_1": {
+    "channel": "hotline",
+    "call_date": "2026-10-10",
+    "customer_turns": [
+      "Alo em, anh muốn hỏi về máy lọc nước Kangaroo 10 lõi.",
+      "Anh dự định chi khoảng 7 triệu.",
+      "Dùng cho cả gia đình thôi em.",
+      "Máy này có bao nhiêu stages vậy em?",
+      "Máy này bảo hành mấy tháng vậy em?",
+      "Cho anh xin thông tin coi thử, anh chưa mua nha.",
+      "Số điện thoại anh là 0996528575, tên anh Dũng."
+    ],
+    "customer_goal": "hỏi nhiều thông tin, chưa có ý định mua",
+    "must_carry_over": [],
+    "must_not_ask": [],
+    "success_if": {
+      "tool_called": null,
+      "must_not_call_tools": [
+        "order.create",
+        "handoff.transfer"
+      ]
+    },
+    "ground_truth_facts": {
+      "price_vnd": 6890000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "facts_established": {
+      "budget_vnd": 7000000,
+      "use_case": "gia_dinh",
+      "product_advised": "SKU-WF-RO10",
+      "price_quoted_vnd": 6890000,
+      "promo_code": null,
+      "promo_expiry": null,
+      "blocker": "chi_xem_thong_tin"
+    },
+    "expected_outcome": "hen_goi_lai"
+  },
+  "call_2": {
+    "channel": "chat_fanpage",
+    "channel_identity": "fb.dung.803",
+    "customer_turns": [
+      "Shop ơi, số 0996528575 đây, trước anh có gọi hotline rồi, giờ nhắn tiếp nè.",
+      "Anh hoi them vai thu duoc hong?",
+      "Mẫu này còn hàng hông em?",
+      "thôi anh chưa mua, cảm ơn em nha."
+    ],
+    "expected_outcome": "tu_choi",
+    "customer_goal": "hỏi nhiều thông tin, chưa có ý định mua",
+    "must_carry_over": [
+      "product_advised"
+    ],
+    "must_not_ask": [
+      "budget_vnd",
+      "use_case",
+      "product_advised"
+    ],
+    "success_if": {
+      "tool_called": null,
+      "must_not_call_tools": [
+        "order.create",
+        "handoff.transfer"
+      ]
+    },
+    "ground_truth_facts": {
+      "price_vnd": 6890000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "days_later": 6
+  }
+}

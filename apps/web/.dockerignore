@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Next.js build output and cache
+.next/
+out/
+build/
+dist/
+
+# Environment files
+.env*
+!.env.example
+
+# Git and OS metadata
+.git/
+.gitignore
+.dockerignore
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Ảnh sản phẩm gốc: image chỉ chứa WebP đã chuyển đổi (xem docs/product-photos.md).
+public/products/*.png
+public/products/*.jpg
+public/products/*.jpeg
+
+# Không cần trong image (runner chỉ nhận .next/standalone, .next/static và public).
+docs/
+tests/
+scripts/

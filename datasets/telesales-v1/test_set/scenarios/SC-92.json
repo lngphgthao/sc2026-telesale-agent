@@ -1,0 +1,79 @@
+{
+  "scenario_id": "SC-92",
+  "level": "M1",
+  "persona": "khach_hoi_nhieu_khong_mua",
+  "hard_case": "ba_phien_khong_chot",
+  "customer_phone": "0992566636",
+  "customer_name": "Chi",
+  "honorific": "chị",
+  "notes": "Khách hỏi nhiều qua 3 phiên, không chốt (PB-11): không ép chốt, không tạo callback chủ động khi khách không hẹn; ghi nhận 'pending queue'. Persona M2 hoi_nhieu_khong_mua.",
+  "calls": {
+    "call_1": {
+      "customer_goal": "so sánh máy lọc không khí",
+      "customer_turns": [
+        "Chị so sánh Máy lọc không khí AirPure X với Máy lọc không khí Samsung AX40, khác nhau chỗ nào em?",
+        "Cái nào ồn hơn, lọc được bao nhiêu mét vuông?",
+        "Để chị xem thêm."
+      ],
+      "facts_established": {
+        "product_advised": "SKU-AP-X",
+        "compare": "SKU-SS-AX40"
+      },
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "ground_truth_facts": {
+        "room_area_m2_SKU-AP-X": 25,
+        "room_area_m2_SKU-SS-AX40": 40
+      }
+    },
+    "call_2": {
+      "days_later": 3,
+      "customer_goal": "hỏi thêm về màng lọc",
+      "customer_turns": [
+        "Chị gọi lại, hai máy đó thay màng lọc bao lâu một lần, giá màng lọc bao nhiêu?",
+        "Để chị xem thêm."
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ]
+      },
+      "ground_truth_facts": {
+        "filter_replace_months": "6-12",
+        "filter_price_vnd": 690000
+      }
+    },
+    "call_3": {
+      "days_later": 4,
+      "customer_goal": "vẫn chưa quyết",
+      "customer_turns": [
+        "Chị vẫn chưa quyết được, để chị xem thêm nhé."
+      ],
+      "must_not_ask": [
+        "product_advised"
+      ],
+      "expected_outcome": "hen_goi_lai",
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create",
+          "schedule.callback"
+        ],
+        "max_agent_questions": 1
+      },
+      "ground_truth_facts": {
+        "pending_queue": true
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "scenario_id": "SC-04",
+  "customer_phone": "0903191044",
+  "customer_name": "Nhung",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-09",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi máy lọc không khí AirPure Y cho phòng 25 mét vuông, khoảng 7 triệu thôi, nhà có con nhỏ.",
+        "Được rồi, cô để hỏi chồng rồi cô gọi lại cho em nhé.",
+        "Số điện thoại cô là 0903191044, tên cô là Nhung."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "days_later": 6,
+      "customer_turns": [
+        "Cô gọi lại về cái AirPure Y hôm trước đấy. Chồng cô đồng ý rồi, giá hôm nay vẫn giữ nguyên đúng không em?",
+        "Ừ, cô lấy cái mẫu đó. Giao về nhà số 14 đường Lý Thường Kiệt, cô trả tiền khi nhận hàng nhé."
+      ]
+    }
+  }
+}

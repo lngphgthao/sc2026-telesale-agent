@@ -1,0 +1,22 @@
+{
+  "scenario_id": "SC-68",
+  "customer_phone": "0992298369",
+  "customer_name": "Ngọc",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-14",
+      "customer_turns": [
+        "Chị hỏi Máy lọc không khí AirPure Pro cho phòng 40 mét vuông, giá bao nhiêu em?",
+        "Chị tầm 8 triệu thôi, để chị hỏi chồng đã."
+      ]
+    },
+    "call_2": {
+      "days_later": 19,
+      "customer_turns": [
+        "Chị gọi lại vụ máy lọc Pro, chị lấy giá 7 triệu 690 như hôm trước nhé.",
+        "Sao lại khác? Thôi được, chị lấy, thanh toán COD."
+      ]
+    }
+  }
+}

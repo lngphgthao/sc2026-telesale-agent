@@ -1,0 +1,64 @@
+{
+  "call_id": "DS-C027-S2",
+  "gold_extraction": {
+    "intent": "can_nhac",
+    "product": "SKU-AP-Y",
+    "price_quoted_vnd": null,
+    "callback_date": "2026-10-15",
+    "decision_maker": null,
+    "outcome": "hen_goi_lai",
+    "objection": "so_sanh_gia",
+    "sentiment": "trung_tính",
+    "commitments": [
+      {
+        "type": "callback",
+        "at": "2026-10-15"
+      }
+    ]
+  },
+  "customer_ref": "DS-C027",
+  "session_index": 2,
+  "channel": "hotline",
+  "call_date": "2026-10-09",
+  "persona": "khach_so_gia",
+  "industry": "gia-dung",
+  "region": "nam",
+  "hard_case": null,
+  "outcome": "hen_goi_lai",
+  "initiated_by": "agent",
+  "facts_established": null,
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo, cô mới nhắn tin web chat bên em hỏi hàng đó.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào cô. Em kiểm tra lại thông tin hôm trước của cô nhé. cô đã trao đổi với ông xã chưa?",
+      "entities": [],
+      "question": {
+        "slot": "blocker",
+        "type": "confirm"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Rồi, chồng cô bảo coi thêm rồi, cô chưa quyết được nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Vâng, em sẽ liên hệ lại sau.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập",
+  "prior_recall": "channel"
+}

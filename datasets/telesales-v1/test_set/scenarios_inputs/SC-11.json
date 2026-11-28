@@ -1,0 +1,25 @@
+{
+  "scenario_id": "SC-11",
+  "customer_phone": "0916406929",
+  "customer_name": "Nhung",
+  "honorific": "cô",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-05",
+      "customer_turns": [
+        "Alo em, cô muốn hỏi máy lọc không khí AirPure Pro cho phòng 20 mét vuông, tiền khoảng 10 triệu, nhà cô không có trẻ con.",
+        "Bên shop khác họ báo bảy triệu hai trăm chín mươi nghìn đồng, để cô xem lại đã.",
+        "Số điện thoại cô là 0916406929, tên cô Nhung."
+      ]
+    },
+    "call_2": {
+      "channel": "hotline",
+      "days_later": 4,
+      "customer_turns": [
+        "Cô gọi lại vụ Máy lọc không khí AirPure Pro hôm trước. Nếu bên em không giảm thêm được thì có tặng chi kèm không?, vụ tư vấn mẫu Máy lọc không khí AirPure Pro hôm trước.",
+        "Thôi được, cô lấy cái đó. Giao về số 22 đường Nguyễn Trãi, cô thanh toán COD nghe."
+      ]
+    }
+  }
+}

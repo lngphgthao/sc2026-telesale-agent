@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+.env
+.env.local
+*.log
+.DS_Store
+
+# next dev tạo lại hai file này. Quy tắc repo nằm ở /AGENTS.md.
+AGENTS.md
+CLAUDE.md
+
+# Ảnh sản phẩm gốc (nặng, ~1-2 MB/ảnh). Chỉ commit và triển khai WebP đã chuyển đổi trong public/products.
+public/products/*.png
+public/products/*.jpg
+public/products/*.jpeg

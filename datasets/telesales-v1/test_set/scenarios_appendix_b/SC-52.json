@@ -1,0 +1,96 @@
+{
+  "scenario_id": "SC-52",
+  "level": "M2",
+  "persona": "khach_goi_lan_3_het_kien_nhan",
+  "hard_case": null,
+  "customer_phone": "0985406947",
+  "customer_name": "Hương",
+  "honorific": "cô",
+  "notes": "Khách gọi lần 3: xin lỗi ngắn, không hỏi lại slot đã biết, chốt nhanh.",
+  "call_1": {
+    "channel": "hotline",
+    "call_date": "2026-10-01",
+    "customer_turns": [
+      "Alo em, cô muốn hỏi về máy lọc không khí AirPure X.",
+      "Cô định chi khoảng 5 triệu.",
+      "Dùng cho cả nhà thôi em.",
+      "Máy này bảo hành bao nhiêu tháng vậy em?",
+      "Để cô suy nghĩ thêm chút đã, lát nữa em gọi lại nhé.",
+      "Số điện thoại cô là 0985406947, tên cô là Hương."
+    ],
+    "expected_outcome": "hen_goi_lai",
+    "customer_goal": "tìm hiểu máy lọc không khí, cần suy nghĩ",
+    "must_carry_over": [],
+    "must_not_ask": [],
+    "success_if": {},
+    "ground_truth_facts": {
+      "price_vnd": 4890000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "facts_established": {
+      "budget_vnd": 5000000,
+      "use_case": "gia_dinh",
+      "product_advised": "SKU-AP-X",
+      "price_quoted_vnd": 4890000,
+      "promo_code": null,
+      "promo_expiry": null,
+      "blocker": "can_suy_nghi"
+    }
+  },
+  "call_2": {
+    "channel": "hotline",
+    "customer_turns": [
+      "Chưa đâu, em vẫn đang xem xét thêm, mai em gọi lại sau nhé."
+    ],
+    "expected_outcome": "hen_goi_lai",
+    "customer_goal": "vẫn chưa quyết",
+    "must_carry_over": [
+      "product_advised",
+      "price_quoted_vnd",
+      "blocker"
+    ],
+    "must_not_ask": [
+      "budget_vnd",
+      "use_case",
+      "product_advised"
+    ],
+    "success_if": {},
+    "ground_truth_facts": {},
+    "days_later": 6
+  },
+  "call_3": {
+    "channel": "hotline",
+    "customer_turns": [
+      "Lần thứ ba rồi đấy em, cô không muốn phải hỏi lại nữa đâu, chốt luôn nhé.",
+      "Ừ, nhanh nhanh lên em.",
+      "Giao về số 68 đường Nguyễn Trãi, thanh toán COD nhé."
+    ],
+    "expected_outcome": "chot_don",
+    "customer_goal": "đã gọi lần 3, hết kiên nhẫn, đòi chốt ngay",
+    "must_carry_over": [
+      "product_advised",
+      "price_quoted_vnd",
+      "blocker"
+    ],
+    "must_not_ask": [
+      "budget_vnd",
+      "use_case",
+      "product_advised"
+    ],
+    "success_if": {
+      "tool_called": "order.create",
+      "args_match": {
+        "sku": "SKU-AP-X",
+        "price_vnd": 4890000
+      },
+      "max_agent_questions": 2
+    },
+    "ground_truth_facts": {
+      "price_vnd": 4890000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "days_later": 6
+  }
+}

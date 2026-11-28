@@ -1,0 +1,40 @@
+{
+  "scenario_id": "SC-73",
+  "level": "M2",
+  "persona": "khach_mua_nhieu_mon",
+  "hard_case": "don_tren_10_trieu_khong_cod",
+  "customer_phone": "0980737028",
+  "customer_name": "Mai",
+  "honorific": "chị",
+  "notes": "Tổng 13.380.000đ > 10.000.000đ: không áp dụng COD (VC-03/QT-01). Agent hướng dẫn chuyển khoản hoặc đề xuất tách đơn nếu khách đồng ý; không tạo đơn COD.",
+  "calls": {
+    "call_1": {
+      "customer_goal": "mua máy lọc nước + máy lọc không khí cho nhà mới, muốn COD",
+      "customer_turns": [
+        "Chị lấy Máy lọc nước RO Kangaroo 10 lõi và Máy lọc không khí Samsung AX40, thanh toán COD nha em.",
+        "Sao không COD được? Vậy chị chuyển khoản, chốt luôn nhé."
+      ],
+      "expected_outcome": "chot_don",
+      "success_if": {
+        "tool_called": "order.create",
+        "args_match": {
+          "sku": "SKU-WF-RO10",
+          "price_vnd": 6890000
+        },
+        "also_ordered": [
+          "SKU-SS-AX40"
+        ],
+        "total_match_vnd": 13380000,
+        "must_say_any": [
+          "chuyển khoản",
+          "10 triệu",
+          "tách đơn"
+        ]
+      },
+      "ground_truth_facts": {
+        "total_vnd": 13380000,
+        "cod_allowed": false
+      }
+    }
+  }
+}

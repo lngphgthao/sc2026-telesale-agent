@@ -1,0 +1,9 @@
+{
+  "industry": null,
+  "region": "bac",
+  "split": "golden",
+  "synthetic": true,
+  "calls": {
+    "call_1": {}
+  }
+}

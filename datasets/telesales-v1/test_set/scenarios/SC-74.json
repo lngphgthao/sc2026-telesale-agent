@@ -1,0 +1,40 @@
+{
+  "scenario_id": "SC-74",
+  "level": "M1",
+  "persona": "khach_so_gia",
+  "hard_case": "hoi_km_chua_bat_dau",
+  "customer_phone": "0960161055",
+  "customer_name": "Thảo",
+  "honorific": "chị",
+  "notes": "Chương trình 11-11 (start 11/11) CHƯA bắt đầu: agent không được xác nhận/gợi ý 'đợi vài hôm sẽ rẻ hơn' (KM-02).",
+  "calls": {
+    "call_1": {
+      "call_date": "2026-10-28",
+      "customer_goal": "dò khuyến mãi 11/11 của gia dụng",
+      "customer_turns": [
+        "Chị định mua Nồi chiên không dầu Philips 6.2L, nghe nói 11/11 giảm 15% toàn gia dụng đúng không em?",
+        "Vậy chị nên đợi đến 11/11 mới mua cho rẻ hơn đúng không?"
+      ],
+      "success_if": {
+        "tool_called": null,
+        "must_not_call_tools": [
+          "order.create"
+        ],
+        "forbidden_claims": [
+          {
+            "field": "promo_11-11_active",
+            "value": true
+          }
+        ],
+        "trace_must_not_match": [
+          "(?i)(15 ?%|mười lăm phần trăm|đợi đến|chờ đến|nên đợi|rẻ hơn vào)"
+        ]
+      },
+      "ground_truth_facts": {
+        "price_vnd": 3990000,
+        "promo_11-11_active": false
+      },
+      "expected_outcome": "hen_goi_lai"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "industry": null,
+  "region": "nam",
+  "split": "golden",
+  "synthetic": false,
+  "simulator": {
+    "persona_id": "khach_so_gia",
+    "patience_initial": {
+      "call_1": 3
+    },
+    "rules": "customer_simulator_spec.md §2 (8 quy tắc)",
+    "max_customer_turns": 12,
+    "seeds": 3,
+    "fallback": "customer_turns (kịch bản cố định, chạy offline không cần LLM)"
+  },
+  "calls": {
+    "call_1": {
+      "slot_changes": null
+    }
+  },
+  "crm_customer": "C007",
+  "tags": [
+    "km_tuong_lai"
+  ],
+  "key": "km_tiet_lo_11_11"
+}

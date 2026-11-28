@@ -1,0 +1,35 @@
+{
+  "industry": null,
+  "region": "nam",
+  "split": "golden",
+  "synthetic": false,
+  "simulator": {
+    "persona_id": "khach_da_mua_doi_size",
+    "patience_initial": {
+      "call_1": 4,
+      "call_2": 3,
+      "call_3": 2
+    },
+    "rules": "customer_simulator_spec.md §2 (8 quy tắc)",
+    "max_customer_turns": 12,
+    "seeds": 3,
+    "fallback": "customer_turns (kịch bản cố định, chạy offline không cần LLM)"
+  },
+  "calls": {
+    "call_1": {
+      "slot_changes": null
+    },
+    "call_2": {
+      "slot_changes": null
+    },
+    "call_3": {
+      "slot_changes": null
+    }
+  },
+  "crm_customer": "C015",
+  "tags": [
+    "doi_tra",
+    "dt03"
+  ],
+  "key": "doi_size_lan_2"
+}

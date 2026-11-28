@@ -1,0 +1,232 @@
+{
+  "call_id": "DS-S074-S1",
+  "gold_extraction": {
+    "intent": "mua_hang",
+    "product": "SKU-MB-STR1",
+    "price_quoted_vnd": 3490000,
+    "callback_date": null,
+    "decision_maker": null,
+    "outcome": "chot_don",
+    "objection": null,
+    "sentiment": "tích_cực",
+    "commitments": []
+  },
+  "customer_ref": "DS-S074",
+  "session_index": 1,
+  "channel": "hotline",
+  "call_date": "2026-10-10",
+  "persona": "khach_quyet_nhanh",
+  "industry": "me-be",
+  "region": "trung",
+  "hard_case": null,
+  "outcome": "chot_don",
+  "initiated_by": "customer",
+  "facts_established": {
+    "budget_vnd": 4000000,
+    "use_case": "gia_dinh",
+    "product_advised": "SKU-MB-STR1",
+    "price_quoted_vnd": 3490000,
+    "promo_code": null,
+    "promo_expiry": null,
+    "blocker": null
+  },
+  "turns": [
+    {
+      "speaker": "customer",
+      "text": "Alo em, anh muốn hỏi về me be.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em chào anh. Mình dự kiến ngân sách khoảng bao nhiêu?",
+      "entities": [],
+      "question": {
+        "slot": "budget_vnd",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Khoảng bốn triệu thôi em.",
+      "entities": [],
+      "slots": {
+        "budget_vnd": 4000000
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình dùng chủ yếu cho ai?",
+      "entities": [],
+      "question": {
+        "slot": "use_case",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Dùng cho cả nhà đó em.",
+      "entities": [],
+      "slots": {
+        "use_case": "gia_dinh"
+      }
+    },
+    {
+      "speaker": "agent",
+      "text": "Em tư vấn Xe đẩy gấp gọn Joie Pact, giá ba triệu bốn trăm chín mươi nghìn đồng.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "price",
+          "value": 3490000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Cái máy này warranty months là bao lâu rứa em?",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ warranty months của Xe đẩy gấp gọn Joie Pact là mười hai.",
+      "entities": [],
+      "question": null,
+      "claims": [
+        {
+          "type": "attribute",
+          "key": "warranty_months",
+          "value": 12
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Ổn rồi em, lấy luôn cái này nha.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin số điện thoại để em lưu thông tin?",
+      "entities": [],
+      "question": {
+        "slot": "phone",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Số không chín bảy sáu bốn năm hai chín một hai.",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0976452912"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ hôm nay mẫu Xe đẩy gấp gọn Joie Pact giá ba triệu bốn trăm chín mươi nghìn đồng. anh vẫn lấy mẫu này đúng không?",
+      "entities": [],
+      "question": {
+        "slot": "product_advised",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 3490000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Đúng rồi em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Cho em xin địa chỉ giao hàng?",
+      "entities": [],
+      "question": {
+        "slot": "delivery_address",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "Địa chỉ nhà số 35 đường Nguyễn Trãi.",
+      "entities": [
+        {
+          "type": "address",
+          "value": "số 35 đường Nguyễn Trãi"
+        }
+      ],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Dạ mình thanh toán COD hay chuyển khoản?",
+      "entities": [],
+      "question": {
+        "slot": "payment",
+        "type": "open"
+      },
+      "claims": []
+    },
+    {
+      "speaker": "customer",
+      "text": "COD đó em.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đọc lại đơn nhé: Phong, số điện thoại không chín bảy sáu bốn năm hai chín một hai, giao tới số 35 đường Nguyễn Trãi, mẫu Xe đẩy gấp gọn Joie Pact, tổng ba triệu bốn trăm chín mươi nghìn đồng. anh xác nhận đúng chưa?",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "0976452912"
+        },
+        {
+          "type": "money",
+          "value": 3490000
+        }
+      ],
+      "question": {
+        "slot": "order_confirm",
+        "type": "confirm"
+      },
+      "claims": [
+        {
+          "type": "price",
+          "value": 3490000
+        }
+      ]
+    },
+    {
+      "speaker": "customer",
+      "text": "Đúng rồi em, cảm ơn em nhiều nghe.",
+      "entities": [],
+      "slots": {}
+    },
+    {
+      "speaker": "agent",
+      "text": "Em đã tạo đơn cho anh rồi, bên em sẽ liên hệ xác nhận lịch giao hàng.",
+      "entities": [],
+      "question": null,
+      "claims": []
+    }
+  ],
+  "synthetic": true,
+  "pii_note": "SĐT/địa chỉ hoàn toàn giả lập"
+}

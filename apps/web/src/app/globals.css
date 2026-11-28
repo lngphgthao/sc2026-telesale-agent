@@ -1,0 +1,1588 @@
+/* Cascade: Tailwind's layer order, with every hand-written stylesheet in `components`, so
+   utilities in JSX override legacy rules and legacy rules still override the preflight reset.
+   aurora.css (tokens + shared skin), then feature sheets, then the overrides below. */
+@layer theme, base, components, utilities;
+@import "tailwindcss";
+@import "./aurora.css" layer(components);
+@import "../features/authentication/portal/portal.css" layer(components);
+@import "../features/conversations/customer/customer.css" layer(components);
+
+/* The design tokens live as CSS variables in aurora.css (light + [data-theme="dark"]). Tailwind
+   utilities read them through this map, so `bg-panel`, `text-muted`, `rounded-card`,
+   `shadow-glass` follow the theme switch. The default palette and radius scale are cleared on
+   purpose: only Vectoriis tokens exist, so an off-system colour cannot slip in. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Categorical series palette for charts (validated with the dataviz checks: lightness band,
+   CVD separation, normal-vision floor). Fixed order; dark mode has its own steps. */
+:root {
+	--series-1: #6574ff;
+	--series-2: #0fbd8f;
+	--series-3: #d98a0b;
+	--series-4: #ff4f9a;
+	--series-5: #7c4dff;
+}
+:root[data-theme="dark"] {
+	--series-1: #7f8bff;
+	--series-2: #10b386;
+	--series-3: #d98a0b;
+	--series-4: #f2488f;
+	--series-5: #9a72ff;
+}
+
+@theme inline {
+	--color-*: initial;
+	--color-white: #fff;
+	--color-black: #000;
+	--color-paper: var(--paper);
+	--color-panel: var(--panel);
+	--color-pop: var(--pop);
+	--color-solid: var(--solid);
+	--color-sunk: var(--sunk);
+	--color-hov: var(--hov);
+	--color-edge: var(--edge);
+	--color-ink: var(--ink);
+	--color-body: var(--body);
+	--color-muted: var(--muted);
+	--color-faint: var(--faint);
+	--color-line: var(--line);
+	--color-line-strong: var(--line-strong);
+	--color-link: var(--link);
+	--color-cham: var(--cham-700);
+	--color-cham-50: var(--cham-50);
+	--color-cham-100: var(--cham-100);
+	--color-cham-600: var(--cham-600);
+	--color-cham-800: var(--cham-800);
+	--color-cham-900: var(--cham-900);
+	--color-sen: var(--sen);
+	--color-sen-ink: var(--sen-ink);
+	--color-sen-soft: var(--sen-soft);
+	--color-sen-line: var(--sen-line);
+	--color-ngoc: var(--ngoc);
+	--color-ngoc-ink: var(--ngoc-ink);
+	--color-ngoc-soft: var(--ngoc-soft);
+	--color-dong: var(--dong);
+	--color-dong-ink: var(--dong-ink);
+	--color-dong-soft: var(--dong-soft);
+	--color-tim: var(--tim);
+	--color-tim-soft: var(--tim-soft);
+	--color-red: var(--red);
+	--color-red-ink: var(--red-ink);
+	--color-red-soft: var(--red-soft);
+
+	--radius-*: initial;
+	--radius-xs: 5px;
+	--radius-sm: var(--r-sm);
+	--radius-md: var(--r-md);
+	--radius-nav: 16px;
+	--radius-bubble: 18px;
+	--radius-lg: var(--r-lg);
+	--radius-card: 26px;
+	--radius-rail: 32px;
+	--radius-full: 9999px;
+
+	--shadow-glass: var(--sh-1), inset 0 1px 0 var(--hi);
+	--shadow-lift: var(--sh-2), inset 0 1px 0 var(--hi);
+	--shadow-glow: 0 14px 26px -12px rgba(79, 107, 255, 0.9);
+
+	--font-sans: var(--text);
+	--font-display: var(--display);
+
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+	/* Storefront motion (keyframes below). Names carry an sf- prefix: aurora.css has its own rise/draw/sweep/bounce. */
+	--animate-sf-rise: sf-rise 0.35s var(--ease-out-expo) both;
+	--animate-sf-rise-slow: sf-rise 0.5s var(--ease-out-expo) both;
+	--animate-sf-card: sf-rise 0.7s var(--ease-out-expo) forwards;
+	--animate-sf-chip: sf-rise 0.5s var(--ease-out-expo) forwards;
+	--animate-sf-memo: sf-rise 0.6s var(--ease-out-expo) forwards;
+	--animate-sf-draw: sf-draw 2.2s var(--ease-out-expo) 0.9s forwards;
+	--animate-sf-sweep: sf-sweep 0.6s var(--ease-out-expo) forwards;
+	--animate-sf-dot: sf-dot 1s infinite;
+}
+
+@keyframes sf-rise {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes sf-draw {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+@keyframes sf-sweep {
+	to {
+		background-size: 100% 100%;
+	}
+}
+@keyframes sf-dot {
+	0%,
+	60%,
+	100% {
+		transform: none;
+		opacity: 0.5;
+	}
+	30% {
+		transform: translateY(-4px);
+		opacity: 1;
+	}
+}
+
+@layer components {
+
+/* Bổ sung cho aurora.css. Lưới bento đã chuyển sang utility trên trang tổng quan. */
+
+/* Sidebar: the nav block takes the free height so the user card stays at the bottom even
+   when the tip card is hidden (collapsed or narrow screens). */
+.sidebar .side-main {
+	flex: 1 1 auto;
+	min-height: 0;
+}
+a.brand {
+	border-radius: 14px;
+}
+a.brand:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 4px;
+}
+/* Smooth collapse on wide screens: labels fade and shrink instead of display:none, and icons
+   slide to the centre by animating padding (percentages = half the 72px rail), so nothing
+   jumps while the column width animates. */
+@media (min-width: 1251px) {
+	.sidebar,
+	.sidebar .brand,
+	.sidebar .nav a,
+	.sidebar .nav button,
+	.sidebar .sidebar-bottom {
+		transition:
+			padding 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+			gap 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+			background 0.15s,
+			color 0.15s;
+	}
+	.sidebar .brand-text,
+	.sidebar .nav-text,
+	.sidebar .nav-label,
+	.sidebar .user-details {
+		overflow: hidden;
+		white-space: nowrap;
+		max-width: 220px;
+		transition:
+			opacity 0.18s ease,
+			max-width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+			max-height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.app.collapsed .brand-text,
+	.app.collapsed .nav-text,
+	.app.collapsed .nav-label,
+	.app.collapsed .user-details {
+		display: block;
+		max-width: 0;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.app.collapsed .brand {
+		justify-content: flex-start;
+		gap: 0;
+		padding: 0 0 0 calc(50% - 22px);
+	}
+	.app.collapsed .nav a,
+	.app.collapsed .nav button {
+		justify-content: flex-start;
+		gap: 0;
+		padding: 13px 0 13px calc(50% - 9.5px);
+	}
+	.app.collapsed .sidebar-bottom {
+		display: block;
+		padding: 9px 0 9px calc(50% - 18px);
+	}
+	.app.collapsed .userrow {
+		gap: 0;
+	}
+}
+
+/* Workspace trio (inbox · chat · customer context) fits one screen: each column scrolls
+   inside itself and the chat composer stays pinned at the bottom. */
+@media (min-width: 851px) {
+	.workspace {
+		--ws-h: clamp(640px, calc(100dvh - 56px), 1400px);
+		align-items: start;
+		min-height: 0;
+	}
+	.workspace > .card {
+		height: var(--ws-h);
+	}
+	.inbox-card,
+	.context-card,
+	.conversation {
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+	}
+	.inbox-card .interaction-list {
+		flex: 1;
+		min-height: 0;
+		max-height: none;
+	}
+	.conversation .transcript {
+		flex: 1 1 auto;
+		min-height: 0;
+		max-height: none !important;
+	}
+	.conversation .composer {
+		flex: none;
+	}
+	.context-card .context-body {
+		flex: 1;
+		min-height: 0;
+		max-height: none;
+	}
+}
+@media (min-width: 1251px) {
+	/* Give the chat column the extra room; side columns stay readable at ~270px. */
+	.workspace {
+		grid-template-columns: minmax(250px, 0.75fr) minmax(440px, 2fr) minmax(
+				250px,
+				0.75fr
+			);
+	}
+	.workspace.context-collapsed {
+		grid-template-columns: minmax(300px, 0.92fr) minmax(400px, 2.42fr);
+	}
+}
+/* Below 1250px the context card wraps to its own row; let it size to its content. */
+@media (min-width: 851px) and (max-width: 1250px) {
+	.workspace > .context-card {
+		height: auto;
+		max-height: var(--ws-h);
+	}
+}
+/* (i) button that opens/closes the customer context: same .iconbtn shell as the topbar
+   buttons; "open" reads as a soft brand tint like the active chips, not a solid fill. */
+.info-toggle {
+	flex: none;
+	padding: 0;
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		color 0.15s,
+		border-color 0.15s;
+}
+.info-toggle .ico {
+	width: 18px;
+	height: 18px;
+}
+.info-toggle[aria-pressed="true"] {
+	background: color-mix(in srgb, var(--link) 14%, var(--panel));
+	border-color: color-mix(in srgb, var(--link) 38%, transparent);
+	color: var(--link);
+}
+.info-toggle:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 2px;
+}
+
+.toast {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+.toast > span {
+	flex: 1;
+	min-width: 0;
+	line-height: 1.5;
+}
+.toast.is-error {
+	border-left: 4px solid #ff6b5e;
+}
+.toast-close {
+	flex: none;
+	margin: -2px -6px 0 0;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	opacity: 0.7;
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+}
+.toast-close:hover {
+	opacity: 1;
+	background: rgba(255, 255, 255, 0.14);
+}
+
+.channel-icon.web {
+	background: var(--sunk);
+	color: var(--muted);
+}
+
+.lang-toggle {
+	display: inline-flex;
+	flex: none;
+	padding: 3px;
+	gap: 2px;
+	border-radius: 999px;
+	border: 1px solid var(--line-strong);
+	background: var(--panel);
+}
+.lang-toggle button {
+	min-width: 34px;
+	height: 28px;
+	padding: 0 8px;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--muted);
+	font: 650 12px var(--text);
+	letter-spacing: 0.04em;
+	cursor: pointer;
+}
+.lang-toggle button:hover {
+	color: var(--ink);
+}
+.lang-toggle button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--panel);
+}
+.lang-toggle button:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 1px;
+}
+
+/* Nhãn tiếng Việt dài: giữ mục topbar trên một dòng. */
+.breadcrumb {
+	white-space: nowrap;
+}
+/* Language-stable sizing: switching VI/EN should not move blocks around. */
+.top-actions .btn.small {
+	min-width: 96px;
+}
+.kpi small {
+	display: block;
+	min-height: 2.9em;
+}
+.inbox-tools .chips {
+	flex-wrap: nowrap;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.inbox-tools .chips::-webkit-scrollbar {
+	display: none;
+}
+.inbox-tools .chip {
+	flex: none;
+}
+/* Filters share a row only when both labels fit; in the narrow inbox column each takes a row. */
+.inbox-tools .inbox-filters {
+	flex-wrap: wrap;
+	overflow: visible;
+}
+.inbox-filters select {
+	flex: 1 1 140px;
+	min-width: 0;
+	padding: 7px 10px;
+}
+.inbox-tools .search {
+	text-overflow: ellipsis;
+}
+.conversation-head {
+	flex-wrap: nowrap;
+}
+.conversation-head .customer-title {
+	flex: 1;
+}
+.conversation-head .customer-title h2,
+.conversation-head .customer-title p {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.conversation-head .head-actions {
+	flex: none;
+}
+.conversation-head .head-actions select {
+	width: 116px;
+}
+.context-tabs button {
+	white-space: nowrap;
+}
+.conversation-head .head-actions .btn {
+	min-width: 112px;
+	white-space: nowrap;
+}
+.cmdk-trigger {
+	min-width: 0;
+}
+.cmdk-trigger kbd {
+	flex: none;
+	white-space: nowrap;
+}
+.cmdk-trigger span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.avatar[data-tone],
+.mini-avatar[data-tone] {
+	color: #fff;
+}
+.avatar[data-tone="0"],
+.mini-avatar[data-tone="0"] {
+	background: var(--grad);
+}
+.avatar[data-tone="1"],
+.mini-avatar[data-tone="1"] {
+	background: linear-gradient(135deg, #0ea5a4, #22a8e8);
+}
+.avatar[data-tone="2"],
+.mini-avatar[data-tone="2"] {
+	background: linear-gradient(135deg, #ec4899, #f2744b);
+}
+.avatar[data-tone="3"],
+.mini-avatar[data-tone="3"] {
+	background: linear-gradient(135deg, #e89a0c, #d9601a);
+}
+
+.contact-list {
+	display: grid;
+	gap: 8px;
+	margin: 0 0 14px;
+	font-size: 12.5px;
+	color: var(--body);
+}
+.contact-list div {
+	display: grid;
+	grid-template-columns: minmax(6.75rem, 7.75rem) minmax(0, 1fr);
+	column-gap: 20px;
+	row-gap: 2px;
+	align-items: baseline;
+	min-width: 0;
+}
+.contact-list span {
+	min-width: 0;
+	color: var(--muted);
+	line-height: 1.35;
+}
+.contact-list strong {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.35;
+}
+
+.contact-list strong.is-empty {
+	color: var(--faint);
+	font-weight: 500;
+}
+
+/* Grid cards share a height per row; the footer (and catalog price block) stays at the bottom. */
+.customer-card {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.customer-card .card-foot {
+	margin-top: auto;
+}
+.card-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 13px;
+}
+.catalog-card .card-bottom {
+	margin-top: auto;
+	display: grid;
+	gap: 14px;
+}
+.catalog-card .card-foot small,
+.customer-card .card-foot small {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.catalog-card .card-foot .btn,
+.customer-card .card-foot .btn {
+	flex: none;
+}
+
+.skeleton-card {
+	display: grid;
+	gap: 12px;
+	min-height: 220px;
+	padding: 20px;
+	border-radius: var(--r-lg);
+	border: 1px solid var(--line);
+	background: var(--panel);
+	align-content: start;
+}
+.skeleton-row {
+	display: grid;
+	gap: 10px;
+	padding: 15px 16px;
+	border-bottom: 1px solid var(--line);
+}
+.sk-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.sk-lines {
+	display: grid;
+	flex: 1;
+	gap: 8px;
+}
+.sk {
+	display: block;
+	height: 12px;
+	border-radius: 6px;
+	background: linear-gradient(
+		90deg,
+		var(--sunk) 25%,
+		color-mix(in srgb, var(--sunk) 40%, transparent) 50%,
+		var(--sunk) 75%
+	);
+	background-size: 200% 100%;
+	animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+.sk-avatar {
+	width: 46px;
+	height: 46px;
+	flex: none;
+	border-radius: 50%;
+}
+.sk-avatar.small {
+	width: 36px;
+	height: 36px;
+	border-radius: 12px;
+}
+.sk-title {
+	width: 70%;
+	height: 14px;
+}
+.sk-short {
+	width: 45%;
+}
+.sk-block {
+	height: 56px;
+	margin-top: auto;
+	border-radius: 12px;
+}
+@keyframes sk-shimmer {
+	from {
+		background-position: 100% 0;
+	}
+	to {
+		background-position: -100% 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.sk {
+		animation: none;
+	}
+}
+
+.pager {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 6px;
+	margin: 20px 0 6px;
+}
+.pager-group {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.pager button {
+	min-width: 34px;
+	height: 34px;
+	padding: 0 8px;
+	border-radius: 10px;
+	border: 1px solid var(--line-strong);
+	background: var(--panel);
+	color: var(--ink);
+	font: 600 13px var(--text);
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+}
+.pager button:hover:not(:disabled) {
+	border-color: var(--cham-600);
+}
+.pager button[aria-current="page"] {
+	background: var(--link);
+	border-color: var(--link);
+	color: #fff;
+}
+.pager button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+.pager-gap {
+	color: var(--muted);
+}
+
+.modal.wide {
+	width: min(780px, 100%);
+}
+.detail-sheet {
+	display: grid;
+	gap: 18px;
+}
+.sheet-hero {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 16px 18px;
+	border-radius: 18px;
+	border: 1px solid var(--line);
+	background: var(--paper);
+}
+.sheet-avatar {
+	width: 56px;
+	height: 56px;
+	font-size: 18px;
+}
+.sheet-hero-text {
+	flex: 1;
+	min-width: 0;
+}
+.sheet-hero-text h3 {
+	font: 650 18px/1.3 var(--display);
+	letter-spacing: -0.02em;
+	color: var(--ink);
+}
+.sheet-hero-text small {
+	display: block;
+	margin-top: 3px;
+	font-size: 12.5px;
+	color: var(--muted);
+}
+.sheet-hero-text .catalog-meta {
+	margin-top: 8px;
+}
+.sheet-stats {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 10px;
+}
+.sheet-stats > div {
+	min-width: 0;
+	padding: 11px 13px;
+	border-radius: 14px;
+	border: 1px solid var(--line);
+	background: var(--panel);
+}
+.sheet-stats label {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 11.5px;
+	color: var(--muted);
+}
+.sheet-stats strong {
+	display: block;
+	font: 650 16px/1.25 var(--display);
+	color: var(--ink);
+	overflow-wrap: anywhere;
+}
+.sheet-section h4 {
+	margin: 0 0 8px;
+	font-size: 13.5px;
+	font-weight: 700;
+	color: var(--ink);
+}
+.sheet-note {
+	margin: -4px 0 8px;
+	font-size: 12px;
+	color: var(--muted);
+}
+.sheet-empty {
+	margin: 0;
+	padding: 10px 12px;
+	border: 1px dashed var(--line-strong);
+	border-radius: 12px;
+	font-size: 12.5px;
+	color: var(--muted);
+}
+.fact-list,
+.episode-list,
+.history-list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.fact-list li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 12px;
+	padding: 8px 12px;
+	border-radius: 12px;
+	border: 1px solid var(--line);
+	background: var(--paper);
+	font-size: 13px;
+}
+.fact-list span {
+	min-width: 120px;
+	color: var(--muted);
+}
+.fact-list strong {
+	flex: 1;
+	color: var(--ink);
+	font-weight: 600;
+}
+.fact-list small {
+	color: var(--faint);
+}
+.episode-list li {
+	padding: 10px 12px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	background: var(--hov);
+}
+.episode-list small {
+	font-size: 11.5px;
+	color: var(--muted);
+}
+.episode-list p {
+	margin: 3px 0 0;
+	font-size: 13px;
+	line-height: 1.55;
+	color: var(--body);
+}
+.history-list li {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	border: 1px solid var(--line);
+}
+.promo-eligible-list {
+	padding: 12px;
+	border-radius: 16px;
+	background: linear-gradient(
+		160deg,
+		color-mix(in srgb, var(--cham-600, #4f6bff) 10%, transparent),
+		color-mix(in srgb, var(--sen, #7c5cff) 8%, var(--paper))
+	);
+	border: 1px solid
+		color-mix(in srgb, var(--cham-600, #4f6bff) 18%, var(--line));
+}
+.promo-eligible-list li {
+	background: color-mix(in srgb, var(--panel) 88%, #fff);
+	border-color: transparent;
+	box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.history-list li > div {
+	min-width: 0;
+}
+.history-list strong {
+	display: block;
+	font-size: 13px;
+	color: var(--ink);
+}
+.history-list small {
+	display: block;
+	margin-top: 2px;
+	font-size: 12px;
+	color: var(--muted);
+}
+.history-list p {
+	display: -webkit-box;
+	margin: 4px 0 0;
+	overflow: hidden;
+	font-size: 12.5px;
+	line-height: 1.5;
+	color: var(--body);
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+.sheet-columns {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px;
+}
+@media (max-width: 640px) {
+	.sheet-stats {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.sheet-columns {
+		grid-template-columns: 1fr;
+	}
+	.sheet-hero {
+		flex-wrap: wrap;
+	}
+}
+
+.tag.industry[data-industry="gia-dung"],
+.catalog-art[data-industry="gia-dung"] {
+	background: rgba(14, 165, 164, 0.14);
+	border-color: rgba(14, 165, 164, 0.32);
+	color: #0b7d7c;
+}
+.tag.industry[data-industry="thoi-trang"],
+.catalog-art[data-industry="thoi-trang"] {
+	background: rgba(236, 72, 153, 0.12);
+	border-color: rgba(236, 72, 153, 0.3);
+	color: #b8306f;
+}
+.tag.industry[data-industry="me-be"],
+.catalog-art[data-industry="me-be"] {
+	background: rgba(232, 154, 12, 0.14);
+	border-color: rgba(232, 154, 12, 0.34);
+	color: #9a6300;
+}
+:root[data-theme="dark"] .tag.industry[data-industry="gia-dung"],
+:root[data-theme="dark"] .catalog-art[data-industry="gia-dung"] {
+	color: #5fe0d8;
+}
+:root[data-theme="dark"] .tag.industry[data-industry="thoi-trang"],
+:root[data-theme="dark"] .catalog-art[data-industry="thoi-trang"] {
+	color: #ff8cc6;
+}
+:root[data-theme="dark"] .tag.industry[data-industry="me-be"],
+:root[data-theme="dark"] .catalog-art[data-industry="me-be"] {
+	color: #ffc861;
+}
+
+.stock-meter {
+	--stock: #18a979;
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: 4px 12px;
+	padding: 10px 12px;
+	border-radius: 14px;
+	border: 1px solid color-mix(in srgb, var(--stock) 28%, transparent);
+	background: color-mix(in srgb, var(--stock) 9%, transparent);
+}
+.stock-meter[data-tone="low"] {
+	--stock: #e08a00;
+}
+.stock-meter[data-tone="out"] {
+	--stock: #e0493a;
+}
+.stock-meter[data-tone="off"] {
+	--stock: #8a90a8;
+}
+.stock-figure {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	grid-row: span 2;
+}
+.stock-figure strong {
+	font: 700 26px/1 var(--display);
+	letter-spacing: -0.03em;
+	color: var(--stock);
+	font-variant-numeric: tabular-nums;
+}
+.stock-figure span {
+	font-size: 12px;
+	color: var(--muted);
+}
+.stock-bar {
+	height: 6px;
+	border-radius: 99px;
+	background: color-mix(in srgb, var(--stock) 16%, transparent);
+	overflow: hidden;
+}
+.stock-bar i {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--stock);
+}
+.stock-meter small {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 11.5px;
+	font-weight: 600;
+	color: var(--stock);
+}
+.stock-meter.large {
+	padding: 14px 16px;
+}
+.stock-meter.large .stock-figure strong {
+	font-size: 38px;
+}
+.product-card[data-section="outOfStock"],
+.product-card[data-section="discontinued"] {
+	background: color-mix(in srgb, var(--panel) 82%, var(--sunk));
+}
+.product-card[data-section="discontinued"] .catalog-price {
+	color: var(--muted);
+	text-decoration: line-through;
+	text-decoration-thickness: 1px;
+}
+.catalog-section-head {
+	padding-left: 14px;
+	border-left: 4px solid var(--section, var(--link));
+}
+.catalog-section-head[data-section="onSale"],
+.catalog-section-head[data-section="active"] {
+	--section: #18a979;
+}
+.catalog-section-head[data-section="outOfStock"],
+.catalog-section-head[data-section="upcoming"] {
+	--section: #e08a00;
+}
+.catalog-section-head[data-section="discontinued"],
+.catalog-section-head[data-section="expired"] {
+	--section: #8a90a8;
+}
+.catalog-toolbar.policy-toolbar {
+	grid-template-columns: minmax(220px, 1fr) 240px;
+}
+@media (max-width: 520px) {
+	.catalog-toolbar.policy-toolbar {
+		grid-template-columns: 1fr;
+	}
+}
+.policy-card .card-foot {
+	margin-top: auto;
+}
+.sheet-art {
+	width: 64px;
+	height: 64px;
+	font-size: 28px;
+}
+.sheet-price {
+	flex: none;
+	text-align: right;
+}
+.sheet-price strong {
+	display: block;
+	font: 700 24px/1.1 var(--display);
+	letter-spacing: -0.03em;
+	color: var(--ink);
+}
+.sheet-price small {
+	font-size: 12px;
+	color: var(--muted);
+}
+.policy-table td.num {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.policy-table td.is-out {
+	color: var(--red-ink);
+	font-weight: 600;
+}
+
+.promo-card,
+.promo-hero {
+	--status: #18a979;
+	border-top: 3px solid var(--status);
+}
+.promo-card[data-status="upcoming"],
+.promo-hero[data-status="upcoming"] {
+	--status: #e08a00;
+}
+.promo-card[data-status="expired"],
+.promo-hero[data-status="expired"] {
+	--status: #8a90a8;
+}
+.promo-card[data-status="expired"] {
+	background: color-mix(in srgb, var(--panel) 82%, var(--sunk));
+}
+.promo-card[data-status="expired"] .promo-value {
+	opacity: 0.55;
+}
+.promo-card .kv strong {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.sheet-price .promo-value {
+	color: transparent;
+	font-size: 28px;
+}
+
+.catalog-toolbar.customer-toolbar {
+	grid-template-columns: minmax(220px, 1fr) repeat(4, minmax(130px, 170px));
+}
+@media (max-width: 1250px) {
+	.catalog-toolbar.customer-toolbar {
+		grid-template-columns: 1fr 1fr;
+	}
+	.catalog-toolbar.customer-toolbar .search-wrap {
+		grid-column: 1/-1;
+	}
+}
+@media (max-width: 520px) {
+	.catalog-toolbar.customer-toolbar {
+		grid-template-columns: 1fr;
+	}
+}
+.list-summary {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: -8px 2px 14px;
+	font-size: 12.5px;
+	color: var(--muted);
+}
+
+.modal:has(.policy-doc) {
+	width: min(860px, 100%);
+}
+.policy-audience {
+	margin: 10px 0 0;
+	font-size: 12.5px;
+	line-height: 1.5;
+	color: var(--muted);
+}
+.policy-code {
+	display: inline-block;
+	flex: none;
+	margin-right: 8px;
+	padding: 2px 7px;
+	border-radius: 6px;
+	background: var(--sunk);
+	color: var(--muted);
+	font:
+		650 11px/1.5 ui-monospace,
+		SFMono-Regular,
+		Menlo,
+		Consolas,
+		monospace;
+	letter-spacing: 0.02em;
+	vertical-align: 2px;
+}
+.policy-toc {
+	margin: 4px 0 14px;
+	padding: 12px 14px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-sm);
+	background: var(--paper);
+}
+.policy-toc-head {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 8px;
+	font-size: 12px;
+	color: var(--muted);
+}
+.policy-toc-head strong {
+	color: var(--ink);
+}
+.policy-toc-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 4px 12px;
+}
+.policy-toc-list button {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	padding: 5px 6px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: var(--body);
+	font: inherit;
+	font-size: 12.5px;
+	text-align: left;
+	cursor: pointer;
+}
+.policy-toc-list button:hover {
+	background: var(--sunk);
+	color: var(--ink);
+}
+.policy-doc {
+	margin-top: 12px;
+	font-size: 13.5px;
+	line-height: 1.7;
+	color: var(--body);
+	overflow-wrap: anywhere;
+}
+.policy-doc > :first-child {
+	margin-top: 0;
+}
+.policy-doc h2 {
+	display: flex;
+	align-items: baseline;
+	margin: 20px 0 6px;
+	padding-top: 14px;
+	border-top: 1px solid var(--line);
+	color: var(--ink);
+	font-size: 14.5px;
+	font-weight: 700;
+	line-height: 1.4;
+	letter-spacing: 0;
+	scroll-margin-top: 12px;
+}
+.policy-doc > h2:first-child {
+	padding-top: 0;
+	border-top: 0;
+}
+.policy-doc h3,
+.policy-doc h4 {
+	margin: 14px 0 4px;
+	color: var(--ink);
+	font-size: 13.5px;
+	font-weight: 700;
+}
+.policy-doc p {
+	margin: 6px 0;
+}
+/* The modal's .detail-block makes <strong> a block label; inside the document it is inline emphasis. */
+.catalog-detail .detail-block .policy-doc strong {
+	display: inline;
+	color: var(--ink);
+	font-size: inherit;
+	font-weight: 650;
+}
+.policy-doc ul,
+.policy-doc ol {
+	margin: 6px 0;
+	padding-left: 1.3em;
+}
+.policy-doc ul {
+	list-style: disc;
+}
+.policy-doc ol {
+	list-style: decimal;
+}
+.policy-doc li + li {
+	margin-top: 3px;
+}
+.policy-doc code {
+	padding: 0.1em 0.35em;
+	border-radius: 4px;
+	background: var(--sunk);
+	font-size: 0.9em;
+}
+.policy-doc blockquote {
+	margin: 8px 0;
+	padding: 6px 12px;
+	border-left: 3px solid var(--line-strong);
+	color: var(--muted);
+}
+.policy-table {
+	margin: 10px 0;
+	overflow-x: auto;
+	border: 1px solid var(--line);
+	border-radius: var(--r-sm);
+}
+.policy-table table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 12.5px;
+	line-height: 1.5;
+}
+.policy-table th,
+.policy-table td {
+	padding: 7px 10px;
+	border-bottom: 1px solid var(--line);
+	text-align: left;
+	vertical-align: top;
+}
+.policy-table th {
+	background: var(--sunk);
+	color: var(--ink);
+	font-weight: 650;
+	white-space: nowrap;
+}
+.policy-table tr:last-child td {
+	border-bottom: 0;
+}
+.policy-table tbody tr:nth-child(even) td {
+	background: color-mix(in srgb, var(--sunk) 45%, transparent);
+}
+
+/* Phone channel: call start/stop and microphone recording controls. */
+/* During and after a call the hero shrinks to one row so the transcript keeps its height. */
+@keyframes mic-pulse {
+	50% {
+		box-shadow: 0 0 0 6px var(--red-soft);
+	}
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.interaction {
+	display: block;
+	width: 100%;
+	text-align: left;
+	background: none;
+	border-top: 0;
+	border-right: 0;
+}
+.mini-link:disabled,
+.section-title button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+/* Agent replies rendered from markdown inside chat bubbles.
+   Colors derive from currentColor so the same styles work on light and dark bubbles. */
+.chat-md {
+	overflow-wrap: anywhere;
+}
+.chat-md > :first-child {
+	margin-top: 0;
+}
+.chat-md > :last-child {
+	margin-bottom: 0;
+}
+.chat-md p {
+	margin-block: 0.5em;
+	white-space: pre-line; /* keep the model's single line breaks */
+}
+.chat-md h1,
+.chat-md h2,
+.chat-md h3,
+.chat-md h4 {
+	margin: 0.8em 0 0.35em;
+	font-size: 1em;
+	font-weight: 700;
+	line-height: 1.35;
+	letter-spacing: 0;
+}
+.chat-md strong {
+	font-weight: 650;
+}
+.chat-md ul,
+.chat-md ol {
+	margin-block: 0.45em;
+	padding-left: 1.3em;
+}
+.chat-md ul {
+	list-style: disc;
+}
+.chat-md ol {
+	list-style: decimal;
+}
+.chat-md li + li {
+	margin-top: 0.2em;
+}
+.chat-md li > p {
+	margin-block: 0.15em;
+}
+.chat-md li::marker {
+	color: color-mix(in srgb, currentColor 55%, transparent);
+}
+.chat-md a {
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+.chat-md code {
+	padding: 0.1em 0.35em;
+	border-radius: 4px;
+	background: color-mix(in srgb, currentColor 10%, transparent);
+	font-size: 0.92em;
+}
+.chat-md pre {
+	margin-block: 0.5em;
+	padding: 0.6em 0.75em;
+	border-radius: 8px;
+	background: color-mix(in srgb, currentColor 8%, transparent);
+	overflow-x: auto;
+}
+.chat-md pre code {
+	padding: 0;
+	background: none;
+}
+.chat-md blockquote {
+	margin-block: 0.5em;
+	padding-left: 0.75em;
+	border-left: 3px solid color-mix(in srgb, currentColor 30%, transparent);
+	opacity: 0.9;
+}
+.chat-md hr {
+	margin-block: 0.75em;
+	border: 0;
+	border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.chat-md-table {
+	margin-block: 0.5em;
+	overflow-x: auto;
+}
+.chat-md table {
+	border-collapse: collapse;
+	font-size: 0.95em;
+}
+.chat-md th,
+.chat-md td {
+	padding: 0.35em 0.6em;
+	border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+	text-align: left;
+	vertical-align: top;
+}
+.chat-md th {
+	font-weight: 650;
+	background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+/* Phones: the page h1 sits right under the topbar and already names the view, so the
+   breadcrumb goes; search, language, theme and logout share the row without overlapping. */
+@media (max-width: 520px) {
+	.topbar {
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 8px;
+	}
+	.topbar .breadcrumb {
+		display: none;
+	}
+	.topbar .cmdk-trigger {
+		justify-self: start;
+	}
+	.top-actions .btn.small {
+		min-width: 0;
+	}
+}
+
+/* Touch screens: lift the compact controls to a 44px hit area. */
+@media (pointer: coarse) {
+	.btn,
+	.btn.small,
+	.chip,
+	.cmdk-trigger {
+		min-height: 44px;
+	}
+	.iconbtn {
+		width: 44px;
+		height: 44px;
+	}
+	.lang-toggle button {
+		min-width: 40px;
+		height: 38px;
+	}
+	.nav a,
+	.nav button {
+		min-height: 44px;
+		min-width: 44px;
+	}
+}
+
+/* ───────── Memory moments ─────────
+   Lotus pink means "the customer's own words". Three moments, each played once:
+   the Call Brief assembles when a session opens, each remembered fact is highlighted and
+   cited to the session/turn it came from (a silk thread draws to the citation), and a
+   changed fact has its old value struck through. Reduced motion shows the final state. */
+:root {
+	--said: rgba(255, 79, 154, 0.24);
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root[data-theme="dark"] {
+	--said: rgba(255, 111, 176, 0.3);
+}
+
+mark.said {
+	color: inherit;
+	padding: 0 0.12em;
+	border-radius: 2px;
+	background: linear-gradient(var(--said), var(--said)) no-repeat 0 90% / 100% 0.55em;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+	animation: said-sweep 0.6s var(--ease-out-expo) both;
+	animation-delay: calc(var(--i, 0) * 70ms + 180ms);
+}
+@keyframes said-sweep {
+	from {
+		background-size: 0% 0.55em;
+	}
+}
+
+s.was {
+	position: relative;
+	text-decoration: none;
+	color: var(--muted);
+	font-weight: 500;
+}
+s.was::after {
+	content: "";
+	position: absolute;
+	inset-inline: -1px;
+	top: 55%;
+	height: 1.5px;
+	border-radius: 1px;
+	background: var(--sen-ink);
+	transform-origin: left center;
+	animation: strike 0.36s var(--ease-out-expo) both;
+	animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+}
+@keyframes strike {
+	from {
+		transform: scaleX(0);
+	}
+}
+
+/* Call Brief: the lifted sheet. The conic edge sweeps once on entry instead of orbiting
+   forever, and the dotted side stripe goes; the citations carry the "thread" now. */
+/* Gradient end deepened from #8a3fd0 so secondary text on the brief keeps 4.5:1. */
+.brief.call-brief {
+	background:
+		linear-gradient(145deg, #2b30a0, #4535c0 55%, #5a34bc) padding-box,
+		conic-gradient(
+				from var(--ang),
+				transparent 0 55%,
+				#ff5fa2 78%,
+				#fff 90%,
+				transparent 100%
+			)
+			border-box;
+	animation: orbit 1.6s var(--ease-out-expo) 1 both;
+}
+.brief.call-brief:before {
+	display: none;
+}
+.brief.call-brief > *,
+.brief-facts > li {
+	animation: brief-in 0.42s var(--ease-out-expo) both;
+	animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes brief-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+.brief.call-brief mark.said {
+	--said: rgba(255, 120, 180, 0.42);
+	color: #fff;
+}
+.brief.call-brief s.was {
+	color: rgba(240, 236, 255, 0.8);
+}
+.brief.call-brief s.was::after {
+	background: #ff8fc0;
+}
+.brief.call-brief .brief-warn {
+	color: #ffe2a8;
+}
+.brief-said {
+	margin-top: 14px;
+	color: #ffd3e8;
+	font: 600 12px/1.3 var(--text);
+}
+.brief-facts {
+	display: grid;
+	gap: 9px;
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+/* Stacked so the narrow context column never squeezes the label: what, said, where. */
+.brief-facts li {
+	display: grid;
+	grid-template-areas:
+		"key"
+		"value"
+		"cite";
+	gap: 1px;
+}
+.brief-facts .fact-key {
+	grid-area: key;
+	color: rgba(240, 236, 255, 0.85);
+	font-size: 12.5px;
+}
+.brief-facts .fact-value {
+	grid-area: value;
+	color: #fff;
+	font-size: 13.5px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+.cite {
+	grid-area: cite;
+	justify-self: start;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 0;
+	border: 0;
+	background: none;
+	color: #ffd3e8;
+	font: 500 11.5px/1.2 var(--text);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+button.cite {
+	cursor: pointer;
+	text-decoration: underline;
+	text-decoration-color: rgba(255, 211, 232, 0.45);
+	text-underline-offset: 3px;
+}
+button.cite:hover {
+	color: #fff;
+	text-decoration-color: currentColor;
+}
+button.cite:focus-visible {
+	border-radius: 4px;
+	box-shadow: 0 0 0 2px #fff;
+}
+.cite.is-unknown {
+	color: rgba(240, 236, 255, 0.8);
+	font-style: normal;
+}
+.thread {
+	width: 22px;
+	height: 12px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.4;
+	stroke-linecap: round;
+	stroke-dasharray: 1;
+	stroke-dashoffset: 1;
+	animation: thread-draw 0.5s var(--ease-out-expo) forwards;
+	animation-delay: calc(var(--i, 0) * 70ms + 320ms);
+}
+@keyframes thread-draw {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+@media (pointer: coarse) {
+	button.cite {
+		min-height: 32px;
+	}
+}
+
+/* Customer page, "Vectoriis đang nhớ": a fact written during this chat sweeps in with a
+   margin note naming the turn; a changed fact keeps its old value, struck through. */
+@keyframes note-in {
+	from {
+		opacity: 0;
+		transform: translateX(-4px);
+	}
+}
+
+/* Ratings are not stored yet; say so next to the buttons once one is chosen. */
+}
+
+/* No italics anywhere, including the browser default for these tags. */
+em,
+cite,
+address,
+dfn {
+	font-style: normal;
+}

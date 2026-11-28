@@ -1,7 +1,7 @@
-"""Apply the app schema in backend/src/memory/migrations.
+"""Apply the legacy app schema in supabase/legacy-app-migrations (not applied by the Supabase CLI).
 
 This is the schema the running backend uses. It is separate from the local
-design in supabase/migrations. See docs/database/schema.md.
+design in supabase/migrations.
 
 Usage:
     python scripts/database/run_migration.py [--rollback]
@@ -21,18 +21,10 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
-BACKEND_ROOT = PROJECT_ROOT / "backend"
-if str(BACKEND_ROOT) not in sys.path:
-    sys.path.insert(0, str(BACKEND_ROOT))
 
-from src.memory.working.postgres_store import (
-    default_database_url,
-    describe_database_url,
-)
+from vectoriis.modules.memory.working.postgres_store import default_database_url, describe_database_url
 from sqlalchemy import inspect
 
-# Tables the app schema is expected to contain. The older target write-up is
-# docs/database/archive/SC2026_database_schema_simplified.md.
 SIMPLIFIED_TABLES = (
     "customers",
     "orders",
@@ -103,11 +95,12 @@ def _standardized_ids_are_applied(engine) -> bool:
 
 
 def run_migration(rollback: bool = False) -> None:
-    load_dotenv(PROJECT_ROOT / ".env")
+    for name in (".env", "config.env"):
+        load_dotenv(PROJECT_ROOT / name, override=False)
     db_url = default_database_url()
     print(f"[MIGRATION] Target database: {describe_database_url(db_url)}")
 
-    migration_dir = BACKEND_ROOT / "src" / "memory" / "migrations"
+    migration_dir = PROJECT_ROOT / "supabase" / "legacy-app-migrations"
     from sqlalchemy import create_engine
 
     engine = create_engine(db_url)
@@ -117,7 +110,7 @@ def run_migration(rollback: bool = False) -> None:
         engine.dispose()
         raise RuntimeError(
             "Database dùng target schema. Áp dụng supabase/migrations theo "
-            "docs/database/local_and_remote.md; runner app cũ không hỗ trợ schema này."
+            "supabase/migrations; runner app cũ không hỗ trợ schema này."
         )
 
     if rollback:

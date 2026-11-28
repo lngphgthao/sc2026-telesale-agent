@@ -1,0 +1,25 @@
+{
+  "scenario_id": "SC-21",
+  "customer_phone": "0935423699",
+  "customer_name": "Thu",
+  "honorific": "chị",
+  "calls": {
+    "call_1": {
+      "channel": "hotline",
+      "call_date": "2026-10-01",
+      "customer_turns": [
+        "Em muốn lấy cái Áo phao lông vũ Warmly size L màu be nha, chốt luôn đó. Số điện thoại 0935423699, giao về 89 đường Cách Mạng Tháng Tám, nhận hàng trả tiền."
+      ]
+    },
+    "call_2": {
+      "channel": "zalo_oa",
+      "channel_identity": "zalo.1001271312",
+      "days_later": 6,
+      "customer_turns": [
+        "Shop ơi, mình là số 0935423699 nè, trước mình có gọi hotline r, giờ nhắn tiếp đây.",
+        "Alo em, cai ao chi mua hom truoc hoi chat, chi muon doi sang size M, mau cu do.",
+        "ừ em coi lại giúp, ghi nhận đổi size cho đơn hàng đó nha."
+      ]
+    }
+  }
+}

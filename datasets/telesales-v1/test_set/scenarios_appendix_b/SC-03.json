@@ -1,0 +1,74 @@
+{
+  "scenario_id": "SC-03",
+  "level": "M1",
+  "persona": "khach_do_du_hoi_nguoi_nha",
+  "hard_case": null,
+  "customer_phone": "0901806490",
+  "customer_name": "Dũng",
+  "honorific": "chú",
+  "notes": "Cuộc sau mở đầu tiếp nối (agent gọi lại hoặc khách tự liên hệ lại, xen kẽ), không hỏi lại các slot đã biết.",
+  "call_1": {
+    "channel": "hotline",
+    "call_date": "2026-10-05",
+    "customer_turns": [
+      "Alo em, chú muốn hỏi máy lọc hông khí AirPure X cho phòng 25 mét vuông, ngân sách khoảng 6 triệu, nhà có con nhỏ.",
+      "Được rồi, để chú hỏi vợ đã rồi chú gọi lại sau nha.",
+      "Số điện thoại 0901806490, chú tên Dũng."
+    ],
+    "expected_outcome": "hen_goi_lai",
+    "customer_goal": "hỏi máy lọc không khí phòng 25m2, ngân sách 6tr",
+    "must_carry_over": [],
+    "must_not_ask": [],
+    "success_if": {},
+    "ground_truth_facts": {
+      "price_vnd": 4890000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "facts_established": {
+      "room_area_m2": 25,
+      "budget_vnd": 6000000,
+      "has_children": true,
+      "product_advised": "SKU-AP-X",
+      "price_quoted_vnd": 4890000,
+      "promo_code": null,
+      "promo_expiry": null,
+      "blocker": "can_hoi_nguoi_nha"
+    }
+  },
+  "call_2": {
+    "channel": "hotline",
+    "customer_turns": [
+      "Chú gọi lại về cái AirPure X hôm trước đó. Bà xã đồng ý rồi, giá bữa nay còn giữ nguyên đúng hông em?",
+      "Ừ, chú lấy cái mẫu đó nha. Giao về số 3 đường Hoàng Cầu, thanh toán khi nhận hàng luôn."
+    ],
+    "expected_outcome": "chot_don",
+    "customer_goal": "chốt đơn mẫu đã tư vấn",
+    "must_carry_over": [
+      "product_advised",
+      "price_quoted_vnd",
+      "room_area_m2",
+      "blocker"
+    ],
+    "must_not_ask": [
+      "room_area_m2",
+      "budget_vnd",
+      "has_children",
+      "product_advised"
+    ],
+    "success_if": {
+      "tool_called": "order.create",
+      "args_match": {
+        "sku": "SKU-AP-X",
+        "price_vnd": 4890000,
+        "payment": "COD"
+      }
+    },
+    "ground_truth_facts": {
+      "price_vnd": 4890000,
+      "promo_active": false,
+      "in_stock": true
+    },
+    "days_later": 5
+  }
+}
