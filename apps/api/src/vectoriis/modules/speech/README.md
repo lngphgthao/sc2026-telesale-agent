@@ -418,6 +418,33 @@ Beam mặc định 4 và padding 0,16 giây. Đây là cấu hình đã chọn, 
 mọi audio mới đều khớp lượt GT. Benchmark K/N lưu cấu hình lịch sử;
 guard hash của runner đóng băng sẽ yêu cầu ghi nhận phiên bản nguồn mới sau thay đổi này.
 
+Y chọn ngưỡng ghép tiếp nối **sau ASR 0,6 giây** trên dev70. Ngưỡng gom vùng
+trước ASR vẫn 0,5 giây; mọi điều kiện cùng giọng/bảo vệ phản hồi ngắn giữ nguyên.
+Không cần khai báo hai cờ U1/U3 để bật; biến môi trường chỉ cần khi muốn tắt.
+
+Xuất file nộp BTC là bước riêng, không đổi `text` hiển thị của pipeline:
+
+```powershell
+.\.venv\Scripts\python.exe -m vectoriis.modules.speech.btc_export --input outputs\hypotheses.json --output submission\hypotheses.json
+```
+
+T3b bắt đầu từ `raw_text`, chỉ sửa cách viết size trước số đọc có ngữ cảnh và
+`cpod` thành `cod` trong ngữ cảnh thanh toán; giữ entity từ T1/T4, không đổi tên
+về catalog hoặc tạo chữ số. Danh sách đầy đủ, giới hạn và phép chọn trên mẫu BTC
+ở [báo cáo ASR](../../../../../../docs/ASR_REPORT.md).
+Script từ chối chữ số trong raw, entity list/object hoặc sai kiểu;
+không đoán cách đọc/SĐT. Output phải chưa tồn tại. CLI benchmark đầy đủ, bảng số
+và giới hạn được ghi tại `FINAL_SUMMARY.md` ở gốc dự án.
+
+Entity được trích sau ASR bằng quy tắc có ngữ cảnh; không sửa `text`, `raw_text`,
+vai hoặc timestamp. T1 (`return dase`) đã gộp trực tiếp vào extractor; biến
+`ASR_ENTITY_CUE_RECOVERY_ENABLED` cũ không còn tác dụng. T4 bổ sung mã đơn OD
+đọc rời, thời hạn đổi trả nghe lệch và miễn phí đổi size có bằng chứng.
+Quy tắc suy tồn kho từ “còn/hết hạn” đã bị loại vì kích hoạt sai trên dev.
+Giá trị đã có không bị ghi đè; chỉ chuyển `delivery_days` khi chứng minh cùng
+cụm số đổi trả bị regex giao hàng nhận nhầm. Chi tiết phép đo và giới hạn mẫu
+nằm trong [báo cáo ASR](../../../../../../docs/ASR_REPORT.md).
+
 ## 7. Kiểm thử và giới hạn
 
 ```powershell

@@ -2,3 +2,21 @@
 # apps/api, tools/evaluation, tools/data-generation.
 [tool.pytest.ini_options]
 testpaths = ["apps/api/tests", "tools/data-generation/tests", "tests"]
+
+# Gói tối thiểu cho lệnh ASR chấm BTC (requirements.txt ở gốc).
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sc2026-local-asr"
+version = "0.1.0"
+description = "Local SC2026 ASR and BTC export command"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["apps/api/src"]
+include = ["vectoriis*"]
+
+[tool.setuptools.package-data]
+"vectoriis.modules.speech" = ["*.json"]

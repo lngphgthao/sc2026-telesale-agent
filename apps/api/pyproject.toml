@@ -17,4 +17,4 @@ where = ["src"]
 include = ["vectoriis*"]
 
 [tool.setuptools.package-data]
-vectoriis = ["eval/*.sql"]
+vectoriis = ["eval/*.sql", "modules/speech/*.json"]

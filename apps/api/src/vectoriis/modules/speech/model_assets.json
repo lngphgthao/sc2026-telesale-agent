@@ -1,0 +1,58 @@
+{
+  "repo": "hynt/Zipformer-30M-RNNT-6000h",
+  "revision": "ad6f873b5f5b6ed083821253a88d81afed2505c4",
+  "files": [
+    {
+      "path": "zipformer-30m-rnnt/encoder-epoch-20-avg-10.int8.onnx",
+      "sha256": "8ef5286dd427eb108055c2ddc1982aa31e544706072d5ea228729292dacade68",
+      "bytes": 27699063,
+      "url": "https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h/resolve/ad6f873b5f5b6ed083821253a88d81afed2505c4/encoder-epoch-20-avg-10.int8.onnx"
+    },
+    {
+      "path": "zipformer-30m-rnnt/decoder-epoch-20-avg-10.int8.onnx",
+      "sha256": "b491630c33e76146b7296ab68cee5ae3a8d572732d36a552ee231d4419e06d32",
+      "bytes": 1308690,
+      "url": "https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h/resolve/ad6f873b5f5b6ed083821253a88d81afed2505c4/decoder-epoch-20-avg-10.int8.onnx"
+    },
+    {
+      "path": "zipformer-30m-rnnt/joiner-epoch-20-avg-10.int8.onnx",
+      "sha256": "7311d2e17b810ecea515d79c71cc4668af8759256a06fa01d27047772320c821",
+      "bytes": 1033417,
+      "url": "https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h/resolve/ad6f873b5f5b6ed083821253a88d81afed2505c4/joiner-epoch-20-avg-10.int8.onnx"
+    },
+    {
+      "path": "zipformer-30m-rnnt/config.json",
+      "sha256": "ca8171f8bbd516c050b627582f2125c8f5f1f6ed967ab41b0fa9aae2cf61b492",
+      "bytes": 23238,
+      "url": "https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h/resolve/ad6f873b5f5b6ed083821253a88d81afed2505c4/config.json"
+    },
+    {
+      "path": "silero-vad/silero_vad.onnx",
+      "sha256": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
+      "bytes": 643854,
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx"
+    },
+    {
+      "path": "speaker-diarization/sherpa-onnx-reverb-diarization-v1/model.onnx",
+      "sha256": "8249e2e323f8fb0566a387d94b40a73d0b75d54ee60d02dcd729a56a5ba8ecea",
+      "bytes": 9512223,
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-segmentation-models/sherpa-onnx-reverb-diarization-v1.tar.bz2",
+      "archive_sha256": "615761e980be1688da0ef81618c056134d63aa55ea0a5f1494c47393b9398eab",
+      "member": "sherpa-onnx-reverb-diarization-v1/model.onnx"
+    },
+    {
+      "path": "speaker-diarization/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx",
+      "sha256": "1a331345f04805badbb495c775a6ddffcdd1a732567d5ec8b3d5749e3c7a5e4b",
+      "bytes": 39593761,
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx",
+      "download_sha256": "f1ee61be04000b50392a63442e5dd9feaea7e81dddd494d3647cf1c3d88a1498",
+      "download_bytes": 39593762,
+      "producer_version_normalization": {
+        "source_prefix_hex": "080712077079746f7263681a06322e31342e31",
+        "target_prefix_hex": "080712077079746f7263681a05322e342e31",
+        "note": "Only ONNX producer_version metadata; graph and tensor bytes are identical to the pinned deployed file."
+      }
+    }
+  ],
+  "total_bytes": 79814246
+}

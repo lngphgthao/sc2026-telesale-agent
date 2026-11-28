@@ -43,7 +43,7 @@ DOMAIN_POSTPROCESSING_RULES = [
     (r"\bh e ph a\b", "hepa"),
     (r"\b(?:thanh toán|trả|thu|hình thức)\s+(?:co đê|code|ceo d|xe ô đê|xe ô đề|cd|siêu đi|c ud|cpod|cpd)\b", "thanh toán cod"),
     (r"\b(?:sê ô đê|c o d|co đê|ceo d|xe ô đê|xe ô đề)\b", "cod"),
-    (r"\b(?:sai|say|xay)\s+(?=(?:ba mươi|bốn mươi|3[0-9]|4[0-9])\b)", "size "),
+    (r"\b(?:sai|say|xay|xây)\s+(?=(?:ba mươi|bốn mươi|3[0-9]|4[0-9])\b)", "size "),
 
     # Gia dung: only distinctive brand/model phrases, never bare short sounds such as "ep".
     (r"\b(e\s*pia|e\s*piêu|air\s*peur|air\s*pua)\s+(x|ích)\b", "airpure x"),
@@ -123,8 +123,8 @@ DOMAIN_POSTPROCESSING_RULES = [
     (r"\b(sai z|sai zờ|sai|xay|xài|xì|xi)\s+m\b", "size m"),
     (r"\b(sai z|sai zờ|sai|xay|xài|xì|xi)\s+s\b", "size s"),
     (r"\b(sai z|sai zờ|sai|xay|xài|xì|xi)\s+xl\b", "size xl"),
-    (r"\b(sai z|sai zờ|sai|xay|xây|xài|xì|xi)\s+(\d+)\b", r"size \1"),
-    (r"\b(sai z|sai zờ|sai|xay|xây|xài|xì|xi)\s+(bốn mươi|ba mươi|ba chín|bốn mốt|bốn hai|bốn ba|bốn bốn)\b", r"size \1"),
+    (r"\b(sai z|sai zờ|sai|xay|xây|xài|xì|xi)\s+(\d+)\b", r"size \2"),
+    (r"\b(sai z|sai zờ|sai|xay|xây|xài|xì|xi)\s+(bốn mươi|ba mươi|ba chín|bốn mốt|bốn hai|bốn ba|bốn bốn)\b", r"size \2"),
     (r"\b(đổi|chọn|bảng|tư vấn|hỏi|chuẩn|đúng|hết|tăng|lùi|nhảy|kiểm tra|tồn kho)\s+(sai z|sai zờ|sai|xay|xây|xài)\b", r"\1 size"),
     (r"\b(sai z|sai zờ)\s+(chuẩn|giày|áo|số|nào)\b", r"size \2"),
     (r"\b(si truẩn)\b", "size chuẩn"),
