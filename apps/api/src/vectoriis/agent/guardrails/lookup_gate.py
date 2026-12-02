@@ -40,7 +40,9 @@ def lookup_questions(items, customer_text):
 
 
 def _asks_about_order(text):
-    return bool(re.search(r"\b(?:don|van don|giao hang|nhan hang|dat hang|tracking|ship)\b|hang.*(?:den|toi)|bao gio.*(?:giao|den|toi)", norm(text)))
+    return bool(re.search(
+        r"\b(?:don|van don|giao hang|nhan hang|dat hang|tracking|ship)\b|hang.*(?:den|toi)|bao gio.*(?:giao|den|toi)|"
+        r"\bconfirm\b|xac nhan (?:giup|cho|lai|xem)|da (?:dat|len don|chot) (?:chua|roi)", norm(text)))
 
 
 def clarification(question, state=None):
@@ -134,8 +136,15 @@ def lookup_args(question, state, _widen=True):
         return None
     if kind == "order":
         # Order ownership is checked again by the normal tool execution path.
+        if not state.get("customer_id") or state.get("needs_identity"):
+            return None
         ids = set(re.findall(r"\bOD\d+\b", query.upper()))
-        return {"order_id": ids.pop()} if len(ids) == 1 and state.get("customer_id") and not state.get("needs_identity") else None
+        if len(ids) == 1:
+            return {"order_id": ids.pop()}
+        # No order code in the question ("đơn của mình đến đâu rồi", "xác nhận đơn giúp mình"): the
+        # customer's own orders, found by the phone prepare_args binds to the verified identity.
+        phone = (state.get("customer_info") or {}).get("phone")
+        return {"customer_phone": phone} if not ids and phone else None
     ids = set(re.findall(r"\bSKU-[A-Z0-9-]+\b", query.upper()))
     if len(ids) == 1:
         return {"sku": ids.pop()}
