@@ -36,6 +36,16 @@ function newTurnId() {
 
 export type SessionStatus = "active" | "ending" | "ended" | "error";
 
+/** True for a logged-in customer: a guest connection has no phone, Zalo or Facebook id. */
+function identifiesCustomer(connection?: ChatConnection): connection is ChatConnection {
+	return Boolean(
+		connection &&
+			(connection.identity.phone ||
+				connection.identity.zalo_id ||
+				connection.identity.fb_id),
+	);
+}
+
 export type ChatConnection = {
 	scope: string;
 	channel: Channel;
@@ -258,6 +268,11 @@ export function useChatStream(connection?: ChatConnection) {
 				setMessages([]);
 				setSessionId(null);
 				setSessionStatus("active");
+				if (identifiesCustomer(auto)) {
+					// The brief is known as soon as the customer is: show it before they type.
+					void startSession(auto.channel, auto.identity, { resetUi: false });
+					return;
+				}
 			}
 			setSessionInitialized(true);
 		};
@@ -309,7 +324,7 @@ export function useChatStream(connection?: ChatConnection) {
 				setSessionInitialized(true);
 			}
 		})();
-	}, [loadMemoryEvents, storageKey]);
+	}, [loadMemoryEvents, startSession, storageKey]);
 
 	const sendMessage = useCallback(
 		async (
@@ -726,8 +741,12 @@ export function useChatStream(connection?: ChatConnection) {
 			setIdentityStatus(null);
 			setChannel("web_chat");
 		}
+		if (identifiesCustomer(auto)) {
+			void startSession(auto.channel, auto.identity, { resetUi: false });
+			return;
+		}
 		setSessionInitialized(true);
-	}, [storageKey]);
+	}, [startSession, storageKey]);
 
 	const clearChat = useCallback(() => {
 		abortRef.current?.abort();
