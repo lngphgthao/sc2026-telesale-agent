@@ -263,7 +263,106 @@ def _policy_reads(state: Dict[str, Any], sku: Optional[str]) -> List[Dict[str, A
     return calls[:3]
 
 
+_SUPERLATIVE = re.compile(
+    r"\bre nhat\b|gia (?:thap|re) nhat|thap nhat|it tien nhat|\bdat nhat\b|\bmac nhat\b|gia cao nhat|cao nhat")
+_MOST_EXPENSIVE = re.compile(r"\bdat nhat\b|\bmac nhat\b|cao nhat")
+_SUPERLATIVE_TOP = 3
+
+
+def _accented_kind(name: str) -> Optional[str]:
+    """"Giày chạy bộ" from "Giày chạy bộ RunLite 1": the kind words of a product name, accents kept."""
+    match = re.match(rf"(?:{_KINDS})", _fold(name))
+    return " ".join(str(name).split()[:len(match.group(0).split())]) if match else None
+
+
+def _last_search_kind(state: Optional[Dict[str, Any]]) -> Optional[str]:
+    """The one kind of product the most recent catalog.search of the conversation returned."""
+    for message in reversed((state or {}).get("messages") or []):
+        if getattr(message, "type", None) != "tool" or getattr(message, "name", "") != "catalog.search":
+            continue
+        try:
+            items = json.loads(message.content).get("items") or []
+        except (TypeError, ValueError, AttributeError):
+            continue
+        kinds = {_accented_kind(str(item.get("name") or "")) for item in items if isinstance(item, dict)}
+        kinds.discard(None)
+        return kinds.pop() if len(kinds) == 1 else None
+    return None
+
+
+def _asked_kind(text: str, sku: Optional[str], state: Optional[Dict[str, Any]] = None) -> Optional[str]:
+    """Kind of product a "cheapest / dearest" question is about.
+
+    The kind the message names, the kind of a product it names, the kind the last catalog search was
+    about, else the kind of the product in focus or the one kind of the products the assistant just
+    talked about.
+    """
+    named = _KIND_ANY.search(_fold(text))
+    if named:
+        product = next((p for p in _products() if _fold(p["name"]).startswith(named.group(0))), None)
+        if product:
+            return _accented_kind(product["name"])
+    mentioned = _parent(named_product(text)) if named_product(text) else None
+    if mentioned:
+        return _accented_kind(mentioned["name"])
+    searched = _last_search_kind(state)
+    if searched:
+        return searched
+    parent = _parent(sku) if sku else None
+    if parent:
+        return _accented_kind(parent["name"])
+    if state:
+        last = next((m for m in reversed(state.get("messages") or [])
+                     if getattr(m, "type", None) == "ai" and not getattr(m, "tool_calls", None)
+                     and isinstance(m.content, str) and m.content.strip()), None)
+        kinds = {_accented_kind(_product(s)["name"]) for s in focus.products_named(last.content) if _product(s)} if last else set()
+        kinds.discard(None)
+        if len(kinds) == 1:
+            return kinds.pop()
+    return None
+
+
+def superlative_messages(state: Dict[str, Any], text: str, sku: Optional[str]) -> List[Any]:
+    """"Cái nào rẻ nhất?" is answered from a price-sorted search, never from the products already discussed.
+
+    The planner tends to answer from the product in focus. The search ranks every match of the kind
+    and the top ones are quoted, so the reply and the output review see the real cheapest product.
+    """
+    folded = _fold(text)
+    if not _SUPERLATIVE.search(folded):
+        return []
+    kind = _asked_kind(text, sku, state)
+    if not kind:
+        return []
+    sort = "price_desc" if _MOST_EXPENSIVE.search(folded) else "price_asc"
+    search = _call("catalog.search", {"query": kind, "sort": sort})
+    found = _run([search], state)[0]
+    items = found.get("items") if _ok(found) and isinstance(found, dict) else None
+    calls, results = [search], [found]
+    for item in (items or [])[:_SUPERLATIVE_TOP]:
+        if item.get("sku"):
+            calls += [_call("pricing.get_quote", {"sku": item["sku"], "qty": 1}), _call("inventory.check", {"sku": item["sku"]})]
+    if len(calls) > 1:
+        results += _run(calls[1:], state)
+    return _messages(calls, results)
+
+
 def prefetch_node(state: Dict[str, Any]) -> Dict[str, Any]:
+    update = _prefetch_core(state)
+    if state.get("session_ended") or (state.get("needs_identity") and state.get("identity_status") != "resolved"):
+        return update
+    text = _latest_customer_text(state)
+    context = update.get("current_call_context") or state.get("current_call_context") or {}
+    extra = superlative_messages({**state, **update}, text, context.get("interested_sku")) if text.strip() else []
+    if extra:
+        from vectoriis.agent.evidence import reusable_evidence
+        messages = list(update.get("messages") or []) + extra
+        update["messages"] = messages
+        update["tool_evidence"] = reusable_evidence({**state, **update, "messages": list(state.get("messages") or []) + messages})
+    return update
+
+
+def _prefetch_core(state: Dict[str, Any]) -> Dict[str, Any]:
     runtime = current_turn.get()
     if state.get("session_ended") or (state.get("needs_identity") and state.get("identity_status") != "resolved"):
         return {}

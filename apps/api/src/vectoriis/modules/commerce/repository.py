@@ -1233,10 +1233,30 @@ class CatalogSearchInput(BaseModel):
         default=None,
         description="Minimum room coverage in square meters",
     )
+    sort: Optional[Literal["price_asc", "price_desc"]] = Field(
+        default=None,
+        description=(
+            "Order the results by the lowest price a customer can pay: price_asc for cheapest "
+            "first (\"rẻ nhất\"), price_desc for most expensive first. Omit to keep relevance order."
+        ),
+    )
     on: Optional[str] = Field(
         default=None,
         description="Call date (YYYY-MM-DD)",
     )
+
+
+def _lowest_price(item: Dict[str, Any]) -> int:
+    """Lowest price a customer can pay for this product: list price plus its cheapest variant delta."""
+    deltas = [int(variant.get("price_delta_vnd") or 0) for variant in item.get("variants") or []]
+    return int(item.get("list_price_vnd") or 0) + (min(deltas) if deltas else 0)
+
+
+def _sort_by_price(items: List[Dict[str, Any]], sort: Optional[str]) -> List[Dict[str, Any]]:
+    """Stable price ordering; any other ``sort`` keeps the relevance order."""
+    if sort not in {"price_asc", "price_desc"}:
+        return items
+    return sorted(items, key=_lowest_price, reverse=sort == "price_desc")
 
 
 def _name_phrases(query: str, limit: int = 8) -> List[str]:
@@ -1273,6 +1293,7 @@ def catalog_search(
     sku: Optional[str] = None,
     max_price_vnd: Optional[int] = None,
     min_room_area_m2: Optional[int] = None,
+    sort: Optional[str] = None,
     on: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Find products semantically, then hydrate and filter with live Supabase data."""
@@ -1426,7 +1447,8 @@ def catalog_search(
                 }
             )
         total_matches = len(hydrated)
-        hydrated = hydrated[:5]
+        # "Cheapest" must rank every match, not the five the relevance order happened to keep.
+        hydrated = _sort_by_price(hydrated, sort)[:5]
         formatted_items = format_catalog_results(hydrated)
         from vectoriis.agent.tool_observer import log_catalog_search_detail
         log_catalog_search_detail(
