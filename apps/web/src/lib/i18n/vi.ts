@@ -474,6 +474,7 @@ export const vi: Messages = {
 				promo_code: "Mã ưu đãi",
 			},
 			advisedTitle: "Sản phẩm trợ lý đã gợi ý",
+			currentProduct: "Đang quan tâm",
 			noProducts: "Trợ lý chưa gợi ý sản phẩm nào.",
 			listPrice: "(giá niêm yết)",
 			promosTitle: "Ưu đãi đã nhắc tới",

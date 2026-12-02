@@ -152,6 +152,7 @@ export function useChatStream(connection?: ChatConnection) {
 	// Null on first render so server and client produce identical HTML.
 	const [sessionId, setSessionId] = useState<string | null>(null);
 	const [sessionInitialized, setSessionInitialized] = useState(false);
+	const [currentProductSku, setCurrentProductSku] = useState<string | null>(null);
 	const [sessionStatus, setSessionStatus] = useState<SessionStatus>("active");
 	const sessionReady = sessionInitialized && sessionStatus !== "error";
 	const [endResult, setEndResult] = useState<EndSessionResult | null>(null);
@@ -253,6 +254,7 @@ export function useChatStream(connection?: ChatConnection) {
 				setIdentityStatus(null);
 				setCustomer(null);
 				setCallBrief(null);
+				setCurrentProductSku(null);
 				setMessages([]);
 				setSessionId(null);
 				setSessionStatus("active");
@@ -524,6 +526,8 @@ export function useChatStream(connection?: ChatConnection) {
 								const next = payload.call_brief;
 								setCallBrief((previous) => mergeBrief(previous, next));
 							}
+							// Follow the customer: a new topic replaces the old product, none clears it.
+							setCurrentProductSku(payload.current_product_sku ?? null);
 							break;
 						case "error":
 							throw new Error(payload.error.message);
@@ -705,6 +709,7 @@ export function useChatStream(connection?: ChatConnection) {
 		setEndResult(null);
 		setEndError("");
 		setCallBrief(null);
+		setCurrentProductSku(null);
 		setMemoryEvents([]);
 		setSessionId(null);
 		writeStoredSession(storageKey, null);
@@ -754,6 +759,7 @@ export function useChatStream(connection?: ChatConnection) {
 		endResult,
 		endError,
 		callBrief,
+		currentProductSku,
 		customer,
 		identityStatus,
 		channel,

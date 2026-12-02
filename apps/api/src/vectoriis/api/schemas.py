@@ -178,6 +178,7 @@ class TurnResult(BaseModel):
     is_handoff: bool = False
     handoff_reason: Optional[str] = None
     call_brief: Optional[PublicCallBrief] = None
+    current_product_sku: Optional[str] = None
     latency: Latency
 
 

@@ -77,6 +77,7 @@ export const AdvicePanel = memo(function AdvicePanel({
 	customer,
 	customerName,
 	callBrief,
+	currentProductSku,
 	memoryEvents,
 }: {
 	channel: CustomerChannel;
@@ -84,6 +85,7 @@ export const AdvicePanel = memo(function AdvicePanel({
 	customer: CustomerSummary | null;
 	customerName: string;
 	callBrief: CallBriefSummary | null;
+	currentProductSku?: string | null;
 	memoryEvents: MemoryEvent[];
 }) {
 	const { t } = useI18n();
@@ -121,7 +123,16 @@ export const AdvicePanel = memo(function AdvicePanel({
 
 	const advised = callBrief?.products_advised ?? [];
 	const advisedSkus = new Set(advised.map((item) => item.sku));
-	const products = catalog.filter((product) => advisedSkus.has(product.sku));
+	const current = currentProductSku
+		? catalog.find((product) => product.sku === currentProductSku)
+		: undefined;
+	// The product being discussed now leads the list, even when it was never "advised".
+	const products = [
+		...(current ? [current] : []),
+		...catalog.filter(
+			(product) => advisedSkus.has(product.sku) && product.sku !== current?.sku,
+		),
+	];
 	// The same sku/promo can be advised in several sessions; show it once, with its latest status.
 	const promos = [
 		...new Map(
@@ -204,13 +215,20 @@ export const AdvicePanel = memo(function AdvicePanel({
 				<h3 className={CARD_TITLE}>{copy.advisedTitle}</h3>
 				{products.length ? (
 					products.slice(0, 3).map((product) => (
-						<div className={ITEM} key={product.sku}>
+						<div
+							className={ITEM}
+							key={product.sku}
+							data-current={product.sku === current?.sku ? "true" : undefined}
+						>
 							<ProductImage
 								product={product}
 								className="size-[60px] rounded-[18px] border-0"
 							/>
 							<div className="min-w-0">
 								<strong className="block">{product.name}</strong>
+								{product.sku === current?.sku && (
+									<span className="current-product-tag">{copy.currentProduct}</span>
+								)}
 								<small className={ITEM_META}>
 									{product.list_price_vnd
 										? `${fmtVND(product.list_price_vnd)} ${copy.listPrice}`

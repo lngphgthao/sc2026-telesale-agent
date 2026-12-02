@@ -143,6 +143,8 @@ export interface TurnResult {
 	is_handoff: boolean;
 	handoff_reason: string | null;
 	call_brief: CallBriefSummary | null;
+	/** Product the conversation is about after this turn; follows the customer's interest. */
+	current_product_sku?: string | null;
 	latency: Latency;
 }
 

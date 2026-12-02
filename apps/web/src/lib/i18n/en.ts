@@ -496,6 +496,7 @@ export const en = {
 				promo_code: "Promo code",
 			} as Record<string, string>,
 			advisedTitle: "Products the assistant suggested",
+			currentProduct: "Currently discussing",
 			noProducts: "No product suggestions yet.",
 			listPrice: "(list price)",
 			promosTitle: "Offers mentioned",

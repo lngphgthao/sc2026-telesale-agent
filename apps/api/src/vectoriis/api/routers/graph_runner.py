@@ -712,7 +712,18 @@ def response_from_graph(result: Dict[str, Any]) -> Dict[str, Any]:
         "is_handoff": bool(result.get("is_handoff", False)),
         "handoff_reason": result.get("handoff_reason"),
         "call_brief": _public_call_brief(result.get("call_brief")),
+        "current_product_sku": _current_product_sku(result, reply),
     }
+
+
+def _current_product_sku(result: Dict[str, Any], reply: str) -> Optional[str]:
+    """Product the conversation is about after this turn, so the UI can follow the customer."""
+    from vectoriis.agent.focus import display_focus
+    try:
+        return display_focus(result.get("current_call_context") or {}, reply)
+    except Exception:  # a display hint must never fail a turn
+        logger.debug("current product lookup failed", exc_info=True)
+        return None
 
 
 def _public_call_brief(call_brief: Any) -> Optional[Dict[str, Any]]:

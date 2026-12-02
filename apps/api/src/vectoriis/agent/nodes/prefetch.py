@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
+from vectoriis.agent import focus
 from vectoriis.agent.runtime import current_turn, json_result
 
 _KINDS = (
@@ -156,7 +157,7 @@ def target_sku(state: Dict[str, Any], text: str) -> Tuple[Optional[str], Optiona
         if isinstance(context.get(key), str) and context[key] and not kind_conflict(context[key], text):
             return context[key], key
     sku = _brief_product(state)
-    if sku and _first_turn(state) and not kind_conflict(sku, text):
+    if sku and _first_turn(state) and not kind_conflict(sku, text) and focus.brief_product_applies(text):
         return sku, "brief"
     return None, None
 
@@ -269,16 +270,27 @@ def prefetch_node(state: Dict[str, Any]) -> Dict[str, Any]:
     text = _latest_customer_text(state)
     if not text.strip():
         return {}
-    sku, source = target_sku(state, text)
     update: Dict[str, Any] = {}
-    context = dict(state.get("current_call_context") or {})
+    original = state.get("current_call_context") or {}
+    # A focus that only came from the previous session ends once the customer moves on.
+    context = focus.expire_brief_focus(dict(original), text)
     if context.get("interested_sku") and kind_conflict(context["interested_sku"], text):
         # The customer moved to another kind of product: the old topic is no longer the subject.
-        context.pop("interested_sku")
-        update["current_call_context"] = context
-    if sku and source == "brief" and not context.get("interested_sku"):
+        context = focus.with_focus(context, None)
+    if not context.get("interested_sku") and not named_product(text):
+        # A search with several results clears the focus; the product the assistant then proposed
+        # is what a follow-up ("size 42 không?", "giá bao nhiêu?") is about.
+        proposed = focus.last_proposed(state)
+        if proposed and not kind_conflict(proposed, text):
+            context = focus.with_focus(context, proposed, "reply")
+    state = {**state, "current_call_context": context}
+    sku, source = target_sku(state, text)
+    if source == "named":
+        context = focus.with_focus(context, focus._parent_sku(sku), "named")
+    elif sku and source == "brief" and not context.get("interested_sku"):
         # On a return call the previous product is the topic unless the customer names another.
-        context["interested_sku"] = sku
+        context = focus.with_focus(context, sku, "brief")
+    if context != original:
         update["current_call_context"] = context
     # Policy questions the intake found are read now, with the exact arguments lookup repair would
     # use. Otherwise the planner answers with another topic/query, the reviewer marks the question

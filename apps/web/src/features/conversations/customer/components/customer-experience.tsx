@@ -293,6 +293,7 @@ function ConnectedCustomer({ session }: { session: CustomerSession }) {
 								customer={chat.customer}
 								customerName={session.name}
 								callBrief={chat.callBrief}
+								currentProductSku={chat.currentProductSku}
 								memoryEvents={chat.memoryEvents}
 							/>
 						</div>

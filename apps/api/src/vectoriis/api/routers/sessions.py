@@ -262,6 +262,7 @@ def _turn_result(response: Dict[str, Any], session_id: str, turn_id: str) -> Dic
         is_handoff=bool(response.get("is_handoff")),
         handoff_reason=response.get("handoff_reason"),
         call_brief=response.get("call_brief"),
+        current_product_sku=response.get("current_product_sku"),
         latency=response.get("latency") or {},
     ).model_dump()
 
