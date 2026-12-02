@@ -32,7 +32,8 @@ def transcribe(audio_path: str, language: str = "vi") -> Transcript:
 
         # shortcut: transcribe_file nạp lại model mỗi request (~1 s); cache engine nếu p95 latency vượt ngưỡng.
         segmentation = os.getenv("ASR_SEGMENTATION_METHOD", "silence").strip().lower()
-        options = {}
+        # transcribe_file defaults to Silero, which needs a VAD model: say "silence" explicitly.
+        options = {"segmentation_method": "silence"}
         if segmentation == "silero":
             vad_path = os.getenv("ASR_VAD_MODEL_PATH", "").strip()
             if not vad_path:
@@ -43,7 +44,7 @@ def transcribe(audio_path: str, language: str = "vi") -> Transcript:
         # UI uploads are customer-only input; never run offline diarization here.
         options["diarization"] = False
         dialogue = transcribe_file(Path(audio_path), uuid.uuid4().hex, Path(model_dir), **options)
-    except (ImportError, FileNotFoundError, subprocess.CalledProcessError) as error:
+    except (ImportError, FileNotFoundError, ValueError, subprocess.CalledProcessError) as error:
         raise RuntimeError("Local ASR failed.") from error
     turns = dialogue.get("turns") or dialogue.get("speaker_segments") or []
     return Transcript(
