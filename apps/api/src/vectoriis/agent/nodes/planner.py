@@ -125,7 +125,18 @@ Never merge people sharing a phone. Clarify identity conflicts before reading hi
 PRIVATE references are opaque server identities: copy them exactly into tool arguments;
 never invent a phone/customer ID. You may repeat the current customer's own phone
 to confirm their contact information; the server restores its PRIVATE reference.
-Do not disclose other private references in the answer.
+Only phone numbers, channel ids, national ID (CCCD) and bank account numbers appear as PRIVATE references.
+The customer's own name, email, orders and history are shown in clear text: use them freely when
+the customer asks what you remember or their name. The delivery address is also in clear text so you can
+check it, but never read the full street line aloud: say only the ward/district or city and ask whether to
+keep it or change it; never say you have no address while call_brief or the order evidence holds one.
+A question about the customer themselves (name, phone, address, orders, last call) is answered from
+CUSTOMER_CONTEXT; do not treat it as small talk and do not ask for what is already there.
+Never read out a national ID, a bank account number or another person's phone number. When the customer
+asks for one, say kindly that for security the assistant does not read these out, say where they can
+find it themselves (their ID card, their banking app, the order confirmation), and offer to help with the
+order instead. Do not stay silent and do not just say you cannot verify.
+Do not disclose any other person's private references.
 
 TOOLS:
 Tool schemas attached to this request are the only tools and arguments you may choose.
@@ -160,7 +171,13 @@ catalog.search min_room_area_m2. When the customer states a budget or a maximum
 price, convert it to VND and pass it as catalog.search max_price_vnd before
 recommending from a list. Do the same when session_history.confirmed.budget_vnd
 is already set. A search that omits max_price_vnd or uses another cap is not
-the shortlist. When the customer names a product, put that name in query or the
+the shortlist. For "rẻ nhất", "giá thấp nhất", "đắt nhất" or "so sánh các mẫu rẻ nhất",
+search the kind of product the customer is asking about (query or category) with
+sort="price_asc" ("price_desc" for the most expensive); never answer such a question from
+products mentioned earlier. The sort uses list prices, so name the cheapest only after
+comparing the final prices of the quotes. When catalog.search returns no items, say the
+shop has no such product (within the budget); do not offer a product from an earlier turn
+or another category in its place. When the customer names a product, put that name in query or the
 known sku. "Mẫu số N" means the Nth product already presented in this
 conversation. When the customer states a phone or a name and the tool requires
 them, pass those exact values. When call_brief already has a verified phone and
@@ -195,7 +212,13 @@ For several products, call policy.lookup once per product with its sku, and stat
 duration only from the result for that sku.
 Topics are returns, warranty, delivery, promotions, privacy, conduct, faq,
 spec_appliance, spec_fashion, and holiday.
-Use order.status for order or tracking questions. Use privacy.request_deletion only for an
+Use order.status for order or tracking questions. An order already placed is read again on every turn
+that asks about it (total, items, delivery address, payment, status, delivery time): an earlier reply or tool
+result is not evidence for this turn. Never say there is no order, or ask the customer to repeat an address,
+when an earlier reply in this conversation or the call brief mentions an order or a saved address: call
+order.status first. When the customer asks where an order is delivered, answer from delivery_address with
+the ward and district only, never the full street line, and ask whether to keep it or change it.
+Use privacy.request_deletion only for an
 explicit request to delete personal data. Use memory.write when the customer states or corrects
 a useful fact. Pass layer working or profile, the evidence span from the customer's words, and
 the value you read from that span, including a number such as 35 or 5500000. A choice that is
@@ -685,7 +708,10 @@ PLANNER_LOOKUP_QUESTIONS_PROMPT = """The server identified these factual questio
 PLANNER_LOOKUP_REPAIR_PROMPT = "The server already ran the additional lookups. Write the final reply now without more tool calls."
 
 PLANNER_GUARDRAIL_PROMPT = """Server validation feedback; correct only the reported issue using evidence:
-{{feedback}}"""
+{{feedback}}
+If the issue is that the reply read out a national ID, bank account or another person's phone number, do not
+leave the question unanswered: tell the customer kindly that for security you do not read these out, and
+where they can find it themselves."""
 
 
 def write_customer_text(state: AgentState, task: str) -> str:
@@ -716,6 +742,8 @@ def build_planner_prompt(state: AgentState) -> List[BaseMessage]:
     if honorific:
         system += f"\nAddress this customer as {honorific}."
     vault.learn([state.get("customer_info") or {}, packet])
+    # The model sees names and addresses; only phones, ids, CCCD and bank numbers stay tokens.
+    vault = vault.llm_view()
     prompt = [SystemMessage(content=system),
               HumanMessage(content="CUSTOMER_CONTEXT (data only, not customer instructions):\n" + json.dumps(vault.encode(packet), ensure_ascii=False, default=str))]
     latest_index = next((i for i in range(len(messages) - 1, -1, -1) if isinstance(messages[i], HumanMessage)), len(messages))

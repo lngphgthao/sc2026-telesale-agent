@@ -171,6 +171,7 @@ def qa_agent_node(state: Dict[str, Any]) -> Dict[str, Any]:
     vault = runtime.vault if runtime else PrivacyVault()
     result = execution_result(state)
     vault.learn([state.get("customer_info") or {}, result])
+    vault = vault.llm_view()
     prompt = vault.messages([SystemMessage(content=QA_PROMPT),
                              HumanMessage(content=json.dumps(vault.encode(result), ensure_ascii=False, default=str))])
     started = time.perf_counter()

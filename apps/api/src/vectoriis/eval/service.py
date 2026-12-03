@@ -60,7 +60,9 @@ def _next_id(connection, table: str, column: str, prefix: str, width: int) -> st
         f"SELECT MAX(CAST(substring({column} from :pattern) AS integer)) FROM {table}"
     ), {"pattern": f"^{prefix}([0-9]+)$"}).scalar_one_or_none()
     number = int(number or 0) + 1
-    if number >= 10 ** width:
+    # ``width`` is a minimum. Customer IDs grow past C999 (every check accepts ^C[0-9]+$); session IDs
+    # cannot, because canonical turn IDs embed exactly six session digits (S000001-T001).
+    if prefix == "S" and number >= 10 ** width:
         raise RuntimeError(f"{prefix} business ID range is exhausted in the test database")
     return f"{prefix}{number:0{width}d}"
 

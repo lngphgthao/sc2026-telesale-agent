@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { StreamingResampler } from "@/lib/audio/resample16k";
 
 type Phase = "idle" | "connecting" | "recording" | "finishing";
-type Events = { onFinal: (text: string) => void; onError: (message: string) => void };
+type Events = { onFinal: (text: string) => void; onError: (message: string) => void; onNotice?: (message: string) => void };
 
-export function useStreamingAsr({ onFinal, onError }: Events) {
+export function useStreamingAsr({ onFinal, onError, onNotice }: Events) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [partial, setPartial] = useState("");
   const socketRef = useRef<WebSocket | null>(null);
@@ -17,8 +17,8 @@ export function useStreamingAsr({ onFinal, onError }: Events) {
   const resamplerRef = useRef<StreamingResampler | null>(null);
   const phaseRef = useRef<Phase>("idle");
   const requestRef = useRef(0);
-  const callbacksRef = useRef({ onFinal, onError });
-  callbacksRef.current = { onFinal, onError };
+  const callbacksRef = useRef({ onFinal, onError, onNotice });
+  callbacksRef.current = { onFinal, onError, onNotice };
 
   const setCurrentPhase = (next: Phase) => {
     phaseRef.current = next;
@@ -110,6 +110,7 @@ export function useStreamingAsr({ onFinal, onError }: Events) {
           releaseMic();
           setPartial("");
           setCurrentPhase("idle");
+          if (message.message) callbacksRef.current.onNotice?.(message.message);
           if (message.text?.trim()) callbacksRef.current.onFinal(message.text.trim());
           else callbacksRef.current.onError("Không nhận dạng được giọng nói.");
         } else if (message.type === "error") {

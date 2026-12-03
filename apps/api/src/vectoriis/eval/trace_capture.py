@@ -11,6 +11,12 @@ from vectoriis.eval.trace_extractors import extract_claims, extract_facts_used, 
 from vectoriis.eval.service import digest
 
 
+def _agent_flags() -> dict:
+    """Which experimental agents ran: a run's diagnostics must say what was measured."""
+    from vectoriis.agent import planners, qa_agent
+    return {"specialized_planners": planners.enabled(), "qa_agent": qa_agent.enabled()}
+
+
 def memory_writes_from_calls(calls, source: str) -> list:
     """Facts this turn's memory.write accepted or queued. Not the later profile commit."""
     writes = []
@@ -177,6 +183,8 @@ def capture_turn(state: dict, metadata: dict, started_ns: int | None, ended_ns: 
         "prefetch": dict(runtime.prefetch) if runtime else {},
         "router_decision": dict(runtime.router_decision) if runtime else {},
         "qa_agent": dict(runtime.qa_agent) if runtime else {},
+        "agent_flags": _agent_flags(),
+        "state_source": runtime.state_source if runtime else None,
         "ack_ms": max(0, (runtime.ack_ns - started_ns) // 1_000_000) if runtime and runtime.ack_ns else None,
         "ack_text": mask_text(runtime.ack_line) if runtime and runtime.ack_line else None,
         "phase_latency_ms": runtime.phases if runtime else {},

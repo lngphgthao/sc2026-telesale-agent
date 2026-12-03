@@ -7,7 +7,7 @@ import re
 
 
 from .capture import ABSTAIN
-from .evaluation import check_regression, compare_rounds, export_scenario, read_trace
+from .evaluation import check_regression, compare_rounds, export_scenario, ledger_report, planner_cases, read_trace
 from .store import ROOT, GapStore, atomic_json, atomic_text, now
 
 
@@ -23,12 +23,18 @@ def main(argv=None):
     subs = parser.add_subparsers(dest="command", required=True)
     listing = subs.add_parser("list")
     listing.add_argument("--out", type=Path)
+    status = subs.add_parser("report", help="Backlog by track, reviewer provenance and verification results")
+    status.add_argument("--out", type=Path)
+    planner = subs.add_parser("export-planner-cases",
+                              help="Planner-track gaps (a lookup was skipped) as planner regression cases")
+    planner.add_argument("--out", type=Path, required=True)
     export = subs.add_parser("export-files", help="Export applied cloud supplements and regression cases")
     export.add_argument("--out", type=Path, required=True)
     review = subs.add_parser("review")
     review.add_argument("id")
     review.add_argument("--decision", choices=["approve", "reject", "open"], required=True)
-    review.add_argument("--reviewer", required=True)
+    review.add_argument("--reviewer", required=True,
+                        help="Your own name. Recorded as a cli review; reports keep it apart from signed-in staff reviews")
     review.add_argument("--answer-file", type=Path)
     review.add_argument("--checks-file", type=Path)
     review.add_argument("--source", default="")
@@ -47,8 +53,12 @@ def main(argv=None):
     feedback.add_argument("--evidence", type=Path, required=True, help="Actual feedback/evaluation artifact")
     verify = subs.add_parser("verify")
     verify.add_argument("id")
-    verify.add_argument("--before", type=Path, required=True)
-    verify.add_argument("--after", type=Path, required=True)
+    verify.add_argument("--before", type=Path, nargs="+", required=True,
+                        help="Traces with supplements off; one execution of the gap question each (repeat runs)")
+    verify.add_argument("--after", type=Path, nargs="+", required=True,
+                        help="Traces with supplements on; one execution each")
+    verify.add_argument("--min-runs", type=int, default=3,
+                        help="Runs required on each side before a pass can mark the gap verified")
     verify.add_argument("--out", type=Path, required=True)
     compare = subs.add_parser("compare-rounds")
     compare.add_argument("--scenarios", type=Path, required=True)
@@ -65,6 +75,15 @@ def main(argv=None):
                 raise ValueError("Local SQLite mode already writes its policy and regression files")
             store.export(args.out)
             print(args.out)
+        elif args.command == "report":
+            value = ledger_report(store.list())
+            if args.out:
+                atomic_json(args.out, value)
+            print(json.dumps(value, ensure_ascii=False, indent=2))
+        elif args.command == "export-planner-cases":
+            cases = planner_cases(store.list())
+            atomic_json(args.out, cases)
+            print(f"{len(cases)} cases -> {args.out}")
         elif args.command == "list":
             value = store.list()
             if args.out:
@@ -75,7 +94,8 @@ def main(argv=None):
             store.review(args.id, args.decision, args.reviewer,
                          answer=args.answer_file.read_text(encoding="utf-8-sig") if args.answer_file else "",
                          source=args.source, checks=read(args.checks_file) if args.checks_file else {},
-                         reason=args.reason, sku=args.sku, valid_from=args.valid_from, valid_to=args.valid_to)
+                         reason=args.reason, sku=args.sku, valid_from=args.valid_from, valid_to=args.valid_to,
+                         reviewer_kind="cli")
             if args.decision == "approve":
                 store.apply(args.id)
             print(args.id, args.decision)
@@ -93,20 +113,41 @@ def main(argv=None):
             store.feedback(args.id, args.source, str(args.evidence.resolve()), value)
         elif args.command == "verify":
             case = store.regression_case(args.id)
-            before = [r for r in read_trace(args.before) if r.get("scenario_id") == args.id]
-            after = [r for r in read_trace(args.after) if r.get("scenario_id") == args.id]
-            if len(before) != 1 or len(after) != 1 or before[0].get("customer_text") != after[0].get("customer_text"):
-                raise ValueError("Supply one actual execution of the same gap question per round")
-            if before[0]["customer_text"] != case["question"]:
-                raise ValueError("Trace input differs from the masked gap question")
-            verdict = check_regression(case, after)
-            before_text = before[0].get("agent_text", "")
-            before_answered = all(re.search(p, before_text, re.I) for p in case["checks"]["required_patterns"])
-            verdict.update(gap_id=args.id, before_abstained=bool(ABSTAIN.search(before[0].get("agent_text", ""))),
-                           before_already_met_answer_checks=before_answered,
-                           before_trace_sha256=hashlib.sha256(args.before.read_bytes()).hexdigest(),
-                           after_trace_sha256=hashlib.sha256(args.after.read_bytes()).hexdigest())
-            verdict["passed"] = verdict["passed"] and verdict["before_abstained"] and not before_answered
+
+            def single_execution(path):
+                rows = [r for r in read_trace(path) if r.get("scenario_id") == args.id]
+                if len(rows) != 1:
+                    raise ValueError(f"{path}: supply exactly one execution of the gap question per trace")
+                if rows[0].get("customer_text") != case["question"]:
+                    raise ValueError(f"{path}: trace input differs from the masked gap question")
+                return rows[0]
+
+            before = [single_execution(path) for path in args.before]
+            after = [single_execution(path) for path in args.after]
+            patterns = case["checks"]["required_patterns"]
+            before_runs = [{"abstained": bool(ABSTAIN.search(row.get("agent_text", ""))),
+                            "met_answer_checks": all(re.search(p, row.get("agent_text", ""), re.I) for p in patterns)}
+                           for row in before]
+            after_runs = [check_regression(case, [row]) for row in after]
+            # Every run must agree: one lucky run is not an improvement.
+            discriminating = all(run["abstained"] and not run["met_answer_checks"] for run in before_runs)
+            verdict = {
+                "gap_id": args.id, "passed": discriminating and all(run["passed"] for run in after_runs),
+                "runs_before": len(before), "runs_after": len(after),
+                "before_abstained": all(run["abstained"] for run in before_runs),
+                "before_already_met_answer_checks": any(run["met_answer_checks"] for run in before_runs),
+                "discriminating": discriminating,
+                "after_pass_count": sum(run["passed"] for run in after_runs),
+                "failures": sorted({failure for run in after_runs for failure in run["failures"]}),
+                "before_runs": before_runs,
+                "before_trace_sha256": [hashlib.sha256(path.read_bytes()).hexdigest() for path in args.before],
+                "after_trace_sha256": [hashlib.sha256(path.read_bytes()).hexdigest() for path in args.after],
+                "grading": after_runs[0]["grading"] if after_runs else None,
+            }
+            if min(len(before), len(after)) < args.min_runs:
+                verdict["passed"] = False
+                verdict["qualification"] = (f"Fewer than {args.min_runs} runs per side: "
+                                            "not evidence of a stable improvement")
             atomic_json(args.out, verdict)
             store.feedback(args.id, "evaluator", str(args.out.resolve()), verdict)
             if verdict["passed"]:

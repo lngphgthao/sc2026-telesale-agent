@@ -62,5 +62,11 @@
     "questions": 60,
     "measured_on": "2026-11-23",
     "rerun": false
+  },
+  "asr": {
+    "wer": 9.6,
+    "cer": 4.6,
+    "dialogues": 4,
+    "source": "docs/ASR_RESULTS.json"
   }
 }

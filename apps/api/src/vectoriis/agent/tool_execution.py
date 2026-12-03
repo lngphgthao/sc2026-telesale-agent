@@ -544,6 +544,11 @@ def execute_tools_node(state):
     parsed = [json_result(message) for message in results]
     context = dict(state.get("current_call_context") or {})
     context["slots"] = slots_from_memory_writes(context, calls, parsed, state.get("turn_id"))
+    from vectoriis.agent import focus
+    searched = focus.search_focus(calls, parsed)
+    if searched is not None:
+        # The search shows what the customer is looking at: one product, or no single one yet.
+        context = focus.with_focus(context, searched, "search")
     update["current_call_context"] = context
     for call, result in zip(calls, parsed):
         if call["name"] == "handoff.transfer" and result.get("status") in {"queued", "success"}:

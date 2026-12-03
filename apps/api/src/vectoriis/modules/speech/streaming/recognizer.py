@@ -6,6 +6,7 @@ from pathlib import Path
 import os
 
 import numpy as np
+from .finalizer import StreamSettings
 
 REPO = "hynt/Zipformer-30M-RNNT-Streaming-6000h"
 REVISION = "c122fdc"
@@ -37,26 +38,49 @@ def load_recognizer(model_dir: str):
 
 
 class StreamingSession:
-    def __init__(self, model_dir: str):
+    def __init__(self, model_dir: str, settings: StreamSettings | None = None):
+        self.settings = settings or StreamSettings.from_env()
         self.recognizer = load_recognizer(model_dir)
         self.stream = self.recognizer.create_stream()
         self.samples = 0
+        self._audio = bytearray()
+        self._finished = False
+        self.raw_final = ""
 
     def accept(self, data: bytes) -> str:
+        if self._finished:
+            raise ValueError("Audio stream already finished")
         if not data or len(data) % 4:
             raise ValueError("Expected nonempty float32 PCM frames")
         audio = np.frombuffer(data, dtype="<f4")
         if not np.isfinite(audio).all():
             raise ValueError("Invalid audio samples")
+        if self.samples + len(audio) > round(self.settings.max_audio_s * SAMPLE_RATE):
+            raise ValueError("Audio duration exceeds limit")
+        self._audio.extend(data)
         self.samples += len(audio)
         self.stream.accept_waveform(SAMPLE_RATE, audio)
         self._decode()
         return self.text
 
     def finish(self) -> str:
+        if self._finished:
+            return self.raw_final
+        self._finished = True
+        if self.settings.tail_s:
+            self.stream.accept_waveform(SAMPLE_RATE, np.zeros(round(self.settings.tail_s*SAMPLE_RATE), dtype=np.float32))
+            self._decode()
         self.stream.input_finished()
         self._decode()
-        return self.text
+        self.raw_final = self.text
+        return self.raw_final
+
+    def audio_snapshot(self) -> np.ndarray:
+        return np.frombuffer(bytes(self._audio), dtype='<f4')
+
+    def close(self) -> None:
+        self._audio.clear()
+        self.stream = None
 
     def _decode(self) -> None:
         while self.recognizer.is_ready(self.stream):

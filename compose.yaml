@@ -157,6 +157,30 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Bot Telegram (polling). Chỉ một poller cho mỗi bot: đừng chạy thêm adapter trên máy khi service này chạy.
+  # Thiếu TELEGRAM_BOT_TOKEN trong .env thì service chỉ báo rồi nằm chờ, không restart liên tục.
+  telegram:
+    <<: *app
+    pull_policy: never
+    command:
+      - sh
+      - -c
+      - |
+        if [ -z "$$TELEGRAM_BOT_TOKEN" ]; then
+          echo "TELEGRAM_BOT_TOKEN chưa đặt trong .env; bot Telegram không chạy."
+          exec sleep infinity
+        fi
+        exec python -m vectoriis.integrations.telegram.adapter
+    environment:
+      # Gọi backend qua mạng compose; config.env trỏ 127.0.0.1 là địa chỉ của chính container này.
+      TELEGRAM_BACKEND_URL: http://backend:8000
+      # ./runs được mount: offset và phiên chat Telegram còn nguyên sau khi build lại.
+      TELEGRAM_STATE_PATH: /app/runs/telegram/state.db
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
   # Chấm điểm: docker compose run --rm eval --scenarios <dir> --config full --out runs/eval/full.jsonl
   eval:
     <<: *app

@@ -346,6 +346,7 @@ export function ConversationPane({
 	const recorder = useStreamingAsr({
 		onFinal: onStreamFinal,
 		onError: onNotify,
+		onNotice: onNotify,
 	});
 	const { cancel } = recorder;
 	useEffect(() => {
@@ -380,7 +381,14 @@ export function ConversationPane({
 		const input = inputRef.current;
 		if (!input) return;
 		const text = input.value.trim();
-		if (!text || busy || closed) {
+		if (!text || closed) {
+			input.focus();
+			return;
+		}
+		// The box stays editable while a reply is in flight, so Enter used to do nothing and say nothing.
+		// The text stays where it is; the customer is told why it was not sent.
+		if (busy) {
+			onNotify(connecting ? copy.connectingNotice : copy.busyNotice);
 			input.focus();
 			return;
 		}
@@ -534,6 +542,19 @@ export function ConversationPane({
 							type="text"
 							name="message"
 							disabled={closed}
+							onKeyDown={(event) => {
+								// While busy the Send button is disabled, and browsers then skip the form's submit
+								// event for Enter entirely: submit() never runs. Say why nothing was sent.
+								if (
+									event.key === "Enter" &&
+									!event.nativeEvent.isComposing &&
+									busy &&
+									event.currentTarget.value.trim()
+								) {
+									event.preventDefault();
+									onNotify(connecting ? copy.connectingNotice : copy.busyNotice);
+								}
+							}}
 							placeholder={
 								connecting
 									? copy.placeholderConnecting

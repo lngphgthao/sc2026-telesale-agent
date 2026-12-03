@@ -36,6 +36,16 @@ function newTurnId() {
 
 export type SessionStatus = "active" | "ending" | "ended" | "error";
 
+/** True for a logged-in customer: a guest connection has no phone, Zalo or Facebook id. */
+function identifiesCustomer(connection?: ChatConnection): connection is ChatConnection {
+	return Boolean(
+		connection &&
+			(connection.identity.phone ||
+				connection.identity.zalo_id ||
+				connection.identity.fb_id),
+	);
+}
+
 export type ChatConnection = {
 	scope: string;
 	channel: Channel;
@@ -152,6 +162,7 @@ export function useChatStream(connection?: ChatConnection) {
 	// Null on first render so server and client produce identical HTML.
 	const [sessionId, setSessionId] = useState<string | null>(null);
 	const [sessionInitialized, setSessionInitialized] = useState(false);
+	const [currentProductSku, setCurrentProductSku] = useState<string | null>(null);
 	const [sessionStatus, setSessionStatus] = useState<SessionStatus>("active");
 	const sessionReady = sessionInitialized && sessionStatus !== "error";
 	const [endResult, setEndResult] = useState<EndSessionResult | null>(null);
@@ -253,9 +264,15 @@ export function useChatStream(connection?: ChatConnection) {
 				setIdentityStatus(null);
 				setCustomer(null);
 				setCallBrief(null);
+				setCurrentProductSku(null);
 				setMessages([]);
 				setSessionId(null);
 				setSessionStatus("active");
+				if (identifiesCustomer(auto)) {
+					// The brief is known as soon as the customer is: show it before they type.
+					void startSession(auto.channel, auto.identity, { resetUi: false });
+					return;
+				}
 			}
 			setSessionInitialized(true);
 		};
@@ -307,7 +324,7 @@ export function useChatStream(connection?: ChatConnection) {
 				setSessionInitialized(true);
 			}
 		})();
-	}, [loadMemoryEvents, storageKey]);
+	}, [loadMemoryEvents, startSession, storageKey]);
 
 	const sendMessage = useCallback(
 		async (
@@ -524,6 +541,8 @@ export function useChatStream(connection?: ChatConnection) {
 								const next = payload.call_brief;
 								setCallBrief((previous) => mergeBrief(previous, next));
 							}
+							// Follow the customer: a new topic replaces the old product, none clears it.
+							setCurrentProductSku(payload.current_product_sku ?? null);
 							break;
 						case "error":
 							throw new Error(payload.error.message);
@@ -705,6 +724,7 @@ export function useChatStream(connection?: ChatConnection) {
 		setEndResult(null);
 		setEndError("");
 		setCallBrief(null);
+		setCurrentProductSku(null);
 		setMemoryEvents([]);
 		setSessionId(null);
 		writeStoredSession(storageKey, null);
@@ -721,8 +741,12 @@ export function useChatStream(connection?: ChatConnection) {
 			setIdentityStatus(null);
 			setChannel("web_chat");
 		}
+		if (identifiesCustomer(auto)) {
+			void startSession(auto.channel, auto.identity, { resetUi: false });
+			return;
+		}
 		setSessionInitialized(true);
-	}, [storageKey]);
+	}, [startSession, storageKey]);
 
 	const clearChat = useCallback(() => {
 		abortRef.current?.abort();
@@ -754,6 +778,7 @@ export function useChatStream(connection?: ChatConnection) {
 		endResult,
 		endError,
 		callBrief,
+		currentProductSku,
 		customer,
 		identityStatus,
 		channel,

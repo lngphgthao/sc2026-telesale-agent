@@ -99,7 +99,7 @@ flowchart TD
     PT --> E([Kết thúc lượt])
 ```
 
-`persist_call_node` được gọi ở bước đóng phiên riêng. Node `refresh_call_brief` còn đăng ký trong `build_graph` nhưng không có cạnh nào dẫn tới.
+`persist_call_node` được gọi ở bước đóng phiên riêng. `refresh_call_brief_node` không còn là node của graph: nó là hàm được gọi khi dựng brief (`_assemble_precomputed_brief`) để cập nhật từ slot của lượt hiện tại.
 
 ### 3.1 Tên theo harness và các phần mới
 
@@ -135,7 +135,6 @@ flowchart TD
 | `tools` | Kiểm tham số và điều kiện thực thi, gọi tool, trả `ToolMessage` | Planner đọc kết quả và quyết định bước tiếp |
 | `output_guardrail` | Kiểm câu trả lời và review với bằng chứng tool | `output_valid` và lý do cần sửa |
 | `retry_node` | Tăng `retry_count` | Planner sửa lại hoặc dừng theo routing |
-| `refresh_call_brief` | Cập nhật brief từ slot/tool của lượt hiện tại | Brief mới để lưu và tiếp nối |
 | `handoff_to_human` | Tạo brief bàn giao và gửi yêu cầu tới tool | Trạng thái bàn giao hoặc thông báo thiếu SĐT |
 | `safe_fallback` | Trả câu ghi nhận ngắn khi không tạo được đầu ra đạt kiểm tra | Lưu lượt và dừng |
 | `finalize_reply` | Kiểm nguồn phản hồi, thay ứng viên chưa duyệt bằng fallback trước khi lưu | Phản hồi được phép lưu/phát |
@@ -179,7 +178,7 @@ Ba lớp memory phục vụ các thời điểm khác nhau.
 - **Episodic memory** lưu tổng kết phiên đã đóng, sản phẩm đã tư vấn, kết quả và bước tiếp theo.
 - **Profile memory** lưu fact có nguồn từ khách để dùng ở phiên sau, theo chính sách cập nhật/xóa/expiry của store.
 
-`build_call_brief` ưu tiên brief hợp lệ của cùng phiên, rồi snapshot có sẵn, sau đó đọc profile và tối đa năm episode gần nhất. Một số lần đọc profile/episode được chạy song song. Brief có thông tin nguồn, trạng thái memory và cảnh báo khi chỉ tải được một phần. Giá/tồn của sản phẩm đã tư vấn có bước xác minh hiện tại khi dựng brief. `refresh_call_brief` chỉ cập nhật từ state hiện có.
+`build_call_brief` ưu tiên brief hợp lệ của cùng phiên, rồi snapshot có sẵn, sau đó đọc profile và tối đa năm episode gần nhất. Một số lần đọc profile/episode được chạy song song. Brief có thông tin nguồn, trạng thái memory và cảnh báo khi chỉ tải được một phần. Giá/tồn của sản phẩm đã tư vấn có bước xác minh hiện tại khi dựng brief. `refresh_call_brief_node` (hàm, gọi khi dựng brief) chỉ cập nhật từ state hiện có.
 
 `update_context` hiện giữ và chuyển tiếp structured facts, bản gốc và bản chuẩn hóa của tin nhắn. Việc đọc ý định và chọn tool thuộc planner. Giá, khuyến mại, tồn kho và lịch callback cần đối chiếu kết quả nghiệp vụ. [State](../../apps/api/src/vectoriis/agent/state.py), [context](../../apps/api/src/vectoriis/agent/context.py) và [evidence](../../apps/api/src/vectoriis/agent/evidence.py) là các điểm đọc tiếp.
 

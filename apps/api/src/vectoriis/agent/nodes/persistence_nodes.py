@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import json
 import logging
+import re
 from contextvars import copy_context
 from threading import Lock, Thread
 from datetime import date, datetime, timezone, timedelta
@@ -396,6 +397,7 @@ Do not include a SKU when the reply only says it is in stock or out of stock.
 SUMMARY_PROMPT = """
 Bạn tóm tắt một phiên tư vấn đã kết thúc để cuộc gọi sau đọc lại.
 Chỉ dùng các lượt trong transcript. Không thêm sản phẩm, giá, mã khuyến mãi, size, màu, diện tích, lý do chưa mua, lịch gọi lại hay đơn hàng nếu transcript không có.
+Size và màu chỉ ghi khi chính khách nói hoặc xác nhận. Size, màu hay phụ thu do tư vấn nêu ra (ví dụ "riêng size 43 cộng thêm 50.000 đồng") là thông tin của shop, không phải lựa chọn của khách.
 Viết tiếng Việt, một đến ba câu.
 Nếu transcript có thì nêu tên sản phẩm, SKU, giá đã nói, mã khuyến mãi, size, màu, diện tích phòng, lý do chưa mua, thời điểm gọi lại và mã đơn.
 Không chép số điện thoại, số căn cước hay địa chỉ đầy đủ.
@@ -559,6 +561,21 @@ def _session_transcript(events: List[Dict[str, Any]]) -> str:
     return "\n".join(lines)[:8000]
 
 
+_SIZE_MENTION = re.compile(r"[,;]?\s*\bsize\s+(\w+)", re.IGNORECASE)
+
+
+def _drop_unchosen_sizes(summary: str, transcript: str) -> str:
+    """Remove "size N" from a summary when the customer never said N.
+
+    The assistant lists surcharges ("Riêng size 43 cộng thêm 50.000 đồng"); a model reading that line
+    can record the size as the customer's choice, and the next call would then greet them with it.
+    """
+    from vectoriis.agent.tool_execution import norm
+    said = norm(" ".join(line[len("Khách:"):] for line in transcript.splitlines() if line.startswith("Khách:")))
+    return _SIZE_MENTION.sub(
+        lambda match: match.group(0) if re.search(rf"\b{re.escape(norm(match.group(1)))}\b", said) else "", summary)
+
+
 def summarize_session(events: List[Dict[str, Any]]) -> Optional[str]:
     """Ask the provider chain for the episode sentence. Failure returns nothing."""
     transcript = _session_transcript(events).strip()
@@ -574,7 +591,7 @@ def summarize_session(events: List[Dict[str, Any]]) -> Optional[str]:
     try:
         instruction, prompt_client = production_text(SESSION_SUMMARY, SUMMARY_PROMPT)
         # The summary model is external: it sees tokens, the stored sentence gets the values back.
-        vault = PrivacyVault()
+        vault = PrivacyVault().llm_view()
         with link_prompt(prompt_client):
             response = model.invoke([
                 SystemMessage(content=instruction),
@@ -587,7 +604,7 @@ def summarize_session(events: List[Dict[str, Any]]) -> Optional[str]:
     if isinstance(content, list):
         content = " ".join(str(item.get("text", "")) if isinstance(item, dict) else str(item) for item in content)
     text = str(content or "").strip()
-    return vault.decode(text) or None
+    return _drop_unchosen_sizes(vault.decode(text), transcript).strip() or None
 
 
 def apply_session_summary(episode: Dict[str, Any], events: List[Dict[str, Any]]) -> Dict[str, Any]:

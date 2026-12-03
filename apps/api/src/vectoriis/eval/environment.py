@@ -220,6 +220,8 @@ def verify_database(engine) -> dict:
 
 
 def reference_digest() -> str:
+    """Content of the BTC reference pack. Paths are relative to the pack and line endings are
+    normalised, so moving the pack in the repo or a CRLF checkout does not look like new data."""
     digest = hashlib.sha256()
     pack = ROOT / "reference"
     for directory in ("catalog", "policy"):
@@ -227,8 +229,8 @@ def reference_digest() -> str:
             if directory == "policy" and path.name == "bo-sung.md":
                 continue  # Reviewed overlay has its own digest; base BTC fixtures stay fixed.
             if path.is_file():
-                digest.update(path.relative_to(ROOT).as_posix().encode())
-                digest.update(path.read_bytes())
+                digest.update(path.relative_to(pack).as_posix().encode())
+                digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
 

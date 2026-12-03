@@ -21,3 +21,6 @@ services:
         TORCH_INDEX_URL: https://download.pytorch.org/whl/cu126
   backend: *gpu
   eval: *gpu
+  # Cùng image với backend (code mới nhất), không cần GPU.
+  telegram:
+    image: sc2026-api:gpu
