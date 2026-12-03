@@ -5,12 +5,14 @@ import re
 import sqlite3
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Path
+from urllib.parse import unquote
+
+from fastapi import APIRouter, Header, Path
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
 
 from vectoriis.api.errors import ApiError
-from vectoriis.modules.knowledge.gaps.store import GapStore, TOPICS
+from vectoriis.modules.knowledge.gaps.store import GapStore, TOPICS, track
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/knowledge-gaps")
@@ -33,6 +35,7 @@ def summary(row: dict) -> dict:
         "sources": sorted({item["source"] for item in observations if item.get("source")}),
         "observation_count": len(observations),
         "can_publish": row["topic"] in TOPICS and row["kind"] in {"missing_knowledge", "retrieval_review"},
+        "track": track(row["kind"], row["topic"]),
     }
 
 
@@ -45,6 +48,7 @@ def get_gap(store: GapStore, gap_id: str) -> dict:
         "review": row["review"],
         "observations": row["observations"],
         "history": [{key: item[key] for key in ("at", "actor", "action")} for item in row["history"]],
+        "reviewer_kind": (row["review"] or {}).get("reviewer_kind") if row["review"] else None,
     }
 
 
@@ -58,8 +62,19 @@ def gap_detail(gap_id: GapId):
     return get_gap(GapStore(), gap_id)
 
 
+def staff_reviewer(x_staff_user: str | None) -> str:
+    """The signed-in account the Next.js proxy forwards. The proxy drops any client-sent copy of this
+    header, and /api requires the internal token, so the value is the proxy's own."""
+    username = unquote(x_staff_user or "").strip()
+    if not username:
+        raise ApiError(403, "STAFF_REVIEWER_REQUIRED", "Cần đăng nhập bằng tài khoản nhân viên để duyệt.")
+    return "staff:" + username
+
+
 @router.post("/{gap_id}/review")
-def review_gap(gap_id: GapId, request: ReviewRequest):
+def review_gap(gap_id: GapId, request: ReviewRequest,
+               x_staff_user: Annotated[str | None, Header(max_length=200)] = None):
+    reviewer = staff_reviewer(x_staff_user)
     store = GapStore()
     current = get_gap(store, gap_id)
     revision = request.expected_updated_at
@@ -68,7 +83,7 @@ def review_gap(gap_id: GapId, request: ReviewRequest):
     try:
         if request.decision != "apply":
             revision = store.review(
-                gap_id, request.decision, "Workspace",
+                gap_id, request.decision, reviewer, reviewer_kind="staff",
                 answer=request.answer.strip(), source=request.source.strip(), reason=request.reason.strip(),
                 checks={"required_patterns": [re.escape(p.strip()) for p in request.required_phrases if p.strip()]},
                 expected_updated_at=revision,

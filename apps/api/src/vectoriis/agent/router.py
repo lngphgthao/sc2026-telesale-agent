@@ -1,9 +1,10 @@
-"""Planner Dispatcher (shadow mode) and the template acknowledgement.
+"""Planner Dispatcher and the template acknowledgement.
 
-The dispatcher runs after the call brief, chooses ``consultation`` / ``order`` / ``care`` with
-deterministic rules and only records the choice: ``plan_step`` still plans every turn with the
-full tool set. The recorded choice is what the router report in tools/evaluation measures before the
-specialized planners are turned on.
+The dispatcher runs after the call brief and chooses ``consultation`` / ``order`` / ``care`` with
+deterministic rules. With ``SPECIALIZED_PLANNERS`` on (config.env) ``plan_step`` takes that planner's
+prompt and tool set; off, the choice is only recorded ("shadow") and every turn gets the full tool set.
+Each decision is written to the run diagnostics with its mode, so tools/evaluation/router_report.py
+measures misroutes in either mode.
 """
 from __future__ import annotations
 
@@ -81,12 +82,13 @@ def wants_action(state: Dict[str, Any]) -> bool:
 def dispatch_node(state: Dict[str, Any]) -> Dict[str, Any]:
     from vectoriis.agent.runtime import current_turn
 
+    from vectoriis.agent import planners
     planner, reason = choose_planner(state)
+    mode = "active" if planners.enabled() else "shadow"
     runtime = current_turn.get()
     if runtime:
-        runtime.router_decision = {"planner": planner, "reason": reason}
+        runtime.router_decision = {"planner": planner, "reason": reason, "mode": mode}
         runtime.honorific = str((state.get("customer_info") or {}).get("honorific")
                                 or (state.get("call_brief") or {}).get("honorific") or "")
-    from vectoriis.agent import planners
-    logger.info("[GATE] dispatcher=%s planner=%s reason=%s", "active" if planners.enabled() else "shadow", planner, reason)
+    logger.info("[GATE] dispatcher=%s planner=%s reason=%s", mode, planner, reason)
     return {"planner_route": planner, "planner_route_reason": reason, "planner_switched": False}

@@ -21,6 +21,20 @@ PRICE = {"cache_hit": 0.006, "cache_miss": 0.3, "output": 1.2, "checked_on": "20
 RAG = {"recall_at_3": 89.8, "recall_at_5": 96.6, "questions": 60, "measured_on": "2026-11-23", "rerun": False}
 
 
+ASR_RESULTS = ROOT / "docs/ASR_RESULTS.json"
+
+
+def asr_summary() -> dict | None:
+    """WER and CER of the BTC export, read from the published ASR evidence (docs/ASR_RESULTS.json).
+
+    Entity accuracy is one combined figure there, not split into phone and money, so it is not exported:
+    the page keeps those two tiles at "not measured" rather than put a combined number under a split label."""
+    if not ASR_RESULTS.exists():
+        return None
+    block = json.loads(ASR_RESULTS.read_text(encoding="utf-8"))["results"]["BTC_metrics"]
+    return {"wer": block["WER"], "cer": block["CER"], "dialogues": block["n_dialogues"], "source": "docs/ASR_RESULTS.json"}
+
+
 def read_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
@@ -103,7 +117,7 @@ def summarize(run: Path, tools: Path) -> dict:
         },
         "tokens": {"input": tokens_in, "input_cached": cache, "output": tokens_out},
         "cost_per_call_usd": {"peak": round(cost / calls, 5), "off_peak": round(cost / calls / 2, 5)},
-        "price": PRICE, "rag": RAG,
+        "price": PRICE, "rag": RAG, "asr": asr_summary(),
     }
 
 

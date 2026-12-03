@@ -213,11 +213,6 @@ function CallBrief({
 						: ""}
 				</p>
 			))}
-			{brief.stale_warnings?.map((warning) => (
-				<p key={warning} className="brief-warn" style={{ marginTop: 6 }}>
-					{copy.warning(warning)}
-				</p>
-			))}
 			{brief.open_blockers.map((blocker) => (
 				<p key={blocker} className="brief-warn" style={{ marginTop: 6 }}>
 					{copy.recheck(blocker)}

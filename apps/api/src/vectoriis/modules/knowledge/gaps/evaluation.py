@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 
-from .store import ROOT, GapStore, atomic_json
+from .store import ROOT, TOPICS as TOPIC_SET, TRACKS, GapStore, atomic_json, track
 
 
 def read_trace(path):
@@ -111,3 +111,60 @@ def export_scenario(case, directory):
     path = Path(directory) / f"{case['gap_id']}.json"
     atomic_json(path, scenario)
     return path
+
+
+def ledger_report(gaps):
+    """Honest state of the loop: where the backlog belongs, who reviewed, what verification showed.
+
+    ``open`` alone overstates the knowledge backlog: most gaps are planner or tool defects that no
+    supplement can close. Reviews typed on the command line are counted apart from signed-in staff
+    reviews, and reviews written before reviewer_kind existed are ``unattributed``."""
+    by_track = {name: {} for name in TRACKS}
+    reviews = {"staff": 0, "cli": 0, "unattributed": 0}
+    verification = {"runs": 0, "passed": 0, "non_discriminating": 0}
+    for gap in gaps:
+        bucket = by_track[track(gap["kind"], gap["topic"])]
+        bucket[gap["status"]] = bucket.get(gap["status"], 0) + 1
+        review = gap.get("review") or {}
+        if gap["status"] in {"approved", "applied", "verified", "rejected"} and review:
+            kind = review.get("reviewer_kind")
+            reviews[kind if kind in reviews else "unattributed"] += 1
+        for item in gap.get("feedback") or []:
+            if item.get("source") != "evaluator":
+                continue
+            payload = item.get("payload")
+            payload = json.loads(payload) if isinstance(payload, str) else payload or {}
+            if "before_abstained" not in payload:
+                continue
+            verification["runs"] += 1
+            verification["passed"] += bool(payload.get("passed"))
+            # Already answered without the supplement: the case cannot show that the supplement helped.
+            verification["non_discriminating"] += bool(
+                payload.get("before_already_met_answer_checks") or not payload.get("before_abstained"))
+    return {"total": len(gaps), "by_track": by_track,
+            "open_knowledge_gaps": by_track["knowledge"].get("open", 0),
+            "reviews": reviews, "verification": verification,
+            "note": "Only knowledge-track gaps can be closed by a supplement. A staff review is a signed-in "
+                    "account forwarded by the web proxy; cli and unattributed reviews are not proof of human review."}
+
+
+# The lookup a planner-track gap shows was skipped, by the lookup kind that recorded it.
+EXPECTED_TOOL = {"order": "order.status", "price": "pricing.get_quote", "stock": "inventory.check",
+                 "policy": "policy.lookup", "catalog": "catalog.search"}
+
+
+def planner_cases(gaps):
+    """Planner-track gaps as regression cases: the question and the lookup the reply needed.
+
+    A supplement cannot close these; a planner prompt or tool-gate change is checked against them.
+    Most observed first, so a fix starts with the questions customers repeat."""
+    cases = []
+    for gap in gaps:
+        if track(gap["kind"], gap["topic"]) != "planner" or gap["status"] == "rejected":
+            continue
+        topic = gap["topic"]
+        cases.append({"gap_id": gap["id"], "question": gap["question"], "topic": topic,
+                      "expected_tool": EXPECTED_TOOL.get(topic, "policy.lookup" if topic in TOPIC_SET else None),
+                      "observations": len(gap.get("observations") or []),
+                      "grader": "the turn must call expected_tool before replying; reply wording is not graded"})
+    return sorted(cases, key=lambda case: (-case["observations"], case["topic"], case["gap_id"]))

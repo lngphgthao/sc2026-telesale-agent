@@ -254,23 +254,16 @@ export function Conversation() {
 	);
 }
 
-const REVERIFY_WARNING =
-	"Historical prices, stock, promotions, and policies must be re-verified before advising.";
-
 function commitmentAlerts(
 	brief: SessionResponse["call_brief"],
 	copy: {
 		promoExpired: (code: string, sku: string) => string;
-		reverify: string;
 	},
 ) {
 	if (!brief) return [];
-	const alerts = (brief.products_advised ?? [])
+	return (brief.products_advised ?? [])
 		.filter((item) => item.promo_code && item.promo_still_active === false)
 		.map((item) => copy.promoExpired(item.promo_code as string, item.sku));
-	if ((brief.stale_warnings ?? []).includes(REVERIFY_WARNING))
-		alerts.push(copy.reverify);
-	return alerts;
 }
 
 function CopilotComposer({ suggestion }: { suggestion: string }) {

@@ -18,6 +18,42 @@ TOPICS = {"returns", "warranty", "delivery", "promotions", "faq", "spec_applianc
 RESTRICTED = re.compile(r"y tế|chữa bệnh|điều trị|chẩn đoán|giá (?:sàn|nhập|vốn)|nhà cung cấp|nội bộ|supplier|wholesale cost", re.I)
 
 
+# Who fixes a gap. Only "knowledge" gaps can be closed by a reviewed supplement; the others are a
+# planner/tool-gate defect, an infrastructure failure, or a topic (price, stock, orders) that tools own.
+TRACKS = ("knowledge", "planner", "engineering", "out_of_scope")
+
+# A review must name the person. Shared or tool identities cannot carry an approval.
+_PLACEHOLDER_REVIEWERS = re.compile(
+    r"^(?:workspace|staff|admin|reviewer|assistant|ai|bot|claude|gpt|llm|system|detector|regression|test|unknown)$", re.I)
+REVIEWER_KINDS = {"staff", "cli"}
+
+
+def track(kind, topic):
+    if kind == "lookup_missing":
+        return "planner"
+    if kind == "technical_error":
+        return "engineering"
+    if topic not in TOPICS:
+        return "out_of_scope"
+    return "knowledge"
+
+
+def check_reviewer(reviewer, reviewer_kind):
+    """``staff``: the signed-in account the web proxy forwards (``staff:<username>``).
+    ``cli``: a name typed on the command line; reports count it as unverified, not as a staff review."""
+    reviewer = (reviewer or "").strip()
+    if reviewer_kind not in REVIEWER_KINDS:
+        raise ValueError("Reviewer kind must be staff or cli")
+    name = reviewer.split(":", 1)[1] if reviewer_kind == "staff" and reviewer.startswith("staff:") else reviewer
+    if reviewer_kind == "staff" and not reviewer.startswith("staff:"):
+        raise ValueError("A staff review must come from a signed-in staff account")
+    if reviewer_kind == "cli" and reviewer.lower().startswith("staff:"):
+        raise ValueError("Only the signed-in web review may record a staff account")
+    if not name.strip() or _PLACEHOLDER_REVIEWERS.match(name.strip()):
+        raise ValueError("The reviewer must be a named person, not a shared or tool identity")
+    return reviewer
+
+
 def words(text):
     text = unicodedata.normalize("NFD", text.casefold().replace("đ", "d"))
     return set(re.findall(r"[a-z0-9]+", "".join(c for c in text if not unicodedata.combining(c))))
@@ -169,9 +205,10 @@ class GapStore:
             return rows
 
     def review(self, gap_id, decision, reviewer, *, answer="", source="", checks=None,
-               reason="", sku=None, valid_from=None, valid_to=None, expected_updated_at=None):
-        if decision not in {"approve", "reject", "open"} or not reviewer.strip():
+               reason="", sku=None, valid_from=None, valid_to=None, expected_updated_at=None, reviewer_kind="cli"):
+        if decision not in {"approve", "reject", "open"} or not (reviewer or "").strip():
             raise ValueError("A reviewer and approve/reject/open decision are required")
+        reviewer = check_reviewer(reviewer, reviewer_kind)
         checks = checks or {}
         if not isinstance(checks, dict):
             raise ValueError("Checks must be an object")
@@ -205,7 +242,7 @@ class GapStore:
             from vectoriis.eval.trace_export import mask
             if decision == "approve" and mask(answer) != answer:
                 raise ValueError("Public supplements must not contain personal information or secrets")
-            review = {"reviewer": reviewer, "at": now(), "answer": answer, "source": source,
+            review = {"reviewer": reviewer, "reviewer_kind": reviewer_kind, "at": now(), "answer": answer, "source": source,
                       "checks": checks, "reason": reason, "sku": sku, "valid_from": valid_from, "valid_to": valid_to}
             status = {"approve": "approved", "reject": "rejected", "open": "open"}[decision]
             self.audit(c, gap_id, reviewer, decision, dict(row), {"status": status, "review": review})

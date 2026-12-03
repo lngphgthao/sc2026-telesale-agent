@@ -39,3 +39,27 @@ def test_karofi_context_and_sku():
     assert apply_domain_postprocessing("máy lọc nước kazo phi còn hàng") == "máy lọc nước karofi còn hàng"
     assert apply_domain_postprocessing("kazo phi") == "kazo phi"
     assert apply_domain_postprocessing("máy kazo phi không rõ mẫu") == "máy kazo phi không rõ mẫu"
+
+
+@pytest.mark.parametrize("phrase", [
+    "máy lọc nước carophy chín lỗi",
+    "máy lọc nước carophy chín lõi",
+    "máy lọc nước RO carophy 9 lõi",
+])
+def test_microphone_carophy_full_name_and_sku(phrase):
+    from vectoriis.modules.speech.entity_extraction import extract_turn_entities
+    source = f"bên em có {phrase} không"
+    text = apply_domain_postprocessing(source)
+    assert text == "bên em có máy lọc nước ro karofi 9 lõi không"
+    assert apply_domain_postprocessing(text) == text
+    products = ({"sku": "SKU-WF-RO9", "name": "Máy lọc nước RO Karofi 9 lõi"},)
+    entities, _ = extract_turn_entities(text, products=products)
+    assert entities["sku"] == "SKU-WF-RO9"
+
+
+@pytest.mark.parametrize("text", [
+    "carophy", "máy lọc nước carophy còn hàng",
+    "máy lọc nước carophy mười lõi", "máy lọc không khí carophy 9 lõi",
+])
+def test_carophy_requires_complete_nine_stage_context(text):
+    assert apply_domain_postprocessing(text) == text

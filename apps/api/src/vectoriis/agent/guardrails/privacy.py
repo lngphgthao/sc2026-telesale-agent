@@ -76,30 +76,46 @@ def abbreviate_phone(phone: str | None) -> str:
     return f"{digits[:3]}***{digits[-4:]}"
 
 
-class PrivacyVault:
-    def __init__(self):
-        self.forward: dict[str, str] = {}
-        self.reverse: dict[str, str] = {}
+# Giá trị model thật sự cần che: SĐT, mã định danh kênh, CCCD, số tài khoản. Tên, địa chỉ, email
+# model được thấy; log và trace vẫn che hết bằng vault đầy đủ.
+_MASKED_FOR_MODEL = {
+    "phone", "customer_phone", "customer_id", "zalo_id", "fb_id", "channel_identity",
+    "cccd", "account_number", "stk",
+}
 
-    def ref(self, value: str) -> str:
+
+class PrivacyVault:
+    """Đảo ngược được. ``llm_view()`` dùng chung bảng token nhưng chỉ che phần model không được thấy."""
+
+    def __init__(self, llm: bool = False, _shared=None):
+        self.forward, self.reverse, self.sensitive = _shared if _shared else ({}, {}, set())
+        self.llm = llm
+
+    def llm_view(self) -> "PrivacyVault":
+        return PrivacyVault(llm=True, _shared=(self.forward, self.reverse, self.sensitive))
+
+    def ref(self, value: str, sensitive: bool = True) -> str:
         if value in self.reverse:
             return value
         if value not in self.forward:
             token = f"[PRIVATE_{len(self.forward) + 1}]"
             self.forward[value] = token
             self.reverse[token] = value
+        if sensitive:
+            self.sensitive.add(value)
         return self.forward[value]
 
     def learn(self, value):
         if isinstance(value, dict):
             if value.get("key") in _KEYS and isinstance(value.get("value"), str):
-                self.ref(value["value"])
+                self.ref(value["value"], value["key"] in _MASKED_FOR_MODEL)
             person = any(k in value for k in ("customer_id", "customer_phone", "phone", "honorific"))
             for key, item in value.items():
+                masked = key in _MASKED_FOR_MODEL
                 if key in _KEYS and isinstance(item, dict) and isinstance(item.get("value"), str):
-                    self.ref(item["value"])
+                    self.ref(item["value"], masked)
                 if (key in _KEYS or key == "name" and person) and isinstance(item, str) and len(item.strip()) >= 2:
-                    self.ref(item.strip())
+                    self.ref(item.strip(), masked)
                 self.learn(item)
         elif isinstance(value, (list, tuple)):
             for item in value:
@@ -108,11 +124,15 @@ class PrivacyVault:
     def text(self, value: str) -> str:
         value = _SECRET.sub(r"\1=[SECRET]", value)
         value = _BANK.sub(lambda m: m[1] + self.ref(m[2]), value)
-        value = _ADDRESS.sub(lambda m: m[1] + self.ref(m[2]), value)
-        value = _ADDRESS_STREET.sub(lambda m: self.ref(m[0]), value)
-        for regex in (_PHONE, _EMAIL, _ID):
+        if not self.llm:
+            value = _ADDRESS.sub(lambda m: m[1] + self.ref(m[2], False), value)
+            value = _ADDRESS_STREET.sub(lambda m: self.ref(m[0], False), value)
+            value = _EMAIL.sub(lambda m: self.ref(m[0], False), value)
+        for regex in (_PHONE, _ID):
             value = regex.sub(lambda m: self.ref(m[0]), value)
         for original in sorted(self.forward, key=len, reverse=True):
+            if self.llm and original not in self.sensitive:
+                continue
             # A short bare name ("Thu", "Mai", "Sơn") is also an ordinary word ("thu hộ"): match its case exactly.
             word_like = original.isalpha() and len(original) <= 4
             value = re.sub(r"(?<!\w)" + re.escape(original) + r"(?!\w)", lambda _: self.forward[original], value,

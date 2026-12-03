@@ -54,6 +54,8 @@ class TurnRuntime:
     repair_steps: int = 0
     prefetch: dict = field(default_factory=dict)
     router_decision: dict = field(default_factory=dict)
+    # Where the open call's state came from: checkpoint, memory (no checkpointer) or events (rebuilt).
+    state_source: str | None = None
     qa_agent: dict = field(default_factory=dict)
     # Template acknowledgement: its own event, never part of the reply or of answer timing.
     on_ack: Callable[[str], None] | None = None

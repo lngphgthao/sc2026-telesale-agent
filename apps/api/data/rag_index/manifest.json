@@ -1,11 +1,11 @@
 {
   "collections": {
     "policies": {
-      "collection": "kb_policies_v7",
-      "version": 7,
+      "collection": "kb_policies_v9",
+      "version": 9,
       "corpus_sha": "112ff1438e0cf3f9032a0877604ae83315798d1ada6d775e37f7fe3c688978c5",
       "count": 79,
-      "bm25_dir": "bm25/kb_policies_v7",
+      "bm25_dir": "bm25/kb_policies_v9",
       "chunker_version": "combo-x1.1",
       "source": "policy-files",
       "embedding_model": "bge-m3",
@@ -16,7 +16,7 @@
           "max_length": 512
         }
       },
-      "previous": "kb_policies_v6",
+      "previous": "kb_policies_v8",
       "validation": {
         "ok": true,
         "recall@5": 100.0,
@@ -26,11 +26,11 @@
       }
     },
     "internal": {
-      "collection": "kb_internal_v5",
-      "version": 5,
-      "corpus_sha": "d5e28184a9bc2d44ae76ba4679cc10ac82640b29064991886e9df92cca60cd88",
+      "collection": "kb_internal_v7",
+      "version": 7,
+      "corpus_sha": "c34e51acf7b52348fe1e5bbbf47264744c2e17f44eec7fef887f09b95b1cf5ef",
       "count": 27,
-      "bm25_dir": "bm25/kb_internal_v5",
+      "bm25_dir": "bm25/kb_internal_v7",
       "chunker_version": "combo-x1.1",
       "source": "policy-files",
       "embedding_model": "bge-m3",
@@ -41,18 +41,18 @@
           "max_length": 512
         }
       },
-      "previous": "kb_internal_v4",
+      "previous": "kb_internal_v6",
       "validation": {
         "ok": true,
         "skipped": true
       }
     },
     "products": {
-      "collection": "kb_products_v6",
-      "version": 6,
-      "corpus_sha": "02a982b7296521a5b755cc0a2fdb47ada0c049b5d7b998a7de5a240b041986a7",
+      "collection": "kb_products_v8",
+      "version": 8,
+      "corpus_sha": "80304daf882c07926bf801187fc3f2c2a0dc8b62a580602bd21f604321f8cc03",
       "count": 40,
-      "bm25_dir": "bm25/kb_products_v6",
+      "bm25_dir": "bm25/kb_products_v8",
       "chunker_version": "combo-x1.1",
       "source": "supabase",
       "embedding_model": "bge-m3",
@@ -63,11 +63,12 @@
           "max_length": 512
         }
       },
-      "previous": "kb_products_v5",
+      "previous": "kb_products_v7",
       "validation": {
-        "ok": true
+        "ok": true,
+        "skipped": true
       }
     }
   },
-  "updated_at": "2026-11-28T10:37:34+0000"
+  "updated_at": "2026-12-02T07:45:37+0000"
 }

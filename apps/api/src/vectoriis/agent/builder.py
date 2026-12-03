@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from typing import Any, Callable, Dict, Literal
 
 from langgraph.graph import END, START, StateGraph
@@ -10,7 +11,7 @@ from langgraph.prebuilt import ToolNode
 
 logger = logging.getLogger(__name__)
 
-from vectoriis.agent.nodes.input_nodes import MAX_IDENTITY_ATTEMPTS, build_call_brief_node, refresh_call_brief_node, input_guardrail_node, normalize_input_node, request_identity_node, resolve_identity_node
+from vectoriis.agent.nodes.input_nodes import MAX_IDENTITY_ATTEMPTS, build_call_brief_node, input_guardrail_node, normalize_input_node, request_identity_node, resolve_identity_node
 from vectoriis.agent.nodes.persistence_nodes import persist_turn_node
 from vectoriis.agent.nodes.planner import plan_step_node
 from vectoriis.agent.nodes.prefetch import prefetch_node
@@ -139,7 +140,6 @@ def build_graph(checkpointer=None):
     add_node("resolve_identity", resolve_identity_node)
     add_node("request_identity", request_identity_node)
     add_node("build_call_brief", build_call_brief_node)
-    add_node("refresh_call_brief", refresh_call_brief_node)
     add_node("dispatch", dispatch_node)
     add_node("qa_agent", qa_agent.qa_agent_node)
     add_node("prefetch", prefetch_node)
@@ -198,6 +198,7 @@ class GraphRuntime:
 
     def __init__(self):
         self._graph = build_graph()
+        self.checkpointer = None
         self.checkpointer_enabled = False
 
     def invoke(self, *args, **kwargs):
@@ -209,18 +210,40 @@ class GraphRuntime:
     def astream(self, *args, **kwargs):
         return self._graph.astream(*args, **kwargs)
 
+    def get_state(self, *args, **kwargs):
+        return self._graph.get_state(*args, **kwargs)
+
     def install_checkpointer(self, checkpointer):
         self._graph = build_graph(checkpointer=checkpointer)
+        self.checkpointer = checkpointer
         self.checkpointer_enabled = True
+
+    def forget_thread(self, thread_id: str) -> None:
+        """Drop the saved state of a finished call."""
+        if self.checkpointer is not None and thread_id:
+            self.checkpointer.delete_thread(thread_id)
 
 
 graph = GraphRuntime()
 _chat_graph = None
 
 
+def chat_checkpoint_enabled() -> bool:
+    """The chat path saves the open call per session when a persistent checkpointer is installed."""
+    return graph.checkpointer_enabled and os.getenv("CHAT_CHECKPOINTER", "on").strip().lower() not in {
+        "0", "false", "no", "off"}
+
+
 def chat_graph():
-    """Turn graph with no checkpoint read or write on the request path."""
+    """The turn graph for API requests.
+
+    With a checkpointer the call state is saved once per turn (``durability="exit"``) under
+    ``thread_id = session_id`` and reloaded on the next turn, also after a restart or on another
+    worker. Without one (tests, CHAT_CHECKPOINTER=off) the open call lives in process memory.
+    """
     global _chat_graph
+    if chat_checkpoint_enabled():
+        return graph
     if _chat_graph is None:
         _chat_graph = build_graph(None)
     return _chat_graph

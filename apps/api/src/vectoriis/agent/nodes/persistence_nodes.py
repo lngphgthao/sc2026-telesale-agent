@@ -591,7 +591,7 @@ def summarize_session(events: List[Dict[str, Any]]) -> Optional[str]:
     try:
         instruction, prompt_client = production_text(SESSION_SUMMARY, SUMMARY_PROMPT)
         # The summary model is external: it sees tokens, the stored sentence gets the values back.
-        vault = PrivacyVault()
+        vault = PrivacyVault().llm_view()
         with link_prompt(prompt_client):
             response = model.invoke([
                 SystemMessage(content=instruction),

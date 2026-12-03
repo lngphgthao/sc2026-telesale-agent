@@ -3118,6 +3118,8 @@ def order_status(
             selected = "order_id, customer_id, order_date, status"
             if "delivery_address" in order_columns:
                 selected += ", delivery_address"
+            if "payment" in order_columns:
+                selected += ", payment"
             if tracking_column in order_columns:
                 selected += f", {tracking_column}"
             if amount_column in order_columns:
@@ -3181,6 +3183,10 @@ def order_status(
                         "total_vnd": amount,
                         "tracking_number": tracking,
                         "total_amount_vnd": amount,
+                        # Selected above but never returned: "giao đến đâu" had no evidence to answer from.
+                        "delivery_address": row.get("delivery_address"),
+                        # Payment method of the order (e.g. COD): without it "thanh toán kiểu gì" has no answer.
+                        "payment": row.get("payment"),
                         "currency": row.get("currency"),
                         "items": [dict(item) for item in items],
                     }

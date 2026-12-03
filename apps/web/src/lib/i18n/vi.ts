@@ -440,6 +440,8 @@ export const vi: Messages = {
 		inputAria: "Tin nhắn của bạn",
 		placeholderConnecting: "Đang kết nối…",
 		placeholderWaiting: "Đang chờ trợ lý trả lời…",
+		busyNotice: "Trợ lý đang xử lý tin trước. Tin của bạn vẫn được giữ lại, hãy bấm Gửi lại sau giây lát.",
+		connectingNotice: "Đang kết nối với trợ lý. Tin của bạn vẫn được giữ lại, hãy bấm Gửi lại sau giây lát.",
 		send: "Gửi",
 		endSession: "Kết thúc phiên",
 		productCard: {
@@ -634,8 +636,6 @@ export const vi: Messages = {
 			commitTitle: "Cảnh báo trước khi cam kết",
 			promoExpired: (code, sku) =>
 				`Ưu đãi ${code} cho ${sku} đã hết hạn. Không báo lại như ưu đãi đang chạy.`,
-			reverify:
-				"Giá, tồn kho, khuyến mãi và chính sách trong bộ nhớ cũ phải được kiểm tra lại trước khi báo cho khách.",
 			useReply: "Dùng câu này ↗",
 			noSuggestion: "Call Brief chưa có gợi ý cho phiên này.",
 			replyPlaceholder: "Soạn câu trả lời cho khách…",
@@ -779,8 +779,6 @@ export const vi: Messages = {
 			meetsTarget: "Đạt",
 			missesTarget: "Chưa đạt",
 			measuredTitle: "Đã đo",
-			liveTitle: "Thống kê phiên trực tiếp",
-			liveNote: "Số từ các phiên trong hệ thống hiện tại; độc lập với lần chạy eval ở trên.",
 			measuredNote:
 				"Số chỉ số đã có giá trị đo thật trên tổng số chỉ số đề bài yêu cầu.",
 			metricColumn: "Chỉ số",

@@ -1,10 +1,8 @@
 "use client";
 
 import summary from "@/features/evaluation/data/eval-summary.json";
-import { DataStatus, LIST_MAX_AGE_MS, useApiResource } from "@/lib/api/api-data";
 import { useI18n } from "@/lib/i18n/provider";
 import { Icon } from "@/components/ui/icons";
-import type { SessionStats } from "@/types/api";
 
 type Copy = ReturnType<typeof useI18n>["t"]["workspace"]["evaluation"];
 
@@ -204,24 +202,22 @@ export function EvaluationView() {
 	const copy = t.workspace.evaluation;
 	const number = (value: number, digits = 1) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
 	const percent = (value: number) => number(value) + "%";
-	const stats = useApiResource<SessionStats>("/api/sessions/stats", undefined, LIST_MAX_AGE_MS);
-	const latency = stats.data?.latency;
-	const calls = stats.data?.calls_to_close;
 
+	const ccr: Metric = { key: "ccr", label: copy.ccr, note: copy.ccrNote, value: summary.system.ccr, unit: "%", max: 100 };
+	const rqr: Metric = { key: "rqr", label: copy.rqr, note: copy.rqrNote, value: summary.system.rqr, unit: "%", max: 100 };
 	const m1: Metric[] = [
-		{ key: "ccr", label: copy.ccr, note: copy.ccrNote, value: summary.system.ccr, unit: "%", max: 100 },
+		rqr,
 		{ key: "tsr", label: copy.tsr, note: copy.tsrNote, value: summary.system.tsr, unit: "%", max: 100, target: { op: "min", value: 70 } },
 		{ key: "hr", label: copy.hr, note: copy.hrNote, value: summary.system.hr, unit: "%", max: 20 },
 		{ key: "hrPrice", label: copy.hrPrice, note: copy.hrPriceNote, value: summary.system.hr_price, unit: "%", max: 20, target: { op: "max", value: 5 } },
 	];
-	const rqr: Metric = { key: "rqr", label: copy.rqr, note: copy.rqrNote, value: summary.system.rqr, unit: "%", max: 100 };
 	const rqrDrop: Metric = {
 		key: "rqrDrop", label: copy.rqrDrop, note: copy.rqrDropNote, value: summary.rqr_relative_reduction, unit: "%", max: 100,
 		target: { op: "min", value: 40 },
 	};
 	const asr: Metric[] = [
-		{ key: "wer", label: copy.wer, note: copy.werNote, value: null, unit: "%", max: 40 },
-		{ key: "cer", label: copy.cer, note: copy.cerNote, value: null, unit: "%", max: 40 },
+		{ key: "wer", label: copy.wer, note: copy.werNote, value: summary.asr?.wer ?? null, unit: "%", max: 40 },
+		{ key: "cer", label: copy.cer, note: copy.cerNote, value: summary.asr?.cer ?? null, unit: "%", max: 40 },
 		{ key: "entityPhone", label: copy.entityPhone, note: copy.entityPhoneNote, value: null, unit: "%", max: 100 },
 		{ key: "entityMoney", label: copy.entityMoney, note: copy.entityMoneyNote, value: null, unit: "%", max: 100 },
 	];
@@ -235,8 +231,8 @@ export function EvaluationView() {
 		{ key: "recall5", label: copy.recall5, note: copy.ragOldNote(summary.rag.questions, summary.rag.measured_on), value: summary.rag.recall_at_5, unit: "%", max: 100 },
 		{ key: "agreement", label: copy.agreement, note: copy.agreementNote, value: null, unit: "%", max: 100 },
 	];
-	const all = [rqr, rqrDrop, ...m1, ...asr, ...voice, ...m2];
-	// Coverage counts offline metrics; live statistics are separate below.
+	const all = [ccr, rqrDrop, ...m1, ...asr, ...voice, ...m2];
+	// Coverage counts offline metrics.
 	const evalLatencies = [summary.latency_ms.ttft_p95, summary.latency_ms.answer_p95, summary.latency_ms.total_p95];
 	const measured = all.filter((m) => m.value != null).length + evalLatencies.filter((v) => v != null).length + 3;
 	const total = all.length + evalLatencies.length + 3;
@@ -276,7 +272,7 @@ export function EvaluationView() {
 			<Group title={copy.m1Title} sub={copy.m1Sub}>
 				<div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.4fr_1fr_1fr]">
 					<div className="grid gap-3 lg:row-span-2">
-						<MetricTile metric={rqr} copy={copy} hero />
+						<MetricTile metric={ccr} copy={copy} hero />
 						<MetricTile metric={rqrDrop} copy={copy} />
 					</div>
 					{m1.map((metric) => (
@@ -370,18 +366,6 @@ export function EvaluationView() {
 							<p className="m-0 mt-0.5 text-xs text-muted">{copy.costValueNote(number(summary.cost_per_call_usd.off_peak, 4))}</p>
 						</div>
 						<b className="font-display text-[28px] leading-none font-semibold tabular-nums text-ink">${number(summary.cost_per_call_usd.peak, 4)}</b>
-					</div>
-				</div>
-			</Group>
-			<Group title={copy.liveTitle} sub={copy.liveNote}>
-				<DataStatus loading={stats.loading && !stats.data} error={stats.error} />
-				<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-					<LatencyTrack label={copy.ttft} note={copy.ttftNote(latency?.ttft_samples ?? 0)} p50={latency?.ttft_p50_ms} p95={latency?.ttft_p95_ms} target={3000} copy={copy} />
-					<LatencyTrack label={copy.total} note={copy.totalNote(latency?.samples ?? 0)} p50={latency?.p50_ms} p95={latency?.p95_ms} target={8000} copy={copy} />
-					<div className="rounded-[20px] border border-line bg-panel p-4">
-						<h3 className="m-0 text-sm font-semibold text-ink">{copy.callsToClose}</h3>
-						<p className="mt-1 text-xs text-muted">{copy.callsNote(calls?.customers ?? 0)}</p>
-						<b className="font-display text-2xl tabular-nums text-ink">{calls?.average != null ? copy.callsValue(calls.average) : copy.unavailable}</b>
 					</div>
 				</div>
 			</Group>

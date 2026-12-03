@@ -14,7 +14,7 @@ from typing import Any, Callable, Dict, List, Optional
 from langchain_core.messages import HumanMessage, ToolMessage, messages_from_dict
 
 from vectoriis.agent.timing import current_timing, timed, timing_span
-from vectoriis.agent.builder import chat_graph, graph
+from vectoriis.agent.builder import chat_checkpoint_enabled, chat_graph, graph
 from vectoriis.agent.trace import GraphTrace, new_run_id
 from vectoriis.modules.memory.working.postgres_store import SessionEndedError, SessionNotFoundError, SessionOwnershipError, get_postgres_memory_store
 from vectoriis.common.identifiers import is_valid_turn_id
@@ -32,8 +32,8 @@ _live_lock = Lock()
 
 
 def remember_live_session(session_id: str | None, state: Dict[str, Any] | None) -> None:
-    """Keep the open call in this process so the next turn does not read the checkpoint."""
-    if not session_id or not isinstance(state, dict) or not state.get("messages"):
+    """Keep the open call in this process when no checkpointer saves it."""
+    if not session_id or not isinstance(state, dict) or not state.get("messages") or chat_checkpoint_enabled():
         return
     kept = dict(state)
     kept.pop("_execution_status", None)
@@ -59,11 +59,49 @@ def take_live_session(session_id: str | None) -> Dict[str, Any] | None:
 
 
 def forget_live_session(session_id: str | None) -> None:
-    """Bỏ live state trong process khi phiên bị đóng hoặc xóa."""
+    """Bỏ live state (trong process và checkpoint) khi phiên bị đóng hoặc xóa."""
     if not session_id:
         return
     with _live_lock:
         _live_sessions.pop(session_id, None)
+    if chat_checkpoint_enabled():
+        try:
+            graph.forget_thread(session_id)
+        except Exception:
+            logger.warning("Could not delete the checkpoint of session %s", session_id, exc_info=True)
+
+
+def thread_config(config: Optional[Dict[str, Any]], session_id: str) -> Dict[str, Any]:
+    """Run config with ``thread_id = session_id`` so the checkpointer keys the call by its session."""
+    config = dict(config or {})
+    config["configurable"] = {**(config.get("configurable") or {}), "thread_id": session_id}
+    return config
+
+
+def open_call_state(session_id: str | None) -> tuple[Dict[str, Any] | None, str]:
+    """State of the call still open: ``(state, source)``, source ``checkpoint``, ``memory`` or ``events``.
+
+    The checkpoint is the record when a checkpointer is installed: it survives a restart and is the
+    same on every worker. ``events`` means the caller rebuilds history from the persisted turns."""
+    if not session_id:
+        return None, "events"
+    if chat_checkpoint_enabled():
+        try:
+            snapshot = graph.get_state(thread_config(None, session_id))
+            values = dict(getattr(snapshot, "values", None) or {})
+        except Exception:
+            logger.warning("Could not read the checkpoint of session %s", session_id, exc_info=True)
+            values = {}
+        if values.get("messages") and not values.get("session_ended"):
+            values["messages"] = list(values["messages"])
+            values["customer_info"] = dict(values.get("customer_info") or {})
+            values["current_call_context"] = dict(values.get("current_call_context") or {})
+            return values, "checkpoint"
+        return None, "events"
+    live = take_live_session(session_id)
+    if live and live.get("messages"):
+        return live, "memory"
+    return None, "events"
 
 
 def normalize_channel(channel: Optional[str]) -> str:
@@ -316,12 +354,13 @@ def _invoke_customer_turn_impl(
                 return {**cached, "messages": [AIMessage(content=reply)], "_replayed": True}
             runtime.execution_claimed = True
 
-    live = take_live_session(active_session_id)
-    if live and live.get("messages"):
+    live, state_source = open_call_state(active_session_id)
+    if runtime:
+        runtime.state_source = state_source
+    if live:
         events = []
         history = []
     else:
-        live = None
         events = memory_store.get_session_events(
             active_session_id,
             customer_id=effective_customer_id,
@@ -401,8 +440,8 @@ def _invoke_customer_turn_impl(
         "historical_call_brief": (events[-1].get("payload", {}).get("historical_call_brief") if events else None),
         "current_call_context": (events[-1].get("payload", {}).get("current_call_context", {}) if events else {}),
         }
-    # The open call lives in memory. A checkpoint read is only for a process restart,
-    # and that restart rebuilds history from the persisted turns above.
+    # The open call comes from its checkpoint (or process memory without a checkpointer). A session
+    # with neither, such as one opened before the checkpointer existed, is rebuilt from its turns above.
     from vectoriis.integrations.langfuse.tracing import customer_turn_trace
 
     run_id = new_run_id()
@@ -413,7 +452,8 @@ def _invoke_customer_turn_impl(
     trace.run_start(
         mode="api_turn",
         channel=normalized_channel,
-        checkpointer=bool(getattr(graph, "checkpointer_enabled", False)),
+        checkpointer=chat_checkpoint_enabled(),
+        state_source=state_source,
         thread=active_session_id,
     )
     final_state: Optional[Dict[str, Any]] = None
@@ -431,7 +471,7 @@ def _invoke_customer_turn_impl(
             with timing_span("graph"):
                 for mode, payload in chat_graph().stream(
                     initial_state,
-                    traced["config"],
+                    thread_config(traced["config"], active_session_id),
                     stream_mode=["values", "debug"],
                     durability="exit",
                 ):

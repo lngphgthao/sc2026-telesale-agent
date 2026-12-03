@@ -22,6 +22,15 @@ logger = logging.getLogger(__name__)
 VN_TIME = timezone(timedelta(hours=7))
 ROOT = REPO_ROOT
 
+# Người chưa được cấp quyền nhận một câu trả lời, không phải im lặng. Câu này không nêu mã mời hay ID nào.
+DENIED_TEXT = (
+    "Bạn chưa được cấp quyền dùng trợ lý này. "
+    "Nếu bạn có link mời, hãy mở lại link đó và bấm Start; nếu không, vui lòng liên hệ người quản trị."
+)
+# Mỗi người chỉ nhận câu trên một lần trong khoảng này, để người lạ không dùng bot để spam.
+DENIED_COOLDOWN_SECONDS = 600
+DENIED_MAX_TRACKED = 1000
+
 
 class TelegramError(RuntimeError):
     """Chỉ chứa mã lỗi, không chứa URL có bot token hoặc payload khách."""
@@ -178,7 +187,7 @@ class TelegramAdapter:
         self.allowed_users = allowed_users
         self.invite_code = invite_code
         self.public_access = public_access
-
+        self._denied_at: dict[int, float] = {}
     def is_allowed(self, message: Message) -> bool:
         """Allowlist, link mời ``/start <mã>``, hoặc mọi user private khi public."""
         if self.public_access:
@@ -197,6 +206,28 @@ class TelegramAdapter:
             return True
         return False
 
+    def deny(self, message: Message) -> None:
+        """Báo cho người chưa được cấp quyền, tối đa một lần mỗi DENIED_COOLDOWN_SECONDS.
+
+        Không tạo phiên, không gọi backend, không ghi gì ngoài bộ nhớ. Lỗi gửi (ví dụ người dùng đã chặn
+        bot) chỉ được ghi log: một câu từ chối không được làm dừng vòng polling của người khác."""
+        now = time.monotonic()
+        last = self._denied_at.get(message.sender.id)
+        if last is not None and now - last < DENIED_COOLDOWN_SECONDS:
+            return
+        if len(self._denied_at) >= DENIED_MAX_TRACKED:
+            self._denied_at = {user: at for user, at in self._denied_at.items()
+                               if now - at < DENIED_COOLDOWN_SECONDS}
+            if len(self._denied_at) >= DENIED_MAX_TRACKED:
+                return  # Bị quét: bỏ qua thay vì để bộ nhớ lớn dần.
+        # Ghi mốc trước khi gửi: gửi lỗi cũng không bị thử lại ngay ở tin kế tiếp.
+        self._denied_at[message.sender.id] = now
+        try:
+            self.telegram.send(message.chat.id, DENIED_TEXT)
+            logger.info("Đã báo một người dùng chưa được cấp quyền.")
+        except TelegramError as error:
+            logger.warning("Không gửi được thông báo chưa cấp quyền (%s).", error)
+
     def post(self, path: str, payload: dict) -> dict:
         response = self.backend.post(path, json=payload)
         response.raise_for_status()
@@ -206,7 +237,10 @@ class TelegramAdapter:
         """Chỉ private chat; Telegram ID không được coi là customer_id/SĐT."""
         message = update.message
         if (message is None or message.chat.type != "private" or message.sender.is_bot
-                or message.chat.id != message.sender.id or not self.is_allowed(message)):
+                or message.chat.id != message.sender.id):
+            return
+        if not self.is_allowed(message):
+            self.deny(message)
             return
         if not self.state.claim(update.update_id):
             logger.warning("Bỏ update đã claim; không tự chạy lại write chưa rõ kết quả.")
@@ -235,7 +269,7 @@ class TelegramAdapter:
         command = text.split(maxsplit=1)[0].split("@")[0] if text else ""
         if command in {"/start", "/help"}:
             self.telegram.send(chat_id,
-                "Xin chào, tôi là trợ lý AI của SC2026. Bạn có thể nhắn để được tư vấn. "
+                "Xin chào, tôi là trợ lý AI của Vectoriis. Bạn có thể nhắn để được tư vấn. "
                 "Dùng /end để kết thúc và ghi nhớ phiên; /new để mở phiên mới. "
                 "Bản này hỗ trợ tin nhắn văn bản trong chat riêng.")
             return

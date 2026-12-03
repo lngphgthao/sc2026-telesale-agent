@@ -99,6 +99,7 @@ class GraphTrace:
         channel: Optional[str] = None,
         checkpointer: Optional[bool] = None,
         thread: Optional[str] = None,
+        state_source: Optional[str] = None,
     ) -> None:
         parts = ["START", f"mode={mode}"]
         if channel:
@@ -111,6 +112,8 @@ class GraphTrace:
             parts.append(f"turn={sanitize(str(self.turn_id), 40)}")
         if checkpointer is not None:
             parts.append(f"checkpointer={'on' if checkpointer else 'off'}")
+        if state_source:
+            parts.append(f"state={state_source}")
         self._emit(" ".join(parts))
 
     def run_end(self, status: str = "success", extra: Optional[str] = None) -> None:

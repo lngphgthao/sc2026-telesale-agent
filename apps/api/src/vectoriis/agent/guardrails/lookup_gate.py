@@ -42,6 +42,7 @@ def lookup_questions(items, customer_text):
 def _asks_about_order(text):
     return bool(re.search(
         r"\b(?:don|van don|giao hang|nhan hang|dat hang|tracking|ship)\b|hang.*(?:den|toi)|bao gio.*(?:giao|den|toi)|"
+        r"giao\s+(?:den|toi|ve|o)\s+dau|"
         r"\bconfirm\b|xac nhan (?:giup|cho|lai|xem)|da (?:dat|len don|chot) (?:chua|roi)", norm(text)))
 
 

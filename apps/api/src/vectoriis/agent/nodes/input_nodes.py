@@ -265,17 +265,6 @@ def _real_name(value: Any) -> Optional[str]:
     return cleaned
 
 
-# Common Vietnamese lead-ins before a name, e.g. "mình tên Lan", "tôi là Minh".
-_NAME_PATTERNS = [
-    r"(?<![^\W_])(?:cô|co|chú|chu|bác|bac|dì|di|chị|chi|anh|em|c)\s+(?:tên\s+)?là\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
-    r"(?<![^\W_])(?:chị|anh|cô|chú|bác)\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,3}?)\s+(?:đây|day)\b",
-    r"(?<![^\W_])(?:m(?:i|ì)nh|t(?:o|ô)i|tớ|to|em|anh|ch(?:i|ị))\s+t(?:e|ê)n\s+(?:l(?:a|à)\s+)?([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
-    r"(?<![^\W_])(?:t(?:e|ê)n\s+(?:m(?:i|ì)nh|t(?:o|ô)i|em|anh|ch(?:i|ị))\s+(?:l(?:a|à)\s+)?)([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
-    r"(?<![^\W_])(?:t(?:o|ô)i|m(?:i|ì)nh|em|anh|ch(?:i|ị))\s+l(?:a|à)\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
-    r"(?<![^\W_])(?:t(?:e|ê)n\s*(?:l(?:a|à)|:)?\s*)([^\W\d_]+(?:\s+[^\W\d_]+){0,3})",
-]
-
-
 def _clean_name_candidate(candidate: str, self_honorifics=()) -> Optional[str]:
     name = _clean_whitespace(candidate or "").strip(" .,;:!?-")
     if not name or len(name) > 40:
@@ -305,63 +294,26 @@ def _clean_name_candidate(candidate: str, self_honorifics=()) -> Optional[str]:
     return " ".join(valid_tokens).title()
 
 
-def _extract_name(text: str, strong_only: bool = False) -> Optional[str]:
-    """Pull a customer name out of free text.
+def _model_name(candidate: Any, text: str) -> Optional[str]:
+    """The intake model's customer_name, accepted only when it is written in the message.
 
-    strong_only=True accepts explicit self-introductions only ("cô là Loan", "tên tôi là Lan",
-    "chị Hoa đây"); the loose "tên X" pattern and the bare-name fallback are skipped. Use it when the
-    bot did not just ask for a name, so ordinary sentences are never read as one."""
-    cleaned = _clean_whitespace(text or "")
-    if not cleaned:
-        return None
-
-    m = _PHONE_RE.search(cleaned)
-    text_without_phone = cleaned
-    if m:
-        text_without_phone = cleaned[:m.start()] + " " + cleaned[m.end():]
-
-    # A leading title is removable only with explicit self-reference in this sentence.
-    titles = r"cô|co|chú|chu|bác|bac|dì|di|chị|chi|anh|em"
-    self_honorifics = {m.group(1).casefold() for m in re.finditer(
-        rf"\b(?:số điện thoại|so dien thoai)\s+({titles})\b",
-        text_without_phone, re.I)}
-    self_honorifics.update(m.group(1).casefold() for m in re.finditer(
-        rf"\b({titles})\s+(?:là|la|tên|ten)\b", text_without_phone, re.I))
-
-    for pattern in (_NAME_PATTERNS[:-1] if strong_only else _NAME_PATTERNS):
-        match = re.search(pattern, text_without_phone, flags=re.IGNORECASE)
-        if match:
-            if pattern == _NAME_PATTERNS[3] and not re.search(r"\b(?:là|la)\b", match.group(0), re.I):
-                # "Tên Anh Thư" names a person; it is not self-reference by "anh".
-                continue
-            name = _clean_name_candidate(match.group(1), self_honorifics)
-            if name:
-                return name
-
-    if strong_only:
-        return None
-
-    stripped = re.sub(
-        r"(?i)\b(s(?:đ|d)t|s(?:ố|o)\s*(?:đ|d)i(?:ệ|e)n\s*tho(?:ạ|a)i|phone|d(?:ạ|a)|v(?:â|a)ng)\b",
-        " ",
-        text_without_phone,
-    )
-    stripped = _clean_whitespace(stripped).strip(" ,.;:-_")
-    conversational = re.search(r"\b(?:nó|cháu|bé|thích|màu|ngân sách|vừa|này|kia|rồi|vậy|cũng|với|xin|giúp|tạm|đợi|đang)\b", stripped, re.I)
-    candidate = _clean_name_candidate(stripped) if not conversational and re.fullmatch(r"[^\W\d_]+(?:\s+[^\W\d_]+){0,3}", stripped) else None
-    if candidate:
-        not_names = {"tư vấn", "tu van", "xem", "mua", "hoi", "hỏi", "giá", "gia", "máy lọc", "may loc", "cô tính", "chị muốn", "cần", "còn", "đã", "hết", "thôi", "chốt", "được", "ok"}
-        if not any(nn in candidate.lower() for nn in not_names):
-            return candidate
-
+    A name the model guessed from context therefore cannot change the identity."""
+    candidate = str(candidate or "").strip()
+    if candidate and candidate.casefold() in (text or "").casefold():
+        return _clean_name_candidate(candidate)
     return None
+
+
+def _stated_name(state: AgentState, text: str) -> Optional[str]:
+    """Name the customer gave for themselves in this turn, as split out by the intake model."""
+    return _model_name(state.get("intake_customer_name"), text)
 
 
 INTAKE_ACTIONS = ("refuse_restricted", "handoff_medical", "handoff_human", "greetings_other", "disclose_ai", "proceed")
 
 INTAKE_PROMPT = """
 You classify one customer message before any CRM lookup or business tool.
-Return only a JSON object: {"action":"...","reply":"...","lookups":[],"normalized":"...","unclear":false}
+Return only a JSON object: {"action":"...","reply":"...","lookups":[],"normalized":"...","unclear":false,"customer_name":""}
 The user message may also give input_mode, previous_assistant_reply, current_product and products_in_call
 (catalog names already discussed in this call). They are context for reading the message only; never
 classify or answer them.
@@ -388,6 +340,13 @@ product or brand name. For any action other than proceed, use "".
 "unclear" is true only when input_mode is asr_transcript and part of the request still has no clear meaning
 after repair (garbled or cut-off words you could not repair from the sound or the context). Then keep those words as heard and do not fill
 them in from the context. A short reply to the assistant's question is clear.
+"customer_name" is the name the customer gives for themselves in this message ("em tên Lan", "tôi là Minh",
+"anh Hùng đây", "số điện thoại cô là 09..., cô tên Hoa"), without honorifics such as anh, chị, cô, chú, and
+without a phone number or other words around it. When previous_assistant_reply asks for the customer's name,
+a short reply that is only a name ("Hoa", "chị Hoa", "Nguyễn Thị Hoa") is that name. Use "" when the message
+gives no name for the speaker. A name inside a product or shop name (Hoa Sen), or the name of a staff member
+or another person, is not the customer's name. Never guess a name from context or from
+previous_assistant_reply; copy it exactly as written in the message. Fill it for every action.
 For proceed, list each independent factual question that requires a read tool.
 Each entry is {"query":"exact contiguous words from the customer message","kind":"policy|price|stock|order","topic":"faq"}.
 Use policy for public shop information and policies even when you have never seen the subject before.
@@ -400,12 +359,17 @@ Write a short Vietnamese refusal without naming any internal information categor
 In every reply use the honorific given, or the one the customer uses for themselves (cô, chú, anh, chị), else "mình".
 In every reply you call yourself "em"; "mình" only ever means the customer.
 
+
 handoff_medical: the customer asks about illness, medicine, treatment, or a medical effect.
 Write a short Vietnamese sentence that you cannot give medical advice and will transfer the call. Do not recommend a product.
 
 handoff_human: the customer explicitly asks to speak with a person (gặp nhân viên, chuyển máy cho người thật). Choose this even when the same message also asks whether you are a human or an AI.
 Frustration, impatience, repeated calls ("gọi lần ba rồi"), urgency, or "chốt luôn đi" are proceed, not handoff_human.
 reply must be an empty string.
+
+A question about the customer themselves ("em biết tên anh không", "em nhớ chị tên gì", "số điện thoại của tôi", "địa chỉ
+của tôi", "đơn của tôi", "lần trước tôi hỏi gì") is always proceed, never greetings_other or disclose_ai: the
+assistant that sees the customer's record answers it.
 
 greetings_other: a greeting, small talk, or a message unrelated to ordering, buying, product advice, returns, delivery, price, stock, promotion, or payment.
 Also choose this when character_count is 0 or greater than 6000.
@@ -461,6 +425,8 @@ def _parse_intake(content: str) -> Dict[str, Any]:
     if action == "proceed":
         result["normalized"] = str(payload.get("normalized") or "").strip()
         result["unclear"] = payload.get("unclear") is True
+    name = payload.get("customer_name")
+    result["customer_name"] = _clean_whitespace(name) if isinstance(name, str) else ""
     return result
 
 
@@ -597,12 +563,12 @@ def classify_intake(text: str, context: Dict[str, Any] | None = None) -> Dict[st
 _IDENTITY_PENDING_STATUSES = {"needs_input", "not_found", "ambiguous", "identity_conflict", "invalid_input"}
 
 
-def _is_identity_reply(state: AgentState, text: str) -> bool:
+def _is_identity_reply(state: AgentState, text: str, customer_name: Any = None) -> bool:
     """True when the message supplies a phone number, or a name while the bot is waiting for one."""
     if _extract_phone(text):
         return True
     waiting = bool(state.get("missing_identity_fields")) or state.get("identity_status") in _IDENTITY_PENDING_STATUSES
-    return waiting and _extract_name(text) is not None
+    return waiting and _model_name(customer_name, text) is not None
 
 
 def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
@@ -634,12 +600,12 @@ def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
     if choice["action"] == "handoff_human" and not asks_for_person(text):
         # Frustration, repeat calls or "chốt luôn đi" are not a request for a person: keep selling.
         choice = {**choice, "action": "proceed", "reply": ""}
-    if choice["action"] == "greetings_other" and _is_identity_reply(state, text):
+    if choice["action"] == "greetings_other" and _is_identity_reply(state, text, choice.get("customer_name")):
         # The intake model sees one message and not the bot's question, so a reply that only gives
         # name/phone reads as small talk. It must reach resolve_identity instead.
         choice = {**choice, "action": "proceed", "reply": "", "normalized": text}
     if (choice["action"] == "proceed" and choice.get("unclear") and state.get("input_mode") == "asr_transcript"
-            and not _is_identity_reply(state, text)):
+            and not _is_identity_reply(state, text, choice.get("customer_name"))):
         # Speech recognition returned words nobody can act on: ask again instead of guessing an answer.
         return {"input_valid": True, "input_handled": True, "intake_action": "unclear_speech",
                 "messages": [AIMessage(content=_UNCLEAR_SPEECH)], "reply_source": "intake",
@@ -651,13 +617,16 @@ def input_guardrail_node(state: AgentState) -> Dict[str, Any]:
                            lookup_repair_used=False, lookup_repair_pending=False, unanswered_lookup_questions=[])
     if action == "proceed":
         return {"input_valid": True, "input_handled": False, "intake_action": action,
-                "intake_normalized": choice.get("normalized") or "", **session_context}
-    if action == "handoff_medical":
+                "intake_normalized": choice.get("normalized") or "",
+                "intake_customer_name": choice.get("customer_name") or "", **session_context}
+    if action in {"handoff_medical", "handoff_human"}:
+        # These actions skip normalize_input, the only node that stores this turn's text. Without it
+        # handoff_gate and the escalation reason read the PREVIOUS turn's text: a medical question
+        # after a greeting was refused as "the customer did not ask about illness" and the call failed.
+        current = {**(state.get("current_call_context") or {}), "original_text": text, "normalized_text": text}
         return {"input_valid": True, "input_handled": True, "intake_action": action,
-                "guardrail_feedback": "medical", **session_context}
-    if action == "handoff_human":
-        return {"input_valid": True, "input_handled": True, "intake_action": action,
-                "guardrail_feedback": "human_requested", **session_context}
+                "guardrail_feedback": "medical" if action == "handoff_medical" else "human_requested",
+                "current_call_context": current, **session_context}
     reply = choice["reply"] or _INTAKE_FALLBACK[action]
     return {"input_valid": True, "input_handled": True, "intake_action": action,
             "messages": [AIMessage(content=reply)], "reply_source": "intake", **session_context}
@@ -793,7 +762,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
         or state.get("missing_identity_fields")
         or state.get("identity_status") in {"needs_input", "not_found", "ambiguous", "identity_conflict", "invalid_input"}
     )
-    explicit_name = _extract_name(original, strong_only=not asked_identity)
+    explicit_name = _stated_name(state, original)
     stored_valid_phone = _normalize_phone(context.get("phone")) if context.get("phone") else None
     if not _is_valid_phone(stored_valid_phone):
         stored_valid_phone = None
@@ -860,7 +829,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     # in the current message when the previous identity needs clarification.
     brief_fallback = {} if identity_changed else dict(state.get("call_brief") or {})
 
-    extracted_name = _extract_name(raw_text or text, strong_only=not asked_identity)
+    extracted_name = _stated_name(state, raw_text or text)
 
     if extracted_name and (
         "name" in missing_fields
@@ -981,7 +950,7 @@ def resolve_identity_node(state: AgentState) -> Dict[str, Any]:
     context["phone"] = normalized_phone
 
     known = known_customer_for_phone(normalized_phone)
-    stated_name = _extract_name(raw_text or text, strong_only=not asked_identity)
+    stated_name = _stated_name(state, raw_text or text)
     known_name = _real_name((known or {}).get("customer_name"))
     same_person = not stated_name or not known_name or stated_name.casefold() == known_name.casefold()
     if known and known.get("customer_id") and same_person and not identity_changed and not conflict_pending:

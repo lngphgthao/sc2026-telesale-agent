@@ -462,6 +462,8 @@ export const en = {
 		inputAria: "Your message",
 		placeholderConnecting: "Connecting…",
 		placeholderWaiting: "Waiting for the assistant…",
+		busyNotice: "The assistant is still handling your last message. Your text is kept: press Send again in a moment.",
+		connectingNotice: "Still connecting to the assistant. Your text is kept: press Send again in a moment.",
 		send: "Send",
 		endSession: "End session",
 		productCard: {
@@ -656,8 +658,6 @@ export const en = {
 			commitTitle: "Check before committing",
 			promoExpired: (code: string, sku: string) =>
 				`Offer ${code} on ${sku} has expired. Do not quote it as a current offer.`,
-			reverify:
-				"Prices, stock, promotions and policies remembered from earlier must be checked again before quoting.",
 			useReply: "Use reply ↗",
 			noSuggestion: "No Call Brief suggestion for this session yet.",
 			replyPlaceholder: "Draft a reply to the customer…",
@@ -801,8 +801,6 @@ export const en = {
 			meetsTarget: "Meets target",
 			missesTarget: "Misses target",
 			measuredTitle: "Measured",
-			liveTitle: "Live session statistics",
-			liveNote: "Statistics from current system sessions, separate from the evaluation run above.",
 			measuredNote:
 				"Metrics with a real measured value, out of all metrics the brief asks for.",
 			metricColumn: "Metric",

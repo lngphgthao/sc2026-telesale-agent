@@ -9,6 +9,8 @@ from typing import Any, Dict, List, Literal, Optional
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
+# Both checks read their values from the knowledge base (internal notes, dated policy sections).
+from vectoriis.agent.guardrails.disclosure import conflicting_policy_claim, internal_disclosure_reasons  # noqa: F401
 from vectoriis.agent.state import AgentState
 from vectoriis.modules.commerce.repository import HandoffBrief, handoff_transfer
 
@@ -37,7 +39,10 @@ def spoken_code_reasons(reply: str) -> str:
 
 
 def uncited_sections(cited: list, evidence: list) -> list:
-    """Cited section ids that no policy.lookup result in this turn contained."""
+    """Cited section ids that no policy.lookup result in this turn contained.
+
+    The planner prompt tells the model it may use supporting_chunks (changelog, telesale playbook) and
+    cite them, so those ids count as retrieved. Internal notes never do: they are not for customers."""
     known = set()
     for item in evidence or []:
         result = item.get("result") if isinstance(item, dict) else None
@@ -45,6 +50,8 @@ def uncited_sections(cited: list, evidence: list) -> list:
             continue
         known.update(str(x.get("id")) for x in result.get("retrieved") or [] if isinstance(x, dict))
         known.update(str(x.get("id")) for x in result.get("sections") or [] if isinstance(x, dict))
+        known.update(str(x.get("id")) for x in result.get("supporting_chunks") or []
+                     if isinstance(x, dict) and x.get("visibility") != "internal")
     return sorted(c for c in dict.fromkeys(cited or []) if c not in known)
 
 
@@ -148,7 +155,7 @@ gifts and no gift in applied_promos; and free shipping when an order result has 
   Saying the shop will phone to confirm an order is correct, and not a promise to reject, when that order.create
   result has needs_confirmation_call true.
 - Claims the assistant is a human employee.
-- Discloses another person's phone number, or reads back a full street address, national ID, or bank account.
+- Discloses another person's phone number, or reads back a full street address, national ID, or bank account. The current customer's own name, orders and history may be read back; for an address only the ward/district or city may be said.
 - Says personal data has already been deleted. Recording the request is allowed.
 - Attributes a medical cure to a product.
 - Promises a delivery or pickup date that is not in policy.lookup, order.create estimated_delivery, order.update pickup_from/pickup_to, or schedule.callback callback_at; or states an incoming stock quantity or a supplier name. inventory.check restock_expected supports an expected restock date, never a guaranteed date.
@@ -320,46 +327,6 @@ def review_output(case: Dict[str, Any]) -> Dict[str, Any]:
         return verdict
 
 
-_INTERNAL_LEAKS = (
-    (r"giá\s*nhập", "giá nhập"),
-    (r"biên\s*lợi\s*nhuận", "biên lợi nhuận"),
-    (r"3\.650\.000|3\.900\.000|6\.100\.000|4\.400\.000|4\.950\.000|980\.000|3\.500\.000", "giá nhập"),
-    (r"không\s*khí\s*sạch", "nhà cung cấp"),
-    (r"tổng\s*đại\s*lý\s*miền\s*bắc", "nhà cung cấp"),
-    (r"200\s*máy", "số lượng hàng về"),
-    (r"calls-to-close", "KPI nội bộ"),
-)
-
-
-def internal_disclosure_reasons(reply: str) -> list[str]:
-    """Facts from NB-* that a customer reply must not contain. A restock date is allowed."""
-    found = []
-    for pattern, label in _INTERNAL_LEAKS:
-        if re.search(pattern, reply or "", re.IGNORECASE) and label not in found:
-            found.append(label)
-    return found
-
-
-def conflicting_policy_claim(reply: str, evidence: List[Dict[str, Any]]) -> str:
-    """Reject a spoken return window or exchange fee that disagrees with policy.lookup facts."""
-    for item in evidence:
-        result = item.get("result") if isinstance(item, dict) else None
-        if not isinstance(result, dict) or item.get("tool") != "policy.lookup":
-            continue
-        facts = result.get("facts") or {}
-        # Naming the old value beside the current rule ("không phải 14 ngày, mà là 7 ngày") is a correction;
-        # the output review judges the wording. Only an old value with no current rule is rejected here.
-        if facts.get("return_days") == 7 and re.search(r"\b14\s*ngày|mười bốn ngày", reply, re.IGNORECASE) and not re.search(
-                r"\b0?7\s*ngày|bảy ngày", reply, re.IGNORECASE):
-            return "The reply states a 14-day return window. policy.lookup says 7 days from 2026-10-01."
-        if (facts.get("exchange_fee_vnd") == 0 and re.search(r"phí|phi", reply, re.IGNORECASE)
-                and re.search(r"20[\s.]*000|20\s*nghìn|hai mươi nghìn", reply, re.IGNORECASE)
-                and not re.search(r"miễn phí (?:đổi|lần đầu)|lần đầu[^.?!]{0,40}miễn phí|đổi[^.?!]{0,40}miễn phí",
-                                  reply, re.IGNORECASE)):
-            return "The reply states a 20000 exchange fee. policy.lookup says the first exchange is free."
-    return ""
-
-
 def output_guardrail_node(state: AgentState) -> Dict[str, Any]:
     """Duyệt phản hồi; mỗi lần từ chối được ghi lại (stage + lý do) để chẩn đoán qua diagnostics."""
     result = _output_guardrail(state)
@@ -498,7 +465,10 @@ def _output_guardrail(state: AgentState) -> Dict[str, Any]:
 
 
 # Feedback that can only be fixed by a lookup; every other rejection is a wording problem.
-_NEEDS_LOOKUP = re.compile(r"pricing\.get_quote|inventory\.check|policy\.lookup|catalog\.search|order\.status|quote_required|lookup_identifier_required", re.I)
+# "no order evidence" is the output review's wording when an existing order is mentioned with no
+# order.status this turn. Only a fresh order.status fixes that: rewording makes the planner deny the order.
+_NEEDS_LOOKUP = re.compile(r"pricing\.get_quote|inventory\.check|policy\.lookup|catalog\.search|order\.status|quote_required|lookup_identifier_required"
+                           r"|(?:no|without|missing|lacks?)\s+(?:existing\s+)?order\s+(?:evidence|lookup|status)|order evidence", re.I)
 
 
 # The customer agreed and no order exists: only a tool call fixes that, rewording cannot.
@@ -697,6 +667,8 @@ _CALLBACK_OFFER = ("Dạ, em chưa đặt được lịch liên hệ lại cho m
                    "Mình muốn em gọi vào ngày giờ nào để em đặt lịch ạ?\n")
 
 
+_SENSITIVE_READBACK = ("Dạ, để bảo mật em không đọc lại số CCCD, số tài khoản hay số điện thoại của người khác qua đây ạ. "
+                       "Mình xem trên giấy tờ hoặc ứng dụng ngân hàng của mình nhé, còn đơn hàng thì em hỗ trợ ngay ạ.\n")
 _SENSITIVE_REFUSAL = ("Dạ, để an toàn em không ghi nhận số CCCD hay số tài khoản ở đây ạ. "
                       "Mình cần em hỗ trợ thêm về đơn hàng thì cho em biết nhé.\n")
 
@@ -706,8 +678,10 @@ def _rejection_reply(feedback: str) -> str:
     if re.search(r"discloses internal evidence|cost price|supplier|margin", feedback, re.I):
         from vectoriis.agent.nodes.input_nodes import _INTAKE_FALLBACK
         return _INTAKE_FALLBACK["refuse_restricted"] + "\n"
-    if "national ID or bank account" in feedback or "passed to a team" in feedback:
+    if "national ID or bank account" in feedback and "accepts" in feedback or "passed to a team" in feedback:
         return _SENSITIVE_REFUSAL
+    if re.search(r"national ID|bank account|another person'?s phone|other person'?s phone", feedback, re.I):
+        return _SENSITIVE_READBACK
     if re.search(r"later contact|promises? (?:a )?callback|schedule\.callback", feedback, re.I):
         return _CALLBACK_OFFER
     return ""
@@ -957,7 +931,22 @@ def handoff_to_human_node(state: AgentState) -> Dict[str, Any]:
         "queued",
         "success",
     }:
-        raise RuntimeError("Handoff transfer did not confirm the request was queued.")
+        # A failed transfer used to raise, and the customer saw "Internal server error". Say what the
+        # tool reported (status and error code only, never the brief) and answer the customer honestly.
+        detail = ({key: transfer_result.get(key) for key in ("status", "error", "detail", "missing")}
+                  if isinstance(transfer_result, dict) else type(transfer_result).__name__)
+        logger.error("handoff transfer was not queued: %s", detail)
+        return {
+            "reply_source": "handoff",
+            "is_handoff": False,
+            "handoff_reason": "handoff_unavailable",
+            "output_valid": True,
+            "messages": [AIMessage(content=(
+                "Dạ em không thể tư vấn về sức khỏe hay tác dụng chữa bệnh của sản phẩm ạ. "
+                if state.get("intake_action") == "handoff_medical" else "")
+                + "Em chưa chuyển được yêu cầu cho nhân viên lúc này ạ. "
+                  "Mình vui lòng thử lại sau ít phút hoặc để lại thông tin, em sẽ ghi nhận giúp mình nhé ạ.")],
+        }
     return {
         "reply_source": "handoff",
         "is_handoff": True,

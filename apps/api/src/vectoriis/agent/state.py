@@ -51,7 +51,8 @@ class AgentState(TypedDict, total=False):
     prefetched_skus: List[str]
     unanswered_lookup_questions: List[Dict[str, Any]]
     intake_normalized: str
-    # Planner Dispatcher decision (shadow mode: recorded, not acted on).
+    intake_customer_name: str
+    # Planner Dispatcher decision: acted on with SPECIALIZED_PLANNERS, else only recorded (shadow).
     planner_route: Optional[str]
     planner_route_reason: Optional[str]
     planner_switched: bool

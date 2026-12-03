@@ -56,6 +56,8 @@ async function proxy(request: NextRequest, context: Context, method: "GET" | "PO
     const value = request.headers.get(name);
     if (value) forwarded[name] = value;
   }
+  // The reviewer of a knowledge gap is the signed-in account, never a value the browser sends.
+  if (staff) forwarded["x-staff-user"] = encodeURIComponent(staff.username);
   let upstream: Response;
   try {
     upstream = await fetch(target, {

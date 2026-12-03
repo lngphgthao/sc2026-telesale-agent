@@ -23,6 +23,8 @@ _VI_TENS_PREFIX = {
 
 # Domain-specific ASR corrections are applied before any hypothesis JSON is written.
 DOMAIN_POSTPROCESSING_RULES = [
+    # Observed microphone spelling; require the water-filter and nine-stage cues.
+    (r"\bmáy\s+lọc\s+nước\s+(?:ro\s+)?carophy\s+(?:chín|9)\s+(?:lõi|lỗi)\b", "máy lọc nước ro karofi 9 lõi"),
     # Observed v07 decoder variants. Ambiguous ordinary words require product context.
     (r"\b(?:zelmi|gieo mi|yomi|gelmi|seo mi|clomi|diomi|zomi|io mi|giomi|hipo mi)\b", "xiaomi"),
     (r"\b(máy lọc(?: không khí)?|mẫu|model)\s+(?:epo|ipo|apu|e pier|ebo|ebu|aipu|e po|apple)\b", r"\1 airpure"),
