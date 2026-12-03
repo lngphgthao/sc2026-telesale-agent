@@ -346,6 +346,7 @@ export function ConversationPane({
 	const recorder = useStreamingAsr({
 		onFinal: onStreamFinal,
 		onError: onNotify,
+		onNotice: onNotify,
 	});
 	const { cancel } = recorder;
 	useEffect(() => {

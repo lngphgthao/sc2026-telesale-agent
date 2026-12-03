@@ -61,3 +61,6 @@ graphify-out/
 apps/web/
 node_modules/
 .next/
+
+apps/api/src/vectoriis/modules/speech/testing/data/
+apps/api/src/vectoriis/modules/speech/testing/outputs/

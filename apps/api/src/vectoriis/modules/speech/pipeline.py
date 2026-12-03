@@ -1,5 +1,6 @@
 """Audio to hypothesis; deliberately does not read adjacent metadata files."""
 from datetime import datetime
+from zoneinfo import ZoneInfo
 import json
 import os
 from pathlib import Path
@@ -18,6 +19,15 @@ from .entity_extraction import attach_entities
 from .zipformer_engine import ZipFormerEngine
 
 
+def _call_date(recorded_at: str | None) -> str | None:
+    if recorded_at is None:
+        return None
+    capture = datetime.fromisoformat(recorded_at)
+    if capture.utcoffset() is None:
+        raise ValueError("recorded_at must include a timezone offset")
+    return capture.astimezone(ZoneInfo("Asia/Ho_Chi_Minh")).date().isoformat()
+
+
 def transcribe_file(audio: Path, call_id: str, model_dir: Path,
                     recorded_at: str | None = None, *, num_threads: int = 4,
                     segmentation_method: str = "silero",
@@ -34,12 +44,7 @@ def transcribe_file(audio: Path, call_id: str, model_dir: Path,
                     asr_engine: ZipFormerEngine | None = None) -> dict:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", call_id):
         raise ValueError("call_id must be 1-128 ASCII letters, digits, _ or -")
-    call_date = None
-    if recorded_at is not None:
-        capture = datetime.fromisoformat(recorded_at)
-        if capture.utcoffset() is None:
-            raise ValueError("recorded_at must include a timezone offset")
-        call_date = capture.date().isoformat()
+    call_date = _call_date(recorded_at)
     pipeline_started = time.perf_counter()
     # Chuẩn hóa file về mono 16 kHz trước khi chạy phân đoạn và nhận dạng.
     with tempfile.TemporaryDirectory(prefix="asr-") as work:
@@ -112,7 +117,7 @@ def finalize_segments(segments: list[dict], call_id: str, duration: float,
                       segmentation_method: str = "silence",
                       preserve_unknown_turns: bool = False) -> dict:
     """Shared final ASR processing for file and microphone input."""
-    call_date = datetime.fromisoformat(recorded_at).date().isoformat() if recorded_at else None
+    call_date = _call_date(recorded_at)
     phases = {}
     # Giữ raw_text làm bằng chứng; text phục vụ hiển thị có thể được chuẩn hóa sau.
     started = time.perf_counter()
