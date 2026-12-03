@@ -68,8 +68,6 @@ Thumbs.db
 # Export và báo cáo local. Không commit dump hay PDF xuất tay.
 supabase_memory_dump.md
 reports/
-# Ngoại lệ: báo cáo thử nghiệm Streaming ASR cần được commit để bàn giao.
-!apps/api/src/vectoriis/modules/speech/reports/
 *.dump.md
 *.pdf
 .write.lock
