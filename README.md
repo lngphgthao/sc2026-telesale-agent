@@ -182,21 +182,6 @@ docker compose up -d
 
 Bộ dữ liệu của BTC sử dụng ngày tham chiếu `2026-10-15` làm thời điểm hiện tại.
 
-## Chạy trực tiếp trên máy (tiết kiệm RAM)
-
-Cách này chạy backend, frontend và bot Telegram trực tiếp bằng Python/Node trên máy, không đóng gói ba thứ đó trong Docker. Docker chỉ còn giữ Supabase local (Postgres) và Qdrant, hai thành phần nhẹ. Phù hợp máy ít RAM hoặc khi Docker Desktop hay treo.
-
-Cần có sẵn: Python 3.11+ đã cài `pip install -e ./apps/api`, Node.js 20.9+ đã cài `npm --prefix apps/web ci`, và `.env` đã có `DEEPSEEK_API_KEY` (xem [tài liệu phát triển](docs/development/local-setup.md)). Chạy `docker compose down` trước để nhả cổng 3000 và 8000.
-
-```sh
-python scripts/run_local.py                  # backend + frontend + telegram, Ctrl+C để tắt cả ba
-python scripts/run_local.py --no-telegram    # bỏ bot Telegram
-python scripts/run_local.py --only backend   # chỉ chạy một phần: backend | frontend | telegram
-python scripts/run_local.py --prod           # frontend bản build sản xuất, nhẹ RAM hơn `next dev`
-```
-
-Script tự bật Supabase local (`npx supabase start`) và Qdrant (`docker compose up -d qdrant`) nếu chưa chạy, rồi đợi backend sẵn sàng trước khi mở frontend và Telegram. Web ở http://localhost:3000, backend ở http://localhost:8000. Bot Telegram chỉ chạy khi `.env` có `TELEGRAM_BOT_TOKEN`. Dữ liệu lấy từ Postgres của Supabase local, tách biệt với database của stack Docker đầy đủ.
-
 ## Vận hành và xử lý sự cố
 
 | Tác vụ | Lệnh |
