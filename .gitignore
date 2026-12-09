@@ -86,3 +86,48 @@ runs/
 # Rule "reports/" ở trên chặn mọi thư mục reports, nên mở lại riêng thư mục này.
 !data_gen/output/reports/
 .claude/
+
+# Portfolio prep: never commit these.
+_to_delete/
+portfolio-kit/
+/figures/
+/SC2026-Phong-van-luong-quyet-dinh.docx
+/SUDO CODE 2026*.md
+
+# Dataset: only a small sample is tracked (full synthetic data stays local).
+datasets/telesales-v1/dataset/transcripts/*
+!datasets/telesales-v1/dataset/transcripts/DS-C001-S1.json
+!datasets/telesales-v1/dataset/transcripts/DS-C001-S2.json
+!datasets/telesales-v1/dataset/transcripts/DS-C002-S1.json
+!datasets/telesales-v1/dataset/transcripts/DS-C002-S2.json
+!datasets/telesales-v1/dataset/transcripts/DS-C003-S1.json
+datasets/telesales-v1/test_set/scenarios/*
+!datasets/telesales-v1/test_set/scenarios/SC-01.json
+!datasets/telesales-v1/test_set/scenarios/SC-02.json
+!datasets/telesales-v1/test_set/scenarios/SC-03.json
+!datasets/telesales-v1/test_set/scenarios/SC-04.json
+!datasets/telesales-v1/test_set/scenarios/SC-05.json
+datasets/telesales-v1/test_set/scenarios_appendix_b/*
+!datasets/telesales-v1/test_set/scenarios_appendix_b/SC-01.json
+!datasets/telesales-v1/test_set/scenarios_appendix_b/SC-02.json
+!datasets/telesales-v1/test_set/scenarios_appendix_b/SC-03.json
+!datasets/telesales-v1/test_set/scenarios_appendix_b/SC-04.json
+!datasets/telesales-v1/test_set/scenarios_appendix_b/SC-05.json
+datasets/telesales-v1/test_set/scenarios_inputs/*
+!datasets/telesales-v1/test_set/scenarios_inputs/SC-01.json
+!datasets/telesales-v1/test_set/scenarios_inputs/SC-02.json
+!datasets/telesales-v1/test_set/scenarios_inputs/SC-03.json
+!datasets/telesales-v1/test_set/scenarios_inputs/SC-04.json
+!datasets/telesales-v1/test_set/scenarios_inputs/SC-05.json
+datasets/telesales-v1/test_set/scenarios_meta/*
+!datasets/telesales-v1/test_set/scenarios_meta/SC-01.json
+!datasets/telesales-v1/test_set/scenarios_meta/SC-02.json
+!datasets/telesales-v1/test_set/scenarios_meta/SC-03.json
+!datasets/telesales-v1/test_set/scenarios_meta/SC-04.json
+!datasets/telesales-v1/test_set/scenarios_meta/SC-05.json
+
+# Competition-era internal notes: kept on disk, not published.
+/docs/TECHNICAL_DEFENSE.md
+/docs/development/ke-hoach-sua-loi.md
+/docs/development/restructure.md
+/docs/acceptance/checklist.md

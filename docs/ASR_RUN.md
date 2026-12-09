@@ -62,5 +62,5 @@ Scorer BTC nguyên bản được đóng gói với SHA256
 Kiểm tra coverage và exit code khi có file lỗi: scorer gốc bỏ qua entity theo lượt
 của mục không có turns, nên không coi điểm đó là đủ để kết luận batch thành công.
 
-Xem [bàn giao ASR hiện tại](../FINAL_SUMMARY.md) và
+Xem bàn giao ASR hiện tại và
 [báo cáo hệ thống ASR](ASR_REPORT.md).

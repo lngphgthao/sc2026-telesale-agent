@@ -1,5 +1,7 @@
 # Báo cáo hệ thống ASR — btc_diagnostics (D01–D04)
 
+> **English summary.** Local Vietnamese ASR evaluated on four organizer-diagnostic samples (D01–D04). Pipeline: FFmpeg → Silero VAD + overlap detection → speaker embeddings (ERes2Net) → chunking → offline Zipformer-30M RNN-T (CPU, 4 threads, beam 4) → text normalization and entity extraction. Result: WER 9.6%, CER 4.6%, call-level entity accuracy 96.6%, turn-level 97.1%. These are sample-based numbers on team-generated TTS audio built from the public scenarios, not an independent validation. No fine-tuning and no LLM were used in the ASR path. The rest of this page is in Vietnamese.
+
 ## 1. Tóm tắt
 
 Phạm vi cuối theo chủ dự án: **chỉ btc_diagnostics**. Kết quả audio_test/dev70 không được đưa vào báo cáo này. Job dev đang chạy đã dừng, output khác chỉ được giữ local. Không chạy test152; không sửa code sản phẩm/model/luật/ngưỡng hoặc tiêu chí c3561be. Không fine-tune hoặc dùng LLM/Qwen.
@@ -176,7 +178,7 @@ Chỉ ghi số lịch sử BTC4 hoặc mô tả quyết định đã khóa. Các
 - U3 có đuôi chậm, lịch sử có cuộc khoảng4lần. Lượt2 timing BTC còn tải nền>15%; số mean/median/max chỉ tham khảo, không phải cam kết latency.
 - Chưa áp dụng đệm đuôi streaming; micro không dùng U1/U3.
 - T4 chưa có≥20kịch bản độc lập để kiểm chứng. Audio TTS/nhiễu hồng ổn định chưa đại diện giọng người thật; BTC4 đã dùng nhiều lần để tìm lỗi.
-- R không chạy unit/full suite vì không sửa sản phẩm; lỗi test ngoài ASR đã được ghi ở [FINAL_SUMMARY.md](../FINAL_SUMMARY.md). Không chạy test152.
+- R không chạy unit/full suite vì không sửa sản phẩm; lỗi test ngoài ASR đã được ghi ở FINAL_SUMMARY.md. Không chạy test152.
 
 ## 8. Cách chạy lại
 

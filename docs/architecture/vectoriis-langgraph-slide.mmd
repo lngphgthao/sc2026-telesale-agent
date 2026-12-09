@@ -1,0 +1,106 @@
+%%{init: {"flowchart": {"curve": "basis", "nodeSpacing": 28, "rankSpacing": 46}, "themeVariables": {"fontSize": "14px"}}}%%
+flowchart LR
+    REQ([Request → Gateway])
+
+    subgraph IN["① Vào & định danh"]
+        direction LR
+        IG["<b>input_guardrail</b><br/>phân loại tin nhắn"]
+        ID["<b>resolve_identity</b><br/>làm sạch · tra CRM"]
+        RI["<b>request_identity</b><br/>hỏi thông tin còn thiếu"]
+        BR["<b>build_call_brief</b><br/>tóm tắt hồ sơ khách"]
+    end
+
+    subgraph PL["② Điều phối"]
+        direction LR
+        DP["<b>dispatch</b><br/>chọn 1 trong 3 planner"]
+        PF["<b>prefetch</b><br/>tra giá · tồn kho"]
+        PS["<b>plan_step</b><br/>chọn tool / trả lời"]
+    end
+
+    subgraph CFG["Planner config"]
+        direction TB
+        OR["order<br/>chốt đơn · tạo/sửa đơn"]
+        CO["consultation (mặc định)<br/>giá · tồn · chính sách"]
+        CA["care<br/>khiếu nại · đổi trả"]
+    end
+
+    subgraph TL["③ Tool có kiểm chứng"]
+        direction TB
+        TO["<b>tools</b><br/>validate → gọi tool"]
+        QA["<b>qa_agent</b><br/>soạn trả lời"]
+    end
+
+    subgraph OUT["④ Kiểm duyệt & phát"]
+        direction LR
+        OG["<b>output_guardrail</b><br/>kiểm theo bằng chứng"]
+        FR["<b>finalize_reply</b><br/>kiểm nguồn · phát"]
+        PT["<b>persist_turn</b><br/>ghi hội thoại vào DB"]
+    end
+
+    subgraph EX["⑤ Ngoại lệ"]
+        direction LR
+        RT["<b>retry_node</b><br/>≤ 2 lượt sửa"]
+        SF["<b>safe_fallback</b><br/>câu an toàn, ngắn"]
+        HO["<b>handoff_to_human</b><br/>brief bàn giao nhân viên"]
+    end
+
+    END([Kết thúc lượt])
+
+    %% luồng chính
+    REQ --> IG --> ID --> BR --> DP --> PF --> PS --> OG
+    OG ==>|hợp lệ| FR --> PT --> END
+
+    %% định danh
+    ID -->|thiếu tên/SĐT| RI
+    BR -.->|còn lượt hỏi| RI
+    RI --> FR
+    IG -->|từ chối / chào / công khai AI| FR
+
+    %% dispatch & prefetch
+    DP -.->|luật từ khóa| CFG
+    CFG -.-> PS
+
+    %% tool loop
+    PS -->|gọi tool| TO
+    TO -->|kết quả| PS
+    TO -.->|đủ bằng chứng| QA
+    QA -.->|đã trả lời| OG
+    OG -.->|thiếu tra cứu| TO
+
+    %% sửa lỗi
+    OG -->|cần sửa| RT
+    RT -.->|còn lượt| PS
+    RT -->|hết lượt| SF
+    OG -->|hết ngân sách / review lỗi| SF
+    SF --> FR
+
+    %% ngoại lệ → người
+    IG ==>|y tế / cần gặp người| HO
+    ID ==>|CRM lỗi / xung đột ≥ 3| HO
+    RT ==>|hết lượt mà cần người| HO
+    HO --> FR
+
+    classDef guard fill:#E6F6EC,stroke:#1F9254,stroke-width:2px,color:#1F2937
+    classDef ident fill:#EFEAFB,stroke:#6B4FBB,stroke-width:2px,color:#1F2937
+    classDef plan fill:#E8F0FE,stroke:#3B6FD6,stroke-width:2px,color:#1F2937
+    classDef cfg fill:#E8F0FE,stroke:#3B6FD6,stroke-width:2px,stroke-dasharray:5 4,color:#1F2937
+    classDef tool fill:#E0F4F3,stroke:#137E86,stroke-width:2px,color:#1F2937
+    classDef qa fill:#FFF4D6,stroke:#C8861A,stroke-width:2px,color:#1F2937
+    classDef exc fill:#FDE8E8,stroke:#C63C3C,stroke-width:2px,color:#1F2937
+    classDef term fill:#F3F4F6,stroke:#6B7280,stroke-width:2px,color:#1F2937
+
+    class IG,OG guard
+    class ID,RI ident
+    class BR,DP,PS,FR,PT plan
+    class OR,CO,CA cfg
+    class PF,TO tool
+    class QA qa
+    class RT,SF,HO exc
+    class REQ,END term
+
+    style IN fill:#FAFAFF,stroke:#C9C2EA,stroke-dasharray:4 4
+    style PL fill:#F5F8FF,stroke:#B9CCF5,stroke-dasharray:4 4
+    style CFG fill:#FFFFFF,stroke:#B9CCF5,stroke-dasharray:2 4
+    style TL fill:#F2FBFA,stroke:#A5D8D6,stroke-dasharray:4 4
+    style OUT fill:#F3FAF5,stroke:#A8DBBB,stroke-dasharray:4 4
+    style EX fill:#FFF5F5,stroke:#F0B4B4,stroke-dasharray:4 4

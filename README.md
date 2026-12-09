@@ -1,227 +1,116 @@
-# SC2026: Agent hỗ trợ telesale thương mại điện tử
+<div align="center">
 
-Hệ thống trợ lý tư vấn bán hàng qua điện thoại bằng tiếng Việt, sử dụng FastAPI/LangGraph cho backend và Next.js cho frontend. Hệ thống duy trì bộ nhớ khách hàng qua nhiều phiên tương tác và nhiều kênh, tạo bản tóm tắt cuộc gọi (Call Brief) khi khách hàng quay lại, đồng thời hỗ trợ đánh giá và cải tiến thông qua Knowledge Gap Loop.
+# Vectoriis
 
-Hệ thống được triển khai bằng Docker. **Quy trình thiết lập và đánh giá được trình bày tại mục 1–3.**
+**A Vietnamese-language telesales agent that remembers every customer across sessions and channels.**
 
-## Dữ liệu và báo cáo
+LangGraph · FastAPI · Next.js · Hybrid RAG · Streaming ASR · MCP
 
-Tải bộ dữ liệu audio, testset và báo cáo tại [Google Drive — Dữ liệu và báo cáo SC2026](https://drive.google.com/drive/folders/1GW-IH6duAshUC2v_Pqka_umyLHGllWZz).
+</div>
 
-## Yêu cầu môi trường
+> Built by **Team 10** for **SUDO CODE 2026** (Round 1, Ho Chi Minh City), an e-commerce call-center challenge.
+> The competition evaluation is finished; this repo is the cleaned-up, portfolio version. A project page lives in [`docs/index.html`](docs/index.html).
 
-- Git và Docker (Docker Desktop hoặc Docker Engine kèm Compose v2). Không yêu cầu cài đặt riêng Python, Node.js hoặc Supabase.
-- Khóa API `DEEPSEEK_API_KEY` hợp lệ với số dư khả dụng.
-- Khoảng 20 GB dung lượng đĩa trống và tối thiểu 8 GB RAM được cấp cho Docker.
-- Kết nối Internet trong lần chạy đầu để tải image, thư viện và mô hình BGE-M3 (khoảng 2,3 GB).
+---
 
-Tất cả lệnh được thực thi từ thư mục gốc của kho mã nguồn và tương thích với PowerShell, bash và zsh.
+## What it does
 
-## 1. Thiết lập ban đầu
+A telesale agent normally forgets the customer the moment a call ends. Vectoriis keeps context so the customer never has to repeat themselves:
 
-### Bước 1.1. Tạo tệp cấu hình
+- **Three-tier memory** keeps working, session and long-term context across calls and channels (web chat, Telegram, voice).
+- **Call Brief** gives a short summary the moment a customer comes back, so the agent starts informed.
+- **Hybrid RAG** (BGE-M3 dense + BM25, fused with RRF) grounds answers in product, price and policy data to cut hallucinated promotions.
+- **Tool use over five MCP servers** covers catalog, inventory, pricing, orders and CRM, behind guardrails (PII masking, tool gating, answer checks).
+- **Knowledge Gap Loop** captures questions the agent could not answer, routes them to human review, adds the approved knowledge and re-tests, with **no model fine-tuning**.
+- **Local streaming ASR** transcribes Vietnamese calls (Zipformer RNN-T with VAD and diarization).
 
-```sh
-git clone https://github.com/sudocodewtmhcmc/sudocode-26-team-10.git
-cd SC2026
-cp .env.example .env
+## Results
+
+Measured on synthetic data, so read these as a controlled comparison and not a production claim.
+
+| Metric | No-memory baseline | With memory | Change |
+|---|---|---|---|
+| Redundant-question rate (RQR) ↓ | 65.4% (17/26) | **18.2%** (2/11) | 72.2% relative reduction |
+| Context carryover (CCR) ↑ | 0% (0/104) | **93.3%** (97/104) | +93.3 points |
+| Task success (TSR) ↑ | 81.2% (26/32) | **100%** (32/32) | +18.8 points |
+| Price/promo hallucination rate ↓ | 6.5% (5/77) | **4.0%** (4/99) | −2.5 points |
+| ASR WER / CER | n/a | **9.6% / 4.6%** | 4 TTS samples, local model |
+
+*Single run per configuration on 32 scenarios (245 turns), 27 Nov 2026, with automatic labels that were not hand-reviewed (details in [`docs/EVAL_REPORT.md`](docs/EVAL_REPORT.md)). RQR counts are small, so treat that figure as indicative.*
+
+Dataset: 301 synthetic transcripts, 222 generated audio files (3.51 h), 202 simulated customers (72 multi-session, 36 multi-channel).
+
+## Architecture
+
+![System architecture](docs/architecture/vectoriis-system-architecture.svg)
+
+![Agent graph](docs/architecture/vectoriis-langgraph-slide.png)
+
+```text
+Browser → Next.js (API proxy holds the token) → FastAPI → LangGraph agent
+        → tools (MCP) + memory + RAG → answer + trace
 ```
 
-### Bước 1.2. Cấu hình khóa API
+Deeper docs: [architecture overview](docs/architecture/overview.md) · [graph flow](docs/architecture/graph-flow.md) · [RAG report](docs/RAG_REPORT.md) · [evaluation report](docs/EVAL_REPORT.md) · [ASR report](docs/ASR_REPORT.md)
 
-Cập nhật `DEEPSEEK_API_KEY=...` trong tệp `.env` và giữ nguyên các giá trị cấu hình còn lại.
+## Data
 
-### Bước 1.3. Lựa chọn CPU hoặc GPU
+- `datasets/telesales-v1/` holds a **small sample** of the synthetic dataset (the generator in `tools/data-generation/` rebuilds the full set).
+- `reference/` is competition data supplied by the organizers (policies, catalog, test set) and is used by the agent and evaluation tools. It belongs to the organizers and is included here for reproducibility; do not reuse it outside the competition without their permission.
 
-Theo mặc định, hệ thống sử dụng CPU. Nếu sử dụng GPU NVIDIA, hoàn tất cấu hình tại mục [Chạy trên GPU NVIDIA](#chạy-trên-gpu-nvidia) trước khi tiếp tục.
+## Tech stack
 
-### Bước 1.4. Xây dựng image
+| Layer | Tech |
+|---|---|
+| Agent | LangGraph, DeepSeek/OpenAI via a provider abstraction, MCP |
+| Backend | Python, FastAPI, typed OpenAPI contract |
+| Retrieval | BGE-M3 (1024-d), BM25, Reciprocal Rank Fusion, Qdrant |
+| Speech | sherpa-onnx Zipformer RNN-T (streaming), Silero VAD, speaker diarization |
+| Data | PostgreSQL / Supabase, migrations and seeds |
+| Frontend | Next.js, TypeScript, custom animated UI |
+| Observability | Langfuse tracing, trace-schema validation |
+| Ops | Docker Compose (CPU and NVIDIA GPU variants), GitHub Actions CI, pytest |
+
+## Run it
 
 ```sh
+git clone <this repo> && cd SC2026
+cp .env.example .env        # add your DEEPSEEK_API_KEY
 docker compose build
+docker compose up -d        # web UI :3000, API docs :8000/docs
 ```
 
-## 2. Đánh giá theo kịch bản
+First run downloads about 2.3 GB of models. Needs Docker, 8 GB RAM and about 20 GB of disk. GPU is optional. The web UI needs a staff account, and the evaluation and ASR commands are all in the [operator runbook](docs/RUNNING_EVAL.md) (Vietnamese). Development setup: [`docs/development/local-setup.md`](docs/development/local-setup.md).
 
-Lệnh `eval` tự động khởi tạo cơ sở dữ liệu (schema và dữ liệu mẫu), khởi động Qdrant, tải mô hình, xây dựng chỉ mục RAG, khởi động backend, thực thi kịch bản và ghi lại vết thực thi (trace). Không yêu cầu khởi động hệ thống trước khi thực hiện đánh giá.
+## Team
 
-### Bước 2.1. Chạy cấu hình đầy đủ bộ nhớ
+<table>
+  <tr>
+    <td align="center" colspan="3">
+      <img src="https://github.com/tuannvhust.png?size=150" width="150" height="150" alt="Nguyen Van Tuan"><br>
+      <a href="https://github.com/tuannvhust">Nguyen Van Tuan</a><br>
+      Mentor
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="200">
+      <img src="https://github.com/lngphgthao.png?size=150" width="150" height="150" alt="Lê Ngọc Phương Thảo"><br>
+      <a href="https://github.com/lngphgthao">Lê Ngọc Phương Thảo</a><br>
+      Mentee
+    </td>
+    <td align="center" width="200">
+      <img src="https://github.com/itisktruc.png?size=150" width="150" height="150" alt="Đặng Kim Trúc"><br>
+      <a href="https://github.com/itisktruc">Đặng Kim Trúc</a><br>
+      Mentee
+    </td>
+    <td align="center" width="200">
+      <img src="https://github.com/dangthevy.png?size=150" width="150" height="150" alt="Đặng Thế Vỹ"><br>
+      <a href="https://github.com/dangthevy">Đặng Thế Vỹ</a><br>
+      Mentee
+    </td>
+  </tr>
+</table>
 
-```sh
-docker compose run --rm eval --scenarios reference/test_set/public_sample --config full --out runs/eval/full.jsonl --run-id eval
-```
+## License
 
-Kết quả: `runs/eval/full.jsonl`.
-
-### Bước 2.2. Chạy cấu hình đối chứng không nạp bộ nhớ phiên trước
-
-Cấu hình đối chứng sử dụng cùng mô hình và tham số với cấu hình đầy đủ.
-
-```sh
-docker compose run --rm eval --scenarios reference/test_set/public_sample --config baseline_no_memory --out runs/eval/baseline.jsonl --run-id eval
-```
-
-Kết quả: `runs/eval/baseline.jsonl`.
-
-### Bước 2.3. Chấm điểm và tạo báo cáo
-
-```sh
-docker compose run --rm --no-deps --entrypoint python eval reference/eval/reference_eval.py --scenarios reference/test_set/public_sample --trace runs/eval/full.jsonl --baseline runs/eval/baseline.jsonl --out runs/eval/report.json
-```
-
-Kết quả: `runs/eval/report.json`.
-
-Mỗi trace đi kèm các tệp `.run.json` (trạng thái thực thi), `.diagnostics.jsonl` và `.backend.log`.
-
-### Tùy chọn thực thi
-
-- **Sử dụng bộ kịch bản khác:** sao chép thư mục kịch bản vào `reference/` hoặc `datasets/`, sau đó cập nhật tham số `--scenarios` trong cả ba lệnh. Container không truy cập được các thư mục bên ngoài kho mã nguồn. Sử dụng dấu `/` trong đường dẫn, kể cả trên Windows.
-- **Thực thi một kịch bản cụ thể:** bổ sung `--scenario SAMPLE-01`.
-- **Ghi đè kết quả đã tồn tại:** bổ sung `--overwrite`.
-
-Theo quy định của Ban Tổ chức (BTC), trace chứa số điện thoại và địa chỉ trong tham số công cụ và `memory_writes`. Các dữ liệu này chỉ được sử dụng trong phạm vi đánh giá.
-
-## 3. Đánh giá ASR
-
-### Bước 3.1. Chuẩn bị dữ liệu âm thanh
-
-Tạo thư mục `reference/asr/audio/` nếu chưa tồn tại, sau đó sao chép các tệp WAV cần đánh giá vào thư mục này.
-
-### Bước 3.2. Tải mô hình ASR
-
-```sh
-docker compose run --rm --no-deps --entrypoint python eval scripts/download_models.py
-```
-
-### Bước 3.3. Thực thi nhận dạng và đánh giá
-
-```sh
-docker compose run --rm --no-deps --entrypoint python eval -m vectoriis.modules.speech.btc_run --audio-dir reference/asr/audio --output runs/asr --reference-date 2026-10-15
-```
-
-- `--reference-date`: ngày tham chiếu do BTC công bố.
-- `--output`: thư mục đầu ra, phải là thư mục mới hoặc thư mục rỗng.
-- `--gt reference/asr/ground_truth.json`: tham số tùy chọn để đánh giá trực tiếp khi có dữ liệu đáp án.
-
-### Bước 3.4. Kiểm tra kết quả
-
-Kết quả được lưu trong thư mục `runs/asr/`:
-
-- `hypotheses.json`: kết quả nhận dạng.
-- `run_manifest.json`: thông tin lượt chạy.
-- `metrics.json`: kết quả đánh giá khi sử dụng `--gt`.
-
-Chi tiết về quy trình thực thi được trình bày trong [hướng dẫn ASR](docs/ASR_RUN.md).
-
-## Chạy trên GPU NVIDIA
-
-Theo mặc định, BGE-M3 sử dụng CPU; độ trễ tìm kiếm trong lượt đầu có thể cao hơn đáng kể. Thực hiện các bước sau nếu sử dụng GPU NVIDIA.
-
-### Bước 1. Kiểm tra môi trường GPU
-
-Môi trường cần tối thiểu 4 GB VRAM và Docker phải được cấu hình truy cập GPU thông qua WSL2 trên Docker Desktop hoặc NVIDIA Container Toolkit trên Linux.
-
-### Bước 2. Cập nhật cấu hình Compose
-
-Bổ sung **một** dòng tương ứng với hệ điều hành vào `.env`:
-
-```sh
-COMPOSE_FILE=compose.yaml;compose.gpu.yaml    # Windows
-COMPOSE_FILE=compose.yaml:compose.gpu.yaml    # Linux
-```
-
-### Bước 3. Xây dựng image và kiểm tra GPU
-
-Thực thi `docker compose build` theo bước 1.4. Image hỗ trợ GPU có dung lượng lớn hơn vài GB.
-
-Kiểm tra khả năng truy cập GPU bằng lệnh sau; kết quả mong đợi là `True`:
-
-```sh
-docker compose run --rm --no-deps --entrypoint python eval -c "import torch; print(torch.cuda.is_available())"
-```
-
-## Trải nghiệm giao diện web (tùy chọn)
-
-### Bước 1. Tạo tài khoản đăng nhập
-
-Tạo tài khoản đăng nhập với mật khẩu có tối thiểu 10 ký tự:
-
-| Địa chỉ                           | Nội dung            |
-| --------------------------------- | ------------------- |
-| `http://localhost:3000`           | Web                 |
-| `http://localhost:8000/docs`      | Swagger của backend |
-| `http://localhost:6333/dashboard` | Qdrant              |
-
-### Bước 2. Cấu hình tài khoản
-
-Lệnh ở bước 1 trả về một chuỗi có định dạng `admin|admin||...`. Gán chuỗi này cho biến `STAFF_ACCOUNTS` trong `.env`.
-
-Nếu chạy frontend trực tiếp bằng npm, có thể tạo và lưu tài khoản vào `.env` ở gốc repo bằng một lệnh (nhập mật khẩu khi được hỏi):
-
-```sh
-npm --prefix apps/web run staff:setup -- admin
-```
-
-Thêm `--generate` để tạo mật khẩu ngẫu nhiên và hiển thị một lần trong terminal. Lệnh chỉ lưu hash có salt, giữ nguyên cấu hình khác và không ghi đè tài khoản đã tồn tại. Frontend đọc `STAFF_ACCOUNTS` ở phía server; khởi động lại `npm --prefix apps/web run dev` sau khi setup.
-
-### Bước 3. Khởi động hệ thống
-
-```sh
-docker compose up -d
-```
-
-### Bước 4. Truy cập giao diện
-
-| Địa chỉ                           | Nội dung                              |
-| --------------------------------- | ------------------------------------- |
-| `http://localhost:3000`           | Giao diện web                         |
-| `http://localhost:8000/docs`      | Tài liệu API của backend (Swagger UI) |
-| `http://localhost:6333/dashboard` | Giao diện quản trị Qdrant             |
-
-### Bước 5. Kiểm tra bộ nhớ qua nhiều phiên
-
-1. Truy cập giao diện web, chọn kênh tương tác và nhập số điện thoại của khách hàng mới. Trợ lý tư vấn dựa trên giá bán và chương trình khuyến mãi do công cụ cung cấp. Kết thúc phiên để lưu bộ nhớ.
-2. Khởi tạo phiên mới với cùng số điện thoại. Hệ thống hiển thị Call Brief và sử dụng thông tin đã lưu để hạn chế yêu cầu khách hàng cung cấp lại dữ liệu.
-3. Khởi tạo phiên thứ ba để yêu cầu đổi kích cỡ hoặc tra cứu đơn hàng. Lịch sử bộ nhớ được hiển thị tại khu vực hồ sơ khách hàng.
-
-Bộ dữ liệu của BTC sử dụng ngày tham chiếu `2026-10-15` làm thời điểm hiện tại.
-
-## Vận hành và xử lý sự cố
-
-| Tác vụ                                                                     | Lệnh                                     |
-| -------------------------------------------------------------------------- | ---------------------------------------- |
-| Theo dõi tiến độ tải mô hình và xây dựng chỉ mục                           | `docker compose logs -f init`            |
-| Xem nhật ký backend                                                        | `docker compose logs --tail=100 backend` |
-| Dừng hệ thống và giữ nguyên dữ liệu                                        | `docker compose down`                    |
-| Khởi tạo lại môi trường (xóa cơ sở dữ liệu, chỉ mục và bộ nhớ đệm mô hình) | `docker compose down -v`                 |
-| Xây dựng lại image sau khi cập nhật mã nguồn                               | `docker compose build`                   |
-
-| Hiện tượng                                                               | Hướng xử lý                                                                            |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `port is already allocated`                                              | Dừng ứng dụng đang sử dụng cổng 3000, 8000 hoặc 6333                                   |
-| `env file .env not found`                                                | Thực hiện thiết lập tại mục 1                                                          |
-| Trợ lý trả lời thiếu thông tin cụ thể; nhật ký ghi nhận lỗi 401 hoặc 402 | Kiểm tra tính hợp lệ và số dư của khóa API DeepSeek                                    |
-| Độ trễ cao hoặc container dừng trong quá trình thực thi                  | Tăng RAM được cấp cho Docker hoặc sử dụng GPU                                          |
-| Không đăng nhập được giao diện web                                       | Kiểm tra biến `STAFF_ACCOUNTS` và thực thi lại `docker compose up -d` sau khi cập nhật |
-
-Không chia sẻ kết quả của `docker compose config`, vì nội dung có thể bao gồm khóa API trong `.env`.
-
-## Cấu trúc dự án
-
-| Thành phần                                            | Công nghệ                                          |
-| ----------------------------------------------------- | -------------------------------------------------- |
-| LLM (planner, intake, review, tóm tắt)                | DeepSeek `deepseek-flash` (API)                    |
-| Embedding RAG                                         | `BAAI/bge-m3`, thực thi cục bộ                     |
-| Vector DB                                             | Qdrant 1.19                                        |
-| Bộ nhớ khách hàng, CRM, danh mục sản phẩm, checkpoint | PostgreSQL 17 + PostgREST                          |
-| ASR                                                   | `hynt/Zipformer-30M-RNNT-6000h` (sherpa-onnx), CPU |
-
-Cấu hình Compose bao gồm các dịch vụ `db` và `migrate` (cơ sở dữ liệu, thực thi `supabase/migrations` và `seed.sql`), `rest` và `supabase-api` (API tương thích Supabase, chỉ truy cập trong mạng nội bộ), `qdrant`, `init` (tải mô hình, xây dựng chỉ mục và kết thúc), `backend` và `frontend`. Hai dịch vụ `eval` và `staff` chỉ được thực thi khi có lệnh gọi tương ứng. Các thiết lập không chứa thông tin bí mật được quản lý trong [config.env](config.env).
-
-## Tài liệu
-
-- [Kiến trúc hệ thống](docs/architecture/overview.md), [luồng thực thi harness/graph](docs/architecture/graph-flow.md)
-- [Đánh giá và Knowledge Gap Loop](tools/evaluation/README.md), [sinh dữ liệu](tools/data-generation/README.md)
-- [Danh sách nghiệm thu theo yêu cầu](docs/acceptance/checklist.md), [kiểm thử và CI](docs/development/testing.md)
-- [Môi trường phát triển, cấu trúc thư mục, HTTP API và Telegram](docs/development/local-setup.md)
-- [Tài liệu bàn giao ASR](FINAL_SUMMARY.md), [báo cáo ASR](docs/ASR_REPORT.md)
+Released under the [MIT License](LICENSE). The license covers this project's own code. Third-party models (BGE-M3, Zipformer ASR, Silero VAD, Qwen) are downloaded at setup and keep their own licenses.

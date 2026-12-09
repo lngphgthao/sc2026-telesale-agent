@@ -82,7 +82,7 @@ docs/    tài liệu của frontend
 | [docs/styling.md](docs/styling.md) | Token, lớp CSS, quy tắc bề mặt (glass, nền đặc) |
 | [docs/product-photos.md](docs/product-photos.md) | Quy cách ảnh sản phẩm và cách thêm ảnh |
 | [docs/performance.md](docs/performance.md) | Cách đo, kết quả, việc còn mở |
-| [../DESIGN.md](../DESIGN.md), [../PRODUCT.md](../PRODUCT.md) | Hệ thống thiết kế và định hướng sản phẩm |
+| ../DESIGN.md, ../PRODUCT.md | Hệ thống thiết kế và định hướng sản phẩm |
 
 ## Kiểm tra trước khi giao
 

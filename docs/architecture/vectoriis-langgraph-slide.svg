@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 850" width="1600" height="850">
+<defs>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.12"/></filter>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C63C3C"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1F9254"/></marker>
+<style>
+text{font-family:"Segoe UI",Roboto,Arial,sans-serif}
+.t,.s,.m,.n{text-anchor:middle}
+.t{font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-weight:700}
+.s{font-size:10.5px}.m{font-family:Consolas,"Courier New",monospace;font-size:10px}
+.n{font-size:11px;font-weight:700;fill:#fff}.l{font-size:10.5px}
+</style></defs>
+<rect width="1600" height="850" fill="#FFFFFF"/>
+<text x="54" y="46" font-size="26" font-weight="700" fill="#111827">VECTORIIS · Luồng LangGraph cho một lượt hội thoại</text>
+<text x="54" y="70" font-size="14" fill="#6B7280">Gateway → 11 bước, 3 planner (order / consultation / care), vòng tool có kiểm chứng và các lối thoát ngoại lệ</text>
+<rect x="54" y="300" width="70" height="60" rx="30" fill="#E8F0FE" stroke="#3B6FD6" stroke-width="2"/>
+<text x="89" y="327" class="t" font-size="11" fill="#1F2937">Request</text><text x="89" y="343" class="s" fill="#4B5563">→ Gateway</text>
+<rect x="152" y="300" width="130" height="60" rx="12" fill="#E6F6EC" stroke="#1F9254" stroke-width="2" filter="url(#sh)"/>
+<text x="217.0" y="327.0" class="t" font-size="12" fill="#1F2937">input_guardrail</text>
+<text x="217.0" y="343.0" class="s" fill="#4B5563">phân loại tin nhắn</text>
+<rect x="142" y="290" width="28" height="22" rx="11" fill="#1F9254"/>
+<text x="156" y="305" class="n">1</text>
+<rect x="310" y="300" width="130" height="60" rx="12" fill="#EFEAFB" stroke="#6B4FBB" stroke-width="2" filter="url(#sh)"/>
+<text x="375.0" y="327.0" class="t" font-size="12" fill="#1F2937">resolve_identity</text>
+<text x="375.0" y="343.0" class="s" fill="#4B5563">làm sạch · tra CRM</text>
+<rect x="292" y="290" width="44" height="22" rx="11" fill="#6B4FBB"/>
+<text x="314" y="305" class="n">2·3</text>
+<rect x="468" y="300" width="130" height="60" rx="12" fill="#E8F0FE" stroke="#3B6FD6" stroke-width="2" filter="url(#sh)"/>
+<text x="533.0" y="327.0" class="t" font-size="12" fill="#1F2937">build_call_brief</text>
+<text x="533.0" y="343.0" class="s" fill="#4B5563">tóm tắt hồ sơ khách</text>
+<rect x="458" y="290" width="28" height="22" rx="11" fill="#3B6FD6"/>
+<text x="472" y="305" class="n">4</text>
+<rect x="626" y="300" width="130" height="60" rx="12" fill="#E8F0FE" stroke="#3B6FD6" stroke-width="2" filter="url(#sh)"/>
+<text x="691.0" y="327.0" class="t" font-size="12" fill="#1F2937">dispatch</text>
+<text x="691.0" y="343.0" class="s" fill="#4B5563">chọn 1 trong 3 planner</text>
+<rect x="616" y="290" width="28" height="22" rx="11" fill="#3B6FD6"/>
+<text x="630" y="305" class="n">5</text>
+<rect x="784" y="300" width="130" height="60" rx="12" fill="#E0F4F3" stroke="#137E86" stroke-width="2" filter="url(#sh)"/>
+<text x="849.0" y="327.0" class="t" font-size="12" fill="#1F2937">prefetch</text>
+<text x="849.0" y="343.0" class="s" fill="#4B5563">tra giá · tồn kho</text>
+<rect x="774" y="290" width="28" height="22" rx="11" fill="#137E86"/>
+<text x="788" y="305" class="n">6</text>
+<rect x="942" y="300" width="130" height="60" rx="12" fill="#E8F0FE" stroke="#3B6FD6" stroke-width="2" filter="url(#sh)"/>
+<text x="1007.0" y="327.0" class="t" font-size="12" fill="#1F2937">plan_step</text>
+<text x="1007.0" y="343.0" class="s" fill="#4B5563">chọn tool / trả lời</text>
+<rect x="932" y="290" width="28" height="22" rx="11" fill="#3B6FD6"/>
+<text x="946" y="305" class="n">7</text>
+<rect x="1100" y="300" width="130" height="60" rx="12" fill="#E6F6EC" stroke="#1F9254" stroke-width="2" filter="url(#sh)"/>
+<text x="1165.0" y="327.0" class="t" font-size="12" fill="#1F2937">output_guardrail</text>
+<text x="1165.0" y="343.0" class="s" fill="#4B5563">kiểm theo bằng chứng</text>
+<rect x="1090" y="290" width="28" height="22" rx="11" fill="#1F9254"/>
+<text x="1104" y="305" class="n">8</text>
+<rect x="1258" y="300" width="130" height="60" rx="12" fill="#E8F0FE" stroke="#3B6FD6" stroke-width="2" filter="url(#sh)"/>
+<text x="1323.0" y="327.0" class="t" font-size="12" fill="#1F2937">finalize_reply</text>
+<text x="1323.0" y="343.0" class="s" fill="#4B5563">kiểm nguồn · phát</text>
+<rect x="1240" y="290" width="44" height="22" rx="11" fill="#3B6FD6"/>
+<text x="1262" y="305" class="n">10</text>
+<rect x="1416" y="300" width="130" height="60" rx="12" fill="#E8F0FE" stroke="#3B6FD6" stroke-width="2" filter="url(#sh)"/>
+<text x="1481.0" y="327.0" class="t" font-size="12" fill="#1F2937">persist_turn</text>
+<text x="1481.0" y="343.0" class="s" fill="#4B5563">ghi hội thoại vào DB</text>
+<rect x="1398" y="290" width="44" height="22" rx="11" fill="#3B6FD6"/>
+<text x="1420" y="305" class="n">11</text>
+<rect x="1416" y="420" width="130" height="40" rx="12" fill="#E8F0FE" stroke="#3B6FD6" stroke-width="2" filter="url(#sh)"/>
+<text x="1481.0" y="437.0" class="t" font-size="12" fill="#1F2937">Kết thúc lượt</text>
+<text x="1481.0" y="453.0" class="s" fill="#4B5563"></text>
+<path d="M124,330 H150" fill="none" stroke="#4B5563" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M282,330 H308" fill="none" stroke="#4B5563" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M440,330 H466" fill="none" stroke="#4B5563" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M598,330 H624" fill="none" stroke="#4B5563" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M756,330 H782" fill="none" stroke="#4B5563" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M914,330 H940" fill="none" stroke="#4B5563" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M1072,330 H1098" fill="none" stroke="#4B5563" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M1230,330 H1256" fill="none" stroke="#1F9254" stroke-width="2.6" marker-end="url(#g)"/>
+<path d="M1388,330 H1414" fill="none" stroke="#4B5563" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1244" y="288" font-size="10" fill="#1F9254" text-anchor="middle" class="l">hợp lệ</text>
+<path d="M1481,360 V418" fill="none" stroke="#4B5563" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="305" y="150" width="140" height="60" rx="12" fill="#EFEAFB" stroke="#6B4FBB" stroke-width="2" filter="url(#sh)"/>
+<text x="375.0" y="177.0" class="t" font-size="12" fill="#1F2937">request_identity</text>
+<text x="375.0" y="193.0" class="s" fill="#4B5563">hỏi thông tin còn thiếu</text>
+<rect x="295" y="140" width="28" height="22" rx="11" fill="#6B4FBB"/>
+<text x="309" y="155" class="n">3</text>
+<path d="M375,300 V212" fill="none" stroke="#4B5563" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="383" y="262" font-size="10.5" fill="#4B5563" text-anchor="start" class="l">thiếu tên / SĐT</text>
+<path d="M533,300 V180 H447" fill="none" stroke="#4B5563" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="541" y="250" font-size="10.5" fill="#4B5563" text-anchor="start" class="l">còn lượt hỏi</text>
+<path d="M217,300 V120 H1323 V298" fill="none" stroke="#4B5563" stroke-width="2.4" marker-end="url(#a)"/>
+<path d="M375,150 V120" fill="none" stroke="#4B5563" stroke-width="2.4"/>
+<text x="700" y="112" font-size="11" fill="#4B5563" text-anchor="middle" class="l">thoát sớm → finalize_reply : trả lời trực tiếp (từ chối / chào / công khai AI) · hỏi thông tin còn thiếu</text>
+<rect x="1100" y="150" width="130" height="60" rx="12" fill="#FDE8E8" stroke="#C63C3C" stroke-width="2" filter="url(#sh)"/>
+<text x="1165.0" y="177.0" class="t" font-size="12" fill="#1F2937">retry_node</text>
+<text x="1165.0" y="193.0" class="s" fill="#4B5563">≤2 lượt · hết → fallback</text>
+<rect x="1090" y="140" width="28" height="22" rx="11" fill="#C63C3C"/>
+<text x="1104" y="155" class="n">9</text>
+<path d="M1165,300 V212" fill="none" stroke="#4B5563" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1173" y="262" font-size="10.5" fill="#4B5563" text-anchor="start" class="l">cần sửa</text>
+<path d="M1100,180 H1007 V298" fill="none" stroke="#4B5563" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="1013" y="240" font-size="10.5" fill="#4B5563" text-anchor="start" class="l">còn lượt sửa</text>
+<rect x="942" y="420" width="130" height="60" rx="12" fill="#E0F4F3" stroke="#137E86" stroke-width="2" filter="url(#sh)"/>
+<text x="1007.0" y="447.0" class="t" font-size="12" fill="#1F2937">tools</text>
+<text x="1007.0" y="463.0" class="s" fill="#4B5563">validate → gọi tool</text>
+<rect x="932" y="410" width="28" height="22" rx="11" fill="#137E86"/>
+<text x="946" y="425" class="n">7</text>
+<path d="M975,360 V418" fill="none" stroke="#4B5563" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="969" y="392" font-size="10" fill="#4B5563" text-anchor="end" class="l">gọi tool</text>
+<path d="M1005,418 V362" fill="none" stroke="#4B5563" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1010" y="392" font-size="10" fill="#4B5563" text-anchor="start" class="l">kết quả</text>
+<rect x="1100" y="420" width="100" height="60" rx="12" fill="#FFF4D6" stroke="#C8861A" stroke-width="2" filter="url(#sh)"/>
+<text x="1150.0" y="447.0" class="t" font-size="12" fill="#1F2937">qa_agent</text>
+<text x="1150.0" y="463.0" class="s" fill="#4B5563">đủ bằng chứng</text>
+<path d="M1072,450 H1098" fill="none" stroke="#4B5563" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<path d="M1188,420 V362" fill="none" stroke="#4B5563" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<path d="M1108,360 V405 H1052 V418" fill="none" stroke="#4B5563" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="1114" y="384" font-size="10" fill="#4B5563" text-anchor="start" class="l">thiếu tra cứu</text>
+<rect x="578" y="400" width="194" height="170" rx="14" fill="none" stroke="#3B6FD6" stroke-width="1.4" stroke-dasharray="3 4"/>
+<path d="M691,360 V398" fill="none" stroke="#4B5563" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="699" y="382" font-size="10" fill="#4B5563" text-anchor="start" class="l">luật từ khóa chọn 1/3</text>
+<rect x="590" y="410" width="170" height="44" rx="12" fill="#E8F0FE" stroke="#3B6FD6" stroke-width="2" stroke-dasharray="6 4" filter="url(#sh)"/>
+<text x="675.0" y="429.0" class="t" font-size="11" fill="#1F2937">order</text>
+<text x="675.0" y="445.0" class="s" fill="#4B5563">chốt đơn · tạo / sửa đơn</text>
+<rect x="590" y="460" width="170" height="44" rx="12" fill="#E8F0FE" stroke="#3B6FD6" stroke-width="2" stroke-dasharray="6 4" filter="url(#sh)"/>
+<text x="675.0" y="479.0" class="t" font-size="11" fill="#1F2937">consultation</text>
+<text x="675.0" y="495.0" class="s" fill="#4B5563">giá · tồn · chính sách</text>
+<rect x="590" y="510" width="170" height="44" rx="12" fill="#E8F0FE" stroke="#3B6FD6" stroke-width="2" stroke-dasharray="6 4" filter="url(#sh)"/>
+<text x="675.0" y="529.0" class="t" font-size="11" fill="#1F2937">care</text>
+<text x="675.0" y="545.0" class="s" fill="#4B5563">khiếu nại · đổi trả · bảo hành</text>
+<text x="675" y="588" font-size="10" fill="#4B5563" text-anchor="middle" class="l">= 3 cấu hình plan_step · consultation mặc định</text>
+<rect x="784" y="410" width="130" height="62" rx="12" fill="#E0F4F3" stroke="#137E86" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="849" y="429" class="s" fill="#4B5563">chạy song song</text><text x="849" y="445" class="m" fill="#137E86">pricing.get_quote</text><text x="849" y="460" class="m" fill="#137E86">inventory.check</text>
+<path d="M849,360 V408" fill="none" stroke="#4B5563" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<rect x="310" y="600" width="150" height="60" rx="12" fill="#FDE8E8" stroke="#C63C3C" stroke-width="2" filter="url(#sh)"/>
+<text x="385.0" y="627.0" class="t" font-size="12" fill="#1F2937">handoff_to_human</text>
+<text x="385.0" y="643.0" class="s" fill="#4B5563">brief bàn giao nhân viên</text>
+<rect x="300" y="590" width="28" height="22" rx="11" fill="#C63C3C"/>
+<text x="314" y="605" class="n">9</text>
+<rect x="1150" y="600" width="130" height="60" rx="12" fill="#FDE8E8" stroke="#C63C3C" stroke-width="2" filter="url(#sh)"/>
+<text x="1215.0" y="627.0" class="t" font-size="12" fill="#1F2937">safe_fallback</text>
+<text x="1215.0" y="643.0" class="s" fill="#4B5563">câu an toàn, ngắn</text>
+<rect x="1140" y="590" width="28" height="22" rx="11" fill="#C63C3C"/>
+<text x="1154" y="605" class="n">9</text>
+<path d="M217,360 V630 H308" fill="none" stroke="#C63C3C" stroke-width="2.2" marker-end="url(#r)"/>
+<text x="225" y="500" font-size="10.5" fill="#C63C3C" text-anchor="start" class="l">y tế / cần gặp người</text>
+<path d="M375,360 V598" fill="none" stroke="#C63C3C" stroke-width="2.2" marker-end="url(#r)"/>
+<text x="383" y="470" font-size="10.5" fill="#C63C3C" text-anchor="start" class="l">CRM lỗi / xung đột ≥ 3 lần</text>
+<path d="M385,660 V690 H1323 V362" fill="none" stroke="#C63C3C" stroke-width="2.4" marker-end="url(#r)"/>
+<text x="800" y="683" font-size="10.5" fill="#C63C3C" text-anchor="middle" class="l">bàn giao brief cho nhân viên → finalize_reply</text>
+<path d="M1218,360 V598" fill="none" stroke="#C63C3C" stroke-width="2.2" marker-end="url(#r)"/>
+<text x="1210" y="560" font-size="10.5" fill="#C63C3C" text-anchor="end" class="l">hết ngân sách / review lỗi</text>
+<path d="M1280,630 H1323" fill="none" stroke="#C63C3C" stroke-width="2.2"/>
+<line x1="54" y1="740" x2="1546" y2="740" stroke="#E5E7EB"/>
+<rect x="54" y="764" width="22" height="16" rx="5" fill="#E6F6EC" stroke="#1F9254" stroke-width="2"/>
+<text x="84" y="777" font-size="13" fill="#374151" class="l">Guardrail</text>
+<rect x="184.60000000000002" y="764" width="22" height="16" rx="5" fill="#EFEAFB" stroke="#6B4FBB" stroke-width="2"/>
+<text x="214.60000000000002" y="777" font-size="13" fill="#374151" class="l">Định danh khách</text>
+<rect x="359.6" y="764" width="22" height="16" rx="5" fill="#E8F0FE" stroke="#3B6FD6" stroke-width="2"/>
+<text x="389.6" y="777" font-size="13" fill="#374151" class="l">Điều phối · planner</text>
+<rect x="564.2" y="764" width="22" height="16" rx="5" fill="#E0F4F3" stroke="#137E86" stroke-width="2"/>
+<text x="594.2" y="777" font-size="13" fill="#374151" class="l">Tool · prefetch</text>
+<rect x="739.2" y="764" width="22" height="16" rx="5" fill="#FFF4D6" stroke="#C8861A" stroke-width="2"/>
+<text x="769.2" y="777" font-size="13" fill="#374151" class="l">QA agent</text>
+<rect x="862.4000000000001" y="764" width="22" height="16" rx="5" fill="#FDE8E8" stroke="#C63C3C" stroke-width="2"/>
+<text x="892.4000000000001" y="777" font-size="13" fill="#374151" class="l">Ngoại lệ · fallback · người</text>
+<path d="M54,812 H98" stroke="#4B5563" stroke-width="2.4" marker-end="url(#a)"/>
+<text x="110" y="817" font-size="13" fill="#374151" class="l">luồng chính</text>
+<path d="M225.4,812 H269.4" stroke="#4B5563" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="281.4" y="817" font-size="13" fill="#374151" class="l">tùy chọn / sửa lỗi</text>
+<path d="M448.6,812 H492.6" stroke="#C63C3C" stroke-width="2.4" marker-end="url(#r)"/>
+<text x="504.6" y="817" font-size="13" fill="#374151" class="l">ngoại lệ → người / an toàn</text>
+<path d="M731.0,812 H775.0" stroke="#1F9254" stroke-width="2.4" marker-end="url(#g)"/>
+<text x="787.0" y="817" font-size="13" fill="#374151" class="l">đạt kiểm duyệt</text>
+</svg>

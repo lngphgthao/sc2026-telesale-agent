@@ -1,5 +1,7 @@
 # Kiến trúc hiện tại
 
+> **English summary.** A request flows browser → Next.js (its API proxy holds the internal token) → FastAPI router → LangGraph agent → business tools plus memory → answer and trace. Folders map to responsibilities: `agent/` (graph, nodes, guardrails, prompts), `modules/` (commerce, customers, memory, knowledge/RAG, speech, conversations), `integrations/` (LLM, embeddings, Qdrant, MCP, Langfuse, Telegram). Chat uses DeepSeek by default, embeddings are local BGE-M3, and customer profiles live in PostgreSQL. In production mode the backend requires an internal token, hides `/docs`, and restricts CORS. The rest of this page is in Vietnamese.
+
 ## Đường một request
 
 ```text

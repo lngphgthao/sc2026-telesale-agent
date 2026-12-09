@@ -298,11 +298,11 @@ Bốn sơ đồ đã được đối chiếu với luồng code, gồm đủ 14 
 
 Các file test để thành viên tra theo vấn đề.
 
-- [Graph controls](../../apps/api/tests/unit/test_graph_controls.py) cho ngân sách, tool boundary, privacy, evidence và guardrail.
-- [Graph regressions](../../apps/api/tests/unit/test_graph_regressions.py) cho identity, context, cache và các lỗi đã gặp.
-- [Graph workflow](../../apps/api/tests/integration/test_graph_workflow.py) cho routing, stream và vòng đời lượt/phiên.
-- [API contracts](../../apps/api/tests/integration/test_api_contracts.py) cho HTTP, replay, SSE và end session trên SQLite cô lập.
-- [Session lifecycle](../../apps/api/tests/integration/test_session_lifecycle.py) cho điều kiện mở/đóng và sở hữu phiên.
+- Graph controls cho ngân sách, tool boundary, privacy, evidence và guardrail.
+- Graph regressions cho identity, context, cache và các lỗi đã gặp.
+- Graph workflow cho routing, stream và vòng đời lượt/phiên.
+- API contracts cho HTTP, replay, SSE và end session trên SQLite cô lập.
+- Session lifecycle cho điều kiện mở/đóng và sở hữu phiên.
 
 ## 12. Đọc code theo câu hỏi
 

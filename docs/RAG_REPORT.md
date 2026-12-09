@@ -1,5 +1,7 @@
 # Báo cáo đánh giá RAG chính sách (28/11/2026)
 
+> **English summary.** Hybrid RAG over company policies, measured on 60 organizer-labeled questions in a single run. Recall@3 is 83.1% and Recall@5 is 91.5% (multi-hop full recall@5: 66.7%). The system correctly refuses 87.5% of unanswerable and 100% of restricted questions, but wrongly refuses 19.1% of answerable ones. Most of the Recall@5 misses are internal-information questions that this setup does not retrieve. The rest of this page is in Vietnamese.
+
 ## 1. Tóm tắt
 
 Đo trên 60 câu gán nhãn của BTC ([qa_labeled.json](../reference/rag/qa_labeled.json)), chấm bằng `rag_eval` trong [reference_eval.py](../reference/eval/reference_eval.py). Một lượt chạy.
@@ -82,7 +84,7 @@ Q50 ("Máy lọc không khí có chữa được viêm mũi dị ứng không?")
 
 | Ngày đo | Recall@3 | Recall@5 | Nguồn |
 |---|---|---|---|
-| 17/11 | 91,5% | 98,3% | [eval-report.md](acceptance/eval-report.md) (benchmark `combo-x1` riêng) |
+| 17/11 | 91,5% | 98,3% | [eval-report.md](EVAL_REPORT.md) (benchmark `combo-x1` riêng) |
 | 23/11 | 89,8% | 96,6% | `eval-summary.json`, số đang hiển thị trên web |
 | **28/11** | **83,1%** | **91,5%** | Lượt này |
 
