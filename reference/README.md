@@ -18,14 +18,10 @@ Ngày quy ước "hôm nay" của toàn bộ dữ liệu: **2026-10-15** (`refer
 | `eval/llm_judge_rubric.json` | 12 tiêu chí PASS/FAIL + prompt judge | M2, tiêu chí 6 |
 | `test_set/public_sample/` | 7 kịch bản mẫu (5 thường + 2 ca khó: ASR lỗi/teencode, chính sách cũ) | để team làm script chấm chạy được trên định dạng của BTC |
 | `asr/ground_truth.json` | **4 hội thoại public** D01–D04 (đa lượt, 2 người nói, có `entities_multi`) | định dạng `hypotheses.json`, thử pipeline ASR |
-| `asr/kich-ban-audio-public-D01-D04.docx` | Kịch bản thu D01–D04 (lời thoại từng lượt, phân vai) | đội **tự tạo audio** public: thu giọng thành viên hoặc TTS |
 | `asr/make_audio.py` | Sinh `asr/audio/<id>.wav` + `<id>.segments.json` từ ground truth: TTS (openai/gemini/elevenlabs/f5/edge) hoặc ghép bản thu (`--backend recorded`) | WER/CER/Entity Accuracy + diarization trên bộ public (không xếp hạng) |
 | `BTC-tra-loi-thac-mac-11-2026.docx` | Giải đáp câu hỏi các đội (đợt 11/2026), gồm đính chính `trace_must_not_match` và `seed_history` | mọi team |
 | `eval/reference_eval.py` | Script chấm tham chiếu: 5 chỉ số, TSR ca khó, guardrail violations, memory checks, latency, WER/CER/diarization, RAG (`--rag`) | con số của team phải tái lập được bằng script này |
 | `eval/make_example_trace.py`, `eval/runs/` | Trace ví dụ + báo cáo mẫu | xem định dạng trace |
-| `eval/huong-dan-do-latency.md` | Quy tắc đo TTFT / Total / TTFA / Call Brief | bảng hiệu năng (đã chỉnh sửa) |
-| `DIEU-CHINH-DE.md` | Các điểm đề thi được điều chỉnh/bổ sung | mọi team |
-| `GIAI-DAP-MENTOR.md` | Trả lời câu hỏi của mentor Team 5, 8, 10 | mọi team |
 
 ## Những gì BTC giữ lại (team không nhận)
 

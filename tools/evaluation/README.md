@@ -49,7 +49,7 @@ Mỗi phần tử gồm `session_id`, `date`, `channel`, `summary`, `outcome` v�
 | `../../reference/test_set/public_sample/` | Scenario BTC: 7 scenario, 39 lượt                                                |
 | `../../datasets/telesales-v1/test_set/scenarios/`          | Bộ scenario tự sinh của dự án: 97 scenario, 62 ca khó                            |
 
-Tài liệu: [scenario format](../../reference/schemas/scenario_format.md), [trace schema](../../reference/schemas/trace_log.schema.json), [latency BTC](../../reference/eval/huong-dan-do-latency.md), [evaluator BTC](../../reference/eval/reference_eval.py), [mock tools tham chiếu](../../reference/eval/mock_tools.py).
+Tài liệu: [scenario format](../../reference/schemas/scenario_format.md), [trace schema](../../reference/schemas/trace_log.schema.json), [evaluator BTC](../../reference/eval/reference_eval.py), [mock tools tham chiếu](../../reference/eval/mock_tools.py).
 
 `mock_tools.py` chỉ phục vụ đối chiếu. Runner gọi LLM/tool/memory thật. Script [examples/make_example_trace.py](../../reference/eval/examples/make_example_trace.py) là **synthetic**, không dùng trong benchmark.
 

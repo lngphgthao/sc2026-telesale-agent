@@ -455,7 +455,7 @@ Kiểm thử bao gồm chuyển stereo 48 kHz sang mono 16 kHz, bỏ qua sidecar
 
 ## 8. Audio D01–D04 và chấm bằng script BTC
 
-BTC không phát audio cho bộ public; đội tự sinh từ `asr/ground_truth.json` (kịch bản đọc: `asr/kich-ban-audio-public-D01-D04.docx`). Chạy từ gốc repo:
+BTC không phát audio cho bộ public; đội tự sinh từ `asr/ground_truth.json`. Chạy từ gốc repo:
 
 ```powershell
 cd reference/asr

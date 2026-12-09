@@ -16,7 +16,7 @@ LangGraph · FastAPI · Next.js · Hybrid RAG · Streaming ASR · MCP
 </p>
 
 > Built by **Team 10** for **SUDO CODE 2026** (Round 1, Ho Chi Minh City), an e-commerce call-center challenge.
-> The competition evaluation is finished; this repo is the cleaned-up, portfolio version. A project page lives in [`docs/index.html`](docs/index.html).
+> The competition evaluation is finished; this repo is the cleaned-up, portfolio version.
 
 ---
 
@@ -35,15 +35,15 @@ A telesale agent normally forgets the customer the moment a call ends. Vectoriis
 
 Measured on synthetic data, so read these as a controlled comparison and not a production claim.
 
-| Metric | No-memory baseline | With memory | Change |
-|---|---|---|---|
-| Redundant-question rate (RQR) ↓ | 65.4% (17/26) | **18.2%** (2/11) | 72.2% relative reduction |
-| Context carryover (CCR) ↑ | 0% (0/104) | **93.3%** (97/104) | +93.3 points |
-| Task success (TSR) ↑ | 81.2% (26/32) | **100%** (32/32) | +18.8 points |
-| Price/promo hallucination rate ↓ | 6.5% (5/77) | **4.0%** (4/99) | −2.5 points |
-| ASR WER / CER | n/a | **9.6% / 4.6%** | 4 TTS samples, local model |
+| Metric                           | No-memory baseline | With memory        | Change                     |
+| -------------------------------- | ------------------ | ------------------ | -------------------------- |
+| Redundant-question rate (RQR) ↓  | 65.4% (17/26)      | **18.2%** (2/11)   | 72.2% relative reduction   |
+| Context carryover (CCR) ↑        | 0% (0/104)         | **93.3%** (97/104) | +93.3 points               |
+| Task success (TSR) ↑             | 81.2% (26/32)      | **100%** (32/32)   | +18.8 points               |
+| Price/promo hallucination rate ↓ | 6.5% (5/77)        | **4.0%** (4/99)    | −2.5 points                |
+| ASR WER / CER                    | n/a                | **9.6% / 4.6%**    | 4 TTS samples, local model |
 
-*Single run per configuration on 32 scenarios (245 turns), 27 Nov 2026, with automatic labels that were not hand-reviewed (details in [`docs/reports/eval-report.md`](docs/reports/eval-report.md)). RQR counts are small, so treat that figure as indicative.*
+_Single run per configuration on 32 scenarios (245 turns), 27 Nov 2026, with automatic labels that were not hand-reviewed (details in [`docs/reports/eval-report.md`](docs/reports/eval-report.md)). RQR counts are small, so treat that figure as indicative._
 
 Dataset: 301 synthetic transcripts, 222 generated audio files (3.51 h), 202 simulated customers (72 multi-session, 36 multi-channel).
 
@@ -67,21 +67,21 @@ Docs: [index](docs/index.md) · [architecture overview](docs/architecture/overvi
 
 ## Tech stack
 
-| Layer | Tech |
-|---|---|
-| Agent | LangGraph, DeepSeek/OpenAI via a provider abstraction, MCP |
-| Backend | Python, FastAPI, typed OpenAPI contract |
-| Retrieval | BGE-M3 (1024-d), BM25, Reciprocal Rank Fusion, Qdrant |
-| Speech | sherpa-onnx Zipformer RNN-T (streaming), Silero VAD, speaker diarization |
-| Data | PostgreSQL / Supabase, migrations and seeds |
-| Frontend | Next.js, TypeScript, custom animated UI |
-| Observability | Langfuse tracing, trace-schema validation |
-| Ops | Docker Compose (CPU and NVIDIA GPU variants), GitHub Actions CI, pytest |
+| Layer         | Tech                                                                     |
+| ------------- | ------------------------------------------------------------------------ |
+| Agent         | LangGraph, DeepSeek/OpenAI via a provider abstraction, MCP               |
+| Backend       | Python, FastAPI, typed OpenAPI contract                                  |
+| Retrieval     | BGE-M3 (1024-d), BM25, Reciprocal Rank Fusion, Qdrant                    |
+| Speech        | sherpa-onnx Zipformer RNN-T (streaming), Silero VAD, speaker diarization |
+| Data          | PostgreSQL / Supabase, migrations and seeds                              |
+| Frontend      | Next.js, TypeScript, custom animated UI                                  |
+| Observability | Langfuse tracing, trace-schema validation                                |
+| Ops           | Docker Compose (CPU and NVIDIA GPU variants), GitHub Actions CI, pytest  |
 
 ## Run it
 
 ```sh
-git clone <this repo> && cd SC2026
+git clone https://github.com/lngphgthao/sc2026-telesale-agent.git && cd SC2026
 cp .env.example .env        # add your DEEPSEEK_API_KEY
 docker compose build
 docker compose up -d        # web UI :3000, API docs :8000/docs
@@ -91,7 +91,7 @@ First run downloads about 2.3 GB of models. Needs Docker, 8 GB RAM and about 20 
 
 ## Team
 
-<table>
+<table width="100%">
   <tr>
     <td align="center" colspan="3">
       <img src="https://github.com/tuannvhust.png?size=150" width="150" height="150" alt="Nguyen Van Tuan"><br>
@@ -100,17 +100,17 @@ First run downloads about 2.3 GB of models. Needs Docker, 8 GB RAM and about 20 
     </td>
   </tr>
   <tr>
-    <td align="center" width="200">
+    <td align="center" width="33%">
       <img src="https://github.com/lngphgthao.png?size=150" width="150" height="150" alt="Lê Ngọc Phương Thảo"><br>
       <a href="https://github.com/lngphgthao">Lê Ngọc Phương Thảo</a><br>
       Mentee
     </td>
-    <td align="center" width="200">
+    <td align="center" width="33%">
       <img src="https://github.com/itisktruc.png?size=150" width="150" height="150" alt="Đặng Kim Trúc"><br>
       <a href="https://github.com/itisktruc">Đặng Kim Trúc</a><br>
       Mentee
     </td>
-    <td align="center" width="200">
+    <td align="center" width="33%">
       <img src="https://github.com/dangthevy.png?size=150" width="150" height="150" alt="Đặng Thế Vỹ"><br>
       <a href="https://github.com/dangthevy">Đặng Thế Vỹ</a><br>
       Mentee

@@ -131,3 +131,28 @@ datasets/telesales-v1/test_set/scenarios_meta/*
 /docs/development/ke-hoach-sua-loi.md
 /docs/development/restructure.md
 /docs/acceptance/checklist.md
+
+# Generated or superseded artifacts: kept on disk, not published.
+apps/api/data/rag_index/bm25/*
+!apps/api/data/rag_index/bm25/kb_internal_v7/
+!apps/api/data/rag_index/bm25/kb_policies_v9/
+!apps/api/data/rag_index/bm25/kb_products_v8/
+apps/api/data/rag_index/embed_cache/openai.json
+apps/api/data/rag_index/embed_cache/gemini.json
+/docs/architecture/graph-flow-diagram.png
+/docs/architecture/vectoriis-langgraph-flow.svg
+/docs/architecture/vectoriis-langgraph-slide.mmd
+/reference/DIEU-CHINH-DE.md
+/reference/GIAI-DAP-MENTOR.md
+
+# Redundant or superseded files: kept on disk, not published.
+/reference/asr/kich-ban-audio-public-D01-D04.docx
+/reference/eval/huong-dan-do-latency.md
+/reference/simulator/customer_simulator_spec.md
+/docs/architecture/history/
+/apps/web/public/products/SKU-SN-RUN1-trang.webp
+/apps/web/public/products/SKU-JK-DWN-be.webp
+/apps/web/public/products/SKU-SN-CAS-trang.webp
+/apps/web/public/products/SKU-JK-WND-navy.webp
+/apps/web/public/products/SKU-SN-TRK-xam.webp
+/apps/web/public/products/SKU-SN-RUN2-den.webp
