@@ -1,6 +1,6 @@
 # Runner ASR cho BTC
 
-Lệnh Docker nằm ở [README](../README.md). Dưới đây là chi tiết hành vi của runner và cách chạy không dùng Docker.
+Lệnh Docker nằm ở [README](../../README.md). Dưới đây là chi tiết hành vi của runner và cách chạy không dùng Docker.
 
 Cần Python 3.10+ và `ffmpeg`/`ffprobe` trong PATH. Tạo môi trường từ gốc repo:
 
@@ -63,4 +63,4 @@ Kiểm tra coverage và exit code khi có file lỗi: scorer gốc bỏ qua enti
 của mục không có turns, nên không coi điểm đó là đủ để kết luận batch thành công.
 
 Xem bàn giao ASR hiện tại và
-[báo cáo hệ thống ASR](ASR_REPORT.md).
+[báo cáo hệ thống ASR](../reports/asr-report.md).

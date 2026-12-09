@@ -8,6 +8,13 @@ LangGraph · FastAPI · Next.js · Hybrid RAG · Streaming ASR · MCP
 
 </div>
 
+<p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2438ff">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-12163a">
+  <img alt="Node 22" src="https://img.shields.io/badge/node-22-12163a">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/docker-compose-12163a">
+</p>
+
 > Built by **Team 10** for **SUDO CODE 2026** (Round 1, Ho Chi Minh City), an e-commerce call-center challenge.
 > The competition evaluation is finished; this repo is the cleaned-up, portfolio version. A project page lives in [`docs/index.html`](docs/index.html).
 
@@ -36,7 +43,7 @@ Measured on synthetic data, so read these as a controlled comparison and not a p
 | Price/promo hallucination rate ↓ | 6.5% (5/77) | **4.0%** (4/99) | −2.5 points |
 | ASR WER / CER | n/a | **9.6% / 4.6%** | 4 TTS samples, local model |
 
-*Single run per configuration on 32 scenarios (245 turns), 27 Nov 2026, with automatic labels that were not hand-reviewed (details in [`docs/EVAL_REPORT.md`](docs/EVAL_REPORT.md)). RQR counts are small, so treat that figure as indicative.*
+*Single run per configuration on 32 scenarios (245 turns), 27 Nov 2026, with automatic labels that were not hand-reviewed (details in [`docs/reports/eval-report.md`](docs/reports/eval-report.md)). RQR counts are small, so treat that figure as indicative.*
 
 Dataset: 301 synthetic transcripts, 222 generated audio files (3.51 h), 202 simulated customers (72 multi-session, 36 multi-channel).
 
@@ -51,7 +58,7 @@ Browser → Next.js (API proxy holds the token) → FastAPI → LangGraph agent
         → tools (MCP) + memory + RAG → answer + trace
 ```
 
-Deeper docs: [architecture overview](docs/architecture/overview.md) · [graph flow](docs/architecture/graph-flow.md) · [RAG report](docs/RAG_REPORT.md) · [evaluation report](docs/EVAL_REPORT.md) · [ASR report](docs/ASR_REPORT.md)
+Docs: [index](docs/index.md) · [architecture overview](docs/architecture/overview.md) · [graph flow](docs/architecture/graph-flow.md) · [RAG report](docs/reports/rag-report.md) · [evaluation report](docs/reports/eval-report.md) · [ASR report](docs/reports/asr-report.md)
 
 ## Data
 
@@ -80,7 +87,7 @@ docker compose build
 docker compose up -d        # web UI :3000, API docs :8000/docs
 ```
 
-First run downloads about 2.3 GB of models. Needs Docker, 8 GB RAM and about 20 GB of disk. GPU is optional. The web UI needs a staff account, and the evaluation and ASR commands are all in the [operator runbook](docs/RUNNING_EVAL.md) (Vietnamese). Development setup: [`docs/development/local-setup.md`](docs/development/local-setup.md).
+First run downloads about 2.3 GB of models. Needs Docker, 8 GB RAM and about 20 GB of disk. GPU is optional. The web UI needs a staff account, and the evaluation and ASR commands are all in the [operator runbook](docs/guides/running-eval.md) (Vietnamese). Development setup: [`docs/development/local-setup.md`](docs/guides/local-setup.md).
 
 ## Team
 

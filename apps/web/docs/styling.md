@@ -1,6 +1,6 @@
 # Style
 
-Hệ thống thiết kế đầy đủ (màu, chữ, bóng, thành phần, nguyên tắc nên/không nên) ở [../../../DESIGN.md](../../../DESIGN.md); định hướng sản phẩm ở [../../../PRODUCT.md](../../../PRODUCT.md). Tài liệu này chỉ nói **style được tổ chức ra sao trong code** và các quy tắc dễ phạm khi sửa.
+Hệ thống thiết kế đầy đủ (màu, chữ, bóng, thành phần, nguyên tắc nên/không nên) ở ../../../DESIGN.md; định hướng sản phẩm ở ../../../PRODUCT.md. Tài liệu này chỉ nói **style được tổ chức ra sao trong code** và các quy tắc dễ phạm khi sửa.
 
 ## Các lớp CSS
 

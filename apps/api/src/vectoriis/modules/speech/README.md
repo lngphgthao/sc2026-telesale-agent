@@ -431,7 +431,7 @@ Xuất file nộp BTC là bước riêng, không đổi `text` hiển thị củ
 T3b bắt đầu từ `raw_text`, chỉ sửa cách viết size trước số đọc có ngữ cảnh và
 `cpod` thành `cod` trong ngữ cảnh thanh toán; giữ entity từ T1/T4, không đổi tên
 về catalog hoặc tạo chữ số. Danh sách đầy đủ, giới hạn và phép chọn trên mẫu BTC
-ở [báo cáo ASR](../../../../../../docs/ASR_REPORT.md).
+ở [báo cáo ASR](../../../../../../docs/reports/asr-report.md).
 Script từ chối chữ số trong raw, entity list/object hoặc sai kiểu;
 không đoán cách đọc/SĐT. Output phải chưa tồn tại. CLI benchmark đầy đủ, bảng số
 và giới hạn được ghi tại `FINAL_SUMMARY.md` ở gốc dự án.
@@ -443,7 +443,7 @@ vai hoặc timestamp. T1 (`return dase`) đã gộp trực tiếp vào extractor
 Quy tắc suy tồn kho từ “còn/hết hạn” đã bị loại vì kích hoạt sai trên dev.
 Giá trị đã có không bị ghi đè; chỉ chuyển `delivery_days` khi chứng minh cùng
 cụm số đổi trả bị regex giao hàng nhận nhầm. Chi tiết phép đo và giới hạn mẫu
-nằm trong [báo cáo ASR](../../../../../../docs/ASR_REPORT.md).
+nằm trong [báo cáo ASR](../../../../../../docs/reports/asr-report.md).
 
 ## 7. Kiểm thử và giới hạn
 

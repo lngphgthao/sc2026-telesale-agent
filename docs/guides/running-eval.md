@@ -1,4 +1,4 @@
-> Vietnamese operator runbook from the competition (setup, evaluation, ASR, web UI). The project overview is in the [main README](../README.md).
+> Vietnamese operator runbook from the competition (setup, evaluation, ASR, web UI). The project overview is in the [main README](../../README.md).
 
 # SC2026: Agent hỗ trợ telesale thương mại điện tử
 
@@ -113,7 +113,7 @@ Kết quả được lưu trong thư mục `runs/asr/`:
 - `run_manifest.json`: thông tin lượt chạy.
 - `metrics.json`: kết quả đánh giá khi sử dụng `--gt`.
 
-Chi tiết về quy trình thực thi được trình bày trong [hướng dẫn ASR](ASR_RUN.md).
+Chi tiết về quy trình thực thi được trình bày trong [hướng dẫn ASR](asr-run.md).
 
 ## Chạy trên GPU NVIDIA
 
@@ -218,12 +218,12 @@ Không chia sẻ kết quả của `docker compose config`, vì nội dung có t
 | Bộ nhớ khách hàng, CRM, danh mục sản phẩm, checkpoint | PostgreSQL 17 + PostgREST                          |
 | ASR                                                   | `hynt/Zipformer-30M-RNNT-6000h` (sherpa-onnx), CPU |
 
-Cấu hình Compose bao gồm các dịch vụ `db` và `migrate` (cơ sở dữ liệu, thực thi `supabase/migrations` và `seed.sql`), `rest` và `supabase-api` (API tương thích Supabase, chỉ truy cập trong mạng nội bộ), `qdrant`, `init` (tải mô hình, xây dựng chỉ mục và kết thúc), `backend` và `frontend`. Hai dịch vụ `eval` và `staff` chỉ được thực thi khi có lệnh gọi tương ứng. Các thiết lập không chứa thông tin bí mật được quản lý trong [config.env](../config.env).
+Cấu hình Compose bao gồm các dịch vụ `db` và `migrate` (cơ sở dữ liệu, thực thi `supabase/migrations` và `seed.sql`), `rest` và `supabase-api` (API tương thích Supabase, chỉ truy cập trong mạng nội bộ), `qdrant`, `init` (tải mô hình, xây dựng chỉ mục và kết thúc), `backend` và `frontend`. Hai dịch vụ `eval` và `staff` chỉ được thực thi khi có lệnh gọi tương ứng. Các thiết lập không chứa thông tin bí mật được quản lý trong [config.env](../../config.env).
 
 ## Tài liệu
 
-- [Kiến trúc hệ thống](architecture/overview.md), [luồng thực thi harness/graph](architecture/graph-flow.md)
-- [Đánh giá và Knowledge Gap Loop](../tools/evaluation/README.md), [sinh dữ liệu](../tools/data-generation/README.md)
-- [Kiểm thử và CI](development/testing.md), [báo cáo đánh giá](EVAL_REPORT.md)
-- [Môi trường phát triển, cấu trúc thư mục, HTTP API và Telegram](development/local-setup.md)
-- Tài liệu bàn giao ASR, [báo cáo ASR](ASR_REPORT.md)
+- [Kiến trúc hệ thống](../architecture/overview.md), [luồng thực thi harness/graph](../architecture/graph-flow.md)
+- [Đánh giá và Knowledge Gap Loop](../../tools/evaluation/README.md), [sinh dữ liệu](../../tools/data-generation/README.md)
+- [Kiểm thử và CI](testing.md), [báo cáo đánh giá](../reports/eval-report.md)
+- [Môi trường phát triển, cấu trúc thư mục, HTTP API và Telegram](local-setup.md)
+- Tài liệu bàn giao ASR, [báo cáo ASR](../reports/asr-report.md)

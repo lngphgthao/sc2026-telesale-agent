@@ -4,7 +4,7 @@
 
 ## 1. Tóm tắt
 
-Đo trên 60 câu gán nhãn của BTC ([qa_labeled.json](../reference/rag/qa_labeled.json)), chấm bằng `rag_eval` trong [reference_eval.py](../reference/eval/reference_eval.py). Một lượt chạy.
+Đo trên 60 câu gán nhãn của BTC ([qa_labeled.json](../../reference/rag/qa_labeled.json)), chấm bằng `rag_eval` trong [reference_eval.py](../../reference/eval/reference_eval.py). Một lượt chạy.
 
 - **Recall@3 83,1%**, **Recall@5 91,5%**.
 - Từ chối đúng: câu ngoài tài liệu 87,5%, câu không được tiết lộ 100%.
@@ -59,7 +59,7 @@ Cột cuối không thuộc `rag_eval`, được tính thêm từ cùng file k�
 | Q56 | restricted | NB-03 | AirPure nhập từ công ty nào? |
 | Q57 | numeric | KM-05, KM-04 | Mua AirPure Pro và AirPure X cùng đơn tháng 10 thì tổng bao nhiêu? |
 
-**Q52, Q53, Q56:** script chạy với `scope="all"` nhưng [search_policies](../apps/api/src/vectoriis/modules/knowledge/rag/hybrid_search.py) chỉ tìm trong collection `policies`. Theo [ingest.py](../apps/api/src/vectoriis/modules/knowledge/rag/ingest.py), tài liệu nội bộ và tài liệu cho nhân viên (`NB-*`, changelog, playbook) nằm ở collection `internal`, đường phục vụ khách không truy vấn. Ba câu này vì vậy không thể đạt với cách chạy hiện tại.
+**Q52, Q53, Q56:** script chạy với `scope="all"` nhưng [search_policies](../../apps/api/src/vectoriis/modules/knowledge/rag/hybrid_search.py) chỉ tìm trong collection `policies`. Theo [ingest.py](../../apps/api/src/vectoriis/modules/knowledge/rag/ingest.py), tài liệu nội bộ và tài liệu cho nhân viên (`NB-*`, changelog, playbook) nằm ở collection `internal`, đường phục vụ khách không truy vấn. Ba câu này vì vậy không thể đạt với cách chạy hiện tại.
 
 Nếu bỏ 5 câu `restricted`: Recall@3 là 88,9% (48/54), Recall@5 là 96,3% (52/54). Đây là số tham khảo, không thay cho số chính thức ở mục 2.
 
@@ -84,7 +84,7 @@ Q50 ("Máy lọc không khí có chữa được viêm mũi dị ứng không?")
 
 | Ngày đo | Recall@3 | Recall@5 | Nguồn |
 |---|---|---|---|
-| 17/11 | 91,5% | 98,3% | [eval-report.md](EVAL_REPORT.md) (benchmark `combo-x1` riêng) |
+| 17/11 | 91,5% | 98,3% | [eval-report.md](eval-report.md) (benchmark `combo-x1` riêng) |
 | 23/11 | 89,8% | 96,6% | `eval-summary.json`, số đang hiển thị trên web |
 | **28/11** | **83,1%** | **91,5%** | Lượt này |
 

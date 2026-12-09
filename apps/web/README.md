@@ -89,4 +89,4 @@ docs/    tài liệu của frontend
 1. `npm run typecheck` sạch.
 2. `npm run build` thành công (Next từ chối build khi phiên bản có lỗ hổng đã công bố; chạy `npm audit` và nâng Next nếu cần).
 3. Chạy bản build với backend thật và đi qua: trang chủ, mở khung chat từ một thẻ sản phẩm, đăng nhập nhân viên, `/staff`.
-4. `npm test` chạy toàn bộ test trên Node.js 22.16.0+ (CI dùng 22.16.0). Runner dùng cờ `--experimental-strip-types` để đọc các module `.ts` và tự tìm file test trên cả Windows/Linux. Xem [hướng dẫn kiểm thử](../../docs/development/testing.md).
+4. `npm test` chạy toàn bộ test trên Node.js 22.16.0+ (CI dùng 22.16.0). Runner dùng cờ `--experimental-strip-types` để đọc các module `.ts` và tự tìm file test trên cả Windows/Linux. Xem [hướng dẫn kiểm thử](../../docs/guides/testing.md).
